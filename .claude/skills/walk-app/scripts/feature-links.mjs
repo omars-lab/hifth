@@ -152,6 +152,7 @@ function checkLine(c, checks) {
     return `<p class="check partial">✓ The place works in the app ${when}; ${esc(rest)}</p>`;
   }
   if (r.result === "not-in-build") return `<p class="check none">Not checked: the build checked was the public one ${when}.</p>`;
+  if (r.result === "screen-too-narrow") return `<p class="check none">Not checked: ${esc(r.why ?? "the screen was too narrow for two pages")} ${when}.</p>`;
   return `<p class="check fail">✗ Not working in the app ${when}: ${esc(r.why ?? r.result)}</p>`;
 }
 
@@ -186,7 +187,7 @@ export function renderPage(all, { pictures, takenAt = null, checks = null }) {
   const shotCount = all.filter((c) => !c.pitchOnly && pictures.has(c.id)).length;
   const rs = checks?.results ?? [];
   const works = rs.filter((r) => r.result === "pass" || r.result === "place-only").length;
-  const broken = rs.filter((r) => !["pass", "place-only", "not-in-build"].includes(r.result)).length;
+  const broken = rs.filter((r) => !["pass", "place-only", "not-in-build", "screen-too-narrow"].includes(r.result)).length;
   const checkSummary = checks
     ? `Checked in the app: ${works} of ${rs.length} work, ${broken} ${broken === 1 ? "does" : "do"} not (${esc(checks.on ?? "app")}, ${esc(String(checks.at ?? "").slice(0, 10))}). Run it again with <code>make feature-check SIM=&lt;simulator id&gt;</code> or <code>DEVICE="$HIFTH_IPAD"</code>.`
     : `Not yet checked in the app. <code>make feature-check SIM=&lt;simulator id&gt;</code> sends every card to the debug app and marks each one here.`;
