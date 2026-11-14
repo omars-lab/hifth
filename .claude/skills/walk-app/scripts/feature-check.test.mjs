@@ -155,6 +155,19 @@ test("on an iPad, only the card's own link restarts the app", async () => {
   assert.doesNotMatch(launches[1], /--terminate-existing/);
 });
 
+test("on an iPad, each restart turns the screen recorder off, so iOS does not ask to record once per card", async () => {
+  // The debug app starts Apple's screen recorder at every launch, and iOS asks
+  // the reader each time. 26 cards meant 26 questions on the owner's iPad
+  // (2026-11-14). The check needs no video, so it starts the app without it.
+  const dir = mkdtempSync(join(tmpdir(), "hifth-feature-check-"));
+  const out = join(dir, "out.json");
+  const r = await run(["--device", "FAKE-IPAD", "--only", "place-verse,place-page", "--wait", "10", "--out", out], { HIFTH_DEVICECTL: fakeApp(dir) });
+  assert.equal(r.status, 0, r.out);
+  const restarts = readFileSync(join(dir, "calls.log"), "utf8").split("\n").filter((l) => l.includes("--terminate-existing"));
+  assert.equal(restarts.length, 2);
+  for (const line of restarts) assert.match(line, /--environment-variables \{"HIFTH_WALK_VIDEO":"off"\}/);
+});
+
 test("an unknown card or a missing device is a usage error", async () => {
   assert.equal((await run(["--simulator", UDID, "--only", "no-such-card"], {})).status, 2);
   assert.equal((await run([], {})).status, 2);
