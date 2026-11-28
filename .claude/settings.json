@@ -43,6 +43,16 @@
             "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hook-perf-nudge.mjs\""
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/gate-goals.mjs\" --hook",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "SessionStart": [
