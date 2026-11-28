@@ -29,6 +29,51 @@ the licence brief, HomePod and Siri, the paid features, sharing between readers.
 Of the 119 open backlog items that day, the guess is fewer than 20 sit on the path a scholar
 would actually see.
 
+# Tasks
+
+## Done
+
+- **Write the demo script:** done as a draft, [pitch-script.md](../skills/walk-app/pitch-script.md)
+  (2026-11-09). The owner corrects it: the passages, the order, what "right" means.
+- **Tag the backlog items on that path:** done, `"pitch": true` on 7 rows; `make issues PITCH=1`
+  lists them. A fault found on a walk gets the tag too.
+
+### Tools built for it
+
+| What | Tool to make or change | Why |
+|---|---|---|
+| ~~**The pitch script**~~ done | `.claude/skills/walk-app/pitch-script.md`: the passages, then each tap in order, each with what "right" looks like | The first measure needs a fixed list of steps, or each walk counts something different |
+| ~~**A one-command pitch walk**~~ done: `make pitch-walk` (and `make pitch-script` for the browser) | A script in `.claude/skills/walk-app/scripts/` (with a row in that skill's scripts table) and a make target, which walks the pitch script in the iPad simulator and prints "N of M steps pass" plus the pictures | Turns the main measure into one command anyone can run. **How it drives the app (2026-11-09):** the app gets a list of steps when it starts and works through them alone: open each passage, wait, tap, take a picture, write down what it measured. We chose that over a live helper that sends the app one command at a time, because the steps never change, so there is nothing to decide between them. One start of the app, turned on its side once, instead of one start per step (about 40 seconds each). |
+| ~~**A "pitch" tag on backlog rows**~~ done | `"pitch": true` on `docs/issues.json` rows; `make issues PITCH=1` lists and counts them; the backlog check refuses any other value | The second measure, without re-reading 119 rows |
+
+## Open
+
+The open backlog rows for this goal are the ones tagged `"pitch": true` (`make issues PITCH=1`).
+The steps below are the ones no single row holds.
+
+### What comes next, in order
+
+1. **Sign in to Xcode** (the owner, about a minute), so the agent can sign the app and install it
+   on the iPad for a year.
+2. **Pause the work that is not on the path** until after the meeting: TestFlight to outside
+   testers, HomePod and Siri, paid features, sharing between readers. Nothing is deleted; the
+   rows stay in the backlog.
+3. **Walk the six passages on the owner's real iPad** (next, 2026-11-10). The app is on it and
+   no longer closes on a touch, but every walk so far ran in the simulator, which missed that
+   crash. Install with `make app-release-ipad DEVICE=…`, then walk the pitch script on the iPad:
+   `docs/ipad-walk.md` is the list to tick through, with the other checks only the iPad can show.
+   2026-11-10: the pitch build is on the iPad; the walk waits for the owner.
+
+### Tools still to build, so the numbers come out the same every time
+
+| What | Tool to make or change | Why |
+|---|---|---|
+| **The numbers kept up to date** | A step at the end of the pitch walk that rewrites "The current numbers" table under Measuring Success | The trend is the point; a table nobody updates is worse than none |
+| **A reminder at the start of a session** | A SessionStart hook that prints this goal's current numbers and asks, with AskUserQuestion, if the session's planned work is on the pitch path | Stops the drift into setup work that this page was written to catch |
+| **A goals skill, if this pattern sticks** | A small skill that reads `.claude/goals/`, says which goal is current, and shows its numbers | Only once there is a second goal; until then this page and the README are enough |
+
+# Measuring Success
+
 ## How we measure progress
 
 | Measure | What it is | Where it lives |
@@ -53,22 +98,7 @@ The first one is the main measure. The other three explain why it passes or fail
 
 Update this table whenever a walk is run or the backlog is tagged, so it shows the trend.
 
-## What comes next, in order
-
-1. **Write the demo script:** done as a draft, [pitch-script.md](../skills/walk-app/pitch-script.md)
-   (2026-11-09). The owner corrects it: the passages, the order, what "right" means.
-2. **Tag the backlog items on that path:** done, `"pitch": true` on 7 rows; `make issues PITCH=1`
-   lists them. A fault found on a walk gets the tag too.
-3. **Sign in to Xcode** (the owner, about a minute), so the agent can sign the app and install it
-   on the iPad for a year.
-4. **Pause the work that is not on the path** until after the meeting: TestFlight to outside
-   testers, HomePod and Siri, paid features, sharing between readers. Nothing is deleted; the
-   rows stay in the backlog.
-5. **Walk the six passages on the owner's real iPad** (next, 2026-11-10). The app is on it and
-   no longer closes on a touch, but every walk so far ran in the simulator, which missed that
-   crash. Install with `make app-release-ipad DEVICE=…`, then walk the pitch script on the iPad:
-   `docs/ipad-walk.md` is the list to tick through, with the other checks only the iPad can show.
-   2026-11-10: the pitch build is on the iPad; the walk waits for the owner.
+# How we work on it
 
 ## The tools that make this repeatable
 
@@ -90,21 +120,11 @@ already; some still have to be built, and building them is part of the goal.
 | Show something that moves | `record-demo` skill | A GIF or video of a turn or a drawer, for the owner to judge |
 | Comments on a page | `development-manager:answer-page-comments` skill | The owner's comments on local pages turn into fixes |
 
-### To build: so the numbers come out the same every time
-
-| What | Tool to make or change | Why |
-|---|---|---|
-| ~~**The pitch script**~~ done | `.claude/skills/walk-app/pitch-script.md`: the passages, then each tap in order, each with what "right" looks like | The first measure needs a fixed list of steps, or each walk counts something different |
-| ~~**A one-command pitch walk**~~ done: `make pitch-walk` (and `make pitch-script` for the browser) | A script in `.claude/skills/walk-app/scripts/` (with a row in that skill's scripts table) and a make target, which walks the pitch script in the iPad simulator and prints "N of M steps pass" plus the pictures | Turns the main measure into one command anyone can run. **How it drives the app (2026-11-09):** the app gets a list of steps when it starts and works through them alone: open each passage, wait, tap, take a picture, write down what it measured. We chose that over a live helper that sends the app one command at a time, because the steps never change, so there is nothing to decide between them. One start of the app, turned on its side once, instead of one start per step (about 40 seconds each). |
-
-| ~~**A "pitch" tag on backlog rows**~~ done | `"pitch": true` on `docs/issues.json` rows; `make issues PITCH=1` lists and counts them; the backlog check refuses any other value | The second measure, without re-reading 119 rows |
-| **The numbers kept up to date** | A step at the end of the pitch walk that rewrites "The current numbers" table above | The trend is the point; a table nobody updates is worse than none |
-| **A reminder at the start of a session** | A SessionStart hook that prints this goal's current numbers and asks, with AskUserQuestion, if the session's planned work is on the pitch path | Stops the drift into setup work that this page was written to catch |
-| **A goals skill, if this pattern sticks** | A small skill that reads `.claude/goals/`, says which goal is current, and shows its numbers | Only once there is a second goal; until then this page and the README are enough |
-
 ## How to use this page
 
 - Before picking work, ask: does it make the pitch walk pass, or fix a fault on it? If not, it
   waits, unless the owner says otherwise.
+- When a step is finished, move it from "Open" to "Done" in the same turn, with the date; a new
+  step the work turns up goes under "Open".
 - When this goal is met or replaced (say, after the meeting), mark it **done** at the top and
   in the README, and start a new file for the next goal. Don't write the new goal in this file.
