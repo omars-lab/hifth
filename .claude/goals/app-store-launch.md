@@ -262,11 +262,14 @@ may be made.)
   way on the SE simulator at its largest size, in Arabic too, then open the decision. The size
   warning also stopped reporting the main folder's old 210 KB limit.
 
-- **Now:** worktree `../hifth-auth`, branch `sign-in-server`, draft pull request #655, intent
-  `launch-sign-in`. The pull request stays a draft until the owner has seen sign-in; it carries
-  sign-in steps 10 to 21, the backups (㉘), the size trim, the account words loading only with
-  the account section (⑳, pushed), and the line for a link that goes nowhere (㊽, backlog row
-  `app-link-it-cannot-place`, 2026-11-19).
+- **Now:** worktree `../hifth-auth`, branch `next-after-sign-in`. Pull request #655 merged on
+  2026-11-27 (main f9857cc8; the publish job passed). It carried sign-in steps 10 to 21, the
+  backups (㉘), the size trim, the account words loading only with the account section (⑳), the
+  line for a link that goes nowhere (㊽) and the no-tajweed store switch (㊲). It had been kept a
+  draft until the owner had seen sign-in; it merged under the standing merge approval with
+  everything still off (the server says "not on yet" until `SIGN_IN=on`, and the store apps
+  show no button until the launch file lists it), so the owner's look now happens on the
+  switched-on server (task d in the deploy-site skill's step 5), not on the pull request.
 - **Done since:** the machine half of the screen-reader walk (⑯) is finished. Apple's
   accessibility check passes on the iPad and on the iPhone 17 simulator (`make app-test
   ONLY=AccessibilityAuditTests`, with `IPAD="iPhone 17"` for the phone; 2026-11-19, no code change
