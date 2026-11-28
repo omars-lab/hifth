@@ -9,7 +9,7 @@
 -- Like the other three, it asks for the site's own list key, and it answers only how many rows
 -- went, never which.
 
-create function public.notify_tidy(p_key text) returns integer
+create function notify_api.notify_tidy(p_key text) returns integer
 language plpgsql volatile security definer set search_path = ''
 as $$
 declare
@@ -24,5 +24,5 @@ begin
 end;
 $$;
 
-revoke all on function public.notify_tidy(text) from public, anon, authenticated;
-grant execute on function public.notify_tidy(text) to anon;
+revoke all on function notify_api.notify_tidy(text) from public, anon, authenticated;
+grant execute on function notify_api.notify_tidy(text) to anon;

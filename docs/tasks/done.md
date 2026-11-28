@@ -18,6 +18,9 @@ Task numbers are this session's own; match by title.
 - #39: The list's daily tidy, built and tried on this laptop but not live: a database function
   deletes addresses left unconfirmed for over 7 days and the daily call keeps the free database
   awake (backlog `notify-list-keep-awake`, mailing-list note ⑦). Putting it live is the owner's.
+- #40 (2026-11-28): The front page's own goal page, `.claude/goals/hifth-app.md`, listed in the
+  goals README, with the launch page pointing at it. Also, the keys mismatch check now names both
+  fixes, after an old worktree's plain keys file was found to be stale (PR #662).
 
 ## Sessions of 2026-11-15 to 2026-11-18
 

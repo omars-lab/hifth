@@ -5,8 +5,9 @@
  *
  * The settings check was earned the hard way on 2026-11-13: `supabase config push` asks
  * "[Y/n]" and takes an empty answer as yes, so a preview run with no input pushed the file's
- * local defaults live (email confirmation off, sign-ups on). The file now keeps sign-ups and
- * the Data API off, and this test fails if it ever stops saying so.
+ * local defaults live (email confirmation off, sign-ups on). The file now keeps sign-ups off,
+ * and the Data API either off or showing only the mailing list's functions (since 2026-11-28),
+ * and this test fails if it ever stops saying so.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -16,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import {
   TABLES,
   compareFingerprints,
+  POSTURE_SQL,
   configProblems,
   fingerprintSql,
   folder,
@@ -73,8 +75,34 @@ test("each way a store can drift open is reported", () => {
   ]);
 });
 
-test("the checked-in settings keep sign-ups and the Data API off", () => {
+test("the checked-in settings keep sign-ups off, and the Data API off or showing only the list's functions", () => {
   assert.deepEqual(configProblems(readFileSync(CONFIG, "utf8")), []);
+});
+
+test("the Data API may be on only when it shows the list's schema and nothing else", () => {
+  const auth = [
+    "[auth]",
+    "enable_signup = false",
+    "enable_anonymous_sign_ins = false",
+    "[auth.email]",
+    "enable_signup = false",
+    "enable_confirmations = true",
+  ].join("\n");
+  const withApi = (lines) => ["[api]", ...lines, auth].join("\n");
+  assert.deepEqual(configProblems(withApi(["enabled = false", 'schemas = ["public", "graphql_public"]'])), []);
+  assert.deepEqual(configProblems(withApi(["enabled = true", 'schemas = ["notify_api"]'])), []);
+  for (const schemas of ['["public", "graphql_public"]', '["notify_api", "public"]', '["public"]', "[]"]) {
+    const problems = configProblems(withApi(["enabled = true", `schemas = ${schemas}`]));
+    assert.equal(problems.length, 1, schemas);
+    assert.match(problems[0], /\[api\] schemas should be \["notify_api"\]/);
+  }
+  assert.equal(configProblems(withApi(["enabled = true"])).length, 1, "no schemas line means Supabase's default, public");
+});
+
+test("the store check counts anything in the list's schema beyond its four functions", () => {
+  assert.match(POSTURE_SQL, /tables or views in the list''s schema/);
+  assert.match(POSTURE_SQL, /functions in the list''s schema beyond its four/);
+  assert.match(POSTURE_SQL, /rights the signed-in role holds in the list''s schema/);
 });
 
 test("the settings check catches the defaults Supabase writes into a new settings file", () => {
@@ -92,7 +120,7 @@ test("the settings check catches the defaults Supabase writes into a new setting
   ].join("\n");
   const problems = configProblems(defaults);
   assert.equal(problems.length, 4);
-  assert.match(problems.join("\n"), /\[api\] enabled should be false/);
+  assert.match(problems.join("\n"), /\[api\] schemas should be \["notify_api"\]/);
   assert.match(problems.join("\n"), /\[auth\.email\] enable_confirmations should be true/);
 });
 

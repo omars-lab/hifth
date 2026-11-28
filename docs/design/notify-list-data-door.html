@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notify list database door</title>
+<meta name="description" content="How should the notify list reach its database, now that the way it was built cannot work?">
+<!-- Built by scripts/build-note-pages.mjs from notify-list-data-door.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.6rem; }
+a { color: var(--link); }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 520px !important; height: auto; }
+</style>
+</head>
+<body>
+<main>
+<h1>How should the notify list reach its database, now that the way it was built cannot work?</h1>
+<p><strong>Status: open</strong>, waiting on the owner. Written 2026-11-28.</p>
+<aside class="callout tip"><p class="callout-title">The short version</p>
+
+<p>The &quot;tell me when the Mac app is out&quot; form could never have saved an address. It talks to the
+database through Supabase&#39;s web door, and our settings keep that door shut, to protect the
+outside library&#39;s copy that shares the same database.
+The recommended fix, <strong>A</strong>, opens the door but shows only one small section of the database.
+That section holds the list&#39;s four functions (add, confirm, leave, the daily clean-up) and no
+table. It is built, and it was tried on a local copy: every right call worked, and every wrong
+one was refused.
+It is your call because it opens a door that you approved keeping shut.</p>
+</aside>
+
+<h2>A few words used on this page</h2>
+<ul>
+<li><strong>The web door</strong>: Supabase&#39;s internet-facing way into the database (its &quot;Data API&quot;). A caller
+with the public key can reach whatever sections of the database the settings list.</li>
+<li><strong>Section</strong>: a named part of the database (Postgres calls it a <em>schema</em>). The list&#39;s table, the
+list&#39;s functions and the outside library&#39;s tables each sit in a different one.</li>
+<li><strong>The outside library&#39;s copy</strong>: the privately held copy of Qur&#39;an data the tools check our pages
+against. It never ships, and nobody outside should reach it.</li>
+<li><strong>The store check</strong>: a command on the laptop that asks the live database what is open and fails
+if anything is wider than it should be. It prints counts and settings, never a row.</li>
+</ul>
+<h2>What does it change for a hafiz?</h2>
+<p><strong>Barely, and not during revision.</strong> It decides whether a reader who wants to hear about the Mac
+app can leave an email at all. Nothing in the app, the pages or the marks changes.</p>
+<h2>What went wrong?</h2>
+<p>Two pieces of work were each right on their own and did not fit together.</p>
+<ol>
+<li>On 2026-11-12 the list was put in Supabase, on the project that already holds the outside
+library&#39;s copy (decision <code>notify-list-store</code>). Its server code calls three small database
+functions through the web door.</li>
+<li>On 2026-11-13 the same project was locked down for the outside library (the Supabase move page).
+The web door was switched off, because none of our building scripts use it. The list&#39;s
+functions also sat in the section the store check keeps closed to the public.</li>
+</ol>
+<p>So every sign-up, confirm and leave would have failed. The tests did not catch it, because they
+stand in for Supabase and pass whatever the real settings say. Nothing is live yet, so no reader
+saw it. A new test now reads the real settings file and fails if a call the site makes could not
+get through.</p>
+<h2>Why is this being asked now?</h2>
+<p>The first upload of hifth.app is next. Pushing the list&#39;s tables to the real database is one of
+its steps, and the database change differs between the options below. It should be settled before
+that push.</p>
+<h2>What happens if nobody decides?</h2>
+<p>The site can still go live, but the form fails for every visitor (&quot;that didn&#39;t go through&quot;), and
+nobody can join the list. Nothing else is blocked behind it.</p>
+<p>There is a second clock. The free Supabase project is paused today, because nothing used it for a
+week. Once it has been paused for 90 days it can no longer be woken from the dashboard. Option A&#39;s
+daily clean-up job would keep it awake.</p>
+<h2>What do others do?</h2>
+<p>Supabase&#39;s own advice on hardening the web door says the same thing option A does: &quot;A dedicated
+schema adds another boundary around your Data API&quot;. Their example is a section called <code>api</code> that
+holds only what callers may reach, while &quot;internal tables and helper functions remain in schemas
+that aren&#39;t exposed&quot;. (Read on supabase.com, &quot;Hardening the Data API&quot;, on 2026-11-28.)</p>
+<p>Cloudflare&#39;s direct database connection (Hyperdrive, option C) is included in the free Workers
+plan, up to 100,000 queries a day. (Read on Cloudflare&#39;s pricing page on 2026-11-28.) We did not
+look at how other small sites run a sign-up list beside a private dataset.</p>
+<h2>What have we already decided that touches this?</h2>
+<ul>
+<li><strong><code>notify-list-store</code></strong> (decided A, 2026-11-12): the list lives in Supabase, on the project
+hifth.app already has. Option B reverses half of it: still Supabase, but not that project.</li>
+<li><strong><code>qul-store-purpose</code></strong> (decided B, 2026-09-07): the project holds a copy of the outside library
+that we may draw from and check against, but never share. Whatever is chosen here, none of that
+copy may be reachable from outside.</li>
+<li><strong><code>hifth-app-site</code></strong> (decided, 2026-11-11): hifth.app collects emails for a notify list. Doing
+nothing breaks that promise.</li>
+</ul>
+<h2>What are the options?</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>A. Narrow door (built)</th>
+<th>B. A project of its own</th>
+<th>C. Direct connection from Cloudflare</th>
+<th>D. Leave it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>What changes</td>
+<td>The door opens, showing only the list&#39;s own section: four functions, no table</td>
+<td>The list moves to a second free Supabase project, with its door open; the library&#39;s project keeps its door shut</td>
+<td>The door stays shut; the site&#39;s server connects to the database itself, with a password of its own</td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td>The library&#39;s copy</td>
+<td>Not shown through the door, and refused when asked for (tried locally)</td>
+<td>In a project with no door at all</td>
+<td>In a project with no door at all</td>
+<td>Unchanged</td>
+</tr>
+<tr>
+<td>A secret on Cloudflare</td>
+<td>No new one</td>
+<td>No new one</td>
+<td>A database password, for a role that may only run the list&#39;s functions</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Work left</td>
+<td>None to build; push and try once live</td>
+<td>Second project, second settings folder, move the list&#39;s database changes, new secrets</td>
+<td>New connection code in the server, a new database role, set up Hyperdrive, new tests</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Keeps the project awake</td>
+<td>Yes, the daily clean-up</td>
+<td>Only the list&#39;s project; the library&#39;s would pause after a week unused</td>
+<td>Yes, the daily clean-up</td>
+<td>No</td>
+</tr>
+<tr>
+<td>What could go wrong later</td>
+<td>Someone adds a table to the list&#39;s section, or a second section to the door. The store check fails on either, but only when someone runs it</td>
+<td>Two projects to look after, each with its own settings and pausing</td>
+<td>A leaked password reaches the database directly, though only to run the list&#39;s functions</td>
+<td>The form fails for every visitor</td>
+</tr>
+</tbody></table></div>
+<p><strong>For a hafiz:</strong> none of these touch revision. They differ only in whether a reader can join the
+Mac-app list, and how much a later mistake could expose.</p>
+<p><strong>Recommended: A.</strong> It is built and tried, it follows Supabase&#39;s own advice, it adds no secret, and
+the store check now counts anything extra in the list&#39;s section. Its cost is that the library&#39;s
+project has an open door again, even though nothing of the library is behind it.</p>
+<h3>How was A tried?</h3>
+<p>On a local copy of the database, made from the checked-in settings and database changes:</p>
+<ul>
+<li>the 19 database tests for the list pass;</li>
+<li>the clean-up job&#39;s real call goes through the door;</li>
+<li>asking the door for the list&#39;s table, any of the library&#39;s tables, or the section the library
+sits in is refused, and a wrong key is refused;</li>
+<li>the door&#39;s index lists the four functions and no table;</li>
+<li>the store check&#39;s counts were all zero, and a planted table, a planted fifth function and a
+planted right for signed-in users were each counted, then removed.</li>
+</ul>
+<h2>What else was considered?</h2>
+<ul>
+<li><strong>Put the list&#39;s functions back in the library&#39;s section and show that section.</strong> It would have
+shown the library&#39;s tables through the door, kept shut only by their row rules. One mistake from
+exposed. Not offered.</li>
+<li><strong>Keep the list on Cloudflare&#39;s own database (D1).</strong> That was option B of <code>notify-list-store</code>,
+and the owner chose Supabase. Reopening it is a bigger question than this page.</li>
+</ul>
+<h2>What would change the answer?</h2>
+<ul>
+<li>If the library&#39;s project ever has to show nothing at all to the internet (a licence term, an
+audit), B or C.</li>
+<li>If the store check started running on a schedule instead of by hand, A&#39;s later risk shrinks
+further.</li>
+<li>If the free plan&#39;s pausing becomes a problem for the library&#39;s copy, A&#39;s daily job is the one
+that keeps it awake.</li>
+</ul>
+<h2>What is this not settling?</h2>
+<p>What sends the list&#39;s emails (<code>notify-list-sender</code>, still open), the spam check, and when the site
+goes live.</p>
+<h2>So what is being decided?</h2>
+<p>How the notify list reaches its database: through a door that shows only its own section (A), from
+a project of its own (B), by a direct connection from Cloudflare (C), or not at all for now (D).</p>
+<p>The full write-up of what went wrong is <code>docs/issues/notify-list-data-door.md</code>. This note&#39;s page is
+<a href="notify-list-data-door.html">notify-list-data-door.html</a>, on the site at
+<a href="https://blog.bytesofpurpose.com/hifth/docs/design/notify-list-data-door.html">https://blog.bytesofpurpose.com/hifth/docs/design/notify-list-data-door.html</a>. It is built by
+<code>scripts/build-note-pages.mjs</code> from this note.</p>
+
+</main>
+</body>
+</html>

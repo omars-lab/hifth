@@ -43,8 +43,12 @@ flowchart TD
 - **The list**: the table of email addresses on Supabase, a hosted database.
 - **Site key**: a long secret the server sends with every change to the list. The database keeps
   only its fingerprint (a SHA-256 hash), so even reading the database does not give it away.
-- **Publishable key**: Supabase's public key. It lets a caller ask for the three list functions
-  and nothing else. It is not secret, so on its own it opens nothing.
+- **Publishable key**: Supabase's public key. It lets a caller ask for the list's functions and
+  nothing else. It is not secret, so on its own it opens nothing.
+- **The web door**: Supabase's internet-facing way in, used with the publishable key. It shows
+  one section of the database, `notify_api`, which holds the list's four functions (add, confirm,
+  leave, and the daily clean-up) and no table. The list's table and the outside library's tables
+  are in sections it does not show.
 
 ## What can a visitor send, and what happens to each part?
 
@@ -86,7 +90,10 @@ Two rules hold across all of them:
 
 - **Read it:** only someone with the database password, which is the owner. The table sits in its
   own corner of the database that the internet-facing door doesn't serve, and every right on it
-  is taken away from the public roles. The laptop's counting script prints two numbers (how many
+  is taken away from the public roles. Tried on a local copy on 2026-11-28: asking the door for
+  the list's table, or for one of the library's tables, is refused; the door's index names the
+  four functions and no table. The store check fails if a table, a fifth function, or a right for
+  signed-in users ever appears in the door's section. The laptop's counting script prints two numbers (how many
   are on the list, how many still have to confirm) and refuses an answer that holds anything else.
 - **Add an address:** only the site's server, because adding needs the site key. Without the key,
   someone with the public key could skip the spam check and add addresses they don't own. An

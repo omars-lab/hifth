@@ -60,9 +60,12 @@ off, a local stand-in) and does not drift to other goals while it waits.
    of main. Then look at hifth.app and hifth.app/read in Firefox and Chrome.
 2. **The real spam check** (`hifth-app-turnstile-key`, the owner's). The Cloudflare key needs the
    permission Account → Turnstile → Edit; then the command makes the widget and saves its secret.
-3. **Check the list really answers** (`notify-list-data-door`, ours). The server code uses a door
-   into the database that the checked-in settings switch off. Check the settings file, then one
-   test sign-up once the site is live.
+3. **Let the list reach its database** (`notify-list-data-door`, the owner's pick). Checked
+   2026-11-28: as checked in, every sign-up would have failed, because the web door into the
+   database was off and the list's functions sat where the store check keeps closed. A fix is
+   built and tried on a local copy (the door shows only the list's own four functions); it waits
+   on the owner choosing between it and two other ways. Then one test sign-up once the site is
+   live.
 4. **The list goes live** (`notify-list-not-live`, the owner's). One sign-up with a throwaway
    address, and `make hifth-app-list-count` says 1.
 5. **The daily clean-up job goes live** (`notify-list-keep-awake`, the owner's OK). Push the
@@ -102,8 +105,11 @@ retiring the old address (`retire-old-app-address`), which features cost money
    The project, the three Sign in with Apple values and the sign-in code are already in place.
 2. The spam-check permission on the Cloudflare key (Account → Turnstile → Edit): frees the real
    spam check. It was retried on 2026-11-28 with working keys and was still refused.
-3. The OK to deploy the clean-up job, with its three secrets.
-4. The DMARC record.
+3. How the list reaches its database (decision `notify-list-data-door`, page
+   `docs/design/notify-list-data-door.md`): A, built and recommended, or B or C. Settle it before
+   the database push in item 1, since the push differs between them.
+4. The OK to deploy the clean-up job, with its three secrets.
+5. The DMARC record.
 
 # Measuring Success
 
@@ -126,8 +132,8 @@ state, and count the five "done" lines above that hold on the live site.
 | Measure | 2026-11-28 |
 |---|---|
 | Front-page rows fixed | 13 |
-| Open, ours | 6 (one waits on nothing but the site being live) |
-| Open, the owner's | 5 |
+| Open, ours | 5 (one waits on nothing but the site being live) |
+| Open, the owner's | 6 (one is a choice: how the list reaches its database) |
 | Later, blocked | 9 |
 | "Done looks like" lines holding live | 0 of 5 |
 

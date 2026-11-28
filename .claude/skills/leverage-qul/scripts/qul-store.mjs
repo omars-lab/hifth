@@ -19,8 +19,10 @@
  *   node .claude/skills/leverage-qul/scripts/qul-store.mjs posture [--profile hifth] [--workdir .]
  *       Fails if the store has drifted open: a table without row rules, any right for the
  *       public roles (now or for tables made later), a sign-up, unencrypted connections allowed,
- *       or live settings that differ from supabase/config.toml (which keeps sign-ups and the
- *       Data API off). The network allow-list is reported, not enforced.
+ *       or live settings that differ from supabase/config.toml (which keeps sign-ups off, and
+ *       the Data API showing only the mailing list's schema, notify_api). It also fails if that
+ *       schema holds a table or view, a function beyond the list's four, or any right for the
+ *       signed-in role. The network allow-list is reported, not enforced.
  *
  * --profile takes a profile name, read from ~/.supabase/profiles/<name>.yaml. --workdir is a
  * folder whose supabase/ is linked to the project to use (the link lives in its git-ignored
@@ -79,6 +81,14 @@ export function compareFingerprints(from, to) {
   return out;
 }
 
+/**
+ * The mailing list's door: the one schema the Data API may show, and the only functions in it
+ * (supabase/migrations/20261113000001_notify_list.sql). The list's own server code names the same
+ * schema (apps/landing/lib/notify.mjs, LIST_SCHEMA); a test holds the two together.
+ */
+export const LIST_SCHEMA = "notify_api";
+export const LIST_FUNCTIONS = ["notify_add", "notify_confirm", "notify_leave", "notify_tidy"];
+
 /** The SQL behind the posture check. Every column is a number or a name, never a row's text. */
 export const POSTURE_SQL = `
 select 'tables without row rules' as check_name, count(*)::bigint as found
@@ -101,6 +111,18 @@ select 'rights later tables would give the public roles', count(*)::bigint
   from pg_default_acl a join pg_namespace n on n.oid = a.defaclnamespace
   where n.nspname = 'public' and a.defaclrole = 'postgres'::regrole
     and (a.defaclacl::text like '%anon=%' or a.defaclacl::text like '%authenticated=%')
+union all
+select 'tables or views in the list''s schema', count(*)::bigint
+  from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = '${LIST_SCHEMA}' and c.relkind in ('r', 'p', 'v', 'm', 'f')
+union all
+select 'functions in the list''s schema beyond its four', count(*)::bigint
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = '${LIST_SCHEMA}' and p.proname not in (${LIST_FUNCTIONS.map((f) => `'${f}'`).join(", ")})
+union all
+select 'rights the signed-in role holds in the list''s schema', count(*)::bigint
+  from information_schema.routine_privileges
+  where routine_schema = '${LIST_SCHEMA}' and grantee = 'authenticated'
 union all
 select 'sign-ups', count(*)::bigint from auth.users
 union all
@@ -127,16 +149,23 @@ export function configProblems(toml) {
     return m ? m[1] : "";
   };
   const value = (name, key) => section(name).match(new RegExp(`^${key}\\s*=\\s*(.+)$`, "m"))?.[1].trim();
+  // The Data API is the public key's way in. It may be off, or on showing only the list's
+  // schema, which holds four functions and no table; never `public`, where the library lives.
+  const door = `["${LIST_SCHEMA}"]`;
+  const apiProblems =
+    value("api", "enabled") === "false" || value("api", "schemas") === door
+      ? []
+      : [`[api] schemas should be ${door}: the Data API may show only the mailing list's functions, never the library's tables (or set [api] enabled = false)`];
   const want = [
-    ["api", "enabled", "false", "the Data API must stay off: nothing uses it, and it is the public key's way in"],
     ["auth", "enable_signup", "false", "sign-ups must stay off: no app signs anyone in"],
     ["auth", "enable_anonymous_sign_ins", "false", "anonymous sign-ins must stay off"],
     ["auth.email", "enable_signup", "false", "email sign-ups must stay off"],
     ["auth.email", "enable_confirmations", "true", "an email must be confirmed before it can sign in"],
   ];
-  return want
-    .filter(([s, k, v]) => value(s, k) !== v)
-    .map(([s, k, v, why]) => `[${s}] ${k} should be ${v}: ${why}`);
+  return [
+    ...apiProblems,
+    ...want.filter(([s, k, v]) => value(s, k) !== v).map(([s, k, v, why]) => `[${s}] ${k} should be ${v}: ${why}`),
+  ];
 }
 
 // --- running the command line -------------------------------------------------------------
