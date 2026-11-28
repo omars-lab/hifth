@@ -114,3 +114,18 @@ test("the settings check finds a value saved in the wrong shape, by name only", 
   assert.equal(ok.status, 0, ok.stderr);
   assert.ok(!(ok.stderr + ok.stdout).includes(PASS));
 });
+
+// 2026-11-28: a worktree's plain file was a stale copy, and the check's only advice
+// (re-encrypt) would have written its dead keys over the good committed ones.
+test("a drift names both fixes, because either side may be the stale one", () => {
+  const file = fresh();
+  writeFileSync(file, "CLOUDFLARE_API_TOKEN='made-up-old'\n");
+  const r = spawnSync("python3", [ENVFILE, "compare", file, ".env.encrypted"], {
+    encoding: "utf8",
+    env: { ...process.env, DEC_ENV: "CLOUDFLARE_API_TOKEN='made-up-new'\nASC_KEY_ID='made-up'\n" },
+  });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /make env-encrypt/);
+  assert.match(r.stderr, /make env-bootstrap/);
+  assert.ok(!(r.stderr + r.stdout).includes("made-up-"), "no value is printed");
+});

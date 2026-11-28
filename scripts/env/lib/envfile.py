@@ -164,7 +164,12 @@ def cmd_compare(plain_path, sidecar):
     if differ:
         print(f"  DRIFT      value differs (names only): {', '.join(differ)}", file=sys.stderr)
     if bad or missing or extra or differ:
-        print("             Fix with: make env-encrypt", file=sys.stderr)
+        # Either side can be the stale one, so name both fixes. Re-encrypting a stale
+        # plain file (an old worktree's, say) writes dead keys over the good copy.
+        print(f"             If {plain_path} is the newer one (you just saved a key): make env-encrypt", file=sys.stderr)
+        print(f"             If {sidecar} is the newer one (a pull, or another checkout saved a key):", file=sys.stderr)
+        print(f"               move {plain_path} aside, then make env-bootstrap", file=sys.stderr)
+        print("             Not sure? make cf-tokens says which Cloudflare keys work.", file=sys.stderr)
         return 1
     print(f"  in sync    {plain_path} == {sidecar}  ({len(plain)} keys)")
     return 0
