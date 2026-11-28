@@ -9,6 +9,7 @@ piece of work is for.
 |---|---|---|
 | [A demo good enough to show The Study Quran's team](study-quran-pitch.md) | **current** | 2026-11-09 |
 | [Hifth on the App Store, and able to fix problems fast once it is there](app-store-launch.md) | **current**, beside the pitch | 2026-11-15 |
+| [Hifth's front door at hifth.app: the page, the app at /read, and the Mac-app list](hifth-app.md) | **current**, beside the pitch and the launch | 2026-11-11 |
 
 ## Adding a goal
 

@@ -350,3 +350,23 @@ that says how to get in touch, what to include when something goes wrong (the de
 and what happened), and links the privacy page; with the same safety headers as the front pages,
 a place in the release check's list of pages that must be there, and a test. The plan for the
 App Store launch (a separate session, 2026-11-15) may take this over.
+
+### ⑳ Does the front-page work have a goal page of its own? · **open**
+
+No. The two goal pages are the Study Quran pitch and the App Store launch. The launch page names
+hifth.app's first upload as a step it waits on, but the rest of the front page (the sign-up form, the
+spam check, the list's daily clean-up, the "Hifth has moved" card, publishing from this laptop) sits
+under no goal. So a session working on the front page has nothing to read for what done looks like,
+and nothing records that the session is for the front page except the chat. The owner asked on
+2026-11-28 whether this session's goal was tracked; it was not.
+
+What would answer it:
+
+- **A goal page**, `.claude/goals/hifth-app.md`, with a row in the goals list. It is written
+  after the goal pages are reordered into one outline (another session, branch
+  `next-after-sign-in`), in that outline: a title that asks a question, then the tasks done and
+  open, then how we know the goal is met. The first upload's rows live on this page, and the
+  launch page keeps pointing at it as the step it waits on.
+- **A record of what each session is for.** It was chosen on 2026-11-12 to live in
+  `.claude/data/intent/sessions.jsonl`, written by the intent plugin, but the plugin has no code
+  for it yet and the file does not exist.

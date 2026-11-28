@@ -147,6 +147,8 @@ owner (checked 2026-11-19); "Where the work stands" names the next free item.
    (built, tested, off) (㊲).
 5. **The hifth.app first upload steps:** the Cloudflare key permission, the database step, four
    secrets, and the mail sender. These put the support page and the off-switch's file online.
+   The steps, in order and kept current, are on the front page's own goal page
+   ([hifth-app.md](hifth-app.md), "Waiting on the owner").
 6. **Send one test "Report a problem" from the simulator and say whether it arrived** (㊵).
 7. **Add the Mac to the app's store record.** (Your yes to the Mac store archive came
    2026-11-17; the archive and its installer package are built and checked, and the one new

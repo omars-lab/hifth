@@ -7951,6 +7951,18 @@
       "note": "Fixed 2026-11-17 by the App Store launch's support page (launch-support-page), which took this over. The App Store asks every listing for a support page. hifth.app has none; hello@hifth.app is named only on the privacy page. Add hifth.app/support in English and Arabic (how to reach us, what to include when something goes wrong, a link to the privacy page), with the front pages' safety headers in apps/landing/_headers, a place in the release check's must-have list (.claude/skills/deploy-site/scripts/shipped.mjs), and a test in apps/landing/lib/pages.test.mjs. The App Store launch plan (another session, 2026-11-15) may take this over."
     },
     {
+      "id": "hifth-app-goal-page",
+      "source": {
+        "file": "docs/design/hifth-app-site.md",
+        "item": "⑳"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "feature": "hifth-app-site",
+      "note": "The front-page work has no goal page, and nothing records which session is working on it, so a session can drift off it or overlap another without knowing (the owner asked on 2026-11-28 whether this session's goal was tracked; it was not). Write .claude/goals/hifth-app.md with a row in the goals list, after the other session's reorder of the goal pages (branch next-after-sign-in) merges, in that outline: a question title, the tasks done and open, how we know it is met, checked by make goals. The first upload's rows live there; the launch page points at it. Then the record of what each session is for, chosen 2026-11-12 for .claude/data/intent/sessions.jsonl, which the intent plugin does not write yet. Goal page done 2026-11-28 (.claude/goals/hifth-app.md, listed in the goals README, the launch page's item 5 points at it, make goals passes). Left: the session record, which is the intent plugin's change, in its own repo."
+    },
+    {
       "id": "influence-catalog",
       "source": {
         "file": "docs/research/influences/README.md",
