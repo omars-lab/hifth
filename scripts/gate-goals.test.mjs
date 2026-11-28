@@ -5,9 +5,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkIndex, checkOutline } from "./gate-goals.mjs";
 
@@ -174,4 +174,16 @@ test("the hook: a goal page that is not there says so", () => {
   assert.equal(r.status, 1);
   assert.match(r.stderr, /could not run/);
   assert.match(r.stderr, /g\.md/);
+});
+
+test("run through a symlinked folder, the check still runs instead of passing in silence", () => {
+  const link = join(mkdtempSync(join(tmpdir(), "gate-goals-link-")), "scripts");
+  symlinkSync(dirname(script), link);
+  const bad = tree({ "README.md": "| [G](g.md) |\n", "g.md": GOOD.replace("# Tasks\n", "") });
+  const r = spawnSync("node", [join(link, "gate-goals.mjs")], {
+    encoding: "utf8",
+    env: { ...process.env, HIFTH_GATE_ROOT: bad },
+  });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stderr, /FAIL/);
 });

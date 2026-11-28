@@ -32,7 +32,7 @@
  *
  * HIFTH_GATE_ROOT points the sweep at a made-up tree, for the tests.
  */
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -174,7 +174,9 @@ function hook() {
   }
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+// Compare real paths: run through a symlinked folder, the two spellings differ, and a plain
+// comparison would skip the check and pass in silence.
+if (process.argv[1] && realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1])) {
   if (process.argv.includes("--hook")) hook();
   else sweep();
 }
