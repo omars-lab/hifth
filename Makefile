@@ -629,6 +629,10 @@ use-cases: ## Who uses Hifth and what proves it:  make use-cases  ·  make use-c
 use-cases-doc: ## Re-render docs/use-cases.md (the mermaid map) from docs/use-cases.json
 	@node scripts/build-use-cases.mjs
 
+.PHONY: goals
+goals: ## Check every goal page in .claude/goals/ follows the outline (# Tasks with ## Done and ## Open, then # Measuring Success), and the README lists each one
+	@node scripts/gate-goals.mjs
+
 .PHONY: issues
 issues: ## What is still open, worst first:  make issues  ·  make issues ID=<id>  ·  PITCH=1 or LAUNCH=1 for one goal's items
 	@# docs/issues.json is the source, and it is an index: no titles, no

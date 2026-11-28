@@ -19,36 +19,10 @@ reader chooses to send. No outside company receives anything.
 This goal runs beside the pitch goal, not instead of it. Where the two collide, the pitch build
 stays private and the store build stays the public one.
 
-## What does done look like?
-
-- **Launch-ready:** every launch row in the backlog is closed except the upload itself, and the
-  upload waits only on the two written permissions.
-- **Able to run it:** every other measure below is at its target, so a problem a reader
-  hits can be heard about, traced and fixed within days.
-- **Done:** the app is in the store on all three devices and those measures have held for a month.
-
 ## Are we on it? (checked 2026-11-19)
 
 Not yet: 19 launch rows are open (`make issues LAUNCH=1`). The App Store is still recorded as "not a target", and the
 upload is locked until two rights holders say yes in writing. Everything else goes ahead meanwhile.
-
-Done so far:
-- a store build can never be the private build;
-- the privacy file;
-- the version command;
-- a real archive of the store build, and the export and upload take only an archive that
-  command made, and Apple's own check of it, passed on 2026-11-17 (the owner said yes to the
-  check the same day, ㊷; the upload still waits on the licence);
-- the outside-links test;
-- sound with the silent switch on;
-- the review notes, with a no-connection first launch;
-- the error screen and "Report a problem";
-- sign-in, built on the laptop and switched off (2026-11-18 and 19): Apple's sheet in the app,
-  hifth.app's server code, staying signed in, delete my account, the invite code, the limit on
-  tries, the account section, and the button that keeps a copy of a reader's marks on hifth.app.
-  What is left of it is on the owner's side (the waiting list below) or needs the owner's iPad;
-- the push names every browser test that passed only on its second try (㉕);
-- backups of readers' data, with a restore practised on made-up rows (㉘).
 
 Four facts shape the order:
 
@@ -65,37 +39,44 @@ Four facts shape the order:
 - **Some checks need a device and a person** (the screen-reader walk, the new layout on the
   iPad). They go on the by-hand checklist and are done in batches, never one at a time.
 
-## How we measure progress
+# Tasks
 
-| Measure | What it is | Where it lives |
-|---|---|---|
-| **Launch blockers open** | Backlog rows tagged for the launch that would stop an upload or a review. Goes to zero. | `make issues LAUNCH=1` (rows with `"launch": true` in `docs/issues.json`) |
-| **Owner steps waiting** | Things only the owner can do (emails, sign-in choices, store forms). | The "Waiting on the owner" list below |
-| **Days since a restore was practised** | A backup put back into a scratch database and its rows counted. Under 30. | This page |
-| **Days since the release command ran clean** | Version bump to a built, checked archive, upload still locked. Under 14. | This page |
-| **Unanswered reports and reviews** | Reader reports in the support folder and store reviews with no answer. Zero. | Store reviews: `make app-store-reviews ARGS=pull` (the `store-feedback` skill). Reader reports: the `operate-app` skill's commands, once built |
-| **New crashes** | Crashes from readers' devices not yet in a backlog row. Zero. | The `crash-logs` skill, once it reads readers' crashes |
-| **Unsteady tests** | Tests that passed only on a second try in the last push. Zero. | The push prints them after each browser run; `make second-tries` lists the worst over the last 20 runs (the `testing` skill) |
-| **Skills with a known gap** | Rows still open in the skills table in the plan. Zero. | The plan's stage 9 |
+## Done
 
-The first one is the main measure. The others say whether we could run the app once it is out.
+Built so far, with dates where they were written down:
 
-## The current numbers
+- a store build can never be the private build;
+- the privacy file;
+- the version command;
+- a real archive of the store build, and the export and upload take only an archive that
+  command made, and Apple's own check of it, passed on 2026-11-17 (the owner said yes to the
+  check the same day, ㊷; the upload still waits on the licence);
+- the outside-links test;
+- sound with the silent switch on;
+- the review notes, with a no-connection first launch;
+- the error screen and "Report a problem";
+- sign-in, built on the laptop and switched off (2026-11-18 and 19): Apple's sheet in the app,
+  hifth.app's server code, staying signed in, delete my account, the invite code, the limit on
+  tries, the account section, and the button that keeps a copy of a reader's marks on hifth.app.
+  What is left of it is on the owner's side (the waiting list below) or needs the owner's iPad;
+- the push names every browser test that passed only on its second try (㉕);
+- backups of readers' data, with a restore practised on made-up rows (㉘);
+- sign-in merged to main, everything still switched off (pull request #655, 2026-11-27).
 
-| Measure | Value | As of |
-|---|---|---|
-| Launch blockers open | **20** (2026-11-20, after the thirteenth pass): the tajweed question closed, answered by the owner; the colours stay in with a fallback switch (`NO_TAJWEED=1`), so the tajweed email no longer holds up the upload. Before: **21** (2026-11-20, thirteenth loop pass): unchanged; every line but skills waits on the owner. Before: **21** (2026-11-20, twelfth loop pass): unchanged; the faint picker marks became an open decision with pictures. Before: **21** (2026-11-20, eleventh loop pass): the larger-text trim closed by raising the size limit 220 → 225 KB on a fresh start-up timing run (`text-grow-needs-a-trim`). Before: **22** (2026-11-20, tenth loop pass): unchanged; main merged in, and the larger-text trim was measured again (it now owes 1.5 KB, see `text-grow-needs-a-trim`). Before: **22** (2026-11-20, seventh loop pass): unchanged; the Arabic listing is drafted, but its row stays open on the owner's answers. Before: **22** (2026-11-20, third loop pass, `make issues LAUNCH=1`): unchanged, since the axe row now scans every listed screen but stays open on one colour, and larger text found two more faults to fix before its decision. Before: **22** (2026-11-19, second loop pass). Up from 19 because work was split, not because new faults appeared: the screen-reader walk gave the remaining axe screens and larger text their own rows, and larger text gained a row for the 0.6 KB trim its chosen way needs (`text-grow-needs-a-trim`). Before: **19** (2026-11-19, 15 open, 4 blocked; 9 of them are the owner's). Since 2026-11-17: the retry report ㉕ and the store pictures' clock ㊹ closed; sign-in ㉖, account deletion ㉗ and backups ㉘ are built but stay open on owner steps and the iPad sitting. Before that, **24** of 46 (2026-11-17, after the store reviews ㉜, the download numbers ㉝ and the second key on the release page ㉞ closed; `make issues LAUNCH=1` lists them). Before that, **26**: 24 of the 44 on the launch page, and the two older App Store rows on the licence. Seven added 2026-11-17 by the first walk as Apple's reviewer (㉟ to ㊶); the reviewer walk itself ㉟, the first-open ribbon ㊳, the English sources ㊴, the walk tools' launch settings ㊱ and the English top bar at 320 px ㊶ closed the same day, and the archive with Apple's own check ⑪ later that day. Later still the support page ⑳ and the apps' privacy policy ㉙ closed, and one item was added for linking both from inside the app (㊸), which closed the same day. Of the 26, **7 can get the app turned down at review**, 6 stop the upload itself (four launch-page items and the two older licence rows), and 13 matter once readers have it (the launch page's "Which of these could get the app turned down" sorts them) | 2026-11-17 |
-| Owner steps waiting | **14** items on the list (18 steps, counting sign-in's five separately), ordered by what each frees in "Waiting on the owner". The key file and the accounts database were done 2026-11-18; five sign-in steps were added as sign-in got built (the yes for the marks table, Apple's notice address, the invite codes, the privacy draft's questions, one iPad sitting). Later on 2026-11-19 four were added inside items already listed, which the list had left out: the third email and the website's recitation (item 3), the verse-number ring (item 11), and hearing that the upload makes the team id public (item 1) | 2026-11-19 |
-| Days since a restore was practised | **0**, on made-up rows only (`make hifth-app-backup-drill`: the list, and accounts from the sign-in branch's tables). No real copy yet: that waits on the owner's yes. `make hifth-app-backup-status` re-counts it | 2026-11-19 |
-| Days since the release command ran clean | **2**: the release command was built 2026-11-17, and its archive, export and Apple's check ran clean that day. No run counted since | 2026-11-19 |
-| Unanswered reports and reviews | **0** store reviews, none waiting (read live with the reviews key; the app is not in the store yet). Reader reports have no folder to land in yet | 2026-11-17 |
-| New crashes | none can arrive yet: reading readers' crashes is built (`launch-readers-crashes`), but no build has reached a reader or a test device to send one | 2026-11-19 |
-| Unsteady tests | **0**: the last push ran 2,076 browser tests, every one on its first try (the push names any that needed a second, ㉕) | 2026-11-19 |
-| Skills with a known gap | **0 rows and 9 notes** (thirteenth loop pass, 2026-11-20, after the push: the app-setup row was stale too; the store-listing steps were already in the release guide, and app-setup now points at them). Before: **1 row and 9 notes** (thirteenth loop pass, 2026-11-20: `operate-app` built; the plan's release-app and crash-logs rows were already done; twelve notes folded by two helpers; left: app-setup's store-listing steps). Before: **5 rows and 19 notes** (eleventh loop pass, 2026-11-20: the Nov 14 phone-note-shape note folded into `testing` and `walk-app`; this pass's note added). Before: **5 rows and 19 notes** (tenth loop pass, 2026-11-20: no note folded, this pass's note added). Before: **5 rows and 18 notes** (ninth loop pass, 2026-11-20: the parked list now names the silent switch and crash report checks, with a test that fails when a waiting check is left off; the Nov 14 side-bar note was folded into `deploy-site` and `run-app`; this pass's note was added). Before: **6 rows and 18 notes** (eighth loop pass, 2026-11-20: the three Nov 14 notes on drawer tabs, the iPad feature check and the iPhone walk were folded into `testing` and `walk-app`; this pass's note was added). Before: **6 rows and 20 notes** (seventh loop pass, 2026-11-20: the Nov 13 word-links note was folded into `testing`; this pass's own note was added; one more had been folded in between). Before: **6 rows and 21 notes** (fourth loop pass, 2026-11-20: one note folded, this pass added its own). Before: **6 rows and 21 notes** (third loop pass, 2026-11-20: the two Nov 13 notes and last pass's skill lines were folded, and this pass added its own note). Before: **6 rows and 21 notes** (second loop pass, 2026-11-19). Before: **6 rows and 28 notes**, re-counted 2026-11-19. Of the plan's skills table, `testing`, `deploy-site`, `native-shell` and `walk-app` are done and 6 rows are open; 28 session notes in `docs/retros/` say `folded: no` (this session's own was folded the same day). Before: 9, rows only, not re-counted | 2026-11-19 |
+(Done 2026-11-18: the Sign in with Apple key file, and the accounts database made on hifth.app's
+Cloudflare, its tables in place and empty.)
 
-Update this table on every pass of the loop (`.claude/loop-prompts/operational-readiness.md`).
+(Answered 2026-11-18: the three sign-in choices. A reader's marks follow them; accounts are kept
+by our own small code on hifth.app's Cloudflare with its free database; the copy on our server is
+not locked at first.)
 
-## What is left, by line of work
+(Answered 2026-11-17: Apple may check the exported app before the licence is answered, ㊷; the
+site publishes from this laptop, not from GitHub; the Mac store archive and its certificate
+may be made.)
+
+## Open
+
+### What is left, by line of work
 
 Seven lines of work run side by side. Every open launch row is named in this table; `node
 .claude/skills/issues/scripts/goal-names-every-row.mjs` lists any that are not, and the loop runs
@@ -113,7 +94,7 @@ page" below). Backlog row names are in brackets.
 | **Accounts** | 3 | (Backups, `launch-backups`, are built and the restore practised on made-up rows, 2026-11-19; the first real copy, the schedule, where copies live, how long and whether they are locked are the owner's.) (The privacy policy for what the app keeps today, `launch-app-privacy-policy`, and the info panel's links to it and the support page, `launch-support-links-in-app`, are done.) | Sign-in (`launch-sign-in`) and deleting an account (`launch-account-deletion`) are built on the laptop and switched off (2026-11-18 and 19), tested with stand-ins for Apple, the app and the server. The key file and the real database were done 2026-11-18. What is left is the owner's: hifth.app's upload with sign-in switched on, Apple's notice address, the invite codes, the privacy draft's questions, the yes for the marks table (㉑), then one sitting with the iPad (⑭). (The account words now load only with the account section, ⑳, 2026-11-19, which made room at start-up.) |
 | **Skills and the loop** (no backlog rows; the plan's skills table) | 6 rows, 28 notes | All of it, and it splits well across helper agents (the loop prompt's section 3): the 28 session notes in `docs/retros/` not yet folded into skills, and the plan's open skill rows (`operate-app`, store steps in `app-setup`, the launch checks in `manual-testing`, readers' crashes in `crash-logs`, the rest of `release-app`, every skill's first line) | Nothing blocked |
 
-## What comes next, in order
+### What comes next, in order
 
 Reordered 2026-11-17 after the first walk as Apple's reviewer: what can get the app turned down
 comes before what matters once readers have it, since a turned-down build costs a week.
@@ -141,7 +122,7 @@ comes before what matters once readers have it, since a turned-down build costs 
 The plan has the detail of each step. Items 2 to 6 are built as far as they go without the
 owner (checked 2026-11-19); "Where the work stands" names the next free item.
 
-## Waiting on the owner, most work freed first
+### Waiting on the owner, most work freed first
 
 1. **Upload hifth.app and switch sign-in on there** (item 5 below, plus `SIGN_IN` and
    `APPLE_APP_IDS` on the live project). Frees the first real sign-in, the iPad trials, the site's
@@ -203,18 +184,7 @@ owner (checked 2026-11-19); "Where the work stands" names the next free item.
    the database password in the saved keys (`make env-set NAME=SUPABASE_DB_URL`, in your own
    terminal).
 
-(Done 2026-11-18: the Sign in with Apple key file, and the accounts database made on hifth.app's
-Cloudflare, its tables in place and empty.)
-
-(Answered 2026-11-18: the three sign-in choices. A reader's marks follow them; accounts are kept
-by our own small code on hifth.app's Cloudflare with its free database; the copy on our server is
-not locked at first.)
-
-(Answered 2026-11-17: Apple may check the exported app before the licence is answered, ㊷; the
-site publishes from this laptop, not from GitHub; the Mac store archive and its certificate
-may be made.)
-
-## Where the work stands (2026-11-19)
+### Where the work stands (2026-11-19)
 
 - **Fifth loop pass (2026-11-20):** the fixed larger-text build was walked on the iPhone SE
   simulator. The verse was still covered there: Safari's bars leave the page about 500 px and it
@@ -262,11 +232,14 @@ may be made.)
   way on the SE simulator at its largest size, in Arabic too, then open the decision. The size
   warning also stopped reporting the main folder's old 210 KB limit.
 
-- **Now:** worktree `../hifth-auth`, branch `sign-in-server`, draft pull request #655, intent
-  `launch-sign-in`. The pull request stays a draft until the owner has seen sign-in; it carries
-  sign-in steps 10 to 21, the backups (㉘), the size trim, the account words loading only with
-  the account section (⑳, pushed), and the line for a link that goes nowhere (㊽, backlog row
-  `app-link-it-cannot-place`, 2026-11-19).
+- **Now:** worktree `../hifth-auth`, branch `next-after-sign-in`. Pull request #655 merged on
+  2026-11-27 (main f9857cc8; the publish job passed). It carried sign-in steps 10 to 21, the
+  backups (㉘), the size trim, the account words loading only with the account section (⑳), the
+  line for a link that goes nowhere (㊽) and the no-tajweed store switch (㊲). It had been kept a
+  draft until the owner had seen sign-in; it merged under the standing merge approval with
+  everything still off (the server says "not on yet" until `SIGN_IN=on`, and the store apps
+  show no button until the launch file lists it), so the owner's look now happens on the
+  switched-on server (task d in the deploy-site skill's step 5), not on the pull request.
 - **Done since:** the machine half of the screen-reader walk (⑯) is finished. Apple's
   accessibility check passes on the iPad and on the iPhone 17 simulator (`make app-test
   ONLY=AccessibilityAuditTests`, with `IPAD="iPhone 17"` for the phone; 2026-11-19, no code change
@@ -321,6 +294,56 @@ Older notes, kept for what they say about how things work:
   and two build settings brought it back (159.2 later that day; the numbers table has today's),
   so new code loads after the page is up.
 
+### Tools still to build
+
+| What | Tool | Why |
+|---|---|---|
+| Archive, upload, review, staged release | the `release-app` skill, started 2026-11-16 with the version command | The rest of the release has no command yet |
+| Reading crashes and reports; the fix-in-a-hurry path | new `operate-app` skill | Nothing covers running the app once it is out |
+| The numbers kept up to date | the loop, `.claude/loop-prompts/operational-readiness.md` | A table nobody updates is worse than none |
+
+# Measuring Success
+
+## What does done look like?
+
+- **Launch-ready:** every launch row in the backlog is closed except the upload itself, and the
+  upload waits only on the two written permissions.
+- **Able to run it:** every other measure below is at its target, so a problem a reader
+  hits can be heard about, traced and fixed within days.
+- **Done:** the app is in the store on all three devices and those measures have held for a month.
+
+## How we measure progress
+
+| Measure | What it is | Where it lives |
+|---|---|---|
+| **Launch blockers open** | Backlog rows tagged for the launch that would stop an upload or a review. Goes to zero. | `make issues LAUNCH=1` (rows with `"launch": true` in `docs/issues.json`) |
+| **Owner steps waiting** | Things only the owner can do (emails, sign-in choices, store forms). | The "Waiting on the owner" list below |
+| **Days since a restore was practised** | A backup put back into a scratch database and its rows counted. Under 30. | This page |
+| **Days since the release command ran clean** | Version bump to a built, checked archive, upload still locked. Under 14. | This page |
+| **Unanswered reports and reviews** | Reader reports in the support folder and store reviews with no answer. Zero. | Store reviews: `make app-store-reviews ARGS=pull` (the `store-feedback` skill). Reader reports: the `operate-app` skill's commands, once built |
+| **New crashes** | Crashes from readers' devices not yet in a backlog row. Zero. | The `crash-logs` skill, once it reads readers' crashes |
+| **Unsteady tests** | Tests that passed only on a second try in the last push. Zero. | The push prints them after each browser run; `make second-tries` lists the worst over the last 20 runs (the `testing` skill) |
+| **Skills with a known gap** | Rows still open in the skills table in the plan. Zero. | The plan's stage 9 |
+
+The first one is the main measure. The others say whether we could run the app once it is out.
+
+## The current numbers
+
+| Measure | Value | As of |
+|---|---|---|
+| Launch blockers open | **20** (2026-11-20, after the thirteenth pass): the tajweed question closed, answered by the owner; the colours stay in with a fallback switch (`NO_TAJWEED=1`), so the tajweed email no longer holds up the upload. Before: **21** (2026-11-20, thirteenth loop pass): unchanged; every line but skills waits on the owner. Before: **21** (2026-11-20, twelfth loop pass): unchanged; the faint picker marks became an open decision with pictures. Before: **21** (2026-11-20, eleventh loop pass): the larger-text trim closed by raising the size limit 220 → 225 KB on a fresh start-up timing run (`text-grow-needs-a-trim`). Before: **22** (2026-11-20, tenth loop pass): unchanged; main merged in, and the larger-text trim was measured again (it now owes 1.5 KB, see `text-grow-needs-a-trim`). Before: **22** (2026-11-20, seventh loop pass): unchanged; the Arabic listing is drafted, but its row stays open on the owner's answers. Before: **22** (2026-11-20, third loop pass, `make issues LAUNCH=1`): unchanged, since the axe row now scans every listed screen but stays open on one colour, and larger text found two more faults to fix before its decision. Before: **22** (2026-11-19, second loop pass). Up from 19 because work was split, not because new faults appeared: the screen-reader walk gave the remaining axe screens and larger text their own rows, and larger text gained a row for the 0.6 KB trim its chosen way needs (`text-grow-needs-a-trim`). Before: **19** (2026-11-19, 15 open, 4 blocked; 9 of them are the owner's). Since 2026-11-17: the retry report ㉕ and the store pictures' clock ㊹ closed; sign-in ㉖, account deletion ㉗ and backups ㉘ are built but stay open on owner steps and the iPad sitting. Before that, **24** of 46 (2026-11-17, after the store reviews ㉜, the download numbers ㉝ and the second key on the release page ㉞ closed; `make issues LAUNCH=1` lists them). Before that, **26**: 24 of the 44 on the launch page, and the two older App Store rows on the licence. Seven added 2026-11-17 by the first walk as Apple's reviewer (㉟ to ㊶); the reviewer walk itself ㉟, the first-open ribbon ㊳, the English sources ㊴, the walk tools' launch settings ㊱ and the English top bar at 320 px ㊶ closed the same day, and the archive with Apple's own check ⑪ later that day. Later still the support page ⑳ and the apps' privacy policy ㉙ closed, and one item was added for linking both from inside the app (㊸), which closed the same day. Of the 26, **7 can get the app turned down at review**, 6 stop the upload itself (four launch-page items and the two older licence rows), and 13 matter once readers have it (the launch page's "Which of these could get the app turned down" sorts them) | 2026-11-17 |
+| Owner steps waiting | **14** items on the list (18 steps, counting sign-in's five separately), ordered by what each frees in "Waiting on the owner". The key file and the accounts database were done 2026-11-18; five sign-in steps were added as sign-in got built (the yes for the marks table, Apple's notice address, the invite codes, the privacy draft's questions, one iPad sitting). Later on 2026-11-19 four were added inside items already listed, which the list had left out: the third email and the website's recitation (item 3), the verse-number ring (item 11), and hearing that the upload makes the team id public (item 1) | 2026-11-19 |
+| Days since a restore was practised | **0**, on made-up rows only (`make hifth-app-backup-drill`: the list, and accounts from the sign-in branch's tables). No real copy yet: that waits on the owner's yes. `make hifth-app-backup-status` re-counts it | 2026-11-19 |
+| Days since the release command ran clean | **2**: the release command was built 2026-11-17, and its archive, export and Apple's check ran clean that day. No run counted since | 2026-11-19 |
+| Unanswered reports and reviews | **0** store reviews, none waiting (read live with the reviews key; the app is not in the store yet). Reader reports have no folder to land in yet | 2026-11-17 |
+| New crashes | none can arrive yet: reading readers' crashes is built (`launch-readers-crashes`), but no build has reached a reader or a test device to send one | 2026-11-19 |
+| Unsteady tests | **0**: the last push ran 2,076 browser tests, every one on its first try (the push names any that needed a second, ㉕) | 2026-11-19 |
+| Skills with a known gap | **0 rows and 9 notes** (thirteenth loop pass, 2026-11-20, after the push: the app-setup row was stale too; the store-listing steps were already in the release guide, and app-setup now points at them). Before: **1 row and 9 notes** (thirteenth loop pass, 2026-11-20: `operate-app` built; the plan's release-app and crash-logs rows were already done; twelve notes folded by two helpers; left: app-setup's store-listing steps). Before: **5 rows and 19 notes** (eleventh loop pass, 2026-11-20: the Nov 14 phone-note-shape note folded into `testing` and `walk-app`; this pass's note added). Before: **5 rows and 19 notes** (tenth loop pass, 2026-11-20: no note folded, this pass's note added). Before: **5 rows and 18 notes** (ninth loop pass, 2026-11-20: the parked list now names the silent switch and crash report checks, with a test that fails when a waiting check is left off; the Nov 14 side-bar note was folded into `deploy-site` and `run-app`; this pass's note was added). Before: **6 rows and 18 notes** (eighth loop pass, 2026-11-20: the three Nov 14 notes on drawer tabs, the iPad feature check and the iPhone walk were folded into `testing` and `walk-app`; this pass's note was added). Before: **6 rows and 20 notes** (seventh loop pass, 2026-11-20: the Nov 13 word-links note was folded into `testing`; this pass's own note was added; one more had been folded in between). Before: **6 rows and 21 notes** (fourth loop pass, 2026-11-20: one note folded, this pass added its own). Before: **6 rows and 21 notes** (third loop pass, 2026-11-20: the two Nov 13 notes and last pass's skill lines were folded, and this pass added its own note). Before: **6 rows and 21 notes** (second loop pass, 2026-11-19). Before: **6 rows and 28 notes**, re-counted 2026-11-19. Of the plan's skills table, `testing`, `deploy-site`, `native-shell` and `walk-app` are done and 6 rows are open; 28 session notes in `docs/retros/` say `folded: no` (this session's own was folded the same day). Before: 9, rows only, not re-counted | 2026-11-19 |
+
+Update this table on every pass of the loop (`.claude/loop-prompts/operational-readiness.md`).
+
+# How we work on it
+
 ## The tools that make this repeatable
 
 ### Already there: use these
@@ -339,14 +362,6 @@ Older notes, kept for what they say about how things work:
 | Store reviews, with answers sent only on the owner's yes | `store-feedback` skill, `make app-store-reviews` |
 | Downloads, updates and downloads again from Apple's daily reports | `store-numbers` skill, `make app-store-numbers` |
 
-### To build
-
-| What | Tool | Why |
-|---|---|---|
-| Archive, upload, review, staged release | the `release-app` skill, started 2026-11-16 with the version command | The rest of the release has no command yet |
-| Reading crashes and reports; the fix-in-a-hurry path | new `operate-app` skill | Nothing covers running the app once it is out |
-| The numbers kept up to date | the loop, `.claude/loop-prompts/operational-readiness.md` | A table nobody updates is worse than none |
-
 ## How to use this page
 
 - Before picking launch work, ask: does it close a launch blocker, or make a measure above
@@ -356,5 +371,7 @@ Older notes, kept for what they say about how things work:
   "Waiting on the owner" and its backlog row, and move on. Ask the owner only when every line of
   work is blocked, in one list, except a block on weeks of work, which is named early.
 - Update "The current numbers", "What is left" and "Where the work stands" on every pass.
+- When a piece of work is finished, add it to "Done" in the same turn, with the date, and take it
+  out of "Open"; a new piece the work turns up goes under "Open".
 - When the app is out and the measures hold for a month, mark this goal **done** at the top and
   in the README.
