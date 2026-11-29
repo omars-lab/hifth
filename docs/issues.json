@@ -7968,11 +7968,12 @@
         "file": "docs/issues/goal-pages-two-outlines.md",
         "item": "①"
       },
-      "status": "open",
+      "status": "fixed",
+      "closedBy": "scripts/gate-goals.test.mjs",
       "severity": "question",
       "owner": "user",
       "feature": "ci-and-gates",
-      "note": "Found 2026-11-29. The plugin's goal check is off here, so nothing breaks today. Owner's call: move the three goal pages to the plugin's outline (adds Blockers, moves the 'are we on it' and 'how we work on it' parts off the pages), or widen the plugin's outline for every repo. Then make the two checks agree, and tell the front-page session, which wrote its page to the current outline."
+      "note": "Found 2026-11-29. The plugin's goal check is off here, so nothing breaks today. Owner's call: move the three goal pages to the plugin's outline (adds Blockers, moves the 'are we on it' and 'how we work on it' parts off the pages), or widen the plugin's outline for every repo. Then make the two checks agree, and tell the front-page session, which wrote its page to the current outline. FIXED 2026-11-29: the owner chose the plugin's outline. All three pages now have a # Goal: title and # Blockers; the 'are we on it' and 'how to use this page' parts stayed as ### sections under the title. gate-goals.mjs refuses exactly what the plugin's check refuses, plus Hifth's own README-lists-every-page rule. The plugin's check now skips the goals README (task-management-manager 1.7.1)."
     },
     {
       "id": "influence-catalog",

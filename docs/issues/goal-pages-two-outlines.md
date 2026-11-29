@@ -25,7 +25,7 @@ only.
 
 ## Open questions, and what would answer each
 
-### ① Hifth's goal pages use a looser outline than the plugin's, and the plugin's check refuses all three · **open**
+### ① Hifth's goal pages use a looser outline than the plugin's, and the plugin's check refuses all three · **fixed**
 
 On 2026-11-29 the plugin's checker (`check_goal_outline.py --all`) refused all three goal pages.
 They have three kinds of heading it does not allow:
@@ -50,3 +50,12 @@ stand would refuse every goal-page edit.
    way to the plugin's check or is changed to match it.
 2. **The plugin's outline is widened** to allow free sections after Measuring Success and `###`
    detail under it, and to skip `README.md`. That change happens in the plugin, for every repo.
+
+**Answered 2026-11-29: the first way.** The owner chose the plugin's outline, and said that where it
+falls short, the plugin is changed. All three pages moved to it: a `# Goal:` title, the old question
+kept as the first line, "are we on it" and "how to use this page" as `###` sections under the
+title, the waiting-on-the-owner lists as `# Blockers` → `## Open`, and the `##` parts of Measuring
+Success as `###`. `gate-goals.mjs` now refuses exactly what the plugin's check refuses, and keeps
+one rule of Hifth's own: the goals README lists every goal page. The one gap found in the plugin,
+counting the README as a goal, was fixed there (task-management-manager 1.7.1); its tests cover the
+full check and the edit hook.
