@@ -3,22 +3,28 @@
  * Gate: every goal page in .claude/goals/ follows one outline.
  *
  * The owner asked (2026-11-28) for each goal to have its own page, each page laid
- * out the same way, and a check that holds them to it, so a session finds what is
- * done, what is still open and how we know the goal is met in the same place on
- * every page. The outline:
+ * out the same way, and a check that holds them to it. On 2026-11-29 the owner chose
+ * the outline of the task-management plugin's track-goals skill, the same in every
+ * repo, so this check refuses exactly what that skill's check refuses:
  *
- *   # <the page's title, a question>       first line
- *   ...anything: the goal, are we on it
+ *   # Goal: <the goal in plain words>      first line; a line or two on why under it
  *   # Tasks
- *   ## Done                                 what is finished, never empty
- *   ## Open                                 what is left, never empty
- *   # Measuring Success                     how we know the goal is met, never empty
- *   # ...anything else (how we work on it)
+ *   ## Done
+ *   ## Open
+ *   # Blockers
+ *   ## Addressed
+ *   ## Open
+ *   # Measuring Success
  *
- * Tasks comes before Measuring Success, Done before Open, and Tasks holds no other
- * second-level heading (third-level ones under Done or Open are fine). Headings
- * inside code blocks do not count. README.md is the index, not a goal: every goal
- * page must be linked from it, and every page it links must be there.
+ * Those # and ## headings, in that order, and no others; ### and deeper are free.
+ * Every one has words under it ("- None yet." counts), except Tasks and Blockers,
+ * whose ## sections carry them. Headings inside code blocks do not count. One rule
+ * is this repo's own: README.md is the index, not a goal; every goal page must be
+ * linked from it, and every page it links must be there.
+ *
+ * It is written in JavaScript, not the plugin's Python, so the commit check runs it
+ * on any copy of the repo, with or without the plugin installed. Change the outline
+ * in the plugin first, then here.
  *
  *   node scripts/gate-goals.mjs           check every goal page (make goals, the commit check)
  *   node scripts/gate-goals.mjs --hook    a Claude Code hook after an edit: reads the hook's
@@ -36,84 +42,51 @@ import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const TASKS = "# Tasks";
-const DONE = "## Done";
-const OPEN = "## Open";
-const SUCCESS = "# Measuring Success";
-
-/** The headings of a page, outside code blocks: [{ level, text, line, body }] */
-function headings(text) {
-  const lines = text.split("\n");
-  const out = [];
-  let fenced = false;
-  lines.forEach((line, i) => {
-    if (/^\s*(```|~~~)/.test(line)) fenced = !fenced;
-    if (fenced) return;
-    const m = line.match(/^(#{1,6}) (.+?)\s*$/);
-    if (m) out.push({ level: m[1].length, text: `${m[1]} ${m[2]}`, line: i + 1, body: false });
-    else if (line.trim() && out.length) out[out.length - 1].body = true;
-  });
-  return out;
-}
+// [level, title] in order; the goal's own title is checked by its "Goal: " start.
+const OUTLINE = [
+  [1, null],
+  [1, "Tasks"],
+  [2, "Done"],
+  [2, "Open"],
+  [1, "Blockers"],
+  [2, "Addressed"],
+  [2, "Open"],
+  [1, "Measuring Success"],
+];
+// A # heading whose ## sections carry the words needs none of its own.
+const PARENTS = new Set(["Tasks", "Blockers"]);
+export const WANT = OUTLINE.map(([lvl, t]) => `${"#".repeat(lvl)} ${t ?? "Goal: <the goal>"}`).join("\n");
 
 /** What is wrong with one goal page's outline; an empty list when nothing is. */
 export function checkOutline(text) {
-  const problems = [];
-  const firstLine = text.split("\n").find((l) => l.trim()) ?? "";
-  if (!/^# \S/.test(firstLine)) problems.push('the first line must be the page\'s title, a "# " heading');
-
-  const hs = headings(text);
-  const find = (want) => hs.filter((h) => h.text === want);
-  const one = (want, why) => {
-    const found = find(want);
-    if (found.length === 0) problems.push(`no "${want}" heading: add one (${why})`);
-    if (found.length > 1) problems.push(`"${want}" is written more than once (lines ${found.map((h) => h.line).join(", ")})`);
-    return found[0];
-  };
-  const tasks = one(TASKS, 'with "## Done" and "## Open" under it');
-  const success = one(SUCCESS, "how we know the goal is met");
-  if (tasks && success && success.line < tasks.line) problems.push(`"${TASKS}" must come before "${SUCCESS}"`);
-
-  // Everything between "# Tasks" and the next top heading belongs to it.
-  let done, open;
-  if (tasks) {
-    const start = hs.indexOf(tasks);
-    const rest = hs.slice(start + 1);
-    const end = rest.findIndex((h) => h.level === 1);
-    const under = end === -1 ? rest : rest.slice(0, end);
-    for (const h of under.filter((h) => h.level === 2)) {
-      if (h.text !== DONE && h.text !== OPEN)
-        problems.push(`"${h.text}" (line ${h.line}) sits under "${TASKS}", which holds only "${DONE}" and "${OPEN}"; make it a "###" under one of them, or move it`);
-    }
-    for (const want of [DONE, OPEN]) {
-      const inside = under.filter((h) => h.text === want);
-      const anywhere = find(want);
-      if (inside.length === 0)
-        problems.push(
-          anywhere.length
-            ? `"${want}" (line ${anywhere[0].line}) must sit under "${TASKS}"`
-            : `no "${want}" heading under "${TASKS}": add one`,
-        );
-      if (inside.length > 1) problems.push(`"${want}" is written more than once under "${TASKS}"`);
-      if (want === DONE) done = inside[0];
-      else open = inside[0];
-    }
-    if (done && open && open.line < done.line) problems.push(`"${DONE}" must come before "${OPEN}"`);
+  const found = []; // { level, title, line, words }
+  let fenced = false;
+  const lines = text.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (line.startsWith("```")) fenced = !fenced;
+    const m = fenced ? null : line.match(/^(#{1,2}) (.+?)\s*$/);
+    if (m) found.push({ level: m[1].length, title: m[2], line: i + 1, words: 0 });
+    else if (found.length && line.trim()) found[found.length - 1].words++;
+    else if (!found.length && line.trim())
+      return [`line ${i + 1}: words before the first heading; the page starts with "# Goal: …"`];
   }
-
-  // A section is empty when neither it nor any heading under it has words.
-  const empty = (h) => {
-    if (!h) return false;
-    const i = hs.indexOf(h);
-    const below = [];
-    for (const next of hs.slice(i + 1)) {
-      if (next.level <= h.level) break;
-      below.push(next);
-    }
-    return !h.body && !below.some((b) => b.body);
-  };
-  for (const h of [done, open, success])
-    if (empty(h)) problems.push(`"${h.text}" (line ${h.line}) is empty: write what belongs there, or "Nothing yet."`);
+  const fits =
+    found.length === OUTLINE.length &&
+    found.every((h, i) => h.level === OUTLINE[i][0] && (OUTLINE[i][1] === null || h.title === OUTLINE[i][1]));
+  if (!fits) {
+    const seen = found.map((h) => `  line ${h.line}: ${"#".repeat(h.level)} ${h.title}`).join("\n") || "  (none)";
+    return [
+      `the # and ## headings do not match the goal outline (### and deeper are free).\nExpected, in this order:\n${WANT}\nFound:\n${seen}`,
+    ];
+  }
+  const problems = [];
+  const title = found[0].title;
+  if (!title.startsWith("Goal: ") || title.length <= "Goal: ".length)
+    problems.push(`line ${found[0].line}: the title is "# Goal: <the goal>", not "# ${title}"`);
+  for (const h of found)
+    if (h.words === 0 && !PARENTS.has(h.title))
+      problems.push(`line ${h.line}: "${"#".repeat(h.level)} ${h.title}" is empty; write "- None yet." if there is nothing`);
   return problems;
 }
 
@@ -167,7 +140,7 @@ function hook() {
   const problems = checkOutline(readFileSync(file, "utf8"));
   if (problems.length) {
     console.error(
-      `${basename(file)} is out of the goal page outline (# Tasks with ## Done and ## Open, then # Measuring Success):\n` +
+      `${basename(file)} is out of the goal page outline (the task-management plugin's track-goals outline):\n` +
         problems.map((p) => `  - ${p}`).join("\n"),
     );
     process.exit(2);
