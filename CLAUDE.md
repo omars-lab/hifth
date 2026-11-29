@@ -26,14 +26,17 @@ If a task does not move the pitch forward, it is not urgent right now. When in d
 the thing that will make a scholar lean in.
 
 Each goal has its own file in `.claude/goals/`, listed in its `README.md`: today the pitch
-(`study-quran-pitch.md`) and the App Store launch beside it (`app-store-launch.md`). Every goal
-page has the same outline, `# Tasks` with `## Done` and `## Open`, then `# Measuring Success`
-(how we know the goal is met); `make goals` and a hook on each edit hold them to it. Read the
-current goals before picking work, and update their numbers when a walk runs.
+(`study-quran-pitch.md`), the App Store launch beside it (`app-store-launch.md`) and the
+hifth.app front page (`hifth-app.md`). Every goal page has the task-management plugin's outline
+(its `track-goals` skill): `# Goal: …`, `# Tasks` with `## Done` and `## Open`, `# Blockers`
+with `## Addressed` and `## Open`, then `# Measuring Success` (how we know the goal is met).
+`make goals` and a hook on each edit hold them to it. Read the current goals before picking
+work, and update their numbers when a walk runs.
 
 **Track work against a goal.** Every piece of work names the goal it serves before it starts.
-When it is done, the same turn moves it from that goal's "Open" to its "Done", with the date,
-and updates the goal's numbers under "Measuring Success" if it moved them. Backlog rows carry the
+When it is done, the same turn moves it from that goal's tasks "Open" to its "Done", with the
+date, and updates the goal's numbers under "Measuring Success" if it moved them. A block found
+goes under the goal's "Blockers", "Open" the same day, and moves to "Addressed" when it clears. Backlog rows carry the
 link too: `"pitch": true` or `"launch": true`. Work that serves no goal is said out loud as
 such, and it waits unless the owner asks for it. A new goal gets its own page before work on it
 starts.

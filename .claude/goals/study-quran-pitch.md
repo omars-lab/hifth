@@ -1,4 +1,6 @@
-# What are we trying to do right now, and how do we know we are getting there?
+# Goal: A demo good enough to show The Study Quran's team, so that they want to work with us
+
+*The question this page answers: What are we trying to do right now, and how do we know we are getting there?*
 
 *Written 2026-11-09, when the owner asked "what would you say our current goal is and how can
 we measure progress?" Status: **current goal**. Read this at the start of a session, before
@@ -7,7 +9,7 @@ picking work. The list of all goals is [README.md](README.md).*
 *Name: `study-quran-pitch`. Plans that serve it: `open-work-2026-11`. Use cases it is measured
 by: the ones the six-passage walk covers, under "How we measure progress" below.*
 
-## The goal
+### The goal
 
 **A demo good enough to show The Study Quran's team, so that they want to work with us.**
 
@@ -15,7 +17,7 @@ A few verses done beautifully on the iPad, with their own commentary beside the 
 shown privately in a room. How deep the impression is matters more than how much is covered.
 The long version is the top of the repo's `CLAUDE.md`.
 
-## Are we on it? (checked 2026-11-09)
+### Are we on it? (checked 2026-11-09)
 
 Partly. The last few days went mostly into Apple setup: the membership, the app ID, TestFlight,
 the licence brief, HomePod and Siri, the paid features, sharing between readers.
@@ -28,6 +30,15 @@ the licence brief, HomePod and Siri, the paid features, sharing between readers.
 
 Of the 119 open backlog items that day, the guess is fewer than 20 sit on the path a scholar
 would actually see.
+
+### How to use this page
+
+- Before picking work, ask: does it make the pitch walk pass, or fix a fault on it? If not, it
+  waits, unless the owner says otherwise.
+- When a step is finished, move it from "Open" to "Done" in the same turn, with the date; a new
+  step the work turns up goes under "Open".
+- When this goal is met or replaced (say, after the meeting), mark it **done** at the top and
+  in the README, and start a new file for the next goal. Don't write the new goal in this file.
 
 # Tasks
 
@@ -72,9 +83,21 @@ The steps below are the ones no single row holds.
 | **A reminder at the start of a session** | A SessionStart hook that prints this goal's current numbers and asks, with AskUserQuestion, if the session's planned work is on the pitch path | Stops the drift into setup work that this page was written to catch |
 | **A goals skill, if this pattern sticks** | A small skill that reads `.claude/goals/`, says which goal is current, and shows its numbers | Only once there is a second goal; until then this page and the README are enough |
 
+# Blockers
+
+## Addressed
+
+- None recorded yet.
+
+## Open
+
+- **The owner's iPad on the cable**, for the walk checks that only the real iPad can answer
+  (most of the open pitch faults wait on it; see "The current numbers" below).
+- **The owner's answers to the open settings questions** on the pitch path (`make issues PITCH=1`).
+
 # Measuring Success
 
-## How we measure progress
+### How we measure progress
 
 | Measure | What it is | Where it lives |
 |---|---|---|
@@ -85,7 +108,7 @@ The steps below are the ones no single row holds.
 
 The first one is the main measure. The other three explain why it passes or fails.
 
-## The current numbers
+### The current numbers
 
 | Measure | Value | As of |
 |---|---|---|
@@ -98,15 +121,13 @@ The first one is the main measure. The other three explain why it passes or fail
 
 Update this table whenever a walk is run or the backlog is tagged, so it shows the trend.
 
-# How we work on it
-
-## The tools that make this repeatable
+### The tools that make this repeatable
 
 The measuring only means something if it is done the same way every time. So each step runs
 through a Claude tool (a skill, a hook, a make command) rather than by memory. Some exist
 already; some still have to be built, and building them is part of the goal.
 
-### Already there: use these
+#### Already there: use these
 
 | Step | Tool | What it does for this goal |
 |---|---|---|
@@ -119,12 +140,3 @@ already; some still have to be built, and building them is part of the goal.
 | A choice that is felt, not read | `design-iterate` skill, `decide` skill | Builds the options live so the owner chooses by trying them; records the choice |
 | Show something that moves | `record-demo` skill | A GIF or video of a turn or a drawer, for the owner to judge |
 | Comments on a page | `development-manager:answer-page-comments` skill | The owner's comments on local pages turn into fixes |
-
-## How to use this page
-
-- Before picking work, ask: does it make the pitch walk pass, or fix a fault on it? If not, it
-  waits, unless the owner says otherwise.
-- When a step is finished, move it from "Open" to "Done" in the same turn, with the date; a new
-  step the work turns up goes under "Open".
-- When this goal is met or replaced (say, after the meeting), mark it **done** at the top and
-  in the README, and start a new file for the next goal. Don't write the new goal in this file.

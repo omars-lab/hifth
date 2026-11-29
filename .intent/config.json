@@ -25,6 +25,7 @@
     },
     "person": { "file": "docs/use-cases.json", "list": "actors", "id": "id", "says": "what", "title": "name" },
     "feature": { "file": "docs/map.json", "list": "features", "id": "id", "files": { "field": "entry", "key": "file" } },
-    "plan": { "glob": ".claude/plans/*.md" }
+    "plan": { "glob": ".claude/plans/*.md" },
+    "goal": { "glob": ".claude/goals/*.md", "except": ["README"] }
   }
 }

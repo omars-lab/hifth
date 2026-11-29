@@ -7960,7 +7960,20 @@
       "severity": "risk",
       "owner": "agent",
       "feature": "hifth-app-site",
-      "note": "The front-page work has no goal page, and nothing records which session is working on it, so a session can drift off it or overlap another without knowing (the owner asked on 2026-11-28 whether this session's goal was tracked; it was not). Write .claude/goals/hifth-app.md with a row in the goals list, after the other session's reorder of the goal pages (branch next-after-sign-in) merges, in that outline: a question title, the tasks done and open, how we know it is met, checked by make goals. The first upload's rows live there; the launch page points at it. Then the record of what each session is for, chosen 2026-11-12 for .claude/data/intent/sessions.jsonl, which the intent plugin does not write yet. Goal page done 2026-11-28 (.claude/goals/hifth-app.md, listed in the goals README, the launch page's item 5 points at it, make goals passes). Left: the session record, which is the intent plugin's change, in its own repo."
+      "note": "The front-page work has no goal page, and nothing records which session is working on it, so a session can drift off it or overlap another without knowing (the owner asked on 2026-11-28 whether this session's goal was tracked; it was not). Write .claude/goals/hifth-app.md with a row in the goals list, after the other session's reorder of the goal pages (branch next-after-sign-in) merges, in that outline: a question title, the tasks done and open, how we know it is met, checked by make goals. The first upload's rows live there; the launch page points at it. Then the record of what each session is for, chosen 2026-11-12 for .claude/data/intent/sessions.jsonl, which the intent plugin does not write yet. Goal page done 2026-11-28 (.claude/goals/hifth-app.md, listed in the goals README, the launch page's item 4 under Blockers, Open points at it, make goals passes; reshaped to the plugin's goal outline 2026-11-29). Left: the session record. Handed to the restructure-goal-pages session on 2026-11-29 by the front-page session. Found already built in the intent plugin on 2026-11-12 (intent focus, one line per session in .claude/data/intent/sessions.jsonl, ids only; a session-start question when nothing is recorded, switchable off per repo) but never landed; landing it as intent-manager 1.9.0. Then in Hifth: a goal kind in .intent/config.json (the goal pages, leaving out the README), a .gitattributes line so two branches' session lines merge, the installed plugin updated, and one real intent focus call that writes a line. Done 2026-11-29: intent-manager 1.9.0 is on the plugin repo's main; the goal kind and the merge line are in; intent focus app-store-launch wrote this session's line, and intent focus README is refused. Left: the laptop's installed intent is still 1.8.2, because the plugin repo's main copy, which plugins install from, sits on another session's branch (watch-beside-the-work, one commit not yet pushed); once that copy is back on main, update the plugin and run intent focus with the installed command."
+    },
+    {
+      "id": "goal-pages-two-outlines",
+      "source": {
+        "file": "docs/issues/goal-pages-two-outlines.md",
+        "item": "①"
+      },
+      "status": "fixed",
+      "closedBy": "scripts/gate-goals.test.mjs",
+      "severity": "question",
+      "owner": "user",
+      "feature": "ci-and-gates",
+      "note": "Found 2026-11-29. The plugin's goal check is off here, so nothing breaks today. Owner's call: move the three goal pages to the plugin's outline (adds Blockers, moves the 'are we on it' and 'how we work on it' parts off the pages), or widen the plugin's outline for every repo. Then make the two checks agree, and tell the front-page session, which wrote its page to the current outline. FIXED 2026-11-29: the owner chose the plugin's outline. All three pages now have a # Goal: title and # Blockers; the 'are we on it' and 'how to use this page' parts stayed as ### sections under the title. gate-goals.mjs refuses exactly what the plugin's check refuses, plus Hifth's own README-lists-every-page rule. The plugin's check now skips the goals README (task-management-manager 1.7.1)."
     },
     {
       "id": "influence-catalog",

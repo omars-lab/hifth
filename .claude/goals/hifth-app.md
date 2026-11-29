@@ -1,8 +1,10 @@
-# Can a reader find Hifth at hifth.app, open it, and hear when the Mac app is out?
+# Goal: Hifth's front door at hifth.app: the page, the app at /read, and the Mac-app list
+
+*The question this page answers: Can a reader find Hifth at hifth.app, open it, and hear when the Mac app is out?*
 
 **Status: current**, beside the pitch and the App Store launch. Started 2026-11-11.
 
-## The goal
+### The goal
 
 hifth.app is Hifth's front door. A reader who types it sees what Hifth is for, opens the web app
 at hifth.app/read, and can leave an email to hear when the Mac app ships. A reader still at the
@@ -13,14 +15,25 @@ says.
 This is not on the pitch's path: a Study Quran scholar never sees it. It is here because the owner
 asked for it, and because the App Store launch waits on its first upload: the support page, the
 citations page, the off-switch's file and the file that tells Apple which links open the app all
-go live with that upload (see `app-store-launch.md`, "Waiting on the owner", item 5).
+go live with that upload (see `app-store-launch.md`, "Blockers, Open", item 5).
 
-## Are we on it? (checked 2026-11-28)
+### Are we on it? (checked 2026-11-28)
 
 Everything a session can build is built and checked on this laptop. Nothing is live. Each line of
 work left is waiting on the owner: the keys, the database step, the spam-check permission, and an
 OK to deploy. A session on this goal works around those blocks (a build behind a switch that is
 off, a local stand-in) and does not drift to other goals while it waits.
+
+### How to use this page
+
+- A session on the front page reads this page first, and names this goal before its first
+  commit (`intent start <backlog row>`).
+- Take the next item in "What comes next" that is not waiting on the owner. When all are, say so
+  once, in one list, and stop rather than drifting to another goal.
+- When a piece of work is finished, add it to "Done" in the same turn, with the date, and take it
+  out of "Open". Update "The current numbers" on every pass.
+- When every "done looks like" line holds live for a week, mark this goal **done** here and in
+  the README.
 
 # Tasks
 
@@ -89,7 +102,16 @@ retiring the old address (`retire-old-app-address`), which features cost money
 (`hifth-paid-features`), and moving the domain's registration after about 2027-01-09
 (`hifth-app-domain`).
 
-### Waiting on the owner, most work freed first
+# Blockers
+
+## Addressed
+
+- The site project, the three Sign in with Apple values and the sign-in code are in place
+  (by 2026-11-28).
+
+## Open
+
+Most work freed first.
 
 1. The first upload's four steps, as `make hifth-app-ready` listed them on 2026-11-28. These free
    items 3 to 8 above, and the App Store launch's support and citations pages:
@@ -107,7 +129,7 @@ retiring the old address (`retire-old-app-address`), which features cost money
 
 # Measuring Success
 
-## What does done look like?
+### What does done look like?
 
 - hifth.app and hifth.app/read answer, from a release made on this laptop, and look right in
   Firefox and Chrome at 1280 and 390 px.
@@ -116,12 +138,12 @@ retiring the old address (`retire-old-app-address`), which features cost money
 - A reader at the old address is told, and three marks carried arrive as three.
 - The privacy page names every place an address goes.
 
-## How we measure progress
+### How we measure progress
 
 Count the front-page rows in the backlog (feature `hifth-app-site` and the rows named above) by
 state, and count the five "done" lines above that hold on the live site.
 
-## The current numbers
+### The current numbers
 
 | Measure | 2026-11-28 |
 |---|---|
@@ -131,9 +153,7 @@ state, and count the five "done" lines above that hold on the live site.
 | Later, blocked | 9 |
 | "Done looks like" lines holding live | 0 of 5 |
 
-# How we work on it
-
-## The tools that make this repeatable
+### The tools that make this repeatable
 
 | Step | Tool |
 |---|---|
@@ -149,14 +169,3 @@ state, and count the five "done" lines above that hold on the live site.
 | Track the work | `issues` skill, `docs/issues.json`, `make issues-doc tasks-doc` |
 | Fix with a test | `testing` skill |
 | A choice to record | `decide` skill |
-
-## How to use this page
-
-- A session on the front page reads this page first, and names this goal before its first
-  commit (`intent start <backlog row>`).
-- Take the next item in "What comes next" that is not waiting on the owner. When all are, say so
-  once, in one list, and stop rather than drifting to another goal.
-- When a piece of work is finished, add it to "Done" in the same turn, with the date, and take it
-  out of "Open". Update "The current numbers" on every pass.
-- When every "done looks like" line holds live for a week, mark this goal **done** here and in
-  the README.

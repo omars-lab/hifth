@@ -123,7 +123,7 @@ Someone memorising the Qur'an, holding a phone, usually mid-revision. Every gest
 | | |
 |---|---|
 | happens in | [`packages/core/src/gestures.ts:64`](../packages/core/src/gestures.ts#L64) — `LONG_PRESS_MS` |
-| happens in | [`apps/web/src/components/PageStage.tsx:1233`](../apps/web/src/components/PageStage.tsx#L1233) — `PageStage` |
+| happens in | [`apps/web/src/components/PageStage.tsx:1234`](../apps/web/src/components/PageStage.tsx#L1234) — `PageStage` |
 | proven by | [`apps/web/e2e/marquee.spec.ts:68`](../apps/web/e2e/marquee.spec.ts#L68) — “long-press then drag inks the ayahs the marquee crossed” |
 | proven by | [`apps/web/e2e/marquee.spec.ts:96`](../apps/web/e2e/marquee.spec.ts#L96) — “an immediate drag is a pan, and a pan paints nothing” |
 
@@ -135,9 +135,9 @@ Someone memorising the Qur'an, holding a phone, usually mid-revision. Every gest
 |---|---|
 | happens in | [`packages/core/src/words.ts:120`](../packages/core/src/words.ts#L120) — `class WordIndex` |
 | happens in | [`packages/core/src/gestures.ts:216`](../packages/core/src/gestures.ts#L216) — `heldIntent` |
-| happens in | [`apps/web/src/components/PageStage.tsx:4146`](../apps/web/src/components/PageStage.tsx#L4146) — `applyWords` |
+| happens in | [`apps/web/src/components/PageStage.tsx:4148`](../apps/web/src/components/PageStage.tsx#L4148) — `applyWords` |
 | happens in | [`packages/core/src/adjacency.ts:485`](../packages/core/src/adjacency.ts#L485) — `refineByWords` |
-| happens in | [`apps/web/src/App.tsx:3420`](../apps/web/src/App.tsx#L3420) — `const handleSelectWords` |
+| happens in | [`apps/web/src/App.tsx:3457`](../apps/web/src/App.tsx#L3457) — `const handleSelectWords` |
 | proven by | [`apps/web/e2e/word.spec.ts:120`](../apps/web/e2e/word.spec.ts#L120) — “a hold inside the selected ayah drops to words; a drag extends the run” |
 | proven by | [`apps/web/e2e/word.spec.ts:232`](../apps/web/e2e/word.spec.ts#L232) — “Escape climbs back to the whole ayah, not out of the selection” |
 | proven by | [`apps/web/e2e/word.spec.ts:258`](../apps/web/e2e/word.spec.ts#L258) — “Enter again descends to words; ← carries the run and Shift+← grows it” |
@@ -156,7 +156,7 @@ Someone memorising the Qur'an, holding a phone, usually mid-revision. Every gest
 |---|---|
 | happens in | [`packages/core/src/adjacency.ts:521`](../packages/core/src/adjacency.ts#L521) — `class Adjacency` |
 | happens in | [`packages/core/src/adjacency.ts:196`](../packages/core/src/adjacency.ts#L196) — `bucketEdges` |
-| happens in | [`apps/web/src/components/PageStage.tsx:3480`](../apps/web/src/components/PageStage.tsx#L3480) — `async navigateTo` |
+| happens in | [`apps/web/src/components/PageStage.tsx:3482`](../apps/web/src/components/PageStage.tsx#L3482) — `async navigateTo` |
 | proven by | [`apps/web/e2e/hop.spec.ts:97`](../apps/web/e2e/hop.spec.ts#L97) — “tap 2:48 → rail → popover → cross-page hop to 2:123 → bead back” |
 | proven by | [`apps/web/e2e/hop.spec.ts:153`](../apps/web/e2e/hop.spec.ts#L153) — “un-vendored hop targets are surfaced but disabled (no ghost pages)” |
 
@@ -224,7 +224,7 @@ Someone memorising the Qur'an, holding a phone, usually mid-revision. Every gest
 | | |
 |---|---|
 | happens in | [`packages/core/src/router.ts:204`](../packages/core/src/router.ts#L204) — `parseHash` |
-| happens in | [`apps/web/src/useHashRouter.ts:21`](../apps/web/src/useHashRouter.ts#L21) — `useHashRouter` |
+| happens in | [`apps/web/src/useHashRouter.ts:22`](../apps/web/src/useHashRouter.ts#L22) — `useHashRouter` |
 | proven by | [`apps/web/e2e/share-a11y.spec.ts:18`](../apps/web/e2e/share-a11y.spec.ts#L18) — “cold-opening a hop link restores the exact view (select + page + breadcrumb)” |
 | proven by | [`apps/web/e2e/deeplink.spec.ts:40`](../apps/web/e2e/deeplink.spec.ts#L40) — “a bare page link moves the stage, not just the header” |
 
@@ -247,7 +247,7 @@ Someone memorising the Qur'an, holding a phone, usually mid-revision. Every gest
 |---|---|
 | happens in | [`packages/core/src/keymap.ts:126`](../packages/core/src/keymap.ts#L126) — `appKeyAction` |
 | happens in | [`packages/core/src/gestures.ts:346`](../packages/core/src/gestures.ts#L346) — `turnCommit` |
-| happens in | [`apps/web/src/assets.ts:115`](../apps/web/src/assets.ts#L115) — `loadPage` |
+| happens in | [`apps/web/src/assets.ts:116`](../apps/web/src/assets.ts#L116) — `loadPage` |
 | proven by | [`apps/web/e2e/wayfinding.spec.ts:120`](../apps/web/e2e/wayfinding.spec.ts#L120) — “arrows turn pages, and stop honestly at the ends of the book” |
 | proven by | [`apps/web/e2e/page-turn.spec.ts:389`](../apps/web/e2e/page-turn.spec.ts#L389) — “a sideways flick turns the page, and the band tracks the finger” |
 | proven by | [`apps/web/e2e/offline.spec.ts:282`](../apps/web/e2e/offline.spec.ts#L282) — “a page that would not load is said, not silently swapped for another” |
@@ -287,7 +287,7 @@ Someone memorising the Qur'an, holding a phone, usually mid-revision. Every gest
 | | |
 |---|---|
 | happens in | [`apps/web/src/components/DesktopChrome.tsx:74`](../apps/web/src/components/DesktopChrome.tsx#L74) — `DesktopChrome` |
-| happens in | [`apps/web/src/components/PageStage.tsx:1184`](../apps/web/src/components/PageStage.tsx#L1184) — `ZOOM_STEPS` |
+| happens in | [`apps/web/src/components/PageStage.tsx:1185`](../apps/web/src/components/PageStage.tsx#L1185) — `ZOOM_STEPS` |
 | proven by | [`apps/web/e2e/desktop.spec.ts:1155`](../apps/web/e2e/desktop.spec.ts#L1155) — “the toggle closes the book and opens it again” |
 | proven by | [`apps/web/e2e/desktop.spec.ts:1186`](../apps/web/e2e/desktop.spec.ts#L1186) — “the stepper magnifies one leaf alone, and both leaves of a spread together” |
 | proven by | [`apps/web/e2e/desktop.spec.ts:1394`](../apps/web/e2e/desktop.spec.ts#L1394) — “crossing the breakpoint leaves the two leaves agreeing” |
@@ -318,7 +318,7 @@ Someone memorising the Qur'an, holding a phone, usually mid-revision. Every gest
 | | |
 |---|---|
 | happens in | [`apps/web/src/components/PageSpread.tsx:175`](../apps/web/src/components/PageSpread.tsx#L175) — `PageSpread` |
-| happens in | [`apps/web/src/i18n.tsx:685`](../apps/web/src/i18n.tsx#L685) — `facingAbsent` |
+| happens in | [`apps/web/src/i18n.tsx:690`](../apps/web/src/i18n.tsx#L690) — `facingAbsent` |
 | proven by | [`apps/web/e2e/desktop.spec.ts:316`](../apps/web/e2e/desktop.spec.ts#L316) — “announces the missing facing page instead of showing blank paper” |
 | proven by | [`apps/web/src/components/PageSpread.test.tsx:82`](../apps/web/src/components/PageSpread.test.tsx#L82) — “draws the missing facing page as absent, not as blank paper” |
 | proven by | [`apps/web/src/components/PageSpread.test.tsx:133`](../apps/web/src/components/PageSpread.test.tsx#L133) — “leaves the far side blank and unlabelled at the end of an odd-length print” |
@@ -408,7 +408,7 @@ Someone memorising the Qur'an, holding a phone, usually mid-revision. Every gest
 
 | | |
 |---|---|
-| happens in | [`apps/web/src/components/Colophon.tsx:440`](../apps/web/src/components/Colophon.tsx#L440) — `Colophon` |
+| happens in | [`apps/web/src/components/Colophon.tsx:444`](../apps/web/src/components/Colophon.tsx#L444) — `Colophon` |
 | happens in | [`apps/web/src/settings-at.ts:27`](../apps/web/src/settings-at.ts#L27) — `savedSettingsAt` |
 | proven by | [`apps/web/e2e/settings-drawer.spec.ts:90`](../apps/web/e2e/settings-drawer.spec.ts#L90) — “the info panel switches between the two” |
 | proven by | [`apps/web/e2e/pen-homes.spec.ts:209`](../apps/web/e2e/pen-homes.spec.ts#L209) — “the setting switches the home at once, and is remembered” |
@@ -423,7 +423,7 @@ Someone memorising the Qur'an, holding a phone, usually mid-revision. Every gest
 | | |
 |---|---|
 | happens in | [`packages/core/src/skins.ts:314`](../packages/core/src/skins.ts#L314) — `class Tajweed` |
-| happens in | [`apps/web/src/components/SkinToggle.tsx:28`](../apps/web/src/components/SkinToggle.tsx#L28) — `SkinToggle` |
+| happens in | [`apps/web/src/components/SkinToggle.tsx:29`](../apps/web/src/components/SkinToggle.tsx#L29) — `SkinToggle` |
 | proven by | [`apps/web/e2e/skin.spec.ts:72`](../apps/web/e2e/skin.spec.ts#L72) — “switching on marks ayahs with their rules” |
 | proven by | [`apps/web/e2e/skin.spec.ts:57`](../apps/web/e2e/skin.spec.ts#L57) — “plain → tajweed → plain leaves the page geometry byte-identical” |
 
@@ -479,7 +479,7 @@ Someone memorising the Qur'an, holding a phone, usually mid-revision. Every gest
 | happens in | [`packages/core/src/revision.ts:168`](../packages/core/src/revision.ts#L168) — `scopesOf` |
 | happens in | [`apps/web/src/revision-store.ts:187`](../apps/web/src/revision-store.ts#L187) — `recordLook` |
 | happens in | [`apps/web/src/components/RevisionMap.tsx:200`](../apps/web/src/components/RevisionMap.tsx#L200) — `holdings` |
-| happens in | [`scripts/gate-revision-privacy.mjs:74`](../scripts/gate-revision-privacy.mjs#L74) — `RECORDS` |
+| happens in | [`scripts/gate-revision-privacy.mjs:78`](../scripts/gate-revision-privacy.mjs#L78) — `RECORDS` |
 | proven by | [`packages/core/src/revision.test.ts:160`](../packages/core/src/revision.test.ts#L160) — “answers with the most recent day, whatever order the log is in” |
 | proven by | [`apps/web/src/revision-store.test.ts:112`](../apps/web/src/revision-store.test.ts#L112) — “knows its own age before a single look is recorded” |
 | proven by | [`apps/web/src/App.test.tsx:266`](../apps/web/src/App.test.tsx#L266) — “does not record the second tap that dismisses a selection” |
@@ -518,8 +518,8 @@ Someone memorising the Qur'an, holding a phone, usually mid-revision. Every gest
 | | |
 |---|---|
 | happens in | [`apps/web/src/lang.ts:132`](../apps/web/src/lang.ts#L132) — `detectLang` |
-| happens in | [`apps/web/src/i18n.tsx:1795`](../apps/web/src/i18n.tsx#L1795) — `LangProvider` |
-| happens in | [`apps/web/src/components/Colophon.tsx:196`](../apps/web/src/components/Colophon.tsx#L196) — `langRow` |
+| happens in | [`apps/web/src/i18n.tsx:1800`](../apps/web/src/i18n.tsx#L1800) — `LangProvider` |
+| happens in | [`apps/web/src/components/Colophon.tsx:200`](../apps/web/src/components/Colophon.tsx#L200) — `langRow` |
 | proven by | [`apps/web/e2e/lang.spec.ts:29`](../apps/web/e2e/lang.spec.ts#L29) — “an English phone opens an English chrome” |
 | proven by | [`apps/web/e2e/lang.spec.ts:103`](../apps/web/e2e/lang.spec.ts#L103) — “the switch is in the colophon, and the choice survives a reload” |
 | proven by | [`apps/web/e2e/lang.spec.ts:58`](../apps/web/e2e/lang.spec.ts#L58) — “the mus'haf, the rail, the trail and the page bar stay right-to-left” |
@@ -535,9 +535,9 @@ Someone memorising the Qur'an, holding a phone, usually mid-revision. Every gest
 
 | | |
 |---|---|
-| happens in | [`apps/web/src/messages/ar.json:216`](../apps/web/src/messages/ar.json#L216) — `distancePages` |
+| happens in | [`apps/web/src/messages/ar.json:217`](../apps/web/src/messages/ar.json#L217) — `distancePages` |
 | happens in | [`apps/web/src/messages/plural.ts:39`](../apps/web/src/messages/plural.ts#L39) — `export function plural` |
-| happens in | [`apps/web/src/i18n.tsx:1354`](../apps/web/src/i18n.tsx#L1354) — `buildStrings` |
+| happens in | [`apps/web/src/i18n.tsx:1359`](../apps/web/src/i18n.tsx#L1359) — `buildStrings` |
 | proven by | [`apps/web/src/i18n.test.tsx:165`](../apps/web/src/i18n.test.tsx#L165) — “agrees with the plural rules of the language, not with a ternary” |
 | proven by | [`apps/web/src/i18n.test.tsx:123`](../apps/web/src/i18n.test.tsx#L123) — “writes counts inside aria-labels in the language's own digits” |
 
@@ -549,7 +549,7 @@ Someone memorising the Qur'an, holding a phone, usually mid-revision. Every gest
 
 | | |
 |---|---|
-| happens in | [`apps/web/src/components/Colophon.tsx:269`](../apps/web/src/components/Colophon.tsx#L269) — `CREDITS` |
+| happens in | [`apps/web/src/components/Colophon.tsx:273`](../apps/web/src/components/Colophon.tsx#L273) — `CREDITS` |
 | happens in | [`apps/web/src/provenance.ts:19`](../apps/web/src/provenance.ts#L19) — `SOURCE_REPO` |
 | happens in | [`apps/landing/sources.html:25`](../apps/landing/sources.html#L25) — `class="sources"` |
 | happens in | [`apps/landing/ar/sources.html:25`](../apps/landing/ar/sources.html#L25) — `class="sources"` |
@@ -593,9 +593,9 @@ Someone memorising the Qur'an, holding a phone, usually mid-revision. Every gest
 
 | | |
 |---|---|
-| happens in | [`apps/landing/lib/notify.mjs:185`](../apps/landing/lib/notify.mjs#L185) — `export async function handleNotify` |
-| happens in | [`apps/landing/lib/notify.mjs:254`](../apps/landing/lib/notify.mjs#L254) — `export function handleConfirm` |
-| happens in | [`apps/landing/lib/notify.mjs:269`](../apps/landing/lib/notify.mjs#L269) — `export function handleUnsubscribe` |
+| happens in | [`apps/landing/lib/notify.mjs:186`](../apps/landing/lib/notify.mjs#L186) — `export async function handleNotify` |
+| happens in | [`apps/landing/lib/notify.mjs:255`](../apps/landing/lib/notify.mjs#L255) — `export function handleConfirm` |
+| happens in | [`apps/landing/lib/notify.mjs:270`](../apps/landing/lib/notify.mjs#L270) — `export function handleUnsubscribe` |
 | proven by | [`apps/landing/lib/notify.test.mjs:83`](../apps/landing/lib/notify.test.mjs#L83) — “a new sign-up is kept waiting for its confirmation, and one email is sent to confirm it” |
 | proven by | [`apps/landing/lib/notify.test.mjs:247`](../apps/landing/lib/notify.test.mjs#L247) — “pressing the button confirms, with the list key and the code” |
 | proven by | [`apps/landing/lib/notify.test.mjs:311`](../apps/landing/lib/notify.test.mjs#L311) — “pressing it, or the mail program's one-click leave, takes the address off the list” |
@@ -616,7 +616,7 @@ Someone memorising the Qur'an, holding a phone, usually mid-revision. Every gest
 | proven by | [`apps/landing/lib/pages.test.mjs:212`](../apps/landing/lib/pages.test.mjs#L212) — “the English and Arabic privacy pages have the same sections, in the same order” |
 | proven by | [`apps/web/src/components/Colophon.test.tsx:445`](../apps/web/src/components/Colophon.test.tsx#L445) — “in Arabic, links the Arabic support and privacy pages, opening outside the app” |
 | proven by | [`apps/web/e2e/report-problem.spec.ts:63`](../apps/web/e2e/report-problem.spec.ts#L63) — “the support and privacy links stand apart from each other and from the report button” |
-| proven by | [`apps/web/src/problem-report.test.ts:98`](../apps/web/src/problem-report.test.ts#L98) — “takes the steps the app kept, and never which page they were on” |
+| proven by | [`apps/web/src/problem-report.test.ts:99`](../apps/web/src/problem-report.test.ts#L99) — “takes the steps the app kept, and never which page they were on” |
 
 > **Not proven:** Live only once hifth.app is first published (docs/issues.json, hifth-app-first-release). The info panel's links to these pages are not yet looked at inside the iPad app itself.
 
@@ -640,7 +640,7 @@ Someone memorising the Qur'an, holding a phone, usually mid-revision. Every gest
 | | |
 |---|---|
 | happens in | [`apps/web/src/components/BookmarkRibbons.tsx:56`](../apps/web/src/components/BookmarkRibbons.tsx#L56) — `BookmarkRibbons` |
-| happens in | [`packages/core/src/bookmarks.ts:91`](../packages/core/src/bookmarks.ts#L91) — `dropBookmark` |
+| happens in | [`packages/core/src/bookmarks.ts:107`](../packages/core/src/bookmarks.ts#L107) — `dropBookmark` |
 | proven by | [`apps/web/e2e/bookmarks.spec.ts:82`](../apps/web/e2e/bookmarks.spec.ts#L82) — “a folded corner drops a named ribbon that is still there after a reload” |
 | proven by | [`apps/web/e2e/bookmark-pull.spec.ts:59`](../apps/web/e2e/bookmark-pull.spec.ts#L59) — “pulling the top corner down drops a bookmark, with a ribbon following the hand” |
 | proven by | [`apps/web/e2e/bookmark-pull.spec.ts:82`](../apps/web/e2e/bookmark-pull.spec.ts#L82) — “pushing a bookmark up lifts it, and Undo puts it back” |
@@ -667,18 +667,18 @@ Someone memorising the Qur'an, holding a phone, usually mid-revision. Every gest
 
 | | |
 |---|---|
-| happens in | [`apps/landing/lib/apple-signin.mjs:72`](../apps/landing/lib/apple-signin.mjs#L72) — `checkAppleNote` |
-| happens in | [`apps/landing/lib/accounts.mjs:46`](../apps/landing/lib/accounts.mjs#L46) — `signIn` |
-| happens in | [`apps/landing/lib/sign-in-api.mjs:66`](../apps/landing/lib/sign-in-api.mjs#L66) — `handleSignIn` |
-| proven by | [`apps/landing/lib/sign-in-api.test.mjs:40`](../apps/landing/lib/sign-in-api.test.mjs#L40) — “the whole way: a word, then Apple's note, gives a session that finds the account” |
-| proven by | [`apps/landing/lib/sign-in-api.test.mjs:51`](../apps/landing/lib/sign-in-api.test.mjs#L51) — “the sign-in reply carries the session and when it ends, nothing else” |
+| happens in | [`apps/landing/lib/apple-signin.mjs:97`](../apps/landing/lib/apple-signin.mjs#L97) — `checkAppleNote` |
+| happens in | [`apps/landing/lib/accounts.mjs:82`](../apps/landing/lib/accounts.mjs#L82) — `signIn` |
+| happens in | [`apps/landing/lib/sign-in-api.mjs:154`](../apps/landing/lib/sign-in-api.mjs#L154) — `handleSignIn` |
+| proven by | [`apps/landing/lib/sign-in-api.test.mjs:42`](../apps/landing/lib/sign-in-api.test.mjs#L42) — “the whole way: a word, then Apple's note, gives a session that finds the account” |
+| proven by | [`apps/landing/lib/sign-in-api.test.mjs:53`](../apps/landing/lib/sign-in-api.test.mjs#L53) — “the sign-in reply carries the session and when it ends, nothing else” |
 | proven by | [`apps/landing/lib/accounts.test.mjs:37`](../apps/landing/lib/accounts.test.mjs#L37) — “the same Apple user signing in on a second device finds the same account, with its own session” |
-| proven by | [`apps/landing/lib/accounts.test.mjs:56`](../apps/landing/lib/accounts.test.mjs#L56) — “the database keeps only scrambled copies: no session and no one-off word in plain” |
-| proven by | [`apps/landing/lib/accounts.test.mjs:109`](../apps/landing/lib/accounts.test.mjs#L109) — “signing out on one device ends that session only” |
+| proven by | [`apps/landing/lib/accounts.test.mjs:67`](../apps/landing/lib/accounts.test.mjs#L67) — “the database keeps only scrambled copies: no session and no one-off word in plain” |
+| proven by | [`apps/landing/lib/accounts.test.mjs:120`](../apps/landing/lib/accounts.test.mjs#L120) — “signing out on one device ends that session only” |
 | proven by | [`apps/landing/lib/apple-signin.test.mjs:55`](../apps/landing/lib/apple-signin.test.mjs#L55) — “a good note names the reader by Apple's lasting user number” |
 | proven by | [`apps/landing/lib/apple-signin.test.mjs:69`](../apps/landing/lib/apple-signin.test.mjs#L69) — “the email in a note is never handed on: only the user number comes back” |
-| proven by | [`apps/landing/lib/apple-signin.test.mjs:77`](../apps/landing/lib/apple-signin.test.mjs#L77) — “a note signed by a key that is not Apple's is refused” |
-| proven by | [`apps/landing/lib/apple-signin.test.mjs:97`](../apps/landing/lib/apple-signin.test.mjs#L97) — “a note whose one-off word does not match the one we handed out is refused” |
+| proven by | [`apps/landing/lib/apple-signin.test.mjs:85`](../apps/landing/lib/apple-signin.test.mjs#L85) — “a note signed by a key that is not Apple's is refused” |
+| proven by | [`apps/landing/lib/apple-signin.test.mjs:105`](../apps/landing/lib/apple-signin.test.mjs#L105) — “a note whose one-off word does not match the one we handed out is refused” |
 
 > **Not proven:** The server side is built and tested: the check of Apple's note, accounts and sessions, and the three web addresses the app calls (switched off until the real database exists). Apple's sheet in the apps and marks following the reader are still to come (docs/design/sign-in.md, steps 6 to 21).
 
@@ -755,9 +755,9 @@ Whoever is changing the app next, including this project's own future self. Arri
 
 | | |
 |---|---|
-| happens in | [`scripts/messages-compile.mjs:387`](../scripts/messages-compile.mjs#L387) — `export function compileAll` |
+| happens in | [`scripts/messages-compile.mjs:447`](../scripts/messages-compile.mjs#L447) — `export function compileAll` |
 | happens in | [`apps/web/src/lang.ts:85`](../apps/web/src/lang.ts#L85) — `LOCALES` |
-| happens in | [`apps/web/src/i18n.tsx:1354`](../apps/web/src/i18n.tsx#L1354) — `buildStrings` |
+| happens in | [`apps/web/src/i18n.tsx:1359`](../apps/web/src/i18n.tsx#L1359) — `buildStrings` |
 | proven by | [`apps/web/src/i18n.test.tsx:60`](../apps/web/src/i18n.test.tsx#L60) — “builds a bundle for every locale that has a catalog” |
 | proven by | [`apps/web/src/i18n.test.tsx:86`](../apps/web/src/i18n.test.tsx#L86) — “carries the same keys in every language” |
 | proven by | [`apps/web/src/i18n.test.tsx:112`](../apps/web/src/i18n.test.tsx#L112) — “gives each language the digits it declared” |
@@ -770,8 +770,8 @@ Whoever is changing the app next, including this project's own future self. Arri
 
 | | |
 |---|---|
-| happens in | [`native/Hifth/Web/ShellModel.swift:286`](../native/Hifth/Web/ShellModel.swift#L286) — `keepCaptureForLink` |
-| happens in | [`native/Hifth/Web/ShellModel.swift:292`](../native/Hifth/Web/ShellModel.swift#L292) — `writeCurrentToFile` |
+| happens in | [`native/Hifth/Web/ShellModel.swift:296`](../native/Hifth/Web/ShellModel.swift#L296) — `keepCaptureForLink` |
+| happens in | [`native/Hifth/Web/ShellModel.swift:302`](../native/Hifth/Web/ShellModel.swift#L302) — `writeCurrentToFile` |
 | happens in | [`native/Hifth/Capture/CaptureStore.swift:26`](../native/Hifth/Capture/CaptureStore.swift#L26) — `keepCurrent` |
 | happens in | [`.claude/skills/walk-app/scripts/walk-captures.mjs:74`](../.claude/skills/walk-app/scripts/walk-captures.mjs#L74) — `current` |
 | proven by | [`native/HifthUITests/SmokeTests.swift:184`](../native/HifthUITests/SmokeTests.swift#L184) — “testCaptureLinkKeepsANamedCaptureAndCurrentToFileWritesThePlace” |
@@ -799,7 +799,7 @@ Whoever is changing the app next, including this project's own future self. Arri
 
 | | |
 |---|---|
-| happens in | [`Makefile:436`](../Makefile#L436) — `commit-labels:` |
+| happens in | [`Makefile:443`](../Makefile#L443) — `commit-labels:` |
 | happens in | [`.intent/config.json:5`](../.intent/config.json#L5) — `kinds` |
 | proven by | [`scripts/gate-gates.test.mjs:143`](../scripts/gate-gates.test.mjs#L143) — “gate:gates passes a third hook that hands what git gave it to its own target” |
 | proven by | [`scripts/gate-issues.test.mjs:174`](../scripts/gate-issues.test.mjs#L174) — “gate:issues passes a row naming a use case and a feature that exist” |
@@ -858,7 +858,7 @@ Whoever is changing the app next, including this project's own future self. Arri
 | | |
 |---|---|
 | happens in | [`.claude/skills/release-app/scripts/archive-receipt.mjs:117`](../.claude/skills/release-app/scripts/archive-receipt.mjs#L117) — `function check` |
-| happens in | [`native/Makefile.native:583`](../native/Makefile.native#L583) — `ARCHIVE_RECEIPT` |
+| happens in | [`native/Makefile.native:614`](../native/Makefile.native#L614) — `ARCHIVE_RECEIPT` |
 | proven by | [`.claude/skills/release-app/scripts/archive-receipt.test.mjs:44`](../.claude/skills/release-app/scripts/archive-receipt.test.mjs#L44) — “an archive with no receipt was not made by the archive command, and is refused” |
 | proven by | [`.claude/skills/release-app/scripts/archive-receipt.test.mjs:62`](../.claude/skills/release-app/scripts/archive-receipt.test.mjs#L62) — “a file changed inside the app after the archive was made is refused” |
 
@@ -871,7 +871,7 @@ Whoever is changing the app next, including this project's own future self. Arri
 | | |
 |---|---|
 | happens in | [`native/Hifth/App/AppStatus.swift:13`](../native/Hifth/App/AppStatus.swift#L13) — `struct AppStatus` |
-| happens in | [`.claude/skills/deploy-site/scripts/app-status.mjs:28`](../.claude/skills/deploy-site/scripts/app-status.mjs#L28) — `function appStatusProblems` |
+| happens in | [`.claude/skills/deploy-site/scripts/app-status.mjs:34`](../.claude/skills/deploy-site/scripts/app-status.mjs#L34) — `function appStatusProblems` |
 | proven by | [`native/HifthTests/AppStatusTests.swift:108`](../native/HifthTests/AppStatusTests.swift#L108) — “the shell reads the file once, after the page is ready, and shows what it says” |
 | proven by | [`native/HifthTests/AppStatusTests.swift:122`](../native/HifthTests/AppStatusTests.swift#L122) — “no file, or a page that is not the file, leaves the shell as it was” |
 | proven by | [`.claude/skills/deploy-site/scripts/app-status.test.mjs:39`](../.claude/skills/deploy-site/scripts/app-status.test.mjs#L39) — “a lowest version above the one being shipped is refused” |
@@ -914,8 +914,8 @@ The automated judge. An actor rather than scenery: several promises here are kep
 
 | | |
 |---|---|
-| happens in | [`scripts/gate-i18n.mjs:138`](../scripts/gate-i18n.mjs#L138) — `gate:i18n` |
-| happens in | [`scripts/messages-compile.mjs:287`](../scripts/messages-compile.mjs#L287) — `export function emitCatalogType` |
+| happens in | [`scripts/gate-i18n.mjs:144`](../scripts/gate-i18n.mjs#L144) — `gate:i18n` |
+| happens in | [`scripts/messages-compile.mjs:308`](../scripts/messages-compile.mjs#L308) — `export function emitCatalogType` |
 | proven by | [`apps/web/src/i18n.test.tsx:86`](../apps/web/src/i18n.test.tsx#L86) — “carries the same keys in every language” |
 | proven by | `pnpm gate:i18n` |
 
@@ -975,7 +975,7 @@ The automated judge. An actor rather than scenery: several promises here are kep
 | | |
 |---|---|
 | happens in | [`scripts/gate-budget.mjs:54`](../scripts/gate-budget.mjs#L54) — `BUDGET_GZ` |
-| happens in | [`Makefile:397`](../Makefile#L397) — `pre-push:` |
+| happens in | [`Makefile:401`](../Makefile#L401) — `pre-push:` |
 | proven by | `pnpm gate:budget` |
 
 ## What is promised more than it is proven
