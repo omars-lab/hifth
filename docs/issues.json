@@ -7963,6 +7963,18 @@
       "note": "The front-page work has no goal page, and nothing records which session is working on it, so a session can drift off it or overlap another without knowing (the owner asked on 2026-11-28 whether this session's goal was tracked; it was not). Write .claude/goals/hifth-app.md with a row in the goals list, after the other session's reorder of the goal pages (branch next-after-sign-in) merges, in that outline: a question title, the tasks done and open, how we know it is met, checked by make goals. The first upload's rows live there; the launch page points at it. Then the record of what each session is for, chosen 2026-11-12 for .claude/data/intent/sessions.jsonl, which the intent plugin does not write yet. Goal page done 2026-11-28 (.claude/goals/hifth-app.md, listed in the goals README, the launch page's item 5 points at it, make goals passes). Left: the session record, which is the intent plugin's change, in its own repo."
     },
     {
+      "id": "goal-pages-two-outlines",
+      "source": {
+        "file": "docs/issues/goal-pages-two-outlines.md",
+        "item": "①"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "feature": "ci-and-gates",
+      "note": "Found 2026-11-29. The plugin's goal check is off here, so nothing breaks today. Owner's call: move the three goal pages to the plugin's outline (adds Blockers, moves the 'are we on it' and 'how we work on it' parts off the pages), or widen the plugin's outline for every repo. Then make the two checks agree, and tell the front-page session, which wrote its page to the current outline."
+    },
+    {
       "id": "influence-catalog",
       "source": {
         "file": "docs/research/influences/README.md",
