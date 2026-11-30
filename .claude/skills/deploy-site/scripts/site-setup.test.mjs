@@ -97,3 +97,14 @@ test("says Cloudflare's reason when it refuses, without the token", async () => 
   assert.match(out.text(), /10000: Authentication error/);
   assert.doesNotMatch(out.text(), /made-up-token/);
 });
+
+test("says why the domain is still pending, in Cloudflare's own words", async () => {
+  const out = said();
+  const cf = cloudflare({ domains: [{ name: "hifth.app", status: "pending",
+    verification_data: { status: "pending", error_message: "CNAME record not set" },
+    validation_data: { status: "pending", method: "http" } }] });
+  await siteSetup({ env: base, fetch: cf.fetch, say: out.say, account: ACCOUNT });
+  assert.match(out.text(), /already attached, pending/);
+  assert.match(out.text(), /check of the domain: pending, CNAME record not set/);
+  assert.match(out.text(), /certificate: pending \(http\)/);
+});

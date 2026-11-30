@@ -78,7 +78,16 @@ export async function siteSetup({
     return false;
   }
   const mine = (domains.body.result ?? []).find((d) => d.name === DOMAIN);
-  if (mine) say(`  ${DOMAIN}: already attached, ${mine.status}`);
+  if (mine) {
+    say(`  ${DOMAIN}: already attached, ${mine.status}`);
+    // A domain can stay pending for good (no address record, say); Cloudflare's own words say why.
+    if (mine.status !== "active") {
+      const v = mine.verification_data ?? {};
+      const c = mine.validation_data ?? {};
+      say(`    check of the domain: ${[v.status ?? "unknown", v.error_message].filter(Boolean).join(", ")}`);
+      say(`    certificate: ${c.status ?? "unknown"}${c.method ? ` (${c.method})` : ""}${c.error_message ? `, ${c.error_message}` : ""}`);
+    }
+  }
   else if (!attach) say(`  ${DOMAIN}: not attached (run again with --attach)`);
   else {
     const made = await ask(fetch, env, `${base}/domains`, "POST", { name: DOMAIN });
