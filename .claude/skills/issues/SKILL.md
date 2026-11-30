@@ -104,6 +104,8 @@ not a launch fault leaves the tag off.
 **Before the first commit on a row,** run `intent start <the row's id>` on the branch. A hook
 then ends each commit message with the task, its use case, its feature and its plan, read from
 the row's `useCase` and `feature` fields. `intent status` shows what is set.
+The label is whatever task was set last, so **when a pass moves to another row on the same
+branch, run `intent start <that row>` again** and check the label line after the commit.
 In a new working copy, run it straight after making the copy. A commit made before it has no
 label, the push refuses it, and labelling it afterwards takes one more commit, which has no
 label either. A working copy someone else made and you reuse needs it too.
@@ -209,7 +211,9 @@ check the test.
 `docs/backlog.md` and the task pages are drawn from `docs/issues.json` (and the by-hand list
 from `docs/validation/ledger.json`). A note typed straight into a drawn page is gone on the next
 redraw. Edit the register, then `make -s issues-doc tasks-doc`; after a ledger change also
-`make guide-doc`, or the commit's checks refuse the stale guide page.
+`make guide-doc`, or the commit's checks refuse the stale guide page. Stage the registers and
+their drawn pages in the same commit, and redraw last, after the final register edit: the check
+compares the staged pages with the registers on disk, and refuses half a change.
 
 `make issues` and `make use-cases` only print; they redraw nothing. When the fast checks name a
 stale page, redraw all three at once rather than one per refusal:

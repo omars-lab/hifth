@@ -36,14 +36,28 @@ async function openBoth(page: Page, seed: Record<string, string> = {}): Promise<
   await page.goto("/#/hafs-kfqc/2:45");
   await expect(verse(page)).toBeVisible({ timeout: 20_000 });
   await expect.poll(() => page.locator("#hifth-overlay .hl-sel").count()).toBeGreaterThan(0);
-  const at = await page.evaluate(() => {
-    const r = [...document.querySelectorAll("#hifth-overlay .hl-sel")]
-      .map((el) => el.getBoundingClientRect())
-      .filter((b) => b.width > 0)
-      .sort((a, b) => a.top - b.top)[0]!;
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-  });
-  await page.mouse.click(at.x, at.y);
+  const measure = () =>
+    page.evaluate(() => {
+      const r = [...document.querySelectorAll("#hifth-overlay .hl-sel")]
+        .map((el) => el.getBoundingClientRect())
+        .filter((b) => b.width > 0)
+        .sort((a, b) => a.top - b.top)[0];
+      return r ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null;
+    });
+  // On a busy laptop the page may still be moving to the verse when the word is first measured,
+  // so a click there lands where the word used to be (failed twice in a pre-push run, 2026-11-29).
+  // Click only once two reads 100 ms apart agree.
+  let at = await measure();
+  await expect
+    .poll(async () => {
+      await page.waitForTimeout(100);
+      const now = await measure();
+      const still = !!now && !!at && now.x === at.x && now.y === at.y;
+      at = now;
+      return still;
+    })
+    .toBe(true);
+  await page.mouse.click(at!.x, at!.y);
   await expect(word(page)).toBeVisible();
 }
 

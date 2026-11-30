@@ -152,8 +152,8 @@ supabase --profile ~/.supabase/profiles/hifth.yaml projects list
 supabase --profile ~/.supabase/profiles/hifth.yaml link --project-ref <new project's ref>
 
 # 4
-supabase --profile ~/.supabase/profiles/hifth.yaml migration list   # all three show as not yet applied
-supabase --profile ~/.supabase/profiles/hifth.yaml db push
+supabase --profile ~/.supabase/profiles/hifth.yaml migration list --remote   # all three show as not yet applied
+supabase --profile ~/.supabase/profiles/hifth.yaml db push --remote
 
 # 5 — load into the empty new store, then check every row against the old store
 #     (the old store's folder holds only its link, kept outside the repo so the

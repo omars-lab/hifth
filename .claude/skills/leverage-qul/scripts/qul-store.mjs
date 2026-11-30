@@ -2,7 +2,7 @@
 /**
  * qul-store — move, prove and check the outside-library store, through the Supabase command
  * line's own login. No database password is needed for any of it: every query goes through
- * `supabase db query --linked`, which uses the profile's login, not a connection string.
+ * `supabase db query --remote`, which uses the profile's login, not a connection string.
  *
  *   node .claude/skills/leverage-qul/scripts/qul-store.mjs fingerprint [--profile hifth] [--workdir .]
  *       Row count and a content fingerprint per table (an md5 over every row, in key order).
@@ -131,7 +131,8 @@ export function configProblems(toml) {
     ["api", "enabled", "false", "the Data API must stay off: nothing uses it, and it is the public key's way in"],
     ["auth", "enable_signup", "false", "sign-ups must stay off: no app signs anyone in"],
     ["auth", "enable_anonymous_sign_ins", "false", "anonymous sign-ins must stay off"],
-    ["auth.email", "enable_signup", "false", "email sign-ups must stay off"],
+    // Version 3 of the command line renamed this one from enable_signup (2026-11-29).
+    ["auth.email", "enabled", "false", "email sign-ups must stay off"],
     ["auth.email", "enable_confirmations", "true", "an email must be confirmed before it can sign in"],
   ];
   return want
@@ -187,7 +188,7 @@ function supabaseAll(args, { profile, workdir, input } = {}) {
 }
 
 function query(sql, where) {
-  return parseQueryOutput(supabase(["db", "query", "--linked", sql], where));
+  return parseQueryOutput(supabase(["db", "query", "--remote", sql], where));
 }
 
 function fingerprint(where) {
@@ -219,7 +220,7 @@ function main() {
       // One transaction: a failure part-way leaves the store empty, not half-loaded.
       writeFileSync(file, `begin;\n${readFileSync(opts.backup, "utf8")}\ncommit;\n`, { mode: 0o600 });
       try {
-        supabase(["db", "query", "--linked", "-f", file], here);
+        supabase(["db", "query", "--remote", "-f", file], here);
       } catch (e) {
         // The command's own message can quote a failing row; print only its first line's error.
         const first = String(e.stderr || e.message).split("\n").find((l) => /error|status/i.test(l)) ?? "";

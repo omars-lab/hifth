@@ -3,7 +3,7 @@ date: 2026-11-28
 repo: hifth
 session: plan-mac-landing-page
 branch: front-page-goal
-folded: no
+folded: 2026-11-29
 ---
 
 ## Snags

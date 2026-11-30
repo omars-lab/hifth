@@ -216,6 +216,11 @@ out in a jumble; chain them with `~~~` to keep their order. Styling Mermaid's li
 page's CSS needs `!important`, because Mermaid writes the dash pattern on the line itself.
 `scripts/build-design-note.test.mjs` checks every built page in Chrome and Firefox.
 
+**Pictures of options need no app change.** Open the real built app, lay each option's few lines
+of style over it, and screenshot one element. It is cheap to redo when an option changes. If the
+options look the same at the size the reader sees, that is the answer: say so, and drop the
+pictures rather than ship filler.
+
 **Build a new page only after another branch in the same folder is pushed.** The push check
 looks at every built page under `docs/`, committed or not. One untracked page with a bad link
 stopped the push of an unrelated branch. Or check the new page's links before that push.

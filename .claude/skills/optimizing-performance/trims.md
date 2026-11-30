@@ -310,6 +310,20 @@ less. Read the per-file lines in the baseline diff, not only the total. After bo
    total and the part you are trimming. Before cutting code, check the build settings in
    `apps/web/vite.config.ts` (minifier, target), each measured alone in a scratch build; the
    2026-11-13 switch to terser freed 13.6 KB, more than every code trim before it.
+   - **A size written in a backlog row goes stale** as other work lands (a switch noted at 0.6 KB
+     cost 1.0 KB after a merge). Measure again before planning around it.
+   - **Measure a trim compressed, before planning a pass around it.** Compression already folds
+     repeated code: rewriting 170 one-line adapters as a table saved about 0.3 KB, not the 3 KB the
+     raw text suggested. To size a rewrite before doing it, write both shapes for a slice of the
+     real code into scratch files and minify and gzip each with esbuild (949 against 823 bytes in
+     one run).
+   - **Is a library already cut down?** Bundle the app's own import line alone with esbuild and
+     gzip it, then the whole library (`NODE_PATH=apps/web/node_modules` lets a scratch file find
+     the packages). 8.4 KB against 9.2 KB settled one in a single run.
+   - **The start-up timing run rebuilds the app.** Run the size check again after it, on the
+     build you mean to judge (plain, or with a switch on).
+   - **Time-box the hunt:** three cheap looks, then write what was measured into the row. When no
+     trim is in sight, the raise rule in the skill ("Deciding: trim or raise?") settles it.
 2. **Write the failing test first.** Usually two: a check on the build output that the moved code
    is no longer in the start-up script, and a Playwright test that the moved thing still opens and
    works (desktop and desktop-firefox). Watch both fail before the change.

@@ -71,8 +71,8 @@ off, a local stand-in) and does not drift to other goals while it waits.
 1. **The first upload** (`hifth-app-first-release`, the owner's). Push the list's table to the
    real database, set the site's four secrets, then `make hifth-app-publish` from a clean copy
    of main. Then look at hifth.app and hifth.app/read in Firefox and Chrome.
-2. **The real spam check** (`hifth-app-turnstile-key`, the owner's). The Cloudflare key needs the
-   permission Account → Turnstile → Edit; then the command makes the widget and saves its secret.
+2. **The real spam check** (`hifth-app-turnstile-key`). Done 2026-11-29: made with the wrangler
+   sign-in "hifth", which can make widgets where the saved key could not; secret and site key saved.
 3. **Check the list really answers** (`notify-list-data-door`, ours). The server code uses a door
    into the database that the checked-in settings switch off. Check the settings file, then one
    test sign-up once the site is live.
@@ -108,24 +108,27 @@ retiring the old address (`retire-old-app-address`), which features cost money
 
 - The site project, the three Sign in with Apple values and the sign-in code are in place
   (by 2026-11-28).
+- The spam-check widget, made with the `hifth` Cloudflare sign-in instead of widening the saved
+  key (2026-11-29).
+- hifth.app attached to the site project, and the spam check's secret set on it, on the owner's
+  yes for the account they named, which the command checks against the saved one (2026-11-29, `make hifth-app-site`). The domain
+  shows pending until Cloudflare has checked it.
 
 ## Open
 
 Most work freed first.
 
-1. The first upload's four steps, as `make hifth-app-ready` listed them on 2026-11-28. These free
-   items 3 to 8 above, and the App Store launch's support and citations pages:
-   - attach hifth.app to the site project, under Custom domains;
-   - push the list's tables to the real database, with the site key's hash;
-   - save the site's four secrets: the list's address, its public key, the site's key to the
-     list, and the spam check's secret half;
-   - the spam-check widget (item 2), whose secret is the fourth of those.
+1. The email list on Supabase (the owner setting it up, 2026-11-29). These free items 3 to 8 above, and the App Store launch's support and
+   citations pages:
+   - push the list's tables to the real database: done 2026-11-29 by the owner (the list and
+     its daily tidy); left, the site key's hash (owner);
+   - save the list's address, its public key and the site's key to the list in the keys file
+     (owner, `make env-set NAME=…`); then Claude sends them with
+     `make hifth-app-site ARGS="--account <id> --send SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,LIST_KEY"`.
 
-   The project, the three Sign in with Apple values and the sign-in code are already in place.
-2. The spam-check permission on the Cloudflare key (Account → Turnstile → Edit): frees the real
-   spam check. It was retried on 2026-11-28 with working keys and was still refused.
-3. The OK to deploy the clean-up job, with its three secrets.
-4. The DMARC record.
+   Everything else the first upload needs is in place (`make hifth-app-ready`).
+2. The OK to deploy the clean-up job, with its three secrets.
+3. The DMARC record.
 
 # Measuring Success
 
@@ -161,7 +164,7 @@ state, and count the five "done" lines above that hold on the live site.
 | Publish hifth.app, and look at it live | `deploy-site` skill, `make hifth-app-publish`, `make hifth-app-verify` |
 | Put the previous release back | `make hifth-app-put-back` |
 | Run hifth.app on this laptop, with page comments | `make hifth-app-serve` |
-| Make the real spam-check widget | `make hifth-app-turnstile ARGS=--make` |
+| Make the real spam-check widget | `make hifth-app-turnstile ARGS="--make --signed-in"` |
 | Try the list's daily clean-up here | `make hifth-app-tidy-try` |
 | Keys and secrets, never printed | `secrets` skill |
 | The list's database | `manage-database` skill, `make hifth-app-list-count` |
