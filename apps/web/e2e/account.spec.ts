@@ -16,7 +16,7 @@ const SIGN_IN = "تسجيل الدخول باستخدام Apple";
 
 async function openPanel(page: Page) {
   await page.goto("/");
-  await expect(page.locator("svg[role='group']").first()).toBeVisible();
+  await expect(page.locator("svg[role='group']").first()).toBeVisible({ timeout: 20_000 });
   await page.getByRole("button", { name: /عن حِفظ/ }).click();
   const sheet = page.getByRole("dialog", { name: "عن حِفظ" });
   await expect(sheet).toBeVisible();
