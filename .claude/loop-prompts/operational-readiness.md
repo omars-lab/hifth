@@ -16,8 +16,8 @@ it, the goal page's "Where the work stands", and the skill for the kind of work 
 
 1. Read the goal page's **"Where the work stands"**: which worktree and branch, its pull request,
    what is committed but not pushed, and the next item.
-2. Work in that worktree (today `../hifth-auth`, branch `sign-in-server`, draft pull request
-   #655, which stays a draft until the owner has seen sign-in), never in the main checkout,
+2. Work in the worktree and branch that section names (the newest line at its top), never in the
+   main checkout,
    which other sessions share. Run `git branch --show-current` before the first commit. If its
    pull request has merged, start the next branch there from `origin/main`.
 3. On a new branch, run `intent start <backlog row>` before the first commit. A push is refused

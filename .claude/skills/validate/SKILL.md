@@ -147,6 +147,12 @@ this job here — it files most of this app's chrome under `incomplete` (`nonBmp
 for every glyph control, `shortTextContent` for every hop count), and `incomplete`
 never fails a build.
 
+**When axe flags one item of a set, measure the whole set by hand.** axe skips letters it judges
+to be decoration: it flagged one faint tajweed colour of seven, and measuring all seven found four
+short. A clean axe scan after fixing the one it saw would have hidden the other three. To find a
+darker shade that passes, keep the hue and saturation and step the lightness down until the
+contrast reaches 4.6 to 1; it still reads as the same colour.
+
 ---
 
 ## Tier 4 — Visual regression
