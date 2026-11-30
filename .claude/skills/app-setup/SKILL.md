@@ -131,7 +131,10 @@ anything written down.
 release, not to the laptop. The words for Apple's store forms (name, subtitle, keywords,
 description, privacy answers, notes for the reviewer) are drafted in
 `docs/design/store-listing.md`. `make app-store-listing` checks each field's length against
-Apple's limit and that it agrees with the app. `make app-release-setup` says which release
+Apple's limit and that it agrees with the app. Draft Arabic store words from the app's own
+Arabic messages (`apps/web/src/messages/ar.json`, looked up by the English), so the listing and
+the app say the same thing. A check that compares Arabic words drops the vowel marks first
+(`normalize("NFD")`, then remove `\p{M}`): a reader sees one word where a plain compare sees two. `make app-release-setup` says which release
 needs are in place. The whole road, click by click, is the `understanding-processes` skill's
 `app-release.md`.
 

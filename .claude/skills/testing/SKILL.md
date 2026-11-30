@@ -325,6 +325,19 @@ A test that measures something first asserts the setup took: the thing was found
 condition really holds (a drawer test checks the drawer did grow). A "not found" answer of -1
 is less than any limit, and passed a test on 2026-11-20 before the fix existed.
 
+A script that guards a real file gets one test that reads the real file, and that test is
+watched failing on the old file. Tests on made-up data alone let a skill table claim a check
+"runs on every push" when nothing read the real file.
+
+A test about room also checks the thing still does its job. A fix that "fitted" the verse drawer
+by making it give up growing passed the room test, and the simulator showed the verse still half
+covered. To test a large phone text size, fake the phone's answer: a larger root font in the test
+browser shrinks the room instead and the drawer stays its usual size. Chromium drops
+`font: -apple-system-body` from an inline style, so find that probe by its shape (a hidden,
+absolutely placed `<i>`), not its font. `make text-grow-e2e` ends by rebuilding the ordinary
+app, so serve the larger-text build for the simulator with `make text-grow-serve`. Every `make`
+target runs from the repo root; from `apps/web` it fails with "No rule".
+
 To learn whether a resize or a turn rebuilds a part of the page, tag its DOM node before
 (`el.dataset.probe = "1"`) and look for the tag after: one probe settles what reading the
 layout code cannot. After a fix, ask what it might have opened (the advisor is good at this):
