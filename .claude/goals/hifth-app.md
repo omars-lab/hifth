@@ -120,7 +120,8 @@ Most work freed first.
 
 1. The email list on Supabase (the owner setting it up, 2026-11-29). These free items 3 to 8 above, and the App Store launch's support and
    citations pages:
-   - push the list's tables to the real database, with the site key's hash (owner);
+   - push the list's tables to the real database: done 2026-11-29 by the owner (the list and
+     its daily tidy); left, the site key's hash (owner);
    - save the list's address, its public key and the site's key to the list in the keys file
      (owner, `make env-set NAME=…`); then Claude sends them with
      `make hifth-app-site ARGS="--account <id> --send SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,LIST_KEY"`.
