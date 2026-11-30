@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { rotate, sql, makeKey } from "./list-key-rotate.mjs";
+import { rotate, sql, makeKey, queryArgs, supabaseSaid } from "./list-key-rotate.mjs";
 
 // A new email-list key goes to three places (the list's hash, the keys file, the site) and is never
 // printed or sent to the database. Everything here is made up; no step reaches a real service.
@@ -64,4 +64,17 @@ test("--retire with no saved key removes nothing", async () => {
   const s = stand();
   assert.equal(await rotate({ account: ACCOUNT, retire: true, env, say: s.say, steps: s.steps }), false);
   assert.equal(s.done.queries.length, 0);
+});
+
+test("the live query says yes up front, since the database tool will not ask a helper and refuses instead", () => {
+  const args = queryArgs("select 1");
+  assert.ok(args.includes("--yes"), "without --yes the tool refuses every write to the live list");
+  assert.ok(args.includes("--remote"));
+  assert.equal(args.at(-1), "select 1");
+});
+
+test("a refusal prints the tool's own reason, not its 'Target:' line", () => {
+  const out = 'Target: project made-up · production\n{"_tag":"Error","error":{"code":"SomeError","message":"Confirmation required. Nothing was changed."}}';
+  assert.equal(supabaseSaid(out), "SomeError: Confirmation required. Nothing was changed.");
+  assert.equal(supabaseSaid("Target: x\nplain failure line"), "plain failure line");
 });
