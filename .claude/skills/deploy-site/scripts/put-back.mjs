@@ -19,7 +19,7 @@
  */
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { verifyLive } from "./live.mjs";
+import { verifyLiveSettled } from "./live.mjs";
 
 const API = "https://api.cloudflare.com/client/v4";
 const SITE = "https://hifth.app";
@@ -79,7 +79,7 @@ export async function putBack({
   dry = false,
   to,
   fetch = globalThis.fetch,
-  verify = (commit) => verifyLive(SITE, { commit }).then((problems) => {
+  verify = (commit) => verifyLiveSettled(SITE, { commit }).then((problems) => {
     for (const p of problems) console.log(`  ✗ ${p}`);
     return problems.length === 0;
   }),

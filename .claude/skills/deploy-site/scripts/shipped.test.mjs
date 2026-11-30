@@ -30,7 +30,7 @@ function cleanFolder() {
     { path: "shots/feature-notes.jpg", text: null },
     { path: "fonts/aref-ruqaa-wordmark.woff2", text: null },
     { path: "fonts/aref-ruqaa-OFL.txt", text: "SIL Open Font License" },
-    { path: "404.html", text: "<h1>No page here</h1><a href=\"/\">Hifth</a>" },
+    { path: "404.html", text: `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'"><h1>No page here</h1><a href="/">Hifth</a>` },
     { path: "ar/index.html", text: '<html lang="ar" dir="rtl"><h1>حفظ</h1>' },
     { path: "ar/privacy.html", text: "<p>privacy</p>" },
     { path: "sources.html", text: "<p>sources</p>" },
@@ -302,4 +302,18 @@ test("a page rule without no-transform is refused, because Cloudflare would add 
   assert.ok(problems.some((p) => p.path === "_headers" && /no-transform/.test(p.why) && /\/privacy/.test(p.why)), JSON.stringify(problems));
   headers.text = headers.text.replace("Cache-Control: no-cache\n  Content-Security", "Cache-Control: no-cache, no-transform\n  Content-Security");
   assert.ok(!auditShipped(folder, {}).problems.some((p) => /no-transform/.test(p.why)));
+});
+
+// The "no page here" page cannot get no-transform: Cloudflare answers unknown addresses with
+// its own Cache-Control. So it must carry its own script rule, which refuses every script, or
+// Cloudflare's counting script runs there (hifth-app-cloudflare-beacon, 2026-11-30).
+test("a 'no page here' page without its own script rule is refused", () => {
+  const folder = cleanFolder();
+  const page = folder.find((f) => f.path === "404.html");
+  assert.ok(!auditShipped(folder, {}).problems.some((p) => p.path === "404.html"));
+  page.text = "<h1>No page here</h1>";
+  const { problems } = auditShipped(folder, {});
+  assert.ok(problems.some((p) => p.path === "404.html" && /script rule/.test(p.why)), JSON.stringify(problems));
+  page.text = `<meta http-equiv="Content-Security-Policy" content="script-src 'self' https://static.cloudflareinsights.com"><h1>No page here</h1>`;
+  assert.ok(auditShipped(folder, {}).problems.some((p) => p.path === "404.html"), "a rule that lets an outside script in is not enough");
 });

@@ -25,7 +25,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { APP_SCRIPTS_GAP, auditShipped, inlineScriptHashes, readFolder } from "./shipped.mjs";
-import { verifyLive } from "./live.mjs";
+import { verifyLiveSettled } from "./live.mjs";
 import { carryPrevious, fetchBytes } from "./carry-previous.mjs";
 import { APP_LINKS_FILE, appSiteAssociation, signingTeam } from "./app-links.mjs";
 import { addDevDesigns, commitDates } from "./dev-designs.mjs";
@@ -293,7 +293,7 @@ function check({ build, release = true }) {
 
 async function verify({ url = SITE, commit = git("rev-parse", "HEAD").out } = {}) {
   console.log(`\nLooking at ${url} as a reader's browser would…`);
-  const problems = await verifyLive(url, { commit });
+  const problems = await verifyLiveSettled(url, { commit });
   say(problems, "The live site is not right:");
   if (problems.length === 0) {
     console.log(`✓ live: the front page, the privacy and sources pages and the app answer, the app carries commit ${commit.slice(0, 8)}, and no development address serves anything.`);

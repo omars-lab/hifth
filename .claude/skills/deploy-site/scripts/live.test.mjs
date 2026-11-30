@@ -10,7 +10,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DEV_PATHS, verifyLive } from "./live.mjs";
+import { DEV_PATHS, verifyLive, verifyLiveSettled } from "./live.mjs";
 import { APP_LINKS_FILE, appSiteAssociation } from "./app-links.mjs";
 
 const LINKS = `/${APP_LINKS_FILE}`;
@@ -178,4 +178,47 @@ test("the 'no page here' page carrying Cloudflare's counting script is reported,
   const unknown = () => [404, '<h1>No page here</h1><script src="https://static.cloudflareinsights.com/beacon.min.js/v1"></script>'];
   const problems = await verifyLive(BASE, { commit: HEAD, fetch: network(site, unknown).fetch });
   assert.ok(problems.some((p) => /no-such-page/.test(p.path) && /counting script/.test(p.why)), JSON.stringify(problems));
+});
+
+// Cloudflare answers an unknown address with its own Cache-Control (no-store), so the
+// no-transform rule never reaches the "no page here" page and Cloudflare still adds its script
+// there (measured on hifth.app, 2026-11-30). The page carries its own script rule in a meta
+// tag instead, so the browser refuses the added script. That page is fine; one without is not.
+test("the 'no page here' page passes when its own script rule refuses Cloudflare's counting script", async () => {
+  const rule = `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'">`;
+  const unknown = () => [404, `<head>${rule}</head><h1>No page here</h1><script src="https://static.cloudflareinsights.com/beacon.min.js/v1"></script>`];
+  const problems = await verifyLive(BASE, { commit: HEAD, fetch: network(goodSite(), unknown).fetch });
+  assert.deepEqual(problems.filter((p) => /no-such-page/.test(p.path)), []);
+});
+
+test("a script rule that lets Cloudflare's script in does not count as blocking it", async () => {
+  const rule = `<meta http-equiv="Content-Security-Policy" content="script-src 'self' https://static.cloudflareinsights.com">`;
+  const unknown = () => [404, `<head>${rule}</head><script src="https://static.cloudflareinsights.com/beacon.min.js/v1"></script>`];
+  const problems = await verifyLive(BASE, { commit: HEAD, fetch: network(goodSite(), unknown).fetch });
+  assert.ok(problems.some((p) => /no-such-page/.test(p.path) && /404\.html/.test(p.why)), JSON.stringify(problems));
+});
+
+// Right after an upload, Cloudflare can serve the old app for a minute; the first release check
+// on 2026-11-30 failed that way and passed a minute later. So the check waits, a bounded number
+// of times, for the live app to carry the commit, then judges everything once.
+test("the release check waits for the live app to carry the commit before judging", async () => {
+  const site = goodSite();
+  site["/read/assets/rarely-used-xyz.js"] = [200, 'const c="old";'];
+  const waits = [];
+  const sleep = async (ms) => {
+    waits.push(ms);
+    site["/read/assets/rarely-used-xyz.js"] = [200, `const c="${HEAD}";`];
+  };
+  const problems = await verifyLiveSettled(BASE, { commit: HEAD, fetch: network(site).fetch, sleep, tries: 5, pause: 1 });
+  assert.deepEqual(problems, []);
+  assert.equal(waits.length, 1);
+});
+
+test("the release check gives up after its tries and reports the old app", async () => {
+  const site = goodSite();
+  site["/read/assets/rarely-used-xyz.js"] = [200, 'const c="old";'];
+  const waits = [];
+  const problems = await verifyLiveSettled(BASE, { commit: HEAD, fetch: network(site).fetch, sleep: async (ms) => waits.push(ms), tries: 3, pause: 1 });
+  assert.equal(waits.length, 2);
+  assert.ok(problems.some((p) => /does not carry commit/.test(p.why)));
 });
