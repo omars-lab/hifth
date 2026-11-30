@@ -85,14 +85,31 @@ function retireOld({ env, say, steps }) {
   return true;
 }
 
+/** The database tool refuses a live write from a helper unless it is told yes up front; running
+ *  this command is that yes (the owner's, given before it runs). */
+export function queryArgs(statement) {
+  return ["--profile", join(homedir(), ".supabase", "profiles", "hifth.yaml"), "--workdir", REPO, "db", "query", "--remote", "--yes", statement];
+}
+
+/** The tool's own reason for refusing: its JSON error's code and message, else its last line. */
+export function supabaseSaid(output) {
+  const lines = output.trim().split("\n");
+  for (const line of lines.toReversed()) {
+    try {
+      const { error } = JSON.parse(line);
+      if (error?.message) return `${error.code ? `${error.code}: ` : ""}${error.message}`;
+    } catch {
+      // not a JSON line; look at the one before
+    }
+  }
+  return lines.at(-1);
+}
+
 function query(statement) {
   const e = { ...process.env };
   delete e.SUPABASE_ACCESS_TOKEN; // it would beat the profile's login
-  const r = spawnSync("supabase", ["--profile", join(homedir(), ".supabase", "profiles", "hifth.yaml"), "--workdir", REPO, "db", "query", "--remote", statement], {
-    encoding: "utf8",
-    env: e,
-  });
-  if (r.status !== 0) console.log(`    supabase said: ${(r.stderr || r.stdout).trim().split("\n").at(-1)}`);
+  const r = spawnSync("supabase", queryArgs(statement), { encoding: "utf8", env: e });
+  if (r.status !== 0) console.log(`    supabase said: ${supabaseSaid(`${r.stdout ?? ""}\n${r.stderr ?? ""}`)}`);
   return r.status === 0;
 }
 

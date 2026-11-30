@@ -388,3 +388,8 @@ What would answer it:
 - **Switch Cloudflare's automatic Web Analytics off for hifth.app** (a live setting, so the
   owner's yes), rather than letting the script through.
 - **Name the script in the live check**, so the check fails if it ever comes back.
+
+What was done (2026-11-30, on the owner's yes): Cloudflare's switch was refused with the saved
+key, so the pages now say no-transform in their Cache-Control. Cloudflare's own help says it
+then leaves a page as sent and adds no script. The release refuses a page rule without it, and
+the live check asks for each page the way a browser does and fails on the script.

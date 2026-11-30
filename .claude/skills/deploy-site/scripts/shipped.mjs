@@ -148,6 +148,18 @@ export function auditShipped(files, opts = {}) {
     }
   }
   const headers = files.find((f) => f.path === "_headers")?.text ?? "";
+  // Cloudflare rewrites a page to add its visitor-counting script unless its Cache-Control says
+  // no-transform (its Web Analytics FAQ). A page rule is one with a script rule.
+  for (const block of headers.split(/\n(?=\S)/)) {
+    const [address] = block.trim().split("\n");
+    if (!/Content-Security-Policy:/i.test(block)) continue;
+    if (!/Cache-Control:[^\n]*no-transform/i.test(block)) {
+      problems.push({
+        path: "_headers",
+        why: `the page rule for ${address.trim()} lets Cloudflare rewrite the page and add its visitor-counting script; its Cache-Control must say no-transform`,
+      });
+    }
+  }
   if (headers.includes(APP_SCRIPTS_GAP)) {
     problems.push({
       path: "_headers",

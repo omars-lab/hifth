@@ -69,14 +69,18 @@ off, a local stand-in) and does not drift to other goals while it waits.
   all answer. A command now makes the email list's key, adds its fingerprint to the list and sends
   it to the site, never shown (`make list-key-rotate`).
 
+- **2026-11-30:** the email list's three settings saved and sent to the site, on the owner's
+  yes: the list key (`make list-key-rotate`, its hash in the live list) and the list's address
+  and browser key (`make list-settings-save`, new). Cloudflare's counting script is answered in
+  our pages' own headers (no-transform), because the saved key may not switch it off; the
+  release and the live check both now catch it (`hifth-app-cloudflare-beacon`).
+
 ## Open
 
 ### What comes next, in order
 
-1. **The email list's three settings** (the owner's). Save `SUPABASE_URL` and
-   `SUPABASE_PUBLISHABLE_KEY` (`make env-set`), and give a yes for `make list-key-rotate` (it
-   writes to the live list) or run it. Then send them and upload again: the site only picks up
-   new settings on its next upload.
+1. **Upload again** (ours, on the owner's yes of 2026-11-30): the site picks up the list's
+   settings and the no-transform headers only then. Then `make list-key-rotate … --retire`.
 2. **The real spam check** (`hifth-app-turnstile-key`). Done 2026-11-29: made with the wrangler
    sign-in "hifth", which can make widgets where the saved key could not; secret and site key saved.
 3. **Check the list really answers** (`notify-list-data-door`, ours). The server code uses a door
@@ -98,10 +102,9 @@ off, a local stand-in) and does not drift to other goals while it waits.
    and the registrar's old mail servers taken out of SPF.
 10. **A record of what each session is for** (`hifth-app-goal-page`, ours): the intent plugin
     writes `.claude/data/intent/sessions.jsonl`, ids only, as chosen on 2026-11-12.
-11. **Switch off Cloudflare's visitor counting** (`hifth-app-cloudflare-beacon`, the owner's yes).
-    Found on the first live look: Cloudflare adds its counting script to the pages, and the
-    site's script rule blocks it, so nothing is sent, but each page logs an error. Switching it
-    off keeps the privacy page's promise without the error.
+11. **Confirm Cloudflare's counting script is gone** (`hifth-app-cloudflare-beacon`, ours): the
+    live check after the next upload. If it is still there, the owner adds Web Analytics edit to
+    the saved key and `make hifth-app-site ARGS="--account <id> --no-counting"` switches it off.
 
 ### Later (blocked on something else first)
 
@@ -134,12 +137,8 @@ Most work freed first.
    citations pages:
    - push the list's tables to the real database: done 2026-11-29 by the owner (the list and
      its daily tidy); left, the site key's hash (owner);
-   - save the list's address and its public key in the keys file (owner, `make env-set NAME=…`);
-   - the site's key to the list: `make list-key-rotate ARGS="--account <id>"` makes it, adds its
-     fingerprint to the list and sends it (owner runs it, or says yes);
-   - then Claude sends the other two with
-     `make hifth-app-site ARGS="--account <id> --send SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY"`
-     and uploads again.
+   - the list's address, its public key and the site's key: saved and sent 2026-11-30 on the
+     owner's yes; they go live with the next upload.
 2. The OK to deploy the clean-up job, with its three secrets.
 3. The DMARC record.
 

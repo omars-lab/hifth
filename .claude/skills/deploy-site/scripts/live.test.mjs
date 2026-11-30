@@ -155,3 +155,27 @@ test("a development address that answers with the app's own page is reported", a
   const problems = await verifyLive(BASE, { commit: HEAD, fetch: network(site).fetch });
   assert.deepEqual(problems.map((p) => p.path), ["/read/docs/"]);
 });
+
+// Cloudflare adds its visitor-counting script to a proxied page unless the page says no
+// (hifth-app-cloudflare-beacon, found on the first live look, 2026-11-30). The privacy page
+// promises no counting, so a live page carrying it is a fault, even though the script rule blocks it.
+test("a live page carrying Cloudflare's counting script is reported", async () => {
+  const site = goodSite();
+  site["/privacy.html"] = [200, '<p>Write to us.</p><script defer src="https://static.cloudflareinsights.com/beacon.min.js/v1" data-cf-beacon="{}"></script>'];
+  const problems = await verifyLive(BASE, { commit: HEAD, fetch: network(site).fetch });
+  assert.ok(problems.some((p) => p.path === "/privacy.html" && /counting script/.test(p.why)), JSON.stringify(problems));
+});
+
+test("the pages are fetched as a browser asks for them, since Cloudflare adds its script only then", async () => {
+  const seen = [];
+  const { fetch } = network(goodSite());
+  await verifyLive(BASE, { commit: HEAD, fetch: async (url, init = {}) => (seen.push(init.headers ?? {}), fetch(url, init)) });
+  assert.ok(seen.some((h) => /text\/html/.test(h.Accept ?? "") && /Mozilla/.test(h["User-Agent"] ?? "")));
+});
+
+test("the 'no page here' page carrying Cloudflare's counting script is reported, since it has no script rule to block it", async () => {
+  const site = goodSite();
+  const unknown = () => [404, '<h1>No page here</h1><script src="https://static.cloudflareinsights.com/beacon.min.js/v1"></script>'];
+  const problems = await verifyLive(BASE, { commit: HEAD, fetch: network(site, unknown).fetch });
+  assert.ok(problems.some((p) => /no-such-page/.test(p.path) && /counting script/.test(p.why)), JSON.stringify(problems));
+});
