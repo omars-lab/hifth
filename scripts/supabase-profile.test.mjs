@@ -36,7 +36,7 @@ export function commandsWithoutProfile(text) {
     const words = cmd.split(/\s+/).slice(1).filter((w) => !w.startsWith("--profile") && !w.startsWith("~/"));
     const sub = words.find((w) => !w.startsWith("--workdir")) ?? "";
     if (LOCAL_ONLY.has(sub)) continue;
-    if (sub === "db" && words[1] === "reset" && !cmd.includes("--linked")) continue;
+    if (sub === "db" && words[1] === "reset" && !/--linked|--remote/.test(cmd)) continue;
     if (!cmd.includes(PROFILE_FLAG)) missing.push(cmd);
   }
   return missing;
@@ -72,4 +72,50 @@ test("every Supabase command in the skills and the move page names hifth's profi
     }
   }
   assert.deepEqual(found, [], `add ${PROFILE_FLAG} to:\n${found.join("\n")}`);
+});
+
+/**
+ * Version 3 of the Supabase command line (2026-11-29) points db push, db query and
+ * migration list at the local copy unless --remote is given; version 2 pointed them at the
+ * linked project. A push copied from an old page would quietly change only the local copy,
+ * and the live project would stay behind with nobody told. So each of those, written for the
+ * live project (it names hifth's profile), must say --remote.
+ */
+const REMOTE_BY_FLAG = [["db", "push"], ["db", "query"], ["migration", "list"]];
+
+/** The live-project commands in a piece of text that leave out --remote. */
+export function commandsWithoutRemote(text) {
+  const missing = [];
+  for (const line of text.split("\n")) {
+    const at = line.search(/(^|[\s`(])supabase\s+[-a-z]/);
+    if (at < 0) continue;
+    const cmd = line.slice(at).replace(/^[\s`(]/, "").replace(/`.*$/, "").trim();
+    if (!cmd.includes(PROFILE_FLAG)) continue;
+    const words = cmd.split(/\s+/);
+    const hit = REMOTE_BY_FLAG.some(([a, b]) => words.some((w, i) => w === a && words[i + 1] === b));
+    if (hit && !/(^|\s)--remote(\s|=|$)/.test(cmd)) missing.push(cmd);
+  }
+  return missing;
+}
+
+test("the rule spots a live-project push or list with no --remote", () => {
+  assert.deepEqual(commandsWithoutRemote(`supabase ${PROFILE_FLAG} db push`), [`supabase ${PROFILE_FLAG} db push`]);
+  assert.deepEqual(commandsWithoutRemote(`supabase ${PROFILE_FLAG} migration list --linked`).length, 1);
+  assert.deepEqual(commandsWithoutRemote(`supabase ${PROFILE_FLAG} db push --remote`), []);
+  assert.deepEqual(commandsWithoutRemote(`supabase ${PROFILE_FLAG} link --project-ref abc`), []);
+  assert.deepEqual(commandsWithoutRemote("supabase db push"), []);
+});
+
+test("every live-project push, query and list in the skills says --remote", () => {
+  const found = [];
+  for (const page of instructionPages()) {
+    for (const cmd of commandsWithoutRemote(readFileSync(page, "utf8"))) found.push(`${page.slice(ROOT.length + 1)}: ${cmd}`);
+  }
+  assert.deepEqual(found, [], `add --remote (version 3 points these at the local copy without it) to:\n${found.join("\n")}`);
+});
+
+test("the outside library's loader queries the live project with --remote, not the old --linked", () => {
+  const src = readFileSync(join(ROOT, ".claude", "skills", "leverage-qul", "scripts", "qul-store.mjs"), "utf8");
+  assert.doesNotMatch(src, /"--linked"/);
+  assert.match(src, /"db", "query", "--remote"/);
 });

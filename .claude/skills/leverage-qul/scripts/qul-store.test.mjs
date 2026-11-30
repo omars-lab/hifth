@@ -85,7 +85,7 @@ test("the settings check catches the defaults Supabase writes into a new setting
     "enable_signup = true",
     "enable_anonymous_sign_ins = false",
     "[auth.email]",
-    "enable_signup = true",
+    "enabled = true",
     "enable_confirmations = false",
     "[auth.sms]",
     "enable_signup = false",
@@ -94,6 +94,13 @@ test("the settings check catches the defaults Supabase writes into a new setting
   assert.equal(problems.length, 4);
   assert.match(problems.join("\n"), /\[api\] enabled should be false/);
   assert.match(problems.join("\n"), /\[auth\.email\] enable_confirmations should be true/);
+  assert.match(problems.join("\n"), /\[auth\.email\] enabled should be false/);
+});
+
+test("the old email sign-up name no longer counts as off (version 3 renamed it)", () => {
+  const old = ["[api]", "enabled = false", "[auth]", "enable_signup = false", "enable_anonymous_sign_ins = false",
+    "[auth.email]", "enable_signup = false", "enable_confirmations = true"].join("\n");
+  assert.deepEqual(configProblems(old), ["[auth.email] enabled should be false: email sign-ups must stay off"]);
 });
 
 test("every building script that talks to the store asks for an encrypted connection", () => {

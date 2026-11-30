@@ -166,7 +166,7 @@ file, `~/.supabase/profiles/hifth.yaml`. So every command that reaches the hoste
 | Log in (opens a browser) | you, in your own terminal | `supabase login --profile ~/.supabase/profiles/hifth.yaml` |
 | Check it is the right account | agent | `supabase --profile ~/.supabase/profiles/hifth.yaml projects list` |
 | Link a checkout (per checkout) | agent | `supabase --profile ~/.supabase/profiles/hifth.yaml link --project-ref <ref>` |
-| Build the tables | agent | `supabase --profile ~/.supabase/profiles/hifth.yaml db push` |
+| Build the tables | agent | `supabase --profile ~/.supabase/profiles/hifth.yaml db push --remote` |
 
 ```
 name: hifth
