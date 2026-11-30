@@ -108,24 +108,26 @@ retiring the old address (`retire-old-app-address`), which features cost money
 
 - The site project, the three Sign in with Apple values and the sign-in code are in place
   (by 2026-11-28).
+- The spam-check widget, made with the `hifth` Cloudflare sign-in instead of widening the saved
+  key (2026-11-29).
+- hifth.app attached to the site project, and the spam check's secret set on it, on the owner's
+  yes for the account they named, which the command checks against the saved one (2026-11-29, `make hifth-app-site`). The domain
+  shows pending until Cloudflare has checked it.
 
 ## Open
 
 Most work freed first.
 
-1. The first upload's four steps, as `make hifth-app-ready` listed them on 2026-11-28. These free
-   items 3 to 8 above, and the App Store launch's support and citations pages:
-   - attach hifth.app to the site project, under Custom domains;
-   - push the list's tables to the real database, with the site key's hash;
-   - save the site's four secrets: the list's address, its public key, the site's key to the
-     list, and the spam check's secret half;
-   - the spam-check widget (item 2), whose secret is the fourth of those.
+1. The email list on Supabase (the owner setting it up, 2026-11-29). These free items 3 to 8 above, and the App Store launch's support and
+   citations pages:
+   - push the list's tables to the real database, with the site key's hash (owner);
+   - save the list's address, its public key and the site's key to the list in the keys file
+     (owner, `make env-set NAME=…`); then Claude sends them with
+     `make hifth-app-site ARGS="--account <id> --send SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,LIST_KEY"`.
 
-   The project, the three Sign in with Apple values and the sign-in code are already in place.
-2. The spam-check permission on the Cloudflare key (Account → Turnstile → Edit): frees the real
-   spam check. It was retried on 2026-11-28 with working keys and was still refused.
-3. The OK to deploy the clean-up job, with its three secrets.
-4. The DMARC record.
+   Everything else the first upload needs is in place (`make hifth-app-ready`).
+2. The OK to deploy the clean-up job, with its three secrets.
+3. The DMARC record.
 
 # Measuring Success
 

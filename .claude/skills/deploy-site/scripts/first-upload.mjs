@@ -96,7 +96,7 @@ export async function firstUpload({
     const domains = await ask(fetch, env, `${base}/domains`);
     const mine = domains.ok ? (domains.body.result ?? []).find((d) => d.name === DOMAIN) : null;
     if (!domains.ok) no(`could not look at the project's domains (${why(domains)})`);
-    else if (!mine) no(`${DOMAIN} is not attached to the project. The owner adds it under Custom domains.`);
+    else if (!mine) no(`${DOMAIN} is not attached to the project. make hifth-app-site ARGS="--account <id> --attach" attaches it, on the owner's yes.`);
     else if (mine.status !== "active") no(`${DOMAIN} is attached but ${mine.status}, not active yet. It clears by itself once Cloudflare checks the domain.`);
     else yes(`${DOMAIN} attached and active`);
 
