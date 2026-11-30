@@ -71,8 +71,8 @@ off, a local stand-in) and does not drift to other goals while it waits.
 1. **The first upload** (`hifth-app-first-release`, the owner's). Push the list's table to the
    real database, set the site's four secrets, then `make hifth-app-publish` from a clean copy
    of main. Then look at hifth.app and hifth.app/read in Firefox and Chrome.
-2. **The real spam check** (`hifth-app-turnstile-key`, the owner's). The Cloudflare key needs the
-   permission Account → Turnstile → Edit; then the command makes the widget and saves its secret.
+2. **The real spam check** (`hifth-app-turnstile-key`). Done 2026-11-29: made with the wrangler
+   sign-in "hifth", which can make widgets where the saved key could not; secret and site key saved.
 3. **Check the list really answers** (`notify-list-data-door`, ours). The server code uses a door
    into the database that the checked-in settings switch off. Check the settings file, then one
    test sign-up once the site is live.
@@ -161,7 +161,7 @@ state, and count the five "done" lines above that hold on the live site.
 | Publish hifth.app, and look at it live | `deploy-site` skill, `make hifth-app-publish`, `make hifth-app-verify` |
 | Put the previous release back | `make hifth-app-put-back` |
 | Run hifth.app on this laptop, with page comments | `make hifth-app-serve` |
-| Make the real spam-check widget | `make hifth-app-turnstile ARGS=--make` |
+| Make the real spam-check widget | `make hifth-app-turnstile ARGS="--make --signed-in"` |
 | Try the list's daily clean-up here | `make hifth-app-tidy-try` |
 | Keys and secrets, never printed | `secrets` skill |
 | The list's database | `manage-database` skill, `make hifth-app-list-count` |

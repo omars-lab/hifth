@@ -6691,11 +6691,11 @@
         "file": "docs/design/hifth-app-site.md",
         "item": "⑤"
       },
-      "status": "open",
+      "status": "answered",
       "severity": "question",
       "owner": "user",
       "feature": "hifth-app-site",
-      "note": "The front page carries Cloudflare's test key for the spam check, which lets every robot through, and the release check refuses it. Either the owner makes the Turnstile widget for hifth.app on the new account, or adds Turnstile edit to the saved token and the agent makes it, so the secret is never pasted anywhere. The site key goes in the page and the secret goes in as a Pages secret."
+      "note": "Answered 2026-11-29: the widget is made with the wrangler sign-in \"hifth\" (make hifth-app-turnstile ARGS=\"--make --signed-in\"); its secret and site key are in the encrypted keys file, never shown. Was: the front page carries Cloudflare's test key for the spam check, which lets every robot through, and the release check refuses it. Either the owner makes the Turnstile widget for hifth.app on the new account, or adds Turnstile edit to the saved token and the agent makes it, so the secret is never pasted anywhere. The site key goes in the page and the secret goes in as a Pages secret."
     },
     {
       "id": "carry-marks-switched-off",

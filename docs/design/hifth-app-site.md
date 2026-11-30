@@ -71,7 +71,12 @@ since 2026-11-12 it names hifth.app.)
 What would answer it: `make hifth-app-publish` from a clean worktree at origin/main, ending in
 its own "live" line, and a look at hifth.app in Firefox and Chrome.
 
-### ⑤ Which spam-check key does the email form carry? · **open**
+### ⑤ Which spam-check key does the email form carry? · **answered**
+
+**Answered 2026-11-29.** The widget for hifth.app is made on the new account, with the wrangler
+sign-in named "hifth" (the saved key could not make widgets; the sign-in can). Its secret and its
+public site key are saved in the encrypted keys file and were never shown. The release puts the
+site key into its copy of the page and the secret into the site's settings.
 
 The front page carries Cloudflare's published test key for its spam check (Turnstile), which
 lets every robot through. The release check refuses it. The real key comes from the new
