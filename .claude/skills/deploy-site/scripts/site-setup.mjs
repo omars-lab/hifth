@@ -5,6 +5,8 @@
  *   --account <id>        required: the account the owner named. The saved account id must be
  *                         this one, or nothing is called (and the saved id is not printed)
  *   --attach              attach hifth.app to the project, unless it already is
+ *   --point               point hifth.app's own address at the project (a proxied CNAME in place of
+ *                         its old A/AAAA/CNAME records; mail and other names untouched)
  *   --send NAME[,NAME…]   send these saved settings to the project as secrets (only the names in
  *                         SENDABLE, and only ones saved in the keys file)
  *
@@ -40,6 +42,67 @@ async function ask(fetch, env, path, method = "GET", body) {
   return { ok: r.ok && json?.success === true, body: json, status: r.status };
 }
 
+/** A call on the hifth.app zone (DNS lives under the zone, not the account). */
+async function askZone(fetch, env, path, method = "GET", body) {
+  const r = await fetch(`${API}${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN}`, "Content-Type": "application/json" },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+  let json = null;
+  try {
+    json = await r.json();
+  } catch {
+    json = null;
+  }
+  return { ok: r.ok && json?.success === true, body: json, status: r.status };
+}
+
+/**
+ * Point hifth.app's own address at the project: one proxied CNAME to <project>.pages.dev in place
+ * of the old address records. Only A, AAAA and CNAME records on hifth.app itself are replaced;
+ * mail (MX), TXT and every other name are left alone. The old records are printed before they are
+ * removed, so they can be put back by hand.
+ */
+async function pointDomain({ env, project, fetch, say }) {
+  const target = `${project}.pages.dev`;
+  const zones = await askZone(fetch, env, `/zones?name=${DOMAIN}&account.id=${env.CLOUDFLARE_ACCOUNT_ID}`);
+  const zone = zones.ok ? zones.body.result?.[0] : null;
+  if (!zone) {
+    say(`✗ Could not find ${DOMAIN}'s zone on this account (${zones.status}, ${errorsOf(zones.body)}). Nothing was changed.`);
+    return false;
+  }
+  const recs = await askZone(fetch, env, `/zones/${zone.id}/dns_records?name=${DOMAIN}`);
+  if (!recs.ok) {
+    say(`✗ Could not read ${DOMAIN}'s address records (${recs.status}, ${errorsOf(recs.body)}). Nothing was changed.`);
+    return false;
+  }
+  const address = (recs.body.result ?? []).filter((r) => r.name === DOMAIN && ["A", "AAAA", "CNAME"].includes(r.type));
+  if (address.length === 1 && address[0].type === "CNAME" && address[0].content === target) {
+    say(`  ${DOMAIN} already points at ${target}`);
+    return true;
+  }
+  for (const r of address) say(`  old record, removing: ${r.type} ${DOMAIN} → ${r.content}${r.proxied ? " (proxied)" : ""}`);
+  // Make the new record first where a CNAME can sit beside nothing; Cloudflare refuses a CNAME
+  // next to A records, so the old ones go first and the new one follows straight after.
+  for (const r of address) {
+    const gone = await askZone(fetch, env, `/zones/${zone.id}/dns_records/${r.id}`, "DELETE");
+    if (!gone.ok) {
+      say(`✗ Cloudflare would not remove ${r.type} → ${r.content} (${gone.status}, ${errorsOf(gone.body)}). Stopped here.`);
+      return false;
+    }
+  }
+  const made = await askZone(fetch, env, `/zones/${zone.id}/dns_records`, "POST", {
+    type: "CNAME", name: DOMAIN, content: target, proxied: true, comment: "hifth.app site (Pages)",
+  });
+  if (!made.ok) {
+    say(`✗ Cloudflare would not add CNAME ${DOMAIN} → ${target} (${made.status}, ${errorsOf(made.body)}). The old records are gone; put them back from the lines above.`);
+    return false;
+  }
+  say(`  ${DOMAIN} now points at ${target} (proxied). Mail and other records were left alone.`);
+  return true;
+}
+
 /** The whole job, with the network and the printing handed in, so it can be tested. */
 export async function siteSetup({
   env = process.env,
@@ -48,6 +111,7 @@ export async function siteSetup({
   say = console.log,
   account,
   attach = false,
+  point = false,
   send = [],
 } = {}) {
   const missing = ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"].filter((k) => !env[k]);
@@ -97,6 +161,8 @@ export async function siteSetup({
     } else say(`  ${DOMAIN}: attached, ${made.body.result?.status ?? "status unknown"} (it turns active once Cloudflare has checked the domain)`);
   }
 
+  if (point) ok = (await pointDomain({ env, project, fetch, say })) && ok;
+
   if (send.length) {
     const env_vars = Object.fromEntries(send.map((n) => [n, { type: "secret_text", value: env[n] }]));
     const sent = await ask(fetch, env, base, "PATCH", { deployment_configs: { production: { env_vars } } });
@@ -127,6 +193,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(dirname(proces
   const ok = await siteSetup({
     account: value("--account"),
     attach: args.includes("--attach"),
+    point: args.includes("--point"),
     send: sendList ? sendList.split(",").filter(Boolean) : [],
   });
   process.exit(ok ? 0 : 1);
