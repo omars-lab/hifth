@@ -393,3 +393,8 @@ What was done (2026-11-30, on the owner's yes): Cloudflare's switch was refused 
 key, so the pages now say no-transform in their Cache-Control. Cloudflare's own help says it
 then leaves a page as sent and adds no script. The release refuses a page rule without it, and
 the live check asks for each page the way a browser does and fails on the script.
+
+After the upload (2026-11-30) the real pages were clean, but the "no page here" page still
+carried the script: Cloudflare answers an address with no page using its own caching header, so
+no-transform never reaches it. That page now carries its own script rule, which lets no script
+run, and a browser was seen refusing the script with it.

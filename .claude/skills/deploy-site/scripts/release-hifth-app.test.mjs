@@ -43,7 +43,7 @@ function fixture(appExtra = {}) {
     "sources.html": "<p>sources</p>",
     "support.html": "<p>support</p>",
     "ar/draft.md": "draft",
-    "404.html": "<h1>No page here</h1>",
+    "404.html": `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'"><h1>No page here</h1>`,
     "styles.css": "body{}",
     "notify.js": "fetch('/api/notify')",
     "shots/feature-notes.jpg": "jpg",

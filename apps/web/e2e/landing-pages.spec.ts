@@ -23,7 +23,12 @@ function standalone(file: string): string {
   return readFileSync(`${LANDING}${file}`, "utf8")
     .replace(/<link rel="stylesheet"[^>]*>/, `<style>${CSS}</style>`)
     .replace(/<script\b[^>]*\bsrc=[^>]*><\/script>/g, "")
-    .replace(/<link rel="icon"[^>]*>/, "");
+    .replace(/<link rel="icon"[^>]*>/, "")
+    // The "no page here" page's own script rule allows styles from the site's own address
+    // only, so it would refuse the stylesheet inlined above. On the live site the stylesheet is
+    // its own file and the rule lets it in; this test measures the layout, not the rule
+    // (2026-11-30, hifth-app-cloudflare-beacon).
+    .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, "");
 }
 
 /*

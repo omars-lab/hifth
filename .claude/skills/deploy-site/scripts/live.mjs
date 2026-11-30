@@ -19,7 +19,7 @@
  *
  * Tests: live.test.mjs. Called by release-hifth-app.mjs verify.
  */
-import { markersIn } from "./shipped.mjs";
+import { markersIn, refusesOutsideScripts } from "./shipped.mjs";
 import { APP_LINKS_FILE, appLinksProblems } from "./app-links.mjs";
 
 const PAGES = ["/", "/privacy.html", "/sources.html", "/support.html", "/read/"];
@@ -36,6 +36,24 @@ export const DEV_PATHS = [
   "/functions/api/notify.js",
   "/.env",
 ];
+
+/**
+ * verifyLive, after waiting for the upload to reach the live site. Right after an upload,
+ * Cloudflare can serve the old app for a minute (the first check on 2026-11-30 failed that way
+ * and passed a minute later), so while the only sign is the old commit, wait and look again,
+ * up to `tries` times, then judge once on the last look.
+ * @param {string} base
+ * @param {{commit: string, fetch?: typeof fetch, tries?: number, pause?: number, sleep?: (ms: number) => Promise<unknown>}} opts
+ */
+export async function verifyLiveSettled(base, { commit, fetch, tries = 8, pause = 15000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
+  for (let attempt = 1; ; attempt++) {
+    const problems = await verifyLive(base, { commit, fetch });
+    const oldApp = problems.some((p) => /does not carry commit/.test(p.why));
+    if (!oldApp || attempt >= tries) return problems;
+    console.log(`ev=live_wait attempt=${attempt} tries=${tries} msg="the live app is still the old one; looking again in ${Math.round(pause / 1000)}s"`);
+    await sleep(pause);
+  }
+}
 
 /**
  * @param {string} base  the site's address, such as https://hifth.app
@@ -123,9 +141,11 @@ export async function verifyLive(base, { commit, fetch = globalThis.fetch }) {
   for (const path of ["/no-such-page-hifth-release-check", "/read/no-such-page-hifth-release-check"]) {
     const res = await get(path);
     if (res) nothing.add(res.body);
-    // The "no page here" page has no script rule, so Cloudflare's script would really run there.
-    if (res?.body.includes("cloudflareinsights.com")) {
-      problems.push({ path, why: "Cloudflare added its visitor-counting script to the 'no page here' page, where nothing blocks it; the every-address rule in apps/landing/_headers must say no-transform" });
+    // Cloudflare answers unknown addresses with its own Cache-Control, so no-transform never
+    // reaches this page and its script is still added (2026-11-30). The page's own script rule
+    // must refuse it.
+    if (res?.body.includes("cloudflareinsights.com") && !refusesOutsideScripts(res.body)) {
+      problems.push({ path, why: "Cloudflare added its visitor-counting script to the 'no page here' page and nothing refuses it; apps/landing/404.html must carry its own script rule (a Content-Security-Policy meta tag that lets no other site's script in), since Cloudflare overrides that page's Cache-Control" });
     }
   }
   for (const path of DEV_PATHS) {

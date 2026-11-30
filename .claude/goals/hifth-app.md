@@ -74,13 +74,18 @@ off, a local stand-in) and does not drift to other goals while it waits.
   and browser key (`make list-settings-save`, new). Cloudflare's counting script is answered in
   our pages' own headers (no-transform), because the saved key may not switch it off; the
   release and the live check both now catch it (`hifth-app-cloudflare-beacon`).
+- **2026-11-30:** uploaded from main (24d59e7a, pull request #667) on the owner's yes: the site
+  has the list's settings, the old list key is retired (the list keeps only the saved one), and
+  the real pages no longer carry Cloudflare's counting script. The "no page here" page still did,
+  as Cloudflare overrides its caching header; it now carries its own script rule, and the release
+  check waits for the new app before judging, since its first look came a minute too soon.
 
 ## Open
 
 ### What comes next, in order
 
-1. **Upload again** (ours, on the owner's yes of 2026-11-30): the site picks up the list's
-   settings and the no-transform headers only then. Then `make list-key-rotate … --retire`.
+1. **Upload again** (ours, the same yes of 2026-11-30): only the "no page here" page's script
+   rule is left to go live; then the live check must pass and `hifth-app-cloudflare-beacon` closes.
 2. **The real spam check** (`hifth-app-turnstile-key`). Done 2026-11-29: made with the wrangler
    sign-in "hifth", which can make widgets where the saved key could not; secret and site key saved.
 3. **Check the list really answers** (`notify-list-data-door`, ours). The server code uses a door
@@ -103,8 +108,9 @@ off, a local stand-in) and does not drift to other goals while it waits.
 10. **A record of what each session is for** (`hifth-app-goal-page`, ours): the intent plugin
     writes `.claude/data/intent/sessions.jsonl`, ids only, as chosen on 2026-11-12.
 11. **Confirm Cloudflare's counting script is gone** (`hifth-app-cloudflare-beacon`, ours): the
-    live check after the next upload. If it is still there, the owner adds Web Analytics edit to
-    the saved key and `make hifth-app-site ARGS="--account <id> --no-counting"` switches it off.
+    real pages are clean since the 2026-11-30 upload; the "no page here" page goes with item 1.
+    The root switch stays the owner's: add Web Analytics edit to the saved key, then
+    `make hifth-app-site ARGS="--account <id> --no-counting"` turns Cloudflare's counting off.
 
 ### Later (blocked on something else first)
 
