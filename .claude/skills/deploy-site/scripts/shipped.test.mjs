@@ -240,13 +240,13 @@ const withAppScript = (headers, script = "window.lang='en'") =>
   });
 
 test("an app script rule left unfilled is refused", () => {
-  const got = refusals(withAppScript("/read/\n  Content-Security-Policy: script-src 'self' {app-inline-scripts}\n"));
+  const got = refusals(withAppScript("/read/\n  Cache-Control: no-cache, no-transform\n  Content-Security-Policy: script-src 'self' {app-inline-scripts}\n"));
   assert.ok(paths(got).includes("_headers"), JSON.stringify(got));
   assert.match(got.find((p) => p.path === "_headers").why, /never filled in/);
 });
 
 test("a script in the app's page that its rule does not allow is refused", () => {
-  const headers = `/read/\n  Content-Security-Policy: script-src 'self' ${inlineScriptHashes("<script>window.lang='ar'</script>").join(" ")}\n`;
+  const headers = `/read/\n  Cache-Control: no-cache, no-transform\n  Content-Security-Policy: script-src 'self' ${inlineScriptHashes("<script>window.lang='ar'</script>").join(" ")}\n`;
   const got = refusals(withAppScript(headers));
   assert.deepEqual(paths(got), ["read/index.html"]);
   assert.match(got[0].why, /refuse/);
@@ -254,7 +254,7 @@ test("a script in the app's page that its rule does not allow is refused", () =>
 
 test("a script in the app's page that its rule allows passes", () => {
   const page = "<script>window.lang='en'</script>";
-  const headers = `/read/\n  Content-Security-Policy: script-src 'self' ${inlineScriptHashes(page).join(" ")}\n`;
+  const headers = `/read/\n  Cache-Control: no-cache, no-transform\n  Content-Security-Policy: script-src 'self' ${inlineScriptHashes(page).join(" ")}\n`;
   assert.deepEqual(refusals(withAppScript(headers)), []);
 });
 
@@ -289,4 +289,17 @@ test("the app must carry the commit being released, so its source-code offer is 
   const [problem] = refusals(files, { commit: "f".repeat(40) });
   assert.equal(problem.path, "read/assets");
   assert.match(problem.why, /commit/);
+});
+
+// Cloudflare rewrites a page to add its counting script unless the page's Cache-Control says
+// no-transform (Cloudflare's Web Analytics FAQ). Every page rule (each one with a script rule)
+// must say it, or the privacy page's "no counting" stops being true (hifth-app-cloudflare-beacon).
+test("a page rule without no-transform is refused, because Cloudflare would add its counting script", () => {
+  const folder = cleanFolder();
+  const headers = folder.find((f) => f.path === "_headers");
+  headers.text += "\n/privacy\n  Cache-Control: no-cache\n  Content-Security-Policy: default-src 'self'\n";
+  const { problems } = auditShipped(folder, {});
+  assert.ok(problems.some((p) => p.path === "_headers" && /no-transform/.test(p.why) && /\/privacy/.test(p.why)), JSON.stringify(problems));
+  headers.text = headers.text.replace("Cache-Control: no-cache\n  Content-Security", "Cache-Control: no-cache, no-transform\n  Content-Security");
+  assert.ok(!auditShipped(folder, {}).problems.some((p) => /no-transform/.test(p.why)));
 });

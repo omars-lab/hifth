@@ -7,6 +7,8 @@
  *   --attach              attach hifth.app to the project, unless it already is
  *   --point               point hifth.app's own address at the project (a proxied CNAME in place of
  *                         its old A/AAAA/CNAME records; mail and other names untouched)
+ *   --no-counting         stop Cloudflare adding its visitor-counting script (Web Analytics) to
+ *                         hifth.app's pages (the automatic install is turned off, nothing deleted)
  *   --send NAME[,NAME…]   send these saved settings to the project as secrets (only the names in
  *                         SENDABLE, and only ones saved in the keys file)
  *
@@ -103,6 +105,53 @@ async function pointDomain({ env, project, fetch, say }) {
   return true;
 }
 
+/**
+ * Stop Cloudflare adding its visitor-counting script (Web Analytics) to hifth.app's pages. The
+ * site's script rule blocks it anyway, so it only ever logged an error; and the privacy page
+ * promises no counting. Turning off the automatic install is undone by turning it back on in
+ * Cloudflare's Web Analytics page; nothing is deleted. Other sites on the account are left alone.
+ */
+async function stopCounting({ env, fetch, say }) {
+  const list = await ask(fetch, env, `/rum/site_info/list`);
+  if (!list.ok) {
+    say(`✗ Could not read Cloudflare's visitor-counting sites (${list.status}, ${errorsOf(list.body)}). Nothing was changed.`);
+    return false;
+  }
+  const mine = (list.body.result ?? []).filter((s) => s.host === DOMAIN);
+  if (!mine.length) {
+    // Cloudflare turns counting on for a proxied domain by default without listing it. Its
+    // documented opt-out: add the domain with the automatic install off, which collects nothing.
+    const zones = await askZone(fetch, env, `/zones?name=${DOMAIN}&account.id=${env.CLOUDFLARE_ACCOUNT_ID}`);
+    const zone = zones.ok ? zones.body.result?.[0] : null;
+    if (!zone) {
+      say(`✗ Could not find ${DOMAIN}'s zone on this account (${zones.status}, ${errorsOf(zones.body)}). Nothing was changed.`);
+      return false;
+    }
+    const made = await ask(fetch, env, `/rum/site_info`, "POST", { auto_install: false, host: DOMAIN, zone_tag: zone.id });
+    if (!made.ok) {
+      say(`✗ Cloudflare would not record ${DOMAIN} as not counted (${made.status}, ${errorsOf(made.body)}).`);
+      return false;
+    }
+    say(`  ${DOMAIN}: Cloudflare's counting script is now off (opted out of the default); it is no longer added to the pages`);
+    return true;
+  }
+  let ok = true;
+  for (const s of mine) {
+    if (s.auto_install === false) {
+      say(`  ${DOMAIN}: Cloudflare's counting script is already off`);
+      continue;
+    }
+    const put = await ask(fetch, env, `/rum/site_info/${s.site_tag}`, "PUT", {
+      auto_install: false, host: DOMAIN, zone_tag: s.ruleset?.zone_tag ?? s.zone_tag,
+    });
+    if (!put.ok) {
+      say(`✗ Cloudflare would not turn off its counting script on ${DOMAIN} (${put.status}, ${errorsOf(put.body)}).`);
+      ok = false;
+    } else say(`  ${DOMAIN}: Cloudflare's counting script is now off; it is no longer added to the pages`);
+  }
+  return ok;
+}
+
 /** The whole job, with the network and the printing handed in, so it can be tested. */
 export async function siteSetup({
   env = process.env,
@@ -112,6 +161,7 @@ export async function siteSetup({
   account,
   attach = false,
   point = false,
+  noCounting = false,
   send = [],
 } = {}) {
   const missing = ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"].filter((k) => !env[k]);
@@ -162,6 +212,7 @@ export async function siteSetup({
   }
 
   if (point) ok = (await pointDomain({ env, project, fetch, say })) && ok;
+  if (noCounting) ok = (await stopCounting({ env, fetch, say })) && ok;
 
   if (send.length) {
     const env_vars = Object.fromEntries(send.map((n) => [n, { type: "secret_text", value: env[n] }]));
@@ -194,6 +245,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(dirname(proces
     account: value("--account"),
     attach: args.includes("--attach"),
     point: args.includes("--point"),
+    noCounting: args.includes("--no-counting"),
     send: sendList ? sendList.split(",").filter(Boolean) : [],
   });
   process.exit(ok ? 0 : 1);

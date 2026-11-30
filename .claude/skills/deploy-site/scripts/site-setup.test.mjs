@@ -167,3 +167,73 @@ test("does not point without --point", async () => {
   await siteSetup({ env: base, fetch: cf.fetch, say: out.say, account: ACCOUNT });
   assert.equal(cf.calls.filter((c) => c.url.includes("/zones")).length, 0);
 });
+
+/** A stand-in for Cloudflare's visitor counting (Web Analytics): its list of sites, and updates. */
+function counting(sites) {
+  const cf = cloudflare({ domains: [{ name: "hifth.app", status: "active" }] });
+  const inner = cf.fetch;
+  cf.fetch = async (url, init = {}) => {
+    const method = init.method ?? "GET";
+    const reply = (status, json) => ({ ok: status < 300, status, json: async () => json });
+    if (url.includes("/rum/site_info/list")) {
+      cf.calls.push({ url, method, body: null });
+      return reply(200, { success: true, result: sites });
+    }
+    if (url.endsWith("/rum/site_info") && method === "POST") {
+      const body = JSON.parse(init.body);
+      cf.calls.push({ url, method, body });
+      sites.push({ site_tag: "tag-new", host: body.host, auto_install: body.auto_install, ruleset: { zone_tag: body.zone_tag } });
+      return reply(200, { success: true, result: sites.at(-1) });
+    }
+    if (url.includes("/zones?name=hifth.app")) {
+      cf.calls.push({ url, method, body: null });
+      return reply(200, { success: true, result: [{ id: "zone-mine", name: "hifth.app" }] });
+    }
+    if (url.includes("/rum/site_info/") && method === "PUT") {
+      const body = JSON.parse(init.body);
+      cf.calls.push({ url, method, body });
+      const site = sites.find((s) => url.endsWith(`/rum/site_info/${s.site_tag}`));
+      Object.assign(site, { auto_install: body.auto_install });
+      return reply(200, { success: true, result: site });
+    }
+    return inner(url, init);
+  };
+  return cf;
+}
+
+test("--no-counting stops Cloudflare adding its counting script to hifth.app, and leaves other sites alone", async () => {
+  const sites = [
+    { site_tag: "tag-mine", host: "hifth.app", auto_install: true, ruleset: { zone_tag: "zone-mine" } },
+    { site_tag: "tag-other", host: "other.example", auto_install: true, ruleset: { zone_tag: "zone-other" } },
+  ];
+  const cf = counting(sites);
+  const out = said();
+  assert.equal(await siteSetup({ env: base, account: ACCOUNT, fetch: cf.fetch, say: out.say, noCounting: true }), true);
+  const puts = cf.calls.filter((c) => c.method === "PUT");
+  assert.equal(puts.length, 1);
+  assert.ok(puts[0].url.endsWith("/rum/site_info/tag-mine"));
+  assert.deepEqual(puts[0].body, { auto_install: false, host: "hifth.app", zone_tag: "zone-mine" });
+  assert.equal(sites[1].auto_install, true);
+  assert.match(out.text(), /counting script.*off/);
+});
+
+test("--no-counting does nothing when it is already off", async () => {
+  const cf = counting([{ site_tag: "t", host: "hifth.app", auto_install: false, ruleset: { zone_tag: "z" } }]);
+  const out = said();
+  assert.equal(await siteSetup({ env: base, account: ACCOUNT, fetch: cf.fetch, say: out.say, noCounting: true }), true);
+  assert.equal(cf.calls.filter((c) => c.method === "PUT" || c.method === "POST").length, 0);
+  assert.match(out.text(), /already off/);
+});
+
+test("--no-counting opts out when Cloudflare counts by default and lists nothing: adds hifth.app with the install off", async () => {
+  // Cloudflare switches counting on for a domain without listing it; its documented opt-out is to
+  // add the domain to the list with the automatic install off, which collects nothing.
+  const sites = [];
+  const cf = counting(sites);
+  const out = said();
+  assert.equal(await siteSetup({ env: base, account: ACCOUNT, fetch: cf.fetch, say: out.say, noCounting: true }), true);
+  const posts = cf.calls.filter((c) => c.method === "POST" && c.url.endsWith("/rum/site_info"));
+  assert.equal(posts.length, 1);
+  assert.deepEqual(posts[0].body, { auto_install: false, host: "hifth.app", zone_tag: "zone-mine" });
+  assert.match(out.text(), /counting script is now off/);
+});

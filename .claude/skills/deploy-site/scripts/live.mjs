@@ -44,9 +44,12 @@ export const DEV_PATHS = [
  */
 export async function verifyLive(base, { commit, fetch = globalThis.fetch }) {
   const problems = [];
+  // Asked for as a browser asks: Cloudflare adds its counting script only to a page a browser
+  // asks for, so a plain fetch would never see it (measured on hifth.app, 2026-11-30).
+  const headers = { Accept: "text/html,application/xhtml+xml", "User-Agent": "Mozilla/5.0 (Macintosh) hifth-release-check" };
   const get = async (path) => {
     try {
-      const res = await fetch(new URL(path, base).href, { redirect: "follow" });
+      const res = await fetch(new URL(path, base).href, { redirect: "follow", headers });
       return { status: res.status, body: await res.text() };
     } catch (error) {
       problems.push({ path, why: `could not reach it (${error.message})` });
@@ -64,6 +67,9 @@ export async function verifyLive(base, { commit, fetch = globalThis.fetch }) {
       continue;
     }
     for (const why of markersIn(res.body)) problems.push({ path, why });
+    if (res.body.includes("cloudflareinsights.com")) {
+      problems.push({ path, why: "Cloudflare added its visitor-counting script; the privacy page promises no counting. Each page's Cache-Control must say no-transform (apps/landing/_headers)" });
+    }
   }
 
   const src = /src="(\.?\/?(?:read\/)?assets\/index-[\w-]+\.js)"/.exec(bodies["/read/"] ?? "")?.[1];
@@ -117,6 +123,10 @@ export async function verifyLive(base, { commit, fetch = globalThis.fetch }) {
   for (const path of ["/no-such-page-hifth-release-check", "/read/no-such-page-hifth-release-check"]) {
     const res = await get(path);
     if (res) nothing.add(res.body);
+    // The "no page here" page has no script rule, so Cloudflare's script would really run there.
+    if (res?.body.includes("cloudflareinsights.com")) {
+      problems.push({ path, why: "Cloudflare added its visitor-counting script to the 'no page here' page, where nothing blocks it; the every-address rule in apps/landing/_headers must say no-transform" });
+    }
   }
   for (const path of DEV_PATHS) {
     const res = await get(path);
