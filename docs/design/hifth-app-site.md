@@ -375,3 +375,16 @@ What would answer it:
 - **A record of what each session is for.** It was chosen on 2026-11-12 to live in
   `.claude/data/intent/sessions.jsonl`, written by the intent plugin, but the plugin has no code
   for it yet and the file does not exist.
+
+### ㉑ Does Cloudflare add anything to the live pages that the site did not ship? · **open**
+
+Yes, found on the first look at the live site (2026-11-30): Cloudflare adds its own visitor-counting
+script (Web Analytics) to the pages it serves. The site's script rule blocks it, so nothing reaches
+Cloudflare, but every page logs an error in the browser's console, and the privacy page promises
+no tracking.
+
+What would answer it:
+
+- **Switch Cloudflare's automatic Web Analytics off for hifth.app** (a live setting, so the
+  owner's yes), rather than letting the script through.
+- **Name the script in the live check**, so the check fails if it ever comes back.
