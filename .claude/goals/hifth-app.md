@@ -17,11 +17,10 @@ asked for it, and because the App Store launch waits on its first upload: the su
 citations page, the off-switch's file and the file that tells Apple which links open the app all
 go live with that upload (see `app-store-launch.md`, "Blockers, Open", item 5).
 
-### Are we on it? (checked 2026-11-28)
+### Are we on it? (checked 2026-11-30)
 
-Everything a session can build is built and checked on this laptop. Nothing is live. Each line of
-work left is waiting on the owner: the keys, the database step, the spam-check permission, and an
-OK to deploy. A session on this goal works around those blocks (a build behind a switch that is
+hifth.app is live (first upload 2026-11-30). The email form does not keep addresses yet: it waits
+on the list's three settings from the owner. The clean-up job waits on an OK to deploy. A session on this goal works around those blocks (a build behind a switch that is
 off, a local stand-in) and does not drift to other goals while it waits.
 
 ### How to use this page
@@ -63,14 +62,21 @@ off, a local stand-in) and does not drift to other goals while it waits.
   copy of main again. The worktree was reading an old plain copy of the keys from Nov 12, and
   the saved copy was fine. The mismatch check now names both ways to fix it, because its old
   advice would have saved the dead keys over the good ones.
+- **2026-11-30:** the first upload (`hifth-app-first-release`), on the owner's yes. hifth.app
+  now points at the site project (`make hifth-app-site ARGS="… --point"`, which removed the old
+  address record and kept mail), Cloudflare shows the domain active, and the live check passes:
+  the front page, the privacy, sources and support pages, the app at /read and Apple's links file
+  all answer. A command now makes the email list's key, adds its fingerprint to the list and sends
+  it to the site, never shown (`make list-key-rotate`).
 
 ## Open
 
 ### What comes next, in order
 
-1. **The first upload** (`hifth-app-first-release`, the owner's). Push the list's table to the
-   real database, set the site's four secrets, then `make hifth-app-publish` from a clean copy
-   of main. Then look at hifth.app and hifth.app/read in Firefox and Chrome.
+1. **The email list's three settings** (the owner's). Save `SUPABASE_URL` and
+   `SUPABASE_PUBLISHABLE_KEY` (`make env-set`), and give a yes for `make list-key-rotate` (it
+   writes to the live list) or run it. Then send them and upload again: the site only picks up
+   new settings on its next upload.
 2. **The real spam check** (`hifth-app-turnstile-key`). Done 2026-11-29: made with the wrangler
    sign-in "hifth", which can make widgets where the saved key could not; secret and site key saved.
 3. **Check the list really answers** (`notify-list-data-door`, ours). The server code uses a door
@@ -92,6 +98,10 @@ off, a local stand-in) and does not drift to other goals while it waits.
    and the registrar's old mail servers taken out of SPF.
 10. **A record of what each session is for** (`hifth-app-goal-page`, ours): the intent plugin
     writes `.claude/data/intent/sessions.jsonl`, ids only, as chosen on 2026-11-12.
+11. **Switch off Cloudflare's visitor counting** (`hifth-app-cloudflare-beacon`, the owner's yes).
+    Found on the first live look: Cloudflare adds its counting script to the pages, and the
+    site's script rule blocks it, so nothing is sent, but each page logs an error. Switching it
+    off keeps the privacy page's promise without the error.
 
 ### Later (blocked on something else first)
 
@@ -111,8 +121,10 @@ retiring the old address (`retire-old-app-address`), which features cost money
 - The spam-check widget, made with the `hifth` Cloudflare sign-in instead of widening the saved
   key (2026-11-29).
 - hifth.app attached to the site project, and the spam check's secret set on it, on the owner's
-  yes for the account they named, which the command checks against the saved one (2026-11-29, `make hifth-app-site`). The domain
-  shows pending until Cloudflare has checked it.
+  yes for the account they named, which the command checks against the saved one (2026-11-29, `make hifth-app-site`).
+- The domain pointed at the site and the first upload made, on the owner's yes (2026-11-30);
+  the domain is active. To undo the pointing, the old record was a proxied A record to the
+  registrar's parking address, noted in the backlog row.
 
 ## Open
 
@@ -122,11 +134,12 @@ Most work freed first.
    citations pages:
    - push the list's tables to the real database: done 2026-11-29 by the owner (the list and
      its daily tidy); left, the site key's hash (owner);
-   - save the list's address, its public key and the site's key to the list in the keys file
-     (owner, `make env-set NAME=…`); then Claude sends them with
-     `make hifth-app-site ARGS="--account <id> --send SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,LIST_KEY"`.
-
-   Everything else the first upload needs is in place (`make hifth-app-ready`).
+   - save the list's address and its public key in the keys file (owner, `make env-set NAME=…`);
+   - the site's key to the list: `make list-key-rotate ARGS="--account <id>"` makes it, adds its
+     fingerprint to the list and sends it (owner runs it, or says yes);
+   - then Claude sends the other two with
+     `make hifth-app-site ARGS="--account <id> --send SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY"`
+     and uploads again.
 2. The OK to deploy the clean-up job, with its three secrets.
 3. The DMARC record.
 
@@ -148,13 +161,13 @@ state, and count the five "done" lines above that hold on the live site.
 
 ### The current numbers
 
-| Measure | 2026-11-28 |
-|---|---|
-| Front-page rows fixed | 13 |
-| Open, ours | 6 (one waits on nothing but the site being live) |
-| Open, the owner's | 5 |
-| Later, blocked | 9 |
-| "Done looks like" lines holding live | 0 of 5 |
+| Measure | 2026-11-30 | 2026-11-28 |
+|---|---|---|
+| Front-page rows fixed | 13 (the first-upload row stays open on the list's settings) | 13 |
+| Open, ours | 6 | 6 (one waits on nothing but the site being live) |
+| Open, the owner's | 5 | 5 |
+| Later, blocked | 9 | 9 |
+| "Done looks like" lines holding live | 0 of 5 (line 1's pages answer; its look in Firefox and Chrome at two widths is not yet done) | 0 of 5 |
 
 ### The tools that make this repeatable
 

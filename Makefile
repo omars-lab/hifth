@@ -901,6 +901,9 @@ hifth-app-site: ## hifth.app's project before the first upload: ARGS="--account 
 hifth-app-ready: ## Is hifth.app ready for its first upload? One line per thing it needs (project, domain, each site setting, spam-check widget, main's front page), names and yes or no only
 	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/first-upload.mjs
 
+list-key-rotate: ## New key for hifth.app's email list: its hash to the live list, the key to .env(.encrypted) and the site, never shown. ARGS="--account <id>"; after the next upload ARGS="--account <id> --retire" drops older keys
+	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/list-key-rotate.mjs $(ARGS)
+
 hifth-app-invites: ## Makes invite codes for sign-in's tester stage and the line for the SIGN_IN_INVITES setting. The owner runs it; the codes are shown once. ARGS="--count 12"
 	@node .claude/skills/deploy-site/scripts/invite-codes.mjs $(ARGS)
 
