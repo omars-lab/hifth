@@ -12,11 +12,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { LOCAL_LIST_KEY, TEST_TURNSTILE_SECRET, assemble, changesThatShip, configProblems, localListFrom, serveArgs } from "./release-hifth-app.mjs";
-import { auditShipped, readFolder } from "./shipped.mjs";
+import { LOCAL_LIST_KEY, TEST_TURNSTILE_SECRET, assemble, cleanCopy, configProblems, localListFrom, serveArgs, withoutScriptRule } from "./release-hifth-app.mjs";
+import { auditShipped, inlineScriptHashes, readFolder } from "./shipped.mjs";
+import { fixtureEnv } from "../../../../scripts/gate-fixture.mjs";
+import { APP_LINKS_FILE, appSiteAssociation } from "./app-links.mjs";
+
+const MADE_UP_TEAM = "Q9Z8Y7X6W5";
 
 function tree(root, files) {
   for (const [path, text] of Object.entries(files)) {
@@ -34,8 +38,12 @@ function fixture(appExtra = {}) {
     "privacy.html": "<p>privacy</p>",
     "ar/index.html": "<h1>حفظ</h1>",
     "ar/privacy.html": "<p>privacy</p>",
+    "ar/sources.html": "<p>sources</p>",
+    "ar/support.html": "<p>support</p>",
+    "sources.html": "<p>sources</p>",
+    "support.html": "<p>support</p>",
     "ar/draft.md": "draft",
-    "404.html": "<h1>No page here</h1>",
+    "404.html": `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'"><h1>No page here</h1>`,
     "styles.css": "body{}",
     "notify.js": "fetch('/api/notify')",
     "shots/feature-notes.jpg": "jpg",
@@ -44,6 +52,7 @@ function fixture(appExtra = {}) {
     "fonts/aref-ruqaa-OFL.txt": "licence",
     "_headers": "/read/sw.js\n  Cache-Control: no-cache\n",
     "_redirects": "/read/*  /read/index.html  200\n",
+    "app-status.json": '{"format":1,"lowest":{"ios":"0.1.0","macos":"0.1.0"},"notice":null,"off":[]}',
     "package.json": "{}",
     "wrangler.toml": "name = 'x'",
     "notify.test.mjs": "",
@@ -71,8 +80,11 @@ test("the front page goes at the root and the app under read/, and nothing the s
     "404.html",
     "_headers",
     "_redirects",
+    "app-status.json",
     "ar/index.html",
     "ar/privacy.html",
+    "ar/sources.html",
+    "ar/support.html",
     "fonts/aref-ruqaa-OFL.txt",
     "fonts/aref-ruqaa-wordmark.woff2",
     "index.html",
@@ -82,15 +94,92 @@ test("the front page goes at the root and the app under read/, and nothing the s
     "read/index.html",
     "read/sw.js",
     "shots/feature-notes.jpg",
+    "sources.html",
     "styles.css",
+    "support.html",
   ]);
+});
+
+test("putting it together writes the fingerprint of the app page's own script into the app's rule", () => {
+  const { landing, app, out } = fixture({
+    "index.html": "<script>window.lang='en'</script><script src=\"./assets/index-abc.js\"></script>",
+  });
+  writeFileSync(join(landing, "_headers"), "/read/\n  Cache-Control: no-cache, no-transform\n  Content-Security-Policy: script-src 'self' {app-inline-scripts}; object-src 'none'\n");
+  assemble({ landing, app, out });
+  const headers = readFileSync(join(out, "_headers"), "utf8");
+  const [hash] = inlineScriptHashes("<script>window.lang='en'</script>");
+  assert.equal(headers, `/read/\n  Cache-Control: no-cache, no-transform\n  Content-Security-Policy: script-src 'self' ${hash}; object-src 'none'\n`);
+  assert.deepEqual(auditShipped(readFolder(out).files).problems.filter((p) => /script/.test(p.why)), []);
+  // The front page's own copy keeps the gap, so the next build fills it again.
+  assert.match(readFileSync(join(landing, "_headers"), "utf8"), /\{app-inline-scripts\}/);
+});
+
+// The file that tells Apple which hifth.app links open the app names the signing team, which is
+// read at release time and never written into the repo (launch item 9). A made-up team here.
+test("given the signing team, putting it together writes Apple's links file, and the check passes it", () => {
+  const { landing, app, out } = fixture();
+  assemble({ landing, app, out, team: MADE_UP_TEAM });
+  const text = readFileSync(join(out, APP_LINKS_FILE), "utf8");
+  assert.equal(text, appSiteAssociation(MADE_UP_TEAM));
+  const problems = auditShipped(readFolder(out).files).problems;
+  assert.deepEqual(problems.filter((p) => p.path === APP_LINKS_FILE), []);
+});
+
+test("with no signing team, no links file is written, and the check says it is missing", () => {
+  const { landing, app, out } = fixture();
+  assemble({ landing, app, out });
+  assert.equal(existsSync(join(out, ".well-known")), false);
+  const problems = auditShipped(readFolder(out).files).problems.filter((p) => p.path === APP_LINKS_FILE);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0].why, /missing/);
+});
+
+// The front page in the repo keeps Cloudflare's test spam-check key, so the form still works on
+// this laptop (the real widget answers only on hifth.app). The release copy gets the real,
+// public site key in its place, in both languages; the repo's own copy is left as it was.
+const TEST_SITE_KEY = "1x00000000000000000000AA";
+const MADE_UP_SITE_KEY = "0x4AAAAAAAmadeUpSiteKey";
+const form = (key) => `<div class="cf-turnstile" data-sitekey="${key}" data-action="notify"></div>`;
+
+test("given the real site key, the release copy carries it in both languages, and the repo's pages keep the test key", () => {
+  const { landing, app, out } = fixture();
+  writeFileSync(join(landing, "index.html"), form(TEST_SITE_KEY));
+  writeFileSync(join(landing, "ar", "index.html"), form(TEST_SITE_KEY));
+  assemble({ landing, app, out, sitekey: MADE_UP_SITE_KEY });
+  for (const page of ["index.html", "ar/index.html"]) {
+    assert.equal(readFileSync(join(out, page), "utf8"), form(MADE_UP_SITE_KEY), page);
+    assert.equal(readFileSync(join(landing, page), "utf8"), form(TEST_SITE_KEY), page);
+  }
+});
+
+test("with no site key the copy keeps the test key, so the folder check refuses it", () => {
+  const { landing, app, out } = fixture();
+  writeFileSync(join(landing, "index.html"), form(TEST_SITE_KEY));
+  assemble({ landing, app, out, team: MADE_UP_TEAM });
+  const problems = auditShipped(readFolder(out).files).problems.filter((p) => p.path === "index.html");
+  assert.equal(problems.length, 1);
+});
+
+test("a site key that is not shaped like one is refused, not written into the page", () => {
+  const { landing, app, out } = fixture();
+  writeFileSync(join(landing, "index.html"), form(TEST_SITE_KEY));
+  assert.throws(() => assemble({ landing, app, out, sitekey: '"><script>' }), /site key/);
 });
 
 test("a pitch build is copied, so the check refuses the release instead of hiding it", () => {
   const { landing, app, out } = fixture({ "pitch/index.html": "<html>" });
-  assemble({ landing, app, out });
+  assemble({ landing, app, out, team: MADE_UP_TEAM });
   const problems = auditShipped(readFolder(out).files).problems;
   assert.deepEqual(problems.map((p) => p.path), ["read/pitch/index.html"]);
+});
+
+// Finder writes a .DS_Store into any build folder it has open (seen 2026-11-15 in the app's
+// build folder). It is never part of the site, so the copy leaves it out rather than letting
+// the check refuse the whole release over it.
+test("Finder's .DS_Store files are not copied", () => {
+  const { landing, app, out } = fixture({ ".DS_Store": "x", "assets/.DS_Store": "x" });
+  assemble({ landing, app, out });
+  assert.deepEqual(readFolder(out).files.filter((f) => f.path.endsWith(".DS_Store")), []);
 });
 
 test("putting it together again starts from an empty folder", () => {
@@ -119,12 +208,17 @@ test("putting it together again works while another program keeps writing into t
   assert.ok(existsSync(join(out, "read", "index.html")));
 });
 
-test("the site's Cloudflare settings name no database and hold no list address or secret", () => {
+test("the site's Cloudflare settings name only the accounts database and hold no list address or secret", () => {
   const base = 'name = "hifth-app"\npages_build_output_dir = "dist"\n';
+  const accounts = '[[d1_databases]]\nbinding = "ACCOUNTS"\ndatabase_name = "hifth-accounts"\ndatabase_id = "00000000-0000-4000-8000-000000000000"\n';
   assert.deepEqual(configProblems(base), []);
+  // The sign-in server's own database is the one allowed.
+  assert.deepEqual(configProblems(base + accounts), []);
   // Talking about the settings in a comment is fine; only real lines count.
   assert.deepEqual(configProblems(base + "# SUPABASE_URL and LIST_KEY are Pages secrets\n"), []);
   assert.match(configProblems(base + '[[d1_databases]]\nbinding = "DB"\n').map((p) => p.why).join(" "), /database/);
+  assert.match(configProblems(base + accounts + '[[d1_databases]]\nbinding = "LIST"\n').map((p) => p.why).join(" "), /LIST/);
+  assert.match(configProblems(base + "[[d1_databases]]\ndatabase_name = \"x\"\n").map((p) => p.why).join(" "), /database/);
   assert.match(configProblems(base + '[vars]\nSUPABASE_URL = "https://made-up.supabase.co"\n').map((p) => p.why).join(" "), /secret/);
   assert.match(configProblems(base + '[vars]\nLIST_KEY = "x"\n').map((p) => p.why).join(" "), /secret/);
   assert.match(configProblems(null).map((p) => p.why).join(" "), /settings/);
@@ -163,18 +257,51 @@ test("with a local list, serving hands it the local address, the made-up site ke
   assert.match(readFileSync(new URL("../../../../supabase/seed.sql", import.meta.url), "utf8"), new RegExp(LOCAL_LIST_KEY));
 });
 
-test("a change to the page-comment files does not stop a release; any other change does", () => {
-  // The comment tool adds a line to its thread files after every commit, and none of them
-  // ships, so counting them would refuse every release until someone committed them.
-  const porcelain = [
-    " M .page-comments/threads/t_000001.jsonl",
-    "?? .page-comments/threads/t_000002.jsonl",
-  ].join("\n");
-  assert.deepEqual(changesThatShip(porcelain), []);
-  assert.deepEqual(changesThatShip(`${porcelain}\n M apps/landing/index.html`), [" M apps/landing/index.html"]);
-  // A file merely named like the folder, elsewhere, still counts.
-  assert.deepEqual(changesThatShip(" M docs/.page-comments-notes.md"), [" M docs/.page-comments-notes.md"]);
-  assert.deepEqual(changesThatShip(""), []);
-  // git() trims its output, so the first line can arrive without its leading space.
-  assert.deepEqual(changesThatShip("M .page-comments/threads/t_000001.jsonl\n M apps/web/src/App.tsx"), [" M apps/web/src/App.tsx"]);
+// The copy on this laptop writes the side bar and the comment button into each page, which the
+// front pages' script rule refuses. Only that rule is left out there; every other header stays.
+test("the laptop's copy leaves out only the script rule from the site's headers", () => {
+  const live = readFileSync(join(dirname(new URL(import.meta.url).pathname), "../../../../apps/landing/_headers"), "utf8");
+  assert.match(live, /Content-Security-Policy:/);
+  const local = withoutScriptRule(live);
+  assert.doesNotMatch(local, /Content-Security-Policy/i);
+  const others = (t) => t.split("\n").filter((l) => !/Content-Security-Policy/i.test(l));
+  assert.deepEqual(others(local), others(live));
+  assert.match(local, /X-Frame-Options: DENY/);
+});
+
+// GitHub's publish built from a fresh copy, which is what proved the site never held the private
+// pitch folder (git ignores it, so it sits only in the laptop's working tree). The laptop release
+// keeps that: it builds a clean copy of the released commit, never the working tree. Owner,
+// 2026-11-17: the laptop publishes (docs/design/laptop-publish.md).
+test("a release builds from a clean copy of the commit, with no ignored private folder and no uncommitted work", () => {
+  const env = fixtureEnv();
+  const git = (cwd, ...args) => execFileSync("git", ["-C", cwd, ...args], { env, encoding: "utf8" }).trim();
+  const repo = mkdtempSync(join(tmpdir(), "hifth-release-repo-"));
+  git(repo, "init", "--quiet", "--initial-branch=main");
+  tree(repo, {
+    ".gitignore": "apps/web/public/assets/private\n",
+    "apps/web/index.html": "<p>released</p>",
+  });
+  git(repo, "add", ".gitignore", "apps/web/index.html");
+  git(repo, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "--quiet", "--no-verify", "-m", "one");
+  const released = git(repo, "rev-parse", "HEAD");
+  // Made-up stand-ins: a private file git ignores, and an edit nobody committed.
+  tree(repo, {
+    "apps/web/public/assets/private/held.json": "{\"made\":\"up\"}",
+    "apps/web/index.html": "<p>not committed</p>",
+  });
+
+  const copy = cleanCopy({ repo, commit: released });
+
+  assert.equal(git(copy, "rev-parse", "HEAD"), released);
+  assert.equal(existsSync(join(copy, "apps/web/public/assets/private")), false);
+  assert.equal(readFileSync(join(copy, "apps/web/index.html"), "utf8"), "<p>released</p>");
+  assert.equal(git(copy, "status", "--porcelain"), "");
+});
+
+test("a clean copy refuses a commit the repo does not have", () => {
+  const env = fixtureEnv();
+  const repo = mkdtempSync(join(tmpdir(), "hifth-release-repo-"));
+  execFileSync("git", ["-C", repo, "init", "--quiet"], { env });
+  assert.throws(() => cleanCopy({ repo, commit: "0123456789abcdef0123456789abcdef01234567" }), /0123456789ab/);
 });

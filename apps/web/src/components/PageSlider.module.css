@@ -85,6 +85,40 @@
   outline-offset: -2px;
 }
 
+/* Back, after a jump (slider-back.ts): a fourth place in the row, past the
+   page turn, with the page it returns to beside its arrow. Its width is held
+   so the slider does not change length when a page number appears. */
+.bar:has(> .back) {
+  grid-template-columns: auto 1fr auto auto;
+}
+
+.back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-inline-size: calc(var(--touch-min) + 2.5ch);
+  min-block-size: var(--touch-min);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.back:disabled {
+  color: var(--ink-soft);
+  opacity: 0.4;
+  cursor: default;
+}
+
+.back:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
 .track {
   position: relative;
   display: flex;
@@ -594,9 +628,52 @@
   visibility: hidden;
 }
 
+/* The slider control itself goes fully: hidden from sight and switched off,
+   the iPad's screen reader still listed its grip as a nameless item (Apple's
+   check, 2026-11-19). The track keeps its room, so nothing moves. */
+.bar[data-behind] .range {
+  display: none;
+}
+
 .inventory {
   grid-column: 1 / -1;
   text-align: center;
   color: var(--ink-soft);
   font-size: var(--text-xs);
+}
+
+/*
+ * "The new layout" (new-layout.ts): the bar carries Go to, one page or two, the
+ * size buttons and Full screen as well as the slider. A wrapping row rather
+ * than the fixed grid, so what does not fit beside the slider drops under it
+ * instead of squeezing it; the slider takes whatever room is left and never
+ * less than a useful length. The count of pages keeps its own line.
+ */
+.bar[data-keyed] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.bar[data-keyed] > .track {
+  flex: 1 1 10rem;
+  min-inline-size: 10rem;
+}
+
+.bar[data-keyed] > .inventory {
+  flex-basis: 100%;
+}
+
+/* The page turns drawn as the keys they answer to: a keycap face inside the
+   full touch target, so the look says "this is the arrow key" while a thumb
+   still has 44 points to hit. */
+.bar[data-keyed] > .edge > .arrow {
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2rem;
+  border: 1px solid var(--hairline);
+  border-block-end-width: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--paper-sunk);
 }

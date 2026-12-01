@@ -1,7 +1,8 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { renderHook } from "@testing-library/preact";
 import type { AppState } from "@hifth/core";
 import { useHashRouter } from "./useHashRouter";
+import { clearSteps, recentSteps } from "./step-log";
 
 /**
  * The shell has no address bar, so the hash router tells it two things: when
@@ -22,6 +23,55 @@ afterEach(() => {
   delete w.__HIFTH_NATIVE__;
   delete w.webkit;
   window.history.replaceState(null, "", "#");
+});
+
+/**
+ * Backlog app-link-it-cannot-place: a link naming no place there is used to do
+ * nothing at all. The router now says so through `onNowhere`, and puts back the
+ * address of what is still on screen, so the same bad link a second time is a
+ * change of address again and is answered again.
+ */
+describe("useHashRouter and a link that points nowhere", () => {
+  const p19: AppState = { edition: "hafs-kfqc", select: null, page: 19 };
+
+  function open(hash: string, onRestore: (s: AppState) => boolean | void = () => {}) {
+    window.history.replaceState(null, "", hash);
+    let nowhere = 0;
+    const view = renderHook(
+      ({ state, ready }: { state: AppState | null; ready: boolean }) =>
+        useHashRouter(state, onRestore, ready, () => void nowhere++),
+      { initialProps: { state: null as AppState | null, ready: false } },
+    );
+    view.rerender({ state: p19, ready: true });
+    return { count: () => nowhere };
+  }
+
+  it("a link no place can be read from says so", () => {
+    expect(open("#/x").count()).toBe(1);
+    expect(open("#/nowhere").count()).toBe(1);
+  });
+
+  it("an empty address, a bare #/ and the moved site's hand-over only open the app", () => {
+    for (const hash of ["#", "#/", "#/carry", "#/carry?v=1"]) expect(open(hash).count(), hash).toBe(0);
+  });
+
+  it("a link the app refuses says so, and does not count as the place it landed", () => {
+    const seen = open("#/hafs-kfqc/2:999", () => false);
+    expect(seen.count()).toBe(1);
+    // The first view writes its own address, since the link was not followed.
+    expect(window.location.hash).toBe("#/hafs-kfqc/p19");
+  });
+
+  it("the same bad link twice is answered twice, and the address goes back each time", () => {
+    const seen = open("#/hafs-kfqc/p19");
+    expect(seen.count()).toBe(0);
+    for (const n of [1, 2]) {
+      window.location.hash = "#/x";
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+      expect(seen.count()).toBe(n);
+      expect(window.location.hash).toBe("#/hafs-kfqc/p19");
+    }
+  });
 });
 
 describe("useHashRouter in the native shell", () => {
@@ -80,7 +130,7 @@ describe("useHashRouter in the native shell", () => {
       const restored: AppState[] = [];
       const { rerender } = renderHook(
         ({ state, ready }: { state: AppState | null; ready: boolean }) =>
-          useHashRouter(state, (s) => restored.push(s), ready),
+          useHashRouter(state, (s) => void restored.push(s), ready),
         { initialProps: { state: null as AppState | null, ready: false } },
       );
       // The resolver arrives: the app's first view is page 1, and the link is
@@ -127,7 +177,7 @@ describe("useHashRouter in the native shell", () => {
       const restored: AppState[] = [];
       const { rerender } = renderHook(
         ({ state, ready }: { state: AppState | null; ready: boolean }) =>
-          useHashRouter(state, (s) => restored.push(s), ready),
+          useHashRouter(state, (s) => void restored.push(s), ready),
         { initialProps: { state: null as AppState | null, ready: false } },
       );
       rerender({ state: pageOne, ready: true });
@@ -155,5 +205,52 @@ describe("useHashRouter in the native shell", () => {
         { type: "route", hash: "#/hafs-kfqc/p45" },
       ]);
     });
+  });
+});
+
+/**
+ * Launch item 19: the problem report lists the reader's last steps by name.
+ * The router sees every change of view, so it is where they are noted. A link
+ * that moves the view is one step, "opened a link", not also the page turn or
+ * verse it lands on.
+ */
+describe("useHashRouter notes the reader's steps for the problem report", () => {
+  // Before, not after: the tests above this block also note steps.
+  beforeEach(() => clearSteps());
+  const pageOne: AppState = { edition: "hafs-kfqc", select: null, page: 1 };
+  const verse: AppState = { edition: "hafs-kfqc", select: { surah: 2, ayah: 255 } };
+  const names = () => recentSteps().map((s) => `${s.name}${s.count > 1 ? ` ×${s.count}` : ""}`);
+  function mount(initialHash = "#") {
+    window.history.replaceState(null, "", initialHash);
+    return renderHook(
+      ({ state, ready }: { state: AppState | null; ready: boolean }) => useHashRouter(state, () => {}, ready),
+      { initialProps: { state: null as AppState | null, ready: false } },
+    );
+  }
+
+  it("notes the app opening, then each change the reader makes", () => {
+    const { rerender } = mount();
+    rerender({ state: pageOne, ready: true });
+    rerender({ state: { ...pageOne, page: 2 }, ready: true });
+    rerender({ state: { ...pageOne, page: 3 }, ready: true });
+    rerender({ state: verse, ready: true });
+    expect(names()).toEqual(["open", "turn ×2", "verse"]);
+  });
+
+  it("opened cold at a link, the landing is not counted as a step of its own", () => {
+    const { rerender } = mount("#/hafs-kfqc/2:255");
+    rerender({ state: pageOne, ready: true });
+    rerender({ state: verse, ready: true });
+    expect(names()).toEqual(["open"]);
+  });
+
+  it("a link followed while the app is open is one step", () => {
+    const { rerender } = mount();
+    rerender({ state: pageOne, ready: true });
+    window.history.replaceState(null, "", "#/hafs-kfqc/2:255");
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    rerender({ state: verse, ready: true });
+    rerender({ state: { ...verse, page: 45, select: null }, ready: true });
+    expect(names()).toEqual(["open", "link", "unselect"]);
   });
 });

@@ -197,6 +197,7 @@
         "needs": [
           "The same phone, with VoiceOver (iOS: Settings → Accessibility → VoiceOver, or triple-click the side button) or TalkBack (Android: Settings → Accessibility).",
           "About 8 quiet minutes. You are listening, not looking — the last step asks you to stop looking entirely.",
+          "For the App Store (launch item 16), the same three steps once more in the installed app: on the iPad with VoiceOver, and on the Mac with VoiceOver (Command-F5). Apple's own check already runs on the iPad app in the tests and passes; it proves every item has a name, not that the names sound right or that you can find your way.",
           "The ordinary build, not the probe build.",
           "Nothing to memorise. This used to be eight steps; five of them were checking that a control existed under a given name, and those are now aria snapshots in apps/web/e2e/__aria__/{iphone,android}/ that fail the build when a label changes. Reading those five files first is optional and takes a minute — they are exactly what the app should announce."
         ],
@@ -269,7 +270,7 @@
       "id": "kfgqpc-terms-primary-source",
       "title": "Read the Complex's published terms at the source",
       "why": "SOURCES.md currently reads KFGQPC's terms through quran-svg's NOTICE.md, which quotes them verbatim and cites Royal Decrees 136/8 and 9/B/46356 — strong, but secondary. The app states those terms to every reader in the colophon, and an earlier paraphrase of them was wrong.",
-      "how": "Open qurancomplex.gov.sa in an ordinary browser. The host is unreachable from automation, and this was measured rather than assumed: a GitHub-hosted runner (Azure westus2, run 30285643491, 2026-07-27) resolves the A record to 66.9.131.70 and then times out on TCP 443 — connect rc=124, and curl returns 000 under both a curl and a desktop-Chrome User-Agent. The same failure appears from the maintainer's machine. A third network confirmed it on 2026-08-16: a licensing research pass reached for the primary terms and got connect ECONNREFUSED on qurancomplex.gov.sa and on the dm., fonts. and nashrmaktabi. subdomains, having also found web.archive.org hard-blocked by its tooling. Three unrelated networks failing at the TCP layer is not a bot filter a header could talk past, and no scheduled watcher can do this. It stays a human check permanently. Confirm the wording still says free digital/web/software use with commercial printing reserved.",
+      "how": "Open qurancomplex.gov.sa in an ordinary browser. The host is unreachable from automation, and this was measured rather than assumed: a GitHub-hosted runner (Azure westus2, run 30285643491, 2026-07-27) resolves the A record to 66.9.131.70 and then times out on TCP 443 — connect rc=124, and curl returns 000 under both a curl and a desktop-Chrome User-Agent. The same failure appears from the maintainer's machine. A third network confirmed it on 2026-08-16: a licensing research pass reached for the primary terms and got connect ECONNREFUSED on qurancomplex.gov.sa and on the dm., fonts. and nashrmaktabi. subdomains, having also found web.archive.org hard-blocked by its tooling. Three unrelated networks failing at the TCP layer is not a bot filter a header could talk past, and no scheduled watcher can do this. It stays a human check permanently. Confirm the wording still says free use in websites and computer programs, inside and outside the Kingdom, with only printing in the Kingdom and importing for commercial sale held back. Since 2026-11-17 the live rights page returns 404; the archive.org copies of 2024-12-02 and 2026-01-19 (linked in SOURCES.md) are the text to read until the Complex puts it back.",
       "owner": "user",
       "status": "done",
       "blocks": [],
@@ -300,7 +301,7 @@
           },
           {
             "do": "Compare that against the two places we restate it: SOURCES.md §hafs-kfqc, and the colophon in the app (tap the wordmark حِفظ → «الرخصة والمصدر»).",
-            "expect": "Both should describe free digital use with the printing restriction — and specifically NOT «إتاحة حرّة للاستعمال غير التجاري» (non-commercial only), which is a different edition's term and shipped once as a live defect.",
+            "expect": "Both should say the pages are free to use in software under the Complex's terms, and that this does not mean the Complex approved the app. They should NOT say «إتاحة حرّة للاستعمال غير التجاري» (non-commercial only), which is a different edition's term and shipped once as a live defect, and should not add a restriction the terms do not state (the earlier «الطبع التجاري محفوظ للمجمع» said more than the footnote, and was dropped on 2026-11-17).",
             "why": "We restate these terms in two places a stranger can read, so a wrong restatement is a licensing claim we are making on the Complex's behalf. This exact string was wrong once and shipped.",
             "shot": "colophon-source",
             "id": "compare-to-ours"
@@ -312,7 +313,7 @@
           "You are unsure whether our summary is stricter than the source → treat that as a failure and write it down. Overstating someone else's terms fails silently: it reads as caution, so no reader ever files a bug about being told they have fewer rights than they do.",
           "The Libyan Endowments editions (Qālūn/Warsh) really are non-commercial-only — do not let their terms drift back onto this row."
         ],
-        "record": "make record CHECK=kfgqpc-terms-primary-source RESULT='read at qurancomplex.gov.sa/en/ on <date> — free digital use, commercial printing reserved; matches SOURCES.md and the colophon'"
+        "record": "make record CHECK=kfgqpc-terms-primary-source RESULT='read the Complex rights page (live or its archive.org copy) on <date>: free use in software, only printing in the Kingdom and commercial import held back; matches SOURCES.md and the colophon'"
       },
       "tunes": [
         "SOURCES.md §hafs-kfqc — drops the 'pending-that-glance' clause from the Status line",
@@ -1393,6 +1394,126 @@
         "done": "Both sittings are saved, scored and recorded, with an issue logged for each oddity in the print.",
         "unlocks": "The vowel-sign placement fix",
         "diagram": "flowchart TD\n  M[Look at the mark and its box] --> Q{Anything wrong?}\n  Q -- No --> N[Nothing wrong]\n  Q -- Yes --> K{What kind?}\n  K --> P[On the wrong mark:<br/>tap the right one]\n  K --> Z[Wrong size or shape]\n  K --> D[Ink with no box:<br/>draw one]\n  K --> R[The print itself looks odd:<br/>say what you see]\n  K --> B[None of these:<br/>catch-all]"
+      }
+    },
+    {
+      "id": "silent-switch-recitation-heard",
+      "title": "A recitation is heard on a real iPhone or iPad with the silent switch on",
+      "why": "Since 2026-11-16 the app tells the system its sound is media, spoken words, and the iPad app in the simulator reports exactly that back. What no test here can do is listen: the simulator has no silent switch, and the Mac has no such setting at all. The rule that media plays with the switch on is Apple's, and the only proof that the web part's recitation player follows the app's setting, rather than one of its own, is a person pressing play on a device with the switch on and hearing it.",
+      "how": "Install the app on a real iPhone or iPad (the app-setup skill), turn the silent switch on (or silent mode in Control Centre on a device with no switch), open any verse, press play, and listen. Then take a call or start spoken directions while it plays, and see that the recitation pauses rather than plays over it.",
+      "owner": "user",
+      "status": "pending",
+      "blocks": ["launch-silent-switch-audio"],
+      "runbook": {
+        "needs": [
+          "A real iPhone or iPad with the app installed from this laptop (the app-setup skill puts it there).",
+          "Two minutes, and the sound turned up."
+        ],
+        "steps": [
+          {
+            "id": "switch-on-and-play",
+            "do": "Turn the silent switch on (on a device with no switch, turn on silent mode in Control Centre). Open any verse in the app and press play.",
+            "expect": "The recitation is heard through the speaker, at the volume the side buttons set.",
+            "why": "This is the whole point of the change: a reader who silenced the phone to stop it ringing still meant to hear the verse they pressed play on. The simulator cannot answer it because it has no switch.",
+            "short": "Silent switch on, open a verse, press play: you hear it.",
+            "noLink": {
+              "why": "This happens in the installed app on a device, not in a browser, so there is no address to open.",
+              "add": "None is needed."
+            }
+          },
+          {
+            "id": "pauses-for-a-call",
+            "do": "While it plays, have someone call the device, or start spoken directions in Maps.",
+            "expect": "The recitation pauses or goes quiet for the call or the directions, rather than playing over them.",
+            "why": "The app says its sound is spoken words for this reason. If it plays over a call, the setting did not reach the player.",
+            "short": "Take a call while it plays: the recitation pauses.",
+            "noLink": {
+              "why": "This happens in the installed app on a device, not in a browser, so there is no address to open.",
+              "add": "None is needed."
+            }
+          }
+        ],
+        "reading": [
+          "Heard with the switch on, and paused for the call: nothing changes; record the device and the date.",
+          "Silent with the switch on: the web part's player is not following the app's setting; reopen the launch row and look at how the web view starts its sound.",
+          "Heard, but it plays over the call: the setting reached the player only in part; reopen the launch row."
+        ],
+        "record": "make record CHECK=silent-switch-recitation-heard RESULT='<device>, <date>: heard with the switch on, paused for a call'"
+      },
+      "tunes": [
+        "native/HifthTests/SoundTests.swift: if the setting proves wrong on a device, this test changes with it",
+        "docs/design/app-store-launch.md item 12: the launch item this answers"
+      ],
+      "record": "docs/design/app-store-launch.md",
+      "brief": {
+        "label": "Recitation with the silent switch on",
+        "ask": "On a real iPhone or iPad with the silent switch on, can you still hear a recitation you pressed play on?",
+        "what": "The app now tells the phone its sound is media, which the silent switch does not mute. Only a real device has the switch, so only a person can hear it.",
+        "need": "A real iPhone or iPad with the app installed from this laptop.",
+        "time": "2 minutes",
+        "done": "You heard the recitation with the switch on, and it paused for a call.",
+        "unlocks": "The silent switch item on the App Store launch list"
+      }
+    },
+    {
+      "id": "device-crash-report-arrives",
+      "title": "Apple's crash report reaches the problem report on a real iPad, and a test build's crash reaches the crash list",
+      "why": "Since 2026-11-17 the apps keep the short report Apple's system hands them after a crash or a freeze, and the problem report lists it. The tests feed the app made-up reports shaped like Apple's documentation. What no test here can do is take a real one: the simulator never hands the app a report, so only a device proves the real report's shape matches what the app reads. The same holds for the command that lists test builds' crashes from Apple's server: it has only ever talked to a made-up server.",
+      "how": "Run the app from Xcode on a real iPad, use Xcode's Debug menu to have the system hand the app a made-up report (Simulate MetricKit Payloads), reopen the app, and open Report a problem. Later, once a test build is out, have a tester's copy crash and send it, then run the crash list.",
+      "owner": "user",
+      "status": "pending",
+      "blocks": ["launch-readers-crashes"],
+      "runbook": {
+        "needs": [
+          "A real iPad plugged into this laptop, and Xcode open on the app (the native-shell skill says how).",
+          "For the second part: the first test build, and the upload key's two ids saved (make app-release-setup shows them).",
+          "Ten minutes."
+        ],
+        "steps": [
+          {
+            "id": "simulated-report-listed",
+            "do": "Run the app on the iPad from Xcode. With it open, choose Debug, then Simulate MetricKit Payloads. Close the app fully, open it again, then open the info panel and press Report a problem.",
+            "expect": "Under the errors, the report lists one crash and one freeze from the device, with a time and the app's version, and no sentence of the system's own about the crash.",
+            "why": "This is Apple's own report, in its real shape, reaching the code that keeps it. If the shape differs from the documentation the tests copied, nothing shows here.",
+            "short": "Simulate a report from Xcode, reopen, Report a problem: the crash and freeze are listed.",
+            "noLink": {
+              "why": "This happens in the installed app on a device, not in a browser, so there is no address to open.",
+              "add": "None is needed."
+            }
+          },
+          {
+            "id": "test-crash-listed",
+            "do": "Once a test build is out, have a tester's copy close unexpectedly and send the crash when the device offers. The next day, run make app-store-crashes.",
+            "expect": "One test_crash line for that build and device, and a done line; no tester's words or address anywhere in the output.",
+            "why": "The command has only ever talked to a made-up server. This is the first time it reads Apple's real answer, and Apple's access rules decide whether the upload key may read it.",
+            "short": "A tester's crash shows up in make app-store-crashes.",
+            "noLink": {
+              "why": "This is a command on this laptop, not a page, so there is no address to open.",
+              "add": "None is needed."
+            }
+          }
+        ],
+        "reading": [
+          "Both listed: nothing changes; record the device and the date, and close the launch row.",
+          "Nothing under the errors after the simulated report: the real report's shape differs from the one the tests copy; save the report's field names (never its text) and fix the reader in DeviceReports.swift with a test.",
+          "The command fails with answered 403: the upload key may not read test builds' crashes; make a key with the needed access, and say which in the crash-logs skill."
+        ],
+        "record": "make record CHECK=device-crash-report-arrives RESULT='<device>, <date>: simulated report listed; test crash listed'"
+      },
+      "tunes": [
+        "native/HifthTests/DeviceReportsTests.swift: if the real report's shape differs, these made-up reports change with it",
+        ".claude/skills/crash-logs/scripts/store-crashes.test.mjs: if Apple's real answer differs, the made-up server changes with it",
+        "docs/design/app-store-launch.md item 17: the launch item this answers"
+      ],
+      "record": "docs/design/app-store-launch.md",
+      "brief": {
+        "label": "A real crash report reaches us",
+        "ask": "On a real iPad, does Apple's crash report show up in Report a problem, and does a test build's crash show up in the crash list?",
+        "what": "The apps now keep Apple's own crash and freeze reports, and a command lists test builds' crashes. Only a real device hands the app a real report.",
+        "need": "A real iPad on a cable with Xcode open; later, the first test build.",
+        "time": "10 minutes",
+        "done": "The simulated crash and freeze are listed in the report, and a tester's crash is in the list.",
+        "unlocks": "The readers' crashes item on the App Store launch list"
       }
     }
   ]

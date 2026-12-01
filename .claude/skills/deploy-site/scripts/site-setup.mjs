@@ -1,0 +1,252 @@
+#!/usr/bin/env node
+/**
+ * Set up hifth.app's Cloudflare project before its first upload, with the saved keys.
+ *
+ *   --account <id>        required: the account the owner named. The saved account id must be
+ *                         this one, or nothing is called (and the saved id is not printed)
+ *   --attach              attach hifth.app to the project, unless it already is
+ *   --point               point hifth.app's own address at the project (a proxied CNAME in place of
+ *                         its old A/AAAA/CNAME records; mail and other names untouched)
+ *   --no-counting         stop Cloudflare adding its visitor-counting script (Web Analytics) to
+ *                         hifth.app's pages (the automatic install is turned off, nothing deleted)
+ *   --send NAME[,NAME…]   send these saved settings to the project as secrets (only the names in
+ *                         SENDABLE, and only ones saved in the keys file)
+ *
+ * With neither it only says which of SENDABLE are set on the project and how hifth.app stands.
+ *
+ * Nothing here prints a value: no setting, no token, no saved account id. Only names, "set" or
+ * "not set", the domain's status, and Cloudflare's own error codes. Must run inside dotenvx
+ * (make hifth-app-site does), so it uses the saved Cloudflare keys.
+ */
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const API = "https://api.cloudflare.com/client/v4";
+const DOMAIN = "hifth.app";
+
+/** The site's settings this may send. Each one is saved in the keys file before it is sent. */
+export const SENDABLE = ["TURNSTILE_SECRET", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "LIST_KEY"];
+
+const errorsOf = (body) => (body?.errors ?? []).map((e) => `${e.code}: ${e.message}`).join("; ") || "no reason given";
+
+async function ask(fetch, env, path, method = "GET", body) {
+  const r = await fetch(`${API}/accounts/${env.CLOUDFLARE_ACCOUNT_ID}${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN}`, "Content-Type": "application/json" },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+  let json = null;
+  try {
+    json = await r.json();
+  } catch {
+    json = null;
+  }
+  return { ok: r.ok && json?.success === true, body: json, status: r.status };
+}
+
+/** A call on the hifth.app zone (DNS lives under the zone, not the account). */
+async function askZone(fetch, env, path, method = "GET", body) {
+  const r = await fetch(`${API}${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN}`, "Content-Type": "application/json" },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+  let json = null;
+  try {
+    json = await r.json();
+  } catch {
+    json = null;
+  }
+  return { ok: r.ok && json?.success === true, body: json, status: r.status };
+}
+
+/**
+ * Point hifth.app's own address at the project: one proxied CNAME to <project>.pages.dev in place
+ * of the old address records. Only A, AAAA and CNAME records on hifth.app itself are replaced;
+ * mail (MX), TXT and every other name are left alone. The old records are printed before they are
+ * removed, so they can be put back by hand.
+ */
+async function pointDomain({ env, project, fetch, say }) {
+  const target = `${project}.pages.dev`;
+  const zones = await askZone(fetch, env, `/zones?name=${DOMAIN}&account.id=${env.CLOUDFLARE_ACCOUNT_ID}`);
+  const zone = zones.ok ? zones.body.result?.[0] : null;
+  if (!zone) {
+    say(`✗ Could not find ${DOMAIN}'s zone on this account (${zones.status}, ${errorsOf(zones.body)}). Nothing was changed.`);
+    return false;
+  }
+  const recs = await askZone(fetch, env, `/zones/${zone.id}/dns_records?name=${DOMAIN}`);
+  if (!recs.ok) {
+    say(`✗ Could not read ${DOMAIN}'s address records (${recs.status}, ${errorsOf(recs.body)}). Nothing was changed.`);
+    return false;
+  }
+  const address = (recs.body.result ?? []).filter((r) => r.name === DOMAIN && ["A", "AAAA", "CNAME"].includes(r.type));
+  if (address.length === 1 && address[0].type === "CNAME" && address[0].content === target) {
+    say(`  ${DOMAIN} already points at ${target}`);
+    return true;
+  }
+  for (const r of address) say(`  old record, removing: ${r.type} ${DOMAIN} → ${r.content}${r.proxied ? " (proxied)" : ""}`);
+  // Make the new record first where a CNAME can sit beside nothing; Cloudflare refuses a CNAME
+  // next to A records, so the old ones go first and the new one follows straight after.
+  for (const r of address) {
+    const gone = await askZone(fetch, env, `/zones/${zone.id}/dns_records/${r.id}`, "DELETE");
+    if (!gone.ok) {
+      say(`✗ Cloudflare would not remove ${r.type} → ${r.content} (${gone.status}, ${errorsOf(gone.body)}). Stopped here.`);
+      return false;
+    }
+  }
+  const made = await askZone(fetch, env, `/zones/${zone.id}/dns_records`, "POST", {
+    type: "CNAME", name: DOMAIN, content: target, proxied: true, comment: "hifth.app site (Pages)",
+  });
+  if (!made.ok) {
+    say(`✗ Cloudflare would not add CNAME ${DOMAIN} → ${target} (${made.status}, ${errorsOf(made.body)}). The old records are gone; put them back from the lines above.`);
+    return false;
+  }
+  say(`  ${DOMAIN} now points at ${target} (proxied). Mail and other records were left alone.`);
+  return true;
+}
+
+/**
+ * Stop Cloudflare adding its visitor-counting script (Web Analytics) to hifth.app's pages. The
+ * site's script rule blocks it anyway, so it only ever logged an error; and the privacy page
+ * promises no counting. Turning off the automatic install is undone by turning it back on in
+ * Cloudflare's Web Analytics page; nothing is deleted. Other sites on the account are left alone.
+ */
+async function stopCounting({ env, fetch, say }) {
+  const list = await ask(fetch, env, `/rum/site_info/list`);
+  if (!list.ok) {
+    say(`✗ Could not read Cloudflare's visitor-counting sites (${list.status}, ${errorsOf(list.body)}). Nothing was changed.`);
+    return false;
+  }
+  const mine = (list.body.result ?? []).filter((s) => s.host === DOMAIN);
+  if (!mine.length) {
+    // Cloudflare turns counting on for a proxied domain by default without listing it. Its
+    // documented opt-out: add the domain with the automatic install off, which collects nothing.
+    const zones = await askZone(fetch, env, `/zones?name=${DOMAIN}&account.id=${env.CLOUDFLARE_ACCOUNT_ID}`);
+    const zone = zones.ok ? zones.body.result?.[0] : null;
+    if (!zone) {
+      say(`✗ Could not find ${DOMAIN}'s zone on this account (${zones.status}, ${errorsOf(zones.body)}). Nothing was changed.`);
+      return false;
+    }
+    const made = await ask(fetch, env, `/rum/site_info`, "POST", { auto_install: false, host: DOMAIN, zone_tag: zone.id });
+    if (!made.ok) {
+      say(`✗ Cloudflare would not record ${DOMAIN} as not counted (${made.status}, ${errorsOf(made.body)}).`);
+      return false;
+    }
+    say(`  ${DOMAIN}: Cloudflare's counting script is now off (opted out of the default); it is no longer added to the pages`);
+    return true;
+  }
+  let ok = true;
+  for (const s of mine) {
+    if (s.auto_install === false) {
+      say(`  ${DOMAIN}: Cloudflare's counting script is already off`);
+      continue;
+    }
+    const put = await ask(fetch, env, `/rum/site_info/${s.site_tag}`, "PUT", {
+      auto_install: false, host: DOMAIN, zone_tag: s.ruleset?.zone_tag ?? s.zone_tag,
+    });
+    if (!put.ok) {
+      say(`✗ Cloudflare would not turn off its counting script on ${DOMAIN} (${put.status}, ${errorsOf(put.body)}).`);
+      ok = false;
+    } else say(`  ${DOMAIN}: Cloudflare's counting script is now off; it is no longer added to the pages`);
+  }
+  return ok;
+}
+
+/** The whole job, with the network and the printing handed in, so it can be tested. */
+export async function siteSetup({
+  env = process.env,
+  project = env.HIFTH_APP_PAGES_PROJECT || "hifth-app",
+  fetch = globalThis.fetch,
+  say = console.log,
+  account,
+  attach = false,
+  point = false,
+  noCounting = false,
+  send = [],
+} = {}) {
+  const missing = ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"].filter((k) => !env[k]);
+  if (missing.length) {
+    say(`✗ ${missing.join(" and ")} not loaded. Run this through make hifth-app-site, which loads the saved keys.`);
+    return false;
+  }
+  if (!account || env.CLOUDFLARE_ACCOUNT_ID !== account) {
+    say(`✗ The saved account id is not the account given with --account (${account ?? "none given"}). Nothing was changed. Check which account holds hifth.app before going on.`);
+    return false;
+  }
+  for (const name of send) {
+    if (!SENDABLE.includes(name)) {
+      say(`✗ ${name} is not one the site takes from here (${SENDABLE.join(", ")}). Nothing was sent.`);
+      return false;
+    }
+    if (!env[name]) {
+      say(`✗ ${name} is not saved in the keys file, so there is nothing to send. The owner saves it: make env-set NAME=${name}. Nothing was sent.`);
+      return false;
+    }
+  }
+  const base = `/pages/projects/${project}`;
+  let ok = true;
+
+  const domains = await ask(fetch, env, `${base}/domains`);
+  if (!domains.ok) {
+    say(`✗ Could not look at the project's domains (${domains.status}, ${errorsOf(domains.body)}).`);
+    return false;
+  }
+  const mine = (domains.body.result ?? []).find((d) => d.name === DOMAIN);
+  if (mine) {
+    say(`  ${DOMAIN}: already attached, ${mine.status}`);
+    // A domain can stay pending for good (no address record, say); Cloudflare's own words say why.
+    if (mine.status !== "active") {
+      const v = mine.verification_data ?? {};
+      const c = mine.validation_data ?? {};
+      say(`    check of the domain: ${[v.status ?? "unknown", v.error_message].filter(Boolean).join(", ")}`);
+      say(`    certificate: ${c.status ?? "unknown"}${c.method ? ` (${c.method})` : ""}${c.error_message ? `, ${c.error_message}` : ""}`);
+    }
+  }
+  else if (!attach) say(`  ${DOMAIN}: not attached (run again with --attach)`);
+  else {
+    const made = await ask(fetch, env, `${base}/domains`, "POST", { name: DOMAIN });
+    if (!made.ok) {
+      say(`✗ Cloudflare would not attach ${DOMAIN} (${made.status}, ${errorsOf(made.body)}).`);
+      ok = false;
+    } else say(`  ${DOMAIN}: attached, ${made.body.result?.status ?? "status unknown"} (it turns active once Cloudflare has checked the domain)`);
+  }
+
+  if (point) ok = (await pointDomain({ env, project, fetch, say })) && ok;
+  if (noCounting) ok = (await stopCounting({ env, fetch, say })) && ok;
+
+  if (send.length) {
+    const env_vars = Object.fromEntries(send.map((n) => [n, { type: "secret_text", value: env[n] }]));
+    const sent = await ask(fetch, env, base, "PATCH", { deployment_configs: { production: { env_vars } } });
+    if (!sent.ok) {
+      say(`✗ Cloudflare refused the settings (${sent.status}, ${errorsOf(sent.body)}).`);
+      return false;
+    }
+    say(`  Sent ${send.join(", ")} to "${project}" as secrets. The live site uses them from its next upload.`);
+  }
+
+  const got = await ask(fetch, env, base);
+  if (!got.ok) {
+    say(`✗ Cloudflare would not show the settings of "${project}" (${got.status}, ${errorsOf(got.body)}).`);
+    return false;
+  }
+  const vars = got.body.result?.deployment_configs?.production?.env_vars ?? {};
+  for (const name of SENDABLE) say(`  ${name}: ${vars[name] != null ? "set" : "not set"}`);
+  return ok;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(dirname(process.argv[1]), process.argv[1])) {
+  const args = process.argv.slice(2);
+  const value = (flag) => {
+    const at = args.indexOf(flag);
+    return at === -1 ? undefined : args[at + 1];
+  };
+  const sendList = value("--send");
+  const ok = await siteSetup({
+    account: value("--account"),
+    attach: args.includes("--attach"),
+    point: args.includes("--point"),
+    noCounting: args.includes("--no-counting"),
+    send: sendList ? sendList.split(",").filter(Boolean) : [],
+  });
+  process.exit(ok ? 0 : 1);
+}

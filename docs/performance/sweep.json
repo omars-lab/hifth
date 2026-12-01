@@ -4,71 +4,55 @@
     ".claude/skills/optimizing-performance/scripts/perf-report.mjs. startupMs is Lighthouse's time-to-interactive, median",
     "of `runs`, on the phone pinned in .lighthouserc.json. The goal is 2500."
   ],
-  "measuredAt": "2026-11-11T05:44:10.932Z",
+  "measuredAt": "2026-11-20T12:42:50.875Z",
   "goalMs": 2500,
   "points": [
     {
       "addedKb": 0,
-      "scriptGzKb": 135,
-      "appScriptGzKb": 135,
+      "scriptGzKb": 124.3,
+      "appScriptGzKb": 124.3,
       "runs": 5,
-      "startupMs": 2306,
-      "largestPaintMs": 2306,
-      "blockingMs": 62,
+      "startupMs": 2106,
+      "largestPaintMs": 2106,
+      "blockingMs": 1,
       "allStartupMs": [
-        2297,
-        2313,
-        2405,
-        2299,
-        2306
+        2559,
+        2106,
+        2106,
+        2105,
+        2104
       ]
     },
     {
       "addedKb": 25,
-      "scriptGzKb": 160.4,
-      "appScriptGzKb": 135,
+      "scriptGzKb": 150.2,
+      "appScriptGzKb": 124.3,
       "runs": 5,
-      "startupMs": 2450,
-      "largestPaintMs": 2450,
-      "blockingMs": 17,
+      "startupMs": 2255,
+      "largestPaintMs": 2255,
+      "blockingMs": 0,
       "allStartupMs": [
-        2479,
-        2448,
-        2352,
-        2522,
-        2450
+        2162,
+        2255,
+        2255,
+        2704,
+        2705
       ]
     },
     {
       "addedKb": 50,
-      "scriptGzKb": 185.4,
-      "appScriptGzKb": 135,
+      "scriptGzKb": 175.2,
+      "appScriptGzKb": 124.3,
       "runs": 5,
-      "startupMs": 2451,
-      "largestPaintMs": 2451,
+      "startupMs": 2406,
+      "largestPaintMs": 2406,
       "blockingMs": 0,
       "allStartupMs": [
-        2451,
-        2854,
-        2451,
-        2445,
-        2455
-      ]
-    },
-    {
-      "addedKb": 100,
-      "scriptGzKb": 235.4,
-      "appScriptGzKb": 135,
-      "runs": 5,
-      "startupMs": 2746,
-      "largestPaintMs": 2746,
-      "blockingMs": 0,
-      "allStartupMs": [
-        2759,
-        3154,
-        2743,
-        2746,
-        2745
+        2281,
+        2406,
+        2855,
+        2855,
+        2284
       ]
     }
   ]

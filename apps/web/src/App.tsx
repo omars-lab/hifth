@@ -7,7 +7,8 @@ import {
   clearSurah,
   dropBookmark,
   liftBookmark,
-  mergeBookmarks,
+  copyRemovals,
+  removalsOf,
   isMistake,
   addNote,
   editNote,
@@ -153,6 +154,9 @@ import { PageToolbar, TOOL_KEYS, TOOLS, toolHint, toolName } from "./components/
 import { useSideRoom } from "./components/useSideRoom";
 import { PhoneToolbarA, PhoneToolbarB, PhoneToolbarC, phoneBarFromUrl } from "./components/PhoneToolbar";
 import { rememberArrowShowing, savedArrowShowing } from "./jump-arrows";
+import { placeAfterMove, rememberSliderBack, savedSliderBack, type SliderBack } from "./slider-back";
+import { rememberNewLayout, savedNewLayout, type NewLayout } from "./new-layout";
+import { BARS_HIDE_MS, barsMayHide, rememberReadingBars, savedReadingBars, type ReadingBars } from "./reading-bars";
 // Opened by few readers and never before the page is up: loaded on first open.
 import {
   useOpenedOnce,
@@ -167,6 +171,8 @@ import {
   VerseNotes,
   JumpList,
   JumpShelf,
+  Jumper,
+  VerseMenu,
   RevisionMap,
   RootLens,
   WordPartsHost,
@@ -176,22 +182,25 @@ import {
   PenHomeBottom,
   PenHomeFloat,
   PenHomeSide,
+  ShareInDrawer,
+  TajweedLegend,
 } from "./components/later";
 import type { CropBox } from "./components/CropSheet";
 import type { NoteAbout } from "./components/NoteBox";
 import { PageSpread } from "./components/PageSpread";
 import type { EdgeTurnDriver, PeelPages } from "./components/EdgeGrabRails";
 import { DesktopChrome } from "./components/DesktopChrome";
+import { BarFullScreen, BarGoTo } from "./components/BarControls";
 import { HopRail } from "./components/HopRail";
 import { HopPopover } from "./components/HopPopover";
 import { LookalikeSections } from "./components/LookalikeSections";
 import { DrawerTabs } from "./components/DrawerTabs";
 import { TrailBeads, type TrailBead } from "./components/TrailBeads";
-import { ShareInDrawer, ShareSheet } from "./components/ShareSheet";
+import { ShareSheet } from "./components/ShareSheet";
 import { ListenOptions } from "./components/ListenOptions";
 import { rememberListenWay, savedListenWay } from "./listen-way";
 import { OfflineNotice } from "./components/OfflineNotice";
-import { Jumper } from "./components/Jumper";
+import noticeStyles from "./components/OfflineNotice.module.css";
 import { CoachMarks } from "./components/CoachMarks";
 import { BookmarkRibbons } from "./components/BookmarkRibbons";
 import { UndoBar } from "./components/UndoBar";
@@ -217,7 +226,7 @@ import { LiveAnnouncer, useAnnouncer } from "./components/LiveAnnouncer";
 import { RootLensTrigger } from "./components/RootLensTrigger";
 import { PlayTrigger, listenCaption, listenGlyph } from "./components/PlayTrigger";
 import { DrawerTool, VerseDrawer, type VerseClear } from "./components/VerseDrawer";
-import { VerseMenu, type VerseMenuItem } from "./components/VerseMenu";
+import type { VerseMenuItem } from "./components/VerseMenu";
 import { QulTrigger } from "./components/QulTrigger";
 import { useVerseAudio, versesBetween } from "./audio";
 import {
@@ -246,6 +255,8 @@ import {
   type Commentator,
   type PitchSurah,
 } from "./pitch/pitch";
+import { RECITATION } from "./recitation";
+import { TAJWEED } from "./tajweed-in-build";
 // The one commentary drawer and its sources (decision `tafsir-provider`): the
 // pitch's book is one source, a live public service another, and the drawer
 // draws whichever is on without knowing which.
@@ -265,7 +276,7 @@ const INTRO_SURAHS: ReadonlySet<number> = new Set(
 );
 import { drawIntroBadges } from "./components/intro-badge";
 import { drawVerseNumbers } from "./components/verse-numbers";
-import { SkinToggle, TajweedLegend } from "./components/SkinToggle";
+import { SkinToggle } from "./components/SkinToggle";
 import { PageSlider } from "./components/PageSlider";
 import { fisheyeEnabled, rememberFisheye } from "./pagebar-fisheye";
 import { rememberTurnStyle, savedTurnStyle, type TurnStyle } from "./turn-style";
@@ -481,7 +492,9 @@ export function App(): JSX.Element {
   useEffect(() => {
     if (!commentaryOpen) setNoteShort(false);
   }, [commentaryOpen]);
-  const [page, setPage] = useState(START_PAGE);
+  // Set only through `setPage` from `usePageDestination` below, which keeps
+  // where the reader is going in step with it.
+  const [page, setPageState] = useState(START_PAGE);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   // Words marked inside the selected verse, by a hold or a link's `?w=`. Kept
   // here, not in the page, because the page is built afresh when the book goes
@@ -621,6 +634,13 @@ export function App(): JSX.Element {
    * in settings, so a first open goes straight to the page.
    */
   const [coachUp, setCoachUp] = useState(false);
+  /**
+   * The last link opened pointed nowhere: one no place can be read from, or a
+   * verse or page past the end (backlog app-link-it-cannot-place). One fixed
+   * line says so, the same for a link from the address bar and one the Mac and
+   * iPad app hands on. A good link and Hide take it away.
+   */
+  const [nowhere, setNowhere] = useState(false);
 
   const stageRef = useRef<PageStageHandle>(null);
   // The page's room, which the cards stand inside rather than over the bars.
@@ -1031,7 +1051,7 @@ export function App(): JSX.Element {
   // under Listen in the drawer (selection-drawer ③), kept on this device.
   const [listenWay, setListenWay] = useState(() => savedListenWay());
   const audio = useVerseAudio(
-    (k) => announce(`${t.ayahLabel(k) ?? k} — ${t.audioUnavailable}`),
+    (k) => announce(`${t.ayahLabel(k) ?? k}: ${t.audioUnavailable}`),
     (k, n) => runEndRef.current?.(k, n),
     runAhead,
     DEVICE_RECITATION,
@@ -1077,7 +1097,7 @@ export function App(): JSX.Element {
   }, [selectedKey]);
 
   // Where the reader is, and where they are going (`page-destination.ts`).
-  const { pageRef, pendingPageRef, turnLanded } = usePageDestination(page);
+  const { pageRef, pendingPageRef, setPage } = usePageDestination(page, setPageState);
 
   useEffect(() => {
     loadManifest()
@@ -1645,6 +1665,44 @@ export function App(): JSX.Element {
   }, []);
   // Full screen: every bar hidden, the page alone (the same note, all options).
   const [full, setFull] = useState(false);
+  // The Back button beside the slider (slider-back.ts, a rough build, off by
+  // default): the page the reader left by a jump. A jump names its landing
+  // page in `jumpToRef` as it sets off; a page that changes any other way (a
+  // turn, a hop between verses, a link opening) records nothing.
+  const [sliderBack, setSliderBack] = useState<SliderBack>(() => savedSliderBack());
+  const chooseSliderBack = useCallback((choice: SliderBack) => {
+    rememberSliderBack(choice);
+    setSliderBack(choice);
+  }, []);
+  // "The new layout" (new-layout.ts, a rough build, off by default): Go to,
+  // one page or two, the size buttons and Full screen move onto the page bar.
+  const [newLayout, setNewLayout] = useState<NewLayout>(() => savedNewLayout());
+  const chooseNewLayout = useCallback((choice: NewLayout) => {
+    rememberNewLayout(choice);
+    setNewLayout(choice);
+  }, []);
+  const onBar = newLayout === "bar";
+  const [backPlace, setBackPlace] = useState<number | null>(null);
+  const jumpToRef = useRef<number | null>(null);
+  const backFromRef = useRef(page);
+  useEffect(() => {
+    const from = backFromRef.current;
+    backFromRef.current = page;
+    const jumped = jumpToRef.current === page;
+    jumpToRef.current = null;
+    setBackPlace((place) => (jumped ? placeAfterMove(place, from, page) : place === page ? null : place));
+  }, [page]);
+  // Whether the bars hide while reading (reading-bars.ts, a rough build, off
+  // by default). Its own state, not full screen's: full screen is something
+  // the reader asked for and says aloud; this comes and goes quietly.
+  const [readingBars, setReadingBars] = useState<ReadingBars>(() => savedReadingBars());
+  const chooseReadingBars = useCallback((choice: ReadingBars) => {
+    rememberReadingBars(choice);
+    setReadingBars(choice);
+  }, []);
+  const [barsAway, setBarsAway] = useState(false);
+  const barsAwayRef = useRef(false);
+  barsAwayRef.current = barsAway;
   // Where the tools go in full screen (full-screen-tools.ts): down the side by
   // default, so a mistake can be marked without leaving it; on a desktop or a
   // sideways iPad only, since a phone's tools live in its bottom line.
@@ -1892,7 +1950,6 @@ export function App(): JSX.Element {
         void stage.turnTo(next).then((landed) => {
           if (pendingPageRef.current !== next) return; // a newer turn owns it
           if (landed) {
-            turnLanded(next);
             setPage(next);
             // The place you were holding was on the page you just left. Drop it
             // as the leaf lands — atomically with the header — so the highlight,
@@ -1903,6 +1960,9 @@ export function App(): JSX.Element {
         });
         return;
       }
+      // A jump the reader made, for the Back button; a run following the
+      // recitation is not one.
+      if (!follow) jumpToRef.current = next;
       setPage(next);
       // A run's jump leaves the chosen verse behind the same way a turn does.
       if (follow) leaveVerse();
@@ -1910,7 +1970,7 @@ export function App(): JSX.Element {
       // because nothing here was selected.
       void stage.navigateTo(anchor, { pulse: false, zoom: 1 });
     },
-    [pageTurns, announce, t, turnLanded],
+    [pageTurns, announce, t, setPage],
   );
 
   // Bookmarks (docs/decisions/bookmark-fold.md, bookmark-admin.md): ribbons on
@@ -1933,13 +1993,25 @@ export function App(): JSX.Element {
   }, [keepHistory]);
   const {
     bookmarks,
+    removed: bookmarksRemoved,
     loaded: bookmarksLoaded,
     commit: commitBookmarks,
+    loadFile: loadBookmarksFile,
     restore: restoreBookmarks,
     saved: bookmarksSaved,
   } = useBookmarks(announce, t.bmNotSaved, recorders.bookmarks);
   // The red seam: where the reader left off, following the last page they stayed on.
-  const seamPage = useSeam(page);
+  // Read before the router writes the address back: an open with no address
+  // lands on the app's own first page, which the seam does not take as a choice.
+  // A link followed afterwards is one, even to that same page.
+  const [openedBare, setOpenedBare] = useState(() => !/^#\/./.test(location.hash));
+  useEffect(() => {
+    if (!openedBare) return;
+    const chose = () => setOpenedBare(false);
+    addEventListener("hashchange", chose);
+    return () => removeEventListener("hashchange", chose);
+  }, [openedBare]);
+  const seamPage = useSeam(page, { waitForTurn: openedBare });
   const [drawerId, setDrawerId] = useState<string | null>(null);
   const [freshId, setFreshId] = useState<string | null>(null);
   const drawerBookmark = bookmarks.find((b) => b.id === drawerId) ?? null;
@@ -2089,6 +2161,7 @@ export function App(): JSX.Element {
   const {
     notes,
     scoped,
+    removed: notesRemoved,
     loaded: notesLoaded,
     commit: commitNotes,
     commitScoped,
@@ -2146,6 +2219,7 @@ export function App(): JSX.Element {
   // (confusion-jumps, step 3): how many different verses it went to.
   const {
     confusions,
+    removed: jumpsRemoved,
     device,
     loaded: jumpsLoaded,
     ready: jumpsReady,
@@ -2482,15 +2556,24 @@ export function App(): JSX.Element {
 
   // The file carries the notes that gather verses and, apart from them, the
   // marked mistakes, which are still the old kind of note, and the jumps. The
-  // same text is what the carry to hifth.app sends (moved.ts).
+  // same text is what the carry to hifth.app sends (moved.ts). It also names
+  // the notes taken away, by id and time only, so a device that merges it
+  // takes them away too (removals.ts).
   const bookmarkFileText = useCallback(
     () =>
       JSON.stringify(
-        toBookmarkFile(bookmarks, Date.now(), notes.filter(isMistake), [...scoped], confusions),
+        toBookmarkFile(
+          bookmarks,
+          Date.now(),
+          notes.filter(isMistake),
+          [...scoped],
+          confusions,
+          copyRemovals([bookmarksRemoved, notesRemoved, jumpsRemoved], [...bookmarks, ...scoped, ...notes, ...confusions]),
+        ),
         null,
         2,
       ),
-    [bookmarks, notes, scoped, confusions],
+    [bookmarks, notes, scoped, confusions, bookmarksRemoved, notesRemoved, jumpsRemoved],
   );
 
   const saveBookmarkFile = useCallback(() => {
@@ -2511,24 +2594,35 @@ export function App(): JSX.Element {
         announce(t.bmLoadBad);
         return null;
       }
-      const merged = mergeBookmarks(bookmarks, file.bookmarks);
-      const newBookmarks = merged.length - bookmarks.length;
-      const newNotes = file.notes || file.scopedNotes ? loadNotesFile(file.notes ?? [], file.scopedNotes ?? []) : 0;
-      const newJumps = file.confusions ? loadConfusionsFile(file.confusions) : 0;
+      // The one list of what was taken away goes to each kind by its id's first letter.
+      const gone = file.removed ?? [];
+      const noteGone = removalsOf(gone, "note");
+      const newNotes =
+        file.notes || file.scopedNotes || noteGone.length > 0
+          ? loadNotesFile(file.notes ?? [], file.scopedNotes ?? [], noteGone)
+          : 0;
+      const jumpGone = removalsOf(gone, "jump");
+      const newJumps = file.confusions || jumpGone.length > 0 ? loadConfusionsFile(file.confusions ?? [], jumpGone) : 0;
       // Say what the file brought; "nothing new" only when it brought nothing at all.
-      const parts = [
-        ...(newBookmarks > 0 ? [t.bmLoaded(newBookmarks)] : []),
-        ...(newNotes > 0 ? [t.noteLoaded(newNotes)] : []),
-        ...(newJumps > 0 ? [t.jumpLoaded(newJumps)] : []),
-      ];
-      const added = Math.max(0, newBookmarks) + newNotes + newJumps;
-      const said =
-        from === "carry" ? t.carryArrived(added) : parts.length > 0 ? parts.join(t.sep) : t.bmLoaded(0);
-      // A file loaded is not a step: its notes and jumps are not either.
-      commitBookmarks(merged, said, { unrecorded: true });
-      return added;
+      // A file loaded is not a step Undo hears, for any of the three kinds.
+      return loadBookmarksFile(file.bookmarks, removalsOf(gone, "bookmark"), (newBookmarks) => {
+        const parts = [
+          ...(newBookmarks > 0 ? [t.bmLoaded(newBookmarks)] : []),
+          ...(newNotes > 0 ? [t.noteLoaded(newNotes)] : []),
+          ...(newJumps > 0 ? [t.jumpLoaded(newJumps)] : []),
+        ];
+        const added = newBookmarks + newNotes + newJumps;
+        return from === "carry" ? t.carryArrived(added) : parts.length > 0 ? parts.join(t.sep) : t.bmLoaded(0);
+      }) + newNotes + newJumps;
     },
-    [announce, bookmarks, commitBookmarks, loadNotesFile, loadConfusionsFile, t],
+    [announce, loadBookmarksFile, loadNotesFile, loadConfusionsFile, t],
+  );
+  // The account section's "Keep a copy of my marks on hifth.app" (sign-in step
+  // 21c): it sends this file, and loads what comes back the way a saved file is
+  // loaded, so the reader hears what the copy brought.
+  const copyMarks = useMemo(
+    () => ({ file: bookmarkFileText, load: (text: string) => void loadBookmarkFile(text) }),
+    [bookmarkFileText, loadBookmarkFile],
   );
   // Opened by the old address to carry the reader's marks here (moved.ts).
   // Ready only once all three kinds of mark are read in: the notes and the jumps
@@ -2759,7 +2853,9 @@ export function App(): JSX.Element {
       const { step } = got;
       const said = back ? t.markUndone(step.said) : t.markRedone(step.said);
       const put = step.store === "bookmarks" ? restoreBookmarks : step.store === "notes" ? restoreNotes : restoreConfusions;
-      put(back ? step.before : step.after, said);
+      // Only what this step changed: a mark a file or another device's copy
+      // brought in since is kept, not taken away for every device (㉒).
+      put(back ? step.before : step.after, said, back ? step.after : step.before);
     },
     [announce, keepHistory, restoreBookmarks, restoreNotes, restoreConfusions, t],
   );
@@ -3298,15 +3394,16 @@ export function App(): JSX.Element {
         glyph: "⬡",
         onPick: () => setRootsOpen(true),
       });
-    items.push({
-      id: "listen",
-      caption: listenCaption(audio.phaseFor(key), t),
-      glyph: listenGlyph(audio.phaseFor(key)),
-      onPick: () => {
-        if (audio.phaseFor(key) === "idle") void countUse("listen");
-        audio.toggle(key);
-      },
-    });
+    if (RECITATION)
+      items.push({
+        id: "listen",
+        caption: listenCaption(audio.phaseFor(key), t),
+        glyph: listenGlyph(audio.phaseFor(key)),
+        onPick: () => {
+          if (audio.phaseFor(key) === "idle") void countUse("listen");
+          audio.toggle(key);
+        },
+      });
     const surah = parseAyahKey(key)?.surah;
     if (surah && INTRO_SURAHS.has(surah))
       items.push({
@@ -3625,7 +3722,9 @@ export function App(): JSX.Element {
       // The page opens the word instead; the verse stays lit.
       if (openWordsOfRef.current === key) return;
       if (verseGestures === "a" && !desktop) {
-        setFull((f) => !f);
+        // With the bars away while reading, this tap is spent bringing them
+        // back; it does not also ask for full screen.
+        if (!barsAwayRef.current) setFull((f) => !f);
         return;
       }
       handleSelect(key);
@@ -3669,7 +3768,7 @@ export function App(): JSX.Element {
     (key: string) => {
       if (!currentState) return;
       const name = t.ayahLabel(key) ?? key;
-      const text = `${name} — ${linksFor(currentState, "", shareBase()).site}`;
+      const text = `${name}: ${linksFor(currentState, "", shareBase()).site}`;
       void navigator.clipboard?.writeText(text).then(
         () => announce(t.copiedLink(name)),
         () => undefined,
@@ -3684,8 +3783,16 @@ export function App(): JSX.Element {
   // `origin` only chooses the wording of the announcement — a jump lands by the
   // same code as a shared link, and must keep doing so.
   const restoreState = useCallback(
-    (state: AppState, origin: "link" | "jump" = "link") => {
-      if (!resolver) return;
+    (state: AppState, origin: "link" | "jump" = "link"): boolean => {
+      if (!resolver) return true;
+      // A verse past the end of its surah, or a page past the last, is no
+      // place at all: turned away before the link changes anything else, so
+      // the router can say it points nowhere (backlog app-link-it-cannot-place).
+      // A verse that exists but is not drawn yet keeps its own message below.
+      const sel = state.select;
+      const past = sel === null ? (state.page ?? 0) > totalPages : sel.ayah > (AYAH_COUNTS[sel.surah - 1] ?? 0);
+      if (past) return false;
+      if (origin === "link") setNowhere(false);
       const edition = resolver.edition;
       // A *link* says which desk it wants, and says it by omission too: pasting a
       // plain link while sitting on a dark field puts you back on the default,
@@ -3700,7 +3807,7 @@ export function App(): JSX.Element {
         const panel = state.open;
         if (panel === "jump") setJumperOpen(true);
         else if (panel === "about") setColophonOpen(true);
-        else if (panel === "key") setLegendOpen(true);
+        else if (panel === "key") setLegendOpen(TAJWEED);
         else if (panel === "editions") setEditionOpen(true);
         else if (panel === "tips") setCoachUp(true);
         else if (panel === "lookalikes" || panel === "roots") {
@@ -3743,11 +3850,12 @@ export function App(): JSX.Element {
         // kept looking at whatever page was already mounted — the one case
         // where the app said one thing and showed another.
         if (state.page) {
+          if (origin === "jump") jumpToRef.current = state.page;
           setPage(state.page);
           announce(t.arrivedPage(origin, state.page));
           void stage.showPage(state.page);
         }
-        return;
+        return true;
       }
 
       // A range link (`2:47-2:48`) restores the highlight + its merged menu, on
@@ -3761,17 +3869,18 @@ export function App(): JSX.Element {
           setSelectedKey(null);
           setSelectedRange(null);
           announce(t.rangeUnavailable);
-          return;
+          return true;
         }
         setSelectedKey(null);
         setSelectedRange(keys);
+        if (origin === "jump") jumpToRef.current = head.page;
         setPage(head.page);
         announce(t.arrivedRange(origin, `${surah}:${ayah}-${toAyah}`, head.page));
         // No pulse: the stage paints the passage from `rangeKeys`, and a drag
         // leaves no single-verse mark on the first verse, so a link must not
         // either — the two roads land on one look.
         void stage.navigateTo(keys[0]!, { pulse: false });
-        return;
+        return true;
       }
 
       const key = refToKey(edition, state.select);
@@ -3781,19 +3890,21 @@ export function App(): JSX.Element {
         setSelectedKey(null);
         setSelectedRange(null);
         announce(t.ayahUnavailable);
-        return;
+        return true;
       }
       setSelectedRange(null);
       setSelectedKey(key);
       const words = origin === "link" && state.word ? state.word : null;
       setMarkedWords(words ? { key, from: words[0], to: words[1] } : null);
+      if (origin === "jump") jumpToRef.current = loc.page;
       setPage(loc.page);
       announce(t.arrivedAyah(origin, t.ayahLabel(key) ?? key, loc.page));
       // Words the link names (`?w=3-7`) are laid as word ink on arrival. The
       // address then names the verse only, as it does after `?tool=`.
       void stage.navigateTo(key, { pulse: true, ...(origin === "link" && state.word ? { words: state.word } : {}) });
+      return true;
     },
-    [resolver, announce, t, chooseTool, handlePageMode],
+    [resolver, announce, t, chooseTool, handlePageMode, totalPages],
   );
 
   // The surah menu's line for keeping its recitation on the device
@@ -3862,7 +3973,7 @@ export function App(): JSX.Element {
         which === "page" ? { edition, select: null, page } : { edition, select: first };
       const url = linksFor(state, "", shareBase()).site;
       const copy = () =>
-        void navigator.clipboard?.writeText(`${name} — ${url}`).then(
+        void navigator.clipboard?.writeText(`${name}: ${url}`).then(
           () => announce(t.copiedLink(name)),
           () => undefined,
         );
@@ -3890,8 +4001,11 @@ export function App(): JSX.Element {
             : { type: "juz", juz: juzOf(first.surah, first.ayah) };
       const about = notesAbout(scoped, scope, pageOfKey);
       const items: VerseMenuItem[] = [
-        { caption: t.cornerPlay, onPick: () => playBetween(key(first.surah, first.ayah), key(last.surah, last.ayah)) },
-        ...(which === "surah" && keepSupported() ? [keepRecitationItem(first.surah, name)] : []),
+        // A build without the recitation (the App Store's) has nothing to play or keep.
+        ...(RECITATION
+          ? [{ caption: t.cornerPlay, onPick: () => playBetween(key(first.surah, first.ayah), key(last.surah, last.ayah)) }]
+          : []),
+        ...(RECITATION && which === "surah" && keepSupported() ? [keepRecitationItem(first.surah, name)] : []),
         which === "page"
           ? { caption: t.vdBookmark, onPick: () => dropOn(page) }
           : { caption: t.cornerStart, onPick: () => restoreState({ edition, select: first }, "jump") },
@@ -3917,7 +4031,7 @@ export function App(): JSX.Element {
 
   // Gate cold-open restore on the resolver: a deep link parsed before the
   // manifest loads must not be dropped (restoreState no-ops without a resolver).
-  useHashRouter(currentState, restoreState, resolver !== null);
+  useHashRouter(currentState, restoreState, resolver !== null, () => setNowhere(true));
   // The Mac shell's Page menu turns the page through this; nothing outside
   // the shell can see it.
   // And the iPad app hands it the Apple Pencil's double-tap and squeeze, with
@@ -4097,7 +4211,12 @@ export function App(): JSX.Element {
   // undo and redo (owner's page comment, 2026-11-07); a phone keeps the word in
   // the bottom line. Gesture option A has no button either way.
   const toggleFull = useCallback(() => setFull((f) => !f), []);
-  const fullInBar = useMemo(() => (desktop && verseGestures !== "a" ? { full, toggle: toggleFull } : null), [desktop, verseGestures, full, toggleFull]);
+  // With the new layout, Full screen is entered from the page bar; the tool
+  // row keeps only the way back, since the page bar is away in full screen.
+  const fullInBar = useMemo(
+    () => (desktop && verseGestures !== "a" && (!onBar || full) ? { full, toggle: toggleFull } : null),
+    [desktop, verseGestures, full, toggleFull, onBar],
+  );
   const fullSaid = useRef(false);
   useEffect(() => {
     if (full === fullSaid.current) return;
@@ -4172,6 +4291,8 @@ export function App(): JSX.Element {
   const colophonMounted = useOpenedOnce(colophonOpen || settingsPage);
   const revisionMounted = useOpenedOnce(revisionOpen);
   const drawerMounted = useOpenedOnce(drawerBookmark !== null);
+  const jumperMounted = useOpenedOnce(jumperOpen || jumpNaming !== null);
+  const legendMounted = useOpenedOnce(legendOpen);
 
   /* The look-alike chips. One rail, placed by whoever renders it: the stage's
      corner on a phone, the desk beside the live page above the breakpoint. */
@@ -4304,6 +4425,72 @@ export function App(): JSX.Element {
   useEffect(() => {
     drawerWasUp.current = drawerUp;
   }, [drawerUp]);
+  // The bars leave while reading (reading-bars.ts): after a few quiet seconds,
+  // and never with a pen in hand, a verse chosen, a panel open, the keyboard in
+  // a bar or a finger still down. A tap brings them back; a swipe that turns
+  // the page, or an arrow key, does not.
+  const fullRef = useRef(full);
+  fullRef.current = full;
+  useEffect(() => {
+    if (readingBars !== "hide") {
+      setBarsAway(false);
+      return;
+    }
+    let quiet = performance.now();
+    let held = false;
+    let downAt: { x: number; y: number } | null = null;
+    const mayHide = () => {
+      const focus = document.activeElement;
+      const inBar = focus?.closest('header, footer, nav, [role="toolbar"]') != null && focus.matches(":focus-visible");
+      const open =
+        selectedKeyRef.current !== null ||
+        document.querySelector('[role="dialog"], [role="menu"], [aria-modal="true"]') !== null;
+      return barsMayHide({ way: "hide", tool: toolRef.current, open, full: fullRef.current, inBar });
+    };
+    const onDown = (e: PointerEvent) => {
+      held = true;
+      downAt = { x: e.clientX, y: e.clientY };
+      quiet = performance.now();
+    };
+    const onUp = () => {
+      held = false;
+      quiet = performance.now();
+    };
+    const onClick = (e: MouseEvent) => {
+      quiet = performance.now();
+      const from = downAt;
+      downAt = null;
+      if (!barsAwayRef.current) return;
+      if (from && Math.hypot(e.clientX - from.x, e.clientY - from.y) > 10) return;
+      setBarsAway(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      quiet = performance.now();
+      if (barsAwayRef.current && (e.key === "Escape" || e.key === "Tab")) setBarsAway(false);
+    };
+    const tick = window.setInterval(() => {
+      if (barsAwayRef.current) {
+        // Something else took a pen up or opened a panel: the bars come back.
+        if (!mayHide()) setBarsAway(false);
+        return;
+      }
+      if (held || performance.now() - quiet < BARS_HIDE_MS) return;
+      if (mayHide()) setBarsAway(true);
+    }, 500);
+    window.addEventListener("pointerdown", onDown, true);
+    window.addEventListener("pointerup", onUp, true);
+    window.addEventListener("pointercancel", onUp, true);
+    window.addEventListener("click", onClick);
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      window.clearInterval(tick);
+      window.removeEventListener("pointerdown", onDown, true);
+      window.removeEventListener("pointerup", onUp, true);
+      window.removeEventListener("pointercancel", onUp, true);
+      window.removeEventListener("click", onClick);
+      window.removeEventListener("keydown", onKey, true);
+    };
+  }, [readingBars]);
   // The address moving the verse on (the back button, a link from another app)
   // takes no tap on the page, so nothing else closed a stacked word's drawer:
   // it was left over the next verse's, or over no drawer at all (2026-11-10).
@@ -4370,7 +4557,9 @@ export function App(): JSX.Element {
         onPlayTo={() => startPlayTo(selectedKey)}
       />
     ) : tab === "share" ? (
-      <ShareInDrawer state={selectedKey ? currentState : null} hasTrail={trail.length > 0} pitch={PITCH} />
+      <Later>
+        <ShareInDrawer state={selectedKey ? currentState : null} hasTrail={trail.length > 0} pitch={PITCH} />
+      </Later>
     ) : tab === "roots" && rootFamilies !== null ? (
       <Later>
         <RootLens
@@ -4395,8 +4584,8 @@ export function App(): JSX.Element {
     // RTL because they are furniture around a mus'haf, not around a sentence.
     <MarkUndoContext.Provider value={markUndo}>
     <FullScreenContext.Provider value={fullInBar}>
-    <div className={styles.app} dir={dir} data-full={full || undefined} data-full-tools={keepTools ? fullTools : undefined} data-full-side={keepTools ? penSide : undefined} data-full-touch={touchFullNow ?? undefined} data-pages={appPages === "row" ? "" : undefined} data-note-stands={(noteStanding && noteCorner !== null) || undefined}>
-      <header className={styles.chrome}>
+    <div className={styles.app} dir={dir} data-full={full || undefined} data-bars-away={(barsAway && !full) || undefined}data-full-tools={keepTools ? fullTools : undefined} data-full-side={keepTools ? penSide : undefined} data-full-touch={touchFullNow ?? undefined} data-pages={appPages === "row" ? "" : undefined} data-note-stands={(noteStanding && noteCorner !== null) || undefined}>
+      <header className={styles.chrome} data-top-bar>
         {/* The wordmark is the colophon's opener. Publishing this app conveys
             it (GPL §6), so the source offer and the four source credits have to
             be reachable from the running page — and the chrome already carries
@@ -4446,18 +4635,24 @@ export function App(): JSX.Element {
         </button>
         {/* Wayfinding lives in the chrome because it is always available: the
             keyboard has `/`, and a touch device needs something to press. */}
+        {!onBar && (
+          <button
+            type="button"
+            className={styles.chromeBtn}
+            aria-label={t.goToLong}
+            aria-haspopup="dialog"
+            onClick={() => setJumperOpen(true)}
+          >
+            ⌖
+          </button>
+        )}
+        {/* In English on a narrow screen (a small phone, an iPad's split view)
+            the bar has no room for this one, so it steps aside and the info
+            panel's "Choose the mus'haf" is the way there (launch item 41,
+            e2e/chrome-fit.spec.ts). */}
         <button
           type="button"
-          className={styles.chromeBtn}
-          aria-label={t.goToLong}
-          aria-haspopup="dialog"
-          onClick={() => setJumperOpen(true)}
-        >
-          ⌖
-        </button>
-        <button
-          type="button"
-          className={styles.chromeBtn}
+          className={`${styles.chromeBtn} ${styles.mushafBtn}`}
           aria-label={t.mushaf}
           aria-haspopup="dialog"
           onClick={() => setEditionOpen(true)}
@@ -4479,6 +4674,7 @@ export function App(): JSX.Element {
               onZoom={handleZoom}
               zoomNow={zoomNow}
               stacked
+              part={onBar ? "lang" : "all"}
             />
           </SettingsDrawer>
         ) : (
@@ -4502,6 +4698,7 @@ export function App(): JSX.Element {
             zoom={zoom}
             onZoom={handleZoom}
             zoomNow={zoomNow}
+            part={onBar ? "lang" : "all"}
           />
         )}
         {/* No install button here. There used to be one, and it was a ~126px
@@ -4535,12 +4732,38 @@ export function App(): JSX.Element {
           reader had asked to see whole. It is a notice they can act on, so it
           comes back with the bars rather than being dismissed. */}
       <OfflineNotice
-        hold={coachUp || PITCH || full}
+        // Larger text (rough build): on a phone, the grown top bar, this banner and
+        // the grown verse drawer left no room for the verse on the iPhone SE
+        // (2026-11-20), so the banner waits while a verse's drawer is open.
+        hold={coachUp || PITCH || full || (!!import.meta.env.VITE_TEXT_GROW && phone && drawerUp && document.documentElement.dataset.textGrow !== undefined)}
         onShowPacks={() => {
           setRevisionAt("juz");
           setRevisionOpen(true);
         }}
       />
+
+      {/* A link that went nowhere. Not held by the tips strip, the pitch or full
+          screen like the strip above: it answers what the reader just did, and
+          without it the tap looks ignored. It never repeats the link's words.
+          Drawn in the offline strip's own styles, so it adds one sentence and
+          no stylesheet. */}
+      {nowhere && (
+        <div className={`${noticeStyles.notice} ${noticeStyles.oneLine}`} role="status" data-notice="link-nowhere">
+          <div className={noticeStyles.text}>
+            <span className={noticeStyles.body}>{t.linkNowhere}</span>
+          </div>
+          <div className={noticeStyles.actions}>
+            <button
+              type="button"
+              className={noticeStyles.dismiss}
+              onClick={() => setNowhere(false)}
+              aria-label={t.dismissNotice}
+            >
+              {t.dismiss}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* The three verbs, once, in the layout rather than over the page — the
           first tap it teaches has to land while the strip is still up. */}
@@ -4946,19 +5169,23 @@ export function App(): JSX.Element {
         )}
       </main>
 
-      <Jumper
-        open={jumperOpen || jumpNaming !== null}
-        onJump={(target) => {
-          if (!jumpNaming) return handleJump(target);
-          if (!resolver) return;
-          saveJump(jumpNaming.from, formatAyahKey(resolver.edition, target.surah, target.ayah), jumpNaming.kind);
-        }}
-        onClose={() => {
-          setJumperOpen(false);
-          setJumpNaming(null);
-          setJumpRenaming(null);
-        }}
-      />
+      {jumperMounted && (
+        <Later>
+          <Jumper
+            open={jumperOpen || jumpNaming !== null}
+            onJump={(target) => {
+              if (!jumpNaming) return handleJump(target);
+              if (!resolver) return;
+              saveJump(jumpNaming.from, formatAyahKey(resolver.edition, target.surah, target.ayah), jumpNaming.kind);
+            }}
+            onClose={() => {
+              setJumperOpen(false);
+              setJumpNaming(null);
+              setJumpRenaming(null);
+            }}
+          />
+        </Later>
+      )}
       {jumpAsking && (
         <JumpPicker
           head={(jumpAsking.kind === "slip" ? t.slipWhere : t.jumpWhere)(jumpAsking.from.key)}
@@ -4978,19 +5205,23 @@ export function App(): JSX.Element {
       {/* CC BY 4.0's condition, discharged where a reader can see it — the
           licence the rule spans ship under requires the credit to travel with
           the work, not just with the repo. */}
-      <TajweedLegend
-        open={legendOpen}
-        counts={tajweedCounts}
-        page={page}
-        selection={tajweedSelection}
-        onSide={setKeySide}
-        side={sheetSide}
-        credit={{
-          text: t.tajweedCredit,
-          href: "https://github.com/cpfair/quran-tajweed",
-        }}
-        onClose={() => setLegendOpen(false)}
-      />
+      {legendMounted && TAJWEED && (
+        <Later>
+          <TajweedLegend
+            open={legendOpen}
+            counts={tajweedCounts}
+            page={page}
+            selection={tajweedSelection}
+            onSide={setKeySide}
+            side={sheetSide}
+            credit={{
+              text: t.tajweedCredit,
+              href: "https://github.com/cpfair/quran-tajweed",
+            }}
+            onClose={() => setLegendOpen(false)}
+          />
+        </Later>
+      )}
       {editionMounted && (
         <Later>
           <EditionPicker
@@ -5008,6 +5239,7 @@ export function App(): JSX.Element {
           <Colophon
             open={colophonOpen || settingsPage}
             asPage={settingsPage && !colophonOpen}
+            marks={copyMarks}
             onClose={() => {
               setColophonOpen(false);
               setAppPage("mushaf");
@@ -5042,6 +5274,12 @@ export function App(): JSX.Element {
             onRunMark={chooseRunMark}
             arrowShowing={arrowShowing}
             onArrowShowing={chooseArrowShowing}
+            sliderBack={sliderBack}
+            onSliderBack={chooseSliderBack}
+            newLayout={newLayout}
+            onNewLayout={chooseNewLayout}
+            readingBars={readingBars}
+            onReadingBars={chooseReadingBars}
             scopeLook={scopeLook}
             onScopeLook={chooseScopeLook}
             markTools={markTools}
@@ -5070,6 +5308,10 @@ export function App(): JSX.Element {
             onShowTips={() => {
               setColophonOpen(false);
               setCoachUp(true);
+            }}
+            onOpenEditions={() => {
+              setColophonOpen(false);
+              setEditionOpen(true);
             }}
           />
         </Later>
@@ -5192,8 +5434,10 @@ export function App(): JSX.Element {
                   : t.clickHint
           }
         />
-        {verseGestures !== "a" && !desktop && (
+        {verseGestures !== "a" && !desktop && (!onBar || full) && (
           // With the bottom line kept in full screen, its own button is the way back.
+          // Under the new layout, Full screen is entered from the page bar and this
+          // button stays only as the way back.
           <button type="button" className={styles.fullBtn} data-full-enter="" onClick={() => setFull((f) => !f)}>
             {full ? t.showBars : t.fullScreen}
           </button>
@@ -5250,7 +5494,9 @@ export function App(): JSX.Element {
               onPlayTo={() => startPlayTo(selectedKey)}
             />
           ) : toolsInDrawer && shareInDrawer ? (
-            <ShareInDrawer state={selectedKey ? currentState : null} hasTrail={trail.length > 0} pitch={PITCH} />
+            <Later>
+              <ShareInDrawer state={selectedKey ? currentState : null} hasTrail={trail.length > 0} pitch={PITCH} />
+            </Later>
           ) : toolsInDrawer && rootFamilies !== null ? (
             <Later>
               <RootLens
@@ -5384,7 +5630,9 @@ export function App(): JSX.Element {
         {/* The fuller drawer of options A and B: what C keeps for its hold. */}
         {selectedKey && verseGestures !== "c" && (
           <>
+            {RECITATION && (
             <DrawerTool glyph={"⏭\uFE0E"} caption={t.vdPlayTo} label={t.vdPlayToAria(t.ayahLabel(selectedKey) ?? selectedKey)} onClick={() => startPlayTo(selectedKey)} />
+            )}
             <DrawerTool glyph="✎" caption={t.vdMark} label={t.vdMarkAria(t.ayahLabel(selectedKey) ?? selectedKey)} onClick={() => markVerse(selectedKey)} />
             <DrawerTool glyph={"✍\uFE0E"} caption={t.vdNote} label={t.vdNoteAria(t.ayahLabel(selectedKey) ?? selectedKey)} onClick={() => noteOnVerse(selectedKey)} />
             <DrawerTool glyph="⧉" caption={t.vdCopy} label={t.vdCopyAria(t.ayahLabel(selectedKey) ?? selectedKey)} onClick={() => copyVerse(selectedKey)} />
@@ -5394,13 +5642,14 @@ export function App(): JSX.Element {
       </VerseDrawer>
 
       {verseMenu && (
+        <Later>
         <VerseMenu
           name={t.verseMore(t.ayahLabel(verseMenu.key) ?? verseMenu.key)}
           around={verseMenu.around}
           follow={followVerseMenu}
           onClose={closeVerseMenu}
           items={[
-            { caption: t.vdPlayTo, onPick: () => startPlayTo(verseMenu.key) },
+            ...(RECITATION ? [{ caption: t.vdPlayTo, onPick: () => startPlayTo(verseMenu.key) }] : []),
             { caption: t.vdMark, onPick: () => markVerse(verseMenu.key) },
             { caption: t.vdNote, onPick: () => noteOnVerse(verseMenu.key) },
             { caption: t.vdCopy, onPick: () => copyVerse(verseMenu.key) },
@@ -5410,14 +5659,17 @@ export function App(): JSX.Element {
             { caption: t.vdJump, onPick: () => askJumpFrom(verseMenu.key, heldVerseBox(verseMenu.key) ?? verseMenu.around) },
           ]}
         />
+        </Later>
       )}
       {cornerMenu && cornerMenuOf && (
+        <Later>
         <VerseMenu
           name={t.verseMore(cornerMenuOf.name)}
           around={cornerMenu.around}
           onClose={closeCornerMenu}
           items={cornerMenuOf.items}
         />
+        </Later>
       )}
       {/* The way back from full screen, for B and C; A's way back is a tap. */}
       {full && verseGestures !== "a" && touchFullNow !== "row" && (
@@ -5451,9 +5703,39 @@ export function App(): JSX.Element {
         pageContext={pageContext}
         fisheye={fisheye}
         behind={drawerUp}
+        back={sliderBack === "on" ? backPlace : undefined}
+        onBack={() => {
+          if (backPlace !== null) goToPage(backPlace, t.sliderBackTo(backPlace));
+        }}
+        keyed={onBar}
+        lead={
+          onBar ? (
+            <BarGoTo page={page} context={pageContext(page)} onOpen={() => setJumperOpen(true)} />
+          ) : undefined
+        }
+        tail={
+          // One page or two and the size buttons only where the top bar showed
+          // them (an upright iPad pinches); Full screen at every width.
+          onBar ? (
+            <>
+              {desktop && (
+                <DesktopChrome
+                  pageMode={pageMode}
+                  onPageMode={handlePageMode}
+                  zoom={zoom}
+                  onZoom={handleZoom}
+                  zoomNow={zoomNow}
+                  part="view"
+                />
+              )}
+              {verseGestures !== "a" && <BarFullScreen onToggle={toggleFull} />}
+            </>
+          ) : undefined
+        }
       />
 
       {PITCH && verseMenuAt && verseMenuItems.length > 0 && (
+        <Later>
         <VerseMenu
           name={t.verseMenu(verseMenuAt.key)}
           around={verseMenuAt.around}
@@ -5463,6 +5745,7 @@ export function App(): JSX.Element {
           onClose={closeNumberMenu}
           stacked
         />
+        </Later>
       )}
 
       {verseNotesAt && verseNotes.length > 0 && (

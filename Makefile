@@ -125,7 +125,11 @@ pitch-e2e: core ## Playwright check of the PRIVATE pitch commentary (local only 
 	  echo ""; \
 	  exit 1; \
 	}
-	HIFTH_PITCH=1 $(WEB) exec playwright test --project=pitch --project=pitch-firefox
+	HIFTH_PITCH=1 $(WEB) exec playwright test --project=pitch --project=pitch-firefox; s=$$?; node scripts/second-tries.mjs; exit $$s
+
+.PHONY: second-tries
+second-tries: ## The browser tests that most often passed only on their second try, over the last 20 pushes
+	@node scripts/second-tries.mjs --list
 
 .PHONY: pitch-script
 pitch-script: core ## The pitch demo, one test per step: prints how many of its steps pass (local only — needs the note file)
@@ -200,6 +204,8 @@ report: ## Open the last e2e run's report — traces, image diffs, the failing s
 #     ACT='step=1|Hold a verse; hold=#verse-52|900; step=2|Let go; settle=800'
 #     # a finger mark and step labels, saved as sharp screenshots; the record-demo
 #     # skill's make-gif.sh turns FRAMES/frames.txt into the GIF a note embeds
+#   make drive ACT='clickrole=button|About Hifth' CLIP=0,135,390,476 OUT=/abs/panel.png
+#     # only that part of the screen (x,y,width,height): one panel for a design page
 #
 # Flags map 1:1 to the driver (apps/web/e2e/tools/drive.mjs). OUT is relative to
 # apps/web; the run prints the path to open. --expect makes a silently-wrong
@@ -220,6 +226,7 @@ drive: node-ok ## Open the running app at a deep link, do a few steps, save a PN
 	  $(if $(SEEN_COACH),--seen-coach,) \
 	  $(if $(BROWSER),--browser '$(BROWSER)',) \
 	  $(if $(FULL),--full,) \
+	  $(if $(CLIP),--clip '$(CLIP)',) \
 	  $(if $(MOUSE),--mouse,) \
 	  $(if $(VIDEO),--video '$(VIDEO)',) \
 	  $(if $(MARKS),--marks,) \
@@ -238,7 +245,7 @@ node-ok: ## Check the running node against .nvmrc + package.json engines
 	@scripts/require-node.sh
 
 .PHONY: gates
-gates: build ## The static gates: no <text> in SVG, license present, JS budget <210KB gz
+gates: build ## The static gates: no <text> in SVG, license present, JS budget <225KB gz
 	$(PNPM) gates
 
 .PHONY: lighthouse
@@ -422,8 +429,11 @@ pre-push-checks: e2e-port-free commit-labels secrets-history checks-fast ## The 
 	@# it is the project that caught a jump bug the Android one missed. And the
 	@# two Firefox ones, the owner's browser (about 30 s): until 2026-10-11 they
 	@# were on no list and ran nowhere. scripts/prepush-projects.test.mjs fails
-	@# when a project is on no list again.
-	$(WEB) exec playwright test --project=desktop --project=android --project=iphone --project=ipad --project=golden --project=ipad-golden --project=desktop-firefox --project=desktop-firefox-runs
+	@# when a project is on no list again. A test that fails and then passes on
+	@# its one retry still goes green, so scripts/second-tries.mjs names each one
+	@# after the run (pass or fail) and keeps a count, and the push still ends
+	@# with the browser run's own result (launch item ㉕).
+	$(WEB) exec playwright test --project=desktop --project=android --project=iphone --project=ipad --project=golden --project=ipad-golden --project=desktop-firefox --project=desktop-firefox-runs; s=$$?; node scripts/second-tries.mjs; exit $$s
 	@# The pitch suite, where most faults a walk of the demo finds keep their
 	@# test (about a minute). It needs the gitignored notes, so on a machine
 	@# without them it is skipped with a line saying so, not failed.
@@ -545,6 +555,19 @@ phone: build ## Serve the built app for your phone; prints the LAN URL to open
 	@echo ""
 	$(WEB) exec vite preview --host --port $(PORT)
 
+.PHONY: text-grow-e2e text-grow-serve
+text-grow-e2e: core ## Browser check of the larger-text rough build (built with its switch on)
+	@# The switch is only in a VITE_TEXT_GROW build (src/main.tsx). This leaves a
+	@# throwaway dist/: `make build` puts the ordinary one back.
+	VITE_TEXT_GROW=1 $(WEB) build
+	HIFTH_TEXT_GROW=1 $(WEB) exec playwright test e2e/text-grow.spec.ts --project=iphone --project=android
+	$(WEB) build
+
+text-grow-serve: core ## Serve the larger-text rough build on the Wi-Fi, to try it on a phone
+	VITE_TEXT_GROW=1 $(WEB) build
+	@echo "  On the phone: http://$(LAN_IP):$(PORT)/?grow=phone  (or grow=panels, grow=own&size=1.5, grow=off)"
+	$(WEB) exec vite preview --host --port $(PORT)
+
 .PHONY: phone-perf
 phone-perf: ## Serve a probe build so the PHONE measures itself — the follow-up ① capture
 	@# VITE_PERF_PROBE is read at build time only (src/main.tsx), so this bundle
@@ -606,8 +629,12 @@ use-cases: ## Who uses Hifth and what proves it:  make use-cases  ·  make use-c
 use-cases-doc: ## Re-render docs/use-cases.md (the mermaid map) from docs/use-cases.json
 	@node scripts/build-use-cases.mjs
 
+.PHONY: goals
+goals: ## Check every goal page in .claude/goals/ follows the outline (# Tasks with ## Done and ## Open, then # Measuring Success), and the README lists each one
+	@node scripts/gate-goals.mjs
+
 .PHONY: issues
-issues: ## What is still open, worst first:  make issues  ·  make issues ID=<id>
+issues: ## What is still open, worst first:  make issues  ·  make issues ID=<id>  ·  PITCH=1 or LAUNCH=1 for one goal's items
 	@# docs/issues.json is the source, and it is an index: no titles, no
 	@# descriptions, no reproductions. Those live in PLAN.md's follow-ups,
 	@# performance.md, a design doc's open-questions section, or the validation
@@ -619,6 +646,8 @@ issues: ## What is still open, worst first:  make issues  ·  make issues ID=<id
 	  node scripts/gate-issues.mjs --id "$(ID)"; \
 	elif [ -n "$(PITCH)" ]; then \
 	  node scripts/gate-issues.mjs --list --pitch; \
+	elif [ -n "$(LAUNCH)" ]; then \
+	  node scripts/gate-issues.mjs --list --launch; \
 	else \
 	  node scripts/gate-issues.mjs --list; \
 	fi
@@ -764,6 +793,13 @@ guide: ## Render the runbooks to docs/validation/guide.html and serve them to yo
 	@node scripts/render-diagrams.mjs
 	@LAN_IP="$(LAN_IP)" node scripts/build-validation-guide.mjs --serve
 
+.PHONY: guide-doc
+guide-doc: ## Redraw docs/validation/guide.html and its diagrams, without serving them
+	@# What the validation check asks for when the ledger changed. `make guide`
+	@# draws the same page and then serves it, which never returns (2026-11-19).
+	@node scripts/render-diagrams.mjs
+	@node scripts/build-validation-guide.mjs
+
 .PHONY: session
 session: ## Work one check with the answers banked as you go:  make session CHECK=<id>
 	@# `make guide` is the reading surface — every check, tickable, nothing
@@ -831,7 +867,7 @@ deploy-cloudflare: ## Publish to Cloudflare Pages from this machine (GitHub Page
 # that holds the domain. The script and its tests live in the deploy-site skill.
 RELEASE := node .claude/skills/deploy-site/scripts/release-hifth-app.mjs
 
-.PHONY: hifth-app-check hifth-app-serve hifth-app-publish hifth-app-verify hifth-app-list-count
+.PHONY: hifth-app-check hifth-app-serve hifth-app-publish hifth-app-verify hifth-app-list-count hifth-app-source
 hifth-app-serve: ## Serve hifth.app on this laptop at http://127.0.0.1:7124, with page comments (the app at /read/, the form with test keys); ARGS=--no-build reuses the last build
 	@$(RELEASE) prepare $(ARGS)
 	@echo "hifth.app on this laptop, with comments: http://127.0.0.1:7124/ (the app is at /read/)"
@@ -840,14 +876,55 @@ hifth-app-serve: ## Serve hifth.app on this laptop at http://127.0.0.1:7124, wit
 hifth-app-check: ## Build hifth.app's release folder and refuse it if anything but the bare minimum is in it
 	@$(RELEASE) check $(ARGS)
 
-hifth-app-publish: ## Check, upload to hifth.app with the saved keys, then look at the live site
-	@dotenvx run --quiet -- $(RELEASE) publish
+hifth-app-publish: ## Check, keep the live release's app files, upload to hifth.app with the saved keys, then look at the live site; ARGS=--no-carry for the very first upload only
+	@dotenvx run --quiet -- $(RELEASE) publish $(ARGS)
+
+hifth-app-put-back: ## Put the previous hifth.app release back, then look at the live site; ARGS=list shows the releases, ARGS="run --dry" or ARGS="run --to <commit>"
+	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/put-back.mjs $(or $(ARGS),run)
+
+hifth-app-source: ## Put a release's source in the public source repo (TO=<repo address>, COMMIT=<released commit>, default main), as one commit with no history, tagged by release
+	@test -n "$(TO)" || { echo "usage: make hifth-app-source TO=<public source repo address> [COMMIT=<released commit>]"; exit 2; }
+	@node .claude/skills/deploy-site/scripts/release-source.mjs publish --to "$(TO)" $(if $(COMMIT),--commit "$(COMMIT)")
 
 hifth-app-verify: ## Look at live hifth.app: pages answer, the app is this commit, no development address serves anything
 	@$(RELEASE) verify $(ARGS)
 
 hifth-app-list-count: ## How many people are on hifth.app's Mac-app list, and how many still to confirm; never shows an address. ARGS=--local counts the copy on this laptop
 	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/list-count.mjs $(ARGS)
+
+hifth-app-apple-key: ## Are the Sign in with Apple key, its id and the team id saved on hifth.app's Cloudflare project? Prints set or not set only. ARGS="--save <AuthKey_<id>.p8>" (owner, own terminal) sends them
+	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/apple-sign-in-key.mjs $(ARGS)
+
+hifth-app-site: ## hifth.app's project before the first upload: ARGS="--account <id> [--attach] [--send TURNSTILE_SECRET,…]"; names and set or not set only, refuses any other account
+	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/site-setup.mjs $(ARGS)
+
+hifth-app-ready: ## Is hifth.app ready for its first upload? One line per thing it needs (project, domain, each site setting, spam-check widget, main's front page), names and yes or no only
+	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/first-upload.mjs
+
+list-key-rotate: ## New key for hifth.app's email list: its hash to the live list, the key to .env(.encrypted) and the site, never shown. ARGS="--account <id>"; after the next upload ARGS="--account <id> --retire" drops older keys
+	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/list-key-rotate.mjs $(ARGS)
+
+list-settings-save: ## The email list's address and browser key (SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY): read from the linked Supabase project, saved to .env(.encrypted) and sent to the site, never shown. ARGS="--account <id>"
+	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/list-settings-save.mjs $(ARGS)
+
+hifth-app-invites: ## Makes invite codes for sign-in's tester stage and the line for the SIGN_IN_INVITES setting. The owner runs it; the codes are shown once. ARGS="--count 12"
+	@node .claude/skills/deploy-site/scripts/invite-codes.mjs $(ARGS)
+
+# Copies of what readers gave hifth.app (the Mac-app list, and accounts once sign-in is
+# merged), kept on this laptop outside every repo. Counts only on screen.
+BACKUP := node .claude/skills/deploy-site/scripts/backup-reader-data.mjs
+.PHONY: hifth-app-backup hifth-app-backup-drill hifth-app-backup-status
+hifth-app-backup: ## Copy readers' data off its hosts to this laptop, check each copy's rows against the store; the owner says yes before the first real one. ARGS="--out <folder>"
+	@dotenvx run --quiet -- $(BACKUP) run $(ARGS)
+
+hifth-app-backup-drill: ## Practise the whole copy and restore on made-up rows, here only (needs Docker, and wrangler for the accounts half); ARGS="--accounts-migrations <folder>" practises accounts before sign-in is merged
+	@$(BACKUP) drill $(ARGS)
+
+hifth-app-backup-status: ## How old the last copy of readers' data and the last practised restore are; fails past ARGS="--max-days 2"
+	@$(BACKUP) status $(ARGS)
+
+hifth-app-turnstile: ## Does hifth.app's spam-check widget exist? Prints its public site key. ARGS=--make makes it and saves its secret; never prints the secret or the token
+	@python3 .claude/skills/deploy-site/scripts/turnstile-widget.py $(ARGS)
 
 # The list's database part (supabase/migrations/*notify_list.sql), checked against a local
 # copy as the public key sees it. Needs `supabase start` first. Other servers on this laptop
@@ -857,6 +934,10 @@ SUPABASE_WORKDIR ?= .
 .PHONY: notify-db-test
 notify-db-test: ## Check the sign-up list's database rules against the local Supabase copy (supabase start first)
 	@supabase --workdir $(SUPABASE_WORKDIR) test db
+
+.PHONY: hifth-app-tidy-try
+hifth-app-tidy-try: ## Run the list's daily tidy once on this laptop, against the local Supabase copy, and say how many it removed; nothing reaches Cloudflare
+	@SUPABASE_WORKDIR=$(SUPABASE_WORKDIR) node .claude/skills/deploy-site/scripts/try-tidy.mjs $(ARGS)
 
 .PHONY: shots
 shots: ## Recapture the guide's screenshots from the real app into docs/validation/shots/

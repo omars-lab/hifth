@@ -614,7 +614,8 @@
       "blockedBy": [
         "a licensing opinion"
       ],
-      "note": "Track B's blocker is a licence Hifth does not own. A GPL'd binary on Apple's App Store conflicts with the per-device and DRM terms GPL §6 and §10 do not let a distributor add; the projects that ship anyway (Signal, OsmAnd) do it by having EVERY copyright holder grant an additional permission under §7. Hifth cannot assemble that grant. The Quranic Arabic Corpus header — quoted verbatim in SOURCES.md and pinned into the colophon by gate:license-copy — grants the GPL and then says copies may be distributed but 'CHANGING IT IS NOT ALLOWED'; SOURCES.md already records that tension and resolves it for a website by vendoring verbatim and deriving at build time, but a §7 additional permission IS a change to the licensing terms and only the copyright holder can grant it. quran-tajweed's CC BY 4.0 §2(a)(5)(B) separately forbids applying Effective Technological Measures, which FairPlay is — narrower, because the skin is one edition and could be omitted from a store build, where the QAC-derived data cannot (see adj-shards-have-two-upstreams). And KFGQPC's own terms are still unread by a human (board item #55), which a store submission is exactly the context that stops making deferrable. All of this is argued from licence text by a non-lawyer, and 'I read the licence' is not the standard this repo holds gates to. What would answer it: a licensing opinion from someone qualified, scoped to the three upstreams by name. Until then Track B stays gated and docs/design/track-b-native.md stays the reason."
+      "note": "Owner's step (2026-11-29): ask a lawyer whether the app can go on the App Store under its licence. Every upload to Apple stays locked until that answer is in. Track B's blocker is a licence Hifth does not own. A GPL'd binary on Apple's App Store conflicts with the per-device and DRM terms GPL §6 and §10 do not let a distributor add; the projects that ship anyway (Signal, OsmAnd) do it by having EVERY copyright holder grant an additional permission under §7. Hifth cannot assemble that grant. The Quranic Arabic Corpus header — quoted verbatim in SOURCES.md and pinned into the colophon by gate:license-copy — grants the GPL and then says copies may be distributed but 'CHANGING IT IS NOT ALLOWED'; SOURCES.md already records that tension and resolves it for a website by vendoring verbatim and deriving at build time, but a §7 additional permission IS a change to the licensing terms and only the copyright holder can grant it. quran-tajweed's CC BY 4.0 §2(a)(5)(B) separately forbids applying Effective Technological Measures, which FairPlay is — narrower, because the skin is one edition and could be omitted from a store build, where the QAC-derived data cannot (see adj-shards-have-two-upstreams). And KFGQPC's own terms are still unread by a human (board item #55), which a store submission is exactly the context that stops making deferrable. All of this is argued from licence text by a non-lawyer, and 'I read the licence' is not the standard this repo holds gates to. What would answer it: a licensing opinion from someone qualified, scoped to the three upstreams by name. Until then Track B stays gated and docs/design/track-b-native.md stays the reason.",
+      "launch": true
     },
     {
       "id": "track-b-order-is-unachievable",
@@ -921,6 +922,22 @@
       "id": "check-screen-reader-walkthrough",
       "source": {
         "ledger": "screen-reader-walkthrough"
+      },
+      "severity": "risk",
+      "owner": "user"
+    },
+    {
+      "id": "check-silent-switch-recitation-heard",
+      "source": {
+        "ledger": "silent-switch-recitation-heard"
+      },
+      "severity": "risk",
+      "owner": "user"
+    },
+    {
+      "id": "check-device-crash-report-arrives",
+      "source": {
+        "ledger": "device-crash-report-arrives"
       },
       "severity": "risk",
       "owner": "user"
@@ -2323,7 +2340,8 @@
       "blockedBy": [
         "gpl-and-the-app-store"
       ],
-      "note": "The shell carries the same GPL-derived data as the site; a store listing waits on the licensing opinion. TestFlight for named testers is the narrower question the native-testflight-licence decision holds."
+      "note": "The shell carries the same GPL-derived data as the site; a store listing waits on the licensing opinion. TestFlight for named testers is the narrower question the native-testflight-licence decision holds.",
+      "launch": true
     },
     {
       "id": "first-route-is-page-one",
@@ -3390,10 +3408,10 @@
         "file": "docs/design/testflight-plan.md",
         "item": "⑦"
       },
-      "status": "open",
+      "status": "done",
       "severity": "question",
       "owner": "user",
-      "note": "Make the App Store Connect API key under Users and Access, Integrations; the key file goes in ~/.appstoreconnect/private_keys/ (where the upload tools look), never the repo; the agent needs only the key ID and issuer ID."
+      "note": "Make the App Store Connect API key under Users and Access, Integrations; the key file goes in ~/.appstoreconnect/private_keys/ (where the upload tools look), never the repo; the agent needs only the key ID and issuer ID. Done 2026-11-16: key hifth-upload (App Manager) in place, ids saved as ASC_KEY_ID and ASC_ISSUER_ID in the encrypted settings; make app-release-setup says ok."
     },
     {
       "id": "testflight-upload-step",
@@ -4006,7 +4024,231 @@
       "blockedBy": [
         "sharing-which-way"
       ],
-      "note": "If accounts come: try Sign in with Apple and an email link inside the iPad and Mac apps on a throwaway test project; Google later through the system browser. The live locked link needs no sign-in. 2026-11-11: what is known about Sign in with Apple is written into ⑨ (where it lives, the server it needs, Apple's rules, the trial); still blocked on ③."
+      "note": "If accounts come: try Sign in with Apple and an email link inside the iPad and Mac apps on a throwaway test project; Google later through the system browser. The live locked link needs no sign-in. 2026-11-11: what is known about Sign in with Apple is written into ⑨ (where it lives, the server it needs, Apple's rules, the trial); still blocked on ③. 2026-11-15: the owner asked for proper sign-in, especially once testers use the app. This is the next thing for this stretch of work: two researchers and a checker are writing docs/design/sign-in.md (what sign-in would unlock first, Apple's sign-in in the apps and on the web, where accounts live, a second way in, and what testers need beyond the button). That page then asks the owner to choose, which may answer ③ too. Later on 2026-11-15: the page is written, docs/design/sign-in.md, and is ready for the owner to choose from. It merges both researchers' work and re-checks their sources, and it splits what is left into a first real sign-in on the owner's own iPad and being ready for testers. The owner's questions are its ① (what sign-in unlocks first), ② (where accounts live) and ③ (whether the copy on our server is locked so we cannot read it)."
+    },
+    {
+      "id": "sign-in-first-unlock",
+      "source": {
+        "file": "docs/design/sign-in.md",
+        "item": "①"
+      },
+      "status": "answered",
+      "severity": "question",
+      "owner": "user",
+      "note": "What should sign-in unlock first? The owner chose on 2026-11-17: the reader's own marks follow them to Firefox and a phone, behind one button that says what goes and to whom. The alternatives were switching off a teacher link from anywhere, or nothing yet. Recorded in the decision list as sign-in-first-unlock."
+    },
+    {
+      "id": "sign-in-accounts-home",
+      "source": {
+        "file": "docs/design/sign-in.md",
+        "item": "②"
+      },
+      "status": "answered",
+      "severity": "question",
+      "owner": "user",
+      "note": "Where should reader accounts live? The owner chose on 2026-11-18: our own small code on hifth.app's Cloudflare account with its free database, next to the notify list and the planned shared copies. jose checks Apple's note and sessions start from Lucia's free sample file. The alternatives were the same with a ready-made library (Better Auth, weighed on docs/design/sign-in-library.md), a new Supabase project, Firebase, or no accounts. Recorded in the decision list as sign-in-accounts-home."
+    },
+    {
+      "id": "sign-in-locked-copy",
+      "source": {
+        "file": "docs/design/sign-in.md",
+        "item": "③"
+      },
+      "status": "answered",
+      "severity": "question",
+      "owner": "user",
+      "note": "Should the reader's copy on our server be locked on their device so we cannot read it? The owner chose on 2026-11-18: not locked, at first. The server's own encryption, and the button and the privacy label say plainly that we could read the copy. Locking can come later, with a recovery code each reader saves once; nobody loses marks. Recorded in the decision list as sign-in-locked-copy."
+    },
+    {
+      "id": "sign-in-same-account",
+      "source": {
+        "file": "docs/design/sign-in.md",
+        "item": "④"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "note": "Does one reader get the same Apple account number in the app and on hifth.app? Apple's developer support says yes for one team; a 2019 forum thread says no, with no cause. Trial: sign in with the same Apple account on the iPad and on a hifth.app preview address and compare. Needs the website's Apple setup first."
+    },
+    {
+      "id": "sign-in-page-waits",
+      "source": {
+        "file": "docs/design/sign-in.md",
+        "item": "⑤"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "note": "Can the page inside the app get a waiting answer from the app? Step 7 (2026-11-18) built the waiting answer without leaning on WebKit's own reply, and it works in the real Mac app: the page asked, the app answered by id. The app, not the page, calls hifth.app, so what address the page says it comes from, and whether it can use the browser's scrambling code, no longer matter. Left: the same ask on the owner's iPad (step 11), a few minutes."
+    },
+    {
+      "id": "sign-in-web-before-store",
+      "source": {
+        "file": "docs/design/sign-in.md",
+        "item": "⑥"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "note": "Does Sign in with Apple on hifth.app work before the app is in the App Store? Apple's help page does not require it; Apple's set-up page says an existing App Store app is needed. Trial: set up the website's Apple name and sign in on a preview address. Website sign-in comes after testers in the plan, so this does not hold anything up yet."
+    },
+    {
+      "id": "sign-in-apple-key-file",
+      "source": {
+        "file": "docs/design/sign-in.md",
+        "item": "⑧"
+      },
+      "status": "answered",
+      "severity": "question",
+      "owner": "user",
+      "note": "Done 2026-11-18 by the owner: the Sign in with Apple key was made on Apple's site (the sign-in page's step 12), kept in its own folder outside the repo, readable by its owner only, and saved with its ID and the team ID as hifth.app secrets on Cloudflare; the check said set for all three. The live site uses them from its first upload. It is a different key from the App Store Connect one. Deleting an account needs it, and Apple's review requires deleting an account."
+    },
+    {
+      "id": "sign-in-database-yes",
+      "source": {
+        "file": "docs/design/sign-in.md",
+        "item": "⑨"
+      },
+      "status": "answered",
+      "severity": "question",
+      "owner": "user",
+      "note": "A one-line yes to make the accounts database on hifth.app's Cloudflare account (the sign-in page's step 9), the free database the owner chose on 2026-11-18. Making it touches the live account, so it waits for the owner's word. Meanwhile the server code runs against a local copy on the laptop. 2026-11-18: the owner said yes, and the database was made the same day: its tables are in place and empty, and the site's settings name it. Sign-in stays off on the live site until the owner uploads hifth.app and switches it on there."
+    },
+    {
+      "id": "sign-in-apple-notice-and-tickets-table",
+      "source": {
+        "file": "docs/design/sign-in.md",
+        "item": "⑩"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "note": "Owed before sign-in is switched on for anyone. Done 2026-11-18 with the owner's yes: the cancel-tickets table and the table that counts sign-ins started are in the real accounts database, both empty. Left, the owner's: register hifth.app's notice address on Apple's developer site (the app's identifier, Sign in with Apple, Edit), so Apple can say when a reader has left. The steps are in the deploy-site skill, step 5."
+    },
+    {
+      "id": "sign-in-ticket-after-key-swap",
+      "source": {
+        "file": "docs/design/sign-in.md",
+        "item": "⑪"
+      },
+      "status": "fixed",
+      "severity": "risk",
+      "owner": "agent",
+      "closedBy": "apps/landing/lib/sign-in-api.test.mjs",
+      "note": "Apple's cancel ticket is locked with a key worked out from the Sign in with Apple key file. If that file is ever replaced, old tickets could not be opened and nothing replaced them. Fixed 2026-11-18: each sign-in checks that the kept ticket still opens with today's key file, and if not trades Apple's new one-time code for a fresh one, swapping it in only once it is in hand. A ticket that opens is left alone. Tests: accounts.test.mjs (a ticket that will not open is traded and replaced; one that opens is not; a failed trade keeps the old one) and sign-in-api.test.mjs (a real lock, a replaced made-up key file, then delete my account hands the new ticket back). Left, by choice: if Apple cuts the link and our delete then fails, the ticket left is dead and a second try says the link was left, which is true."
+    },
+    {
+      "id": "sign-in-session-length-and-clean-up",
+      "source": {
+        "file": "docs/design/sign-in.md",
+        "item": "⑫"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "note": "The sign-in page says a sign-in renews when used; the code gives a fixed 60 days with no renewal. Found by the privacy draft on 2026-11-18. The clean-up half is done the same day: one-off words that ran out go when a new one is handed out, and sign-ins that ran out, anyone's, go each time someone signs in (accounts.test.mjs), and the privacy draft now says so. Left: the owner's choice of renew on use or a fixed 60 days, then the privacy wording to match."
+    },
+    {
+      "id": "sign-in-app-drops-session-quietly",
+      "source": {
+        "file": "docs/design/sign-in.md",
+        "item": "⑬"
+      },
+      "status": "fixed",
+      "severity": "defect",
+      "owner": "agent",
+      "closedBy": "native/HifthTests/StaySignedInTests.swift",
+      "note": "At launch the app dropped its saved sign-in when Apple said the reader cut Hifth off, but did not tell hifth.app, so the server's copy lived until it ran out. And the app asked Apple only at launch, not while open. Found in step 15, 2026-11-18. Fixed 2026-11-18: a cut-off found at launch now also ends the sign-in on hifth.app, without making the page wait; a run-out sign-in tells hifth.app nothing. While open, the app listens for Apple's notice, asks Apple about the reader signed in here, and signs out (telling hifth.app) only if Apple says cut off or not known. Tests in StaySignedInTests.swift, watched failing first."
+    },
+    {
+      "id": "sign-in-stays-signed-in-on-devices",
+      "source": {
+        "file": "docs/design/sign-in.md",
+        "item": "⑭"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "note": "Six checks only real devices can answer, in one sitting with the iPad after the first real sign-in (step 11): still signed in after a quit, a restart and some days; signed out at the next launch after removing Hifth under Sign in with Apple in Settings; still signed in when opened in airplane mode; what shows after deleting and reinstalling the app; whether the store-signed Mac app can save its sign-in; whether a typed invite code is still there after signing out and after a restart. Step 15's code is tested only with stand-ins. Each answer becomes a test where it can."
+    },
+    {
+      "id": "sign-in-limit-per-caller",
+      "source": {
+        "file": "docs/design/sign-in.md",
+        "item": "⑮"
+      },
+      "status": "answered",
+      "severity": "risk",
+      "owner": "user",
+      "note": "Settled by the owner 2026-11-18: the invite code is checked first (option A), for as long as sign-in is for invited testers; it comes back before sign-in opens to everyone. The app half was built the same day. The owner's step is the row for ⑯, and what comes after is the row for ⑰. As it stood: Since step 17 (2026-11-18) the server starts at most 60 sign-ins in any ten minutes, for everyone together, to keep the free database's 100,000 writes a day safe. Nothing about a caller is kept, so one caller asking once every ten seconds takes all 60 and keeps new sign-ins out; signed-in readers are not touched. Cloudflare's one free limit per caller cannot close this (its shortest setting still allows the whole shared allowance) but is worth adding against floods: deploy-site skill, step 5. The choice is the owner's: check the tester invite code before a sign-in is started (recommended, rides on step 18), pay for the bigger database plan, have the app prove it is the real app (not looked into yet), or live with it. The server half of the invite check is built and off (2026-11-18): it comes on when the owner sets the codes' scrambled copies on the site (make hifth-app-invites prints them). Separately, every ask runs our code, and the free plan runs it 100,000 times a day; past that Cloudflare answers with its own error until midnight UTC, which the free limit per caller on the sign-in start address keeps one caller well short of."
+    },
+    {
+      "id": "sign-in-invite-codes-made-and-set",
+      "source": {
+        "file": "docs/design/sign-in.md",
+        "item": "⑯"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "note": "The owner's step before sign-in is switched on, since they chose invite codes on 2026-11-18: run make hifth-app-invites in their own terminal, hand each code to a tester, keep one for Apple's beta reviewers (it goes in the review notes), and set the line it prints as SIGN_IN_INVITES on the site. Until then anyone can start a sign-in once sign-in is on. The agent never runs it for real codes."
+    },
+    {
+      "id": "sign-in-limit-when-open-to-everyone",
+      "source": {
+        "file": "docs/design/sign-in.md",
+        "item": "⑰"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "note": "The invite code is what stops one person keeping new sign-ins out, and it goes away the day sign-in opens to everyone. Before that day: read Apple's pages on having the app prove it is the real app, then put the choice to the owner between that and the bigger database plan (options C and B under ⑮ on the sign-in page)."
+    },
+    {
+      "id": "sign-in-forget-invite-code",
+      "source": {
+        "file": "docs/design/sign-in.md",
+        "item": "⑱"
+      },
+      "status": "fixed",
+      "severity": "question",
+      "owner": "agent",
+      "closedBy": "native/HifthTests/AccountTests.swift",
+      "note": "Closed 2026-11-18 with step 16. When a code is kept, the account section says so and offers to forget it; the page hears only yes or no, never the code, and deleting the account forgets it too. Tests: AccountTests.swift (invite-kept never returns the code, forget-invite clears it, delete-account clears it), account.test.ts and Account.test.tsx (the page asks and shows the line). Whether a kept code outlives deleting the app is parked with the iPad checks under ⑭."
+    },
+    {
+      "id": "sign-in-apple-logo-artwork",
+      "source": {
+        "file": "docs/design/sign-in.md",
+        "item": "⑲"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "note": "Holds up the store apps showing the sign-in button (the launch file's on list), not the server switch. Apple allows its logo on a button an app draws only from Apple's own artwork, which is not in the repo; today's button is black with words and no logo. Recommended: the owner downloads Apple's artwork and accepts its terms, then the agent puts it in the button and checks it at Apple's sizes. The deploy-site skill, step 5, names this as the step before the app's switch."
+    },
+    {
+      "id": "sign-in-words-load-at-start",
+      "source": {
+        "file": "docs/design/sign-in.md",
+        "item": "⑳"
+      },
+      "status": "fixed",
+      "closedBy": "scripts/gate-budget.test.mjs",
+      "severity": "risk",
+      "owner": "agent",
+      "note": "Fixed 2026-11-19: the account section's 41 sentences are a pack of their own (apps/web/src/messages/account/), fetched only when the section has something to show (account-words.ts). Start-up went from 160.1 to 158.9 KB of its 161; the whole app went up 0.9 KB to 219.4 of 220, from the two small files' packing overhead. The size check refuses the account words in a start-up file (scripts/gate-budget.test.mjs), the words check holds every pack to the same rules, and the plain-words test reads every pack. Before: step 16 added about 1 KB (zipped) to each language's words, which every reader loads at start though only the store apps show the account section; the size check's limit was raised to let it through (scripts/budget-baseline.json). Fix: split the words into a start pack and a later pack that loads with the info panel. Touches every screen's words. 2026-11-19: the rest of the sign-in work took the app 0.3 KB over its 220 KB cap and the start-up download over its 161 KB limit; two build settings (shorter class names, no preload stand-in) brought them to 218.5 and 160.1 KB (.claude/skills/optimizing-performance/trims.md). That room is small, so the next start-up addition (the unreadable-link line, the app's own log) wants this split, or another part moved out of start-up, first. So this is no longer 'not urgent': it is the next agent piece after sign-in, because a hafiz who taps a mistyped verse link today sees nothing happen, and the line that tells them waits on this room."
+    },
+    {
+      "id": "notify-list-data-door",
+      "source": {
+        "file": "docs/design/sign-in.md",
+        "item": "⑦"
+      },
+      "status": "suspected",
+      "severity": "risk",
+      "owner": "agent",
+      "note": "The notify list's server code calls Supabase's data door with the public key, but the checked-in Supabase settings switch that door off, and the Supabase move page says nothing uses it. Found by researcher A on 2026-11-15 and confirmed in the files by the checker; the live project was not looked at. Either the settings file is out of date or the list does not work. Answer with the store check (prints settings, never a row) against the settings file, then one test sign-up on the notify form."
     },
     {
       "id": "sharing-paid",
@@ -6327,6 +6569,34 @@
       "closedBy": "scripts/gate-budget.mjs"
     },
     {
+      "id": "room-under-the-size-limit-again",
+      "source": {
+        "file": "docs/performance.md",
+        "item": "㉓"
+      },
+      "status": "fixed",
+      "severity": "risk",
+      "owner": "agent",
+      "feature": "performance",
+      "closedBy": "scripts/gate-budget.mjs",
+      "note": "FIXED 2026-11-16 (night) by measuring again: start-up 2111 ms as built and 2408 with 50 KB added, so the limit went from 210 to 220 KB by the skill's rule. After the new layout on the page bar (1 KB) the app is 211.0 KB, 9 KB of room. The start-up download is 160.8 of its own 161 KB, flagged in the trims list. Was: the error card and \"Report a problem\" took the app to 210.0 KB against its 210 KB size limit (2026-11-16), so the three launch items that still add web code (the app's log, the remote off-switch, the new-version prompt) cannot land. Two ways out: a trim that shrinks the total with nothing a reader sees changed, or measuring start-up again with nothing else running, since it is about 150 ms faster than when the limit was set. Done when the size check shows at least 3 KB of room.",
+      "useCase": "refuse-a-bundle-that-would-not-load-on-a-phone"
+    },
+    {
+      "id": "room-in-the-first-download",
+      "source": {
+        "file": "docs/performance.md",
+        "item": "㉔"
+      },
+      "status": "fixed",
+      "severity": "risk",
+      "owner": "agent",
+      "feature": "performance",
+      "closedBy": "apps/web/e2e/lazy-tools.spec.ts",
+      "note": "FIXED 2026-11-17: the first download is 159.4 KB, 1.6 KB of room. What the share sheet holds and the tajweed colour key now load the first time each opens, and the build setting that folds small files into start-up went from 2 KB to 1 KB, which had folded the update watcher back in. The browser test lists both moved files among those start-up must not carry, and opens the colour key on a slow first load. Was: what a reader downloads before the first page can be used is at 161.0 of its own 161 KB limit, while the app as a whole has about 7 KB of room. The app's log took it over by a few bytes after the other launch work merged; moving its step names into the report, which loads later, was just enough. Next: the next trim that moves start-up code to a file that loads later, measured side by side. Done when there is at least 1.5 KB of room and the trims list says what moved.",
+      "useCase": "refuse-a-bundle-that-would-not-load-on-a-phone"
+    },
+    {
       "id": "hifth-app-site",
       "source": {
         "file": "docs/design/hifth-app-site.md",
@@ -6357,7 +6627,8 @@
         "file": "docs/design/hifth-app-site.md",
         "item": "③"
       },
-      "status": "open",
+      "status": "fixed",
+      "closedBy": "apps/landing/lib/pages.test.mjs",
       "severity": "question",
       "owner": "user",
       "feature": "hifth-app-site",
@@ -6374,7 +6645,32 @@
       "owner": "user",
       "feature": "hifth-app-site",
       "useCase": "find-hifth-and-open-it",
-      "note": "The release tool's check and its last look are proven (one on a real build, one on Cloudflare's local server), but the upload has never run. Done 2026-11-12: the keys work on this laptop, and the site project (hifth-app) is made on the new account. Still needed: hifth.app attached to that project after the first upload, the email list's database, the contact address and the real spam-check key. The app-setup skill and make deploy-cloudflare still point at the old address and the other Cloudflare account; point them at hifth.app, or retire them, after the first upload. Also: make the email list's database (wrangler d1 create hifth-notify, then its table from apps/landing/schema.sql) and put its id in apps/landing/wrangler.toml; the check refuses the stand-in id. 2026-11-12: this is the top item for the front page; it waits on three things from the owner: the email list's database, the contact address the privacy page names, and the real spam-check key. 2026-11-12: the email list moves to Supabase (owner's choice), so the Cloudflare database step above no longer applies; see notify-function-on-d1. 2026-11-13: still the next thing for the front page once the calendar's dots look was added. Readers cannot reach hifth.app at all until this first upload runs, and the upload waits only on the owner: pushing the email list's table to Supabase, the four site keys, the contact address and the real spam-check key. 2026-11-13: the release check counted the page-comment files as uncommitted work and so refused every release; it now leaves them aside, with a test. 2026-11-14: still the most important thing for the front page, after the local side bar shipped; nothing an agent can do moves it, so it now shows as waiting on the owner."
+      "note": "The release tool's check and its last look are proven (one on a real build, one on Cloudflare's local server), but the upload has never run. Done 2026-11-12: the keys work on this laptop, and the site project (hifth-app) is made on the new account. Still needed: hifth.app attached to that project after the first upload, the email list's database, the contact address and the real spam-check key. The app-setup skill and make deploy-cloudflare still point at the old address and the other Cloudflare account; point them at hifth.app, or retire them, after the first upload. Also: make the email list's database (wrangler d1 create hifth-notify, then its table from apps/landing/schema.sql) and put its id in apps/landing/wrangler.toml; the check refuses the stand-in id. 2026-11-12: this is the top item for the front page; it waits on three things from the owner: the email list's database, the contact address the privacy page names, and the real spam-check key. 2026-11-12: the email list moves to Supabase (owner's choice), so the Cloudflare database step above no longer applies; see notify-function-on-d1. 2026-11-13: still the next thing for the front page once the calendar's dots look was added. Readers cannot reach hifth.app at all until this first upload runs, and the upload waits only on the owner: pushing the email list's table to Supabase, the four site keys, the contact address and the real spam-check key. 2026-11-13: the release check counted the page-comment files as uncommitted work and so refused every release; it now leaves them aside, with a test. 2026-11-14: still the most important thing for the front page, after the local side bar shipped; nothing an agent can do moves it, so it now shows as waiting on the owner. 2026-11-14: the contact address is done (hello@hifth.app, the owner's pick); left: the email list's table, the four site keys and the real spam-check key. 2026-11-29: on the owner's yes for the right account, hifth.app is attached to the project (pending Cloudflare's check of the domain) and the spam check's secret is set on it (make hifth-app-site); the real spam-check key is saved. Left: the email list on Supabase (the owner is setting it up), then its three settings saved and sent. 2026-11-29 later: the domain will not turn active by itself; Cloudflare says the address record is not set. hifth.app still points at an old address through Cloudflare (visitors get error 522, the server behind it not answering), and replacing that with a record pointing at the project changes what the live domain shows, so it waits on the owner's yes, best done with the first upload. 2026-11-30: on the owner's yes, the first upload ran (make hifth-app-publish ARGS=--no-carry; 2851 files) and hifth.app now points at the project (make hifth-app-site --point; one proxied CNAME to hifth-app.pages.dev). To undo, the old record was a proxied A record to 192.64.119.21; mail was left alone. The upload's own last look failed only because the address had not moved yet."
+    },
+    {
+      "id": "laptop-publish",
+      "source": {
+        "file": "docs/design/laptop-publish.md",
+        "item": "①"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "feature": "hifth-app-site",
+      "useCase": "prove-the-source-offer-before-publishing",
+      "note": "Owner, 2026-11-17: the site publishes from this laptop, and the repo goes private once nothing would break. Steps: the release builds from a clean copy of the released commit, so the private pitch folder can never ride along; each release's source goes to a public copy with no history, and the app links to it by release; the design pages get a Cloudflare site of their own; the links to the repo on the front page, its privacy pages and the trust page move; GitHub's publish job is switched off; the rule that every design is public names the new address. Then, only after hifth.app/read is live and readers have had time to carry their marks from the old address (carry-marks-switched-off), the repo goes private. Waiting on the owner: hifth.app's first upload, a yes to a public source repo (their pick was a download on the site, but the release is about 107 MB and Cloudflare takes files of at most 25 MiB), and whether the design pages keep the old address."
+    },
+    {
+      "id": "ci-when-others-join",
+      "source": {
+        "file": "docs/design/laptop-publish.md",
+        "item": "②"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "feature": "ci-and-gates",
+      "note": "Owner, 2026-11-17: a plan for turning GitHub's checks and publishing back on once other developers join. While one person works here, checks run on the laptop before each push and the laptop publishes. With more people, a push from someone else's machine is not checked by our hooks, so: (1) run the push checks (make pre-push) on GitHub for each pull request, on a private repo's minutes or a paid plan; (2) require them to pass before a merge; (3) publish from GitHub again by putting back the publish job's push trigger in .github/workflows/deploy.yml, building from a fresh copy as it did, and sending to Cloudflare with a saved key instead of to GitHub's own site; (4) keep the laptop command as the way to publish by hand. Do this when the second developer gets write access, not before."
     },
     {
       "id": "hifth-app-arabic-pictures",
@@ -6395,11 +6691,11 @@
         "file": "docs/design/hifth-app-site.md",
         "item": "⑤"
       },
-      "status": "open",
+      "status": "answered",
       "severity": "question",
       "owner": "user",
       "feature": "hifth-app-site",
-      "note": "The front page carries Cloudflare's test key for the spam check, which lets every robot through, and the release check refuses it. Either the owner makes the Turnstile widget for hifth.app on the new account, or adds Turnstile edit to the saved token and the agent makes it, so the secret is never pasted anywhere. The site key goes in the page and the secret goes in as a Pages secret."
+      "note": "Answered 2026-11-29: the widget is made with the wrangler sign-in \"hifth\" (make hifth-app-turnstile ARGS=\"--make --signed-in\"); its secret and site key are in the encrypted keys file, never shown. Was: the front page carries Cloudflare's test key for the spam check, which lets every robot through, and the release check refuses it. Either the owner makes the Turnstile widget for hifth.app on the new account, or adds Turnstile edit to the saved token and the agent makes it, so the secret is never pasted anywhere. The site key goes in the page and the secret goes in as a Pages secret."
     },
     {
       "id": "carry-marks-switched-off",
@@ -6423,7 +6719,7 @@
       "severity": "risk",
       "owner": "user",
       "feature": "hifth-app-site",
-      "note": "The 'tell me when the Mac app is out' form works on this laptop but keeps no address yet: Cloudflare's database for it is not made, and the real spam-check key and secret are not in. On 2026-11-12 the saved Cloudflare token was refused for databases (it can reach the site project, not D1), so the owner adds D1 edit to that token. Next: make the database on the new account and put its id in apps/landing/wrangler.toml, push the spam-check secret, then sign up once with a throwaway address on the live page and see make hifth-app-list-count say 1. 2026-11-12: the owner chose Supabase, not Cloudflare's database, for the list, so the database steps above are replaced by notify-function-on-d1; the sender and the rest are in docs/design/hifth-app-mailing-list.md. 2026-11-13: the form's side is done and proven on this laptop (notify-function-on-d1). What is left is the owner's, in order: push the list's database part to the real Supabase project and add the real site key's hash (manage-database skill; needs the database password); set the four Pages secrets SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, LIST_KEY and TURNSTILE_SECRET; choose and set up the sender (notify-list-sender); then sign up once with a throwaway address on the live page and see make hifth-app-list-count count it."
+      "note": "The 'tell me when the Mac app is out' form works on this laptop but keeps no address yet: Cloudflare's database for it is not made, and the real spam-check key and secret are not in. On 2026-11-12 the saved Cloudflare token was refused for databases (it can reach the site project, not D1), so the owner adds D1 edit to that token. Next: make the database on the new account and put its id in apps/landing/wrangler.toml, push the spam-check secret, then sign up once with a throwaway address on the live page and see make hifth-app-list-count say 1. 2026-11-12: the owner chose Supabase, not Cloudflare's database, for the list, so the database steps above are replaced by notify-function-on-d1; the sender and the rest are in docs/design/hifth-app-mailing-list.md. 2026-11-13: the form's side is done and proven on this laptop (notify-function-on-d1). What is left is the owner's, in order: push the list's database part to the real Supabase project and add the real site key's hash (manage-database skill; needs the database password); set the four Pages secrets SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, LIST_KEY and TURNSTILE_SECRET; choose and set up the sender (notify-list-sender); then sign up once with a throwaway address on the live page and see make hifth-app-list-count count it. 2026-11-29: the owner pushed the list and its daily tidy to the real project (supabase db push); the spam check's secret is set on the site. Left: the real site key's hash in the list's key table, the three settings saved and sent (make hifth-app-site), the sender, and the throwaway sign-up. 2026-11-30: the key and its hash are now one command, make list-key-rotate (the owner asked for it): it adds the hash to the live list, saves the key and sends it to the site, never shown. Left for the owner: a yes to run it (it writes to the live list), SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY saved (make env-set), the sender, and the throwaway sign-up. 2026-11-30, with the owner's yes: the list key made (its hash in the list, the key saved and sent), and SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY saved and sent (make list-settings-save). All four Pages secrets are set; they take effect on the next upload. Left: that upload, then one throwaway sign-up and make hifth-app-list-count."
     },
     {
       "id": "carry-leaves-settings-behind",
@@ -6449,9 +6745,9 @@
       "owner": "agent",
       "feature": "hifth-app-site",
       "blockedBy": [
-        "the apps signed with the paid Apple team"
+        "hifth.app's first upload, which the owner runs"
       ],
-      "note": "The small file at hifth.app/.well-known/apple-app-site-association that lets a tapped link open the app. Needs the paid team's ID in it, so it waits on the apps being signed with the paid team."
+      "note": "The small file at hifth.app/.well-known/apple-app-site-association that lets a tapped link open the app. Built 2026-11-17 (launch-ios-entitlements): the release writes it from this laptop's signing team, so the team's id is never in the repo (.claude/skills/deploy-site/scripts/app-links.mjs, app-links.test.mjs); a release without it is refused (shipped.test.mjs, release-hifth-app.test.mjs); the site serves it as JSON, never cached (apps/landing/_headers, apps/landing/lib/pages.test.mjs; seen 200 and application/json from Cloudflare's local server); the live look checks it answers with no redirect and the right words (live.test.mjs). It claims only the reader's addresses with a mus'haf place, the ones the app takes. Waits on the first upload; then the manual-testing check that a link opens the app on an iPad."
     },
     {
       "id": "hifth-app-launch-email",
@@ -6630,6 +6926,18 @@
       "note": "hifth.app has no DMARC record, and its root SPF record still includes the registrar's old mail-forwarding servers, left over from before Apple held the mail. Owner adds a watch-only DMARC record (p=none) at the root with reports to an address they read; once the registrar's forwarding is confirmed off, remove its include. Apple's records stay as they are."
     },
     {
+      "id": "hifth-app-cloudflare-beacon",
+      "source": {
+        "file": "docs/design/hifth-app-site.md",
+        "item": "㉑"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "user",
+      "feature": "hifth-app-site",
+      "note": "Found 2026-11-30 on the first look at the live site: Cloudflare adds its own visitor-counting script (Web Analytics) to the pages, and the site's script rule blocks it, so nothing is sent but every page logs a console error. The privacy page promises no tracking, so the fix is to switch Cloudflare's automatic Web Analytics off for hifth.app (dashboard: hifth.app, Analytics, Web Analytics, or the zone's RUM setting), not to allow the script. A live setting, so the owner's yes. Then add the beacon to the live check's markers so it cannot come back unnoticed. 2026-11-30, with the owner's yes: Cloudflare's list of counted sites was empty, and its documented switch (turn automatic counting off for the address) was refused with the saved key (403, no Web Analytics permission). Fixed on our side instead: every page's Cache-Control now says no-transform, which Cloudflare's help page says stops it rewriting the page. The release refuses a page rule without it, and the live check now asks for pages as a browser does and reports the script on any page. Closes once the next upload's live check passes. Upload of 2026-11-30 (main at 24d59e7a): the real pages came back clean, but the 'no page here' page still had the script, because Cloudflare answers unknown addresses with its own Cache-Control (no-store) and the no-transform rule never reaches them. That page now carries its own script rule (a meta tag that lets no script run), which Chrome was seen refusing the script with; the release refuses a 404 page without it and the live check accepts the script there only when the page's own rule refuses it. Write-up: docs/issues/hifth-app-cloudflare-beacon.md. Closes once the next upload's live check passes."
+    },
+    {
       "id": "notify-form-promise",
       "source": {
         "file": "docs/design/hifth-app-mailing-list.md",
@@ -6663,9 +6971,10 @@
       },
       "status": "open",
       "severity": "risk",
-      "owner": "agent",
+      "owner": "user",
       "feature": "hifth-app-site",
-      "note": "Supabase's free plan puts the list's project to sleep after 7 quiet days, after which the form can only answer try again later until the owner wakes it by hand; and an unconfirmed address is only deleted when someone else signs up, so the privacy page's deleted-after-7-days is not yet kept on a quiet week. Build the daily timer from the design note: a small separate Cloudflare Worker that calls the database once a day and deletes unconfirmed rows in the same run, tested for what it asks, then checked after its first real run. Putting it live needs the owner's OK; it goes once the list is live (notify-list-not-live)."
+      "useCase": "hear-when-the-mac-app-is-out",
+      "note": "Supabase's free plan puts the list's project to sleep after 7 quiet days, after which the form can only answer try again later until the owner wakes it by hand; and an unconfirmed address is only deleted when someone else signs up, so the privacy page's deleted-after-7-days is not yet kept on a quiet week. Build the daily timer from the design note: a small separate Cloudflare Worker that calls the database once a day and deletes unconfirmed rows in the same run, tested for what it asks, then checked after its first real run. Putting it live needs the owner's OK; it goes once the list is live (notify-list-not-live). 2026-11-19: built and checked on this laptop, not live. A new database function deletes addresses unconfirmed for over 7 days and answers only the count; the Worker in apps/landing/tidy/ calls it at 04:17 UTC daily and has no web address. What is left is the owner's, once the list is live: push the database change to the real project, set the Worker's three secrets (the same as the site's form), OK the deploy, and read the first run's line the next morning. The steps are in the deploy-site skill."
     },
     {
       "id": "supabase-move",
@@ -6673,10 +6982,10 @@
         "file": "docs/design/supabase-move.md",
         "item": "①"
       },
-      "status": "open",
+      "status": "done",
       "severity": "risk",
       "owner": "user",
-      "note": "The outside-library store is moving to a new Supabase account. Done 2026-11-12: audited the old store, closed its tables to the public key (they were open for reading and writing), backed its rows up, and built the new project's tables already closed. Done 2026-11-13: loaded the backup into the new store and checked every row against the old store (all three tables match), and locked the new store down further (web door off, sign-ups off, unencrypted connections refused, settings kept in the repo, a check that fails if any drifts back). Done 2026-11-13: the owner saved the new password file, and the page-fixture script ran against the new store (pages 1 and 604). Done 2026-11-14: the database password printed into a chat on 2026-11-13 was reset and the new address saved; it connects, the page check passes, and the old address is refused. Left: delete the old project (③). Kept open until then, because the item asks for the old one retired."
+      "note": "The outside-library store is moving to a new Supabase account. Done 2026-11-12: audited the old store, closed its tables to the public key (they were open for reading and writing), backed its rows up, and built the new project's tables already closed. Done 2026-11-13: loaded the backup into the new store and checked every row against the old store (all three tables match), and locked the new store down further (web door off, sign-ups off, unencrypted connections refused, settings kept in the repo, a check that fails if any drifts back). Done 2026-11-13: the owner saved the new password file, and the page-fixture script ran against the new store (pages 1 and 604). Done 2026-11-14: the database password printed into a chat on 2026-11-13 was reset and the new address saved; it connects, the page check passes, and the old address is refused. Done 2026-11-15: the owner chose to pause the old project and keep it, not delete it (③), so the move is finished."
     },
     {
       "id": "supabase-old-store-sign-ups",
@@ -6695,10 +7004,10 @@
         "file": "docs/design/supabase-move.md",
         "item": "③"
       },
-      "status": "open",
+      "status": "answered",
       "severity": "risk",
       "owner": "user",
-      "note": "The old project is still running and stays so until the new store is proven, because the new store's rows are compared against it. Delete it once the rows match and the page-fixture check passes; then remove the old account's command-line profile if nothing else uses it."
+      "note": "Owner, 2026-11-15: pause the old project and keep it for now, not delete it. A paused project keeps its data and can be started again; its old password is the one printed into a chat on 2026-11-13, so reset it first if it is ever started. Deleting it later needs nothing else first."
     },
     {
       "id": "supabase-network-allow-list",
@@ -6735,6 +7044,959 @@
       "feature": "hifth-app-site",
       "useCase": "find-hifth-and-open-it",
       "note": "On this laptop, hifth.app gets a side bar like the earlbear workflow site's: hifth.app's pages, each section and card of the features page, and the design pages, folding to icons and a drawer on a phone. Local copy only; the release check refuses it. Replaces the floating Designs button."
+    },
+    {
+      "id": "launch-store-build-private",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "①"
+      },
+      "status": "fixed",
+      "severity": "risk",
+      "owner": "agent",
+      "launch": true,
+      "closedBy": "scripts/native-store-flavour.test.mjs",
+      "note": "The archive step refuses anything but the public build: first on the web folder, before anything else runs, then on the built release app, where a private folder is refused whatever the label says. Building for the owner's own iPad still accepts the private build."
+    },
+    {
+      "id": "launch-citations-page",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "②"
+      },
+      "status": "fixed",
+      "severity": "risk",
+      "owner": "agent",
+      "launch": true,
+      "useCase": "know-where-this-text-came-from",
+      "closedBy": "scripts/landing-sources.test.mjs",
+      "note": "One page in the app and at hifth.app naming every source in the source and licence files, each with its licence and a link back; a check refuses a source left off. The owner chose this on 2026-11-15. Built 2026-11-17 and checked; it goes live with hifth.app's first upload, which waits on the owner. The app's list was already in the info panel (launch item ㊴). The site now has the same list at /sources.html and /ar/sources.html, linked from every page's footer. A check holds both pages to the sources record row for row (what, who, terms, link), and refuses a source the licence file names by its short name that the page leaves out. The licence file's longer prose names are not checked, only its short names. The release refuses a folder missing either page, and the check after a release asks for /sources.html. Looked at in Chrome at 1280 and 390 wide and in Firefox at 390."
+    },
+    {
+      "id": "launch-corpus-permission",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "③"
+      },
+      "status": "blocked",
+      "severity": "risk",
+      "owner": "user",
+      "blockedBy": [
+        "the owner sending email 1"
+      ],
+      "launch": true,
+      "note": "Owner's step (2026-11-29): send email 1, the word-root data one, first. Draft written 2026-11-15 in docs/design/store-permission-emails.md, not sent. If no answer comes by the date, the fallback is fetching that data from hifth.app after install. A written yes is kept word for word in the source register."
+    },
+    {
+      "id": "launch-tajweed-permission",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "④"
+      },
+      "status": "blocked",
+      "severity": "risk",
+      "owner": "user",
+      "blockedBy": [
+        "the owner sending email 2"
+      ],
+      "launch": true,
+      "note": "Owner's step (2026-11-29): send email 2, the tajweed colours one, after email 1. Draft written 2026-11-15 in docs/design/store-permission-emails.md, not sent. No longer holds up the upload: if no answer by then, release with NO_TAJWEED=1 (built and checked 2026-11-20), which leaves the tajweed colours out (item ㊲)."
+    },
+    {
+      "id": "launch-recitation-permission",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㊻"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "user",
+      "launch": true,
+      "note": "Waits on the owner sending email 3. Draft written 2026-11-17 in docs/design/store-permission-emails.md (email 3, to Quran.com), not sent. It does not hold up the upload: the store build already leaves the recitation out. A yes, or Quran Foundation's developer route, brings it back to the store apps and settles whether the website may keep it."
+    },
+    {
+      "id": "launch-page-artwork-terms",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "⑤"
+      },
+      "status": "fixed",
+      "severity": "question",
+      "owner": "agent",
+      "launch": true,
+      "useCase": "know-where-this-text-came-from",
+      "closedBy": "apps/web/src/components/Colophon.test.tsx",
+      "note": "Read 2026-11-17 by two researchers and a checker (docs/research/2026-11-17-store-terms.md): the Complex allows free use in software, inside and outside the Kingdom, and holds back only printing in the Kingdom and importing for sale. The credit row now names the Complex, says quran-svg converted and adapted the pages, and says the Complex has not approved the app; the old 'commercial printing reserved' line said more than the terms and is gone. Same words in the app, SOURCES.md and both hifth.app sources pages (gate:license-copy and the landing sources test hold them together). The one open point that could flip it is launch-artwork-font-or-drawings."
+    },
+    {
+      "id": "launch-recitation-audio-terms",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "⑥"
+      },
+      "status": "fixed",
+      "severity": "question",
+      "owner": "agent",
+      "launch": true,
+      "useCase": "send-apple-only-the-build-we-checked",
+      "closedBy": "apps/web/src/no-recitation.test.tsx",
+      "note": "Read 2026-11-17 (docs/research/2026-11-17-store-terms.md): Quran.com's terms allow personal use only, other public display needs written consent, and Apple asks for that permission on request. The credit no longer claims 'free to listen'. Fixed 2026-11-17: make app-web FLAVOUR=public builds with VITE_NO_RECITATION=1 (src/recitation.ts), so no verse has a sound address and no listen button, play option, keep-for-offline offer, play setting or recitation credit shows (no-recitation.test.tsx); the copy into the app refuses any file holding verses.quran.com (native-golden-public.test.mjs); checked on the real store build in a browser. Review notes, privacy answers and both hifth.app privacy pages updated. The website keeps it (launch-website-recitation). Route to bring it back: register with Quran Foundation (its developer terms cover audio; needs a small server holding the key)."
+    },
+    {
+      "id": "launch-artwork-font-or-drawings",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㊺"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "launch": true,
+      "useCase": "know-where-this-text-came-from",
+      "note": "Found 2026-11-17 by the checker on the terms research. Text answered the same day: the page text comes from the Complex's own 1441H Hafs drawing files, not its font. quran-svg's first README (d964aaee, 2026-02-07, before our pin) names the Complex's Illustrator files, and nothing of theirs mentions a font; the 'QCF V2 glyph outlines' wording was ours. Pages 2, 7, 300 and 604, as pinned (hashes match the pin), were laid over the same pages of 1441-AI-hafs with no fitting, and every letter landed in place; the drawing files hold no fonts. Still open: the verse-number rings, which quran-svg redrew from a source it does not name, drawn the way font letters are. Measured 2026-11-18 (scripts in .claude/skills/mushaf-reference/scripts/medallion_*): the numerals are the Complex's; the ring (bounds 0,-410 to 1248,1255) is not the Douri U+06DD outline (37,-419 to 1514,1406); upstream's later pages swap it for QCF4 page-font outlines, so no re-pin. All 604 pinned pages: 6236 numerals, one ring each (pages 1 and 2 draw each twice, at scale 0.0075). One medallion from the 1441H drawing of page 7 (sha256 c27f6607...), placed by a line fitted on pages 7, 300, 604 (small-page line from 1 and 2, scale 0.81), puts 5.1% to 6.0% of its green off the drawing's on pages 1, 2, 7, 176, 177, 300, 604, the same as an exact copy (renderer floor about 5%); 176 and 177 held out. Built 2026-11-18, switched off: the swap step is in vendor-pages.mjs before svgo (packages/etl/scripts/lib/verse-rings.mjs, ten tests, one failed first), chosen by the pin's rings.mode, left at 'upstream' so every page is unchanged; the copy step now asserts 6248 rings on every run, and with a swap on, 12 doubled dropped and 6236 placed. Through the real copy path at one decimal place, 5.4% to 6.0% of our green misses the drawing's on the same seven pages; by eye the number sits on top of the medallion and no two merge. The plain ring was looked at the same way. Waits on the owner: the Complex's medallion or our own ring. Then: commit the template (verse-ring-complex.json) if the medallion, flip the mode, vendor:pages --repin, full re-copy, golden diff shown to the owner."
+    },
+    {
+      "id": "page-copy-moves-words",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㊼"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "useCase": "know-where-this-text-came-from",
+      "note": "Found 2026-11-17 by the check behind ㊺. vendor-pages.mjs runs svgo with floatPrecision 1, which rounds the shapes and rewrites cubic curves as quadratic ones. Over the Complex's drawing file, 28% to 56% of the ink differs on pages 2, 7, 300 and 604, while the pinned upstream pages land in place; on page 604 whole lines sit about 2 of 345 units off. Likely cause: the rounding builds up along relative path steps (not proven). Fix: first a test that draws each vendored page over its upstream page and sets a ceiling on the difference, then more precision or no curve rewrite, then a re-pin. The words gate and the pages gate assume one decimal, and mark placement must be checked against the new pages. Measured 2026-11-18 (medallion_svgo_trial.mjs + medallion_overlay.py): floatPrecision 2 leaves about 3 and 2 differing pixels on pages 7 and 604 (about 43k and 45k at 1); 3 gains nothing more. Cost: page 7 brotli 39.9 KB to 65.5 KB, about 1.6 to 2 times for all pages (94 MB raw today). Size call waits on the owner; rides with the ㊺ re-copy."
+    },
+    {
+      "id": "launch-website-recitation",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㊻"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "launch": true,
+      "useCase": "know-where-this-text-came-from",
+      "note": "Quran.com's terms (personal use only) reach the website too. The store build leaves recitation out; hifth.app/read still streams it. Owner's call: switch it off there as well, or keep it while the Quran Foundation route is built. Does not hold up the store upload."
+    },
+    {
+      "id": "launch-privacy-file",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "⑦"
+      },
+      "status": "fixed",
+      "severity": "defect",
+      "owner": "agent",
+      "launch": true,
+      "closedBy": ".claude/skills/walk-app/scripts/release-check.test.mjs",
+      "note": "The iPad, iPhone and Mac apps now carry Apple's privacy file: no tracking, no tracking addresses, nothing collected, and none of the system features Apple asks a reason for (the shell was searched for each). A store build's release check fails without the file, if it says the app tracks people, names a tracking address, or lists a feature with no reason. It changes when sign-in or the reader-sent report arrives."
+    },
+    {
+      "id": "launch-mac-sandbox",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "⑧"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "launch": true,
+      "useCase": "send-apple-only-the-build-we-checked",
+      "note": "Half done 2026-11-17, the half that runs on this laptop. The Mac Release build is now sandboxed, and beyond the sandbox asks for two things only: the network (the recitation) and the files the reader picks; the store switch hides the test tools' launch settings, as on the iPad. On this laptop it runs under its own id (com.bytesofpurpose.hifth.release), so it keeps its own data folder and never touches the everyday app's notes. `make app-release-check TARGET=mac` builds both Mac apps and fails if the Release one lacks a permission, asks for one nobody chose, or carries any of the walk capture (scripts/release-check.test.mjs, scripts/native-mac-config.test.mjs). Walked: with its data folder emptied, a first open lands on page 7 with no \"Left off\" ribbon and nothing read aloud (first-open-walk.js), and a verse's recitation loads (recitation-reach.js, 5.0 s). Saving over a file, loading one, and links opening outside the app are parked for a person (manual-testing checklist, item 25). The store archive, done later on 2026-11-17 with the owner's yes: `make app-archive-mac` archives the Mac app signed by the team under the real app id, runs the release check with --store on the app inside, writes the receipt, and takes the archived copies off macOS's list of apps that open hifth:// links; `make app-export-mac` signs it into Hifth.pkg (its first run made the team's Mac installer certificate) and checks the app inside the package again (scripts/native-mac-store.test.mjs). Left, and why the row stays open: Apple's check of the package, `make app-store-check-mac`, which waits on the owner adding the Mac to the app's store record (goal page's waiting list, item 6)."
+    },
+    {
+      "id": "launch-ios-entitlements",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "⑨"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "launch": true,
+      "useCase": "open-a-link-someone-sent-me",
+      "note": "The owner said yes to both on 2026-11-17. Done on the laptop: the iPad and iPhone app is signed with a permissions file asking for Sign in with Apple and hifth.app links, and nothing else (native/Hifth/Resources/Hifth-iOS.entitlements, held by scripts/native-ios-config.test.mjs). The store release check reads the signed app's permissions and refuses a missing one, a wrong value or one nobody chose, printing key names only (release-check.test.mjs); the export opens the file that would be uploaded and checks the app inside it too. The app takes a link to the reader on hifth.app (https://hifth.app/read/#/…) and opens the same place the site would; any other address on hifth.app, or anywhere else, is not taken (RouteTests). The file on hifth.app that tells Apple which links open the app is built too: the release writes it from this laptop's signing team and refuses a folder without it, the site serves it as JSON, and the live look checks it (hifth-app-link-file). Left, and why the row stays open: that file goes up with the site's first upload, which the owner runs; then a link has to open the app on a real iPad (manual-testing checklist). The Mac's links and Sign in with Apple wait on the owner adding the Mac to the app's store record (launch-mac-links-and-sign-in)."
+    },
+    {
+      "id": "launch-mac-links-and-sign-in",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "⑨"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "launch": true,
+      "useCase": "open-a-link-someone-sent-me",
+      "note": "The Mac half of ⑨: Sign in with Apple and hifth.app links opening the Mac app, in the Mac store build's permissions file, with the release check's Mac list widened to allow them. Waits on the owner adding the Mac to the app's store record, since Apple turns the two on per platform. The site's file already names the app's id, which the Mac app shares."
+    },
+    {
+      "id": "app-link-it-cannot-place",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㊽"
+      },
+      "status": "fixed",
+      "severity": "defect",
+      "owner": "agent",
+      "closedBy": "apps/web/e2e/open-link.spec.ts",
+      "useCase": "open-a-link-someone-sent-me",
+      "note": "FIXED 2026-11-19. A link the app cannot place now shows one line under the header, \"This link does not point to a page or verse\", with Hide; the reader stays on the page they were reading and the address goes back to it, so the same bad link a second time is answered again. In the app, the shell hands such a link on as the fixed address #/nowhere instead of dropping it (Route.destination); a link naming no place at all (hifth:/// on its own) still only opens the app, and with links switched off nothing turns. The line fits the first download after ⑳ moved the account words out (159.1 of 161 KB). Tests: the browser test in open-link.spec.ts (six bad links, the good and empty ones, Hide, the same link twice, one row on a phone, the Arabic line; desktop, iPhone and Firefox), the router's own in useHashRouter.native.test.tsx, and in the shell RouteTests.swift and ShellCallbackTests.swift (which failed with the old line put back). Found 2026-11-17 while building ⑨. Apple now hands the app every hifth.app reader link that names a mus'haf, but the app checks the rest of the link itself (Route.parse), and a link it cannot place, such as a mistyped verse, is dropped with no word: the app opens where it was and the reader cannot tell the link did anything (native/Hifth/Web/ShellModel.swift, the open handler's early return). Before, only hifth:// links reached that path, which people rarely type. The web app does the same with a link it cannot read (apps/web/src/useHashRouter.ts skips it), in the browser as much as in the app, and opening the site instead would only reach that same silence. So the fix is one short line in the web app, \"this link does not point to a page or verse\", shown for both doors, with the shell handing on the link it could not place instead of dropping it; test first, a Playwright test for the line and a Swift test that the shell hands the link on. That line adds to the first download, which is full (160.1 of 161 KB, 2026-11-17), so it waits on new code loading after the page is up, like the app's log and the off-switch."
+    },
+    {
+      "id": "launch-version-numbers",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "⑩"
+      },
+      "status": "fixed",
+      "severity": "defect",
+      "owner": "agent",
+      "launch": true,
+      "closedBy": ".claude/skills/release-app/scripts/app-version.test.mjs",
+      "note": "make app-version says the version and build; VERSION=x.y.z sets the version and raises the build, NEXT_BUILD=1 raises the build only. A version lower than today's, or one Apple would refuse, is refused with nothing written. Raising it as part of the release itself comes with the real archive (⑪)."
+    },
+    {
+      "id": "launch-archive-upload",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "⑪"
+      },
+      "status": "fixed",
+      "severity": "defect",
+      "owner": "agent",
+      "launch": true,
+      "closedBy": "scripts/native-store-flavour.test.mjs",
+      "useCase": "send-apple-only-the-build-we-checked",
+      "note": "The upload step stays locked until ③ and ④ are answered. When the real archive exists, the public-build check must read the app inside that archive: today it reads a release build the check makes itself. An archive made straight from Xcode skips these commands altogether, so the upload step should take only an archive this command made. Next (2026-11-16): the launch item the agent takes next, because it adds no code to the web app, and the web app has no room left under its size limit (room-under-the-size-limit-again). Half done 2026-11-16: make app-archive makes a real Xcode archive of the public build and runs the release check on the app inside it (first run clean), and only the upload waits on the licence, checked before anything is built (scripts/native-store-flavour.test.mjs). make app-export ran clean the same day with the owner's yes, which made the team's App Store certificate; the app inside the export is signed for distribution and is the public build. 2026-11-17: the export and the upload now take only an archive make app-archive made. After every check passes, the archive command writes a receipt beside the archive (the commit, whether the work was all committed, one fingerprint of every file in the app); make app-export reads it first and the upload reads it again just before sending, and an archive made by hand, an older one, or one with any file changed, added, removed or renamed is refused (.claude/skills/release-app/scripts/archive-receipt.test.mjs). The archive on the laptop from 2026-11-16 predates the receipt and is refused. Fixed 2026-11-17, after the owner's yes to Apple's check (launch-apple-check-before-licence, item 42): make app-store-check sends the exported app to Apple's check, refusing an export older than the archive's receipt, and it passed on the first try with no errors on a fresh archive and export of the public build. The upload runs the same check before it would send, and stays locked until ③ and ④. The export signs through Xcode's own sign-in (the store key has no right to Apple's online store certificate: 'Cloud signing permission error'); that sign-in expires, so an export stopped by it now says to sign in again in Xcode's settings."
+    },
+    {
+      "id": "launch-silent-switch-audio",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "⑫"
+      },
+      "status": "fixed",
+      "severity": "defect",
+      "owner": "agent",
+      "launch": true,
+      "closedBy": "native/HifthTests/SoundTests.swift",
+      "note": "The app now tells the system at launch that its sound is media, spoken words, so the silent switch does not mute a recitation and the system pauses it for a call. A Mac test holds the choice, and the iPad app in the simulator reports the setting back. Hearing it with the switch on needs a real device, since the simulator has no switch: that is parked as the by-hand check silent-switch-recitation-heard, and a silent result reopens this row."
+    },
+    {
+      "id": "launch-more-than-a-website",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "⑬"
+      },
+      "status": "fixed",
+      "severity": "risk",
+      "owner": "agent",
+      "launch": true,
+      "closedBy": "apps/web/e2e/offline.spec.ts",
+      "note": "Apple turns down apps that only wrap a website. The review notes are drafted in docs/design/store-listing.md, each claim tied to the test or code that holds it. A browser test refuses every outside address and still sees a page drawn and a verse selected; the one outside request is the selected verse's recitation, fetched ahead on purpose. A fresh install in the iPad simulator agreed. A first launch in Airplane Mode on a real device belongs to the store-build walk the walk-app skill still lacks."
+    },
+    {
+      "id": "launch-links-open-outside",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "⑭"
+      },
+      "status": "fixed",
+      "severity": "risk",
+      "owner": "agent",
+      "launch": true,
+      "closedBy": "native/HifthTests/OutsideLinkTests.swift",
+      "note": "Already true in the shell, now held by a test: only the app's own bundled pages and a blank page load inside it; every other address leaves, and of those only web pages and mail open in another app, the rest (files, scripts, phone numbers, other apps' addresses) are dropped. A window the page opens goes the same way, and the web part has no frames. So the honest answer to Apple's web-access question is no."
+    },
+    {
+      "id": "launch-error-screen",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "⑮"
+      },
+      "status": "fixed",
+      "severity": "defect",
+      "owner": "agent",
+      "launch": true,
+      "closedBy": "apps/web/e2e/page-stopped.spec.ts",
+      "note": "The whole page now sits inside one catcher: a part that throws while drawing shows a card saying the page stopped, that notes and marks are kept on this device, and a button that opens the page again. The browser test feeds the built page a start-up file it cannot use, sees the card (and went red with the catcher taken out), then presses the button and sees the mus'haf back. Errors nothing else catches are kept in memory, the last twenty, for the reader's own report (launch item 18); nothing is stored or sent. In the apps, when the system ends the process that draws the page, the shell loads the page again instead of staying blank (native/HifthTests/PageCrashTests.swift). The 'Report a problem' button on the card comes with item 18."
+    },
+    {
+      "id": "launch-screen-reader-walk",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "⑯"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "launch": true,
+      "useCase": "use-it-without-seeing-it",
+      "feature": "a11y",
+      "note": "The machine half is done (2026-11-19). Apple's own accessibility check now runs in the iPad tests (make app-test ONLY=AccessibilityAuditTests) on page 7 and on a chosen verse, and on the iPhone 17 simulator, and axe runs in the browser tests on these screens: the plain page, a chosen verse, the look-alikes list, the record, the saved-offline shelf, the tips, the info panel, and the page and info panel in English, with a planted nameless button proving the check still catches a fault (share-a11y.spec.ts, 2026-11-19). It found three things, each fixed with its test: the page drawing's 23 verse-number rings and its lettering read as nameless pictures (now hidden; the verse buttons stay); the colour strokes over a chosen verse read as nameless pictures, one per line (now hidden); the page slider's knob, already out of sight under the verse's tools, still reached the iPad's reader, and so did the slider control's own grip (the knob is no longer drawn there, the control is taken out of the page, and the page count is switched off; the end arrows stay and nothing moves). What stays by hand: listening with VoiceOver on iPad, iPhone and Mac, which goes on the manual-testing list. Also larger text: the reviewer walk (2026-11-17) set the iPhone SE to the largest system text size and the app looked the same, because nothing in it follows the system's text size. The page itself has its own size control; the bars, buttons and panels do not grow. Decide whether they should, and say so in the store's accessibility answers."
+    },
+    {
+      "id": "a11y-larger-text",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㊾"
+      },
+      "owner": "agent",
+      "launch": true,
+      "useCase": "use-it-without-seeing-it",
+      "feature": "a11y",
+      "status": "open",
+      "severity": "risk",
+      "note": "Nothing outside the page follows the phone's text size: the reviewer walk (2026-11-17) set the iPhone SE to the largest size and the bars, buttons and panels looked the same. A reader with weak eyes can grow the page with its own control but not the controls around it. 2026-11-19: a rough build of the three ways is in, as a separate build (make text-grow-serve, then a link with ?grow=phone, ?grow=panels or ?grow=own&size=1.5). What it already taught: past 1.25 times, the top bar no longer fits an iPhone SE and pushes the screen sideways, so the top bar stops there; the bottom bars and the verse drawer grow fully in the test browsers (on the iPhone, see below). 2026-11-20, on the iPhone SE simulator at its largest size, in English and Arabic: at first only the boxes grew and the words stayed the same, because the app's rule that keeps text at 100% also held inside the grown parts on iPhone Safari (our test browsers do not show this); fixed by letting the grown parts drop that rule. With the words really growing, two faults showed: the info button was pushed off the right edge of the top bar even at 1.25 times, and the verse drawer covered the chosen verse at 1.5 times. Both fixed the same day, each with a browser test that went red first (e2e/text-grow.spec.ts): the grown top bar on a small phone hides the tagline and the mus'haf name, and the grown drawer always tells the page where its top is, counting its own growth. Walked on the simulator the same day: the top bar fits, but the verse was still covered, because Safari's own bars leave the page about 500 px, not the 667 the test browsers have, and Safari shows the install banner the test browsers never do. Fixed with a test that went red first (375 by 500, with the banner): in the larger-text build, the install banner waits on a phone while a verse's drawer is open, and the drawer grows only as far as the room under the lifted verse allows (never below the ordinary size). Seen fixed on the simulator in English at 1.5 times and in Arabic following the phone at its largest size. Write-up: docs/issues/text-grow-words-did-not-grow.md. 2026-11-20 (later): in the drawer grown twice over, the Same roots count dropped under its icon on a 375 px phone; fixed (the icon and count are one piece now) with a browser test that went red first. The decision is open for the owner: docs/design/larger-text-options.md (decision larger-text-way), with simulator pictures of each way. Next: the owner picks; then trim the chosen way into the app and answer the store's larger-text question to match (no way reaches twice the size yet, because the top bar stops at 1.25 times). Split out of launch-screen-reader-walk on 2026-11-19."
+    },
+    {
+      "id": "text-grow-needs-a-trim",
+      "source": {
+        "file": "docs/performance.md",
+        "item": "㉕"
+      },
+      "owner": "agent",
+      "launch": true,
+      "useCase": "use-it-without-seeing-it",
+      "feature": "a11y",
+      "status": "fixed",
+      "severity": "risk",
+      "note": "Measured again 2026-11-20, after main was merged in: the ordinary app is 219.8 KB of its 220 KB limit, and with the larger-text switch built in (VITE_TEXT_GROW=1) it is 220.8 KB, so the switch costs about 1.0 KB, not the 0.6 KB first written, and the trim owed is at least 1.5 KB, so the rest of the sign-in work has room too. Looked at the same day, through the optimizing-performance skill's size-by-source script, and none gave the 1 KB: the gesture library already ships only drag and pinch (8.4 KB, against 9.2 KB for all of it, measured alone); the React stand-in (3 KB) is needed by the screens that load later and by the gesture library; no word in the English list is unused (a whole-word search of the source, not a check that runs). The one candidate left, measured the same day and ruled out: i18n.tsx's 170 one-line adapters (each hands a message its numbers in the reader's digits). Minified and compressed, 68 of them take 949 bytes as written and 823 as a table plus a loop, so all 170 would save about 0.3 KB; compression already folds the repetition. So no trim of 1.5 KB is in sight without cutting a feature. The skill's rule for that case is to raise the limit only when the start-up timing run shows at least twice the room asked for (the 2026-11-16 run showed about 50 KB); the 2026-11-20 run showed the same ~50 KB, so the limit went up by 5 KB instead of cutting a feature. Until then the rough build stays behind the switch, out of the ordinary app.",
+      "closedBy": "scripts/gate-budget.mjs"
+    },
+    {
+      "id": "a11y-axe-remaining-screens",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㊿"
+      },
+      "owner": "agent",
+      "launch": true,
+      "useCase": "use-it-without-seeing-it",
+      "feature": "a11y",
+      "status": "open",
+      "severity": "risk",
+      "note": "Axe (share-a11y.spec.ts) scans the page, a chosen verse, the look-alikes list, the record, the shelf, the tips and the info panel, on the phone browsers. Since 2026-11-20 axe-more.spec.ts also scans the bookmark drawer, the verse's tools drawer with a tool open, the account section signed out and signed in, and on a computer (Chrome and Firefox) the wide layout, the info panel, the note box and the mistake picker; all clean but one. Left open: in the mistake picker's tajweed row, the small coloured rule marks. Axe flags only madd (about 3.7 to 1 on the button, under the 4.5 to 1 it asks), but measured by hand four marks fall short: wasl and idgham 2.9, ghunnah 3.2, madd 3.7. They are hidden from screen readers and each rule's name is written beside them. How to draw them is the open decision tajweed-mark-contrast (recommended: a darker shade of each faint colour, in the picker only); until it is answered that scan is marked fixme and a second scan checks the rest of the picker. Found 2026-11-19."
+    },
+    {
+      "id": "launch-readers-crashes",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "⑰"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "launch": true,
+      "note": "Built 2026-11-17: a store build's crash never reaches Apple's server for us, so the apps keep Apple's own short report (MetricKit, handed over the next time the app opens), the last five, and the problem report lists them; never the words the system wrote about the crash. `make app-store-crashes` lists what Apple's server has: test builds' crashes and every build's freezes and slow launches, never a tester's comment or email. Tested in native/HifthTests/DeviceReportsTests.swift, apps/web/src/problem-report.test.ts and .claude/skills/crash-logs/scripts/store-crashes.test.mjs. Open until a crash forced on a test device shows in both, which needs the first test build and the upload key's ids saved (make app-release-setup). Why: docs/issues/store-crashes-stay-on-the-device.md. No outside company, the owner's choice from 2026-11-15."
+    },
+    {
+      "id": "launch-report-a-problem",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "⑱"
+      },
+      "status": "fixed",
+      "severity": "defect",
+      "owner": "agent",
+      "launch": true,
+      "closedBy": "apps/web/e2e/report-problem.spec.ts",
+      "note": "A 'Report a problem' button in the info panel and on the error card shows the reader the whole report and the address (hello@hifth.app), then offers to open their own mail app with it filled in, or to copy it. It holds the app and version, the build, the device, the screen, the language, the time and the last five errors; never notes, marks or a list of pages read. The browser test puts a made-up note on the device and checks it is in neither the report nor the mail link, and that the error card's report names the error. Design page: docs/design/report-a-problem.md. Since 2026-11-17 it also lists the last steps by name (launch-logging, item 19)."
+    },
+    {
+      "id": "launch-logging",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "⑲"
+      },
+      "status": "fixed",
+      "severity": "defect",
+      "owner": "agent",
+      "launch": true,
+      "closedBy": "apps/web/src/step-log.test.ts",
+      "useCase": "get-help-and-know-what-is-kept",
+      "note": "Fixed 2026-11-17. The page keeps the reader's last 20 steps in memory by name only (step-log.ts, fed by the hash router), repeats folded into one line with a count; the problem report shows the last 10. No step names a page or verse; a test checks the pages turned to never reach the report. The apps write to the system log through AppLog.swift, every line starting ev=<event> version=… commit=…, with a launch line first (tests: native/HifthTests/AppLogTests.swift). The walk, probe and snapshot tools still print, on purpose: debug builds only, and the laptop's scripts read their output."
+    },
+    {
+      "id": "launch-support-page",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "⑳"
+      },
+      "status": "fixed",
+      "severity": "defect",
+      "owner": "agent",
+      "launch": true,
+      "useCase": "get-help-and-know-what-is-kept",
+      "closedBy": "apps/landing/lib/pages.test.mjs",
+      "note": "Apple requires a support address with working contact details. Built 2026-11-17 at /support.html and /ar/support.html: the address to write to, how to send a problem report from the app (naming its buttons by the words the app shows, which a test reads from the app's message files, so a renamed button fails it), the problems we know about, what happens to marks, and a link to the sources page. Both pages have their own entries in apps/landing/_headers, every page's footer links them, the release refuses a folder missing either, and the check after a release asks for /support.html. The deploy-site skill now says to update the known-problems list in the same change whenever a reader-visible fault opens or closes. Looked at in Chrome at 1280 and 390 wide, both languages. Goes live with hifth.app's first upload, which waits on the owner. Linking it from the app's info panel is its own row (launch-support-links-in-app)."
+    },
+    {
+      "id": "launch-support-links-in-app",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㊸"
+      },
+      "status": "fixed",
+      "severity": "defect",
+      "owner": "agent",
+      "launch": true,
+      "useCase": "get-help-and-know-what-is-kept",
+      "closedBy": "apps/web/src/components/Colophon.test.tsx",
+      "note": "Apple's privacy rule asks for the privacy policy to be linked inside the app as well as on the store listing, so this can get the app turned down. Fixed 2026-11-17: the info panel's report section (also on the settings page) links hifth.app's support and privacy pages in the reader's language, always by the full hifth.app address (site-pages.ts), so they work inside the iPad and Mac apps and on any other host. Words in both message lists. Colophon.test.tsx 'support and privacy, in the info panel' failed first (Arabic, English, the settings page, inside the app); report-problem.spec.ts failed first on the links drawn touching the report button and each other, and passes in Chrome, Firefox and the iPhone engine. Looked at in Chrome at 1280 and 390, both languages; not yet inside the iPad app."
+    },
+    {
+      "id": "launch-store-feedback",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㉜"
+      },
+      "status": "fixed",
+      "severity": "risk",
+      "owner": "agent",
+      "launch": true,
+      "useCase": "answer-store-reviews-only-with-the-owners-yes",
+      "closedBy": ".claude/skills/store-feedback/scripts/store-reviews.test.mjs",
+      "note": "Built 2026-11-17 as the store-feedback skill, run by make app-store-reviews. pull keeps every review in .store/reviews/ (git ignores it) and prints counts only; waiting lists open reviews with no words; draft saves an answer; approve records the owner's yes against the exact words; post sends only those words, and refuses if they changed or the review already has an answer. The signed token and paging are shared with store-numbers in scripts/lib/app-store-connect.mjs. Checked live the same day with the hifth-reviews key: Apple let it in and listed 0 reviews, which is right before any release. Feeds the launch goal's \"unanswered reports and reviews\" number."
+    },
+    {
+      "id": "launch-store-numbers",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㉝"
+      },
+      "status": "fixed",
+      "severity": "risk",
+      "owner": "agent",
+      "launch": true,
+      "useCase": "count-downloads-without-watching-readers",
+      "closedBy": ".claude/skills/store-numbers/scripts/store-numbers.test.mjs",
+      "note": "Built 2026-11-17 as the store-numbers skill, run by make app-store-numbers. pull fetches each day's summary sales report (up to the year Apple keeps) into .store/numbers/ (git ignores it); summary counts first downloads, updates and downloads again for this app only, by device and country. A report that changes form is refused, not miscounted. Same key as launch-store-feedback, different skill and script (owner, 2026-11-16). Not run live yet: it needs the vendor number, which only the owner can copy from App Store Connect (make env-set NAME=ASC_VENDOR_NUMBER); until then it stops and names the missing setting, which was checked live."
+    },
+    {
+      "id": "launch-keys-on-release-page",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㉞"
+      },
+      "status": "fixed",
+      "severity": "risk",
+      "owner": "agent",
+      "launch": true,
+      "useCase": "answer-store-reviews-only-with-the-owners-yes",
+      "closedBy": ".claude/skills/understanding-processes/scripts/check-release-setup.test.mjs",
+      "note": "Done 2026-11-17. The release page has a section on the second key: what each key is for, which skills use it, and how to find and save the vendor number. make app-release-setup now checks the reviews key's file and id (and that it is not the upload key) and whether the vendor number is saved, printing states only. Both are reported as later and never hold a release back. Run live: everything ok except the vendor number, which waits on the owner."
+    },
+    {
+      "id": "launch-remote-switch",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㉑"
+      },
+      "status": "fixed",
+      "severity": "risk",
+      "owner": "agent",
+      "launch": true,
+      "useCase": "answer-a-bad-version-without-a-new-build",
+      "closedBy": "native/HifthTests/AppStatusTests.swift",
+      "note": "Done 2026-11-17. The iPad, iPhone and Mac apps read hifth.app/app-status.json once a launch, after the page is up, with no cookies and nothing about the reader. It can ask readers below a lowest version to update, show a short notice in English and Arabic, and switch off writing with the pencil or links from other apps; with no file or no connection the app carries on. The release refuses a file the apps could not read, and one whose lowest version is above the version being shipped. The privacy page and the store answers say so. It cannot fix a bug itself, readers with no connection never see it, and the browser version does not read it. The real drill (change the file, relaunch, see the notice) waits on hifth.app's first upload."
+    },
+    {
+      "id": "launch-release-command",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㉒"
+      },
+      "status": "fixed",
+      "severity": "risk",
+      "owner": "agent",
+      "launch": true,
+      "useCase": "send-apple-only-the-build-we-checked",
+      "closedBy": ".claude/skills/release-app/scripts/release.test.mjs",
+      "note": "Done 2026-11-17. make app-release runs the setup check, the version, the public build, the archive, the signing and Apple's check in order, refusing uncommitted work first and stopping at the first step that fails, with a logged line before and after each step; it ends before the upload while the licence keeps it locked. MAC=1 adds the Mac archive and package. The fix-in-a-hurry page (understanding-processes/fix-in-a-hurry.md) covers reproducing, pausing a staged release, fixing with a test, building, uploading and asking Apple for a faster review, with the request text ready to paste, checked against Apple's pages the same day. Checked by a dry run; not yet run for real, which would raise the build number."
+    },
+    {
+      "id": "launch-site-undo",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㉓"
+      },
+      "status": "blocked",
+      "severity": "risk",
+      "owner": "agent",
+      "launch": true,
+      "blockedBy": [
+        "hifth.app's first upload, which the owner runs"
+      ],
+      "note": "A put-back command in the site-publishing skill, tested by publishing, putting back and checking the live commit. Built 2026-11-17: make hifth-app-put-back asks Cloudflare which upload is live, points hifth.app at the finished production upload before it (or the one ARGS=\"run --to <commit>\" names), then looks at the live site for that upload's commit; ARGS=list shows the uploads and ARGS=\"run --dry\" changes nothing (.claude/skills/deploy-site/scripts/put-back.mjs, put-back.test.mjs, 12 tests against a made-up Cloudflare). The list ran against the real account the same day and found the project with no uploads yet. The drill (publish twice, put back, check the live commit, publish again) waits on the first upload."
+    },
+    {
+      "id": "launch-browser-new-version",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㉔"
+      },
+      "status": "fixed",
+      "severity": "defect",
+      "owner": "agent",
+      "launch": true,
+      "useCase": "switch-to-a-new-version-when-i-choose",
+      "closedBy": "apps/web/e2e/update-ready.spec.ts",
+      "note": "Done 2026-11-17. The browser version no longer switches to a new release by itself: when one is waiting, the strip above the page says so, and Reload starts it on the same page (pwa-update.ts; hiding the line lasts the visit only, and a juz already lost still comes first). Other open tabs are told once one switches, not reloaded under the reader. Each hifth.app upload now first copies the live release's script and style files into the new one, so a page left open from before still finds them; the upload stops rather than go ahead if any of them will not come (deploy-site carry-previous.mjs; the very first upload uses ARGS=--no-carry). The browser test fails on the old build and passed 51 of 51 with the offline tests. The go-to box with the rarely used tools' file missing is already safe: a failed load leaves that tool hidden and the rest of the app working (later.tsx)."
+    },
+    {
+      "id": "launch-retry-tests-hidden",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㉕"
+      },
+      "status": "fixed",
+      "severity": "risk",
+      "owner": "agent",
+      "launch": true,
+      "useCase": "send-apple-only-the-build-we-checked",
+      "closedBy": "scripts/second-tries.test.mjs",
+      "note": "The push should list every test that needed a second try, so each one is fixed. Fixed 2026-11-18: after each browser run in the push, pass or fail, scripts/second-tries.mjs names every test that failed first and passed on its retry, keeps a 20-run history in the git folder, and says how often each one needed a retry; make second-tries lists them. The push's result is unchanged. Its first run named two tests, both fixed in the same branch. A later push, 2026-11-19, named two more, and one was a fault in the app, not the test: a part marker pressed while the app was still opening could have its jump undone by the opening link, and that marker then did nothing until the page changed some other way (6 runs in 40 on the iPhone). The page and where the reader is going are now set together (page-destination.ts, its test fails on the old code); the Back-button tests passed 200 of 200 on the iPhone and the page-turn tests 80 of 80. The other was the test: the Firefox highlight test read a mark's box before the mark had one (e2e/ink.ts now waits for a real box), 30 of 30."
+    },
+    {
+      "id": "launch-sign-in",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㉖"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "launch": true,
+      "useCase": "sign-in-so-my-marks-follow-me",
+      "note": "The owner chose sign-in at launch on 2026-11-15, and on 2026-11-17 chose what it unlocks first: the reader's marks follow them. On 2026-11-18 the owner settled the last two choices: accounts are kept by our own small code on hifth.app's Cloudflare account with its free database, and the copy on our server is not locked at first, with the button saying we could read it. No choice waits on the owner now, and the sign-in build is ours. Two small owner steps remain, the sign-in page's ⑧ and ⑨: the Sign in with Apple key file, and a yes to make the real accounts database. Until then the server runs on the laptop with a local copy and a made-up key. 2026-11-18: ⑨ is done (the owner said yes, and the accounts database is made and empty); ⑧, the key file, is the one owner step left. The building is the sign-in work's; this row only counts it toward the launch. 2026-11-19: step 21 (your marks follow you) is built on the laptop and off: the account section's \"Keep a copy of my marks on hifth.app\" button fetches the copy, puts it together with this device's marks, sends the result back and loads it here, and the section can delete the copy. Step 21d is done the same day: the privacy check knows the copy's file, and the privacy draft (both languages) and the store label's notes name the copy, the marked mistakes in it, and that it can be deleted alone. The sign-in page no longer says iCloud carries marks between devices; it was never built. Left: the owner's yes for the copy's table (㉑), and the owner reading the privacy draft. 2026-11-27: merged to main (pull request #655, still off). In order now: hifth.app's first upload (owner); Apple's notice address (owner); the owner's yes for the marks copy's table; switch the server on and try it in a test build; Apple's logo artwork (owner); then the store apps' switch and a release."
+    },
+    {
+      "id": "marks-copies-table-on-real-database",
+      "source": {
+        "file": "docs/design/sign-in.md",
+        "item": "㉑"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "useCase": "sign-in-so-my-marks-follow-me",
+      "note": "Step 21b added a table that keeps one copy of each signed-in reader's marks. It is on the laptop's local copy only; the owner's yes of 2026-11-18 covered the two sign-in tables, not this one. Owed: a yes in the chat, then the same one command adds it, empty. Needed only before the first upload with the app's copy button (step 21c) switched on."
+    },
+    {
+      "id": "deleted-bookmarks-come-back",
+      "source": {
+        "file": "docs/design/sign-in.md",
+        "item": "㉒"
+      },
+      "status": "fixed",
+      "severity": "defect",
+      "owner": "agent",
+      "useCase": "sign-in-so-my-marks-follow-me",
+      "closedBy": "apps/web/src/useBookmarks.test.ts",
+      "note": "Done 2026-11-19. Bookmarks and look-alike jumps now keep the same list of what was deleted as notes do (removals.ts), saved beside them on the device, and the saved file and the copy sent to hifth.app carry all three kinds in one list. A copy's deletion takes the mark away unless it changed since; an older copy no longer brings a deleted one back (mergeBookmarkFile, mergeConfusionsFile). Undo after a file loaded now changes only what its own step changed (stepOnto in mark-history.ts), so it no longer takes away what the file brought and spreads that as a deletion. Tests: removals, bookmarks and confusions in core; the hooks, the store and Undo in the web app, each watched failing first. One rare gap stays, written in sign-in.md ㉒: a jump two devices marked under two names that could not settle on one."
+    },
+    {
+      "id": "launch-account-deletion",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㉗"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "blockedBy": [
+        "launch-sign-in"
+      ],
+      "launch": true,
+      "note": "Apple requires deletion inside the app for any app with accounts, and it must also cancel the Apple sign-in. Cancelling needs the Sign in with Apple key, which the owner saved on hifth.app on 2026-11-18 (the sign-in page's ⑧); on the laptop deletion is built and tested with a made-up key."
+    },
+    {
+      "id": "launch-backups",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㉘"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "launch": true,
+      "note": "A backup on a schedule kept off the database's own host, a message when one fails, and one restore into a scratch database with its rows counted. Built 2026-11-19: the copy, its checks and a practised restore on made-up rows (make hifth-app-backup-drill). Open until the owner says yes to the first real copy and the schedule, and picks where copies live, how long, and whether they are locked."
+    },
+    {
+      "id": "launch-app-privacy-policy",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㉙"
+      },
+      "status": "fixed",
+      "severity": "defect",
+      "owner": "agent",
+      "launch": true,
+      "useCase": "get-help-and-know-what-is-kept",
+      "closedBy": "apps/landing/lib/pages.test.mjs",
+      "note": "Fixed 2026-11-17. Both privacy pages now cover the iPad, iPhone and Mac apps, the web app and the site, not only the notify-me list: what stays on the device (and that carrying marks to hifth.app happens inside the reader's browser), the recitation fetched from verses.quran.com, the problem report (what it holds, what it never holds, and that the reader's own mail app sends it), Apple's opt-in crash reports, and that there are no accounts yet, with a promise to say what an account stores before sign-in opens. A test requires each of those sections in both languages, and another holds the English and Arabic sections to the same order. Apple's privacy file in the app is settled with the store answers (launch-store-answers)."
+    },
+    {
+      "id": "launch-store-answers",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㉚"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "launch": true,
+      "useCase": "get-help-and-know-what-is-kept",
+      "note": "Drafted 2026-11-17 on docs/design/store-listing.md: name, subtitle, keywords, promotional line, description, category, privacy answer (Data Not Collected, with the reasons), age answers (4+), export answer, support and privacy addresses; make app-store-listing checks them against Apple's limits and the app's settings. Both privacy pages now also say the sound is asked for early and name the setting that stops it. Still open: the EU trader answer, price and copyright line (the owner's), the content-rights answer (waits on the permissions). The Arabic listing is drafted (2026-11-20) with the app's own Arabic words and held to Apple's limits by the same check; a native reader reads it and the owner picks the Arabic store name before it goes in."
+    },
+    {
+      "id": "launch-store-screenshots",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㉛"
+      },
+      "status": "fixed",
+      "severity": "defect",
+      "owner": "agent",
+      "launch": true,
+      "useCase": "find-hifth-and-open-it",
+      "closedBy": ".claude/skills/release-app/scripts/store-shots.test.mjs",
+      "note": "Fixed 2026-11-17: make app-store-shots takes 32 pictures of the public build (iPhone 6.9 and 6.3 inch, iPad 13 inch, Mac; English and Arabic) and refuses the private build and any size the store does not take (tests: store-shots.test.mjs). The Mac window is resized until the page is exactly 2560x1600 (WindowSizeTests; docs/issues/mac-store-shot-window-size.md), and a picture run keeps its page data in an empty throwaway store, so no 'Left off' ribbon or saved mark from the laptop shows (ScreenshotDataTests). Every picture was looked at. Left over: the empty clock-and-battery strip on the iPhone pictures (launch-store-shots-status-bar)."
+    },
+    {
+      "id": "launch-store-shots-status-bar",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㊹"
+      },
+      "status": "fixed",
+      "severity": "defect",
+      "owner": "agent",
+      "launch": true,
+      "useCase": "find-hifth-and-open-it",
+      "closedBy": ".claude/skills/release-app/scripts/store-shots.test.mjs",
+      "note": "Found 2026-11-17 looking at the store pictures: on the iPhone pictures the strip at the top where the clock and battery sit is an empty band, because the app photographs its own page. Fixed 2026-11-19: make app-store-shots now photographs the whole simulator screen on the iPhones and the iPad (make app-shot WHOLE_SCREEN=1), with the clock at 9:41, full signal and a full unplugged battery, put back afterwards. The app takes its own picture first as the sign the page is ready, then stays open (HIFTH_SNAPSHOT_STAY=1) while the screen is photographed. The store-shots check refuses a phone or tablet picture whose top strip is one flat colour, and names one whose pixels it cannot read (tests: store-shots.test.mjs, which watched the flat-strip test fail with the check switched off). Tried on the 6.9 inch iPhone and looked at by eye."
+    },
+    {
+      "id": "launch-reviewer-walk",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㉟"
+      },
+      "status": "fixed",
+      "severity": "risk",
+      "owner": "agent",
+      "launch": true,
+      "closedBy": "apps/web/e2e/store-review-steps.spec.ts",
+      "note": "Walk the public store build as Apple's reviewer would: fresh install, the review notes' steps word for word, every button a reviewer might press. First walk 2026-11-17 on the reviewer iPad simulator (Release build). Found and fixed: the notes' steps described a row of links an iPad never shows (rewritten to name page 7, verse 40 and the round look-alike button, held by a browser test that walks them); the tajweed badge said \"beta\" and three settings said \"A rough build to try\", which Apple's rule on betas and demos turns down (now \"unchecked\" and \"New.\", held by a wording test); the problem report gained the device line. Second pass the same day, all on the Release build: a fresh first open on iPad, iPhone and iPhone SE opens page 7 with no \"Left off\" ribbon at 4 or 12 seconds and nothing read aloud (walk-app's first-open-walk.js); a first launch with no connection is held by the browser test that refuses every outside request, and the app serves its own files; the iPad on its side shows two pages, nothing spilling; a finger swipe turns the page forward and back on both phones (the app's swipe UI test); split view takes the app down to 320 px wide on most iPads, which found the English top bar fault (launch item 41, now a launch row); the largest system text size changes nothing in the app (added to launch item 16, the accessibility row). Not walked here: the Mac's fresh first open. The Mac picture command builds the test copy and keeps earlier saved data, so it showed a \"Left off\" ribbon from past runs; that walk moves to launch item 8, the Mac sandbox row, since no Mac store copy exists before it."
+    },
+    {
+      "id": "launch-probe-in-store-build",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㊱"
+      },
+      "status": "fixed",
+      "severity": "question",
+      "owner": "agent",
+      "launch": true,
+      "closedBy": "scripts/native-store-launch-settings.test.mjs",
+      "note": "The Release build still answers the walk tools' launch settings: one runs a script in the page and prints the answer, others take pictures. Only someone starting the app from a Mac with a cable or the simulator can set them, so neither a reader nor Apple can reach them, and they switch on nothing a reader could use. Still, the copy sent to the store has no need of them. What would answer it: the archive step builds without them, the release check refuses an archive that has them, and the walk build keeps them. FIXED 2026-11-17: the archive step builds with a store switch (STORE) that leaves out the probe, the walk of steps, the picture, the forced look, and the launch route and language; a plain Release build keeps them for the reviewer walk. The archive's release check, run with --store, refuses an archive that still has the six long setting names (it found all six in the archive made before the change). The route and language names are too short to find in an optimized build, so a test reads the app's code and refuses any read of a launch setting outside a part the store build leaves out (it found 19 such reads in the code before the change)."
+    },
+    {
+      "id": "launch-tajweed-in-store",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㊲"
+      },
+      "status": "answered",
+      "severity": "question",
+      "owner": "agent",
+      "launch": true,
+      "note": "Owner, 2026-11-20: \"we should have toggle to enable and disable - they should be in app - worst case we disable Tajweed colours in the store build.\" So the colours stay in the store build, behind the reader's own on/off button (already there). The fallback is built and off: `make app-web FLAVOUR=public NO_TAJWEED=1` leaves out the button, the key, the data and its credit. Turn it on only if the permission (item ④) does not come.",
+      "closedBy": "the build switch NO_TAJWEED (apps/web/src/tajweed-in-build.ts), with its tests"
+    },
+    {
+      "id": "launch-left-off-on-first-open",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㊳"
+      },
+      "status": "fixed",
+      "severity": "defect",
+      "owner": "agent",
+      "launch": true,
+      "closedBy": "apps/web/e2e/bookmarks.spec.ts",
+      "note": "On a fresh install the red \"Left off\" ribbon appeared on the opening page within a few seconds, though nothing had been read. The app marks the page a reader stays on, which is right later, but on a first open a reviewer saw what looked like someone else's place. Seen on the reviewer iPad and in the browser with nothing stored, 2026-11-17. Worse, found while fixing it: the app opens on that page on every launch, so a reader who left off elsewhere lost their place to it after six seconds of looking. Fixed 2026-11-17: when the app opens with no address, the page it opens on does not move the ribbon until the reader turns a page or follows a link (useSeam's waitForTurn). Tests: bookmarks.spec.ts 'the page the app opens on by itself is not taken as where you left off' and 'a place you left off survives opening the app and looking at its first page' failed first; 'a link followed to the page the app opened on is a choice' guards the other side."
+    },
+    {
+      "id": "launch-sources-in-english",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㊴"
+      },
+      "status": "fixed",
+      "closedBy": "apps/web/e2e/lang.spec.ts",
+      "severity": "defect",
+      "owner": "agent",
+      "launch": true,
+      "note": "With the buttons in English, the sources list in the info panel still names the page print, the word-root corpus and the reciter in Arabic. Seen in the store web build, 2026-11-17. Each name gets an English form beside the source's own, with a test."
+    },
+    {
+      "id": "english-top-bar-320",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㊶"
+      },
+      "status": "fixed",
+      "useCase": "read-the-chrome-in-a-language-i-read",
+      "closedBy": "apps/web/e2e/chrome-fit.spec.ts",
+      "severity": "defect",
+      "owner": "agent",
+      "launch": true,
+      "note": "Fixed 2026-11-17; the tests that would catch it coming back are \"the same, with the buttons in English\" (no spill and one bar height at 320, 340, 360, 375, 390, 412 and 430 px) and \"in English at 320 px, the mus'haf picker opens from the info panel\". In English, on any screen 440 px wide or less, the line under the name goes (it wrapped from 320 to 380 px and again at 405 to 415 px, measured in Chrome's engine every 5 px), and below 360 px the mus'haf button steps aside; the info panel now has \"Choose the mus'haf\", so the picker is still one step away. Measured after the fix: 69 px and no spill at every width from 320 to 520 px. The test's expected-failure mark is gone, and it now also checks 340 px, the narrow side of iPad split view. What was found: in English at 320 px wide the top bar needs 333 px (Chrome's engine) or 337 px (Safari's): the info button is cut off and the bar grows from 69 to 82 px as the line under the name wraps. Predates the store work; the top-bar test ran in Arabic only and never saw it. The tajweed button is 70 px in English and 49 in Arabic. A launch row since 2026-11-17: the store app's phones are at least 375 px wide, but the iPad lets the app share the screen (it does not ask for the whole screen), and a window a third of the screen wide is 320 px on every iPad but the largest; iPad windows can also be resized freely. The test now runs in English and is marked as an expected failure (apps/web/e2e/chrome-fit.spec.ts); the fix removes that mark. Measured 2026-11-17: a smaller tag plus a shorter line just fit in Chrome and still spill in Safari, so it needs a narrow-phone layout, not a tweak."
+    },
+    {
+      "id": "launch-support-mail-arrives",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㊵"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "launch": true,
+      "note": "\"Report a problem\" writes to hello@hifth.app. The address has mail servers (Apple's, checked 2026-11-17), but no report has been sent to it and seen to arrive. With no mail app the report card still offers Copy, so a reader is never stuck. What would answer it: one test report sent from the simulator and seen in the owner's inbox; parked on the by-hand list."
+    },
+    {
+      "id": "launch-apple-check-before-licence",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㊷"
+      },
+      "status": "answered",
+      "severity": "question",
+      "owner": "user",
+      "launch": true,
+      "note": "Answered by the owner, 2026-11-17: yes, run Apple's check now. The check makes no build anyone can install, puts nothing in the review queue and uses no build number, so it cannot make the later review harder. Was: may the exported app be sent to Apple for its check (signing, icons, privacy file, permissions) before the rights holders answer? The check makes no build anyone can install, and would find Apple's refusals weeks before the real upload, but it sends the whole app to Apple's servers, and the upload lock was put there so the app goes nowhere outside this laptop until the licence is answered. The choices, with what each costs, are in the plan page's item 42. Holds up only the last step of launch-archive-upload; everything else goes on meanwhile."
+    },
+    {
+      "id": "mac-walk-ignores-release",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㉟"
+      },
+      "status": "fixed",
+      "closedBy": "scripts/native-mac-config.test.mjs",
+      "severity": "defect",
+      "owner": "agent",
+      "note": "Fixed 2026-11-17; the tests that would catch it coming back are \"app-shot on the Mac refuses CONFIG=Release before building anything\", the same for app-probe, and \"the Mac picture and probe still build the Debug app when CONFIG is left alone\". What was found during the reviewer walk: CONFIG=Release switches the iPad simulator build to the store one, but on the Mac the picture and probe commands always built and ran the Debug app, saying nothing, so a reviewer-style walk of the Mac with CONFIG=Release looked at the wrong build. Both now refuse CONFIG=Release on the Mac by name, before building, until the Mac store build exists (launch-mac-sandbox). Since 2026-11-17 it does: CONFIG=Release on the Mac builds and runs the sandboxed app under its own id, and the refusal test became one that checks the Release build is the one opened."
+    },
+    {
+      "id": "layout-pages-line-only-when-missing",
+      "source": {
+        "file": "docs/design/app-layout.md",
+        "item": "①"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "note": "Owner, 2026-11-16 (page comment t_13550d): all 604 pages are always there, so why print the count. Plan: draw the line only when pages are missing, and keep it as what a screen reader hears for the slider. Test first: no line with every page present, the line with one page missing."
+    },
+    {
+      "id": "layout-bottom-bar-moving-and-viewing",
+      "source": {
+        "file": "docs/design/app-layout.md",
+        "item": "②"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "useCase": "move-across-the-whole-mushaf",
+      "note": "Owner, 2026-11-16 (page comments t_3b503f and t_f9e931): Go to, the size buttons and one page or two belong on the page bar at the bottom, and its turn buttons should look like the keyboard keys drawn in the top bar. Those two keys are pictures, not buttons. Plan: a rough build behind one switch, \"The new layout\"; the slider itself does not change. Tried on the iPad and a laptop, in Chrome and Firefox, before anything is chosen. Built 2026-11-16 behind the info panel's switch \"The new layout\" (e2e/new-layout.spec.ts); waiting on the owner to try it on the iPad."
+    },
+    {
+      "id": "pagebar-fisheye-marker-flees",
+      "source": {
+        "file": "docs/design/page-bar-zoom-plan.md",
+        "item": "①"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "useCase": "move-across-the-whole-mushaf",
+      "note": "Found 2026-11-18 while fixing a Back-button test that failed in Firefox. With a mouse, the page bar's magnifier (on by default) spreads the juz markers apart around the pointer, so near the pointer a marker moves about nine times as far as the pointer does. A pointer sent straight to a marker's resting place sees the marker slide about 19 pixels away, and the click lands on the bar beside it, which does nothing; in Firefox, at least 16 of 26 probe runs (plain clicks and hover-then-click alike) recorded the click on the bar, not the marker. A hand that homes in slowly does reach it, because the marker sits under the pointer once the pointer is on it. To find out: whether a reader with a real mouse misses markers, and whether a click on the bar between markers under the magnifier should jump to the page under the pointer. The Back-button tests now send the click to the marker itself (e2e/slider-back.spec.ts) so they test Back, not pointing."
+    },
+    {
+      "id": "layout-pens-in-the-top-bar",
+      "source": {
+        "file": "docs/design/app-layout.md",
+        "item": "③"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "note": "Follows the bottom-bar row: once the top bar is emptied, the pens fit in it and the page gains a row of height on a computer and an iPad. Built under the same switch. To check by hand: the pens are still easy to hit with the pencil."
+    },
+    {
+      "id": "layout-settings-sorted-by-subject",
+      "source": {
+        "file": "docs/design/app-layout.md",
+        "item": "④"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "useCase": "have-it-my-way-and-keep-it",
+      "feature": "settings",
+      "note": "Owner, 2026-11-16 (page comment t_1fe0f7): one settings button like the phone's own Settings, for which mus'haf, tajweed on or off, language and the rest. Measured that day: the info panel holds 47 groups of settings and 118 controls and is about eleven screens tall. Plan: one list sorted by subject with those three first, built on the settings page that already exists (the row app-pages-settings-and-developer), with one way in instead of three. A test counts that no setting was lost."
+    },
+    {
+      "id": "layout-messages-not-a-help-row",
+      "source": {
+        "file": "docs/design/app-layout.md",
+        "item": "⑤"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "note": "Owner, 2026-11-16 (page comment t_21e97a): is the row above the page bar adding value, and could its lines be notices like a Mac's. Plan: the row shows only while there is a way back after a jump; on a phone the pen switch and Full screen stay; what the app has to say becomes a short message that leaves by itself. First step is a list of every line the app prints, each marked as a message, a first-use tip, or dropped."
+    },
+    {
+      "id": "layout-tour-with-a-link-per-step",
+      "source": {
+        "file": "docs/design/app-layout.md",
+        "item": "⑥"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "note": "Owner, 2026-11-16 (page comment t_a03692): a guided tour of the menus and pens that can be turned off, each step reachable by one of the app's links. Plan: two shapes built rough, a spotlight in order and a checklist in any order, over the real page; each step gets a web link and an app link, which adds a kind of link to the list kept in step in four places. Built after the controls have stopped moving."
+    },
+    {
+      "id": "layout-where-losing-options-go",
+      "source": {
+        "file": "docs/design/app-layout.md",
+        "item": "⑦"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "feature": "settings",
+      "note": "Most of the 47 groups of settings are options that lost a choice and were kept as a switch, by the owner's rule. A short settings list needs a place for them. Three choices are set out on the page; folded under each subject is assumed until the owner picks."
+    },
+    {
+      "id": "layout-tour-starts-by-itself",
+      "source": {
+        "file": "docs/design/app-layout.md",
+        "item": "⑧"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "note": "On 2026-09-25 the owner chose that tips wait until asked for. A tour that starts by itself reverses that. Three choices are set out on the page; offered once and not started is assumed until the owner picks."
+    },
+    {
+      "id": "layout-messages-in-app-or-device",
+      "source": {
+        "file": "docs/design/app-layout.md",
+        "item": "⑨"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "note": "\"Notices like a Mac's\" can mean a card the app draws, or the device's own notifications, which need permission and suit reminders more than \"Bookmark kept\". Drawn inside the app is assumed until the owner picks."
+    },
+    {
+      "id": "front-page-comments-of-nov-12",
+      "source": {
+        "file": "docs/design/app-layout.md",
+        "item": "⑩"
+      },
+      "status": "fixed",
+      "closedBy": "apps/landing/lib/pages.test.mjs",
+      "severity": "question",
+      "owner": "agent",
+      "feature": "hifth-app-site",
+      "useCase": "find-hifth-and-open-it",
+      "note": "Eight page comments the owner left on hifth.app's front page on 2026-11-12 (t_c21ede, t_594286, t_016a29, t_0f5ddd, t_37714b, t_7a13cc, t_7b53cc, t_9200ae): a features section, a new line under the name, Aref Ruqaa for the name's lettering, device tabs with \"coming soon\", a two-page picture and a site-wide language choice. They belong to the front-page work, which has unmerged changes of its own; listed here so they are not lost."
+    },
+    {
+      "id": "hide-bars-while-reading",
+      "source": {
+        "file": "docs/design/app-layout.md",
+        "item": "⑪"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "note": "The layout plan first set aside hiding the bars until the page is tapped. The research on other open apps (docs/research/influences/catalog.md, findings 1, 2, 8 and 10) found it in four reading apps, three of them by both researchers, so it is now a rough build to try: bars hide while reading, stay while a pen is in hand, behind a switch. Answered by trying it on an iPad and a phone."
+    },
+    {
+      "id": "hifth-app-csp-for-the-app",
+      "source": {
+        "file": "docs/design/hifth-app-site.md",
+        "item": "⑱"
+      },
+      "status": "fixed",
+      "severity": "risk",
+      "owner": "agent",
+      "feature": "hifth-app-site",
+      "closedBy": ".claude/skills/deploy-site/scripts/shipped.test.mjs",
+      "note": "Fixed 2026-11-15. The app at hifth.app/read/ now has its own script rule in apps/landing/_headers: scripts from the site only, plus the one script written into the app's page (it starts fetching the reader's language early). That script changes with every build, so the release fills its fingerprint into the rule and refuses a folder where it is missing or does not match; shipped.test.mjs and release-hifth-app.test.mjs hold that, pages.test.mjs holds the rule itself. Tried in Chrome and Firefox with the rule on: pages, recitation, offline worker and early language download all worked, no refusals. The iPad and Mac apps load the files from inside the app without the site's headers, so the rule never reaches them. Looking also found Finder's .DS_Store in the app's build folder stopping a release; the copy now leaves it out, with a test."
+    },
+    {
+      "id": "hifth-app-support-page",
+      "source": {
+        "file": "docs/design/hifth-app-site.md",
+        "item": "⑲"
+      },
+      "status": "fixed",
+      "severity": "risk",
+      "owner": "agent",
+      "feature": "hifth-app-site",
+      "closedBy": "apps/landing/lib/pages.test.mjs",
+      "note": "Fixed 2026-11-17 by the App Store launch's support page (launch-support-page), which took this over. The App Store asks every listing for a support page. hifth.app has none; hello@hifth.app is named only on the privacy page. Add hifth.app/support in English and Arabic (how to reach us, what to include when something goes wrong, a link to the privacy page), with the front pages' safety headers in apps/landing/_headers, a place in the release check's must-have list (.claude/skills/deploy-site/scripts/shipped.mjs), and a test in apps/landing/lib/pages.test.mjs. The App Store launch plan (another session, 2026-11-15) may take this over."
+    },
+    {
+      "id": "hifth-app-goal-page",
+      "source": {
+        "file": "docs/design/hifth-app-site.md",
+        "item": "⑳"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "feature": "hifth-app-site",
+      "note": "The front-page work has no goal page, and nothing records which session is working on it, so a session can drift off it or overlap another without knowing (the owner asked on 2026-11-28 whether this session's goal was tracked; it was not). Write .claude/goals/hifth-app.md with a row in the goals list, after the other session's reorder of the goal pages (branch next-after-sign-in) merges, in that outline: a question title, the tasks done and open, how we know it is met, checked by make goals. The first upload's rows live there; the launch page points at it. Then the record of what each session is for, chosen 2026-11-12 for .claude/data/intent/sessions.jsonl, which the intent plugin does not write yet. Goal page done 2026-11-28 (.claude/goals/hifth-app.md, listed in the goals README, the launch page's item 4 under Blockers, Open points at it, make goals passes; reshaped to the plugin's goal outline 2026-11-29). Left: the session record. Handed to the restructure-goal-pages session on 2026-11-29 by the front-page session. Found already built in the intent plugin on 2026-11-12 (intent focus, one line per session in .claude/data/intent/sessions.jsonl, ids only; a session-start question when nothing is recorded, switchable off per repo) but never landed; landing it as intent-manager 1.9.0. Then in Hifth: a goal kind in .intent/config.json (the goal pages, leaving out the README), a .gitattributes line so two branches' session lines merge, the installed plugin updated, and one real intent focus call that writes a line. Done 2026-11-29: intent-manager 1.9.0 is on the plugin repo's main; the goal kind and the merge line are in; intent focus app-store-launch wrote this session's line, and intent focus README is refused. Left: the laptop's installed intent is still 1.8.2, because the plugin repo's main copy, which plugins install from, sits on another session's branch (watch-beside-the-work, one commit not yet pushed); once that copy is back on main, update the plugin and run intent focus with the installed command."
+    },
+    {
+      "id": "goal-pages-two-outlines",
+      "source": {
+        "file": "docs/issues/goal-pages-two-outlines.md",
+        "item": "①"
+      },
+      "status": "fixed",
+      "closedBy": "scripts/gate-goals.test.mjs",
+      "severity": "question",
+      "owner": "user",
+      "feature": "ci-and-gates",
+      "note": "Found 2026-11-29. The plugin's goal check is off here, so nothing breaks today. Owner's call: move the three goal pages to the plugin's outline (adds Blockers, moves the 'are we on it' and 'how we work on it' parts off the pages), or widen the plugin's outline for every repo. Then make the two checks agree, and tell the front-page session, which wrote its page to the current outline. FIXED 2026-11-29: the owner chose the plugin's outline. All three pages now have a # Goal: title and # Blockers; the 'are we on it' and 'how to use this page' parts stayed as ### sections under the title. gate-goals.mjs refuses exactly what the plugin's check refuses, plus Hifth's own README-lists-every-page rule. The plugin's check now skips the goals README (task-management-manager 1.7.1)."
+    },
+    {
+      "id": "influence-catalog",
+      "source": {
+        "file": "docs/research/influences/README.md",
+        "item": "①"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "note": "Owner, 2026-11-16: look at well-used open apps that run on a Mac, an iPhone and the web, keep what we learn as a catalog in docs, and add a skill for carrying the research on. Two researchers read 10 and 15 apps from their source; a checker writes docs/research/influences/catalog.md from both. Still to do: write the catalog's findings into the layout plan (docs/design/app-layout.md), item by item, with a link back."
     }
   ]
 }

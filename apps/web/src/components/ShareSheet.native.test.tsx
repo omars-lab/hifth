@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/preact";
 import type { AppState } from "@hifth/core";
 import { ShareSheet } from "./ShareSheet";
@@ -23,6 +23,14 @@ const STATE: AppState = {
   edition: "hafs-kfqc",
   select: { surah: 2, ayah: 255 },
 };
+
+// The sheet's buttons come from the rarely used tools' file, loaded the first
+// time the sheet opens; that first load compiles the whole large file and can
+// outrun the 5-second wait under the commit check's full load (2026-11-19, the
+// same in HighlightMenu.test.tsx). Loaded once here, with its own allowance.
+beforeAll(async () => {
+  await import("./rarely-used");
+}, 60_000);
 
 afterEach(() => {
   delete w.__HIFTH_NATIVE__;
@@ -52,9 +60,10 @@ describe("ShareSheet in the native shell", () => {
 
     render(<ShareSheet state={STATE} hasTrail={false} />);
     // The button opens the link sheet (decision share-sheet-builder); the
-    // website link is the next tap, and the shell's sheet takes it.
+    // website link is the next tap, and the shell's sheet takes it. The
+    // sheet's links arrive a moment after it opens (launch item 24), so wait.
     fireEvent.click(screen.getByRole("button", { name: "شارك هذه الآية كرابط" }));
-    fireEvent.click(screen.getByRole("button", { name: "شارك رابط الموقع" }));
+    fireEvent.click(await screen.findByRole("button", { name: "شارك رابط الموقع" }));
 
     await waitFor(() => expect(sent).toHaveLength(1));
     expect(sent[0]).toMatchObject({
@@ -74,7 +83,7 @@ describe("ShareSheet in the native shell", () => {
 
     render(<ShareSheet state={STATE} hasTrail={false} />);
     fireEvent.click(screen.getByRole("button", { name: "شارك هذه الآية كرابط" }));
-    fireEvent.click(screen.getByRole("button", { name: "شارك رابط الموقع" }));
+    fireEvent.click(await screen.findByRole("button", { name: "شارك رابط الموقع" }));
 
     await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
     const data = share.mock.calls[0]?.[0] as ShareData | undefined;

@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 import { parseHash, serializeState, shippedEdition, type AppState } from "@hifth/core";
+import { CARRY_HASH } from "./moved";
 import { postReady, postRoute } from "./native-bridge";
+import { noteStep, noteViewChange } from "./step-log";
 
 /**
  * Hash router (spec §7) — the app's view ↔ URL bridge. It does two things:
@@ -19,11 +21,19 @@ import { postReady, postRoute } from "./native-bridge";
  */
 export function useHashRouter(
   state: AppState | null,
-  onRestore: (state: AppState) => void,
+  // `false` means the link reads but names no place there is (a verse past the
+  // end of its surah, a page past the last): nothing moved, and `onNowhere` runs.
+  onRestore: (state: AppState) => boolean | void,
   ready = true,
+  // A link that points nowhere: one the router cannot read, or one `onRestore`
+  // refused. The reader stays where they were, and the address goes back to
+  // saying so (backlog app-link-it-cannot-place). Never handed the link's text.
+  onNowhere: () => void = () => {},
 ): void {
   const onRestoreRef = useRef(onRestore);
   onRestoreRef.current = onRestore;
+  const onNowhereRef = useRef(onNowhere);
+  onNowhereRef.current = onNowhere;
   // The hash for what the app is showing now, so a hashchange that only names
   // the current view is ignored. It was once "the hash we last wrote", which
   // went stale the moment the reader moved on: a link back to that page was
@@ -39,6 +49,10 @@ export function useHashRouter(
   // the verse, its window title flickered, and a `current` request queued
   // before the first route was answered with page 1 (native-shell.md ⑧).
   const landing = useRef<string | null>(null);
+  // The last view a step was measured from, for the problem report's list of
+  // steps (`step-log.ts`). Cleared when a link moves the view, so the landing
+  // is counted as "opened a link" and not also as the page turn it causes.
+  const lastView = useRef<AppState | null>(null);
 
   // Restore on `ready` (cold open, once the resolver exists) and on user-driven
   // hash changes (paste, back/forward). The resolver loads async, so the mount
@@ -51,12 +65,23 @@ export function useHashRouter(
       // A link naming a mus'haf the site does not have lands on the one it
       // ships, and the address is rewritten to say so once the view is there.
       const parsed = raw && { ...raw, edition: shippedEdition(raw.edition) };
-      if (parsed) onRestoreRef.current(parsed);
-      return parsed;
+      if (parsed) {
+        if (coldOpened.current) noteStep("link");
+        lastView.current = null;
+        if (onRestoreRef.current(parsed) !== false) return parsed;
+      } else if (!names(hash)) {
+        return null; // an empty address, or the moved site's hand-over
+      }
+      onNowhereRef.current();
+      // Put back the address of the view still on screen. On a cold open there
+      // is none yet; the first view writes its own once it is drawn.
+      if (showing.current) window.history.replaceState(null, "", showing.current);
+      return null;
     };
     if (ready && !coldOpened.current) {
-      coldOpened.current = true;
+      noteStep("open");
       const parsed = apply(); // cold open, now that restore can actually resolve the link
+      coldOpened.current = true;
       if (parsed) landing.current = place(parsed);
       // The native shell holds any early `hifth://` link until it hears this.
       postReady();
@@ -79,6 +104,8 @@ export function useHashRouter(
       landing.current = null;
       if (!arrived) return;
     }
+    noteViewChange(lastView.current, state);
+    lastView.current = state;
     const hash = serializeState(state);
     showing.current = hash;
     // The shell has no address bar; this is how it learns what is on screen.
@@ -86,6 +113,15 @@ export function useHashRouter(
     if (hash === window.location.hash) return;
     window.history.replaceState(null, "", hash);
   }, [state]);
+}
+
+/**
+ * Whether an address the router cannot read was still meant as a link to a
+ * place. `#`, `#/` and no hash at all only open the app, and the moved site's
+ * hand-over (`moved.ts`) is read by its own code.
+ */
+function names(hash: string): boolean {
+  return hash.startsWith("#/") && hash.length > 2 && hash !== CARRY_HASH && !hash.startsWith(`${CARRY_HASH}?`);
 }
 
 /** The page or verse a view is on, with nothing else: what a restore moves. */

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   APPLE_SCRUB_BANDS,
   focusSpread,
@@ -124,6 +124,23 @@ interface PageSliderProps {
    * clear beside the card, stay.
    */
   behind?: boolean;
+  /**
+   * The Back button (slider-back.ts): the page it returns to, null when there
+   * is nowhere to go back to (drawn greyed out), and left out when the reader
+   * has the button switched off.
+   */
+  back?: number | null | undefined;
+  onBack?: () => void;
+  /**
+   * "The new layout" (new-layout.ts). `lead` sits between the earlier-page
+   * turn and the slider (the page label that opens Go to); `tail` after the
+   * later-page turn (one page or two, the size buttons, Full screen). With
+   * `keyed` the two page turns are drawn as the keyboard keys they answer to.
+   * All three left out: the bar as it was.
+   */
+  keyed?: boolean;
+  lead?: ReactNode;
+  tail?: ReactNode;
 }
 
 /**
@@ -188,6 +205,11 @@ export function PageSlider({
   onJuzTap,
   fisheye = true,
   behind = false,
+  back,
+  onBack,
+  keyed = false,
+  lead,
+  tail,
 }: PageSliderProps): JSX.Element {
   const { t } = useT();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -676,17 +698,26 @@ export function PageSlider({
     [available, onStep, onGoTo],
   );
 
+  // Under a verse's tools the track and the count are hidden by the stylesheet, and
+  // `inert` says it to every reader as well: the iPad's screen reader still met the
+  // hidden handle as a nameless item (Apple's check, 2026-11-19). A plain attribute,
+  // because React 18 does not know the name, and given a value, because React 18
+  // drops one that is empty; the browser takes any value as on.
+  const away = behind ? { inert: "true" } : {};
+
   return (
     /* Pinned RTL in both languages — see the direction note above. `nav` rather
        than a bare div so a screen-reader user can jump to it as a landmark; it
        is the app's second way of moving through the book, after the jumper. */
-    <nav className={styles.bar} aria-label={t.pageBar} dir="rtl" data-behind={behind || undefined}>
+    <nav className={styles.bar} aria-label={t.pageBar} dir="rtl" data-behind={behind || undefined} data-keyed={keyed || undefined}>
       <button
         type="button"
         className={styles.edge}
         onClick={() => onStep(-1)}
         disabled={empty}
         aria-label={t.prevPage}
+        aria-keyshortcuts={keyed ? "ArrowRight" : undefined}
+        title={keyed ? t.prevPageKey : undefined}
       >
         {/* Earlier in the book is to the right. A drawn shape, not a text
             mark: the angle quotes ‹ › flip inside the right-to-left row, and
@@ -695,7 +726,9 @@ export function PageSlider({
         <EdgeArrow points="right" />
       </button>
 
-      <div className={styles.track} ref={trackRef}>
+      {lead}
+
+      <div className={styles.track} ref={trackRef} {...away}>
         <input
           ref={inputRef}
           type="range"
@@ -832,8 +865,11 @@ export function PageSlider({
             the same value, so the range input underneath keeps its keyboard and
             screen-reader behaviour. Hidden while the bar is inert (no
             inventory), so no knob floats over a dead track. Follows the drag:
-            `value` is the scrub value mid-drag, the loaded page at rest. */}
-        {!empty && (
+            `value` is the scrub value mid-drag, the loaded page at rest. Not drawn
+            at all under a verse's tools: hidden from sight, marked hidden and
+            inside the switched-off track, the iPad's screen reader still listed it
+            as a nameless item (Apple's check, 2026-11-19). */}
+        {!empty && !behind && (
           <span
             className={styles.handle}
             data-testid="page-handle"
@@ -919,9 +955,30 @@ export function PageSlider({
         onClick={() => onStep(1)}
         disabled={empty}
         aria-label={t.nextPage}
+        aria-keyshortcuts={keyed ? "ArrowLeft" : undefined}
+        title={keyed ? t.nextPageKey : undefined}
       >
         <EdgeArrow points="left" />
       </button>
+
+      {/* Back, after a jump (slider-back.ts): beside the slider, never on it.
+          It names the page it returns to, and is greyed out while there is
+          nowhere to go back to, so the row does not shift when a place appears. */}
+      {back !== undefined && onBack && (
+        <button
+          type="button"
+          className={styles.back}
+          data-slider-back=""
+          onClick={onBack}
+          disabled={back === null}
+          aria-label={back === null ? t.sliderBack : t.sliderBackTo(back)}
+        >
+          <BackArrow />
+          {back !== null && <span dir="auto">{t.pageNumber(back)}</span>}
+        </button>
+      )}
+
+      {tail}
 
       {/* Visible, small and permanent: how much of the book is here. It reads
           «٦٠٤ من ٦٠٤» now, and it stays — it is not a warning that disappears
@@ -931,10 +988,22 @@ export function PageSlider({
           so the fact reaches a listener who will never see the runs. The bar
           runs right to left, so without `dir="auto"` the English line put its
           leading number at the far end ("of 604 pages available 604"). */}
-      <span id="hifth-page-inventory" className={styles.inventory} dir="auto">
+      <span id="hifth-page-inventory" className={styles.inventory} dir="auto" {...away}>
         {t.pagesVendored(available.length, total)}
       </span>
     </nav>
+  );
+}
+
+/** An arrow that turns round: the way back to where the reader was. */
+function BackArrow() {
+  return (
+    <span aria-hidden="true" className={styles.arrow}>
+      <svg width="16" height="14" viewBox="0 0 16 14" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M5 1L1.5 4.5L5 8" />
+        <path d="M1.5 4.5H10a4.25 4.25 0 0 1 0 8.5H6" />
+      </svg>
+    </span>
   );
 }
 

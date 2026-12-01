@@ -422,7 +422,10 @@
         "note-persistence",
         "confusion-map-export",
         "mistake-note-kinds",
-        "bookmark-admin"
+        "bookmark-admin",
+        "sign-in-first-unlock",
+        "sign-in-accounts-home",
+        "sign-in-locked-copy"
       ]
     },
     {
@@ -646,7 +649,8 @@
         "mark-granularity",
         "loop-6a",
         "highlight-strength",
-        "highlight-options"
+        "highlight-options",
+        "tajweed-mark-contrast"
       ]
     },
     {
@@ -1496,7 +1500,8 @@
       "related": [
         "selection-drawer",
         "note-way-back",
-        "share-sheet-builder"
+        "share-sheet-builder",
+        "larger-text-way"
       ]
     },
     {
@@ -1549,6 +1554,66 @@
         "desktop-vs-mobile",
         "graduation-losers",
         "share-sheet-builder"
+      ]
+    },
+    {
+      "id": "tajweed-mark-contrast",
+      "question": "In the mistake picker, four of the seven small coloured tajweed marks are faint on their buttons: leave them, darken madd only, darken each faint colour in the picker only, or draw the letters in ink with a colour bar?",
+      "status": "open",
+      "options": [
+        {
+          "id": "A",
+          "label": "Leave the marks as they are"
+        },
+        {
+          "id": "B",
+          "label": "Darken madd only, on the page too"
+        },
+        {
+          "id": "C",
+          "label": "A darker shade of each faint colour, in the picker only"
+        },
+        {
+          "id": "D",
+          "label": "Ink letters with a short bar in the rule's colour"
+        }
+      ],
+      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/tajweed-mark-contrast-options.html",
+      "page": "docs/design/tajweed-mark-contrast-options.html",
+      "builtBy": "scripts/build-design-note.mjs",
+      "doc": "docs/design/tajweed-mark-contrast-options.md",
+      "related": [
+        "tajweed-colours"
+      ]
+    },
+    {
+      "id": "larger-text-way",
+      "question": "When a reader makes their phone's text larger, what in Hifth should grow with it: everything around the page, only the panels, or a size picked in Hifth?",
+      "status": "open",
+      "options": [
+        {
+          "id": "A",
+          "label": "Follow the phone: the bars and panels grow with the phone's text size"
+        },
+        {
+          "id": "B",
+          "label": "Only the panels follow the phone; the bars stay as they are"
+        },
+        {
+          "id": "C",
+          "label": "Our own size, picked in Hifth's info panel (1.25 or 1.5 times)"
+        },
+        {
+          "id": "D",
+          "label": "Nothing grows, as today"
+        }
+      ],
+      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/larger-text-options.html",
+      "page": "docs/design/larger-text-options.html",
+      "builtBy": "scripts/build-design-note.mjs",
+      "doc": "docs/design/larger-text-options.md",
+      "related": [
+        "ayah-drawer"
       ]
     },
     {
@@ -2079,7 +2144,9 @@
       "date": "2026-11-11",
       "related": [
         "notify-list-store",
-        "notify-list-sender"
+        "notify-list-sender",
+        "site-publish-from",
+        "repo-private"
       ]
     },
     {
@@ -2138,6 +2205,153 @@
       "related": [
         "hifth-app-site",
         "notify-list-store"
+      ]
+    },
+    {
+      "id": "site-publish-from",
+      "question": "Who sends a new version of the site up: GitHub on each merge, or someone on the laptop?",
+      "status": "decided",
+      "options": [
+        {
+          "id": "A",
+          "label": "GitHub, on each merge to main"
+        },
+        {
+          "id": "B",
+          "label": "The laptop, when someone runs the publish command"
+        }
+      ],
+      "doc": "docs/design/laptop-publish.md#where-should-the-site-be-published-from",
+      "decided": "B",
+      "by": "omar",
+      "date": "2026-11-17",
+      "related": [
+        "hifth-app-site",
+        "repo-private"
+      ]
+    },
+    {
+      "id": "repo-private",
+      "question": "Should the code's history, branches and pull requests be hidden from the public?",
+      "status": "decided",
+      "options": [
+        {
+          "id": "A",
+          "label": "Private, with the laptop publishing to Cloudflare"
+        },
+        {
+          "id": "B",
+          "label": "Private, paying GitHub to keep publishing the site"
+        },
+        {
+          "id": "C",
+          "label": "Stay public"
+        }
+      ],
+      "doc": "docs/design/laptop-publish.md#should-the-repo-be-private",
+      "decided": "A",
+      "by": "omar",
+      "date": "2026-11-17",
+      "related": [
+        "site-publish-from",
+        "hifth-app-site"
+      ]
+    },
+    {
+      "id": "sign-in-first-unlock",
+      "question": "What is the first thing a reader gets from signing in?",
+      "status": "decided",
+      "options": [
+        {
+          "id": "A",
+          "label": "Your marks follow you to Firefox and a phone"
+        },
+        {
+          "id": "B",
+          "label": "Switching off a teacher link from anywhere"
+        },
+        {
+          "id": "C",
+          "label": "Nothing yet"
+        }
+      ],
+      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/sign-in-options.html",
+      "page": "docs/design/sign-in-options.html",
+      "builtBy": "scripts/build-design-note.mjs",
+      "doc": "docs/design/sign-in.md",
+      "decided": "A",
+      "by": "omar",
+      "date": "2026-11-17",
+      "related": [
+        "storage-model",
+        "sign-in-accounts-home",
+        "sign-in-locked-copy"
+      ]
+    },
+    {
+      "id": "sign-in-accounts-home",
+      "question": "Where should readers' accounts be kept?",
+      "status": "decided",
+      "options": [
+        {
+          "id": "A",
+          "label": "Our own small code on hifth.app's Cloudflare, with its free database"
+        },
+        {
+          "id": "B",
+          "label": "The same, with a ready-made sign-in library"
+        },
+        {
+          "id": "C",
+          "label": "A new Supabase project just for readers"
+        },
+        {
+          "id": "D",
+          "label": "Firebase sign-in, run by Google"
+        },
+        {
+          "id": "E",
+          "label": "No accounts: each reader's own Apple storage only"
+        }
+      ],
+      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/sign-in-options.html",
+      "page": "docs/design/sign-in-options.html",
+      "builtBy": "scripts/build-design-note.mjs",
+      "doc": "docs/design/sign-in-options.md",
+      "decided": "A",
+      "by": "omar",
+      "date": "2026-11-18",
+      "related": [
+        "storage-model",
+        "sign-in-first-unlock",
+        "sign-in-locked-copy"
+      ]
+    },
+    {
+      "id": "sign-in-locked-copy",
+      "question": "Should we be able to read the copy of a reader's marks kept on our server?",
+      "status": "decided",
+      "options": [
+        {
+          "id": "A",
+          "label": "Not locked: the server's own encryption, and the button says we could read it"
+        },
+        {
+          "id": "B",
+          "label": "Locked: sealed on the device with a recovery code the reader saves once"
+        }
+      ],
+      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/sign-in-options.html",
+      "page": "docs/design/sign-in-options.html",
+      "builtBy": "scripts/build-design-note.mjs",
+      "doc": "docs/design/sign-in-options.md",
+      "decided": "A",
+      "by": "omar",
+      "date": "2026-11-18",
+      "related": [
+        "storage-model",
+        "sign-in-first-unlock",
+        "sign-in-accounts-home"
       ]
     }
   ]

@@ -1,3 +1,4 @@
+import AuthenticationServices
 import Foundation
 import Observation
 import WebKit
@@ -40,6 +41,61 @@ final class ShellModel {
     /// How many times the page has said it is ready: a walk of steps reloads
     /// the page for each one and waits for this to go up.
     private var readyCount = 0
+
+    // MARK: - The launch file (launch item ㉑, AppStatus.swift)
+
+    /// What the launch file says for this build; empty until it is read, and
+    /// empty for good when it cannot be.
+    private(set) var status = AppStatus.Verdict()
+    /// "Please update" was closed; it comes back at the next launch.
+    private(set) var updateClosed = false
+    /// The read in flight, kept so tests can wait for it.
+    @ObservationIgnored private(set) var statusRead: Task<Void, Never>?
+    /// Reads the launch file; nil when this build reads none.
+    @ObservationIgnored var loadStatus: () async -> Data? = {
+        guard let address = AppStatus.launchAddress() else { return nil }
+        return await AppStatus.fetch(from: address)
+    }
+    @ObservationIgnored var statusDefaults: UserDefaults = .standard
+    @ObservationIgnored var appVersion: String =
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+
+    /// The card to show over the page, if any, in the reader's language.
+    var statusWords: String? {
+        let arabic = AppStatus.readsArabic
+        if status.tooOld && !updateClosed { return AppStatus.updateWords(arabic: arabic) }
+        if let notice = status.notice { return arabic ? notice.arabic : notice.english }
+        return nil
+    }
+
+    func closeStatusCard() {
+        if status.tooOld && !updateClosed { updateClosed = true } else { closeNotice() }
+    }
+
+    func closeNotice() {
+        guard let notice = status.notice else { return }
+        AppStatus.dismiss(notice.id, in: statusDefaults)
+        status.notice = nil
+    }
+
+    /// Once per launch, after the first page is up, so the read never holds
+    /// up the page.
+    private func readStatusOnce() {
+        guard statusRead == nil else { return }
+        #if os(iOS)
+        let platform = "ios"
+        #else
+        let platform = "macos"
+        #endif
+        let load = loadStatus
+        statusRead = Task { [weak self] in
+            guard let data = await load(), let file = AppStatus.parse(data) else { return }
+            guard let self else { return }
+            self.status = file.verdict(
+                platform: platform, version: self.appVersion,
+                dismissed: AppStatus.dismissed(in: self.statusDefaults))
+        }
+    }
     #if os(iOS)
     /// Kept here because the pencil interaction holds it only weakly.
     @ObservationIgnored private let pencilListener = PencilListener()
@@ -55,6 +111,12 @@ final class ShellModel {
     /// The one line the Page menu runs: the page's own turn, exposed under
     /// `window.__HIFTH_PAGE__` by `apps/web/src/native-bridge.ts`.
     static let stepPageScript = "window.__HIFTH_PAGE__?.stepPage(step);"
+    /// How the shell answers a question the page asked (`askApp` in
+    /// `native-bridge.ts`): the page's answer door, put in place before the
+    /// question left, with the id and the answer bound, never written in.
+    static let answerScript = "window.__HIFTH_ANSWER__?.(id, answer);"
+    /// The last question being answered, kept so tests can wait for it.
+    @ObservationIgnored private(set) var lastAsk: Task<Void, Never>?
     /// How long `open` waits for the page to show the route before telling
     /// the caller it did not.
     private let callbackTimeout: Duration
@@ -72,11 +134,11 @@ final class ShellModel {
     }
 
     var title: String {
-        currentHash.isEmpty ? "Hifth" : "Hifth — \(currentHash.dropFirst())"
+        currentHash.isEmpty ? "Hifth" : "Hifth: \(currentHash.dropFirst())"
     }
 
     init(
-        launchRoute: String? = Route.fromEnvironment() ?? Route.fromArguments(),
+        launchRoute: String? = Route.launchRoute(),
         callbackTimeout: Duration = .seconds(8)
     ) {
         self.callbackTimeout = callbackTimeout
@@ -104,13 +166,21 @@ final class ShellModel {
         #endif
 
         let configuration = WKWebViewConfiguration()
+        if ScreenshotData.atLaunch {
+            configuration.websiteDataStore = .nonPersistent()
+        }
         let root = BundleFiles.root
         if let root {
             configuration.setURLSchemeHandler(LocalSchemeHandler(root: root), forURLScheme: BundleFiles.scheme)
         }
         configuration.userContentController.add(bridge, name: Bridge.handlerName)
         configuration.userContentController.addUserScript(
-            Bridge.bootScript(platform: platform, publicBase: Self.publicBase)
+            Bridge.bootScript(
+                platform: platform,
+                publicBase: Self.publicBase,
+                appVersion: Bridge.versionLine(info: Bundle.main.infoDictionary ?? [:]),
+                deviceReports: DeviceReports.folder.map { DeviceReports.summary(in: $0) } ?? ""
+            )
         )
         #if os(iOS)
         configuration.allowsInlineMediaPlayback = true
@@ -143,7 +213,9 @@ final class ShellModel {
         webView.addInteraction(pencil)
         #endif
 
+        #if !STORE
         applyAppearanceOverride(webView)
+        #endif
 
         guard root != nil else {
             webView.loadHTMLString(Self.missingBundlePage, baseURL: nil)
@@ -151,7 +223,7 @@ final class ShellModel {
         }
         // A launch route (and language) rides in the first URL: no timing, no
         // race, the page simply opens there.
-        webView.load(URLRequest(url: Route.startURL(route: launchRoute, language: Route.language())))
+        webView.load(URLRequest(url: Route.startURL(route: launchRoute, language: Route.launchLanguage())))
         return webView
     }
 
@@ -160,14 +232,21 @@ final class ShellModel {
     /// A `hifth://` link, from the system while running or at launch: an
     /// x-callback-url request, which is answered, or a plain link, which only
     /// turns the page.
+    /// The launch file can switch links from other apps off for a version
+    /// with a problem in them: a request is told so, a plain link does nothing.
     func open(_ url: URL) {
+        let linksOff = status.off.contains(.links)
         switch XCallback.parse(url) {
         case .request(let request)?:
+            if linksOff { answer(request.callbacks.errorURL(.switchedOff)); return }
             perform(request)
         case .failure(let failure, let callbacks)?:
             answer(callbacks.errorURL(failure))
         case nil:
-            guard let hash = Route.parse(url) else { return }
+            // A link to a place the app cannot find goes on as `Route.unplaced`,
+            // so the page says it goes nowhere; dropped here, the reader saw
+            // nothing happen. A link naming no place only opens the app.
+            guard !linksOff, let hash = Route.destination(url) else { return }
             show(hash)
         }
     }
@@ -442,9 +521,13 @@ final class ShellModel {
         case .ready:
             ready = true
             readyCount += 1
+            readStatusOnce()
+            checkSessionOnce()
             if let pendingHash { show(pendingHash) }
+            #if !STORE
             probeIfAsked()
             scheduleSnapshotIfAsked()
+            #endif
             #if DEBUG
             startWalkCaptureOnce()
             #endif
@@ -460,6 +543,274 @@ final class ShellModel {
             #endif
         case .share(let url, let title, let text):
             Sharing.present(url: url, title: title, text: text, from: webView)
+        case .ask(let id, let name, let text):
+            lastAsk = Task { [weak self] in
+                guard let self else { return }
+                let answer = await self.answer(question: name, text: text)
+                self.runScript(Self.answerScript, ["id": id, "answer": answer])
+            }
+        }
+    }
+
+    /// The questions the page may ask, each answered with `ok` and a `value`,
+    /// or `ok: false` and an `error`. Every question gets an answer, so the
+    /// page never waits forever. `ping` is the harmless one the trial on a
+    /// device uses (sign-in ⑤); `sign-in` shows Apple's sheet (step 8);
+    /// `signed-in` says "signed-in" or "signed-out" and nothing more (step 15).
+    /// The account section's questions (steps 14 and 16): `account` says "off",
+    /// "signed-out" or "signed-in"; `sign-out`; `delete-account`; `invite-kept`
+    /// says "yes" or "no", never the code; `forget-invite`.
+    /// `text` is the invite code a tester typed with `sign-in` (step 18): it
+    /// goes to hifth.app and the Keychain, and never back to the page.
+    private func answer(question name: String, text: String? = nil) async -> [String: Any] {
+        switch name {
+        case "ping":
+            return ["ok": true, "value": "pong"]
+        case "account":
+            if await currentSession() != nil { return ["ok": true, "value": "signed-in"] }
+            // The launch file is what switches sign-in on in the store build.
+            await statusRead?.value
+            let offered = SignIn.offered(server: server != nil, on: status.on, storeBuild: storeBuild)
+            return ["ok": true, "value": offered ? "signed-out" : "off"]
+        case "sign-out":
+            guard !signingIn else { return ["ok": false, "error": SignIn.Failure.busy.code] }
+            // This device first, whatever the connection; hifth.app is told after the answer.
+            let leaving = await currentSession()
+            session = nil
+            sessionStore?.clear()
+            if let leaving, let server {
+                lastSignOut = Task { await server.signOut(session: leaving.token) }
+            }
+            return ["ok": true, "value": "signed-out"]
+        case "delete-account":
+            guard !signingIn else { return ["ok": false, "error": SignIn.Failure.busy.code] }
+            signingIn = true
+            defer { signingIn = false }
+            guard let leaving = await currentSession(), let server else {
+                return ["ok": false, "error": "signed-out"]
+            }
+            do {
+                let link = try await server.deleteAccount(session: leaving.token)
+                // Only now, with hifth.app's yes: everything this device keeps for the account.
+                session = nil
+                sessionStore?.clear()
+                inviteStore?.clear()
+                return ["ok": true, "value": "deleted-\(link)"]
+            } catch let failure as SignIn.Failure where failure == .refused("signed-out") {
+                // hifth.app does not know this sign-in, so it cannot say whose account to
+                // delete. The device is signed out; signing in again comes first.
+                session = nil
+                sessionStore?.clear()
+                return ["ok": false, "error": "signed-out"]
+            } catch let failure as SignIn.Failure {
+                return ["ok": false, "error": failure.code]
+            } catch {
+                return ["ok": false, "error": SignIn.Failure.badReply.code]
+            }
+        case "invite-kept":
+            return ["ok": true, "value": inviteStore?.load() == nil ? "no" : "yes"]
+        case "forget-invite":
+            inviteStore?.clear()
+            return ["ok": true, "value": "forgotten"]
+        case "sign-in":
+            guard !signingIn else { return ["ok": false, "error": SignIn.Failure.busy.code] }
+            signingIn = true
+            defer { signingIn = false }
+            // The launch check ends first, so it cannot drop the session this is about to save.
+            await checkSessionOnce().value
+            // A code just typed wins over the kept one. It is kept once hifth.app has taken
+            // it, and the kept one is dropped only when it was the one sent and hifth.app says
+            // it is no longer good: never for a mistyped code, no connection or any other failure.
+            let typed = text?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let fresh = typed?.isEmpty == false ? typed : nil
+            let invites = inviteStore
+            let result = await (signIn ?? signInWithApple)(fresh ?? invites?.load()) {
+                if let fresh { invites?.save(fresh) }
+            }
+            if fresh == nil, result == .failure(.inviteNeeded) { invites?.clear() }
+            switch result {
+            case .success(let session):
+                self.session = session
+                // A Keychain that refuses is not a failed sign-in: the reader is signed in
+                // until the app closes.
+                sessionStore?.save(session)
+                return ["ok": true, "value": "signed-in"]
+            case .failure(let failure):
+                return ["ok": false, "error": failure.code]
+            }
+        case "signed-in":
+            return ["ok": true, "value": await currentSession() == nil ? "signed-out" : "signed-in"]
+        case "marks-fetch", "marks-keep", "marks-drop":
+            return await answerCopy(question: name, text: text)
+        default:
+            return ["ok": false, "error": "unknown-question"]
+        }
+    }
+
+    /// The copy of the reader's marks on hifth.app (sign-in step 21c). `marks-fetch` hands the
+    /// page hifth.app's reply as it came (`{marks, number, savedAt}`), or `no-copy`;
+    /// `marks-keep` sends the page's `{marks, after}` as it wrote it and hands back
+    /// `{number, savedAt}`, or `newer-copy`; `marks-drop` takes the copy off hifth.app.
+    /// The app never reads inside the file: the page merges it, and hifth.app checks it.
+    /// Fetching and keeping are offered only while the launch file allows the copy; taking it
+    /// back is always allowed to a signed-in reader, so a copy is never left out of reach.
+    private func answerCopy(question name: String, text: String?) async -> [String: Any] {
+        if name != "marks-drop" {
+            await statusRead?.value
+            guard SignIn.copyOffered(server: server != nil, on: status.on, storeBuild: storeBuild) else {
+                return ["ok": false, "error": "off"]
+            }
+        }
+        guard let server else { return ["ok": false, "error": "off"] }
+        guard let current = await currentSession() else { return ["ok": false, "error": "signed-out"] }
+        do {
+            switch name {
+            case "marks-fetch":
+                guard let copy = try await server.readMarks(session: current.token) else {
+                    return ["ok": false, "error": "no-copy"]
+                }
+                return ["ok": true, "value": copy]
+            case "marks-keep":
+                guard let body = text, !body.isEmpty else { return ["ok": false, "error": "bad-request"] }
+                guard body.utf8.count <= SignIn.mostMarksBytes else { return ["ok": false, "error": "too-big"] }
+                return ["ok": true, "value": try await server.keepMarks(session: current.token, body: body)]
+            default:
+                try await server.dropMarks(session: current.token)
+                return ["ok": true, "value": "dropped"]
+            }
+        } catch let failure as SignIn.Failure where failure == .refused("signed-out") {
+            // hifth.app no longer knows this sign-in; the device is signed out.
+            session = nil
+            sessionStore?.clear()
+            return ["ok": false, "error": "signed-out"]
+        } catch let failure as SignIn.Failure {
+            return ["ok": false, "error": failure.code]
+        } catch {
+            return ["ok": false, "error": SignIn.Failure.badReply.code]
+        }
+    }
+
+    /// The session in use right now. Waits for the launch check, so the page
+    /// never hears a stale yes, and drops a session that has run out.
+    private func currentSession() async -> SignIn.Session? {
+        await checkSessionOnce().value
+        if let session, !SignIn.usable(session, now: now()) {
+            self.session = nil
+            sessionStore?.clear()
+        }
+        return session
+    }
+
+    // MARK: - Signing in (sign-in step 8, Account/SignIn.swift)
+
+    /// The session hifth.app gave. It is kept in the Keychain between launches
+    /// (step 15) and never reaches the page, the log or a probe's answer; the
+    /// page hears only "signed-in" or "signed-out".
+    @ObservationIgnored private(set) var session: SignIn.Session?
+    /// Where the session is kept between launches, and how Apple is asked
+    /// whether the reader still allows Hifth. Both are nil in a build that
+    /// names no sign-in server, so the laptop's tests and walks never touch the
+    /// Keychain. The tests replace them with stand-ins.
+    @ObservationIgnored var sessionStore: SessionStore? = SignIn.realStore(at: SignIn.address())
+    @ObservationIgnored var credentialCheck: CredentialCheck? = SignIn.realCheck(at: SignIn.address())
+    /// Where a tester's invite code is kept (step 18, Account/InviteStore.swift).
+    /// Nil, like the two above, in a build that names no sign-in server.
+    @ObservationIgnored var inviteStore: InviteStore? = SignIn.realInviteStore(at: SignIn.address())
+    /// hifth.app's sign-in addresses for this build; nil when it names no server.
+    @ObservationIgnored var server: SignIn.Server? = SignIn.address().map { SignIn.Server(base: $0) }
+    /// Whether this is the store build, which offers sign-in only once the
+    /// launch file switches it on. The tests set it.
+    @ObservationIgnored var storeBuild = SignIn.storeBuild
+    /// The word to hifth.app that this device signed out, kept so the tests
+    /// can wait for it.
+    @ObservationIgnored private(set) var lastSignOut: Task<Void, Never>?
+    /// The clock, so the tests can move it.
+    @ObservationIgnored var now: () -> Date = { Date() }
+    /// The check at launch, kept so the page's questions and the tests can
+    /// wait for it.
+    @ObservationIgnored private(set) var sessionCheck: Task<Void, Never>?
+    /// Where Apple's notice that the reader cut Hifth off arrives while the app
+    /// is open (question 13). The tests give each app its own.
+    @ObservationIgnored var notices: NotificationCenter = .default
+    /// The check that notice starts, kept so the tests can wait for it.
+    @ObservationIgnored private(set) var lastCutOffCheck: Task<Void, Never>?
+
+    /// Once per launch, after the first page is up or at the page's first
+    /// sign-in question, whichever comes first: read the saved session and ask
+    /// Apple whether the reader has cut Hifth off (StaySignedIn.swift).
+    @discardableResult
+    private func checkSessionOnce() -> Task<Void, Never> {
+        if let sessionCheck { return sessionCheck }
+        let store = sessionStore
+        let check = credentialCheck
+        let moment = now()
+        let task = Task { [weak self] in
+            guard let store else { return }
+            let (restored, cutOff) = await SignIn.launchCheck(from: store, check: check, now: moment)
+            self?.session = restored
+            if let cutOff { self?.tellSignedOut(cutOff) }
+        }
+        sessionCheck = task
+        watchForCutOff()
+        return task
+    }
+
+    /// Tells hifth.app that this device's sign-in has ended, without making the
+    /// page wait for the answer: the device is signed out whatever it says.
+    private func tellSignedOut(_ leaving: SignIn.Session) {
+        guard let server else { return }
+        lastSignOut = Task { await server.signOut(session: leaving.token) }
+    }
+
+    /// Apple posts a notice when the reader cuts Hifth off in their Apple
+    /// settings while the app is open (question 13). Listened for once, and only
+    /// in a build that signs in at all.
+    @ObservationIgnored private var cutOffWatch: NSObjectProtocol?
+
+    private func watchForCutOff() {
+        guard cutOffWatch == nil, sessionStore != nil else { return }
+        cutOffWatch = notices.addObserver(
+            forName: ASAuthorizationAppleIDProvider.credentialRevokedNotification, object: nil, queue: nil
+        ) { [weak self] _ in
+            Task { @MainActor in self?.appleSaysCutOff() }
+        }
+    }
+
+    /// The notice says nothing of whom it is about, so Apple is asked about the
+    /// reader signed in here, as at launch. Only Apple's own "cut off" or "not
+    /// known" drops the sign-in; no answer keeps it, so the notice can never sign
+    /// out a reader who still allows Hifth.
+    private func appleSaysCutOff() {
+        lastCutOffCheck = Task { [weak self] in
+            guard let self else { return }
+            await self.checkSessionOnce().value
+            guard let held = self.session, let check = self.credentialCheck else { return }
+            switch await check.standing(of: held.appleUser) {
+            case .allowed, .unknown:
+                return
+            case .revoked, .notFound:
+                // A sign-in made while Apple was being asked is a new yes from the reader.
+                guard self.session == held else { return }
+                self.session = nil
+                self.sessionStore?.clear()
+                self.tellSignedOut(held)
+            }
+        }
+    }
+    /// A sign-in is open: a second ask is turned away rather than showing a
+    /// second sheet.
+    @ObservationIgnored private var signingIn = false
+    /// The whole sign-in; nil means the real one with Apple's sheet. The tests
+    /// replace it with a stand-in. It is handed the invite code to send, if
+    /// any, and what to call once hifth.app has taken it.
+    @ObservationIgnored var signIn: ((_ invite: String?, _ invited: () -> Void) async -> Result<SignIn.Session, SignIn.Failure>)?
+
+    private func signInWithApple(invite: String?, invited: () -> Void) async -> Result<SignIn.Session, SignIn.Failure> {
+        guard let server else { return .failure(.off) }
+        guard webViewBuilt, let window = webView.window else { return .failure(.noWindow) }
+        let sheet = AppleSheet(anchor: window)
+        return await SignIn.run(server: server, invite: invite, invited: invited) {
+            try await sheet.ask(nonce: $0)
         }
     }
 
@@ -473,6 +824,12 @@ final class ShellModel {
         #endif
     }
 
+    // The probe, the walk of steps, the picture and the forced look below are
+    // for the laptop's tools. A plain Release build keeps them, since the
+    // reviewer walk drives one; the build made for the store (STORE, set by
+    // `make app-archive`) leaves them out, and its release check refuses an
+    // archive that still has them (launch item 36).
+    #if !STORE
     // MARK: - Probe (make app-probe)
 
     /// With `HIFTH_PROBE=1`, ask the page what it can see of its own world
@@ -744,18 +1101,31 @@ final class ShellModel {
 
     /// With `HIFTH_SNAPSHOT_PATH` set, the app photographs its own page once it
     /// is ready and settled, writes the PNG there, and quits. Headless, no
-    /// Screen Recording permission, identical on both platforms.
+    /// Screen Recording permission, identical on both platforms. With
+    /// `HIFTH_SNAPSHOT_STAY=1` it stays open after writing, so the simulator's
+    /// whole screen (with the clock and battery) can be photographed next.
     private func scheduleSnapshotIfAsked() {
         let environment = ProcessInfo.processInfo.environment
         guard !snapshotTaken, let path = environment["HIFTH_SNAPSHOT_PATH"], !path.isEmpty else { return }
         snapshotTaken = true
         let delayMs = Int(environment["HIFTH_SNAPSHOT_DELAY_MS"] ?? "") ?? 1500
         Task {
+            #if os(macOS)
+            if let wanted = WindowSize.asked(environment["HIFTH_WINDOW_SIZE"]) {
+                await fitPage(to: wanted)
+            }
+            #endif
             try? await Task.sleep(for: .milliseconds(delayMs))
             // A page the system thinks nobody can see stops its fades at the
             // first frame, so its picture shows notes half slid in and chips
             // still blank. Refuse to keep a picture like that.
             let page = await Self.pageState(of: webView)
+            #if os(macOS)
+            if let wanted = WindowSize.asked(environment["HIFTH_WINDOW_SIZE"]), page.size != wanted {
+                print("snapshot refused: the page is \(Int(page.size.width))x\(Int(page.size.height)) but \(Int(wanted.width))x\(Int(wanted.height)) was asked for")
+                exit(1)
+            }
+            #endif
             guard page.visibility == "visible" else {
                 print("snapshot refused: the page is \(page.visibility), so a picture of it would be frozen mid-animation")
                 exit(1)
@@ -770,6 +1140,9 @@ final class ShellModel {
             do {
                 try png.write(to: URL(fileURLWithPath: path))
                 print("snapshot written \(path)")
+                // make app-store-shots photographs the whole simulator screen, clock and
+                // all, once this picture says the page is ready; so the app must stay open.
+                if environment["HIFTH_SNAPSHOT_STAY"] == "1" { return }
                 exit(0)
             } catch {
                 print("snapshot failed \(error)")
@@ -777,18 +1150,34 @@ final class ShellModel {
             }
         }
     }
+    #endif
 
     #if os(macOS)
+    /// Resizes the window until the page inside it is `wanted` points, for the
+    /// store's 16:10 Mac screenshots (WindowSize says why the window alone
+    /// cannot be trusted). A few tries, since the page settles a frame or two
+    /// after the window moves.
+    private func fitPage(to wanted: CGSize) async {
+        for _ in 0..<4 {
+            let page = await Self.pageState(of: webView).size
+            guard page != wanted, let window = webView.window else { return }
+            let now = window.contentRect(forFrameRect: window.frame).size
+            window.setContentSize(WindowSize.window(now, page: page, wanted: wanted))
+            try? await Task.sleep(for: .milliseconds(300))
+        }
+    }
+
     /// `make app-shot` and `make app-probe` open the Mac app behind the windows
     /// already on screen, so the owner keeps their place. Behind other windows
     /// WebKit calls the page hidden and stops its fades at the first frame, and
-    /// the picture shows notes half slid in. Only for those two jobs, and only
-    /// in a debug build, the web view is told to keep drawing anyway. WebKit
+    /// the picture shows notes half slid in. Only for those two jobs, and never
+    /// in the store build, the web view is told to keep drawing anyway (the
+    /// laptop's sandboxed Release copy needs it too, launch item ⑧). WebKit
     /// has no public switch for this; the private one is asked for by name and
     /// skipped if it is not there, so a WebKit without it fails the picture's
     /// own visibility check instead of crashing.
     private func keepDrawingWhileBehindIfAsked(_ webView: WKWebView) {
-        #if DEBUG
+        #if !STORE
         let environment = ProcessInfo.processInfo.environment
         let photographing = !(environment["HIFTH_SNAPSHOT_PATH"] ?? "").isEmpty || environment["HIFTH_PROBE"] == "1"
         let selector = NSSelectorFromString("_setWindowOcclusionDetectionEnabled:")
@@ -835,6 +1224,7 @@ final class ShellModel {
 
     // MARK: - Appearance (HIFTH_APPEARANCE=dark|light)
 
+    #if !STORE
     private func applyAppearanceOverride(_ webView: WKWebView) {
         guard let wanted = ProcessInfo.processInfo.environment["HIFTH_APPEARANCE"] else { return }
         #if os(iOS)
@@ -851,6 +1241,7 @@ final class ShellModel {
         }
         #endif
     }
+    #endif
 
     private static let missingBundlePage = """
     <!doctype html><meta charset="utf-8"><title>Hifth</title>
@@ -924,6 +1315,17 @@ final class NavigationPolicy: NSObject, WKNavigationDelegate, WKUIDelegate {
         onLoaded()
     }
 
+    /// The system ended the process that draws the page (low memory, a fault
+    /// inside WebKit). Left alone the view stays blank until the app is quit, so
+    /// load the page again; the reader's notes and marks are in the page's own
+    /// storage and come back with it (launch item 15). A var so a test can watch.
+    var reloadAfterCrash: (WKWebView) -> Void = { $0.reload() }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        AppLog.problem("page_process_ended", message: "loading the page again")
+        reloadAfterCrash(webView)
+    }
+
     func webView(
         _ webView: WKWebView,
         createWebViewWith configuration: WKWebViewConfiguration,
@@ -939,8 +1341,16 @@ final class NavigationPolicy: NSObject, WKNavigationDelegate, WKUIDelegate {
 /// shared link to the platform's share sheet.
 enum Sharing {
     static func openExternally(_ url: URL) {
-        guard let scheme = url.scheme, scheme == "http" || scheme == "https" || scheme == "mailto" else { return }
+        guard opensInAnotherApp(url) else { return }
         openCallback(url)
+    }
+
+    /// Only web pages and mail leave for another app. Anything else a link
+    /// points at (a file, a script, a phone number, another app's address) is
+    /// dropped, so a page can never hand the reader to something unexpected.
+    nonisolated static func opensInAnotherApp(_ url: URL) -> Bool {
+        guard let scheme = url.scheme?.lowercased() else { return false }
+        return scheme == "http" || scheme == "https" || scheme == "mailto"
     }
 
     /// An x-callback answer: the caller's own address, in whatever app owns

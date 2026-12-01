@@ -12,9 +12,13 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { auditShipped } from "./shipped.mjs";
+import { auditShipped, inlineScriptHashes, isText } from "./shipped.mjs";
+import { APP_LINKS_FILE, appSiteAssociation } from "./app-links.mjs";
+import { APP_STATUS_FILE } from "./app-status.mjs";
 
 const HEAD = "0123456789abcdef0123456789abcdef01234567";
+/** A made-up team id; the real one is read at release time and never written here. */
+const MADE_UP_TEAM = "Q9Z8Y7X6W5";
 
 /** The smallest folder that is a whole release: the front page and the app under /read/. */
 function cleanFolder() {
@@ -26,9 +30,13 @@ function cleanFolder() {
     { path: "shots/feature-notes.jpg", text: null },
     { path: "fonts/aref-ruqaa-wordmark.woff2", text: null },
     { path: "fonts/aref-ruqaa-OFL.txt", text: "SIL Open Font License" },
-    { path: "404.html", text: "<h1>No page here</h1><a href=\"/\">Hifth</a>" },
+    { path: "404.html", text: `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'"><h1>No page here</h1><a href="/">Hifth</a>` },
     { path: "ar/index.html", text: '<html lang="ar" dir="rtl"><h1>حفظ</h1>' },
     { path: "ar/privacy.html", text: "<p>privacy</p>" },
+    { path: "sources.html", text: "<p>sources</p>" },
+    { path: "ar/sources.html", text: "<p>sources</p>" },
+    { path: "support.html", text: "<p>support</p>" },
+    { path: "ar/support.html", text: "<p>support</p>" },
     { path: "_headers", text: "/read/assets/*\n  Cache-Control: immutable\n" },
     { path: "read/index.html", text: '<script type="module" src="./assets/index-abc.js"></script>' },
     { path: "read/sw.js", text: "self.addEventListener('fetch', () => {})" },
@@ -39,8 +47,13 @@ function cleanFolder() {
     { path: "read/assets/index-abc.js", text: `const c="${HEAD}";` },
     { path: "read/assets/index-abc.css", text: "a{}" },
     { path: "read/assets/pages/hafs/p1.svg", text: "<svg/>" },
+    { path: APP_LINKS_FILE, text: appSiteAssociation(MADE_UP_TEAM) },
+    { path: APP_STATUS_FILE, text: STATUS },
   ];
 }
+
+/** The file the apps read at launch, with nothing switched off (launch item 21). */
+const STATUS = '{"format":1,"lowest":{"ios":"0.1.0","macos":"0.1.0"},"notice":null,"off":[]}';
 
 const refusals = (files, opts = { commit: HEAD }) => auditShipped(files, opts).problems;
 const paths = (problems) => problems.map((p) => p.path);
@@ -48,7 +61,62 @@ const paths = (problems) => problems.map((p) => p.path);
 test("a clean release folder passes, and says what it holds", () => {
   const result = auditShipped(cleanFolder(), { commit: HEAD });
   assert.deepEqual(result.problems, []);
-  assert.equal(result.files, 20);
+  assert.equal(result.files, 26);
+});
+
+test("a release without the file the apps read at launch is refused", () => {
+  const files = cleanFolder().filter((f) => f.path !== APP_STATUS_FILE);
+  const problems = refusals(files);
+  assert.deepEqual(paths(problems), [APP_STATUS_FILE]);
+  assert.match(problems[0].why, /missing/);
+});
+
+test("a launch file that would tell readers of the version being shipped to update is refused", () => {
+  const text = STATUS.replace('"ios":"0.1.0"', '"ios":"0.2.0"');
+  const files = cleanFolder().map((f) => (f.path === APP_STATUS_FILE ? { ...f, text } : f));
+  const problems = refusals(files, { commit: HEAD, shipping: "0.1.0" });
+  assert.deepEqual(paths(problems), [APP_STATUS_FILE]);
+  assert.match(problems[0].why, /above the version being shipped/);
+  assert.deepEqual(refusals(files, { commit: HEAD, shipping: "0.2.0" }), []);
+});
+
+test("a launch file the apps would misread is refused", () => {
+  const files = cleanFolder().map((f) => (f.path === APP_STATUS_FILE ? { ...f, text: "not json" } : f));
+  assert.deepEqual(paths(refusals(files)), [APP_STATUS_FILE]);
+});
+
+// The file that tells Apple which hifth.app links open the app (launch item 9) is the one hidden
+// file the site holds. Only that exact path is let through, and its words are checked.
+test("the file that tells Apple which links open the app is the only hidden file allowed", () => {
+  assert.ok(isText(APP_LINKS_FILE), "the links file is not read as text, so it would go unchecked");
+  const files = [
+    ...cleanFolder(),
+    { path: ".well-known/security.txt", text: "Contact: x" },
+    { path: "read/.well-known/apple-app-site-association", text: appSiteAssociation(MADE_UP_TEAM) },
+    { path: ".well-known/apple-app-site-association.json", text: "{}" },
+  ];
+  assert.deepEqual(paths(refusals(files)), [
+    ".well-known/security.txt",
+    "read/.well-known/apple-app-site-association",
+    ".well-known/apple-app-site-association.json",
+  ]);
+});
+
+test("a release without the links file is refused: no hifth.app link would open the app", () => {
+  const files = cleanFolder().filter((f) => f.path !== APP_LINKS_FILE);
+  const problems = refusals(files);
+  assert.deepEqual(paths(problems), [APP_LINKS_FILE]);
+  assert.match(problems[0].why, /missing/);
+});
+
+test("a links file that claims more than the reader is refused, and the id is never repeated", () => {
+  const every = JSON.stringify({ applinks: { details: [{ appIDs: [`${MADE_UP_TEAM}.com.bytesofpurpose.hifth`], components: [{ "/": "*" }] }] } });
+  for (const text of [every, "not json", null]) {
+    const files = cleanFolder().map((f) => (f.path === APP_LINKS_FILE ? { ...f, text } : f));
+    const problems = refusals(files);
+    assert.deepEqual(paths(problems), [APP_LINKS_FILE], `not refused: ${text}`);
+    assert.ok(problems.every((p) => !p.why.includes(MADE_UP_TEAM)), "the team id was repeated");
+  }
 });
 
 test("a file that is not on the list of what the site needs is refused", () => {
@@ -157,9 +225,62 @@ test("a header that cuts the link between the old tab and the new one is refused
   assert.match(got[0].why, /carry/);
 });
 
+/*
+ * The app's page carries one script written into the page itself: it starts fetching the
+ * reader's language file before the main script asks for it. Its words change with every
+ * build, so the release writes its fingerprint into the app's script rule
+ * (hifth-app-csp-for-the-app). A rule left unfilled, or filled for another build, would make
+ * browsers refuse that script.
+ */
+const withAppScript = (headers, script = "window.lang='en'") =>
+  cleanFolder().map((f) => {
+    if (f.path === "_headers") return { ...f, text: headers };
+    if (f.path === "read/index.html") return { ...f, text: `<script>${script}</script>${f.text}` };
+    return f;
+  });
+
+test("an app script rule left unfilled is refused", () => {
+  const got = refusals(withAppScript("/read/\n  Cache-Control: no-cache, no-transform\n  Content-Security-Policy: script-src 'self' {app-inline-scripts}\n"));
+  assert.ok(paths(got).includes("_headers"), JSON.stringify(got));
+  assert.match(got.find((p) => p.path === "_headers").why, /never filled in/);
+});
+
+test("a script in the app's page that its rule does not allow is refused", () => {
+  const headers = `/read/\n  Cache-Control: no-cache, no-transform\n  Content-Security-Policy: script-src 'self' ${inlineScriptHashes("<script>window.lang='ar'</script>").join(" ")}\n`;
+  const got = refusals(withAppScript(headers));
+  assert.deepEqual(paths(got), ["read/index.html"]);
+  assert.match(got[0].why, /refuse/);
+});
+
+test("a script in the app's page that its rule allows passes", () => {
+  const page = "<script>window.lang='en'</script>";
+  const headers = `/read/\n  Cache-Control: no-cache, no-transform\n  Content-Security-Policy: script-src 'self' ${inlineScriptHashes(page).join(" ")}\n`;
+  assert.deepEqual(refusals(withAppScript(headers)), []);
+});
+
+test("a script's fingerprint is the one browsers compute: SHA-256 of its words, in base64", () => {
+  // The hash of the empty script, as browsers and every CSP guide give it.
+  assert.deepEqual(inlineScriptHashes("<script></script>"), ["'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='"]);
+  assert.deepEqual(inlineScriptHashes('<script type="module" src="./a.js"></script>'), []);
+});
+
 test("a release missing a page the site needs is refused", () => {
   const files = cleanFolder().filter((f) => !["read/index.html", "privacy.html", "404.html"].includes(f.path));
   assert.deepEqual(paths(refusals(files)), ["privacy.html", "404.html", "read/index.html"]);
+});
+
+// The permission emails point the rights holders at the sources page (launch-citations-page),
+// so a release without it, in either language, would send them to a missing page.
+test("a release missing the sources page, in either language, is refused", () => {
+  const files = cleanFolder().filter((f) => !["sources.html", "ar/sources.html"].includes(f.path));
+  assert.deepEqual(paths(refusals(files)), ["sources.html", "ar/sources.html"]);
+});
+
+// Apple asks every listing for a support page (launch-support-page), so a release without it,
+// in either language, would leave the store listing pointing at a missing page.
+test("a release missing the support page, in either language, is refused", () => {
+  const files = cleanFolder().filter((f) => !["support.html", "ar/support.html"].includes(f.path));
+  assert.deepEqual(paths(refusals(files)), ["support.html", "ar/support.html"]);
 });
 
 test("the app must carry the commit being released, so its source-code offer is true", () => {
@@ -168,4 +289,31 @@ test("the app must carry the commit being released, so its source-code offer is 
   const [problem] = refusals(files, { commit: "f".repeat(40) });
   assert.equal(problem.path, "read/assets");
   assert.match(problem.why, /commit/);
+});
+
+// Cloudflare rewrites a page to add its counting script unless the page's Cache-Control says
+// no-transform (Cloudflare's Web Analytics FAQ). Every page rule (each one with a script rule)
+// must say it, or the privacy page's "no counting" stops being true (hifth-app-cloudflare-beacon).
+test("a page rule without no-transform is refused, because Cloudflare would add its counting script", () => {
+  const folder = cleanFolder();
+  const headers = folder.find((f) => f.path === "_headers");
+  headers.text += "\n/privacy\n  Cache-Control: no-cache\n  Content-Security-Policy: default-src 'self'\n";
+  const { problems } = auditShipped(folder, {});
+  assert.ok(problems.some((p) => p.path === "_headers" && /no-transform/.test(p.why) && /\/privacy/.test(p.why)), JSON.stringify(problems));
+  headers.text = headers.text.replace("Cache-Control: no-cache\n  Content-Security", "Cache-Control: no-cache, no-transform\n  Content-Security");
+  assert.ok(!auditShipped(folder, {}).problems.some((p) => /no-transform/.test(p.why)));
+});
+
+// The "no page here" page cannot get no-transform: Cloudflare answers unknown addresses with
+// its own Cache-Control. So it must carry its own script rule, which refuses every script, or
+// Cloudflare's counting script runs there (hifth-app-cloudflare-beacon, 2026-11-30).
+test("a 'no page here' page without its own script rule is refused", () => {
+  const folder = cleanFolder();
+  const page = folder.find((f) => f.path === "404.html");
+  assert.ok(!auditShipped(folder, {}).problems.some((p) => p.path === "404.html"));
+  page.text = "<h1>No page here</h1>";
+  const { problems } = auditShipped(folder, {});
+  assert.ok(problems.some((p) => p.path === "404.html" && /script rule/.test(p.why)), JSON.stringify(problems));
+  page.text = `<meta http-equiv="Content-Security-Policy" content="script-src 'self' https://static.cloudflareinsights.com"><h1>No page here</h1>`;
+  assert.ok(auditShipped(folder, {}).problems.some((p) => p.path === "404.html"), "a rule that lets an outside script in is not enough");
 });

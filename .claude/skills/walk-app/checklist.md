@@ -37,6 +37,11 @@ one of them. *Pitch* means the private build (`make pitch`); everything else is 
   `upright-ipad-opens-two-small-pages`
 - [ ] A deep link to a verse lands on its page with the verse marked; turn the phone the moment it
   opens and the mark is still there. · phone, phone-side · issue: `turned-phone-loses-linked-verse-mark`
+- [ ] A link to a verse that does not exist (try 2:999, or a mistyped page) says "This link does
+  not point to a page or verse" in one row under the top bar, with Hide; the page you were on
+  stays. In the iPad and Mac apps, a hifth:// or hifth.app link like that says the same, and
+  `hifth:///` on its own only opens the app. · phone, desktop, Firefox, the iPad app, the Mac app ·
+  issue: `app-link-it-cannot-place` · tests: `e2e/open-link.spec.ts`, `ShellCallbackTests.swift`
 - [ ] Open at page 1 and turn to page 3: the paper stays the same size and shape; the opening text sits
   in the middle, not on a squat card. · desktop, phone · issue: `opening-pages-squat`
 - [ ] In the info panel, set "The first two pages" to usual size: pages 1 and 2 redraw at once with
@@ -82,6 +87,11 @@ one of them. *Pitch* means the private build (`make pitch`); everything else is 
 
 ## The page bar
 
+- [ ] With "The new layout" on in the info panel, everything on the bottom bar is in reach and
+  nothing is cut off: on the iPad on its side, upright, and on a phone, in English and Arabic.
+  The label opens Go to, Full screen goes in and comes back out, and on a wide screen one page or
+  two and the size buttons work from the bar. · ipad, phone, laptop · issue:
+  `layout-bottom-bar-moving-and-viewing` · not walked yet (built 2026-11-16)
 - [ ] With one page open and a note up, the page bar is still in reach. · laptop, ipad · issue:
   `one-page-note-covers-page-bar` · in the iPad app (walked 2026-10-15 upright on 2:255, with a
   picture from `PROBE_SHOT=`): on the 13-inch the note ends above the full-screen row and the bar
@@ -1124,3 +1134,82 @@ the mini upright and the 13-inch on its side, in Arabic): nothing wrong.
   The listing shows both.
   · `node packages/etl/tools/pitch/extract.mjs --splits`
   · test: `e2e/pitch.spec.ts` ("breaks where its page does, not one word early")
+
+## The store build, as Apple's reviewer
+
+Walk the **public** build made the way a store copy is made (`make app-web FLAVOUR=public`, then
+`CONFIG=Release` on the app commands), on a simulator the app was taken off first, so it opens as
+it would for a reviewer: no address, nothing stored. Each line names the store rule a fault there
+would break. Pictures of this build may be committed; it carries no held text.
+
+- [ ] Open it fresh on an English device: the buttons are English, it opens on page 7, and a
+  screen reader is told nothing it did not ask for. · reviewer iPad simulator ·
+  `make app-probe TARGET=ipad CONFIG=Release ROUTE= EVALFILE=.claude/skills/walk-app/scripts/first-open-walk.js DELAY_MS=500`
+  · walked 2026-11-17: right, but a "Left off" ribbon came up within seconds (issue:
+  `launch-left-off-on-first-open`, fixed the same day; the walk's `leftOffAt12s` must say `no`;
+  test: `apps/web/e2e/bookmarks.spec.ts`)
+- [ ] Leave off on a later page, close the app, open it again and wait on its first page for ten
+  seconds: the "Left off" ribbon is still on the page you left, not the first page. · any · test:
+  `apps/web/e2e/bookmarks.spec.ts` · found 2026-11-17 while fixing the first-open ribbon
+- [ ] Follow the review notes' "How to try it" steps word for word (`docs/design/store-listing.md`):
+  verse 40 on page 7, the round "≈ 2" button, 2:47 and 2:122 in the list, the green arrow turns
+  there. A step that names something the screen does not show is a reviewer stuck at step 2. ·
+  ipad, phone · test: `apps/web/e2e/store-review-steps.spec.ts` · found 2026-11-17: the steps named
+  a row of links an iPad never shows; rewritten (issue: `launch-reviewer-walk`)
+- [ ] Read every word a reviewer can reach in English for "beta", "test", "demo", "rough build" or
+  "coming soon": Apple turns down an app that calls itself unfinished (rule 2.2). · any · test:
+  `apps/web/src/messages/plain-words.test.ts` · found 2026-11-17: the tajweed badge said "beta"
+  and three settings began "A rough build to try"; changed
+- [ ] Press "Report a problem" in the info panel on a simulator with no mail account: the whole
+  report shows first, and a Copy button is there when no mail can be sent. · reviewer iPad
+  simulator · `make app-probe TARGET=ipad CONFIG=Release LOCALE=en ROUTE=/hafs-kfqc/p7 EVALFILE=.claude/skills/walk-app/scripts/report-problem-walk.js DELAY_MS=500`
+  · test: `apps/web/src/components/ReportProblem.test.tsx` · walked 2026-11-17, right; a report
+  seen to arrive is parked (issue: `launch-support-mail-arrives`)
+- [ ] Open the info panel's sources and links in English: each source is named in English as
+  well as its own name, and the source code link opens. · any · found 2026-11-17: the sources are
+  named in Arabic only (issue: `launch-sources-in-english`)
+- [ ] Turn on Airplane Mode, take the app off, and open it fresh: every page opens and a tapped
+  verse lights; only the recitation is missing (rule 4.2, "more than a website"). · reviewer
+  iPad, iPhone · test: `apps/web/e2e/offline.spec.ts` · settled 2026-11-17 by that test (it
+  refuses every outside request) and by the app serving its own files; the in-app walk cannot
+  count outside fetches, because the app's web view lists none of the files it serves itself
+- [ ] Walk the same steps on the iPhone and the small iPhone, upright and on its side: the top
+  bar fits, and nothing a reviewer must press is cut off (rule 2.1, a final version). · reviewer
+  iPhone and iPhone SE simulators · the first-open command above with
+  `"IPAD=Hifth Reviewer iPhone SE"` · walked 2026-11-17, right
+- [ ] Swipe the page on a phone: a finger drawn to the right turns forward, back to the left turns
+  back. · reviewer iPhone, iPhone SE · `make app-test "IPAD=Hifth Reviewer iPhone SE" ONLY=SmokeTests/testSwipeTurnsThePage`
+  · walked 2026-11-17, right on both
+- [ ] Turn the iPad on its side: two pages, right page first, nothing spills. · reviewer iPad ·
+  the first-open command above with `SIDEWAYS=1` · walked 2026-11-17, right
+- [ ] Put the app in a third of an iPad screen beside another app: that is 320 px wide on every
+  iPad but the largest, so the bars must fit at 320 px (rule 2.1). · any, at 320 px · test:
+  `apps/web/e2e/chrome-fit.spec.ts` · found 2026-11-17: the English top bar does not fit (issue:
+  `english-top-bar-320`)
+- [ ] Set the largest system text size (`xcrun simctl ui <device> content_size accessibility-extra-extra-extra-large`,
+  then back to `large`) and open the app: say whether the bars grew. · reviewer iPhone SE ·
+  walked 2026-11-17: nothing in the app follows the system text size; the question went to the
+  accessibility row (issue: `launch-screen-reader-walk`)
+- [ ] Run Apple's accessibility check inside the app (`make app-test ONLY=AccessibilityAuditTests`):
+  no nameless picture, no button too small to touch, no faint text, on a page and on a chosen
+  verse. · iPad simulator · test: `native/HifthUITests/AccessibilityAuditTests.swift` · found
+  2026-11-19: every verse-number ring, its number and the lettering on page 7 read as nameless
+  pictures (23), which the browsers' own checks could not see; now hidden from readers
+- [ ] Open the Mac store copy fresh, from an emptied data folder: page 7, no "Left off" ribbon. ·
+  Mac · not walked: the Mac picture command builds the test copy and keeps the laptop's saved
+  data, so it showed a ribbon from past runs; waits for the Mac sandbox (issue: `launch-mac-sandbox`)
+- [ ] Look at every store picture (`make app-store-shots`) for anything a new reader would not
+  see: a "Left off" ribbon, a bookmark, a note, a first-run tip, a half-drawn page. · Mac, iPad,
+  iPhone · test: `native/HifthTests/ScreenshotDataTests.swift` · found 2026-11-17: the Mac pictures
+  showed the laptop's own "Left off" ribbon; a picture run now starts from an empty, throwaway store
+- [ ] Larger text (`make text-grow-serve`), on the iPhone SE simulator at its largest text size
+  (`xcrun simctl ui <device> content_size accessibility-extra-extra-extra-large`), each of
+  `?grow=phone`, `?grow=panels`, `?grow=own&size=1.5`, English and Arabic: the words themselves
+  grow, not only the boxes; every top-bar button stays on the screen; the verse drawer leaves the
+  chosen verse in sight, and the drawer is still larger than usual; in the drawer each tool's icon and
+  count sit on one line. `docs/design/larger-text-options/shoot.sh <port>` takes all five pictures. Open each build on a fresh address (a new port), or the offline copy
+  serves the last build. · iPhone SE simulator · test: `apps/web/e2e/text-grow.spec.ts` guards
+  words and buttons in the test browsers, which do not show either fault · found 2026-11-20:
+  iPhone Safari kept the words at their size inside the grown parts (fixed); the info button is
+  pushed off the top bar and the drawer covers the verse (both fixed); the Same roots count dropped
+  under its icon in the drawer grown twice over (fixed) · issue: `a11y-larger-text`

@@ -1,6 +1,12 @@
 {
   "about": "Which browser runs pick up each test file. Checked by scripts/gate-e2e-runs.mjs, so a file cannot join or leave a run unseen. Do not edit by hand: change the lists in playwright.config.ts, then run `pnpm gate:e2e-runs --write` and read the difference.",
   "files": {
+    "account.spec.ts": [
+      "android",
+      "desktop",
+      "desktop-firefox",
+      "iphone"
+    ],
     "app-pages.spec.ts": [
       "android",
       "desktop",
@@ -9,6 +15,12 @@
     ],
     "audio.spec.ts": [
       "android",
+      "iphone"
+    ],
+    "axe-more.spec.ts": [
+      "android",
+      "desktop",
+      "desktop-firefox",
       "iphone"
     ],
     "bookmark-pull.spec.ts": [
@@ -180,6 +192,10 @@
       "desktop",
       "desktop-firefox"
     ],
+    "new-layout.spec.ts": [
+      "desktop",
+      "desktop-firefox"
+    ],
     "notes.spec.ts": [
       "desktop"
     ],
@@ -190,6 +206,7 @@
     "open-link.spec.ts": [
       "android",
       "desktop",
+      "desktop-firefox",
       "iphone"
     ],
     "page-labels.spec.ts": [
@@ -199,6 +216,12 @@
     "page-library.spec.ts": [
       "android",
       "desktop",
+      "iphone"
+    ],
+    "page-stopped.spec.ts": [
+      "android",
+      "desktop",
+      "desktop-firefox",
       "iphone"
     ],
     "page-turn.spec.ts": [
@@ -260,12 +283,22 @@
       "android",
       "iphone"
     ],
+    "reading-bars.spec.ts": [
+      "desktop",
+      "desktop-firefox"
+    ],
     "recitation-keep.spec.ts": [
       "android",
       "desktop",
       "iphone"
     ],
     "record-days.spec.ts": [
+      "android",
+      "desktop",
+      "desktop-firefox",
+      "iphone"
+    ],
+    "report-problem.spec.ts": [
       "android",
       "desktop",
       "desktop-firefox",
@@ -314,6 +347,12 @@
       "desktop-firefox",
       "iphone"
     ],
+    "slider-back.spec.ts": [
+      "android",
+      "desktop",
+      "desktop-firefox",
+      "iphone"
+    ],
     "smoke.spec.ts": [
       "android",
       "iphone"
@@ -333,9 +372,17 @@
       "desktop",
       "iphone"
     ],
+    "store-review-steps.spec.ts": [
+      "android",
+      "iphone"
+    ],
     "tajweed-key.spec.ts": [
       "android",
       "desktop-firefox",
+      "iphone"
+    ],
+    "text-grow.spec.ts": [
+      "android",
       "iphone"
     ],
     "tool-help.spec.ts": [
@@ -353,6 +400,10 @@
     "undo-redo.spec.ts": [
       "desktop",
       "desktop-firefox"
+    ],
+    "update-ready.spec.ts": [
+      "android",
+      "iphone"
     ],
     "usage.spec.ts": [
       "android",

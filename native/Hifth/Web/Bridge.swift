@@ -11,6 +11,18 @@ enum BridgeMessage: Equatable {
     case route(String)
     /// The reader tapped share: show the platform's sheet for this link.
     case share(url: String, title: String, text: String)
+    /// A question the page waits on (`askApp`). The shell always answers it,
+    /// with this id, through `ShellModel.answerScript`, a no included. `text`
+    /// is one short line the question may carry, such as the invite code a
+    /// tester typed (sign-in step 18); longer than 200 letters and it is cut.
+    /// `marks-keep` alone carries a whole marks file for hifth.app (step 21),
+    /// kept only up to one letter past the most hifth.app takes, so the app
+    /// can tell it is too big without holding all of it.
+    case ask(id: String, name: String, text: String? = nil)
+
+    static func longestText(for question: String) -> Int {
+        question == "marks-keep" ? SignIn.mostMarksBytes + 1 : 200
+    }
 
     init?(body: Any) {
         guard let dict = body as? [String: Any], let type = dict["type"] as? String else { return nil }
@@ -27,6 +39,11 @@ enum BridgeMessage: Equatable {
                 title: dict["title"] as? String ?? "",
                 text: dict["text"] as? String ?? ""
             )
+        case "ask":
+            guard let id = dict["id"] as? String, !id.isEmpty,
+                  let name = dict["name"] as? String, !name.isEmpty else { return nil }
+            let most = Self.longestText(for: name)
+            self = .ask(id: id, name: name, text: (dict["text"] as? String).map { String($0.prefix(most)) })
         default:
             return nil
         }
@@ -42,14 +59,30 @@ final class Bridge: NSObject, WKScriptMessageHandler {
 
     /// Runs at document start, main frame only, so `isNative()` is already
     /// true when the app's first module evaluates.
-    static func bootScript(platform: String, publicBase: String) -> WKUserScript {
-        let payload: [String: String] = ["platform": platform, "publicBase": publicBase]
+    /// `appVersion` goes only into the reader's own problem report, which they
+    /// see in full before choosing to send it; empty leaves it out.
+    /// `deviceReports` is the same: Apple's crash and freeze reports the device
+    /// keeps (DeviceReports.summary), shown only in that report.
+    static func bootScript(platform: String, publicBase: String, appVersion: String = "", deviceReports: String = "") -> WKUserScript {
+        var payload: [String: String] = ["platform": platform, "publicBase": publicBase]
+        if !appVersion.isEmpty { payload["appVersion"] = appVersion }
+        if !deviceReports.isEmpty { payload["deviceReports"] = deviceReports }
         let json = (try? JSONSerialization.data(withJSONObject: payload)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
         return WKUserScript(
             source: "window.__HIFTH_NATIVE__ = Object.freeze(\(json));",
             injectionTime: .atDocumentStart,
             forMainFrameOnly: true
         )
+    }
+
+    /// The version as a reader would quote it: `0.1.0 (7)`, the version and the
+    /// build number Apple counts, from the app's Info.plist.
+    /// Pure, so the app's log can use it from any thread.
+    nonisolated static func versionLine(info: [String: Any]) -> String {
+        let version = info["CFBundleShortVersionString"] as? String ?? ""
+        let build = info["CFBundleVersion"] as? String ?? ""
+        if version.isEmpty { return "" }
+        return build.isEmpty ? version : "\(version) (\(build))"
     }
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {

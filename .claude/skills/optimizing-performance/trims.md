@@ -35,6 +35,76 @@ raise should not happen without a trim or a faster start first. The two candidat
 only move code between files, so they free no room; finding what does, and what slowed start-up,
 is its own open item (⑳ in `docs/performance.md`, backlog row `startup-slowed-in-a-month`).
 
+**Trimmed 2026-11-17 (2): start-up 161.0 → 159.4 KB, 1.6 KB of room (item ㉔).** Three moves,
+nothing a reader sees changed. What the share sheet holds (the choices and the two links) moved to
+the rarely-used file; the Share button stays in start-up and the card's frame and close button
+draw at once, the links a moment later, and the focus moves onto the first of them when they
+arrive (`components/ShareBody.tsx`, 0.6 KB). The tajweed colour key moved there too, and mounts
+only once it is opened; its switch stays (`components/TajweedLegend.tsx`, 0.8 KB). And the build
+setting that folds small files into the main script went from 2048 to 1024: at 2048 it had folded
+the update watcher (`pwa-update.ts`, loaded only once the offline worker is up) back into start-up,
+0.3 KB. The language-file check still passes at 1024. Total 212.7 → 213.7 KB of the 220 KB cap, the
+usual cost of more files. `e2e/lazy-tools.spec.ts` lists both moved files, and opens the colour key
+on a slow first load.
+
+**Trimmed 2026-11-19: total 220.3 → 218.5 KB, start-up about 161.3 → 160.1 KB.** The sign-in
+work (copies of marks kept on hifth.app, and removals that stay removed when copies merge) took
+the app 0.3 KB over the 220 KB cap and the start-up download over its 161 KB limit. Two build
+settings, no feature moved:
+- **Shorter class names (−1.6 KB).** Each rule in a component's style file got a name like
+  `_grip_1as2g_98`, and the last part was the line the rule sat on. The hash in the middle already
+  keeps two files apart, so the line number was only bytes, in the script and the style sheet
+  both, about 1,600 times in start-up. `src/class-names.ts` now names them `_grip_1as2g`, and
+  refuses a build where two files would share a name. The readable part still comes first, so the
+  browser tests that find elements by it (`[class*='foldFlap']`) are unchanged; the picture
+  comparisons all still match. `src/class-names.test.ts` holds the rule.
+- **No preload stand-in (−0.2 KB).** The build shipped a small script that does the browser's
+  module preloading for browsers that cannot. Every browser the app is built for can: the iPad and
+  iPhone app needs iOS 17 and the Mac app macOS 14, both Safari 17. Without it a browser still
+  loads every file, only without the head start (`modulePreload: { polyfill: false }`).
+  `e2e/lazy-tools.spec.ts` fails if the stand-in comes back into the start-up script.
+
+Looked at and left: a third minifier pass (no gain), comments in the built scripts (there are
+none), and the words file (plain strings, nothing to squeeze). That leaves 1.5 KB under the cap and
+0.9 KB under the start-up limit.
+
+**Trimmed 2026-11-17: start-up 160.9 → 160.1 KB.** The verse menu (the tap-and-hold menu
+on a verse, and its corner twin) moved out of start-up into the rarely-used file: it draws
+nothing until a verse is held, so it mounts only then. Main script 127.98 → 127.35 KB; the
+rarely-used file 31.3 → 32.6 KB, since it also took the new "Choose the mus'haf" button in the
+info panel (launch item 41). Total 211.6 KB against the 220 KB cap. The room this made went to
+the English narrow-bar style rules, which have to be there from the first paint.
+`e2e/lazy-tools.spec.ts` lists the menu among the files the first script must not carry.
+
+**Measured again 2026-11-16 (night), alone: cap raised to 220 KB.** "The new layout" took the app
+to 211.0 KB, 1 KB over. Every word in the app is still used, so there was no quick trim that
+shrinks the total. The other way, a fresh measurement, was open because start-up had got faster
+first. Start-up as built: 2111 ms, against 2306 at the last raise. With 25 KB added, 2261 ms; with
+50 KB, 2408; with 100 KB, 2709. Each set of five runs agreed within 17 ms. So about 50 KB fits
+under 2.5 s, and the cap went up by 10 KB, a fifth of that. After the new layout that leaves
+about 9 KB of room for the app's own log, the remote off-switch and the new-version prompt. The
+next raise should again wait for a trim or a faster start. **Watch the start-up download**: it is
+now 160.8 of its 161 KB, so any of those three that is needed from the first second has to move
+something else out of start-up first.
+
+**Trimmed 2026-11-16: start-up 163.0 → 159.8 KB, back under the 161 KB limit.** The error card
+(launch item 15) and "Report a problem" (item 18) are needed from the first second, and took the
+start-up download to 163.0 KB, over the limit that marks the ~150 ms step. Two parts moved out:
+- **The report panel (−1.2 KB).** The "page stopped" card stays in start-up, because it has to
+  show when everything else has failed. Its report panel loads once the card shows. If that file
+  cannot come, the card still offers to open the page again (`e2e/page-stopped.spec.ts`).
+- **The go-to box (−2.0 KB).** It draws nothing until "/" or its button opens it, and it takes the
+  keyboard in the step it is drawn, so a key pressed as it arrives still lands in it. It mounts
+  only once first opened.
+
+The share sheet (1.7 KB) was looked at and left: it draws its own button in the verse's tool row,
+so loading it later would make the button pop in after the first tap. The total went up 2.3 KB,
+207.7 → 210.0 KB, because the error card,
+the report and their words are new code. That leaves 0.0 KB of room under the 210 KB cap. The
+next feature needs room in all, not code moved between files: a trim that shrinks the total, or a
+fresh measurement, since start-up is about 150 ms faster than when the cap was set
+(`docs/performance.md` ㉓).
+
 **Trimmed 2026-11-14: start-up 169.9 → 159.7 KB, and 2257 → 2107 ms.** This is item ㉑ in
 `docs/performance.md`, backlog row `move-12-kb-out-of-startup`. A stand-in build came first and
 found the step. With parts swapped for empty stand-ins, 157.1 KB read the lower step and 162.6 KB
@@ -240,6 +310,20 @@ less. Read the per-file lines in the baseline diff, not only the total. After bo
    total and the part you are trimming. Before cutting code, check the build settings in
    `apps/web/vite.config.ts` (minifier, target), each measured alone in a scratch build; the
    2026-11-13 switch to terser freed 13.6 KB, more than every code trim before it.
+   - **A size written in a backlog row goes stale** as other work lands (a switch noted at 0.6 KB
+     cost 1.0 KB after a merge). Measure again before planning around it.
+   - **Measure a trim compressed, before planning a pass around it.** Compression already folds
+     repeated code: rewriting 170 one-line adapters as a table saved about 0.3 KB, not the 3 KB the
+     raw text suggested. To size a rewrite before doing it, write both shapes for a slice of the
+     real code into scratch files and minify and gzip each with esbuild (949 against 823 bytes in
+     one run).
+   - **Is a library already cut down?** Bundle the app's own import line alone with esbuild and
+     gzip it, then the whole library (`NODE_PATH=apps/web/node_modules` lets a scratch file find
+     the packages). 8.4 KB against 9.2 KB settled one in a single run.
+   - **The start-up timing run rebuilds the app.** Run the size check again after it, on the
+     build you mean to judge (plain, or with a switch on).
+   - **Time-box the hunt:** three cheap looks, then write what was measured into the row. When no
+     trim is in sight, the raise rule in the skill ("Deciding: trim or raise?") settles it.
 2. **Write the failing test first.** Usually two: a check on the build output that the moved code
    is no longer in the start-up script, and a Playwright test that the moved thing still opens and
    works (desktop and desktop-firefox). Watch both fail before the change.
@@ -255,8 +339,9 @@ less. Read the per-file lines in the baseline diff, not only the total. After bo
      stop.
    - **A tiny shared file.** Two later-loaded files that share a small helper make the build
      ship the helper on its own: one more request before the first paint. The build folds any
-     shared file under 2 KB into the main script, and refuses to build if a language file still
-     needs one (`docs/issues/one-language-startup-check.md`).
+     shared file under 1 KB into the main script (2 KB until 2026-11-17, when that was found
+     folding a later-loaded file back into start-up), and refuses to build if a language file
+     still needs one (`docs/issues/one-language-startup-check.md`).
    - **A top-level wait in the main script.** A later-loaded file can import things from the main
      script. If the main script is paused at the top waiting for that file, each waits for the
      other and the page never paints. Load, then draw, from a promise.

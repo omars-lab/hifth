@@ -5,6 +5,8 @@
  *   the app    must carry the commit just released, so its source-code offer names the
  *              source it was really built from. The commit sits in the main script or in a
  *              script the main one names.
+ *   links file Apple's file naming which links open the app must answer 200, as JSON, with
+ *              no redirect, and pass the same check the release folder does.
  *   DEV_PATHS  addresses that only mean something on this laptop. Each must answer with an
  *              error, or with the same page the host gives an address that cannot exist,
  *              never with real content.
@@ -17,9 +19,10 @@
  *
  * Tests: live.test.mjs. Called by release-hifth-app.mjs verify.
  */
-import { markersIn } from "./shipped.mjs";
+import { markersIn, refusesOutsideScripts } from "./shipped.mjs";
+import { APP_LINKS_FILE, appLinksProblems } from "./app-links.mjs";
 
-const PAGES = ["/", "/privacy.html", "/read/"];
+const PAGES = ["/", "/privacy.html", "/sources.html", "/support.html", "/read/"];
 
 export const DEV_PATHS = [
   "/read/pitch/",
@@ -35,15 +38,36 @@ export const DEV_PATHS = [
 ];
 
 /**
+ * verifyLive, after waiting for the upload to reach the live site. Right after an upload,
+ * Cloudflare can serve the old app for a minute (the first check on 2026-11-30 failed that way
+ * and passed a minute later), so while the only sign is the old commit, wait and look again,
+ * up to `tries` times, then judge once on the last look.
+ * @param {string} base
+ * @param {{commit: string, fetch?: typeof fetch, tries?: number, pause?: number, sleep?: (ms: number) => Promise<unknown>}} opts
+ */
+export async function verifyLiveSettled(base, { commit, fetch, tries = 8, pause = 15000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
+  for (let attempt = 1; ; attempt++) {
+    const problems = await verifyLive(base, { commit, fetch });
+    const oldApp = problems.some((p) => /does not carry commit/.test(p.why));
+    if (!oldApp || attempt >= tries) return problems;
+    console.log(`ev=live_wait attempt=${attempt} tries=${tries} msg="the live app is still the old one; looking again in ${Math.round(pause / 1000)}s"`);
+    await sleep(pause);
+  }
+}
+
+/**
  * @param {string} base  the site's address, such as https://hifth.app
  * @param {{commit: string, fetch?: typeof fetch}} opts
  * @returns {Promise<{path: string, why: string}[]>}
  */
 export async function verifyLive(base, { commit, fetch = globalThis.fetch }) {
   const problems = [];
+  // Asked for as a browser asks: Cloudflare adds its counting script only to a page a browser
+  // asks for, so a plain fetch would never see it (measured on hifth.app, 2026-11-30).
+  const headers = { Accept: "text/html,application/xhtml+xml", "User-Agent": "Mozilla/5.0 (Macintosh) hifth-release-check" };
   const get = async (path) => {
     try {
-      const res = await fetch(new URL(path, base).href, { redirect: "follow" });
+      const res = await fetch(new URL(path, base).href, { redirect: "follow", headers });
       return { status: res.status, body: await res.text() };
     } catch (error) {
       problems.push({ path, why: `could not reach it (${error.message})` });
@@ -61,6 +85,9 @@ export async function verifyLive(base, { commit, fetch = globalThis.fetch }) {
       continue;
     }
     for (const why of markersIn(res.body)) problems.push({ path, why });
+    if (res.body.includes("cloudflareinsights.com")) {
+      problems.push({ path, why: "Cloudflare added its visitor-counting script; the privacy page promises no counting. Each page's Cache-Control must say no-transform (apps/landing/_headers)" });
+    }
   }
 
   const src = /src="(\.?\/?(?:read\/)?assets\/index-[\w-]+\.js)"/.exec(bodies["/read/"] ?? "")?.[1];
@@ -86,6 +113,26 @@ export async function verifyLive(base, { commit, fetch = globalThis.fetch }) {
     }
   }
 
+  // Apple's links file (app-links.mjs). Apple's servers fetch it themselves and follow no
+  // redirect, so it must answer directly, as JSON, with the right words; a problem never
+  // repeats the team id the file names.
+  const links = `/${APP_LINKS_FILE}`;
+  try {
+    const res = await fetch(new URL(links, base).href, { redirect: "manual" });
+    const type = res.headers?.get?.("content-type") ?? "";
+    if (res.status >= 300 && res.status < 400) {
+      problems.push({ path: links, why: `answered ${res.status}, a redirect; Apple follows none, so no hifth.app link would open the app` });
+    } else if (res.status !== 200) {
+      problems.push({ path: links, why: `answered ${res.status}, not 200, so no hifth.app link would open the app` });
+    } else if (!/^application\/json\b/i.test(type)) {
+      problems.push({ path: links, why: "is not served as JSON (apps/landing/_headers sets that); Apple may not read it" });
+    } else {
+      for (const why of appLinksProblems(await res.text())) problems.push({ path: links, why });
+    }
+  } catch (error) {
+    problems.push({ path: links, why: `could not reach it (${error.message})` });
+  }
+
   // What the host answers for an address that cannot exist, at the top and under /read/. A
   // development address that answers the same way is serving nothing, whatever the host does
   // with unknown addresses (Cloudflare Pages without a 404 page answers 200 with the front
@@ -94,6 +141,12 @@ export async function verifyLive(base, { commit, fetch = globalThis.fetch }) {
   for (const path of ["/no-such-page-hifth-release-check", "/read/no-such-page-hifth-release-check"]) {
     const res = await get(path);
     if (res) nothing.add(res.body);
+    // Cloudflare answers unknown addresses with its own Cache-Control, so no-transform never
+    // reaches this page and its script is still added (2026-11-30). The page's own script rule
+    // must refuse it.
+    if (res?.body.includes("cloudflareinsights.com") && !refusesOutsideScripts(res.body)) {
+      problems.push({ path, why: "Cloudflare added its visitor-counting script to the 'no page here' page and nothing refuses it; apps/landing/404.html must carry its own script rule (a Content-Security-Policy meta tag that lets no other site's script in), since Cloudflare overrides that page's Cache-Control" });
+    }
   }
   for (const path of DEV_PATHS) {
     const res = await get(path);

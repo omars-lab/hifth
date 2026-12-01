@@ -3,8 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>No page here — Hifth</title>
+  <title>Hifth: no page here</title>
   <meta name="robots" content="noindex" />
+  <!-- Its own script rule: this page runs no script. Cloudflare answers unknown addresses with
+       its own Cache-Control, so no-transform never reaches this page and Cloudflare adds its
+       counting script; this rule makes the browser refuse it (hifth-app-cloudflare-beacon). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; object-src 'none'; base-uri 'none'" />
   <meta name="theme-color" content="#f4efe6" />
   <link rel="icon" href="/read/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/styles.css" />

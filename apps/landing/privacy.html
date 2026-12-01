@@ -19,11 +19,60 @@
     <p><a href="/">← Hifth</a></p>
     <h1>What Hifth keeps about you</h1>
 
-    <h2>The app</h2>
-    <p>Hifth keeps your marks, notes and reading on your own device. The web app at
-      hifth.app/read stores them in your browser. Nothing you mark is sent to us.</p>
+    <p>This page covers the Hifth apps for iPad, iPhone and Mac, the web app at hifth.app/read,
+      and this website.</p>
 
-    <h2>The "tell me when the apps are out" list</h2>
+    <h2 id="on-your-device">What stays on your device</h2>
+    <p>Hifth keeps your marks, notes, bookmarks and reading on your own device. The apps keep
+      them in their own storage, and the web app keeps them in your browser. None of it is
+      sent to us, and we have no copy of it.</p>
+    <p>When the web app moves from its old address to hifth.app, the old page hands your marks
+      to the new one inside your own browser. They do not pass through us on the way.</p>
+
+    <h2 id="recitation">Recitation</h2>
+    <p>When you play a verse, the app fetches its recitation from verses.quran.com, the Quran.com
+      library's sound files. So there is no pause, it also asks for a verse's sound as soon as you
+      open that verse's tools or a menu that offers to play it, and for the next few verses while
+      one plays. Set "The next verses in a recitation" to Off in the ⓘ panel to stop those early
+      requests; then a verse is fetched only when it starts. That site sees each request, as any
+      site sees a visit, and its own privacy terms cover it. Nothing else in the app fetches from
+      another site.</p>
+    <p>The iPad, iPhone and Mac apps from the App Store leave the recitation out for now, so they
+      fetch nothing from verses.quran.com while you read. The one thing they ask for is the small
+      file in the next section.</p>
+
+    <h2 id="launch-check">A check for problems, each time the app opens</h2>
+    <p>Each time it opens, the iPad, iPhone or Mac app asks hifth.app for one small file. The
+      file names the oldest version of the app that still works well. If a version has a
+      problem, it can also carry a short notice, or switch off writing with the Apple Pencil or
+      links from other apps for a while.</p>
+    <p>The request carries nothing about you: no account, no device name, no notes or marks, and
+      not even which version you have, because your app compares the versions itself. Like any
+      visit to a website, hifth.app's host, Cloudflare, sees the request arrive; we keep no
+      record of it. With no connection, the app carries on as before.</p>
+
+    <h2 id="problem-report">A problem report, only if you send one</h2>
+    <p>"Report a problem" in the app shows you the whole report first. It holds the app's
+      version, the kind of device, the screen size, the language, the time, the last few
+      errors and the names of your last few steps, such as "turned to another page", never
+      which page. The steps are kept only in the app's memory and are gone when you close it.
+      It never holds your notes, marks, bookmarks, a list of the pages you read, or
+      anything you typed. It opens in your own mail app, addressed to hello@hifth.app, and
+      nothing is sent until you press send there. <a href="/support.html">How to send one</a>.</p>
+    <p>The iPad, iPhone and Mac apps also keep, on your device, the last five short reports
+      Apple's system hands them after the app crashes or freezes. Each says when it happened,
+      what kind it was and the app's version, and for a crash the places in the app's code it
+      stopped; never what you were reading or anything you typed. They leave your device only
+      inside a problem report you choose to send, where you see them first.</p>
+    <p>If you have chosen in your device's settings to share analytics with app developers,
+      Apple may send us reports of the app crashing. Apple strips your personal details from
+      them first, and you can turn this off in the same settings.</p>
+
+    <h2 id="accounts">Accounts</h2>
+    <p>Hifth has no accounts yet. If sign-in comes, this page will say exactly what an account
+      stores, and how to delete it from inside the app, before it opens.</p>
+
+    <h2 id="list">The "tell me when the apps are out" list</h2>
     <p>If you leave your email on the front page, we send one email with a button to confirm
       it. You are only on the list once you press it. We use the list for one thing: to write
       when the Mac and iPhone apps ship, and perhaps to invite you to try them early. We do not
@@ -35,17 +84,18 @@
       read. The website itself can only add, confirm or remove an address; it cannot read the
       list. The service that sends the emails will be named here before the list opens.</p>
     <p>Every email we send has a link that takes you off the list at once. To leave before
-      then, write to <span class="contact">[contact address to come]</span>.</p>
+      then, write to <a class="contact" href="mailto:hello@hifth.app">hello@hifth.app</a>.</p>
 
-    <h2>Spam check</h2>
+    <h2 id="spam-check">Spam check</h2>
     <p>The form uses Cloudflare Turnstile to tell people from bots. It runs in your browser
       when you use the form, and Cloudflare's own privacy terms cover it.</p>
 
-    <h2>No tracking</h2>
-    <p>This site has no analytics, no advertising and no tracking cookies.</p>
+    <h2 id="no-tracking">No tracking</h2>
+    <p>The apps and this site have no analytics, no advertising and no tracking cookies. No
+      outside company receives anything about how you use Hifth.</p>
   </main>
   <footer>
-    <p><a href="/">Hifth</a> · <a href="https://github.com/omars-lab/hifth">Source code</a></p>
+    <p><a href="/">Hifth</a> · <a href="/sources.html">Sources</a> · <a href="/support.html">Support</a> · <a href="https://github.com/omars-lab/hifth">Source code</a></p>
   </footer>
 </body>
 </html>

@@ -5,7 +5,9 @@
  * the site does not need, or a sign of a development feature. Two lists do the work:
  *
  *   ALLOWED  the files the site needs: the front page at the root (with its pictures in shots/
- *            and the wordmark's font in fonts/), its Arabic copy in ar/, the app under read/.
+ *            and the wordmark's font in fonts/), its Arabic copy in ar/, the app under read/,
+ *            the one file that tells Apple which links open the app (app-links.mjs), and the
+ *            file the apps read at launch (app-status.mjs).
  *            Anything else is refused, so a new kind of file has to be added here on purpose.
  *   NEVER    files that are refused with a reason, because each could really end up in the
  *            folder on this laptop. A pitch build leaves read/pitch/ behind (found 2026-11-11),
@@ -15,12 +17,33 @@
  * Owner, 2026-11-11: "ensuring the bare minimum is deployed (in prod, no dev functionality)".
  * Tests: shipped.test.mjs. The release script, release-hifth-app.mjs, calls auditShipped.
  */
+import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { extname, join, relative, sep } from "node:path";
+import { APP_LINKS_FILE, appLinksProblems } from "./app-links.mjs";
+import { APP_STATUS_FILE, appStatusProblems } from "./app-status.mjs";
+
+/**
+ * Where the app's script rule (apps/landing/_headers, under /read/) leaves a gap for the
+ * scripts written into the app's own page. Their words change with every build, so the release
+ * fills the gap in (release-hifth-app.mjs, assemble).
+ */
+export const APP_SCRIPTS_GAP = "{app-inline-scripts}";
+
+/**
+ * The fingerprint a script rule needs to let each script written into a page run: SHA-256 of
+ * the script's words exactly as they sit between its tags, in base64, the way browsers compute
+ * it. A script loaded from a file (one with src) needs none.
+ */
+export function inlineScriptHashes(html) {
+  return [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(
+    ([, words]) => `'sha256-${createHash("sha256").update(words, "utf8").digest("base64")}'`,
+  );
+}
 
 const ALLOWED = [
-  /^(index\.html|privacy\.html|404\.html|styles\.css|notify\.js|_headers|_redirects)$/,
-  /^ar\/(index|privacy)\.html$/,
+  /^(index\.html|privacy\.html|sources\.html|support\.html|404\.html|styles\.css|notify\.js|_headers|_redirects)$/,
+  /^ar\/(index|privacy|sources|support)\.html$/,
   /^shots\/[\w-]+\.(png|jpg|webp)$/,
   /^fonts\/[\w.-]+\.(woff2|txt)$/,
   /^read\/(index\.html|sw\.js|workbox-[\w-]+\.js|manifest\.webmanifest|favicon\.svg)$/,
@@ -29,7 +52,9 @@ const ALLOWED = [
 ];
 
 const NEVER = [
-  [/(^|\/)\./, "a hidden file; nothing on the site starts with a dot"],
+  // The one exception is the file that tells Apple which links open the app (app-links.mjs),
+  // at exactly the path Apple fetches; its words are checked below.
+  [/(^|\/)\./, "a hidden file; nothing on the site starts with a dot except Apple's links file", (path) => path !== APP_LINKS_FILE],
   [/\.map$/, "a debug copy of the source code, which only a developer needs"],
   [/^shots\/[^/]*pitch/, "a picture from a pitch build, which can show The Study Quran's text and never goes on the public site"],
   [/(^|\/)pitch\//, "part of a pitch build, which holds The Study Quran's text and never goes on the public site"],
@@ -55,31 +80,86 @@ export const MARKERS = [
 ];
 
 /** The reason for each development sign found in a text, as "it mentions ..." lines. */
+/**
+ * Whether a page carries, before any outside script tag, its own script rule (a
+ * Content-Security-Policy meta tag) that lets no other site's script run: its script-src (or
+ * default-src, when it has none) names no outside address, no wildcard and no bare scheme.
+ * The "no page here" page needs this, as Cloudflare answers unknown addresses with its own
+ * Cache-Control and adds its counting script (hifth-app-cloudflare-beacon, 2026-11-30).
+ */
+export function refusesOutsideScripts(html) {
+  const meta = /<meta\s+http-equiv=["']Content-Security-Policy["']\s+content=(?:"([^"]*)"|'([^']*)')/i.exec(html);
+  if (!meta) return false;
+  const rule = meta[1] ?? meta[2];
+  const firstOutside = html.search(/<script[^>]+src=["']https?:/i);
+  if (firstOutside !== -1 && firstOutside < meta.index) return false;
+  const directives = Object.fromEntries(
+    rule.split(";").map((d) => d.trim().split(/\s+/)).filter((d) => d[0]).map(([name, ...values]) => [name.toLowerCase(), values]),
+  );
+  const sources = directives["script-src"] ?? directives["default-src"];
+  if (!sources?.length) return false;
+  return !sources.some((s) => /^(\*|https?:|data:|blob:)$/i.test(s) || /^(https?:\/\/|\*\.|[\w-]+\.[\w.-]+)/i.test(s));
+}
+
 export function markersIn(text) {
   return MARKERS.filter(([re]) => re.test(text)).map(([, why]) => `it mentions ${why}`);
 }
 
-const REQUIRED = ["index.html", "privacy.html", "404.html", "read/index.html", "read/sw.js"];
+// The sources page is required in both languages: the permission emails send the rights
+// holders to it (launch-citations-page). So is the support page: Apple asks every store
+// listing for one (launch-support-page). And so is the links file: without it, no hifth.app
+// link opens the app (launch item 9). And so is the file the apps read at launch: without it,
+// a bad version could not be answered until Apple reviewed a new one (launch item 21).
+const REQUIRED = [
+  APP_LINKS_FILE,
+  APP_STATUS_FILE,
+  "index.html",
+  "privacy.html",
+  "sources.html",
+  "ar/sources.html",
+  "support.html",
+  "ar/support.html",
+  "404.html",
+  "read/index.html",
+  "read/sw.js",
+];
 
 const TEXT = new Set([".html", ".js", ".css", ".json", ".webmanifest", ".svg", ".txt", ".xml"]);
 
 /** Whether a shipped file is read as text and searched for development markers. */
 export function isText(path) {
-  return TEXT.has(extname(path)) || /(^|\/)_(headers|redirects)$/.test(path);
+  return TEXT.has(extname(path)) || /(^|\/)_(headers|redirects)$/.test(path) || path === APP_LINKS_FILE;
 }
 
 /**
  * @param {{path: string, text: string | null}[]} files  every file in the folder, with the text
  *   of each text file and null for pictures and fonts
- * @param {{commit?: string}} opts  the commit being released; the app must carry it
+ * @param {{commit?: string, shipping?: string}} opts  the commit being released, which the app
+ *   must carry, and the apps' version in native/project.yml, which the launch file must not
+ *   tell to update
  * @returns {{problems: {path: string, why: string}[], files: number}}
  */
 export function auditShipped(files, opts = {}) {
   const problems = [];
+  const notFound = files.find((f) => f.path === "404.html");
+  if (notFound?.text != null && !refusesOutsideScripts(notFound.text)) {
+    problems.push({
+      path: "404.html",
+      why: "has no script rule of its own (a Content-Security-Policy meta tag whose script-src lets no other site in); Cloudflare answers unknown addresses with its own Cache-Control, so no-transform never reaches this page and its counting script would run here",
+    });
+  }
   for (const { path, text } of files) {
-    const never = NEVER.find(([re]) => re.test(path));
+    const never = NEVER.find(([re, , applies = () => true]) => re.test(path) && applies(path));
     if (never) {
       problems.push({ path, why: never[1] });
+      continue;
+    }
+    if (path === APP_LINKS_FILE) {
+      for (const why of appLinksProblems(text)) problems.push({ path, why });
+      continue;
+    }
+    if (path === APP_STATUS_FILE) {
+      for (const why of appStatusProblems(text, { shipping: opts.shipping })) problems.push({ path, why });
       continue;
     }
     if (!ALLOWED.some((re) => re.test(path))) {
@@ -94,6 +174,33 @@ export function auditShipped(files, opts = {}) {
         why: "it sets Cross-Origin-Opener-Policy, which cuts the old address's tab off from hifth.app's, so readers could not carry their marks across (apps/web/src/moved.ts)",
       });
     }
+  }
+  const headers = files.find((f) => f.path === "_headers")?.text ?? "";
+  // Cloudflare rewrites a page to add its visitor-counting script unless its Cache-Control says
+  // no-transform (its Web Analytics FAQ). A page rule is one with a script rule.
+  for (const block of headers.split(/\n(?=\S)/)) {
+    const [address] = block.trim().split("\n");
+    if (!/Content-Security-Policy:/i.test(block)) continue;
+    if (!/Cache-Control:[^\n]*no-transform/i.test(block)) {
+      problems.push({
+        path: "_headers",
+        why: `the page rule for ${address.trim()} lets Cloudflare rewrite the page and add its visitor-counting script; its Cache-Control must say no-transform`,
+      });
+    }
+  }
+  if (headers.includes(APP_SCRIPTS_GAP)) {
+    problems.push({
+      path: "_headers",
+      why: "the app's script rule was never filled in with the fingerprint of the script in its page; put the folder together with the release script, not by hand",
+    });
+  }
+  const appPage = files.find((f) => f.path === "read/index.html")?.text ?? "";
+  const refused = inlineScriptHashes(appPage).filter((hash) => !headers.includes(hash));
+  if (refused.length) {
+    problems.push({
+      path: "read/index.html",
+      why: `browsers would refuse ${refused.length} script(s) written into the app's page, because the app's script rule does not name them; the app would still work, but fetch the reader's language one round trip later, with a refusal in every reader's console`,
+    });
   }
   const have = new Set(files.map((f) => f.path));
   for (const path of REQUIRED) {

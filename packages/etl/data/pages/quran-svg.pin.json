@@ -6,7 +6,7 @@
   "commitDate": "2026-07-13",
   "retrieved": "2026-07-25",
   "path": "mushafs/hafs/kfqc",
-  "license": "See docs/SOURCES.md — the KFGQPC QCF V2 glyph outlines are the King Fahd Complex's; quran-svg packages them.",
+  "license": "See SOURCES.md (hafs-kfqc). The page artwork is the King Fahd Complex's, under its digital-mushaf terms; quran-svg's own layer is CC0 1.0 at this commit. The page text traces to the Complex's 1441H Hafs Illustrator files (1441-AI-hafs), not its font: pages 2, 7, 300 and 604 at this pin land on those files letter for letter (checked 2026-11-17). The verse-number rings were redrawn by quran-svg from a source it does not name; that is open on the launch page (item 45).",
   "print": "KFGQPC QCF V2 / 1421H (NOT V1/1405H) — see PROVENANCE.md for the evidence and the consequence for cross-check sources.",
   "svgo": {
     "version": "4.0.2",
@@ -18,6 +18,13 @@
       "cleanupIds"
     ],
     "$comment": "Not a taste call. This exact config was recovered by searching plugin-disable masks against apps/web/public/assets/pages/hafs-kfqc/7.svg — the page Loop 0 vendored by hand — and it reproduces all three Loop 0 pages byte-for-byte. collapseGroups flattens the outer transform matrix the stage's coordinate model assumes; removeUnknownsAndDefaults strips the number/surah/ayah attributes the resolver reads; cleanupIds renames verse-*, which is the anchor itself."
+  },
+  "rings": {
+    "mode": "upstream",
+    "$comment": "Which ring goes round each verse number (launch item 45). upstream keeps quran-svg's, whose source it does not name, and leaves every page as pinned. complex puts in the Complex's own medallion from its free 1441H drawing files, read from verse-ring-complex.json beside this file. plain draws a ring of our own. Both swaps place the shape from the verse number's centre plus these straight lines, fitted against the drawing files on pages 7 (regular) and 1 and 2 (small); the mushaf-reference skill's scripts fit and check them. Changing the mode rewrites every page and the pins below, so it goes with --repin and a golden re-baseline.",
+    "regular": { "dx": [0.194134, -0.001794, 0.000004], "dy": [1.603837, 0.00001, -0.001687] },
+    "small": { "dx": [0.121654, -0.001649, 0.000137], "dy": [1.43927, 0.000131, -0.00164], "scale": 0.81, "pages": [1, 2] },
+    "plain": { "radius": 6.44, "width": 0.75, "fill": "#231f20" }
   },
   "pages": [
     {

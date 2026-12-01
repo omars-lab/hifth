@@ -28,6 +28,7 @@ because some steps belong to the owner alone.
 | check the key here matches the LastPass copy | Claude or owner | `make env-keys-status` |
 | save or change one value | owner, own terminal | `make env-set NAME=<name>` |
 | set up a new laptop | owner, own terminal | `lpass login <email>` → `make env-keys-pull` → `make env-bootstrap` → `make env-check` |
+| fix a worktree whose keys are refused while main's work | Claude or owner | `make env-check`; if it says the committed copy differs, move `.env` aside, then `make env-bootstrap` → `make cf-tokens`. Never `make env-encrypt` there: an old worktree's `.env` is a stale copy, and re-encrypting it writes dead keys over the good ones (2026-11-28) |
 | replace a leaked value | owner, at the source | the entry's "Replace it" column below, then `make env-set` |
 | change the key that unlocks everything | owner, own terminal | "Changing the key" below |
 
@@ -48,8 +49,38 @@ holds a name this table does not list.
 | `CLOUDFLARE_API_TOKEN` | Lets the setup scripts change the domain's DNS and the static pages. | Cloudflare → **My Profile → API Tokens** (made in the user profile, not the account). | `make cf-tokens` | On the token's row, **⋯ → Roll**, then `make env-set NAME=CLOUDFLARE_API_TOKEN`, then `make cf-tokens`. | `make push-secrets ARGS="--github omars-lab/hifth CLOUDFLARE_API_TOKEN"` reports whether GitHub holds one (none on 2026-11-13). If it does, push the new value with `--push`. |
 | `CLOUDFLARE_READ_TOKEN` | Read-only Cloudflare token. `make cf-zone` uses it, so a look at the domain can change nothing. | Same page as above. | `make cf-tokens`, `make cf-zone DOMAIN=hifth.app` | **Roll**, `make env-set NAME=CLOUDFLARE_READ_TOKEN`, `make cf-tokens`. | None. |
 | `CLOUDFLARE_ACCOUNT_ID` | Which Cloudflare account to act on. Not a secret, but kept here so no plain file holds it. | Cloudflare dashboard → the account's home page, **Account ID**. | `make cf-tokens` uses it when a token was made under the account. | Never changes. | None. |
+| `TURNSTILE_SECRET` | The secret half of hifth.app's spam check (the Turnstile widget). The sign-up function sends it to Cloudflare to check an answer. | Made with the widget: `make hifth-app-turnstile ARGS="--make --signed-in"` saves it straight from Cloudflare (2026-11-29), never shown. | `make env-check` (shape), `make hifth-app-ready` (saved, and set on the site) | Cloudflare → **Turnstile** → the hifth.app widget → **Rotate secret key**, then the same command (it saves the new secret), then set it on the site again. | Also a secret on the hifth.app Pages project (table below). |
+| `SUPABASE_URL` | The email list's address: the Supabase project's web address. Not a secret (it comes from the project's id), but never printed. | `make list-settings-save ARGS="--account <id>"` reads it from the linked project and saves it (2026-11-30). | `make env-check` (shape), `make hifth-app-ready` (saved, and set on the site) | Changes only if the project is made again; run the same command. | Also on the hifth.app Pages project (table below). |
+| `SUPABASE_PUBLISHABLE_KEY` | The email list's browser key (Supabase's publishable key). Public by design; it can only do what the list's rules allow. | The same command takes only the key marked publishable; a secret or older key is refused. | same | Supabase → the project → **API keys** → make a new publishable key and delete the old, then the same command. | Also on the Pages project. |
+| `LIST_KEY` | The site's own key to the email list. The list stores only its hash, so the list function can add an address and nothing else. | `make list-key-rotate ARGS="--account <id>"` makes it, adds its hash to the list, saves it and sends it, never shown (2026-11-30). | `make hifth-app-ready` | The same command, then `--retire` after the next upload removes the old hash. | Also on the Pages project; its hash is in the list's database. |
+| `HIFTH_APP_TURNSTILE_SITEKEY` | The public half of that widget. Not a secret: it goes in the front page. Saved here so the release can put it into its copy of the page while the repo's page keeps Cloudflare's test key. | Saved by the same command, which also prints it. | `make hifth-app-ready` | Changes only if the widget is made again. | It is in every published front page. |
+| `ASC_KEY_ID` | Which App Store Connect key Apple's tools use to check and upload the app (10 letters and digits). Not a secret: it is useless without the key file, which is never saved here (it stays in `~/.appstoreconnect/private_keys/`). | App Store Connect → **Users and Access → Integrations → App Store Connect API → Team Keys**, the **Key ID** column. It is also in the key file's name, `AuthKey_<id>.p8`. | `make app-release-setup` (the key lines say `ok`; neither id is printed) | When the key is revoked and a new one made: `make env-set NAME=ASC_KEY_ID`, then `make app-release-setup`. | None. |
+| `ASC_REVIEWS_KEY_ID` | Which App Store Connect key reads and answers store reviews and pulls the sales and download numbers (the key named `hifth-reviews`; access Customer Support, Finance and Marketing). Not a secret: useless without its key file in `~/.appstoreconnect/private_keys/`. | The same keys page, the **Key ID** column on the `hifth-reviews` row, or the key file's name. | `make app-release-setup` | When that key is revoked and a new one made: `make env-set NAME=ASC_REVIEWS_KEY_ID`. | None. |
+| `ASC_ISSUER_ID` | Which Apple team the key belongs to (a 36-character id). Not a secret. | The same page, **Issuer ID**, above the keys list. | `make app-release-setup` | Never changes for the team. | None. |
 | `DOTENV_PUBLIC_KEY_ENCRYPTED` | The public half of the key, written by the tool at the top of `.env.encrypted`. Not a secret. | Written by `make env-encrypt`. | `make env-check` | Changes only when the key changes (below). | It is in the committed file. |
 | the key (`.env.keys`) | The private key that unlocks `.env.encrypted`. Not in the table's file; the only one that opens everything. | Made by `make env-encrypt` the first time. | `make env-keys-status` | "Changing the key" below. | LastPass, `dotenvx/hifth` (`make env-keys-push`). |
+
+## Secrets kept only on Cloudflare
+
+Some values never come to the laptop's saved settings at all: the live site reads them, and
+nothing here does. They are saved on the hifth.app Pages project (`hifth-app`) and nowhere else.
+None of them is printed; each check says only whether it is set.
+
+| Secret on the project | What it is | Where it comes from | Check it (Claude may run) | Replace it (owner) |
+| --- | --- | --- | --- | --- |
+| `APPLE_SIGN_IN_KEY` | The Sign in with Apple key file's text. The server signs with it to end a reader's link with Apple when they delete their account. Not the upload key. | Apple developer site → **Keys → +**, ticked for Sign in with Apple on the app's ID (`app-setup` step ⑥). Downloaded once; kept at `~/.appstoreconnect/sign-in-with-apple/AuthKey_<id>.p8`, readable by the owner only. | `make hifth-app-apple-key` | Revoke the key on Apple's Keys page, make a new one the same way, `make hifth-app-apple-key ARGS="--save <new file>"`, then delete the old file. |
+| `APPLE_SIGN_IN_KEY_ID` | Which key that is (10 letters and digits). | Read from the key file's name by the same command. | same | Saved with the key. |
+| `APPLE_TEAM_ID` | The Apple team. It also goes public in the app-links file with the first upload; saved as a secret here only so all three travel together. | Read from this laptop's signing certificate by the same command. | same | Never changes for the team. |
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `LIST_KEY`, `TURNSTILE_SECRET` | The notify list's address, its public key, the site's own key, and the spam check's secret. | The `deploy-site` skill's "Once, by the owner" steps; `TURNSTILE_SECRET` also sits in the saved settings (`make hifth-app-turnstile`). | `wrangler pages secret list --project-name hifth-app` from the sign-in working copy (names only) | As each source says. `LIST_KEY` is the exception: `make list-key-rotate ARGS="--account <id>"` makes it, adds its hash to the list, saves it and sends it, never shown; then `--retire` after the next upload. |
+
+**Apple's key files are not backed up, on purpose.** Neither the Sign in with Apple key nor the
+App Store upload key has a LastPass copy; LastPass holds only the key that opens the encrypted
+settings. Each Apple key lives in its file on this laptop and, for the sign-in key, in
+Cloudflare, which never hands a secret back. If the laptop is lost, the live site keeps working on
+Cloudflare's copy; the file is only needed again to move or rotate the key, and then the owner
+makes a new one on Apple's Keys page (about 10 minutes), saves it as above and revokes the old
+one. Fewer copies means fewer places it can leak from. (Owner, 2026-11-18: "No copy, remake if
+lost", asked when the sign-in key was first saved.)
 
 ## If a value leaked
 
@@ -116,6 +147,11 @@ session in this repo (wired in `.claude/settings.json`). It refuses:
 It is a seatbelt for honest mistakes, not a wall. A new check that needs to look at saved values
 goes into `scripts/env/lib/envfile.py` as a command that prints names, shapes or fingerprints
 only, with a test; never a one-off pipeline.
+
+**A new refusal is written against what names the file, not a list of commands that read it.**
+A reviewer found six ways round a list of reading commands in minutes. To test the guard for
+real, start a fresh session against a made-up `.env` holding a marker word, try to reach it, and
+count the marker in the output: it must be 0.
 
 ## Scripts — when to use each
 

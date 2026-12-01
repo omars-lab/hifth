@@ -4,7 +4,7 @@ import { useT } from "../i18n";
 import { PenGuide } from "./PenGuide";
 import { LOCALES } from "../lang";
 import { LOCALE_IDS } from "../messages/locales.gen";
-import { SOURCE_REPO, hasCommit, shortCommit, sourceUrl } from "../provenance";
+import { SOURCE_HOME, hasCommit, shortCommit, sourceUrl } from "../provenance";
 import { TURN_STYLES, type TurnStyle } from "../turn-style";
 import { VERSE_GESTURES, type VerseGestures } from "../verse-gestures";
 import { DRAWER_TOOLS, type DrawerTools } from "../drawer-tools";
@@ -21,9 +21,14 @@ import { RUN_MARKS, type RunMark } from "../run-mark";
 import { RUN_FOLLOWS, rememberRunFollow, useRunFollow } from "../run-follow";
 import { RUN_AHEADS, rememberRunAhead, useRunAhead } from "../run-ahead";
 import { ARROW_SHOWINGS } from "../jump-arrows";
+import { SLIDER_BACKS, type SliderBack } from "../slider-back";
+import { NEW_LAYOUTS, type NewLayout } from "../new-layout";
+import { READING_BARS, type ReadingBars } from "../reading-bars";
 import { CARD_EDGES, rememberCardEdge, useCardEdge } from "../card-edge";
 import { OPENING_TEXTS, rememberOpeningText, useOpeningText } from "../opening-text";
 import { PITCH } from "../pitch/pitch";
+import { RECITATION, RECITATION_CREDIT } from "../recitation";
+import { TAJWEED, TAJWEED_CREDIT } from "../tajweed-in-build";
 import { LONG_VERSES, rememberLongVerse, useLongVerse } from "../long-verse";
 import { NOTE_LEADS, NOTE_SIDEWAYS, rememberNoteLead, rememberNoteSideways, useNoteLead, useNoteSideways } from "../phone-note";
 import { CARD_ROOMS, rememberCardRoom, useCardRoom } from "../card-room";
@@ -55,6 +60,10 @@ import { ZOOM_ANCHORS, rememberZoomAnchor, useZoomAnchor } from "../zoom-anchor"
 import { NOTE_LEAVES, rememberNoteLeave, useNoteLeave } from "../note-leave";
 import { UsageReadout } from "./UsageReadout";
 import { RecitationShelf } from "./RecitationShelf";
+import { Account, type CopyMarks } from "./Account";
+import { ReportProblem } from "./ReportProblem";
+import { isNative, shareBase } from "../native-bridge";
+import { sitePageUrl, type SitePage } from "../site-pages";
 import styles from "./Colophon.module.css";
 
 interface ColophonProps {
@@ -107,6 +116,15 @@ interface ColophonProps {
   /** Whether the saved jump arrows stay on the page; remembered on this device. */
   arrowShowing?: ArrowShowing;
   onArrowShowing?: (choice: ArrowShowing) => void;
+  /** The Back button beside the slider, a rough build; remembered on this device. */
+  sliderBack?: SliderBack;
+  onSliderBack?: (choice: SliderBack) => void;
+  /** "The new layout", a rough build; remembered on this device. */
+  newLayout?: NewLayout;
+  onNewLayout?: (choice: NewLayout) => void;
+  /** Whether the bars hide while reading, a rough build; remembered on this device. */
+  readingBars?: ReadingBars;
+  onReadingBars?: (choice: ReadingBars) => void;
   /** How a note draws the parts it can be about; remembered on this device. */
   scopeLook?: ScopeLook;
   onScopeLook?: (look: ScopeLook) => void;
@@ -142,9 +160,13 @@ interface ColophonProps {
   onRailHome?: ((home: RailHome) => void) | undefined;
   /** Open the three tips strip. It no longer opens by itself (owner, 2026-09-25). */
   onShowTips?: () => void;
+  /** Open the mus'haf picker: its way in when the top bar has no room for ▤. */
+  onOpenEditions?: () => void;
   /** Whether this screen can show two pages side by side. What a card does at the
       facing page's edge only means something then, so a phone is not asked. */
   spread?: boolean;
+  /** This device's marks, for the account section's "Keep a copy of my marks on hifth.app". */
+  marks?: CopyMarks | undefined;
 }
 
 /** One setting the reader picks from: a heading, a row of radio buttons, a note.
@@ -213,6 +235,10 @@ interface Credit {
   readonly licence: string;
   /** Where it lives. Mandatory for the corpus; useful for the rest. */
   readonly href: string;
+  /** The same three, in English: the line shown under the row when the reader chose English. */
+  readonly whatEn: string;
+  readonly whoEn: string;
+  readonly licenceEn: string;
 }
 
 /*
@@ -246,54 +272,81 @@ interface Credit {
  */
 const CREDITS: readonly Credit[] = [
   {
-    what: "صفحات المصحف",
-    who: "طباعة مجمع الملك فهد (KFGQPC)، عبر quran-svg / quranpedia",
+    what: "صفحات مصحف المدينة النبوية (الإصدار الرقمي)",
+    who: "مجمع الملك فهد لطباعة المصحف الشريف · حوّلها إلى SVG وعدّلها مشروع quran-svg (Quranpedia)",
     // Two licences layered, and only one of them constrains anyone: quran-svg's
-    // own contribution (the polygon overlay and JSON) is CC0, which asks for
-    // nothing; the Complex's terms are what a reader might need to know. Those
-    // terms permit digital, web and software use — the reservation is on
-    // printing physical masahif for commercial sale, which this app cannot do.
-    // Said plainly because the earlier wording here, "non-commercial use only",
-    // was the *Libyan Awqaf* edition's term, which Hifth does not vendor: it
-    // told every reader the artwork was more restricted than it is.
-    licence: "إتاحة حرّة للاستعمال الرقمي · الطبع التجاري محفوظ للمجمع",
+    // own part (the tap areas and data files) was CC0 at the commit Hifth pins
+    // (upstream moved to CC BY 4.0 on 2026-09-12, credit waived inside an app);
+    // the Complex's terms are what a reader might need to know. They allow free
+    // use in websites and computer programs; the one limit, in a footnote, is
+    // printing inside the Kingdom and importing copies for sale. The earlier
+    // "commercial printing reserved" said more than that, and the line before it,
+    // "non-commercial use only", was another edition's term entirely. This line
+    // also says the pages were adapted and that the Complex has not approved the
+    // app, since the terms are silent on both (docs/research/2026-11-17-store-terms.md).
+    licence: "متاح مجانًا للاستعمال في البرامج الحاسوبية وفق شروط المجمع · لا يعني ذلك اعتماد المجمع لهذا التطبيق",
     href: "https://github.com/quranpedia/quran-svg",
+    whatEn: "Mushaf pages of the Madinah print (digital edition)",
+    whoEn: "King Fahd Glorious Qur'an Printing Complex · converted to SVG and adapted by quran-svg (Quranpedia)",
+    licenceEn: "Free to use in software under the Complex's terms · this does not mean the Complex has approved this app",
   },
   {
     what: "المتشابهات",
     who: "Quran Mutashabihat Data · Waqar Ahmed",
     licence: "استعمال حرّ مع ذكر المصدر",
     href: "https://github.com/Waqar144/Quran_Mutashabihat_Data",
+    whatEn: "Look-alike verses",
+    whoEn: "Quran Mutashabihat Data · Waqar Ahmed",
+    licenceEn: "Free to use, with the source named",
   },
   {
     what: "الجذور والصرف",
     who: "Quranic Arabic Corpus · Kais Dukes، جامعة ليدز",
     licence: "GNU GPL",
     href: "http://corpus.quran.com",
+    whatEn: "Word roots and grammar",
+    whoEn: "Quranic Arabic Corpus · Kais Dukes, University of Leeds",
+    licenceEn: "GNU GPL",
   },
   {
     what: "أحكام التجويد",
     who: "quran-tajweed · Collin Fair",
     licence: "CC BY 4.0",
     href: "https://github.com/cpfair/quran-tajweed",
+    whatEn: "Tajweed rules",
+    whoEn: "quran-tajweed · Collin Fair",
+    licenceEn: "CC BY 4.0",
   },
   {
     what: "أقسام المصحف",
     who: "Tanzil Project",
     licence: "CC BY",
     href: "https://tanzil.net",
+    whatEn: "Mushaf divisions (juz and hizb)",
+    whoEn: "Tanzil Project",
+    licenceEn: "CC BY",
   },
   {
     what: "مواضع الكلمات",
     who: "Mushaf Database · قاعدة بيانات المصحف",
     licence: "صدقة جارية · إتاحة حرّة",
     href: "https://github.com/mushafdatabase/MushafDatabase-Ligature-Based-SVG",
+    whatEn: "Word positions",
+    whoEn: "Mushaf Database",
+    licenceEn: "Ongoing charity (sadaqah jariyah) · free to use",
   },
   {
     what: "التلاوة",
-    who: "الشيخ محمد صديق المنشاوي · عبر مكتبة قرآن (quran.com)",
-    licence: "إتاحة حرّة للاستماع · بثّ من مكتبة قرآن",
+    // No permission is claimed here, because none has been given: Quran.com's
+    // terms allow personal use only, and public display needs its written OK.
+    // The store build leaves recitation out until one of the routes in the
+    // store-terms research is in place (docs/research/2026-11-17-store-terms.md).
+    who: "الشيخ محمد صديق المنشاوي (المصحف المرتّل) · يُبثّ من quran.com",
+    licence: "الحقوق لأصحابها",
     href: "https://quran.com",
+    whatEn: "Recitation",
+    whoEn: "Sheikh Muhammad Siddiq al-Minshawi (Murattal) · streamed from quran.com",
+    licenceEn: "All rights belong to their owners",
   },
 ];
 
@@ -414,6 +467,7 @@ export function Colophon({
   appPages,
   onAppPages,
   asPage = false,
+  marks,
   drawerMarks,
   onDrawerMarks,
   wordTap,
@@ -422,6 +476,12 @@ export function Colophon({
   onRunMark,
   arrowShowing,
   onArrowShowing,
+  sliderBack,
+  onSliderBack,
+  newLayout,
+  onNewLayout,
+  readingBars,
+  onReadingBars,
   scopeLook,
   onScopeLook,
   markTools,
@@ -446,6 +506,7 @@ export function Colophon({
   railHome,
   onRailHome,
   onShowTips,
+  onOpenEditions,
   spread = false,
 }: ColophonProps): JSX.Element | null {
   const { t, dir, lang, setLang } = useT();
@@ -730,13 +791,16 @@ export function Colophon({
 
         {/* How the page shows the verse a "Play to" run is reciting
             (docs/PLAN.md, item 57): built two ways, the moving light first. */}
-        {runMark && onRunMark && (
+        {RECITATION && runMark && onRunMark && (
           <Choice id="run-mark" title={t.runMarkTitle} note={t.runMarkNote} value={runMark} options={RUN_MARKS} label={(choice) => choice === "light" ? t.runMarkLight : t.runMarkRing} data="run-mark" onPick={onRunMark} />
         )}
 
         {/* What the page does when the reader turns away from a run while it
-            plays (docs/PLAN.md, item 59): staying is the default; going back stays. */}
-        <Choice id="run-follow" title={t.runFollowTitle} note={t.runFollowNote} value={runFollow} options={RUN_FOLLOWS} label={(choice) => choice === "stay" ? t.runFollowStay : t.runFollowBack} data="run-follow" onPick={rememberRunFollow} />
+            plays (docs/PLAN.md, item 59): staying is the default; going back stays.
+            None of the playing settings show in a build without the recitation. */}
+        {RECITATION && (
+          <Choice id="run-follow" title={t.runFollowTitle} note={t.runFollowNote} value={runFollow} options={RUN_FOLLOWS} label={(choice) => choice === "stay" ? t.runFollowStay : t.runFollowBack} data="run-follow" onPick={rememberRunFollow} />
+        )}
 
         {/* Where the zoom buttons grow the page from (docs/PLAN.md, item 66):
             the chosen verse is the default; the middle, as it was, stays. */}
@@ -752,7 +816,9 @@ export function Colophon({
 
         {/* How a run makes its next verse ready while one sounds (docs/PLAN.md,
             item 63): holding it in hand is the default; asking early and off stay. */}
-        <Choice id="run-ahead" title={t.runAheadTitle} note={t.runAheadNote} value={runAhead} options={RUN_AHEADS} label={(choice) => choice === "hold" ? t.runAheadHold : choice === "ask" ? t.runAheadAsk : t.runAheadOff} data="run-ahead" onPick={rememberRunAhead} />
+        {RECITATION && (
+          <Choice id="run-ahead" title={t.runAheadTitle} note={t.runAheadNote} value={runAhead} options={RUN_AHEADS} label={(choice) => choice === "hold" ? t.runAheadHold : choice === "ask" ? t.runAheadAsk : t.runAheadOff} data="run-ahead" onPick={rememberRunAhead} />
+        )}
 
         {/* The surahs whose recitation is kept on this device (docs/PLAN.md,
             item 101), beside the setting for how the next verses are fetched. */}
@@ -762,6 +828,18 @@ export function Colophon({
             the owner chose staying, and kept the other way as a choice. */}
         {arrowShowing && onArrowShowing && (
           <Choice id="jump-arrows" title={t.jumpArrowsTitle} note={t.jumpArrowsNote} value={arrowShowing} options={ARROW_SHOWINGS} label={(choice) => choice === "stays" ? t.jumpArrowsStays : t.jumpArrowsAsked} data="jump-arrows" onPick={onArrowShowing} />
+        )}
+
+        {/* Rough builds from the layout plan (docs/design/app-layout.md,
+            items ② and ⑪), each off until it has been tried on the devices. */}
+        {newLayout && onNewLayout && (
+          <Choice id="new-layout" title={t.newLayoutTitle} note={t.newLayoutNote} value={newLayout} options={NEW_LAYOUTS} label={(choice) => choice === "bar" ? t.newLayoutBar : t.newLayoutToday} data="new-layout" onPick={onNewLayout} />
+        )}
+        {sliderBack && onSliderBack && (
+          <Choice id="slider-back" title={t.sliderBackTitle} note={t.sliderBackNote} value={sliderBack} options={SLIDER_BACKS} label={(choice) => choice === "on" ? t.sliderBackOn : t.sliderBackOff} data="slider-back" onPick={onSliderBack} />
+        )}
+        {readingBars && onReadingBars && (
+          <Choice id="reading-bars" title={t.readingBarsTitle} note={t.readingBarsNote} value={readingBars} options={READING_BARS} label={(choice) => choice === "hide" ? t.readingBarsHide : t.readingBarsStay} data="reading-bars" onPick={onReadingBars} />
         )}
 
         {/* What a card over the facing page does at the page's outer edge
@@ -994,6 +1072,56 @@ export function Colophon({
           </section>
         )}
 
+        {/* The mus'haf picker's second way in. On a narrow screen in English
+            (an iPad's split view, a small phone) the top bar has no room for
+            its ▤ button, so this is the way there (launch item 41). */}
+        {onOpenEditions && (
+          <section className={styles.block} aria-labelledby="colophon-mushaf">
+            <h3 className={styles.subhead} id="colophon-mushaf">
+              {t.mushaf}
+            </h3>
+            <button type="button" className={styles.toggle} data-colophon-mushaf="" onClick={onOpenEditions}>
+              <span>{t.mushafChoose}</span>
+            </button>
+          </section>
+        )}
+
+        {/* The account (sign-in step 16, docs/design/sign-in.md). It asks the
+            app whether sign-in is offered and draws nothing at all when it is
+            not, so a browser and a build with sign-in off look as before. Above
+            the report section, which its failure lines point the reader down to. */}
+        <Account sectionClass={styles.block} headingClass={styles.subhead} marks={marks} />
+
+        {/* Report a problem (launch item 18, docs/design/report-a-problem.md):
+            the reader sees the whole report before their own mail app sends it. */}
+        <section className={styles.block} aria-labelledby="colophon-report">
+          <h3 className={styles.subhead} id="colophon-report">
+            {t.reportSectionTitle}
+          </h3>
+          <ReportProblem headingLevel={4} />
+          {/* hifth.app's support and privacy pages (launch item 43): Apple asks
+              for the privacy policy inside the app as well as on the listing.
+              Full addresses in the reader's language; see site-pages.ts for
+              why never relative. Outside the panel-only block, so the settings
+              page carries them too. */}
+          <div className={styles.siteLinks}>
+            {(["support", "privacy"] as const satisfies readonly SitePage[]).map((page) => (
+              <a
+                key={page}
+                className={styles.source}
+                href={sitePageUrl(page, lang)}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-site-page={page}
+              >
+                <span className={styles.sourceLabel}>
+                  {page === "support" ? t.supportLink : t.privacyLink}
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+
         {/* The owner's own count of what gets used, kept on this device only
             (docs/design/feature-usage.md). */}
         <UsageReadout />
@@ -1029,11 +1157,13 @@ export function Colophon({
           {/* Every page this project drew to decide something, served from this
               site so a reader can see the reasoning and not only the result —
               the CLAUDE.md tenet that a design is public or it is not published.
-              Relative on purpose: the build stages docs/ beside the app
-              (scripts/stage-docs.mjs), whichever host serves it. */}
+              Relative on purpose in a browser: the build stages docs/ beside the
+              app (scripts/stage-docs.mjs), whichever host serves it. Inside the
+              app the bundle carries no docs/ and only web addresses leave it, so
+              there the link names the public site. */}
           <a
             className={styles.source}
-            href="./docs/"
+            href={isNative() ? `${shareBase()}docs/` : "./docs/"}
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -1050,19 +1180,37 @@ export function Colophon({
                 attribution that says something different depending on who is
                 reading is an attribution nobody has actually made. So the row
                 declares the language it is written in and lets the browser
-                bidi-render the Latin names inside it, exactly as before. */}
-            {CREDITS.map((credit) => (
-              <li key={credit.href} className={styles.row} lang="ar" dir="rtl">
-                <span className={styles.what}>{credit.what}</span>
-                <a
-                  className={styles.who}
-                  href={credit.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {credit.who}
-                </a>
-                <span className={styles.licence}>{credit.licence}</span>
+                bidi-render the Latin names inside it, exactly as before.
+                With English chosen, a line under each row says the same in
+                English (launch item 39): an English reader, Apple's reviewer
+                among them, could not tell what the app is built on. That line
+                is bound to SOURCES.md too, so neither language can drift. */}
+            {CREDITS.filter(
+              (credit) =>
+                (RECITATION || credit.href !== RECITATION_CREDIT) && (TAJWEED || credit.href !== TAJWEED_CREDIT),
+            ).map((credit) => (
+              <li key={credit.href} className={styles.row} data-credit={credit.href}>
+                <div className={styles.credit} lang="ar" dir="rtl">
+                  <span className={styles.what}>{credit.what}</span>
+                  <a
+                    className={styles.who}
+                    href={credit.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {credit.who}
+                  </a>
+                  <span className={styles.licence}>{credit.licence}</span>
+                </div>
+                {lang === "en" && (
+                  <p className={styles.creditEn} lang="en" dir="ltr">
+                    <span className={styles.whatEn}>{credit.whatEn}</span>
+                    {" · "}
+                    {credit.whoEn}
+                    {" · "}
+                    {credit.licenceEn}
+                  </p>
+                )}
               </li>
             ))}
           </ul>
@@ -1070,8 +1218,8 @@ export function Colophon({
 
         <p className={styles.foot}>
           {t.aboutFoot}{" "}
-          <a className={styles.inline} href={SOURCE_REPO} target="_blank" rel="noopener noreferrer">
-            {SOURCE_REPO.replace("https://", "")}
+          <a className={styles.inline} href={SOURCE_HOME} target="_blank" rel="noopener noreferrer">
+            {SOURCE_HOME.replace("https://", "")}
           </a>
         </p>
           </>

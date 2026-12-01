@@ -60,6 +60,9 @@ Two ways to open the app: this laptop, `make pitch` then `http://localhost:7122/
 8. **Licensing questions** — the App Store, the page layout's licence, the third upstream source.
    Needs someone qualified to read licences; not needed for the pitch. Answers go into the
    decision records, not tests.
+   The licences of the outside sources we check ourselves against, and that our saved copies
+   of them hold no Qur'an text, are the ledger check `qul-rulers-terms-and-text-free` (10
+   minutes, signed in to the QUL site).
 
 9. **Pinch on a Mac trackpad, inside the Mac app.** `make app-run-mac ROUTE=/hafs-kfqc/p45`,
    then pinch on the page and on the two-page spread. Right: the page zooms under your
@@ -178,6 +181,57 @@ Two ways to open the app: this laptop, `make pitch` then `http://localhost:7122/
     common ones (fatha, kasra, damma, sukun, shadda, tanween) are settled; these were written
     without a hafiz to ask. Why not a machine: a test only proves each name is Arabic, not that it
     is the right Arabic. Corrections go in the word list, and the unit test on sign names keeps them.
+24. **Reading with the bars hidden, and the Back button, on a real iPad and phone.** In the info
+    panel switch "Bars while reading" to "Hide while I read" and "Back button beside the page
+    slider" to "On", then recite a page or two (`#/hafs-kfqc/p7`). Right for the bars: they leave
+    after a few quiet seconds, a tap brings them back, a swipe turns the page without bringing
+    them back, they stay with a pen in hand, and you find the slider again without thinking about
+    it. Say whether the page changing size as they come and go is welcome or throws your eye off
+    the line. Right for Back: after a jump by the slider, a juz mark or Go to, the button beside
+    the slider names the page you left and returns to it. Why not a machine: the tests prove the
+    rules; whether it feels right mid-recitation is a judgement. The findings so far are in
+    `docs/design/app-layout.md`, items ② and ⑪.
+25. **Saving, loading and following links in the sandboxed Mac app.** The Mac store build is
+    sandboxed: it may touch only the files the reader picks in the system's own windows. Open it
+    with `make app-run-mac CONFIG=Release`. Save the bookmarks from the bookmarks shelf to the
+    Desktop, then save them again over that same file; press the shelf's load button and pick it;
+    then press a link to the website (the colophon) and the "Report a problem" mail button.
+    Right: both saves land (the second replaces the first, with no "not permitted" message), the
+    shelf shows the bookmarks it loaded, the website opens in your browser and the mail opens in
+    Mail, never inside the app. Why not a machine: each step goes through a window that waits for
+    a real click on the laptop's own screen. The automatic walk already proved the sandboxed app
+    opens fresh with nothing left over and reaches the recitation over the network (launch item ⑧).
+26. **A hifth.app link opening the iPad app.** Only after hifth.app's first upload, and the
+    first store build is on the iPad (a test flight build, or one signed by the team). Apple can
+    take up to about a day to read the site's new file. In Notes or Messages on the iPad, write
+    `https://hifth.app/read/#/hafs-kfqc/2:255` and tap it. Right: the Hifth app opens at that
+    verse, not Safari. Then tap `https://hifth.app/` and `https://hifth.app/support`: those open
+    in Safari, since the app claims only the reader. Why not a machine: only Apple's servers
+    and a real device decide whether a link opens the app; the tests prove the site's file, the
+    app's permission and the app's reading of the link each on their own (launch item ⑨).
+27. **Clicking a juz mark on the page bar with a real mouse.** On the laptop, open
+    `#/hafs-kfqc/p7`, move the mouse to the page bar at the bottom and click "Juz 3", then
+    "Juz 30", the way you would to jump. Right: each click opens its juz on the first try, with
+    no hunting as the marks spread apart under the mouse. Why not a machine: a test's mouse
+    jumps straight to a point and often misses the mark, while a hand homes in; only a
+    hand can say whether the spread makes the marks hard to hit (page bar plan, open
+    question ①; backlog row pagebar-fisheye-marker-flees).
+28. **A recitation with the silent switch on, on a real iPhone or iPad.** Install the app from
+    this laptop, turn the silent switch on, open a verse and press play; then take a call while
+    it plays. Right: you hear it with the switch on, and it pauses for the call. Why not a
+    machine: the simulator has no silent switch, and only an ear can say it was heard (launch
+    item 12). Steps in the ledger: `silent-switch-recitation-heard`.
+29. **A crash report reaching "Report a problem" on a real iPad.** Run the app from Xcode on a
+    real iPad, have Xcode hand it a made-up crash report (Debug menu, Simulate MetricKit
+    Payloads), reopen the app and open Report a problem; later, once a test build is out, have a
+    tester's copy crash and send it. Right: the report shows in Report a problem, and the
+    tester's crash shows in the crash list. Why not a machine: only a real device receives
+    Apple's reports. Steps in the ledger: `device-crash-report-arrives`.
+30. **Twenty look-alike pairs against a printed mus'haf.** Take 20 of the pairs the app calls
+    look-alikes, look each up in a printed King Fahd Complex mus'haf (with a hafiz if you can),
+    and say whether a hafiz would really mix them up. Right: most are genuine look-alikes; every
+    verdict, right or wrong, is kept. Why not a machine: whether two verses are confusable is a
+    hafiz's judgement (30 to 45 minutes). Steps in the ledger: `edge-spot-audit`.
 
 ## Done
 

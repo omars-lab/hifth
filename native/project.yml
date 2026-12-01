@@ -27,12 +27,18 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    # Empty, except in the build made for the store: `make app-archive` sets
+    # it to STORE, which leaves out the launch settings the laptop's tools use
+    # (the probe, the picture, the forced look, the launch route and language).
+    # A plain Release build keeps them, because the reviewer walk drives one.
+    HIFTH_STORE_CONDITION: ""
   configs:
     Debug:
       SWIFT_OPTIMIZATION_LEVEL: "-Onone"
       SWIFT_ACTIVE_COMPILATION_CONDITIONS: "DEBUG"
     Release:
       SWIFT_OPTIMIZATION_LEVEL: "-O"
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(HIFTH_STORE_CONDITION)"
 
 targetTemplates:
   HifthApp:
@@ -43,7 +49,12 @@ targetTemplates:
           - "**/*.xcassets"
           - "Resources/*.plist"
           - "Resources/*.entitlements"
+          - "Resources/*.xcprivacy"
       - path: Hifth/Resources/Assets.xcassets
+        buildPhase: resources
+      # Apple's privacy file: no tracking, nothing collected. Apple refuses an
+      # upload without it; the release check reads it from the built app.
+      - path: Hifth/Resources/PrivacyInfo.xcprivacy
         buildPhase: resources
       # The web build, as a folder reference: nothing inside it is compiled or
       # renamed, and the scheme handler reads it by path at run time.
@@ -72,6 +83,9 @@ targets:
         # the developer certificate for a plugged-in iPad (make app-device-install).
         DEVELOPMENT_TEAM: ""
         CODE_SIGN_STYLE: Automatic
+        # Sign in with Apple and hifth.app links (launch item 9). Every signed
+        # build carries them, so a plugged-in iPad can try a link before upload.
+        CODE_SIGN_ENTITLEMENTS: Hifth/Resources/Hifth-iOS.entitlements
         # The plist goes through the C preprocessor, so a block in it can be
         # Debug only (Xcode's own per-key settings skip UIFileSharingEnabled).
         INFOPLIST_PREPROCESS: YES
@@ -95,6 +109,15 @@ targets:
         CODE_SIGN_IDENTITY: "-"
         CODE_SIGN_STYLE: Manual
         DEVELOPMENT_TEAM: ""
+      configs:
+        Release:
+          CODE_SIGN_ENTITLEMENTS: Hifth/Resources/Hifth-macOS-Store.entitlements
+          # The Mac store takes only sandboxed apps (launch item ⑧). The sandbox
+          # is on for Release only: Debug keeps the everyday app out of it, so
+          # the owner's saved notes stay in the folder they have always been in.
+          # The laptop's Release copy runs under its own id
+          # (com.bytesofpurpose.hifth plus ".release", given on the command line
+          # by the Mac commands), with its own data folder.
 
   # Pure-logic tests (route grammar, bundle paths, MIME table) run on the Mac:
   # no simulator to boot, seconds not minutes.

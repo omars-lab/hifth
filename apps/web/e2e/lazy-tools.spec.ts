@@ -38,6 +38,22 @@ const LATER = [
   "components/MovedCard.tsx",
   // Swapped for an empty stand-in when the build shows no commentary.
   "components/CommentarySheet.tsx",
+  // "Report a problem" (launch item 18): the "page stopped" card loads with the
+  // page, but its report panel is only needed once the card shows.
+  "components/ReportProblem.tsx",
+  "problem-report.ts",
+  // The account section (sign-in step 16) lives only in the info panel.
+  "components/Account.tsx",
+  "account.ts",
+  // The go-to box draws nothing until "/" or its button opens it.
+  "components/Jumper.tsx",
+  // The verse's "more" menu draws nothing until a press and hold opens it.
+  "components/VerseMenu.tsx",
+  // The Share button loads with the page; what its sheet holds, once it opens
+  // (item 24 of the launch list: room in the first download).
+  "components/ShareBody.tsx",
+  // The same for the tajweed switch and its colour key.
+  "components/TajweedLegend.tsx",
 ];
 
 /**
@@ -76,6 +92,19 @@ test.describe("Hifth · rarely used tools load when first opened", () => {
     expect(core, "core files still in the start-up script").toEqual([]);
   });
 
+  test("the first script carries no stand-in for module preloading", async ({ page }) => {
+    // Every browser the app is built for preloads modules on its own (Safari
+    // 17 and up, which iOS 17 and macOS 14 bring), so the build's stand-in for
+    // the ones that cannot was 0.2 KB of start-up for nobody. Its tell-tale is
+    // the scan it makes for the page's preload links. (The build's own loader
+    // also asks whether the browser can preload; that one stays.)
+    await page.goto("/");
+    const src = await page.locator('script[type="module"][src]').first().getAttribute("src");
+    const text = await (await page.request.get(new URL(src!, page.url()).href)).text();
+    expect(text.length, "the start-up script came back").toBeGreaterThan(10_000);
+    expect(text.includes('link[rel="modulepreload"]'), "the stand-in is in the start-up script").toBe(false);
+  });
+
   // Each opened by its own button, with the tools' file held back for a moment,
   // as on a slow connection the first time. The file is not asked for until the
   // button is pressed; the page must not move, nothing may spin, and the sheet
@@ -95,6 +124,16 @@ test.describe("Hifth · rarely used tools load when first opened", () => {
       name: "the edition picker",
       open: (p) => p.getByRole("button", { name: "المصحف", exact: true }).click(),
       sheet: (p) => p.getByRole("dialog", { name: "المصحف" }),
+    },
+    {
+      name: "the go-to box",
+      open: (p) => p.keyboard.press("/"),
+      sheet: (p) => p.getByRole("dialog", { name: "اذهب إلى" }),
+    },
+    {
+      name: "the tajweed colour key",
+      open: (p) => p.getByRole("button", { name: "مفتاح ألوان التجويد" }).click(),
+      sheet: (p) => p.getByRole("dialog", { name: "مفتاح ألوان التجويد" }),
     },
   ];
 

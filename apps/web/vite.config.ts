@@ -9,6 +9,7 @@ import { defineConfig, type Plugin } from "vite";
 import preact from "@preact/preset-vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { preloadScript } from "./src/lang-preload";
+import { classNamer } from "./src/class-names";
 import { devHubRoute } from "./src/dev/dev-hub";
 import { intentPictureRoute } from "./src/dev/intent-picture";
 import { LOCALE_IDS } from "./src/messages/locales.gen";
@@ -279,11 +280,23 @@ export default defineConfig({
     __PITCH__: JSON.stringify(Boolean(process.env.VITE_PITCH)),
     // The live commentary service's switch, the same way: on only when the build
     // names both the service and which of its tafsirs to show.
+    // Whether the build plays the recitation (src/recitation.ts). The App Store
+    // build sets VITE_NO_RECITATION, and the copy step checks the server's
+    // address really did drop out.
+    __RECITATION__: JSON.stringify(!process.env.VITE_NO_RECITATION),
+    // Whether the build carries the tajweed colours (src/tajweed-in-build.ts):
+    // off only in a store build made with NO_TAJWEED=1, the fallback if their
+    // data's permission does not come (app-store-launch ㊲).
+    __TAJWEED__: JSON.stringify(!process.env.VITE_NO_TAJWEED),
     __LIVE_TAFSIR__: JSON.stringify(
       Boolean(process.env.VITE_TAFSIR_QF_BASE && process.env.VITE_TAFSIR_QF_ID),
     ),
   },
-  plugins: [pageComments(), 
+  // Class names for the components' style files without the line number the
+  // default added: about 1,600 names in the start-up download. The namer
+  // refuses a build where two files would share a name. See class-names.ts.
+  css: { modules: { generateScopedName: classNamer() } },
+  plugins: [pageComments(),
     dropPrivateUnlessPitch(),
     commentaryOnlyWhenShown(),
     preloadReaderLanguage(),
@@ -442,13 +455,23 @@ export default defineConfig({
     // one thing terser's renaming could change. See trims.md, "Trimmed 2026-11-13 (2)".
     minify: "terser",
     terserOptions: { compress: { passes: 2 }, ecma: 2020 },
+    // No stand-in for browsers that cannot preload a module. Every browser the
+    // app is built for preloads on its own: the iPad and iPhone app needs
+    // iOS 17 and the Mac app macOS 14, both Safari 17, which added it; Firefox
+    // and Chrome have had it for years. The stand-in shipped in the start-up
+    // script anyway. A browser without it still loads every file, just without
+    // the head start. See trims.md, "Trimmed 2026-11-19".
+    modulePreload: { polyfill: false },
     rollupOptions: {
       output: {
         // Fold a tiny shared file (the plural helper every language file
         // uses) into one that is always loaded first, rather than ship it on
         // its own: each separate file is a round trip before the first paint.
         // `preloadReaderLanguage` refuses the build if one slips through.
-        experimentalMinChunkSize: 2048,
+        // 1024, not 2048 (2026-11-17, launch item 24): at 2048 the update
+        // watcher (pwa-update.ts), loaded only once the offline worker is up,
+        // was folded back into the start-up script, 0.3 KB gz of it.
+        experimentalMinChunkSize: 1024,
       },
     },
   },

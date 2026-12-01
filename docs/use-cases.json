@@ -1120,6 +1120,14 @@
         {
           "file": "apps/web/src/i18n.test.tsx",
           "test": "leaves no Arabic in the English chrome"
+        },
+        {
+          "file": "apps/web/e2e/chrome-fit.spec.ts",
+          "test": "the same, with the buttons in English"
+        },
+        {
+          "file": "apps/web/e2e/chrome-fit.spec.ts",
+          "test": "in English at 320 px, the mus'haf picker opens from the info panel"
         }
       ],
       "gap": "Two languages, and the second one is the author's second language. Nothing here judges whether the English reads well to a hafiz who uses it — only that it is English, complete, and has not leaked into the places that must stay Arabic."
@@ -1269,12 +1277,28 @@
         {
           "file": "apps/web/src/provenance.ts",
           "symbol": "SOURCE_REPO"
+        },
+        {
+          "file": "apps/landing/sources.html",
+          "symbol": "class=\"sources\""
+        },
+        {
+          "file": "apps/landing/ar/sources.html",
+          "symbol": "class=\"sources\""
         }
       ],
       "proof": [
         {
           "file": "apps/web/e2e/colophon.spec.ts",
           "test": "every source whose licence asks to be named is named, with its link"
+        },
+        {
+          "file": "scripts/landing-sources.test.mjs",
+          "test": "a missing source, a swapped licence and a wrong link are each refused"
+        },
+        {
+          "file": "scripts/landing-sources.test.mjs",
+          "test": "every source the licence file relies on is on the sources page, or says why not"
         },
         {
           "file": "apps/web/e2e/colophon.spec.ts",
@@ -1729,6 +1753,153 @@
       "gap": "Proven on this laptop only: hifth.app is not published yet (docs/issues.json, hifth-app-first-release)."
     },
     {
+      "id": "send-apple-only-the-build-we-checked",
+      "actor": "maintainer",
+      "goal": "Sign and send to Apple only the archive the release command made and checked, so a build made by hand, an older one, or one changed after its checks never reaches the store.",
+      "feature": "native-shell",
+      "code": [
+        {
+          "file": ".claude/skills/release-app/scripts/archive-receipt.mjs",
+          "symbol": "function check"
+        },
+        {
+          "file": "native/Makefile.native",
+          "symbol": "ARCHIVE_RECEIPT"
+        }
+      ],
+      "proof": [
+        {
+          "file": ".claude/skills/release-app/scripts/archive-receipt.test.mjs",
+          "test": "an archive with no receipt was not made by the archive command, and is refused"
+        },
+        {
+          "file": ".claude/skills/release-app/scripts/archive-receipt.test.mjs",
+          "test": "a file changed inside the app after the archive was made is refused"
+        }
+      ],
+      "gap": "The upload itself is not built yet; the receipt is checked where it will run (docs/issues.json, launch-archive-upload)."
+    },
+    {
+      "id": "answer-a-bad-version-without-a-new-build",
+      "actor": "maintainer",
+      "goal": "When a version on the store has a problem, change one small file on hifth.app so the apps ask readers on that version to update, show them a short notice, or switch off writing with the pencil or links from other apps, without waiting for Apple to review a new build, and without the file learning anything about the reader.",
+      "feature": "native-shell",
+      "code": [
+        {
+          "file": "native/Hifth/App/AppStatus.swift",
+          "symbol": "struct AppStatus"
+        },
+        {
+          "file": ".claude/skills/deploy-site/scripts/app-status.mjs",
+          "symbol": "function appStatusProblems"
+        }
+      ],
+      "proof": [
+        {
+          "file": "native/HifthTests/AppStatusTests.swift",
+          "test": "the shell reads the file once, after the page is ready, and shows what it says"
+        },
+        {
+          "file": "native/HifthTests/AppStatusTests.swift",
+          "test": "no file, or a page that is not the file, leaves the shell as it was"
+        },
+        {
+          "file": ".claude/skills/deploy-site/scripts/app-status.test.mjs",
+          "test": "a lowest version above the one being shipped is refused"
+        }
+      ],
+      "gap": "Proven against a made-up file on this laptop only: the real file goes online with hifth.app's first upload (docs/issues.json, hifth-app-first-release). The browser version does not read it."
+    },
+    {
+      "id": "switch-to-a-new-version-when-i-choose",
+      "actor": "hafiz",
+      "goal": "Reading in the browser version, be told in one line when a new version is ready and switch to it with one press at a moment I choose, landing on the same page, while a page I left open from before keeps working instead of breaking mid-revision.",
+      "feature": "offline-pwa",
+      "code": [
+        {
+          "file": "apps/web/src/pwa-update.ts",
+          "symbol": "function watchForUpdate"
+        },
+        {
+          "file": "apps/web/src/pwa-update.ts",
+          "symbol": "function applyUpdate"
+        },
+        {
+          "file": ".claude/skills/deploy-site/scripts/carry-previous.mjs",
+          "symbol": "function carryPrevious"
+        }
+      ],
+      "proof": [
+        {
+          "file": "apps/web/e2e/update-ready.spec.ts",
+          "test": "the reader is told, and Reload starts the new version on the same page"
+        },
+        {
+          "file": "apps/web/e2e/update-ready.spec.ts",
+          "test": "a second open tab is told too once the first one switches"
+        },
+        {
+          "file": ".claude/skills/deploy-site/scripts/carry-previous.test.mjs",
+          "test": "the live release's old files go into the new release beside the new ones"
+        }
+      ],
+      "gap": "The kept files are proven against a made-up live site; the real check is hifth.app's second upload, after the first (docs/issues.json, hifth-app-first-release). The apps from the store do not need this: their pages are packed inside them."
+    },
+    {
+      "id": "answer-store-reviews-only-with-the-owners-yes",
+      "actor": "maintainer",
+      "goal": "Read every store review on the laptop and answer it, so a reader who wrote in hears back, while nothing is posted without the owner's yes to those exact words and no reviewer's name or words reach the public repo.",
+      "feature": "native-shell",
+      "code": [
+        {
+          "file": ".claude/skills/store-feedback/scripts/store-reviews.mjs",
+          "symbol": "case \"post\""
+        },
+        {
+          "file": "scripts/lib/app-store-connect.mjs",
+          "symbol": "export function client"
+        }
+      ],
+      "proof": [
+        {
+          "file": ".claude/skills/store-feedback/scripts/store-reviews.test.mjs",
+          "test": "an answer is sent only after a yes, and only the words that got the yes"
+        },
+        {
+          "file": ".claude/skills/store-feedback/scripts/store-reviews.test.mjs",
+          "test": "pull keeps every page of reviews and prints only counts"
+        },
+        {
+          "file": ".claude/skills/understanding-processes/scripts/check-release-setup.test.mjs",
+          "test": "the reviews key in place passes, and its id is never printed"
+        }
+      ],
+      "gap": "No review exists until the app is in the store, so no answer has been posted yet."
+    },
+    {
+      "id": "count-downloads-without-watching-readers",
+      "actor": "maintainer",
+      "goal": "Know how many people download, update and download the app again, by device and country, from Apple's own daily reports, since the app itself counts nothing about its readers.",
+      "feature": "native-shell",
+      "code": [
+        {
+          "file": ".claude/skills/store-numbers/scripts/store-numbers.mjs",
+          "symbol": "export function summarize"
+        }
+      ],
+      "proof": [
+        {
+          "file": ".claude/skills/store-numbers/scripts/store-numbers.test.mjs",
+          "test": "summary counts this app's first downloads, updates and downloads again, by device and country"
+        },
+        {
+          "file": ".claude/skills/store-numbers/scripts/store-numbers.test.mjs",
+          "test": "a report without the columns this reads is refused, not miscounted"
+        }
+      ],
+      "gap": "Not run against Apple yet: it needs the vendor number, which only the owner can copy from App Store Connect."
+    },
+    {
       "id": "hear-when-the-mac-app-is-out",
       "actor": "hafiz",
       "goal": "Leave my email once, hear when the Mac app is out, and be able to take it off the list.",
@@ -1762,6 +1933,53 @@
         }
       ],
       "gap": "The list keeps nothing live yet: its database part is not pushed to the real Supabase project, the Pages secrets are not set, and no service sends the confirm email (docs/issues.json, notify-list-not-live; decision notify-list-sender)."
+    },
+    {
+      "id": "get-help-and-know-what-is-kept",
+      "actor": "hafiz",
+      "goal": "When something goes wrong, find out how to tell someone, in my own language, and read what the app keeps about me before I send anything.",
+      "feature": "hifth-app-site",
+      "code": [
+        {
+          "file": "apps/landing/support.html",
+          "symbol": "Sending a problem report from the app"
+        },
+        {
+          "file": "apps/landing/ar/support.html",
+          "symbol": "إرسال بلاغ عن مشكلة من التطبيق"
+        },
+        {
+          "file": "apps/landing/privacy.html",
+          "symbol": "id=\"problem-report\""
+        }
+      ],
+      "proof": [
+        {
+          "file": "apps/landing/lib/pages.test.mjs",
+          "test": "each support page names the app's report buttons by the words the app shows"
+        },
+        {
+          "file": "apps/landing/lib/pages.test.mjs",
+          "test": "both privacy pages cover the apps: the device, the recitation, the report and accounts"
+        },
+        {
+          "file": "apps/landing/lib/pages.test.mjs",
+          "test": "the English and Arabic privacy pages have the same sections, in the same order"
+        },
+        {
+          "file": "apps/web/src/components/Colophon.test.tsx",
+          "test": "in Arabic, links the Arabic support and privacy pages, opening outside the app"
+        },
+        {
+          "file": "apps/web/e2e/report-problem.spec.ts",
+          "test": "the support and privacy links stand apart from each other and from the report button"
+        },
+        {
+          "file": "apps/web/src/problem-report.test.ts",
+          "test": "takes the steps the app kept, and never which page they were on"
+        }
+      ],
+      "gap": "Live only once hifth.app is first published (docs/issues.json, hifth-app-first-release). The info panel's links to these pages are not yet looked at inside the iPad app itself."
     },
     {
       "id": "bring-my-marks-to-the-new-address",
@@ -1851,6 +2069,65 @@
         }
       ],
       "gap": "The jump tests run on a laptop in Chrome and on the phones, not in Firefox; the iPad waits for the owner's walk."
+    },
+    {
+      "id": "sign-in-so-my-marks-follow-me",
+      "actor": "hafiz",
+      "goal": "Let me sign in with my Apple account, without handing over my email, so the marks I make on my iPad are there on my phone too.",
+      "feature": "accounts",
+      "code": [
+        {
+          "file": "apps/landing/lib/apple-signin.mjs",
+          "symbol": "checkAppleNote"
+        },
+        {
+          "file": "apps/landing/lib/accounts.mjs",
+          "symbol": "signIn"
+        },
+        {
+          "file": "apps/landing/lib/sign-in-api.mjs",
+          "symbol": "handleSignIn"
+        }
+      ],
+      "proof": [
+        {
+          "file": "apps/landing/lib/sign-in-api.test.mjs",
+          "test": "the whole way: a word, then Apple's note, gives a session that finds the account"
+        },
+        {
+          "file": "apps/landing/lib/sign-in-api.test.mjs",
+          "test": "the sign-in reply carries the session and when it ends, nothing else"
+        },
+        {
+          "file": "apps/landing/lib/accounts.test.mjs",
+          "test": "the same Apple user signing in on a second device finds the same account, with its own session"
+        },
+        {
+          "file": "apps/landing/lib/accounts.test.mjs",
+          "test": "the database keeps only scrambled copies: no session and no one-off word in plain"
+        },
+        {
+          "file": "apps/landing/lib/accounts.test.mjs",
+          "test": "signing out on one device ends that session only"
+        },
+        {
+          "file": "apps/landing/lib/apple-signin.test.mjs",
+          "test": "a good note names the reader by Apple's lasting user number"
+        },
+        {
+          "file": "apps/landing/lib/apple-signin.test.mjs",
+          "test": "the email in a note is never handed on: only the user number comes back"
+        },
+        {
+          "file": "apps/landing/lib/apple-signin.test.mjs",
+          "test": "a note signed by a key that is not Apple's is refused"
+        },
+        {
+          "file": "apps/landing/lib/apple-signin.test.mjs",
+          "test": "a note whose one-off word does not match the one we handed out is refused"
+        }
+      ],
+      "gap": "The server side is built and tested: the check of Apple's note, accounts and sessions, and the three web addresses the app calls (switched off until the real database exists). Apple's sheet in the apps and marks following the reader are still to come (docs/design/sign-in.md, steps 6 to 21)."
     }
   ]
 }

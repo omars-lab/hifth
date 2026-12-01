@@ -115,7 +115,7 @@ export type { EditionCopy };
  *  these unions are declared by the components that own the behaviour, and an
  *  index into these records stops compiling the day one of them gains a case. */
 type Direction = "loop" | "earlier" | "later" | "root";
-type NoticeKind = "pack-gone" | "capped" | "install-ios" | "install-prompt";
+type NoticeKind = "pack-gone" | "update-ready" | "capped" | "install-ios" | "install-prompt";
 
 /** One coach card: the glyph belongs to the component, the words to the language. */
 export interface CoachStep {
@@ -166,6 +166,8 @@ export interface Strings {
   tipsSectionTitle: string;
   tipsShow: string;
   tipsNote: string;
+  /** The info panel's way to the mus'haf picker, for when the top bar has no room for ▤. */
+  mushafChoose: string;
   /** On/off, for the state word beside a two-state switch. */
   stateOn: string;
   stateOff: string;
@@ -211,6 +213,29 @@ export interface Strings {
   pageOfTotal(page: number, total: number): string;
   prevPage: string;
   nextPage: string;
+  /** The Back button beside the slider (slider-back.ts): with nowhere to go, and with a page to return to. */
+  sliderBack: string;
+  sliderBackTo(page: number): string;
+  /** A page number alone, in the reader's own numerals. */
+  pageNumber(page: number): string;
+  /** Settings: the Back button beside the slider. */
+  sliderBackTitle: string;
+  sliderBackOff: string;
+  sliderBackOn: string;
+  sliderBackNote: string;
+  /** Settings: "the new layout" (new-layout.ts). */
+  newLayoutTitle: string;
+  newLayoutToday: string;
+  newLayoutBar: string;
+  newLayoutNote: string;
+  /** The page turns' tooltips under the new layout, naming their key. */
+  prevPageKey: string;
+  nextPageKey: string;
+  /** Settings: whether the bars hide while reading (reading-bars.ts). */
+  readingBarsTitle: string;
+  readingBarsStay: string;
+  readingBarsHide: string;
+  readingBarsNote: string;
   /**
    * How much of the print is actually in this build. Loop 4b vendors the rest;
    * until then the slider spans 604 pages of which three exist, and saying so
@@ -269,6 +294,8 @@ export interface Strings {
   arrivedAyah(origin: "link" | "jump", label: string, page: number): string;
   rangeUnavailable: string;
   ayahUnavailable: string;
+  /** A link that names no page or verse there is (backlog app-link-it-cannot-place). */
+  linkNowhere: string;
   noConcordance: string;
   /** The footer's screen-reader-only summary of what the rail is offering. */
   railSummary(surah: string, links: number): string;
@@ -476,6 +503,30 @@ export interface Strings {
   >;
   dismissNotice: string;
   dismiss: string;
+
+  /* ---- the page stopped (components/PageStopped.tsx) ---------------------- */
+  pageStoppedTitle: string;
+  pageStoppedBody: string;
+  pageStoppedReload: string;
+
+  /* ---- report a problem (components/ReportProblem.tsx) -------------------- */
+  reportSectionTitle: string;
+  /** hifth.app's support and privacy pages, linked under the report (launch item 43). */
+  supportLink: string;
+  privacyLink: string;
+  reportOpen: string;
+  reportTitle: string;
+  reportBody: string;
+  reportTo: string;
+  reportTextLabel: string;
+  reportSend: string;
+  reportCopy: string;
+  reportCopied: string;
+  reportClose: string;
+  reportMailIntro: string;
+
+  /* The account section's words are not here: they load with the section
+   * itself (account-words.ts, sign-in ⑳), not with these start-up words. */
 
   /* ---- colophon ----------------------------------------------------------- */
   aboutTitle: string;
@@ -1277,7 +1328,7 @@ export interface Strings {
 }
 
 /** The reader's own calendar day for a moment, as the `YYYY-MM-DD` `longDay` reads. */
-function localDay(at: number): string {
+export function localDay(at: number): string {
   const d = new Date(at);
   const p = (v: number) => String(v).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
@@ -1344,6 +1395,8 @@ export function buildStrings(lang: Lang, m: Catalog): Strings {
     firstPage: (page) => m.firstPage({ page: n(page) }),
     lastPage: (page) => m.lastPage({ page: n(page) }),
     nearestPageN: (page) => m.nearestPageN({ page: n(page) }),
+    sliderBackTo: (page) => m.sliderBackTo({ page: n(page) }),
+    pageNumber: (page) => n(page),
     // Full speed is spelled `other`: ICU requires one, and a fifth case that
     // repeats it could drift from it.
     scrubSpeed: (speed) => m.scrubSpeed({ speed: speed === "full" ? "other" : speed }),
@@ -1469,6 +1522,11 @@ export function buildStrings(lang: Lang, m: Catalog): Strings {
         title: m["notices.pack-gone.title"],
         body: m["notices.pack-gone.body"],
         action: m["notices.pack-gone.action"],
+      },
+      "update-ready": {
+        title: m["notices.update-ready.title"],
+        body: m["notices.update-ready.body"],
+        action: m["notices.update-ready.action"],
       },
       capped: { title: m["notices.capped.title"], body: m["notices.capped.body"] },
       "install-ios": {

@@ -1,6 +1,24 @@
 import { describe, expect, it } from "vitest";
-import ar from "./ar.json";
-import en from "./en.json";
+import { EDITIONS } from "@hifth/core";
+import { EDITION_COPY } from "../editions";
+import startAr from "./ar.json";
+import startEn from "./en.json";
+
+// Every word a reader can see: the start-up words and every pack that loads
+// later (a folder of its own here; messages-compile.mjs, `packNames`). A pack
+// is held to the same rules, found by looking, so a new one cannot slip past.
+const PACKS = import.meta.glob<Record<string, string>>("./*/*.json", { eager: true, import: "default" });
+const inPacks = (locale: "en" | "ar") =>
+  Object.entries(PACKS)
+    .filter(([path]) => path.endsWith(`/${locale}.json`))
+    .map(([, words]) => words);
+const ar: Record<string, string> = Object.assign({}, startAr, ...inPacks("ar"));
+const en: Record<string, string> = Object.assign({}, startEn, ...inPacks("en"));
+
+it("finds the account section's words, which load on their own", () => {
+  expect(Object.keys(en)).toContain("accountTitle");
+  expect(Object.keys(ar)).toContain("accountTitle");
+});
 
 // Every string here is something a reader sees. Our own words for our own
 // plumbing do not belong in it: a hafiz should never need to know what a
@@ -43,6 +61,38 @@ describe("the words a reader sees", () => {
         .filter(([, text]) => PLUMBING[locale].test(text))
         .map(([key, text]) => `${key}: ${text}`);
       expect(offending).toEqual([]);
+    });
+
+    // The owner, 2026-11-16: a long dash "is a tell that AI was involved". A
+    // comma, a colon or a full stop says the same thing.
+    it(`${locale}: never use a long dash`, () => {
+      const offending = Object.entries(catalog as Record<string, string>)
+        .filter(([, text]) => /[–—]/.test(text))
+        .map(([key, text]) => `${key}: ${text}`);
+      expect(offending).toEqual([]);
+    });
+
+    // Walking the store build as Apple's reviewer would, 2026-11-17: three
+    // settings opened "A rough build to try". Apple turns down an app that
+    // carries temporary content or calls itself a demo (its rules 2.1 and 2.2),
+    // and the app is the same build a reader gets. "New." says what is true.
+    // The same walk: the tajweed button said "beta" and its key said "in beta".
+    // The honest part stays (no hafiz has checked it yet); the word goes.
+    it(`${locale}: never call a part of the app a rough build or a beta`, () => {
+      const rough = locale === "en" ? /\b(rough build|beta)\b/i : /نسخة أولية|تجريبي/;
+      const offending = Object.entries(catalog as Record<string, string>)
+        .filter(([, text]) => rough.test(text))
+        .map(([key, text]) => `${key}: ${text}`);
+      expect(offending).toEqual([]);
+    });
+
+    // The reason an edition cannot be opened yet is read in the editions list.
+    it(`${locale}: the editions list never uses a long dash`, () => {
+      const lines =
+        locale === "ar"
+          ? EDITIONS.flatMap((e) => [e.label, e.riwayah, e.reason ?? ""])
+          : Object.values(EDITION_COPY.en).flatMap((e) => Object.values(e) as string[]);
+      expect(lines.filter((text) => /[–—]/.test(text))).toEqual([]);
     });
   }
 });

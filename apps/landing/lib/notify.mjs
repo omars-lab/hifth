@@ -24,7 +24,7 @@ const DEFAULT_HOSTNAMES = ["hifth.app"];
 const MAX_EMAIL = 254;
 const CONFIRM_CODE = /^[0-9a-f]{48}$/;
 const LEAVE_CODE = /^[0-9a-f]{64}$/;
-const LIST_SETTINGS = ["SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "LIST_KEY"];
+export const LIST_SETTINGS = ["SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "LIST_KEY"];
 
 /** The email, trimmed and lower-cased, or null when it is not a plausible address. */
 export function cleanEmail(raw) {
@@ -123,7 +123,7 @@ const page = (lang, title, message, action) => `<!doctype html>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex" />
-  <title>${title} — Hifth</title>
+  <title>Hifth: ${title}</title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -136,7 +136,18 @@ ${action ? `    <form method="post" action="${escapeAttr(action.url)}"><button t
 </html>
 `;
 
-const HEADERS = { "cache-control": "no-store", "referrer-policy": "no-referrer" };
+// Not stored, not passed on to the next site (the link carries the reader's code), never framed
+// by another site, and nothing on the page may run a script: the pages are a heading, a line and
+// at most one button that posts back here. Cloudflare's _headers file does not reach answers made
+// here, so they carry their own (docs/design/hifth-app-security.md).
+const HEADERS = {
+  "cache-control": "no-store",
+  "referrer-policy": "no-referrer",
+  "content-security-policy":
+    "default-src 'none'; style-src 'self'; font-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+  "x-frame-options": "DENY",
+  "x-content-type-options": "nosniff",
+};
 
 function answer(request, status, key, lang = "en", action) {
   const [title, message] = WORDS[lang][key];
@@ -157,15 +168,16 @@ const hasListSettings = (env) => LIST_SETTINGS.every((k) => env?.[k]);
 /**
  * Calls one of the list's database functions. Returns its answer, or throws when the list could
  * not be reached or refused: a free Supabase project that has slept answers 503, and every such
- * failure is "please try again later" to the reader.
+ * failure is "please try again later" to the reader. The error carries the answer's `status`, so
+ * the daily tidy (tidy.mjs) can log it.
  */
-async function rpc(env, fetch, name, args) {
+export async function rpc(env, fetch, name, args) {
   const res = await fetch(`${String(env.SUPABASE_URL).replace(/\/+$/, "")}/rest/v1/rpc/${name}`, {
     method: "POST",
     headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({ p_key: env.LIST_KEY, ...args }),
   });
-  if (!res.ok) throw new Error(`list answered ${res.status}`);
+  if (!res.ok) throw Object.assign(new Error(`list answered ${res.status}`), { status: res.status });
   const text = await res.text();
   return text ? JSON.parse(text) : null;
 }

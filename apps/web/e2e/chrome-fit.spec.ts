@@ -1,5 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { pageNumber } from "./page-number";
+import { NEW_LAYOUT_KEY } from "../src/new-layout";
+import { SETTINGS_AT_KEY } from "../src/settings-at";
 
 /*
  * The chrome fits the phone — at every width a phone actually has.
@@ -33,6 +35,12 @@ import { pageNumber } from "./page-number";
 /** Phone widths, narrowest first. */
 const WIDTHS = [320, 360, 375, 390, 412, 430] as const;
 
+/**
+ * English adds 340: the width an iPad's split view gives an app on the
+ * narrow side (launch item 41). The narrowest is 320, which is already here.
+ */
+const WIDTHS_EN = [320, 340, 360, 375, 390, 412, 430] as const;
+
 /** Header box + the document's own overflow, in one round trip. */
 async function measure(page: Page) {
   return page.evaluate(() => {
@@ -50,16 +58,14 @@ async function measure(page: Page) {
   });
 }
 
-test.describe("Hifth · the chrome fits a phone", () => {
-  test("no horizontal overflow, and a constant header height, from 320 to 430", async ({
-    page,
-  }) => {
-    await page.goto("/#/hafs-kfqc/2:47");
+/** Every phone width: no sideways spill, and one header height throughout. */
+async function fitsAtEveryWidth(page: Page, lang: "ar" | "en") {
+    await page.goto(`/?lang=${lang}#/hafs-kfqc/2:47`);
     await expect(page.locator("main svg[role='group']").first()).toBeVisible();
 
     const heights = new Map<number, number>();
 
-    for (const width of WIDTHS) {
+    for (const width of lang === "en" ? WIDTHS_EN : WIDTHS) {
       await page.setViewportSize({ width, height: 844 });
       // One frame for the media queries to apply before measuring.
       await expect
@@ -82,6 +88,61 @@ test.describe("Hifth · the chrome fits a phone", () => {
     expect(Object.fromEntries(heights), "header height varies by viewport width").toEqual(
       Object.fromEntries([...heights.keys()].map((w) => [w, [...distinct][0]])),
     );
+}
+
+test.describe("Hifth · the chrome fits a phone", () => {
+  // The title stays as it always was: a use case names it (docs/use-cases.json).
+  test("no horizontal overflow, and a constant header height, from 320 to 430", async ({
+    page,
+  }) => {
+    await fitsAtEveryWidth(page, "ar");
+  });
+
+  // This ran in Arabic only until 2026-11-17, when a walk of the store build found
+  // the English top bar 82 px tall from 320 to 375 px (69 px wider than that) and
+  // spilling 13 to 17 px off the side at 320: the English name line, "Navigation
+  // for huffaz", wrapped onto a second line once the bar squeezed it. Now, on a
+  // narrow screen in English, the name line goes and so does the mus'haf button
+  // (the next test is its way back). Backlog: english-top-bar-320.
+  test("the same, with the buttons in English", async ({ page }) => {
+    await fitsAtEveryWidth(page, "en");
+  });
+
+  // The two settings that change what sits in the top bar: the settings behind
+  // one button, and the new layout that moves Go to and the page size onto the
+  // bottom bar. Each must fit in English as well as the default does
+  // (launch item 41, checked again 2026-11-17).
+  for (const [name, saved] of [
+    ["the settings behind one button", { [SETTINGS_AT_KEY]: "drawer" }],
+    ["the new layout", { [NEW_LAYOUT_KEY]: "bar" }],
+    ["both of those", { [SETTINGS_AT_KEY]: "drawer", [NEW_LAYOUT_KEY]: "bar" }],
+  ] as const) {
+    test(`in English with ${name}`, async ({ page }) => {
+      await page.addInitScript((pairs: Record<string, string>) => {
+        for (const [k, v] of Object.entries(pairs)) localStorage.setItem(k, v);
+      }, saved as Record<string, string>);
+      await fitsAtEveryWidth(page, "en");
+      // The setting really took: a pass with the default bar proves nothing.
+      const header = page.locator("header");
+      const drawer = SETTINGS_AT_KEY in saved;
+      const onBar = NEW_LAYOUT_KEY in saved;
+      await expect(header.getByRole("button", { name: "Reading settings" })).toHaveCount(drawer ? 1 : 0);
+      await expect(header.getByRole("button", { name: /^Go to/ })).toHaveCount(onBar ? 0 : 1);
+    });
+  }
+
+  // Where the mus'haf button steps aside, the picker is still one step away: the
+  // info panel, opened from the name, has "Choose the mus'haf".
+  test("in English at 320 px, the mus'haf picker opens from the info panel", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 844 });
+    await page.goto("/?lang=en#/hafs-kfqc/p7");
+    await expect(page.locator("main svg[role='group']").first()).toBeVisible();
+    // The bar's own button is out of the way here, not merely squeezed.
+    await expect(page.getByRole("button", { name: "Mus'haf", exact: true })).toBeHidden();
+
+    await page.locator("header button[aria-haspopup='dialog']").first().click();
+    await page.getByRole("button", { name: "Choose the mus'haf" }).click();
+    await expect(page.getByRole("dialog", { name: "Mus'haf" })).toBeVisible();
   });
 
   test("still fits with the widest page number the mushaf has", async ({ page }) => {

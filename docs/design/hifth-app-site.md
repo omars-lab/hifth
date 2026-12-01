@@ -17,6 +17,9 @@ place to hear when the Mac app is out. The pages, marks and look-alike jumps are
   sign-in button.
 - It is hosted on Cloudflare Pages, on the new account that holds hifth.app.
 
+**How it is kept safe** (what a visitor can send, what is checked, who can read the email list,
+where the keys live, and what is still open) is in [the site's security page](hifth-app-security.md).
+
 ## Open questions, and what would answer each
 
 ### ① Is hifth.app live, with the app at /read and the email form working? · **open**
@@ -37,11 +40,15 @@ and the hub lists it as a private, local-only page. A production build never inc
 the route serves that one page and nothing else from the repository. Draw or redraw it with
 `make intent`.
 
-### ③ What contact address does the privacy page give? · **open**
+### ③ What contact address does the privacy page give? · **fixed**
 
 The privacy page tells a reader how to have their email removed without the link in the email.
-It needs an address the owner reads. Until the owner picks one, the page shows a placeholder,
-and the site does not go live with it.
+It needs an address the owner reads. Until the owner picked one, the page showed a placeholder,
+and the release check refused it.
+
+Done 2026-11-14: the owner picked hello@hifth.app. Both privacy pages, English and Arabic, link
+to it, and a test holds both to it. The address has to exist in the owner's iCloud+ mail for
+hifth.app before the site goes live.
 
 ### ④ Has the release tool ever put hifth.app up? · **open**
 
@@ -64,12 +71,25 @@ since 2026-11-12 it names hifth.app.)
 What would answer it: `make hifth-app-publish` from a clean worktree at origin/main, ending in
 its own "live" line, and a look at hifth.app in Firefox and Chrome.
 
-### ⑤ Which spam-check key does the email form carry? · **open**
+### ⑤ Which spam-check key does the email form carry? · **answered**
+
+**Answered 2026-11-29.** The widget for hifth.app is made on the new account, with the wrangler
+sign-in named "hifth" (the saved key could not make widgets; the sign-in can). Its secret and its
+public site key are saved in the encrypted keys file and were never shown. The release puts the
+site key into its copy of the page and the secret into the site's settings.
 
 The front page carries Cloudflare's published test key for its spam check (Turnstile), which
 lets every robot through. The release check refuses it. The real key comes from the new
 Cloudflare account, when the owner makes the Turnstile widget for hifth.app. Its secret half
 goes in as a Pages secret, never in the repository.
+
+**How the real key gets in (2026-11-18).** The page in the repo keeps the test key, because the
+real widget answers only on hifth.app, so a real key in the repo would break the form on this
+laptop. Making the widget (`make hifth-app-turnstile ARGS=--make`) saves its public site key
+beside its secret, as HIFTH_APP_TURNSTILE_SITEKEY, and the release puts that key into its own
+copy of the page, in both languages. The release check still refuses a copy that kept the test
+key, so a release without the saved key cannot go up. `make hifth-app-ready` says whether the
+key is saved. What is left: the owner makes the widget.
 
 ### ⑥ Does the email form keep an address? · **open**
 
@@ -296,3 +316,85 @@ Done 2026-11-14 and looked at in Chrome and Firefox, on a laptop and a phone. Lo
 faults, each now held by a test. The panels group showed 9 of the page's 11 cards, missing the two
 marked pitch-only; they are now listed with a "pitch only" tag. A long group name was cut off; it
 now wraps. And on a phone the Menu button sat under the comment bar, so it moved to the top left.
+
+### ⑱ Does the app at hifth.app/read say where its scripts may come from? · **fixed**
+
+Yes, since 2026-11-15. The front pages, the privacy pages and the email pages already told the
+browser (since 2026-11-14) that scripts may come only from hifth.app itself and, on the front
+pages, from Cloudflare's spam check. If someone ever slipped a line of their own into one of
+those pages, the browser would refuse to run it. Every page, the app included, also refuses to be
+shown inside another site's frame and refuses a guessed file type.
+
+The app at /read/ now has a rule of its own. Scripts may come only from hifth.app, plus the one
+short script written into the app's page, which starts fetching the reader's language early.
+That script changes with every build, so the release writes its fingerprint into the rule, and
+refuses to upload a folder where the fingerprint is missing or does not match. The recitation may
+come from verses.quran.com; nothing else may come from another site, and there are no frames.
+
+What was looked at: the release folder served on this laptop with the rule on, in Chrome and
+Firefox. The pages drew, the recitation was fetched and played, the offline worker started, the
+language download started early, and the browser refused nothing. /read/index.html is answered by
+sending the reader on to /read/, so the rule always applies. The iPad and Mac apps load the same
+files from inside the app, without the site's headers, so the rule does not reach them and could
+not break them. Carrying marks from the old address passes them between two tabs, which the rule
+does not govern.
+
+On this laptop the script rule is left out of every page, because the local side bar and the
+comment button are written into each page directly. The release check serves the folder going up
+with the rule in place, and that is where it was looked at (front page, Arabic page, privacy page,
+the form sending, the spam check loading: no refusals).
+
+### ⑲ Is there a support page the App Store can link to? · **fixed**
+
+Yes, since 2026-11-17: hifth.app/support and hifth.app/ar/support, built by the App Store launch
+work (its item ⑳), with their own safety headers, a place in the release check's list and tests.
+They go live with hifth.app's first upload. What was asked for: Apple asks every app listing for a support address, a web page where a reader can find
+help or reach whoever makes the app. hifth.app names hello@hifth.app only on its privacy page.
+What would answer it: a short page at hifth.app/support, in English and Arabic like the others,
+that says how to get in touch, what to include when something goes wrong (the device, the page
+and what happened), and links the privacy page; with the same safety headers as the front pages,
+a place in the release check's list of pages that must be there, and a test. The plan for the
+App Store launch (a separate session, 2026-11-15) may take this over.
+
+### ⑳ Does the front-page work have a goal page of its own? · **open**
+
+No. The two goal pages are the Study Quran pitch and the App Store launch. The launch page names
+hifth.app's first upload as a step it waits on, but the rest of the front page (the sign-up form, the
+spam check, the list's daily clean-up, the "Hifth has moved" card, publishing from this laptop) sits
+under no goal. So a session working on the front page has nothing to read for what done looks like,
+and nothing records that the session is for the front page except the chat. The owner asked on
+2026-11-28 whether this session's goal was tracked; it was not.
+
+What would answer it:
+
+- **A goal page**, `.claude/goals/hifth-app.md`, with a row in the goals list. It is written
+  after the goal pages are reordered into one outline (another session, branch
+  `next-after-sign-in`), in that outline: a title that asks a question, then the tasks done and
+  open, then how we know the goal is met. The first upload's rows live on this page, and the
+  launch page keeps pointing at it as the step it waits on.
+- **A record of what each session is for.** It was chosen on 2026-11-12 to live in
+  `.claude/data/intent/sessions.jsonl`, written by the intent plugin, but the plugin has no code
+  for it yet and the file does not exist.
+
+### ㉑ Does Cloudflare add anything to the live pages that the site did not ship? · **open**
+
+Yes, found on the first look at the live site (2026-11-30): Cloudflare adds its own visitor-counting
+script (Web Analytics) to the pages it serves. The site's script rule blocks it, so nothing reaches
+Cloudflare, but every page logs an error in the browser's console, and the privacy page promises
+no tracking.
+
+What would answer it:
+
+- **Switch Cloudflare's automatic Web Analytics off for hifth.app** (a live setting, so the
+  owner's yes), rather than letting the script through.
+- **Name the script in the live check**, so the check fails if it ever comes back.
+
+What was done (2026-11-30, on the owner's yes): Cloudflare's switch was refused with the saved
+key, so the pages now say no-transform in their Cache-Control. Cloudflare's own help says it
+then leaves a page as sent and adds no script. The release refuses a page rule without it, and
+the live check asks for each page the way a browser does and fails on the script.
+
+After the upload (2026-11-30) the real pages were clean, but the "no page here" page still
+carried the script: Cloudflare answers an address with no page using its own caching header, so
+no-transform never reaches it. That page now carries its own script rule, which lets no script
+run, and a browser was seen refusing the script with it.

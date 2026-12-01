@@ -11,7 +11,17 @@ description: Release or publish Hifth's public site — hifth.app (front page pl
 make hifth-app-check      build, put the release folder together, refuse anything extra
 make hifth-app-publish    the check, then upload with the saved keys, then look at the live site
 make hifth-app-verify     look at the live site again, any time
+make hifth-app-put-back   the release just published is broken: put the one before it back
 ```
+
+**When a release is broken,** put the previous one back first and fix after.
+`make hifth-app-put-back ARGS=list` shows the finished uploads, newest first, with the live one
+marked. `ARGS="run --dry"` says which one it would put back and changes nothing. With no ARGS, it
+points hifth.app at the upload before the live one and checks the live app carries that upload's
+commit. Nothing is copied: Cloudflare keeps every upload. Each put-back goes one further back, and
+`ARGS="run --to <commit>"` picks one by its commit. Going forward again is a fix, a merge and
+`make hifth-app-publish`. A put-back changes only the site, never the iPad or Mac app, which has
+its own fix-in-a-hurry page (`understanding-processes/fix-in-a-hurry.md`).
 
 Run them with Node 22 on the path (`export PATH="$HOME/.nvm/versions/node/v22.22.3/bin:$PATH"`).
 Release after the merge, from a worktree switched to origin/main with nothing uncommitted. The
@@ -73,7 +83,10 @@ that the app carries this commit (in its main script or a script that one loads)
 for every development address (`live.mjs`, `DEV_PATHS`). Each must answer with an error, or with
 the same page as an address that cannot exist, never with content.
 
-**Try it before publishing** on Cloudflare's own local server, which behaves like the real host:
+**Try it before publishing** on Cloudflare's own local server, which behaves like the real host.
+This copy has no comment bar and no side bar. To look at the site or comment on it, use
+`make hifth-app-serve` (7124) instead. The `run-app` skill's "Which way to run it?" table sets
+every local way side by side.
 
 ```
 make hifth-app-check ARGS=--no-build
@@ -86,16 +99,88 @@ three entry files in `apps/landing/functions/api/` (sign up, confirm, leave). Th
 Supabase: the table and the three database functions the form calls are in
 `supabase/migrations/20261113000001_notify_list.sql`, with their checks in
 `supabase/tests/notify_list.test.sql`. The upload runs from `apps/landing/`; none of this is
-copied into the release folder, and `wrangler.toml` names no database (the check refuses one).
+copied into the release folder. `wrangler.toml` names one database, sign-in's accounts
+(binding `ACCOUNTS`, made 2026-11-18); the check refuses any other, so the list can never move
+back onto Cloudflare by accident. `wrangler pages dev` ignores that line, so a laptop trial of
+sign-in passes `--d1 ACCOUNTS=<local name>` and never touches the real one. On the laptop, Apple
+also refuses to hand its keys to that server, so a real note from Apple's sheet is refused there
+as "keys-unreachable" even when nothing is wrong; that is the laptop, not the code
+(`docs/issues/apple-keys-refuse-local-runtime.md`). Laptop tests use made-up keys instead, and
+the first real check of a note is the live site after the owner's upload.
 
+- **Before the first upload, and after each step below:** `make hifth-app-ready`. One line per
+  thing the upload needs, ✓ or ✗, with who does the missing ones: the Pages project and its live
+  branch, hifth.app attached and active, each site setting (names only), the spam-check widget,
+  whether the release can put the real spam-check key in (main's page keeps the test key; the
+  real one must be saved as `HIFTH_APP_TURNSTILE_SITEKEY`), and whether sign-in's code is on main
+  yet. Only live uploads are counted, not previews.
+  It cannot see the email list's tables on the real Supabase project, so it names that as the
+  owner's to confirm. First run 2026-11-18: project and the three Apple settings ✓; domain not
+  attached, the four email-form settings, the widget and the front page's key ✗.
 - **Once, by the owner** (it needs the database password; the `manage-database` skill's login
   check first):
   1. Push the migration to the real Supabase project, and store the hash of a new, real site key
      in the list's key table, as `supabase/seed.sql` does for the made-up local one.
-  2. Put four Pages secrets in: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `LIST_KEY` (that real
-     site key) and `TURNSTILE_SECRET`. Also the sender's settings, once the decision
+  2. Save `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `LIST_KEY` (that real site key) in
+     the keys file (`make env-set NAME=…`); Claude then sends them, with `TURNSTILE_SECRET`
+     (already sent 2026-11-29), through `make hifth-app-site ARGS="--account <id> --send …"`. Also the sender's settings, once the decision
      `notify-list-sender` is made.
   3. Add `SUPABASE_DB_URL` to the saved keys, so `make hifth-app-list-count` can count.
+  4. **The Sign in with Apple key** (sign-in step 12): make it on Apple's site
+     (<https://developer.apple.com/account/resources/authkeys/add>) as the `app-setup` skill's
+     step ⑥ says, field by field, keep the file in `~/.appstoreconnect/sign-in-with-apple/`, then in
+     your own terminal `make hifth-app-apple-key ARGS="--save <that file>"`. It saves three
+     secrets, `APPLE_SIGN_IN_KEY`, `APPLE_SIGN_IN_KEY_ID` and `APPLE_TEAM_ID`, and prints none of
+     them. Claude checks afterwards with `make hifth-app-apple-key`, which prints set or not set.
+  5. **Switch sign-in on**, after the first upload: `SIGN_IN=on` and
+     `APPLE_APP_IDS=com.bytesofpurpose.hifth` on the project (neither is secret). Until then the
+     sign-in addresses answer "not on yet", whatever else is set. That is only the server's
+     half. The store apps show Apple's button only once `apps/landing/app-status.json` lists
+     `"on": ["sign-in"]` (the names it accepts are `OFFERS` in
+     `.claude/skills/deploy-site/scripts/app-status.mjs`), so turn the server on first,
+     release, try it, then add the app's switch and release again. The try uses a build that
+     is not the store build, launched with `HIFTH_SIGN_IN_URL=https://hifth.app`: such a build
+     shows the button whenever it names a server, while the store build waits for the launch
+     file (`SignIn.offered` in `native/Hifth/Account/SignIn.swift`). Before the app's switch:
+     the account section's button may carry Apple's logo only from Apple's own artwork, which
+     is not in the repo yet (an owner question; backlog row `sign-in-apple-logo-artwork`).
+     Two things first, or readers'
+     links with Apple can never be cut and no sign-in can start (sign-in steps 13, 14 and 17):
+     - every file in `apps/landing/migrations/` is in the real accounts database, put in with
+       the owner's yes (0001 to 0003 are in as of 2026-11-18; a later file needs a new yes). `0002_apple_tickets.sql` holds Apple's cancel tickets;
+       `0003_sign_in_counts.sql` holds the count that limits how many sign-ins can be started,
+       and without it every sign-in fails at its first step;
+     - the owner has registered `https://hifth.app/api/sign-in/apple-notice` on Apple's developer
+       site as the address for Sign in with Apple's server-to-server notices, so Apple can say
+       when a reader has left. Apple's own steps (read 2026-11-18,
+       <https://developer.apple.com/help/account/capabilities/enabling-server-to-server-notifications/>):
+       Certificates, Identifiers & Profiles, Identifiers, pick the app's identifier, scroll to
+       Sign in with Apple, Configure, type the address, Done, then Save at the top right. It
+       takes one address, and only on the main app identifier.
+     And one thing soon after, which does not hold the switch up (sign-in step 17): the owner
+     adds the one free rate limiting rule on the hifth.app zone, so a single caller hammering
+     the sign-in start address is cut off at Cloudflare before our code or database is touched.
+     Cloudflare's own steps (read 2026-11-18,
+     <https://developers.cloudflare.com/waf/rate-limiting-rules/create-zone-dashboard/>): on the
+     zone's Security rules page, Create rule, Rate limiting rules; name it; Field "URI Path",
+     Operator "equals", Value `/api/sign-in/word`; With the same characteristics: IP; When rate
+     exceeds: 2 requests per 10 seconds; Then take action: Block, for 10 seconds; Deploy. The
+     free plan gives one rule with those 10-second periods. Only that one address: never
+     `/api/sign-in` as a whole, which would also catch delete my account and Apple's notices.
+     Be clear what it buys: it does not stop one caller keeping new sign-ins out (question ⑮ on
+     the sign-in page says why), and it does not cover the project's `pages.dev` address.
+     What it does buy: every ask runs our code, and the free plan runs it 100,000 times a day
+     before Cloudflare answers with its own error until midnight UTC. With the rule, one caller
+     gets about 17,000 asks a day through to that address.
+
+     And if the owner chooses to keep sign-in to invited testers (question ⑮, sign-in step 18):
+     the owner runs `make hifth-app-invites` in their own terminal. It shows each code once, to
+     hand to a tester, and one line starting `SIGN_IN_INVITES=`. The part after the `=` goes on
+     the project as the setting `SIGN_IN_INVITES` (not a secret: it holds scrambled copies of
+     random codes, never a code). From then on only someone with a code can start a sign-in.
+     Never run the command for the owner or read its output: the codes are theirs to hand out.
+     To add testers, run it again and add the new copies after a comma. Clearing the setting
+     does not close sign-in, it opens it to everyone; `SIGN_IN` is the switch that closes it.
 - **To try the form locally:** `supabase start` (in a scratch copy if the repo's own is busy, named
   by `SUPABASE_WORKDIR`), then `make hifth-app-serve`, and open http://127.0.0.1:7124/ (press C to
   leave a comment on the page). It reads the local list's address and key from `supabase status`
@@ -105,9 +190,115 @@ copied into the release folder, and `wrangler.toml` names no database (the check
   not open yet.
 - **To check the database's own rules:** `make notify-db-test` against the local copy.
 
+**The list's daily tidy** (`apps/landing/tidy/`, backlog row `notify-list-keep-awake`). A small
+Cloudflare Worker with no web address runs once a day at 04:17 UTC. It calls one database
+function, `notify_tidy`, that deletes addresses left unconfirmed for over 7 days and returns how
+many went. The daily call also keeps Supabase's free plan from pausing the database after a week
+with no use. Its log line carries only that count (`ev=tidy_ok removed=N`), never an address.
+
+- **To try it on this laptop:** start a local copy with its web interface on, then
+  `make hifth-app-tidy-try`. The repo's own copy has the web interface off on purpose (it also
+  holds the outside library's store), so use a scratch copy: copy `supabase/` into a scratch
+  folder, set `[api] enabled = true` and a `project_id` and ports of its own there, run
+  `supabase --profile ~/.supabase/profiles/hifth.yaml --workdir <scratch> start`, and pass `SUPABASE_WORKDIR=<scratch>`. It runs the real
+  Worker in Cloudflare's local runner, presses its timer once, and prints the count.
+- **Putting it live, by the owner** (deploying needs the owner's OK; not done yet):
+  1. Push the database change `supabase/migrations/20261119000001_notify_tidy.sql` to the real
+     project, with the list's other changes.
+  2. Set the Worker's three secrets: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `LIST_KEY`,
+     the same values the Pages project holds (`wrangler secret put <name>` in
+     `apps/landing/tidy/`, through dotenvx, on the hifth account).
+  3. `wrangler deploy` in `apps/landing/tidy/`, then the next morning read the first run's line
+     in the Worker's logs: `ev=tidy_ok removed=N`. A `tidy_skipped` line names a missing secret;
+     `tidy_failed status=…` is the database's answer.
+
+**Backing up what readers gave us** (launch item ㉘). Two stores hold readers' data: the Mac-app
+list in Supabase, and accounts on Cloudflare once sign-in is merged. Supabase's free plan keeps
+no backups at all (`docs/research/app-launch/research.md`, question 1), and Cloudflare's own undo
+for its databases lives inside the same account, so `make hifth-app-backup` copies both to this
+laptop. Short version:
+
+- **Practise first, on made-up rows:** `make hifth-app-backup-drill` (Docker running). It starts a
+  throwaway Postgres 17, applies the list's migration, adds three made-up people, copies them,
+  puts the copy into an empty database and counts them. For accounts it does the same with
+  wrangler's local database and sqlite. Before sign-in is merged, point it at the sign-in branch's
+  tables: `ARGS="--accounts-migrations ../hifth-auth/apps/landing/migrations"`.
+- **A real copy waits on the owner's yes**, and so does running it on a schedule.
+  `make hifth-app-backup` needs `SUPABASE_DB_URL` in the saved keys, and for accounts, the site's
+  `wrangler.toml` naming the database.
+- **How old is the last copy?** `make hifth-app-backup-status`, which fails past two days.
+
+What is copied and what is not: only `notify.people` from the list (the site's key stays out),
+and `accounts`, `apple_tickets` and `marks_copies` from accounts (sign-in sessions and one-time
+words are left out, since a reader can sign in again). The readers' kept copies of their marks
+reach the real database only on the owner's yes (sign-in ㉑); until then a copy says
+`ev=table_not_yet tables=marks_copies` and copies the rest. A copy counts only when it is whole: a Postgres copy
+must end with its "dump complete" line, an accounts copy must be whole statements, and each
+table's rows must match a count asked of the store itself. Copies go to
+`~/Library/Application Support/hifth-backups/copies/` (or `--out`), one folder per run, owner-only,
+and never inside a git checkout; the newest 30 runs are kept. Only counts reach the screen or the
+log, never a row.
+
+**Every table is decided.** Each store's tables are listed in the script as copied or left out,
+with the reason. Before each copy the script asks the store which tables it has, and stops if one
+is on neither list. So a new migration that adds a table (say, readers' marks) stops the next
+backup until someone adds the table to one list or the other, in the same change as the migration.
+A test also reads every accounts migration in the checkout and fails the commit when one makes a
+table on neither list, so this is caught before the backup ever runs.
+A reader signing up during a copy makes the copy and the count differ, so a mismatch is tried once
+more before it counts as a failure. The list's saved address must be the direct or session one
+(port 5432); `pg_dump` cannot work through Supabase's pooler on port 6543, and the script says so.
+
+**Putting a real copy back** (with the owner, never alone; only counts on screen):
+
+1. Pick the run folder under `copies/` and check its `manifest.json` says `ok: true`.
+2. **The list:** make the empty table first by applying the list's migration to the new database
+   (`supabase/migrations/*_notify_list.sql`), then load `list.sql` with `psql -f`. Count
+   `notify.people` and compare with the manifest. The site's key is not in the copy, so make a new
+   one as the list's setup steps say.
+3. **Accounts:** apply the migrations to the empty database (`wrangler d1 migrations apply`),
+   then load `accounts.sql` with `wrangler d1 execute <name> --file accounts.sql`. Count
+   `accounts`, `apple_tickets` and `marks_copies` and compare. Sign-ins were not copied, so every
+   reader signs in again once; their account and their kept marks are still theirs.
+4. Write down in launch item ㉘ when it was done and the counts.
+
+The first real copy is also the first test of the real path (the real address, the site's own
+Cloudflare settings), so run it with the owner watching.
+
 The site has no `_redirects` file on purpose: Cloudflare ignored the app's catch-all rule under
 `/read/` as an endless loop, and the app needs none, since it keeps its place after the `#`.
-Cloudflare also serves `privacy.html` at `/privacy`, so `_headers` names that address.
+Cloudflare also serves `privacy.html` at `/privacy`, `sources.html` at `/sources` and
+`support.html` at `/support`, so `_headers` names those addresses.
+
+To see which answers really get the `_headers` rules, serve the exact release folder with
+`wrangler pages dev` (the `run-app` table has the line) and read each address's headers with
+`curl -sI`. Cloudflare adds them to the files it serves, not to the answers the server code
+writes, and only this showed it (2026-11-15).
+
+The app's pages carry small scripts whose words change with every build. Their safety rule in
+`_headers` holds a gap, `{app-inline-scripts}`, that the release fills with each script's
+fingerprint, and the release refuses the folder if the gap is left unfilled
+(`scripts/shipped.mjs`). That keeps `unsafe-inline` out without copying a fingerprint by hand;
+use the same gap for a new page script.
+
+**The support page** (`support.html`, `ar/support.html`) is the address the store listing gives
+for help. It says how to send a problem report from the app, naming the buttons by the words the
+app shows (`apps/landing/lib/pages.test.mjs` reads them from the app's message files, so a
+renamed button fails the test), and lists the problems we know about. **When a fault a reader can
+meet opens or closes, update that list in both languages in the same change.** A release missing
+either copy is refused.
+
+**The privacy page** covers the apps as well as the list: what stays on the device, the
+recitation fetch, the problem report, and accounts. Both copies must have the same sections in the
+same order (the same test). When the app starts sending or fetching anything new, say so here in
+the same change, and check Apple's privacy file (`native/Hifth/Resources/PrivacyInfo.xcprivacy`)
+still agrees.
+
+**The sources page** (`sources.html`, `ar/sources.html`) names every outside source the app is
+built on, with its terms and a link. It is written by hand, and `scripts/landing-sources.test.mjs`
+holds both copies to `SOURCES.md` row for row, and refuses a short name `LICENSES.md` uses that the
+page leaves out. A release missing either copy is refused. To change a source, change
+`SOURCES.md` first, then both pages until that test passes.
 
 ## Rules
 
@@ -116,21 +307,56 @@ Cloudflare also serves `privacy.html` at `/privacy`, so `_headers` names that ad
   because otherwise wrangler would fall back to its own login, which is the other account.
 - **First time on a laptop:** `lpass login` (the owner), then
   `make env-keys-pull && make env-bootstrap`. Prove the keys with `make cf-tokens`.
+- **Commands typed by hand use the `hifth` sign-in.** The publish scripts use the saved keys.
+  Any other `wrangler` command (looking at a deployment, reading logs) uses a sign-in, and
+  wrangler's own `default` sign-in is the other account. So this laptop has a second sign-in
+  named `hifth` (made 2026-11-16 with `wrangler auth create hifth`, which opens the browser for
+  the owner), tied to folders. Things to know, each checked on wrangler 4.131:
+  - It is tied one folder at a time. A new working copy beside the main checkout does **not**
+    pick it up and silently uses `default`. Tie each new one:
+    `wrangler auth activate hifth <folder>`. `wrangler auth list` shows which folders are tied.
+  - `wrangler auth …` refuses to run while a saved key is loaded ("Cannot manage auth profiles
+    while CLOUDFLARE_API_TOKEN is set"). The main checkout's `.env` loads one, so run those
+    commands from a folder with no `.env`, with the key unset in that shell, and pass the
+    folder to tie as the last word.
+  - To see which sign-in a folder uses: `wrangler whoami` there prints "Active profile: hifth".
+    In the main checkout the saved key wins over the sign-in, which is what the scripts want.
+  - Cloudflare marks these commands experimental, so check `wrangler auth --help` if one fails.
+- **Deleting a folder Finder is writing to.** Removing the old release folder failed with
+  "directory not empty" while Finder kept adding `.DS_Store` to it, and retrying never wins.
+  Move the folder aside first, then delete the moved copy (`docs/issues/old-folder-written-to-while-deleted.md`).
+- **A list drawn from a page, counted against the page.** The dev side bar listed 9 panels
+  where the features page showed 11, because it matched a card's class exactly and two cards
+  carry a second class. Before calling such a list done, count what the page shows and what
+  the list shows.
 - **The Cloudflare Pages project** is `hifth-app` unless `HIFTH_APP_PAGES_PROJECT` says otherwise.
 
 ## Scripts — when to use each
 
 | Script | What it does | When to reach for it | Command |
 |---|---|---|---|
-| `scripts/release-hifth-app.mjs check` | Builds (make site), puts the release folder together in `apps/landing/dist/`, and refuses it if it holds anything extra or the commit is not releasable | Before every release; to see what would go up | `make hifth-app-check` (`ARGS=--no-build` checks the last build) |
-| `scripts/release-hifth-app.mjs prepare` | Builds and checks the release folder like `check`, without asking for a merged commit (what would stop a release is listed, not refused). After the check, it adds the local-only side bar (see `dev-sidebar.mjs`), every design page and written note under `/docs/design/`, and the features page from `../hifth-walk/.dev-hub` under `/dev-hub/` when that folder is there. It clears the old folder by moving it aside first, because Finder can write into a folder while it is being deleted | First half of looking at hifth.app on this laptop | `make hifth-app-serve` runs it (`ARGS=--no-build` reuses the last build) |
+| `scripts/release-hifth-app.mjs check` | Makes a clean copy of main as GitHub has it in a scratch folder (no ignored files, so no private pitch folder, and nothing uncommitted), installs its packages, builds it (make site), puts the release folder together there, and refuses it if it holds anything extra | Before every release; to see what would go up | `make hifth-app-check` (`ARGS=--no-build` looks at this laptop's last build instead, as a look only) |
+| `scripts/release-hifth-app.mjs prepare` | Builds and checks the release folder like `check`, without asking for a merged commit (what would stop a release is listed, not refused). After the check, it adds the local-only side bar (see `dev-sidebar.mjs`), every design page and written note under `/docs/design/`, and the features page from `../hifth-walk/.dev-hub` under `/dev-hub/` when that folder is there. It leaves the script rule (`Content-Security-Policy`) out of the local copy's `_headers`, because the side bar and the comment button are written into each page and the rule would block them; to look at the pages with the rule on, serve the folder `check` builds (`cd apps/landing && wrangler pages dev dist`). It clears the old folder by moving it aside first, because Finder can write into a folder while it is being deleted | First half of looking at hifth.app on this laptop | `make hifth-app-serve` runs it (`ARGS=--no-build` reuses the last build) |
 | `scripts/release-hifth-app.mjs serve --port N` | Serves the prepared folder with Cloudflare's local server, the spam check's always-pass test keys, and the local Supabase list when one is running | Second half; `make hifth-app-serve` has the comment server start it behind itself, so http://127.0.0.1:7124 has the Comment button | `make hifth-app-serve` |
-| `scripts/release-hifth-app.mjs publish` | The check, then `wrangler pages deploy` with the saved keys, then verify | To release hifth.app | `make hifth-app-publish` |
+| `scripts/release-hifth-app.mjs publish` | The check, then keeps the live release's app files (`carry-previous.mjs`), then `wrangler pages deploy` from the clean copy with the saved keys, then verify | To release hifth.app | `make hifth-app-publish` (`ARGS=--no-carry` for the very first upload only, when nothing is live yet) |
+| `scripts/carry-previous.mjs` | Reads the list of app files the live site's offline worker holds, and copies into the new release each script or style the new build no longer has, so a page a reader opened before the upload keeps working (launch item ㉔). Only the live release's own list is read, so a file is kept one release, then goes. Refuses the upload if the live site answers but a file cannot be fetched, or comes back as a page | Changing how old files are kept across a release | imported by `publish`; tests: `node --test .claude/skills/deploy-site/scripts/carry-previous.test.mjs` |
+| `scripts/release-source.mjs publish --to <repo>` | Puts the source of one release in the public source repo: one commit holding exactly the released commit's files, on top of the release before it, tagged `release-<first 12 of the commit>`, signed by the project, never carrying this repo's history. A release that is already public is left alone, even an older one, and the branch and tag go up together | Before each release's upload, for the commit that release built, once the repo is private and the public source repo exists (waits on the owner; docs/design/laptop-publish.md). The app links that tag only when `SOURCE_COPY` in `apps/web/src/provenance.ts` is set | `make hifth-app-source TO=<repo> COMMIT=<released commit>`; tests: `node --test .claude/skills/deploy-site/scripts/release-source.test.mjs` |
+| `scripts/put-back.mjs` | Asks Cloudflare which upload of the site is live, and points hifth.app at the finished production upload before it (Cloudflare's "rollback"), then looks at the live site for that upload's commit. Previews never count. `list` shows the uploads; `run --dry` names the one it would put back; `run --to <commit>` picks one by the first 7 or more characters of its commit. Refuses unless the saved token and account id are loaded, and prints neither | The release just published is broken, before the fix is ready | `make hifth-app-put-back` (`ARGS=list`, `ARGS="run --dry"`, `ARGS="run --to <commit>"`); tests: `node --test .claude/skills/deploy-site/scripts/put-back.test.mjs` |
 | `scripts/release-hifth-app.mjs verify` | Looks at the live site as a reader's browser does | After a release; when someone asks if hifth.app is live | `make hifth-app-verify` (`ARGS="--url https://x.pages.dev"` for a preview) |
 | `apps/web/e2e/landing-shots.spec.ts` (a Playwright file, not a script here) | Builds the plain public app and photographs it for the front page: the laptop, phone and iPad-with-pen views and one picture per feature, into `apps/landing/shots/` as JPEGs. Each picture checks the screen shows what it is meant to before it is taken. Never from the pitch build | After a change to how the app looks that the front page's pictures show; before a release that changes the front page | `make landing-shots` |
 | `scripts/list-count.mjs` | Asks the Supabase database how many people are on the Mac-app list and how many still have to confirm, and prints those two numbers only; an answer holding anything else is refused. The password goes in the environment, never on the command line | When someone asks how many signed up; after a sign-up test on the live site | `make hifth-app-list-count` (`ARGS=--local` for the copy on this laptop) |
+| `scripts/first-upload.mjs` | Says whether hifth.app is ready for its first upload, one ✓ or ✗ line per need, from Cloudflare (with the saved keys) and from origin/main. Prints names and set or not set, never a value, token, account or database address | Before walking the owner through the first upload, and after each step they finish | `make hifth-app-ready`; tests: `node --test .claude/skills/deploy-site/scripts/first-upload.test.mjs` |
+| `scripts/invite-codes.mjs` | Makes invite codes for sign-in's tester stage (16 letters and digits each, 80 random bits) and prints them once, with the one line for the `SIGN_IN_INVITES` setting, which holds only their scrambled copies. Saves nothing. It shares the code's rules with the server (`apps/landing/lib/invites.mjs`) | The owner, in their own terminal, when testers are invited or more are added. Claude never runs it for real codes | `make hifth-app-invites` (`ARGS="--count 12"`); tests: `node --test .claude/skills/deploy-site/scripts/invite-codes.test.mjs` |
+| `scripts/site-setup.mjs` | Sets up hifth.app's project before the first upload, with the saved keys: `--attach` attaches hifth.app (once), `--point` points hifth.app's own address at the project (a proxied CNAME in place of its old address records; mail and other names are left alone, and the old records are printed first so they can be put back), `--send NAME,…` sends saved settings as secrets (only the email form's four), and with neither it says how the domain stands and which of the four are set. `--account <id>` is required and must equal the saved account id, or nothing is called. Prints names, set or not set, and Cloudflare's error codes only. `--no-counting` switches off Cloudflare's automatic visitor counting for hifth.app (the saved key was refused for it on 2026-11-30, so the pages' no-transform header does the job; this is the second way). First run 2026-11-29 attached hifth.app and set the spam check's secret | Once before the first upload, on the owner's yes; again when the list's three settings are saved | `make hifth-app-site ARGS="--account <id> [--attach] [--send …]"`; tests: `node --test .claude/skills/deploy-site/scripts/site-setup.test.mjs` |
+| `scripts/list-settings-save.mjs` | Reads the linked Supabase project's address and its publishable key (only that one; a secret or older key is refused), saves both in the keys file and its encrypted copy, and sends them to the site. Never prints either. `--account <id>` as for site-setup. First run 2026-11-30 | The list's first setup, or after a new publishable key | `make list-settings-save ARGS="--account <id>"`; tests: `node --test .claude/skills/deploy-site/scripts/list-settings-save.test.mjs` |
+| `scripts/list-key-rotate.mjs` | Makes a new key for the email list and puts it in all three places without showing it. First its SHA-256 hash goes into the live list, so the site never holds a key the list refuses. Then the key goes into the keys file and its encrypted copy (the same writer `make env-set` uses), then to the site as a secret. Older keys keep working until `--retire`, which removes every hifth.app key but the saved one. `--account <id>` as for site-setup | The list's first setup, and whenever the key may have leaked; `--retire` after the next upload | `make list-key-rotate ARGS="--account <id> [--retire]"`; tests: `node --test .claude/skills/deploy-site/scripts/list-key-rotate.test.mjs` |
+| `scripts/turnstile-widget.py` | Looks for the spam check's widget for hifth.app on the new Cloudflare account and prints its public site key. With `--make` it makes the widget if there is none, then saves its secret as `TURNSTILE_SECRET` and its public site key as `HIFTH_APP_TURNSTILE_SITEKEY` through `scripts/env/env-set.sh`. The repo's front page keeps Cloudflare's test key so the form works on this laptop; the release puts the saved site key into its own copy of the page, in both languages, and refuses a copy that kept the test key. The token, account ID and secret are never printed. The token needs the Account, Turnstile, Edit permission; without it Cloudflare answers "Authentication error" (seen 2026-11-14). On 2026-11-18 the saved token could list widgets (there were none yet). `--signed-in` uses the wrangler sign-in "hifth" instead of the saved token, captured and never printed; that sign-in can make widgets, and made hifth.app's on 2026-11-29 | Once, before the first release; to read the site key again | `make hifth-app-turnstile` (`ARGS="--make --signed-in"` to make it) |
+| `scripts/apple-sign-in-key.mjs` | With no word, asks Cloudflare whether the three Sign in with Apple settings are saved on the project and prints "set" or "not set" for each, never a value. With `--save <AuthKey_<id>.p8>` (the owner, in their own terminal) it first checks the file is named the way Apple names it, is a P-256 private key, is readable by its owner only and sits outside the repo, then sends the key, its id (from the file name) and the team id (`scripts/lib/signing-team.mjs`) as secrets, and checks. Refuses unless the saved token and account id are loaded. The first check, 2026-11-18, said not set three times | Once, when the owner has made the key (app-setup step ⑥); after any key change; when sign-in's account deletion says it cannot reach Apple | `make hifth-app-apple-key` (`ARGS="--save <file>"`, owner only); tests: `node --test .claude/skills/deploy-site/scripts/apple-sign-in-key.test.mjs` |
+| `scripts/try-tidy.mjs` | Runs the list's daily tidy Worker once in Cloudflare's local runner, against the local Supabase copy only, presses its timer, reads its `ev=tidy_` line and says how many unconfirmed addresses it removed. Refuses when no local copy with a web interface is running | After changing the tidy Worker or its database function, before it is put live | `make hifth-app-tidy-try` (`SUPABASE_WORKDIR=<scratch copy>`, `ARGS="--port <n>"`); tests: `node --test .claude/skills/deploy-site/scripts/try-tidy.test.mjs` |
+| `scripts/backup-reader-data.mjs` | Copies readers' data (the list, and accounts once sign-in is merged) to this laptop, checks each copy is whole and its rows match the store's own count, keeps the newest 30 runs owner-only outside any repo, and writes a manifest of counts. `drill` does the whole copy and put-back on made-up rows in throwaway databases; `status` says how old the last copy and practice are. Prints counts only | Before the first real copy, and after any change to the list's or accounts' tables (drill); to copy for real once the owner says yes; to see if copies are current | `make hifth-app-backup-drill` (`ARGS="--accounts-migrations <folder>"`), `make hifth-app-backup`, `make hifth-app-backup-status`; tests: `node --test .claude/skills/deploy-site/scripts/backup-reader-data.test.mjs` |
 | `supabase/tests/notify_list.test.sql` (database checks, not a script here) | Proves the public key alone cannot read the list or the keys, the site key is needed, a repeat sign-up answers the same, only the latest confirm code works, and leaving removes the row | After changing the list's database part | `make notify-db-test` (`supabase start` first) |
 | `scripts/shipped.mjs` | The lists of what may and may not go up, and the folder check | Changing what the site may hold | imported; tests: `node --test .claude/skills/deploy-site/scripts/shipped.test.mjs` |
+| `scripts/app-links.mjs` | Writes and checks the file at `/.well-known/apple-app-site-association` that tells Apple which hifth.app links open the iPad and iPhone app (launch item ⑨). The release fills in the Apple team's id from this laptop's signing setup (`scripts/lib/signing-team.mjs`, shared with the store build check), so the id is never in the repo, and no message ever prints it. Once published, though, the id is public: it is in this file for anyone to read, which Apple requires and every app that opens links does. It is not a secret, but the first upload is the first time it appears in public, so the owner hears that before the upload (the launch goal's waiting list, item 1). It claims only the reader's addresses with a mus'haf place, the same ones the app takes (`Route.swift`). With no signing team, a release is refused and `check --no-build` leaves the file out with one line. `_headers` serves it as JSON, never cached; `verify` checks it answers with no redirect, since Apple follows none | Changing which links open the app, or adding a mus'haf the app ships | imported by `check`, `publish` and `verify`; tests: `node --test .claude/skills/deploy-site/scripts/app-links.test.mjs` |
 | `scripts/dev-sidebar.mjs` | The side bar on every local front page, design page and the features page (never in the app, never on the live site). Its groups: the front pages, then each section of the features page with its cards (pitch-only cards tagged), then the design pages. It lights the page you are on, folds to icons on a laptop and becomes a Menu drawer on a phone. The release check refuses its marker and `dev-hub/` if either reaches a folder going up | Changing the side bar's groups or looks; a new feature card or design page needs nothing, it is read from the pages | imported by `prepare`; tests: `node --test .claude/skills/deploy-site/scripts/dev-sidebar.test.mjs` |
 | `scripts/dev-designs.mjs` | Lists every options page and written note for the side bar, newest commit first, and draws each note (its pictures, diagrams and highlighted boxes) as a page. The release check refuses `docs/` if it ever reaches a folder going up | Changing how notes are drawn or listed; a new design page needs nothing, the list is read from the folders | imported by `prepare`; tests: `node --test .claude/skills/deploy-site/scripts/dev-designs.test.mjs` |
 | `scripts/live.mjs` | The look at the live site | Changing what verify asks for | imported; tests: `node --test .claude/skills/deploy-site/scripts/live.test.mjs` |

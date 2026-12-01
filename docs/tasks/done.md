@@ -9,6 +9,107 @@ deleted and forgotten.
 Nothing here is hand-restated from those sources beyond a one-line summary — read the linked
 commit or design-doc item for the actual reasoning.
 
+## Session of 2026-11-19: the hifth.app front page
+
+Task numbers are this session's own; match by title.
+
+**Done:**
+- #38: The six design faults on the front page fixed, and the 2026-11-12 row closed (PR #659).
+- #39: The list's daily tidy, built and tried on this laptop but not live: a database function
+  deletes addresses left unconfirmed for over 7 days and the daily call keeps the free database
+  awake (backlog `notify-list-keep-awake`, mailing-list note ⑦). Putting it live is the owner's.
+
+## Sessions of 2026-11-15 to 2026-11-18
+
+This session's task numbers started again from 1, so they clash with the numbers further down;
+match by title. Pushes and merges are folded into the work they shipped.
+
+### 2026-11-19: the launch, continued, and a loop a fresh session can run
+
+Same plan and goal page. What is still open is on the goal page and the backlog's launch rows;
+the goal page now names every one, checked by the issues skill's `goal-names-every-row` script.
+
+**Done:**
+- #77: The account section's words load only when it opens, which made room at start-up (⑳,
+  f4f76843).
+- #78: A verse link that points to no page or verse says so instead of doing nothing (b4d5af8f).
+- #79: The machine half of the screen-reader walk: on the iPad, a screen reader meets only the
+  verses and the controls (⑯, 0bb27c4a). The by-hand half is on the manual-testing list.
+- #80, #81: This session's snags folded into the skills, and the loop prompt made runnable in a
+  fresh session, with helper agents for independent work (69162ae0).
+- #82: The goal page's "Where the work stands" brought up to date (72f28123, 69162ae0), and every
+  open launch row and owner step named on it (452a24c0).
+- Loop pass 1: Apple's accessibility check passes on the iPhone 17 simulator too, with no change
+  needed (⑯).
+- Loop pass 1: Axe looks at the record, shelf, tips and info panel too, in both languages, and a
+  planted fault proves it still catches one (⑯, 3db0c0c9).
+- Loop pass 1: Our setup compared with the launch research; nothing new, every line is done or
+  has a row.
+- Loop pass 1: The check that the goal page names every launch row works from any folder.
+
+### 2026-11-17 to 2026-11-18: the launch, continued, and the sign-in choices
+
+Same plan and goal page as the block below. What is still open is on the backlog, in its launch
+rows and the sign-in page's rows.
+
+**Done:**
+- #15, #16: Store reviews pulled with drafted answers, and the download numbers (launch ㉜, ㉝).
+- #17: The release page and its setup check cover both keys and the vendor number (㉞).
+- #27: A backlog plan for turning GitHub checks and publishing back on when other developers join.
+- #28: The Mac App Store archive and its installer package, built and checked (owner's yes,
+  2026-11-17).
+- #29: The citations page at hifth.app, checked against the source and licence files.
+- #30, #31, #32: The support page in English and Arabic, the apps' own privacy policy, and links
+  to both from the info panel (⑳, ㉙, ㊸).
+- #34: Store pictures at Apple's sizes (㉛).
+- #35: The store terms research written up, and the credits fixed.
+- #36: The store build leaves recitation out (⑥).
+- #37, #38: One release command with a fix-in-a-hurry page, and putting the previous hifth.app
+  release back (㉒, ㉓).
+- #39: The file the apps read at launch: lowest version, a notice, parts switched off (㉑).
+- #40: The browser version says when a new version is ready, and an old page keeps working (㉔).
+- #41, #42: The app's own log, and readers' crashes reaching us (⑲, ⑰).
+- #45: The start-up trim merged.
+- #46: The sign-in options page, checked at 1280 and 390 px and in Firefox; and the library
+  comparison page, with a builder fix and a test that headings line up (#654).
+- #47, #48: The three sign-in choices recorded: marks follow the reader (2026-11-17); our own code
+  on hifth.app's Cloudflare with its free database, and the copy not locked at first (2026-11-18)
+  (#654).
+
+### 2026-11-15 to 2026-11-17: getting Hifth ready for the App Store
+
+Plan: `.claude/plans/frolicking-mapping-stardust.md`. Goal page: `.claude/goals/app-store-launch.md`.
+Merged in #634 (launch-readiness), #635 (launch-archive), #636 (the new layout), #638 (sources in
+English) and #639 (the archive check). What is still open is on the backlog, in its launch rows.
+
+**Done:**
+- #1: A build for upload is only ever the public build (55ac07ee, fedfc761).
+- #2: Rough builds to try: bars that hide while reading, and a Back button by the slider
+  (c1b4e3ad, ff68098d). Whether they feel right is item 24 on the by-hand list.
+- #3, #11: The launch-readiness branch pushed and merged (#634).
+- #7: One command to say, set and raise the app's version and build number (836b6b20).
+- #8: The App Store review notes, and a test of a first launch with no connection (afb1a53b).
+- #9: A "page stopped" card instead of a blank page (61a9f459).
+- #10: "Report a problem": the reader sees the whole report, then sends it from their own mail
+  app (d37a057b).
+- #12: A real store archive and export, signed for the App Store; only the upload waits on the
+  licence (a2677c3a, 9c0c7aeb).
+- #13: The owner made the reviews key; its two ids are saved in the settings (70451126).
+- #18: Room under the app's start-up size limit: the report panel and the go-to box load once
+  opened (6bd5dd4f), and the limit was measured again (595b040e).
+- #19: The new layout: Go to, Full screen, one page or two and the size on the page bar
+  (c92d8b61, #636). Whether it becomes the default is the owner's to try.
+- #20, #22: The walk of the store build as Apple's reviewer would meet it, on iPad and phones
+  (cffa9664, d1dc3854).
+- #21: The store build leaves out the laptop tools' launch settings (21829624).
+- #23: The English top bar fits a 320 px screen and keeps one height (a1752557, 008da8b9).
+- #24: The Mac sandbox, local half: the Release build is sandboxed with only the network and
+  files the reader picks, the release check reads Mac apps, and its first open and recitation
+  were walked (af1407ef, b9d9a877, ea8b8469). The store archive waits on the owner (goal page
+  item 6); saving, loading and links are item 25 on the by-hand list.
+- #25: Apple's own check of the exported app passes, and only an archive the archive command
+  made can be signed or sent (c15877e2, f1733d93, #639).
+
 ## Sessions of 2026-11-09 to 2026-11-13
 
 These sessions' task numbers started again from 1, so they would clash with the numbers below.
@@ -61,6 +162,34 @@ the spam-check key (`hifth-app-turnstile-key`).
   icons on a laptop, a Menu drawer on a phone (branch release-ignores-comments, 2026-11-14). The
   release folder is now cleared by moving it aside first, because Finder could write into it
   while it was being deleted (`docs/issues/old-folder-written-to-while-deleted.md`).
+
+### 2026-11-15 — a script rule for the app at hifth.app/read (branch hifth-app-read-csp)
+
+**Done:**
+- The app at /read/ says where its scripts may come from: this site, plus the one script written
+  into its page, whose fingerprint the release fills in and checks; the recitation only from
+  verses.quran.com (backlog row `hifth-app-csp-for-the-app`, fixed). Tried in Chrome and Firefox
+  with the rule on, nothing refused. The iPad and Mac apps never see the rule.
+- Finder's .DS_Store files in the app's build folder no longer stop a release; the copy leaves
+  them out.
+
+### 2026-11-14 — hifth.app's contact address, spam-check command and safety (branch hifth-app-next)
+
+**Done:**
+- The pages name hello@hifth.app as the contact address (55959008).
+- A command that makes the real spam-check widget and saves its secret (bf98aced); running it
+  waits on the owner's Cloudflare key getting the spam-check permission.
+- The secret scan refuses a Supabase project's address or ID; a memory note that named the
+  project was cleaned (9a6e8500). The two old copies stay in history (the owner's call).
+- Safety headers on every hifth.app page, a script rule on the front, privacy and email pages,
+  looked at with the rule on (8441f7b2). The app at /read/ is backlog row
+  `hifth-app-csp-for-the-app`.
+- A security review of the site: no hole an outsider can use; the findings were relayed to the
+  owner, with the history scrub and the commit email left as the owner's calls.
+- The site's security page (`docs/design/hifth-app-security.md`): every value a visitor sends
+  and how it is checked, what the server trusts, who can read or change the email list, where
+  the keys live, the pages' rules, what stays on the laptop, and what is still open. Linked from
+  the site's design and the email list's design.
 
 ### 2026-11-09 — Installing on our own devices through TestFlight
 

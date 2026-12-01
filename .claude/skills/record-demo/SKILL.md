@@ -75,6 +75,10 @@ Pick a verse the menu will not cover (on page 7, 2:45 rather than 2:48).
 
 All in `scripts/` next to this file; each one's header says the rest.
 
+A picture script that lives outside `apps/web` cannot `import "playwright"`: `NODE_PATH` does not
+reach ES imports. Load it with
+`createRequire("<repo>/apps/web/package.json")("@playwright/test")` instead.
+
 | script | what it does |
 | --- | --- |
 | `touch-marks.js` | the finger, the ring, the ripple and the step labels (loaded by `MARKS=1`) |

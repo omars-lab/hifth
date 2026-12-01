@@ -10,7 +10,11 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DEV_PATHS, verifyLive } from "./live.mjs";
+import { DEV_PATHS, verifyLive, verifyLiveSettled } from "./live.mjs";
+import { APP_LINKS_FILE, appSiteAssociation } from "./app-links.mjs";
+
+const LINKS = `/${APP_LINKS_FILE}`;
+const MADE_UP_TEAM = "Q9Z8Y7X6W5";
 
 const BASE = "https://hifth.app";
 const HEAD = "0123456789abcdef0123456789abcdef01234567";
@@ -21,11 +25,14 @@ function goodSite() {
   return {
     "/": [200, '<h1>Hifth</h1><a href="/read/">Open Hifth in your browser</a>'],
     "/privacy.html": [200, "<p>Write to us.</p>"],
+    "/sources.html": [200, "<p>Where the pages come from.</p>"],
+    "/support.html": [200, "<p>Help with Hifth.</p>"],
     "/read/": [200, SHELL],
     // Like the real build: the commit sits in a script the main one loads later, not in the
     // main script itself (seen in the 2026-11-11 build: rarely-used-*.js).
     "/read/assets/index-abc.js": [200, 'const s=()=>import("./rarely-used-xyz.js");'],
     "/read/assets/rarely-used-xyz.js": [200, `const c="${HEAD}";`],
+    [LINKS]: [200, appSiteAssociation(MADE_UP_TEAM), "application/json"],
   };
 }
 
@@ -40,10 +47,45 @@ function network(site, unknown = () => [404, "Not found"]) {
     const path = new URL(url).pathname;
     asked.push(path);
     const hit = site[path] ?? unknown(site, path);
-    return { status: hit[0], text: async () => hit[1] };
+    const type = hit[2] ?? "text/html; charset=utf-8";
+    return { status: hit[0], headers: { get: (name) => (name.toLowerCase() === "content-type" ? type : null) }, text: async () => hit[1] };
   };
   return { fetch, asked };
 }
+
+// Apple fetches the links file itself and follows no redirect, so the live site must answer it
+// directly, as JSON, with the right words (launch item 9).
+test("Apple's links file missing from the live site is reported", async () => {
+  const site = goodSite();
+  delete site[LINKS];
+  const problems = await verifyLive(BASE, { commit: HEAD, fetch: network(site).fetch });
+  assert.deepEqual(problems.map((p) => p.path), [LINKS]);
+  assert.match(problems[0].why, /404/);
+});
+
+test("Apple's links file sent on to another address is reported, since Apple follows no redirect", async () => {
+  const site = goodSite();
+  site[LINKS] = [301, "", "text/html"];
+  const problems = await verifyLive(BASE, { commit: HEAD, fetch: network(site).fetch });
+  assert.deepEqual(problems.map((p) => p.path), [LINKS]);
+  assert.match(problems[0].why, /redirect|sent on/);
+});
+
+test("Apple's links file served as a web page instead of JSON is reported", async () => {
+  const site = goodSite();
+  site[LINKS] = [200, appSiteAssociation(MADE_UP_TEAM), "application/octet-stream"];
+  const problems = await verifyLive(BASE, { commit: HEAD, fetch: network(site).fetch });
+  assert.deepEqual(problems.map((p) => p.path), [LINKS]);
+  assert.match(problems[0].why, /JSON/);
+});
+
+test("Apple's links file with the wrong words is reported, without repeating the team id", async () => {
+  const site = goodSite();
+  site[LINKS] = [200, JSON.stringify({ applinks: { details: [{ appIDs: [`${MADE_UP_TEAM}.other.app`], components: [] }] } }), "application/json"];
+  const problems = await verifyLive(BASE, { commit: HEAD, fetch: network(site).fetch });
+  assert.ok(problems.length > 0);
+  assert.ok(problems.every((p) => p.path === LINKS && !p.why.includes(MADE_UP_TEAM)));
+});
 
 test("a good release passes, and every development address was asked", async () => {
   const net = network(goodSite());
@@ -55,8 +97,10 @@ test("a good release passes, and every development address was asked", async () 
 test("a page that does not answer is reported", async () => {
   const site = goodSite();
   site["/privacy.html"] = [404, "Not found"];
+  site["/sources.html"] = [404, "Not found"];
+  site["/support.html"] = [404, "Not found"];
   const problems = await verifyLive(BASE, { commit: HEAD, fetch: network(site).fetch });
-  assert.deepEqual(problems.map((p) => p.path), ["/privacy.html"]);
+  assert.deepEqual(problems.map((p) => p.path), ["/privacy.html", "/sources.html", "/support.html"]);
 });
 
 test("an app built from another commit is reported", async () => {
@@ -110,4 +154,71 @@ test("a development address that answers with the app's own page is reported", a
   site["/read/docs/"] = site["/read/"];
   const problems = await verifyLive(BASE, { commit: HEAD, fetch: network(site).fetch });
   assert.deepEqual(problems.map((p) => p.path), ["/read/docs/"]);
+});
+
+// Cloudflare adds its visitor-counting script to a proxied page unless the page says no
+// (hifth-app-cloudflare-beacon, found on the first live look, 2026-11-30). The privacy page
+// promises no counting, so a live page carrying it is a fault, even though the script rule blocks it.
+test("a live page carrying Cloudflare's counting script is reported", async () => {
+  const site = goodSite();
+  site["/privacy.html"] = [200, '<p>Write to us.</p><script defer src="https://static.cloudflareinsights.com/beacon.min.js/v1" data-cf-beacon="{}"></script>'];
+  const problems = await verifyLive(BASE, { commit: HEAD, fetch: network(site).fetch });
+  assert.ok(problems.some((p) => p.path === "/privacy.html" && /counting script/.test(p.why)), JSON.stringify(problems));
+});
+
+test("the pages are fetched as a browser asks for them, since Cloudflare adds its script only then", async () => {
+  const seen = [];
+  const { fetch } = network(goodSite());
+  await verifyLive(BASE, { commit: HEAD, fetch: async (url, init = {}) => (seen.push(init.headers ?? {}), fetch(url, init)) });
+  assert.ok(seen.some((h) => /text\/html/.test(h.Accept ?? "") && /Mozilla/.test(h["User-Agent"] ?? "")));
+});
+
+test("the 'no page here' page carrying Cloudflare's counting script is reported, since it has no script rule to block it", async () => {
+  const site = goodSite();
+  const unknown = () => [404, '<h1>No page here</h1><script src="https://static.cloudflareinsights.com/beacon.min.js/v1"></script>'];
+  const problems = await verifyLive(BASE, { commit: HEAD, fetch: network(site, unknown).fetch });
+  assert.ok(problems.some((p) => /no-such-page/.test(p.path) && /counting script/.test(p.why)), JSON.stringify(problems));
+});
+
+// Cloudflare answers an unknown address with its own Cache-Control (no-store), so the
+// no-transform rule never reaches the "no page here" page and Cloudflare still adds its script
+// there (measured on hifth.app, 2026-11-30). The page carries its own script rule in a meta
+// tag instead, so the browser refuses the added script. That page is fine; one without is not.
+test("the 'no page here' page passes when its own script rule refuses Cloudflare's counting script", async () => {
+  const rule = `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'">`;
+  const unknown = () => [404, `<head>${rule}</head><h1>No page here</h1><script src="https://static.cloudflareinsights.com/beacon.min.js/v1"></script>`];
+  const problems = await verifyLive(BASE, { commit: HEAD, fetch: network(goodSite(), unknown).fetch });
+  assert.deepEqual(problems.filter((p) => /no-such-page/.test(p.path)), []);
+});
+
+test("a script rule that lets Cloudflare's script in does not count as blocking it", async () => {
+  const rule = `<meta http-equiv="Content-Security-Policy" content="script-src 'self' https://static.cloudflareinsights.com">`;
+  const unknown = () => [404, `<head>${rule}</head><script src="https://static.cloudflareinsights.com/beacon.min.js/v1"></script>`];
+  const problems = await verifyLive(BASE, { commit: HEAD, fetch: network(goodSite(), unknown).fetch });
+  assert.ok(problems.some((p) => /no-such-page/.test(p.path) && /404\.html/.test(p.why)), JSON.stringify(problems));
+});
+
+// Right after an upload, Cloudflare can serve the old app for a minute; the first release check
+// on 2026-11-30 failed that way and passed a minute later. So the check waits, a bounded number
+// of times, for the live app to carry the commit, then judges everything once.
+test("the release check waits for the live app to carry the commit before judging", async () => {
+  const site = goodSite();
+  site["/read/assets/rarely-used-xyz.js"] = [200, 'const c="old";'];
+  const waits = [];
+  const sleep = async (ms) => {
+    waits.push(ms);
+    site["/read/assets/rarely-used-xyz.js"] = [200, `const c="${HEAD}";`];
+  };
+  const problems = await verifyLiveSettled(BASE, { commit: HEAD, fetch: network(site).fetch, sleep, tries: 5, pause: 1 });
+  assert.deepEqual(problems, []);
+  assert.equal(waits.length, 1);
+});
+
+test("the release check gives up after its tries and reports the old app", async () => {
+  const site = goodSite();
+  site["/read/assets/rarely-used-xyz.js"] = [200, 'const c="old";'];
+  const waits = [];
+  const problems = await verifyLiveSettled(BASE, { commit: HEAD, fetch: network(site).fetch, sleep: async (ms) => waits.push(ms), tries: 3, pause: 1 });
+  assert.equal(waits.length, 2);
+  assert.ok(problems.some((p) => /does not carry commit/.test(p.why)));
 });

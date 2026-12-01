@@ -638,9 +638,66 @@ offered to the owner, not done.
 **Done when:** the size check shows at least 3 KB of room, the baseline is recorded, and the
 trims list has a dated entry saying what was taken.
 
+### ㉓ The size limit is full again, and the launch still has code to add · **fixed**
+
+**Fixed 2026-11-16 (night), by measuring again.** Start-up came out at 2111 ms as built, and still
+2408 ms with 50 KB added, so the limit went up by the skill's rule from 210 to 220 KB. The new
+layout on the page bar took 1 KB of it, which leaves about 9 KB for the three launch items below.
+The numbers are in the cap history in the optimizing-performance skill and in the trims list. The
+start-up download's own limit stays at 161 KB.
+
+**Where it stands (2026-11-16).** The error card and "Report a problem" took the app to 210.0 KB
+against its 210 KB limit: no room. Moving parts out of start-up kept the first download under its
+own limit (159.8 of 161 KB), but moving code between files never lowers the total.
+
+**Why it matters.** Three launch items still add code to the web app: the app's own log, the
+remote off-switch and the new-version prompt. None of them can land until there is room.
+
+**What to do.** One of two ways, or both:
+- **A trim that makes the app smaller overall**, with nothing a reader sees changed (the
+  checklist in the optimizing-performance skill).
+- **Measure start-up again, with nothing else running on the laptop.** The 2026-11-10 entry in
+  the trims list allowed the next raise after "a trim or a faster start first", and start-up has
+  since dropped from about 2257 to about 2107 ms. If the sweep still meets the 2.5 s goal with
+  room to spare, the limit can go up by the skill's rule.
+
+**Done when:** the size check shows at least 3 KB of room, and the trims list says which way it
+was found.
+
+### ㉔ The first download is full: the next thing a reader sees at start-up cannot go in · **fixed**
+
+**Fixed 2026-11-17.** The first download is 159.4 KB, 1.6 KB of room. Three moves, nothing a
+reader sees changed: what the share sheet holds now loads the first time it opens (its button
+stays), the tajweed colour key loads the first time it opens (its switch stays), and a build
+setting that had folded the update watcher back into start-up was lowered. The trims list has the
+dated entry. The browser test of slow first loads now also opens the colour key while its file is
+held back.
+
+**Where it stood (2026-11-17, before).** The app as a whole has about 7 KB of room, but what a reader
+downloads before the first page can be used is at 161.0 KB of its own 161 KB limit. The app's log
+(launch item 19) took it over by a few bytes once the other launch work was merged; the step names
+it keeps were moved into the report, which loads later, and that was just enough.
+
+**Why it matters.** Anything that has to work before the first page (a change to the page stage,
+the address handling, the first-run screens) now fails the size check, however small. Each time,
+someone has to find bytes in a hurry, as happened here.
+
+**What to do.** Take the next trim that moves start-up code to a file that loads later, with the
+checklist in the optimizing-performance skill: the candidates already named there first. Measure
+start-up side by side before and after.
+
+**Done when:** the first download has at least 1.5 KB of room, and the trims list has a dated
+entry saying what moved.
+
 ---
 
 ---
+
+### ㉕ Larger text would push the app 0.8 KB past its size limit · **fixed**
+
+Split out of the launch page's larger-text item (㊾) on 2026-11-19. Building in the larger-text switch adds about 1.0 KB, taking the app from 219.8 to 220.8 KB against a limit of 220. Three trims were measured and ruled out on 2026-11-20: the gesture library already ships only drag and pinch; the React stand-in is needed; and rewriting the 170 short word helpers as a table saves about 0.3 KB, because compression already folds the repetition.
+
+*Fixed (2026-11-20):* a fresh start-up timing run gave 2106 ms as built and 2406 ms with 50 KB added, still under the 2.5 s goal, so there is about 50 KB of room. The limit went from 220 to 225 KB, a tenth of that room, and the larger-text build now passes the size check with 4.2 KB spare. The size check fails the push if the app ever passes 225 KB. The cap's history is in the speed guide (the optimizing-performance skill).
 
 ## 4. Prefetch
 

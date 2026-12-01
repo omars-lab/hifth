@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/preact";
 import { describe, expect, it, vi } from "vitest";
 import { Colophon } from "./Colophon";
-import { SOURCE_REPO, isCommit, sourceUrl, urlFor } from "../provenance";
+import { LangProvider, stringsFor } from "../i18n";
+import { SOURCE_COPY, SOURCE_HOME, SOURCE_REPO, isCommit, sourceUrl, urlFor } from "../provenance";
 import { CARD_EDGE_KEY } from "../card-edge";
 import { LOOKALIKE_COMPARE_KEY } from "../lookalike-compare";
 import { PASSAGE_ROWS_KEY } from "../passage-rows";
@@ -54,6 +55,21 @@ describe("Colophon", () => {
     expect(link).toHaveAttribute("href", "./docs/");
   });
 
+  it("inside the app, links the designs on the public site, since the app carries no copy", () => {
+    // In the app the page is served from inside the bundle, which holds no docs/,
+    // and the app only hands web addresses to the browser. A relative link there
+    // went nowhere: Apple's reviewer would tap it and nothing would happen.
+    const shelled = window as Window & { __HIFTH_NATIVE__?: unknown };
+    shelled.__HIFTH_NATIVE__ = { platform: "ios", publicBase: "https://example.org/hifth/" };
+    try {
+      render(<Colophon open onClose={() => {}} fisheye onToggleFisheye={() => {}} />);
+      const link = screen.getByRole("link", { name: /التصاميم والقرارات/ });
+      expect(link).toHaveAttribute("href", "https://example.org/hifth/docs/");
+    } finally {
+      delete shelled.__HIFTH_NATIVE__;
+    }
+  });
+
   it("credits every source whose licence asks to be named", () => {
     render(<Colophon open onClose={() => {}} fisheye onToggleFisheye={() => {}} />);
     // The Quranic Arabic Corpus requires the link, verbatim: "a link is made to
@@ -80,6 +96,44 @@ describe("Colophon", () => {
     expect(screen.getByText("GNU GPL")).toBeInTheDocument();
   });
 
+  it("in English, gives every source an English line under the row its licence asks for", async () => {
+    // Found on the store build, 2026-11-17 (launch item 39): with the buttons in
+    // English, the sources still read only in Arabic, so an English reader (and
+    // Apple's reviewer) could not tell what the app is built on. The Arabic row
+    // stays as it is, because it is the attribution SOURCES.md records; the
+    // English line sits under it, and is bound to SOURCES.md the same way.
+    // The real language holder, so the panel's own English button switches it.
+    render(
+      <LangProvider>
+        <Colophon open onClose={() => {}} fisheye onToggleFisheye={() => {}} />
+      </LangProvider>,
+    );
+    fireEvent.click(screen.getByRole("radio", { name: /English/ }));
+    // The English strings may load a moment after the tap.
+    await screen.findByText("Mushaf pages of the Madinah print (digital edition)");
+    // The choice is remembered on the device; forget it for the tests after this one.
+    localStorage.clear();
+    const rows = Array.from(document.querySelectorAll("li[data-credit]"));
+    expect(rows.length).toBeGreaterThanOrEqual(7);
+    for (const row of rows) {
+      const english = row.querySelector('[lang="en"]');
+      expect(english, `no English line for ${row.getAttribute("data-credit")}`).not.toBeNull();
+      expect(english!.textContent).not.toMatch(/[؀-ۿ]/);
+      // The Arabic attribution is still there, unchanged.
+      expect(row.querySelector('[lang="ar"]')?.textContent).toMatch(/[؀-ۿ]/);
+    }
+    const page = rows.find((r) => r.getAttribute("data-credit") === "https://github.com/quranpedia/quran-svg");
+    expect(page!.textContent).toMatch(/Mushaf pages/);
+    expect(page!.textContent).not.toMatch(/non-commercial/i);
+  });
+
+  it("in Arabic, shows the sources as before, with no English line", () => {
+    render(<Colophon open onClose={() => {}} fisheye onToggleFisheye={() => {}} />);
+    const rows = Array.from(document.querySelectorAll("li[data-credit]"));
+    expect(rows.length).toBeGreaterThanOrEqual(7);
+    for (const row of rows) expect(row.querySelector('[lang="en"]')).toBeNull();
+  });
+
   it("does not claim the mushaf artwork is restricted to non-commercial use", () => {
     // The one licence line here that is a *paraphrase* rather than a licence
     // name, and it shipped wrong: KFQC reserves commercial *printing*, while
@@ -87,10 +141,29 @@ describe("Colophon", () => {
     // Hifth does not vendor. Overstating someone else's terms fails silently —
     // it reads as caution, so no reader files a bug. This pins the negative.
     render(<Colophon open onClose={() => {}} fisheye onToggleFisheye={() => {}} />);
-    const row = screen.getByText(/KFGQPC/).closest("li");
+    const row = document.querySelector('li[data-credit="https://github.com/quranpedia/quran-svg"]');
     expect(row).not.toBeNull();
     expect(row!.textContent).not.toMatch(/غير التجاري/);
-    expect(row!.textContent).toMatch(/الطبع التجاري محفوظ للمجمع/);
+    // "Commercial printing reserved" also said more than the Complex's footnote,
+    // which limits only printing inside the Kingdom and importing for sale
+    // (docs/research/2026-11-17-store-terms.md).
+    expect(row!.textContent).not.toMatch(/الطبع التجاري/);
+    expect(row!.textContent).toMatch(/مجمع الملك فهد لطباعة المصحف الشريف/);
+    expect(row!.textContent).toMatch(/في البرامج الحاسوبية/);
+    // Saying it was adapted, and that the Complex has not approved this app.
+    expect(row!.textContent).toMatch(/عدّلها/);
+    expect(row!.textContent).toMatch(/لا يعني ذلك اعتماد المجمع/);
+  });
+
+  it("does not claim anyone allowed the recitation to be streamed", () => {
+    // "Free to listen" named a permission nobody gave: Quran.com's terms allow
+    // personal, non-commercial use only (2026-11-17 store-terms research).
+    render(<Colophon open onClose={() => {}} fisheye onToggleFisheye={() => {}} />);
+    const row = document.querySelector('li[data-credit="https://quran.com"]');
+    expect(row).not.toBeNull();
+    expect(row!.textContent).not.toMatch(/إتاحة/);
+    expect(row!.textContent).toMatch(/المنشاوي/);
+    expect(row!.textContent).toMatch(/الحقوق لأصحابها/);
   });
 
   it("is a modal dialog that Escape closes", () => {
@@ -241,6 +314,22 @@ describe("provenance", () => {
     expect(isCommit("dev")).toBe(false);
     expect(urlFor("dev")).toBe(SOURCE_REPO);
   });
+
+  it("links the release's tag in the public copy once there is one", () => {
+    // When this repo goes private, the offer moves to a copy holding one commit per
+    // release, tagged release-<first 12 of the commit>. scripts/source-offer-url.test.mjs
+    // pins the same written-out tag for the script that makes it.
+    const sha = "0123456789abcdef0123456789abcdef01234567";
+    const copy = "https://example.com/made-up/source-copy";
+    expect(urlFor(sha, copy)).toBe(`${copy}/tree/release-0123456789ab`);
+    expect(urlFor("dev", copy)).toBe(copy);
+  });
+
+  it("keeps the switch to the public copy off until that copy exists", () => {
+    // Turning it on before the copy holds the live release would hand readers a dead link.
+    expect(SOURCE_COPY).toBe("");
+    expect(SOURCE_HOME).toBe(SOURCE_REPO);
+  });
 });
 
 describe("where a passage row's arrow lands, in settings", () => {
@@ -324,5 +413,82 @@ describe("what zooming in keeps on the screen, in settings", () => {
     expect(way("fold")).toHaveAttribute("aria-checked", "true");
     expect(localStorage.getItem(ZOOM_ACROSS_KEY)).toBe("fold");
     localStorage.removeItem(ZOOM_ACROSS_KEY);
+  });
+});
+
+describe("report a problem, in the info panel", () => {
+  it("puts the report's own heading one level under its section's", () => {
+    const AR = stringsFor("ar");
+    render(<Colophon open onClose={() => {}} fisheye onToggleFisheye={() => {}} />);
+    expect(screen.getByRole("heading", { name: AR.reportSectionTitle, level: 3 })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: AR.reportOpen }));
+    expect(screen.getByRole("heading", { name: AR.reportTitle, level: 4 })).toBeTruthy();
+  });
+});
+
+/*
+ * Launch item 43: Apple asks for the privacy policy to be linked inside the app
+ * as well as on the store listing, and a reviewer who looks for it in the app
+ * and cannot find it can turn the app down. So both of hifth.app's pages are
+ * linked from the info panel, in the reader's language, by their full address:
+ * inside the iPad and Mac apps only web addresses leave the app, so a relative
+ * link there would go nowhere.
+ */
+describe("support and privacy, in the info panel", () => {
+  function links(): { support: HTMLElement; privacy: HTMLElement } {
+    return {
+      support: document.querySelector<HTMLElement>("a[data-site-page='support']")!,
+      privacy: document.querySelector<HTMLElement>("a[data-site-page='privacy']")!,
+    };
+  }
+
+  it("in Arabic, links the Arabic support and privacy pages, opening outside the app", () => {
+    const AR = stringsFor("ar");
+    render(<Colophon open onClose={() => {}} fisheye onToggleFisheye={() => {}} />);
+    const support = screen.getByRole("link", { name: AR.supportLink });
+    const privacy = screen.getByRole("link", { name: AR.privacyLink });
+    expect(support).toHaveAttribute("href", "https://hifth.app/ar/support");
+    expect(privacy).toHaveAttribute("href", "https://hifth.app/ar/privacy");
+    for (const link of [support, privacy]) {
+      expect(link).toHaveAttribute("target", "_blank");
+      expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    }
+  });
+
+  it("in English, links the English pages, in English words", async () => {
+    const EN = stringsFor("en");
+    render(
+      <LangProvider>
+        <Colophon open onClose={() => {}} fisheye onToggleFisheye={() => {}} />
+      </LangProvider>,
+    );
+    fireEvent.click(screen.getByRole("radio", { name: /English/ }));
+    const support = await screen.findByRole("link", { name: EN.supportLink });
+    localStorage.clear();
+    expect(support).toHaveAttribute("href", "https://hifth.app/support");
+    expect(screen.getByRole("link", { name: EN.privacyLink })).toHaveAttribute(
+      "href",
+      "https://hifth.app/privacy",
+    );
+  });
+
+  it("are on the settings page too, not only in the panel", () => {
+    render(<Colophon open asPage onClose={() => {}} fisheye onToggleFisheye={() => {}} />);
+    const { support, privacy } = links();
+    expect(support).not.toBeNull();
+    expect(privacy).not.toBeNull();
+  });
+
+  it("inside the app, still carry hifth.app's full address", () => {
+    const shelled = window as Window & { __HIFTH_NATIVE__?: unknown };
+    shelled.__HIFTH_NATIVE__ = { platform: "ios", publicBase: "https://example.org/hifth/" };
+    try {
+      render(<Colophon open onClose={() => {}} fisheye onToggleFisheye={() => {}} />);
+      const { support, privacy } = links();
+      expect(support).toHaveAttribute("href", "https://hifth.app/ar/support");
+      expect(privacy).toHaveAttribute("href", "https://hifth.app/ar/privacy");
+    } finally {
+      delete shelled.__HIFTH_NATIVE__;
+    }
   });
 });

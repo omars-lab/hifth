@@ -6,15 +6,24 @@ import Foundation
 /// and this only checks the *shape* so a bad link is refused here, with the
 /// caller told, rather than parsed into nothing on the far side.
 ///
-/// Three doors:
+/// Four doors:
 ///  - `hifth://…` links (`parse`), while the app runs or to launch it;
+///  - `https://hifth.app/read/#/…` links (`parse` too), which Apple hands the
+///    iPad and iPhone app instead of the browser (launch item 9);
 ///  - the `HIFTH_ROUTE` launch variable (`fromEnvironment`), which is how the
 ///    Makefile and the screenshot targets open a state without a link dialog;
 ///  - a `--route=` argument (`fromArguments`), the same thing for XCUITest.
+///
+/// The last two, and the launch language below, are for the laptop's tools
+/// only: the build made for the store (the STORE condition, set by
+/// `make app-archive`) has none of them, so a reader's app opens where it
+/// would anyway, whatever it was started with (launch item 36).
 nonisolated enum Route {
     static let scheme = "hifth"
+    #if !STORE
     static let environmentKey = "HIFTH_ROUTE"
     static let argumentPrefix = "--route="
+    #endif
 
     /// One mus'haf the app knows by id. `shipped` is whether its pages are in
     /// the build; an unshipped one carries the reason, in plain words.
@@ -84,20 +93,96 @@ nonisolated enum Route {
     /// `hifth:///hafs-kfqc/2:255`, `hifth://hafs-kfqc/2:255`,
     /// `hifth://open/#/hafs-kfqc/2:255` (a site link's tail, fragment and all).
     static func parse(_ url: URL) -> String? {
-        guard url.scheme?.lowercased() == scheme else { return nil }
-        if let fragment = url.fragment, fragment.hasPrefix("/") {
-            return hash(from: fragment)
-        }
-        var route = url.path
-        if let host = url.host, !host.isEmpty, host != "open" {
-            route = "/" + host + route
-        }
-        if let query = url.query, !query.isEmpty {
-            route += "?" + query
-        }
-        return hash(from: route)
+        rawRoute(url).flatMap(hash(from:))
     }
 
+    /// The hash a plain link hands the web app for a place the app cannot
+    /// find. The web app cannot read it either, so it shows its one line saying
+    /// the link goes nowhere. A fixed address, so nothing the link said reaches
+    /// the page (backlog: app-link-it-cannot-place).
+    static let unplaced = "#/nowhere"
+
+    /// Where a plain link opens: its place; the same place in the mus'haf the
+    /// app ships, when it names another (as the site does); `unplaced` when it
+    /// names a place the app cannot read; or `nil` when it names none
+    /// (`hifth://`, `hifth://open`, the reader on hifth.app with nothing after
+    /// it, or an address that is not the reader at all), which only opens the app.
+    static func destination(_ url: URL) -> String? {
+        guard let raw = rawRoute(url) else { return nil }
+        return hash(from: raw) ?? inShippedEdition(raw).flatMap(hash(from:)) ?? unplaced
+    }
+
+    /// The site that hands its reader links to the app, and the addresses on
+    /// it that are the reader. The site's own file says the same to Apple
+    /// (the deploy-site skill writes it), so the support and privacy pages
+    /// stay in the browser.
+    static let siteHost = "hifth.app"
+    static let readerPaths: Set<String> = ["/read", "/read/", "/read/index.html"]
+
+    /// The place part of a link, before any check, or `nil` when the link
+    /// names no place. `https://hifth.app/read/#/hafs-kfqc/2:255` gives the
+    /// same place the site would read; any other https address, including
+    /// another page on hifth.app, another port or another name in front,
+    /// names none.
+    private static func rawRoute(_ url: URL) -> String? {
+        var route: String
+        switch url.scheme?.lowercased() {
+        case "https":
+            guard url.host?.lowercased() == siteHost, url.port == nil, url.user == nil,
+                  readerPaths.contains(url.path(percentEncoded: true)),
+                  let fragment = url.fragment, fragment.hasPrefix("/")
+            else { return nil }
+            route = fragment
+        case scheme:
+            if let fragment = url.fragment, fragment.hasPrefix("/") {
+                route = fragment
+            } else {
+                route = url.path
+                if let host = url.host, !host.isEmpty, host != "open" {
+                    route = "/" + host + route
+                }
+                if let query = url.query, !query.isEmpty {
+                    route += "?" + query
+                }
+            }
+        default:
+            return nil
+        }
+        return route.isEmpty || route == "/" ? nil : route
+    }
+
+    /// `/warsh-libya/p1` → `/hafs-kfqc/p1`: the same place in the mus'haf the
+    /// app ships, as the site opens a link naming one it does not have.
+    private static func inShippedEdition(_ raw: String) -> String? {
+        guard let edition = editionSegment(of: raw), raw.hasPrefix("/" + edition),
+              let shipped = shippedEditions.first
+        else { return nil }
+        return "/" + shipped + raw.dropFirst(1 + edition.count)
+    }
+
+    // MARK: - Where and in which language this launch opens
+
+    /// The route the laptop's tools started the app at, or `nil`. Always `nil`
+    /// in the store build.
+    static func launchRoute() -> String? {
+        #if STORE
+        return nil
+        #else
+        return fromEnvironment() ?? fromArguments()
+        #endif
+    }
+
+    /// The language the laptop's tools started the app in, or `nil` for the
+    /// reader's own. Always `nil` in the store build.
+    static func launchLanguage() -> String? {
+        #if STORE
+        return nil
+        #else
+        return language()
+        #endif
+    }
+
+    #if !STORE
     static func fromEnvironment(
         _ environment: [String: String] = ProcessInfo.processInfo.environment
     ) -> String? {
@@ -110,8 +195,6 @@ nonisolated enum Route {
             .map { String($0.dropFirst(argumentPrefix.count)) }
             .flatMap(hash(from:))
     }
-
-    // MARK: - The language for this launch
 
     static let languageKey = "HIFTH_LANG"
     static let languageArgumentPrefix = "--lang="
@@ -130,6 +213,7 @@ nonisolated enum Route {
             ?? arguments.first { $0.hasPrefix(languageArgumentPrefix) }.map { String($0.dropFirst(languageArgumentPrefix.count)) }
         return named.flatMap { languages.contains($0) ? $0 : nil }
     }
+    #endif
 
     /// The address the shell opens first: the language before the `#`, where
     /// the web app reads it, and the route after it.
