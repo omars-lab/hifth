@@ -488,3 +488,23 @@ Two things came with it:
 
 - **Undo after a copy is loaded in changes only what Undo's own step changed.** Before, Undo put back the whole set as it was before the step, so a bookmark, note or jump that a file had brought in since was taken away again, and that would have been sent on to every device as a deletion. Now a mark the step did not touch stays as it is.
 - **One rare gap is left, for jumps.** Two devices that each marked the same pair of look-alike verses before they ever shared a copy hold it under two names. When the copies meet, both settle on the same name, so a later deletion reaches both. Only when that name is already taken on one device does each keep its own, and then a deletion on one may not reach the other. It needs two devices to mark the same pair in the same moment, so it is noted here and not fixed.
+
+### ㉓ Can a developer sign in without an Apple account? · **open**
+
+Asked by the owner on 2026-12-01: a developer's key that signs in to one shared account, dev@hifth.app.
+
+**The server half is built and tested; it is off until you switch it on.** Whoever sends a developer's key to the site gets a session on the one shared account, the same one for every key, for a week. Nothing about Apple is asked, so a developer or a test script can sign in on any device. The site keeps only the keys' scrambled copies, like the invite codes, so the setting is not a secret; the keys are. A wrong key is turned away before the accounts database is touched. "Delete my account" is refused on the shared account, so one developer cannot wipe it for the others, and no reader's Apple sign-in can ever land on it.
+
+What to know before you switch it on:
+
+- **Everyone with a key shares one copy of marks.** Whoever holds a key can read and replace the dev account's saved copy. Keep real reading out of it.
+- **Switching sign-in on also opens Apple sign-in**, limited to invited testers while the invite codes are set (question ⑮).
+- **The app has no box to type a key into yet.** That comes next, behind the developer setting. Until then a key works from a script or the browser's console.
+
+**You, when you want it** (each one is yours to say yes to):
+
+1. In your own terminal: `make hifth-app-dev-keys` (`ARGS="--count 3"` for three). It shows the keys once and prints the setting's line.
+2. Put that line on the hifth.app project as the `SIGN_IN_DEV_TOKENS` setting, with `SIGN_IN` set to `on`.
+3. Upload hifth.app.
+
+To shut one key out, take its scrambled copy out of the setting; clearing the setting turns developer sign-in off.
