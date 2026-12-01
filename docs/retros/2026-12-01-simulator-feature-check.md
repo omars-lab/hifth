@@ -14,6 +14,10 @@ folded: no
 - `.claude/skills/walk-app/scripts/feature-check.test.mjs`: the stand-in simulator answered
   `openurl` happily, so the tests could not see the fault. A stand-in should copy what the real
   tool does today, including its refusals.
+- `.claude/skills/guided-check/scripts/check-card.mjs`: had the same `openurl` trap, and its
+  `SIM=1` meant Apple's "booted", which picks one simulator by itself when several are up (five
+  were). It now starts the app with the card and refuses to guess. A question already on screen
+  from an earlier link survives the fix; restarting the simulator clears it.
 
 ## Worth copying
 - A screenshot of the simulator settled the cause in one step, where reading the check's log

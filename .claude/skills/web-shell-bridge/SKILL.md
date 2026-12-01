@@ -156,7 +156,7 @@ the page follows the same shape: a static script with named arguments, sent thro
 | media playback | inline playback off by default on iOS | `allowsInlineMediaPlayback = true`, `mediaTypesRequiringUserActionForPlayback = []` |
 | string-built JS | injection, quoting bugs | `callAsyncJavaScript` with `arguments:` |
 | loading in `updateUIView` | reloads on every SwiftUI update | the model makes and loads the view once |
-| `simctl openurl` in scripts | a confirmation alert once per install | `SIMCTL_CHILD_HIFTH_ROUTE` env var; terminate before launch |
+| `simctl openurl` in scripts | a confirmation alert every time on iOS 18.5, which nothing answers | `SIMCTL_CHILD_HIFTH_LINKS` (links, in order) or `SIMCTL_CHILD_HIFTH_ROUTE` env var; terminate before launch |
 | copying the web build in an Xcode run-script phase | user-script sandboxing (on) forbids it | `make app-web` copies; `WebBundle/` is a folder reference |
 | gzip through the handler | WebKit will not inflate a handler's reply | serve raw bytes |
 | non-persistent data store | wipes bookmarks and notes each launch | default store, always |

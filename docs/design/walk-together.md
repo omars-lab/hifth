@@ -69,7 +69,8 @@ asks for no local-network permission (none of those keys are in its settings).
   - keep a picture of the spot with each comment.
 - **The phone way in already exists.** The server takes the phone's requests over Tailscale (a
   private link between your own devices, with its own sign-in) and only from logins on an
-  allow list. hifth has not switched it on, and Tailscale is not installed on this laptop.
+  allow list. hifth has not switched it on. Since 2026-12-01 Tailscale is installed and signed in on this
+  laptop; no iPad is on it yet.
 - **I can already put a question on a spot** with the `ask-on-the-page` skill, so the "I
   highlight it" half needs no new tool.
 
@@ -123,7 +124,7 @@ So build these once and share them:
 ## In what order?
 
 1. **Prove it in Safari (about an hour, no app change).**
-   - Install Tailscale on the laptop and the iPad, and switch on the comment tool's phone way in
+   - Install Tailscale on the iPad (the laptop has it since 2026-12-01), and switch on the comment tool's phone way in
      for hifth.
    - Open the dev site in Safari on the iPad.
    - I post one question on a spot. You see the outline and the pin, and you leave one comment

@@ -478,8 +478,8 @@ app-device-open: ## Send one link to the app on a plugged-in iPad (DEVICE=… LI
 # native/shots/checks/ (ignored by git). Builds from this laptop only.
 CHECK_CARD = node .claude/skills/guided-check/scripts/check-card.mjs
 CHECK_FROM = $(if $(ID),--ledger $(ID))$(if $(FILE),--file $(FILE)) $(if $(FROM),--from $(FROM))
-CHECK_TO   = $(if $(SIM),--sim,--device "$(DEVICE)")
-check-card: ## Put a card of things to check on the app's screen (ID=<ledger row> or FILE=<steps.json>, FROM=13, SIM=1 or DEVICE=…)
+CHECK_TO   = $(if $(SIM),--sim $(SIM),--device "$(DEVICE)")
+check-card: ## Put a card of things to check on the app's screen (ID=<ledger row> or FILE=<steps.json>, FROM=13, SIM=<simulator id> or SIM=1 when one is booted, or DEVICE=…)
 	@test -n "$(ID)$(FILE)" || { echo "  Say what to check: ID=<a row in docs/validation/ledger.json> or FILE=<steps.json>"; exit 1; }
 	@test -n "$(SIM)$(DEVICE)" || { echo ""; echo "  Say where: SIM=1 for the booted simulator, or DEVICE= one of:"; xcrun devicectl list devices; echo ""; exit 1; }
 	@$(CHECK_CARD) send $(CHECK_FROM) $(CHECK_TO)

@@ -840,6 +840,16 @@ the mini upright and the 13-inch on its side, in Arabic): nothing wrong.
   fix: 26 of 26 pass in the 13-inch iPad Pro (M4) simulator, the two-page card upright (the
   screen is 1032 points wide there)
 
+- [x] A guided check's card **reaches the simulator you named**, with no question from iOS on its
+  screen. Two faults: it sent the card the usual way, so iOS 18.5 asked "Open in 'Hifth'?" and
+  nothing answered; and with several simulators booted, Apple's "booted" picked one by itself.
+  The card now goes in as the app starts, and with several booted the check refuses until one is
+  named. A question already left on the screen from an earlier link stays until the simulator
+  restarts. · `make check-card FILE=… SIM=<simulator id>` · test: the guided-check skill's
+  `check-card.test.mjs` · found 2026-12-01 with five simulators booted · 2026-12-01, after the
+  fix: the made-up card showed in the 13-inch iPad Pro (M4) simulator, no question, after one
+  restart
+
 - [ ] Walk the pitch **in the iPhone app**, upright and on its side: turned on its side, the page
   turns with the phone (wider than tall), one page shows, and each note opens in a card at the
   foot that scrolls to The Study Quran's commentary below the verse's own translation. ·
