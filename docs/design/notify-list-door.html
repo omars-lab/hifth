@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notify list door</title>
+<meta name="description" content="How should the &quot;notify me&quot; form reach its list, now that Supabase's web door is shut?">
+<!-- Built by scripts/build-design-note.mjs from design/notify-list-door.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; --hafiz: #fff3c4; --flow: #4b5563; --marks: #b4690e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.8rem; }
+a { color: var(--link); }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+thead:not(:has(th:not(:empty))) { display: none; }
+tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 560px !important; height: auto; }
+.diagram svg .flowchart-link.edge-pattern-solid { stroke: var(--flow) !important; stroke-dasharray: 8 5 !important; animation: note-flow 0.9s linear infinite; }
+.diagram svg .flowchart-link.edge-thickness-thick { stroke: var(--marks) !important; stroke-width: 3.5px !important; }
+.diagram svg .flowchart-link.edge-pattern-dotted { stroke-dasharray: 2 6 !important; stroke-linecap: round; animation: none; }
+@keyframes note-flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .diagram svg .flowchart-link { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>How should the &quot;notify me&quot; form reach its list, now that Supabase&#39;s web door is shut?</h1>
+<aside class="callout tip"><p class="callout-title">Recommended: A, done strictly</p>
+
+<p>Switch Supabase&#39;s web door back on, but let it serve only one new section of the database that holds the four list functions and nothing else, so the held outside library in the main section stays out of its reach.
+It keeps the owner&#39;s 2026-11-12 choice (the list stays in Supabase), costs nothing, adds no new secret, and reuses the locks the list already has (narrow rights, fixed lookup paths, the spam check, the site&#39;s own list key).
+<strong>Fallback:</strong> if Supabase will not let the main section be left off the door, or a test shows the public key can still reach it, use C (Cloudflare logs straight into the database with a password of its own, through its Hyperdrive service) instead.</p>
+</aside>
+
+<p><strong>What is broken today.</strong> Supabase&#39;s web door (its Data API) is switched off on the live project, on purpose, since the move on 2026-11-13. The list&#39;s code calls the database through that door, so every call answers 503 (&quot;try again later&quot;). <code>make hifth-app-list-door</code> shows it without reading or writing anything.</p>
+<p><strong>Opening the door alone does not open the list.</strong> The live form says &quot;not open yet&quot; before it ever calls the database, because no real mail sender is built: that waits on the still-open choice of sender. So the list needs two things: a door (this page) and a sender (the open sender choice).</p>
+<p>What the owner has to do (for A):</p>
+<ol>
+<li>Say yes to A. It undoes one line of the 2026-11-13 move (&quot;the web door stays off&quot;), for one small section only.</li>
+<li>Let the database change go to the live project: a new section holding only the four list functions, moved out of the main section.</li>
+<li>Switch the web door on with that one section listed, and the main section <strong>not</strong> listed (a settings change, checked in).</li>
+<li>Run <code>make hifth-app-list-door</code>. It should now answer from the list&#39;s section and refuse everything else.</li>
+<li>Pick the sender (Resend is recommended), so the form can open; then OK the daily tidy going live.</li>
+</ol>
+<p><strong>For a hafiz:</strong> nothing changes in the app. What a reader signing up on hifth.app feels is the difference between &quot;please try again later&quot; and &quot;check your inbox&quot;. <strong>Whichever option wins, the reader sees the same form, the same spam check and the same one-button confirm page.</strong></p>
+<p>This page on the site: <a href="https://blog.bytesofpurpose.com/hifth/docs/design/notify-list-door.html">notify-list-door.html</a> (built from this note by <code>node scripts/build-design-note.mjs --note docs/design/notify-list-door.md --title &quot;Notify list door&quot;</code>). Its row in the decision index is <code>notify-list-door</code>.</p>
+<h2>Words used here</h2>
+<ul>
+<li><strong>The list</strong>: the addresses of people who asked hifth.app to tell them when the Mac app is out.</li>
+<li><strong>Supabase</strong>: the hosted database service the list lives on. Its database is <strong>Postgres</strong>.</li>
+<li><strong>The web door (Data API)</strong>: Supabase&#39;s door that lets a website call the database over the web, with a key. Switched off on our live project.</li>
+<li><strong>Section of the database (schema)</strong>: a named folder of tables and functions inside one database. The list&#39;s table sits in its own section; four list functions and the held outside library sit in the main one (<code>public</code>).</li>
+<li><strong>Database function</strong>: a small program stored in the database. The list&#39;s four (add, confirm, leave, tidy) each check the site&#39;s own list key, then do one job with fixed rights, so the caller never touches the table.</li>
+<li><strong>Publishable key</strong>: Supabase&#39;s public key. Anyone can read it from a website, so it must open nothing on its own.</li>
+<li><strong>List key</strong>: a second key only the site&#39;s server holds; each list function refuses a call without it.</li>
+<li><strong>Database role</strong>: a login inside the database, with its own rights.</li>
+<li><strong>The site&#39;s function (Pages Function)</strong>: the small server code that runs on Cloudflare when someone presses the form&#39;s button.</li>
+<li><strong>Worker</strong>: the same kind of Cloudflare server code, run on its own (our daily tidy is one).</li>
+<li><strong>Hyperdrive</strong>: a Cloudflare service that lets that server code talk to a Postgres database directly, with a password, keeping connections warm.</li>
+<li><strong>D1</strong>: Cloudflare&#39;s own small database, already used by the site for sign-in accounts.</li>
+<li><strong>Turnstile</strong>: Cloudflare&#39;s free &quot;are you a person?&quot; check, already on the form.</li>
+<li><strong>Honeypot</strong>: a hidden form field people never fill and spam programs often do.</li>
+<li><strong>Pausing</strong>: Supabase&#39;s free plan puts a project to sleep after about a week without database use; it then answers nothing until the owner presses Resume.</li>
+</ul>
+<h2>What is being decided?</h2>
+<p>Which way the site&#39;s server code reaches the list&#39;s database, now that the web door it was written for is shut.
+It is not deciding where the list lives (decided: Supabase) or what sends the emails (still open).</p>
+<h2>Why now, and what happens if nobody decides?</h2>
+<p>The form is the front page&#39;s one call to action, and it is the step after this one that waits: the sender cannot be tested end to end until a sign-up can reach the list.
+If nobody decides:</p>
+<ul>
+<li>The form keeps saying &quot;not open yet&quot;, and once a sender is added it will say &quot;try again later&quot; to everyone. Nobody is lost silently: the code never claims success it did not get.</li>
+<li>The confirm and leave buttons in any email would also answer &quot;try again later&quot;. <strong>A leave button that cannot leave is the worst of these</strong>, since a reader asked to go (it matters once any email is sent; none has been).</li>
+<li>The daily tidy, built but not live, would also fail. It is what deletes unconfirmed addresses after 7 days and keeps the free project awake, so the privacy page&#39;s &quot;deleted after 7 days&quot; would not hold on a quiet week, and the project could fall asleep.</li>
+</ul>
+<h2>What does the site do today?</h2>
+<details><summary>Today's path, in detail</summary>
+
+<ul>
+<li><strong>Three Cloudflare server routes</strong>: the form posts to <code>/api/notify</code>; the email&#39;s links go to <code>/api/confirm</code> and <code>/api/unsubscribe</code>. Each link opens a page with one button, and only the button press (a POST) changes anything, so mail programs that open links to scan them confirm or remove nobody. The work is in <code>apps/landing/lib/notify.mjs</code>.</li>
+<li><strong>One shared helper, <code>rpc</code>, makes every database call</strong>: a POST to Supabase&#39;s web door at <code>/rest/v1/rpc/&lt;function&gt;</code>, carrying the <strong>publishable key</strong> and, inside the body, the <strong>list key</strong>. The daily tidy (<code>apps/landing/lib/tidy.mjs</code>, run by the Worker in <code>apps/landing/tidy/</code>) uses the same helper.</li>
+<li><strong>The four functions</strong> (<code>notify_add</code>, <code>notify_confirm</code>, <code>notify_leave</code>, <code>notify_tidy</code>) live in the main section, <code>public</code>. They already run with fixed rights and a pinned, empty lookup path (<code>security definer set search_path = &#39;&#39;</code>), and the right to run them is already taken from everyone and given back only to the publishable key&#39;s role (<code>anon</code>). They check the list key against a stored hash.</li>
+<li><strong>The table</strong> <code>notify.people</code> sits in its own section, <code>notify</code>, with no rights for the public roles and row rules on.</li>
+<li><strong>The spam check</strong>: Turnstile is already on the form and checked on the server before any database call, with its hostname checked too.</li>
+<li><strong>The site&#39;s settings on Cloudflare</strong>: three for the list (Supabase&#39;s address, the publishable key, the list key) plus the Turnstile secret, all Pages secrets. The site already binds one D1 database, <code>ACCOUNTS</code>, for sign-in, and the release check allows that one database and no other.</li>
+<li><strong>The live project</strong>: the web door is off (<code>[api] enabled = false</code> in <code>supabase/config.toml</code>). Supabase does not stop the door when it is off; it points it at a section that does not exist, so it cannot start and answers <strong>503 with code PGRST002</strong> to every call (<a href="https://supabase.com/docs/guides/troubleshooting/schema-pg_pgrst_no_exposed_schemas-does-not-exist">Supabase troubleshooting</a>). The 503 is a sign of the switch being off, not a fault.</li>
+<li><strong>Two guards keep the door off on purpose</strong>: a per-commit test fails if the settings file ever turns the door on, and <code>make qul-store-check</code> fails if the live settings differ from the file. Both come from the 2026-11-13 move.</li>
+<li><strong>The main section also holds the held outside library</strong>, including the one table with Qur&#39;an text. Its rights were closed on 2026-11-12, and the closed door is a second wall in front of it.</li>
+<li>Not checked for this page: what is deployed on the live site right now, beyond the door check&#39;s answer.</li>
+</ul>
+</details>
+
+<h2>What do other people do?</h2>
+<ul>
+<li><strong>Cloudflare&#39;s own sign-up example</strong> keeps addresses in Cloudflare&#39;s key-value store with a random one-hour code and a confirm link, and advises rate-limiting the sign-up route (<a href="https://developers.cloudflare.com/email-service/examples/email-sending/signup-flow/">Cloudflare</a>).</li>
+<li><strong>Two open-source waiting lists on Cloudflare&#39;s D1</strong> (MIT licence) both send through Resend: <a href="https://github.com/verygoodplugins/automail">automail</a> (optional double opt-in with signed, expiring codes, optional Turnstile) and <a href="https://github.com/djpardis/newsletter">djpardis/newsletter</a> (double opt-in, one-click leave, bounces handled).</li>
+<li><strong>The scanner-safe confirm pattern</strong> (<a href="https://flaviocopes.com/scanner-safe-double-opt-in/">Flavio Copes, Aug 2026</a>): opening the link only shows a button, the press confirms, the code is stored only as a hash, it works once and expires in 24 hours. <strong>Ours already does the button part.</strong> It stores the code itself, not a hash, and keeps it 7 days: a small hardening, noted under &quot;not settling&quot;.</li>
+<li><strong>Supabase&#39;s own advice for a door like this</strong> is to serve one small section of functions and keep everything else in sections the door does not serve, granting each function only to the roles that call it (<a href="https://supabase.com/docs/guides/api/hardening-data-api">Supabase</a>). That is option A.</li>
+</ul>
+<h2>What have we already decided that limits this?</h2>
+<ul>
+<li><strong>Where the list lives: Supabase</strong> (<code>notify-list-store</code> = A, owner, 2026-11-12). Option D reopens it.</li>
+<li><strong>The web door stays off</strong> (part of the Supabase move, 2026-11-13, at the owner&#39;s ask to make the store tighter). A and B reopen it; A only for one small section, B wholesale. C keeps it off.</li>
+<li><strong>What sends the mail</strong> (<code>notify-list-sender</code>) is <strong>still open</strong>, Resend recommended. No option here changes that (see the sender section below).</li>
+<li><strong>The site never holds Supabase&#39;s secret key</strong>, which gets past every rule in the project, held library included.</li>
+</ul>
+<h2>What are the options, side by side?</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th><strong>A. Door on, one small section only</strong> (recommended)</th>
+<th><strong>B. Door on, for everything</strong></th>
+<th><strong>C. Cloudflare logs straight into the database, with a password</strong></th>
+<th><strong>D. Move the list into Cloudflare&#39;s own database</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>What it is</td>
+<td>Move the four functions into a new section that holds nothing else; switch the door on serving only that section</td>
+<td>Switch the door back on as Supabase ships it (main section served)</td>
+<td>The site&#39;s server code logs into Postgres as a new role that may only run the four functions; the door stays off</td>
+<td>Keep the list in the D1 database next to the site; Supabase no longer holds it</td>
+</tr>
+<tr>
+<td>Pros</td>
+<td>Keeps both earlier choices in spirit; no new secret; $0; uses the locks already built; what the door serves can be read in one settings line</td>
+<td>Smallest change: one switch</td>
+<td>Door stays off, so nothing on Supabase answers the web at all; $0 on Cloudflare&#39;s free plan (100,000 queries a day) (<a href="https://developers.cloudflare.com/hyperdrive/platform/pricing/">Cloudflare</a>); could retire the publishable key and list key</td>
+<td>No Supabase in the path, so no pausing and no door; D1&#39;s free plan dwarfs the list (<a href="https://developers.cloudflare.com/d1/platform/pricing/">Cloudflare</a>); open-source designs to copy; no new secret</td>
+</tr>
+<tr>
+<td>Cons</td>
+<td>Reopens &quot;door off&quot; for one section; Supabase&#39;s linter will flag the four functions as callable without signing in, by design; <strong>whether Supabase lets the main section be left off the door is unverified</strong></td>
+<td><strong>The held library, Qur&#39;an text included, would be one wrong grant away from the public key</strong>, guarded by row rules and rights alone; every future table in the main section is exposed by default of the switch</td>
+<td>Adds a database password to look after; Supabase&#39;s direct address is IPv6-only on the free plan, and <strong>whether Hyperdrive reaches it is unverified</strong> (fallback: Supabase&#39;s shared &quot;session&quot; connection point, port 5432); local testing needs its own database; more code to change</td>
+<td><strong>Reopens the owner&#39;s 2026-11-12 choice</strong>; undoes the work that moved the form off D1 (item ① of the list page); the release check allows only one D1 database; the privacy page changes again</td>
+</tr>
+<tr>
+<td>Implications (next decision forced)</td>
+<td>The two &quot;door off&quot; guards are rewritten to &quot;door serves only this section&quot;; <code>rpc</code> sends which section it wants; a migration moves four functions</td>
+<td>Needs a full audit of everything in the main section, now and on every future change</td>
+<td>The daily tidy Worker moves to Hyperdrive too; the laptop send script is unaffected; the owner creates the Hyperdrive setting with the password</td>
+<td>Second D1 database (release check change) or a table in <code>ACCOUNTS</code> (a restore of one rolls back the other); the laptop send script reads D1 by export instead of the database password; the daily tidy moves to D1</td>
+</tr>
+<tr>
+<td>Free-plan pausing</td>
+<td>The daily tidy keeps the project awake through the door, as designed</td>
+<td>Same as A</td>
+<td>The tidy keeps it awake through Hyperdrive, <strong>if direct database use counts as activity (very likely, not confirmed)</strong></td>
+<td><strong>Gone</strong>: D1 does not pause</td>
+</tr>
+<tr>
+<td>New secret</td>
+<td>None</td>
+<td>None</td>
+<td>Yes: the new role&#39;s database password, stored in the Hyperdrive setting</td>
+<td>None (the D1 binding is already there)</td>
+</tr>
+<tr>
+<td>Money</td>
+<td>$0</td>
+<td>$0</td>
+<td>$0</td>
+<td>$0</td>
+</tr>
+<tr>
+<td>Effort</td>
+<td>Small: one migration, a header in <code>rpc</code>, a settings change, two guards rewritten</td>
+<td>Smallest, but the audit is open-ended</td>
+<td>Medium: new role, Hyperdrive setting, a Postgres driver in the site, tidy moved, tests reworked</td>
+<td>Medium: new table and code for D1, tests, release check, privacy page, send script</td>
+</tr>
+</tbody></table></div>
+<p><strong>Why A:</strong> it is the only option that keeps the list where the owner put it, adds nothing to look after, and costs an afternoon, while leaving the main section, and the held library in it, exactly as unreachable as it is today.
+<strong>Why not B:</strong> it trades the one wall in front of the held text for convenience. Never recommended.
+<strong>Why C is the fallback:</strong> it keeps the door fully off, at the price of one password and an IPv6 question that is settled in one step (below).</p>
+<h2>How would a sign-up travel under A?</h2>
+<figure class="diagram"><svg id="note-diagram-0" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 1050.5px;" viewBox="4 4 1050.5 938.5" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#note-diagram-0{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#note-diagram-0 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#note-diagram-0 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#note-diagram-0 .error-icon{fill:#552222;}#note-diagram-0 .error-text{fill:#552222;stroke:#552222;}#note-diagram-0 .edge-thickness-normal{stroke-width:1px;}#note-diagram-0 .edge-thickness-thick{stroke-width:3.5px;}#note-diagram-0 .edge-pattern-solid{stroke-dasharray:0;}#note-diagram-0 .edge-thickness-invisible{stroke-width:0;fill:none;}#note-diagram-0 .edge-pattern-dashed{stroke-dasharray:3;}#note-diagram-0 .edge-pattern-dotted{stroke-dasharray:2;}#note-diagram-0 .marker{fill:#666;stroke:#666;}#note-diagram-0 .marker.cross{stroke:#666;}#note-diagram-0 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#note-diagram-0 p{margin:0;}#note-diagram-0 .label{font-family:ui-sans-serif,system-ui,sans-serif;color:#000000;}#note-diagram-0 .cluster-label text{fill:#333;}#note-diagram-0 .cluster-label span{color:#333;}#note-diagram-0 .cluster-label span p{background-color:transparent;}#note-diagram-0 .label text,#note-diagram-0 span{fill:#000000;color:#000000;}#note-diagram-0 .node rect,#note-diagram-0 .node circle,#note-diagram-0 .node ellipse,#note-diagram-0 .node polygon,#note-diagram-0 .node path{fill:#eee;stroke:#999;stroke-width:1px;}#note-diagram-0 .rough-node .label text,#note-diagram-0 .node .label text,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-anchor:middle;}#note-diagram-0 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#note-diagram-0 .rough-node .label,#note-diagram-0 .node .label,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-align:center;}#note-diagram-0 .node.clickable{cursor:pointer;}#note-diagram-0 .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}#note-diagram-0 .arrowheadPath{fill:#333333;}#note-diagram-0 .edgePaths .path{stroke:#666;stroke-width:1px;}#note-diagram-0 .flowchart-link{stroke:#666;fill:none;}#note-diagram-0 .edgeLabel{background-color:white;text-align:center;}#note-diagram-0 .edgeLabel p{background-color:white;}#note-diagram-0 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#note-diagram-0 .cluster rect{fill:hsl(0, 0%, 98.9%);stroke:#707070;stroke-width:1px;}#note-diagram-0 .cluster text{fill:#333;}#note-diagram-0 .cluster span{color:#333;}#note-diagram-0 .node .collapsed-indicator{fill:#707070;stroke:none;opacity:0.6;}#note-diagram-0 .node .collapsed-separator{stroke:#707070;stroke-width:0.7px;}#note-diagram-0 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#note-diagram-0 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#note-diagram-0 rect.text{fill:none;stroke-width:0;}#note-diagram-0 .icon-shape,#note-diagram-0 .image-shape{background-color:white;text-align:center;}#note-diagram-0 .icon-shape p,#note-diagram-0 .image-shape p{background-color:white;padding:2px;}#note-diagram-0 .icon-shape .label rect,#note-diagram-0 .image-shape .label rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.1em;}#note-diagram-0 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#note-diagram-0 .node .neo-node{stroke:#999;}#note-diagram-0 [data-look="neo"].node rect,#note-diagram-0 [data-look="neo"].cluster rect,#note-diagram-0 [data-look="neo"].node polygon{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].swimlane.cluster rect{filter:none;}#note-diagram-0 [data-look="neo"].node path{stroke:url(#note-diagram-0-gradient);stroke-width:1px;}#note-diagram-0 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#note-diagram-0 [data-look="neo"].node circle{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node circle .state-start{fill:#000000;}#note-diagram-0 [data-look="neo"].icon-shape .icon{fill:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}</style><g><marker id="note-diagram-0_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="note-diagram-0_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.2" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M413.5,84L413.5,184" id="note-diagram-0-L_B_F_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 96 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_B_F_0" data-points="W3sieCI6NDEzLjU3ODEyNSwieSI6ODR9LHsieCI6NDEzLjU3ODEyNSwieSI6MTg4fV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M355.9,260L355.9,272.9Q355.9,280 348.9,280L99.0,280Q92,280 92,287.0L92,428" id="note-diagram-0-L_F_T_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 422.6 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_F_T_0" data-points="W3sieCI6MzU1Ljk3ODEyNSwieSI6MjYwfSx7IngiOjM1NS45NzgxMjUsInkiOjI4MH0seyJ4Ijo5MiwieSI6MjgwfSx7IngiOjkyLCJ5Ijo0MzJ9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M432.7,260L432.7,292.9Q432.7,300 439.8,300L527.5,300Q534.5,300 534.5,307.0L534.5,404.9Q534.5,412 541.6,412L618.5,412Q625.5,412 625.5,419.0L625.5,428" id="note-diagram-0-L_F_D_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 346.1 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_F_D_0" data-points="W3sieCI6NDMyLjc3ODEyNSwieSI6MjYwfSx7IngiOjQzMi43NzgxMjUsInkiOjMwMH0seyJ4Ijo1MzQuNTc4MTI1LCJ5IjozMDB9LHsieCI6NTM0LjU3ODEyNSwieSI6NDEyfSx7IngiOjYyNS41NzgxMjUsInkiOjQxMn0seyJ4Ijo2MjUuNTc4MTI1LCJ5Ijo0MzJ9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M625.5,528L625.5,540.9Q625.5,548 618.5,548L540.6,548Q533.5,548 533.5,555.0L533.5,564" id="note-diagram-0-L_D_N_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 118.6 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_D_N_0" data-points="W3sieCI6NjI1LjU3ODEyNSwieSI6NTI4fSx7IngiOjYyNS41NzgxMjUsInkiOjU0OH0seyJ4Ijo1MzMuNTc4MTI1LCJ5Ijo1NDh9LHsieCI6NTMzLjU3ODEyNSwieSI6NTY4fV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M533.5,688L533.5,724" id="note-diagram-0-L_N_P_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_N_P_0" data-points="W3sieCI6NTMzLjU3ODEyNSwieSI6Njg4fSx7IngiOjUzMy41NzgxMjUsInkiOjcyOH1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M689.5,528L689.5,540.9Q689.5,548 696.6,548L774.5,548Q781.5,548 781.5,555.0L781.5,724" id="note-diagram-0-L_D_X_0" class="edge-thickness-normal edge-pattern-dotted edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_D_X_0" data-points="W3sieCI6Njg5LjU3ODEyNSwieSI6NTI4fSx7IngiOjY4OS41NzgxMjUsInkiOjU0OH0seyJ4Ijo3ODEuNTc4MTI1LCJ5Ijo1NDh9LHsieCI6NzgxLjU3ODEyNSwieSI6NzI4fV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M394.3,260L394.3,292.9Q394.3,300 387.3,300L298.6,300Q291.5,300 291.5,307.0L291.5,452" id="note-diagram-0-L_F_S_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 285.4 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_F_S_0" data-points="W3sieCI6Mzk0LjM3ODEyNSwieSI6MjYwfSx7IngiOjM5NC4zNzgxMjUsInkiOjMwMH0seyJ4IjoyOTEuNTc4MTI1LCJ5IjozMDB9LHsieCI6MjkxLjU3ODEyNSwieSI6NDU2fV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M291.5,504L291.5,600" id="note-diagram-0-L_S_I_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 92 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_S_I_0" data-points="W3sieCI6MjkxLjU3ODEyNSwieSI6NTA0fSx7IngiOjI5MS41NzgxMjUsInkiOjYwNH1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M291.5,652L291.5,859.4Q291.5,866.5 298.6,866.5L613.0,866.5Q620.0,866.5 620.0,873.5L620.0,882.5" id="note-diagram-0-L_I_C_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 549.6 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_I_C_0" data-points="W3sieCI6MjkxLjU3ODEyNSwieSI6NjUyfSx7IngiOjI5MS41NzgxMjUsInkiOjg2Ni41MDQ1NTQ3NDg1MzUyfSx7IngiOjYyMC4wNzgxMjUsInkiOjg2Ni41MDQ1NTQ3NDg1MzUyfSx7IngiOjYyMC4wNzgxMjUsInkiOjg4Ni41MDQ1NTQ3NDg1MzUyfV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M664.0,886.5L664.0,873.5Q664.0,866.5 671.1,866.5L943.0,866.5Q950.0,866.5 950.0,859.4L950.0,787.2L950.0,628L950.0,356L950.0,287.0Q950.0,280 943.0,280L478.2,280Q471.1,280 471.1,272.9L471.1,264" id="note-diagram-0-L_C_F_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 1372.7 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_C_F_0" data-points="W3sieCI6NjY0LjA3ODEyNSwieSI6ODg2LjUwNDU1NDc0ODUzNTJ9LHsieCI6NjY0LjA3ODEyNSwieSI6ODY2LjUwNDU1NDc0ODUzNTJ9LHsieCI6OTUwLjA3ODEyNSwieSI6ODY2LjUwNDU1NDc0ODUzNTJ9LHsieCI6OTUwLjA3ODEyNSwieSI6Nzg3LjI1MjI3NzM3NDI2NzZ9LHsieCI6OTUwLjA3ODEyNSwieSI6NjI4fSx7IngiOjk1MC4wNzgxMjUsInkiOjM1Nn0seyJ4Ijo5NTAuMDc4MTI1LCJ5IjoyODB9LHsieCI6NDcxLjE3ODEyNSwieSI6MjgwfSx7IngiOjQ3MS4xNzgxMjUsInkiOjI2MH1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M780.5,392L780.5,404.9Q780.5,412 773.5,412L696.6,412Q689.5,412 689.5,419.0L689.5,428" id="note-diagram-0-L_W_D_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 117.6 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_W_D_0" data-points="W3sieCI6NzgwLjU3ODEyNSwieSI6MzkyfSx7IngiOjc4MC41NzgxMjUsInkiOjQxMn0seyJ4Ijo2ODkuNTc4MTI1LCJ5Ijo0MTJ9LHsieCI6Njg5LjU3ODEyNSwieSI6NDMyfV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(413.4, 136)"><g class="label" data-id="L_B_F_0" transform="translate(-58.8, -12)"><foreignObject width="117.6" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>POST /api/notify</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(91.7, 356)"><g class="label" data-id="L_F_T_0" transform="translate(-79.7, -12)"><foreignObject width="159.5" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>check the spam token</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(534.5, 356)"><g class="label" data-id="L_F_D_0" transform="translate(-100, -24)"><foreignObject width="200" height="48"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="edgeLabel"><p>publishable key + list key, 'use the list's section'</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(781.4, 628)"><g class="label" data-id="L_D_X_0" transform="translate(-26.9, -12)"><foreignObject width="53.8" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>refuses</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(291.5, 356)"><g class="label" data-id="L_F_S_0" transform="translate(-100, -24)"><foreignObject width="200" height="48"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="edgeLabel"><p>one confirm email (sender still to choose)</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(291.5, 787.2)"><g class="label" data-id="L_I_C_0" transform="translate(-100, -36)"><foreignObject width="200" height="72"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="edgeLabel"><p>opens the link (GET): page with one button, changes nothing</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(949.8, 480)"><g class="label" data-id="L_C_F_0" transform="translate(-96.7, -12)"><foreignObject width="193.4" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>presses the button (POST)</p></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default" id="note-diagram-0-flowchart-B-0" data-look="neo" transform="translate(413.5, 48)"><rect class="basic label-container" style="" x="-106" y="-36" width="212" height="72"></rect><g class="label" style="" transform="translate(-90, -24)"><rect></rect><foreignObject width="180" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Reader's browser: form + Turnstile</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-F-1" data-look="neo" transform="translate(413.5, 224)"><rect class="basic label-container" style="" x="-106" y="-36" width="212" height="72"></rect><g class="label" style="" transform="translate(-90, -24)"><rect></rect><foreignObject width="180" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Site's function on Cloudflare</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-T-3" data-look="neo" transform="translate(92, 456)"><rect class="basic label-container" style="" x="-76" y="-24" width="152" height="48"></rect><g class="label" style="" transform="translate(-60, -12)"><rect></rect><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center; width: 120px;"><span class="nodeLabel"><p>Turnstile check</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-D-5" data-look="neo" transform="translate(657.5, 480)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Supabase web door: serves ONLY the list's section</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-N-7" data-look="neo" transform="translate(533.5, 628)"><rect class="basic label-container" style="" x="-106" y="-60" width="212" height="120"></rect><g class="label" style="" transform="translate(-90, -48)"><rect></rect><foreignObject width="180" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Four list functions: check the list key, then add / confirm / leave / tidy</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-P-9" data-look="neo" transform="translate(533.5, 787.2)"><path d="M0,15.5 a102,15.5 0,0,0 204,0 a102,15.5 0,0,0 -204,0 l0,87.5 a102,15.5 0,0,0 204,0 l0,-87.5" class="basic label-container outer-path" style="" transform="translate(-102, -59.2)"></path><g class="label" style="" transform="translate(-90, -16)"><rect></rect><foreignObject width="180" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>The list's table, in its own unserved section</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-X-11" data-look="neo" transform="translate(781.5, 764)"><rect class="basic label-container" style="" x="-106" y="-36" width="212" height="72"></rect><g class="label" style="" transform="translate(-90, -24)"><rect></rect><foreignObject width="180" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Main section: held library, everything else</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-S-13" data-look="neo" transform="translate(291.5, 480)"><rect class="basic label-container" style="" x="-76" y="-24" width="152" height="48"></rect><g class="label" style="" transform="translate(-60, -12)"><rect></rect><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center; width: 120px;"><span class="nodeLabel"><p>Mail sender</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-I-15" data-look="neo" transform="translate(291.5, 628)"><rect class="basic label-container" style="" x="-76" y="-24" width="152" height="48"></rect><g class="label" style="" transform="translate(-60, -12)"><rect></rect><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center; width: 120px;"><span class="nodeLabel"><p>Reader's inbox</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-C-17" data-look="neo" transform="translate(642.0, 910.5)"><rect class="basic label-container" style="" x="-76" y="-24" width="152" height="48"></rect><g class="label" style="" transform="translate(-60, -12)"><rect></rect><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center; width: 120px;"><span class="nodeLabel"><p>/api/confirm</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-W-20" data-look="neo" transform="translate(780.5, 356)"><rect class="basic label-container" style="" x="-106" y="-36" width="212" height="72"></rect><g class="label" style="" transform="translate(-90, -24)"><rect></rect><foreignObject width="180" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Daily tidy Worker, 04:17 UTC</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="note-diagram-0-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="note-diagram-0-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="note-diagram-0-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<details><summary>What A takes, step by step</summary>
+
+<ol>
+<li><strong>A migration</strong> makes a new section (called <code>notify_door</code> here; the name is not final) and puts the four functions in it, keeping their fixed rights and empty lookup path. It takes the right to run them from everyone (<code>PUBLIC</code>, <code>anon</code>, <code>authenticated</code>) and gives it back to <code>anon</code> only, gives <code>anon</code> the right to use that section and nothing in it besides, and drops the four from <code>public</code>. Postgres lets everyone run a new function unless told otherwise (<a href="https://www.postgresql.org/docs/current/sql-createfunction.html">PostgreSQL</a>); the existing migration already handles this, and the new one repeats it. Whether Supabase&#39;s default rights reach a new custom section is <strong>unverified</strong>, so the migration revokes them explicitly anyway.</li>
+<li><strong>The settings file</strong> switches the door on with <code>schemas = [&quot;notify_door&quot;]</code> and nothing else. Supabase&#39;s own settings comment says the main sections are &quot;included by default&quot;; <strong>whether the hosted project accepts a list without them is unverified</strong>. Supabase&#39;s troubleshooting pages describe editing the list freely (<a href="https://supabase.com/docs/guides/troubleshooting/postgrest-error-pgrst002-could-not-query-the-database-for-the-schema-cache-c396e9.md">Supabase</a>). If it refuses, go to C.</li>
+<li><strong><code>rpc</code> adds one header</strong>, <code>Content-Profile: notify_door</code>, which tells the door which section a function call is for (<a href="https://supabase.com/docs/guides/api/using-custom-schemas">Supabase</a>). With only one section listed it is probably the default anyway (<strong>unverified</strong>); sending it is harmless.</li>
+<li><strong>The guards change meaning, not strength</strong>: the per-commit test and <code>make qul-store-check</code> stop asking &quot;is the door off?&quot; and start asking &quot;does the door serve exactly the list&#39;s section, and nothing else?&quot;</li>
+<li><strong>A live check</strong>: <code>make hifth-app-list-door</code> should get a real answer from the list&#39;s section, and a call aimed at the main section should be refused. That refusal is the test that A is safe; if it is not refused, A has failed and C is next.</li>
+<li><strong>What the door shows strangers</strong>: since April 2026 the public key cannot read the door&#39;s list of what it serves (<a href="https://supabase.com/changelog/42949-breaking-change-removing-access-to-openapi-spec-via-the-anon-key">Supabase</a>), and the four names are in the site&#39;s code anyway.</li>
+</ol>
+</details>
+
+<details><summary>What C would take, and the one step that settles its risk</summary>
+
+<ul>
+<li>A new database role that can log in and may only run the four functions: no table rights, its own long random password, separate from the project password (<a href="https://supabase.com/docs/guides/database/postgres/roles">Supabase</a>). Cloudflare&#39;s example gives its role full owner rights; we would not (<a href="https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/postgres-database-providers/supabase/">Cloudflare</a>).</li>
+<li>A Hyperdrive setting holding the connection address with that password. The password lives in Cloudflare&#39;s Hyperdrive store, not in the site; the site&#39;s settings name only the setting&#39;s id (<a href="https://developers.cloudflare.com/pages/functions/bindings/">Cloudflare</a>). Typing it into the dashboard keeps it out of shell history.</li>
+<li>The site&#39;s function uses a Postgres driver (<code>pg</code> 8.16.3 or later, or Postgres.js 3.4.5 or later), with Node compatibility, which our compatibility date already has on by default (<a href="https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/">Cloudflare</a>).</li>
+<li><strong>The IPv6 question.</strong> Cloudflare says to use Supabase&#39;s direct address; on Supabase&#39;s free plan that address is IPv6-only (<a href="https://supabase.com/docs/guides/database/connecting-to-postgres">Supabase</a>). No Cloudflare page says Hyperdrive reaches an IPv6-only database (<strong>unverified</strong>). One project hit this in Oct–Nov 2026 and moved to Supabase&#39;s shared &quot;session&quot; connection point on port 5432, which also speaks IPv4, without proving the cause (<a href="https://github.com/ordaxsystems/ordax-platform/issues/235">GitHub</a>). <strong>Hyperdrive tests the address when the setting is created</strong>, so trying the direct address first and falling back to port 5432 settles it in one command, before anything ships. Not port 6543: its &quot;transaction&quot; mode clashes with how Hyperdrive reuses queries.</li>
+<li>The login name format for a custom role on the shared connection point is <strong>unverified</strong> (probably the role name with the project id after a dot).</li>
+<li>Local trials cannot go through Hyperdrive; they connect straight to a local database (<a href="https://developers.cloudflare.com/pages/functions/bindings/">Cloudflare</a>).</li>
+</ul>
+</details>
+
+<details><summary>What D would take</summary>
+
+<ul>
+<li>A table like the open-source ones: address (unique), status, a hashed one-use code with an expiry, and the dates. A separate database keeps the list&#39;s restore apart from sign-in accounts, since D1&#39;s 7-day undo rolls back a whole database (<a href="https://developers.cloudflare.com/d1/reference/time-travel/">Cloudflare</a>); that means changing the release check, which today allows one database.</li>
+<li>Getting the list out for the launch email: <code>wrangler d1 export --remote --table=…</code> to a file (<a href="https://developers.cloudflare.com/d1/best-practices/import-export-data/">Cloudflare</a>).</li>
+<li>The privacy page and the list&#39;s design page change back to naming Cloudflare.</li>
+<li>It is the right answer only if the owner would rather drop Supabase from the list than reopen the door at all.</li>
+</ul>
+</details>
+
+<h2>Is the form protected enough from spam?</h2>
+<p>Partly, already. <strong>Turnstile</strong> is on the form and checked on the server before anything is written or sent, and every database call needs the <strong>list key</strong>, so the public key alone cannot add or confirm anyone. Turnstile is free with unlimited checks (<a href="https://developers.cloudflare.com/turnstile/plans/">Cloudflare</a>).
+What is missing, for every option alike:</p>
+<ul>
+<li><strong>A repeat-send pause.</strong> Today a second sign-up for the same waiting address makes a new code; once a sender exists, it would send a new email each time. A pause of a few minutes per address stops the form being used to flood someone&#39;s inbox.</li>
+<li><strong>One rate rule</strong> on the sign-up route. Cloudflare&#39;s free plan gives one, counted per internet address over 10 seconds (<a href="https://developers.cloudflare.com/waf/rate-limiting-rules/">Cloudflare</a>); Cloudflare&#39;s own example advises it (<a href="https://developers.cloudflare.com/email-service/examples/email-sending/signup-flow/">Cloudflare</a>). Supabase&#39;s web door has no limit of its own (<a href="https://supabase.com/docs/guides/api/hardening-data-api">Supabase</a>), which matters less here because the door answers only callers holding the list key.</li>
+<li><strong>A honeypot field</strong>: free, no outside service, a second net behind Turnstile.</li>
+</ul>
+<h2>Does Cloudflare&#39;s own email sending change the sender choice?</h2>
+<p>No. Cloudflare&#39;s email sending is in public beta. On the free plan it sends only to addresses verified in our own account, which a public sign-up cannot use; sending to strangers needs the Workers Paid plan (3,000 emails a month included, then $0.35 per 1,000) (<a href="https://developers.cloudflare.com/email-service/platform/pricing/">Cloudflare</a>, <a href="https://developers.cloudflare.com/changelog/product/email-service/">changelog</a>). It is not listed among the services the site&#39;s function can reach directly (<a href="https://developers.cloudflare.com/pages/functions/bindings/">Cloudflare</a>), so it would need an API token or a separate Worker. Resend&#39;s free plan covers 100 a day and 3,000 a month at $0 (<a href="https://resend.com/pricing">Resend</a>), and both open-source D1 lists use it.
+It becomes a real choice only if the account moves to Workers Paid for some other reason. Its bounce records go on a subdomain, so it probably would not disturb the owner&#39;s Apple mail on hifth.app (an inference from the record layout, <strong>unverified</strong>).</p>
+<h2>What else was looked at, and why not?</h2>
+<ul>
+<li><strong>A Supabase Edge Function as the door</strong> (Supabase&#39;s own server code). Free for 500,000 calls a month (<a href="https://supabase.com/docs/guides/functions/pricing">Supabase</a>), but if it uses Supabase&#39;s usual client it still goes through the web door, so the door would have to be on anyway; to keep it off, it must log into Postgres with a password, which is C on a second host. It adds a deploy and a cold start for nothing the site&#39;s own function cannot do.</li>
+<li><strong>Paying for Supabase</strong> to remove pausing. The daily tidy already handles that at $0.</li>
+<li><strong>Keep the door off and only change rights.</strong> Does nothing: a door that is off answers 503 whatever the rights (<a href="https://supabase.com/docs/guides/database/data-api">Supabase</a>).</li>
+</ul>
+<h2>What would change the answer?</h2>
+<ul>
+<li>Supabase refuses a door list without the main section, or the live check shows the main section still reachable: <strong>go to C</strong>.</li>
+<li>Hyperdrive cannot reach Supabase by either address at creation time: back to A, or D.</li>
+<li>The owner would rather not reopen &quot;door off&quot; in any form: C.</li>
+<li>The owner would rather drop Supabase from the list (for example to be rid of pausing for good): D, as a new decision on where the list lives.</li>
+<li>The account moves to Workers Paid: Cloudflare&#39;s sending becomes a real option for the sender choice, and D gets slightly more attractive.</li>
+</ul>
+<h2>What is this not settling?</h2>
+<ul>
+<li><strong>What sends the mail</strong> (<code>notify-list-sender</code>, open; Resend recommended). Until it is picked and built, the live form keeps saying &quot;not open yet&quot; whatever this page decides.</li>
+<li><strong>Whether the daily tidy goes live</strong> (its own owner OK, item ⑦ of the list page).</li>
+<li><strong>Storing confirm codes as hashes, and a shorter expiry</strong>, as the scanner-safe pattern does: worth doing, independent of the door.</li>
+<li><strong>The privacy page&#39;s wording</strong> for the sender.</li>
+<li>The decision row for this question in the decision index, and its rendered page, are not written yet.</li>
+</ul>
+<h2>Sources</h2>
+<p>Marked (fetched) when the page was opened and read, (snippet) when only a search result was seen.</p>
+<p><strong>Supabase</strong></p>
+<ul>
+<li><a href="https://supabase.com/docs/guides/database/data-api">Data API / securing your API</a> (fetched)</li>
+<li><a href="https://supabase.com/docs/guides/api/hardening-data-api">Hardening the Data API</a> (fetched)</li>
+<li><a href="https://supabase.com/docs/guides/troubleshooting/schema-pg_pgrst_no_exposed_schemas-does-not-exist">Troubleshooting: placeholder section that does not exist</a> (fetched)</li>
+<li><a href="https://supabase.com/docs/guides/troubleshooting/postgrest-error-pgrst002-could-not-query-the-database-for-the-schema-cache-c396e9.md">Troubleshooting: PGRST002</a> (fetched)</li>
+<li><a href="https://supabase.com/docs/guides/api/rest/postgrest-error-codes">Error codes</a> (snippet)</li>
+<li><a href="https://www.answeroverflow.com/m/1407341258015375500">Community thread on 503s</a> (snippet)</li>
+<li><a href="https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically">Changelog: tables not exposed automatically</a> (fetched)</li>
+<li><a href="https://supabase.com/changelog/42949-breaking-change-removing-access-to-openapi-spec-via-the-anon-key">Changelog: public key loses the door&#39;s description</a> (fetched)</li>
+<li><a href="https://supabase.com/docs/guides/api/using-custom-schemas">Using custom schemas</a> (fetched)</li>
+<li><a href="https://supabase.com/docs/guides/database/database-linter">Database linter</a> (fetched)</li>
+<li><a href="https://supabase.com/docs/reference/api/v1-get-database-openapi">Management API: database description</a> (snippet)</li>
+<li><a href="https://supabase.com/docs/guides/self-hosting/self-hosted-auth-keys.md">Self-hosted keys</a> (snippet)</li>
+<li><a href="https://supabase.com/docs/guides/api/api-keys">API keys</a> (fetched)</li>
+<li><a href="https://supabase.com/docs/guides/functions/pricing">Edge Functions pricing</a> (fetched)</li>
+<li><a href="https://supabase.com/docs/guides/functions/limits">Edge Functions limits</a> (fetched)</li>
+<li><a href="https://supabase.com/blog/edge-functions-faster-smaller">Blog: Edge Functions boot faster</a> (snippet)</li>
+<li><a href="https://supabase.com/blog/persistent-storage-for-faster-edge-functions.md">Blog: faster cold starts</a> (snippet)</li>
+<li><a href="https://supabase.com/docs/guides/platform/free-project-pausing">Project pausing</a> (fetched; the paid-plan line also seen as snippet)</li>
+<li><a href="https://github.com/orgs/supabase/discussions/13121">Discussion: what counts as activity</a> (snippet)</li>
+<li><a href="https://supabase.com/docs/guides/database/connecting-to-postgres">Connecting to Postgres</a> (fetched)</li>
+<li><a href="https://supabase.com/docs/guides/database/postgres/roles">Postgres roles</a> (fetched)</li>
+<li><a href="https://supabase.com/docs/guides/troubleshooting/supabase--your-network-ipv4-and-ipv6-compatibility-cHe3BP">IPv4 and IPv6 compatibility</a> (snippet)</li>
+</ul>
+<p><strong>PostgREST and PostgreSQL</strong></p>
+<ul>
+<li><a href="https://raw.githubusercontent.com/PostgREST/postgrest/main/docs/references/configuration.rst">PostgREST settings reference</a> (fetched)</li>
+<li><a href="https://github.com/PostgREST/postgrest/pull/1794">PostgREST PR #1794</a> (snippet)</li>
+<li><a href="https://www.postgresql.org/docs/current/sql-createfunction.html">PostgreSQL CREATE FUNCTION</a> (fetched)</li>
+</ul>
+<p><strong>Cloudflare Hyperdrive</strong></p>
+<ul>
+<li><a href="https://developers.cloudflare.com/hyperdrive/platform/pricing/">Pricing</a> (fetched)</li>
+<li><a href="https://developers.cloudflare.com/hyperdrive/platform/limits/">Limits</a> (fetched)</li>
+<li><a href="https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/postgres-database-providers/supabase/">Supabase example</a> (fetched)</li>
+<li><a href="https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/">Connect to PostgreSQL</a> (fetched)</li>
+<li><a href="https://developers.cloudflare.com/hyperdrive/concepts/connection-pooling/">Connection pooling</a> (fetched)</li>
+<li><a href="https://developers.cloudflare.com/hyperdrive/reference/supported-databases-and-features/">Supported databases and features</a> (fetched)</li>
+<li><a href="https://developers.cloudflare.com/hyperdrive/observability/troubleshooting/">Troubleshooting</a> (fetched)</li>
+<li><a href="https://developers.cloudflare.com/hyperdrive/configuration/connect-to-private-database/">Connect to a private database</a> (fetched)</li>
+<li><a href="https://developers.cloudflare.com/changelog/2025-04-08-hyperdrive-free-plan/">Free plan changelog</a> (snippet)</li>
+<li><a href="https://blog.cloudflare.com/how-hyperdrive-speeds-up-database-access">Blog: how Hyperdrive speeds up databases</a> (snippet)</li>
+<li><a href="https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/postgres-database-providers/fly/">Fly example</a> (snippet)</li>
+<li><a href="https://community.cloudflare.com/t/hyperdrive-error-2015-connecting-to-ipv6-only-supabase-postgresql-with-verify-full/967698">Community thread: IPv6-only Supabase</a> (title only; page refused)</li>
+<li><a href="https://github.com/ordaxsystems/ordax-platform/issues/235">Third-party incident, Oct–Nov 2026</a> (fetched)</li>
+</ul>
+<p><strong>Cloudflare Pages, D1, Turnstile, rate limits</strong></p>
+<ul>
+<li><a href="https://developers.cloudflare.com/pages/functions/bindings/">Pages Functions bindings</a> (fetched)</li>
+<li><a href="https://developers.cloudflare.com/pages/functions/wrangler-configuration/">Pages settings file</a> (fetched)</li>
+<li><a href="https://developers.cloudflare.com/d1/platform/pricing/">D1 pricing</a> (fetched)</li>
+<li><a href="https://developers.cloudflare.com/d1/platform/limits/">D1 limits</a> (fetched)</li>
+<li><a href="https://developers.cloudflare.com/d1/reference/time-travel/">D1 Time Travel</a> (fetched)</li>
+<li><a href="https://developers.cloudflare.com/d1/best-practices/import-export-data/">D1 import and export</a> (fetched)</li>
+<li><a href="https://developers.cloudflare.com/turnstile/plans/">Turnstile plans</a> (fetched)</li>
+<li><a href="https://developers.cloudflare.com/turnstile/get-started/server-side-validation/">Turnstile server-side check</a> (fetched)</li>
+<li><a href="https://developers.cloudflare.com/pages/functions/plugins/turnstile/">Turnstile Pages plugin</a> (fetched)</li>
+<li><a href="https://developers.cloudflare.com/waf/rate-limiting-rules/">Rate limiting rules</a> (fetched)</li>
+</ul>
+<p><strong>Mail, and the open-source lists</strong></p>
+<ul>
+<li><a href="https://developers.cloudflare.com/email-service/examples/email-sending/signup-flow/">Cloudflare sign-up example</a> (fetched)</li>
+<li><a href="https://developers.cloudflare.com/changelog/product/email-service/">Cloudflare Email Service changelog</a> (fetched)</li>
+<li><a href="https://developers.cloudflare.com/changelog/post/2026-04-16-email-sending-public-beta/">Email Sending public beta post</a> (snippet)</li>
+<li><a href="https://developers.cloudflare.com/email-service/platform/pricing/">Email Service pricing</a> (fetched)</li>
+<li><a href="https://developers.cloudflare.com/email-service/platform/limits/">Email Service limits</a> (fetched)</li>
+<li><a href="https://developers.cloudflare.com/email-service/llms-full.txt">Email Service full docs text</a> (fetched; first fifth only)</li>
+<li><a href="https://developers.cloudflare.com/email-service/configuration/send-bindings/">Send bindings</a> (snippet)</li>
+<li><a href="https://blog.cloudflare.com/email-service/">Cloudflare blog: Email Service</a> (snippet)</li>
+<li><a href="https://developers.cloudflare.com/email-routing/email-sending/">Email Routing sending</a> (snippet)</li>
+<li><a href="https://support.mailchannels.com/hc/en-us/articles/26814255454093-End-of-Life-Notice-Cloudflare-Workers">MailChannels end-of-life notice</a> (snippet)</li>
+<li><a href="https://blog.mailchannels.com/important-update-mailchannels-email-sending-api-for-cloudflare-workers-to-be-terminated/">MailChannels blog</a> (snippet)</li>
+<li><a href="https://npmjs.com/package/@cloudflare/pages-plugin-mailchannels">MailChannels Pages plugin deprecation</a> (snippet)</li>
+<li><a href="https://resend.com/pricing">Resend pricing</a> (fetched)</li>
+<li><a href="https://github.com/verygoodplugins/automail">automail</a> (fetched)</li>
+<li><a href="https://github.com/djpardis/newsletter">djpardis/newsletter</a> (fetched; its one-click-by-POST detail is snippet)</li>
+<li><a href="https://flaviocopes.com/scanner-safe-double-opt-in/">Scanner-safe double opt-in</a> (fetched)</li>
+<li><a href="https://flaviocopes.com/apps/tutorials/waitlist-double-opt-in-cloudflare/">Waiting list with double opt-in on Cloudflare</a> (snippet)</li>
+<li><a href="https://awesome.ecosyste.ms/projects/github.com%2Fbiomathcode%2Fsass-waitlist-cloudflare">sass-waitlist-cloudflare listing</a> (snippet)</li>
+</ul>
+
+</main>
+</body>
+</html>
