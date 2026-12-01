@@ -825,7 +825,9 @@ the mini upright and the 13-inch on its side, in Arabic): nothing wrong.
   pages. · `make feature-check DEVICE=…` · test: the skill's `feature-check.test.mjs` · found
   2026-11-14: the first run read all 26 cards as "no capture" because the iPad held the Nov 12
   test build; on the current build 25 of 26 passed upright, and the 26th was the two-page card
-  on an upright screen (fixed in the check, not the app). On its side: not run yet
+  on an upright screen (fixed in the check, not the app). On its side: not run yet. The run must not make
+  iOS ask to record the screen: the first runs asked once per card (about 55 times), because
+  each restart started the recorder; the check now starts the app with it off
 
 - [ ] Walk the pitch **in the iPhone app**, upright and on its side: turned on its side, the page
   turns with the phone (wider than tall), one page shows, and each note opens in a card at the
