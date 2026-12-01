@@ -7033,6 +7033,18 @@
       "note": "The value-shape checks and the refusal to save with only the encrypted copy (added 2026-11-13) live in files the global cloudflare-onboarding installer overwrites. Carry them, with their tests, into that skill's own copies so a reinstall keeps them and other repos get them. Fixed 2026-12-01: the skill's installer copies the shape list and its tests cover every check; Hifth's store region moved to a local file the installer never writes, and the repo's copy now matches the skill's exactly."
     },
     {
+      "id": "database-row-security",
+      "source": {
+        "file": "docs/design/supabase-move.md",
+        "item": "⑥"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "note": "Every table has row rules switched on and the website keys read nothing, but the laptop tools sign in as the owner, who skips row rules, so one leaked password reads everything, the email list included. Owner asked 2026-12-01 for proper row-level security, researched first: two researchers on their own, then a checker writes the design (roles per tool, the owner made to obey the rules, a local check that refuses a table without them, and the same for reader accounts on Cloudflare).",
+      "launch": true
+    },
+    {
       "id": "hifth-app-dev-sidebar",
       "source": {
         "file": "docs/design/hifth-app-site.md",
