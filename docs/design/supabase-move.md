@@ -15,7 +15,7 @@ password file and the page-fixture script ran against the new store, so the move
 On 2026-11-15 the owner chose to pause the old project and keep it for now, not delete it (③). (This page said on
 2026-11-12 that the old one was paused; on 2026-11-13 it showed as running and answered
 queries, so that was wrong.) Tracked as the `supabase-move` row in the issue register, with
-a smaller item after it (④); ② and ③ are answered and ⑤ is fixed.
+its follow-ups settled: ②, ③ and ④ answered, ⑤ fixed.
 
 **A leak on the way (2026-11-13).** While checking the saved settings, a Claude session printed
 every saved value into its chat. The two Cloudflare tokens were replaced the same day, and the
@@ -194,7 +194,7 @@ old database password is the one printed into a chat on 2026-11-13, so if it is 
 again, reset that password first. Deleting it, and removing its command-line profile, is left
 for later and needs nothing else first.
 
-### ④ Should the new store accept connections only from listed addresses? · **open**
+### ④ Should the new store accept connections only from listed addresses? · **answered**
 
 Today it accepts a connection from any internet address that has the password, the same as the
 old store. Supabase can limit that to a list of addresses.
@@ -213,7 +213,17 @@ list would have made that password useless from anywhere but this laptop.
 sign-in, especially once testers use the app. This item is only about who may connect straight
 to the database with its password, which is this laptop's tools. Readers signing in to an
 online part of the app is a separate question, researched in
-[sign-in.md](sign-in.md). This item stays open.
+[sign-in.md](sign-in.md).
+
+**Answered 2026-12-01: keep it open.** Asked with what a list would and would not touch: a list
+covers only direct connections to the database, which today are this laptop's tools (loading the
+outside-library copy, reading the email list to send mail). The site's email sign-up form goes
+through Supabase's web interface, which an address list does not cover (Supabase's own page on
+network restrictions says so), and reader accounts will live on Cloudflare (sign-in ⑨). The owner
+chose to keep it open: no lockouts and nothing to keep up, with the password as the only lock.
+If the password leaks again, replace it the same day, as on 2026-11-14. The store check keeps
+reporting the setting. Ask again if something new connects straight to the database from
+somewhere other than this laptop.
 
 ### ⑤ Will reinstalling the Cloudflare setup keep the format checks? · **fixed**
 

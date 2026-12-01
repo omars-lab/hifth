@@ -7015,10 +7015,10 @@
         "file": "docs/design/supabase-move.md",
         "item": "④"
       },
-      "status": "open",
+      "status": "answered",
       "severity": "question",
       "owner": "user",
-      "note": "Should the new store accept connections only from listed internet addresses? Today it accepts any address that has the password. A list would shut out a stolen password used elsewhere, but this laptop's address changes, so a fixed list would lock the owner out until it is updated. The store check reports it and does not fail on it."
+      "note": "Should the new store accept connections only from listed internet addresses? Today it accepts any address that has the password. A list would shut out a stolen password used elsewhere, but this laptop's address changes, so a fixed list would lock the owner out until it is updated. The store check reports it and does not fail on it. Answered 2026-12-01: keep it open. A list would only cover this laptop's tools; the email sign-up form and reader accounts do not connect that way."
     },
     {
       "id": "env-formats-upstream",
