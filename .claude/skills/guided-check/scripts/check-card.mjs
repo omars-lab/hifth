@@ -7,8 +7,12 @@
 // This script builds that link, sends it, and copies the answers off.
 //
 //   check-card.mjs link    (--file <steps.json> | --ledger <row id>) [--from N]
-//   check-card.mjs send    (--file … | --ledger …) [--from N] (--sim | --device <id>)
-//   check-card.mjs answers (--sim | --device <id>) [--out <dir>] [--also <folder>] [--print-out]
+//   check-card.mjs send    (--file … | --ledger …) [--from N] (--sim [<id>] | --device <id>)
+//   check-card.mjs answers (--sim [<id>] | --device <id>) [--out <dir>] [--also <folder>] [--print-out]
+//
+// --sim with no id means the one booted simulator; with several booted it refuses.
+// In the simulator the card goes in as the app starts (HIFTH_LINKS), because iOS 18.5
+// asks "Open in 'Hifth'?" on every link sent the usual way.
 //
 // --also copies a folder the build wrote in its own data (Documents/walk-probe,
 // say) to <out>/<its name>, replacing the last copy, so a log comes back with
@@ -57,13 +61,24 @@ function refuse(msg) {
   process.exit(2);
 }
 
-function tool(envName, xcrunName, rest) {
+function tool(envName, xcrunName, rest, extraEnv = {}) {
   const standIn = process.env[envName];
-  return standIn
-    ? spawnSync(standIn, rest, { encoding: "utf8", timeout: 60_000 })
-    : spawnSync("xcrun", [xcrunName, ...rest], { encoding: "utf8", timeout: 60_000 });
+  const options = { encoding: "utf8", timeout: 60_000, env: { ...process.env, ...extraEnv } };
+  return standIn ? spawnSync(standIn, rest, options) : spawnSync("xcrun", [xcrunName, ...rest], options);
 }
-const simctl = (rest) => tool("HIFTH_SIMCTL", "simctl", rest);
+const simctl = (rest, extraEnv) => tool("HIFTH_SIMCTL", "simctl", rest, extraEnv);
+
+/** The simulator `--sim <id>` names; or, with none named, the one booted. With several
+ *  booted and none named it refuses: Apple's "booted" picks one of them by itself. */
+function simulator() {
+  const named = opt("--sim");
+  if (named && /^[0-9A-F]{8}-[0-9A-F-]{20,}$/i.test(named)) return named;
+  const booted = (simctl(["list", "devices", "booted"]).stdout || "").split("\n").filter((l) => /\(Booted\)/.test(l));
+  if (booted.length > 1) {
+    refuse(`${booted.length} simulators are booted, so say which: SIM=<its id> (xcrun simctl list devices booted lists them)`);
+  }
+  return "booted";
+}
 const devicectl = (rest) => tool("HIFTH_DEVICECTL", "devicectl", rest);
 const firstLine = (r) => (r.stderr || r.error?.message || "").trim().split("\n")[0];
 
@@ -238,7 +253,7 @@ function answers() {
   let found;
   let container;
   if (flag("--sim")) {
-    const r = simctl(["get_app_container", "booted", BUNDLE, "data"]);
+    const r = simctl(["get_app_container", simulator(), BUNDLE, "data"]);
     if (r.status !== 0) fail("simulator", `could not find the app in the booted simulator: ${firstLine(r)}`);
     container = r.stdout.trim();
     found = jsonFilesUnder(join(container, "Documents/checks"));
@@ -289,7 +304,10 @@ if (command === "link") {
   const check = theCheck();
   const link = linkFor(check);
   if (flag("--sim")) {
-    const r = simctl(["openurl", "booted", link]);
+    // Not `simctl openurl`: the iOS 18.5 simulator asks "Open in 'Hifth'?" every time,
+    // and the card waits behind the question. The debug app opens the links it is
+    // started with, so the app is started afresh with this one.
+    const r = simctl(["launch", "--terminate-running-process", simulator(), BUNDLE], { SIMCTL_CHILD_HIFTH_LINKS: link });
     if (r.status !== 0) fail("simulator", `the simulator did not take the link: ${firstLine(r)}`);
     log("sent", { id: check.id, steps: check.steps.length, to: "simulator" });
   } else if (opt("--device")) {

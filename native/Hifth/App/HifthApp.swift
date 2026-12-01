@@ -23,6 +23,9 @@ struct HifthApp: App {
         WindowGroup {
             ShellView(model: model)
                 .onOpenURL { url in model.open(url) }
+                // Links the laptop's tools started the app with (the feature
+                // check in the simulator); none in a reader's app.
+                .task { model.openLaunchLinks() }
         }
         #if os(macOS)
         // Wide enough for the two-page spread on first launch, or the size the

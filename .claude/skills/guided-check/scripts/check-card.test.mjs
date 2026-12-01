@@ -141,15 +141,41 @@ test("a step that asks for a note instead of a tick or a cross is named, and the
   assert.match(r.stderr, /tick/i, "it says how to word the step");
 });
 
-test("send --sim hands the link to the booted simulator", () => {
+test("send --sim starts the app in the booted simulator with the link, so iOS has nothing to ask", () => {
+  // The iOS 18.5 simulator asks "Open in 'Hifth'?" on every `simctl openurl`, and a
+  // card sent that way waits behind the question. The debug app opens the links it is
+  // started with (HIFTH_LINKS), so the card is sent at launch instead.
   const dir = temp("sim");
-  const simctl = standIn(dir, "simctl");
+  const simctl = standIn(dir, "simctl", `fs.writeFileSync(path.join(${JSON.stringify(dir)}, "links.txt"), process.env.SIMCTL_CHILD_HIFTH_LINKS || "");`);
   const r = run(["send", "--file", stepsFile([{ do: "Turn the page" }]), "--sim"], { HIFTH_SIMCTL: simctl });
   assert.equal(r.status, 0, r.stderr);
-  const [call] = calls(dir);
-  assert.deepEqual(call.slice(0, 2), ["openurl", "booted"]);
-  assert.match(call[2], /^hifth:\/\/x-callback-url\/check\?/);
+  const call = calls(dir).at(-1);
+  assert.deepEqual(call, ["launch", "--terminate-running-process", "booted", "com.bytesofpurpose.hifth"]);
+  const links = readFileSync(join(dir, "links.txt"), "utf8");
+  assert.match(links, /^hifth:\/\/x-callback-url\/check\?\S+$/, "one link, with no space to split it");
+  assert.equal(links, r.stdout.trim().split("\n").at(-1), "the link sent is the one printed");
   assert.match(r.stdout, /ev=sent .*to=simulator/);
+});
+
+test("with several simulators booted, send --sim names one or refuses, never picks one itself", () => {
+  // `booted` means whichever booted simulator Apple's tool picks; with five booted, the
+  // card could land on a phone nobody is looking at.
+  const SIM = "11111111-2222-3333-4444-555555555555";
+  const several = `if (a[0] === "list") console.log("== Devices ==\\n    Made-up Pad (${SIM}) (Booted)\\n    Made-up Phone (66666666-7777-8888-9999-000000000000) (Booted)");`;
+  const dir = temp("several");
+  const r = run(["send", "--file", stepsFile([{ do: "Turn the page" }]), "--sim"], { HIFTH_SIMCTL: standIn(dir, "simctl", several) });
+  assert.equal(r.status, 2, r.stderr);
+  assert.match(r.stderr, /2 simulators are booted.*SIM=/s);
+  assert.ok(!calls(dir).some((c) => c[0] === "launch"), "nothing was sent");
+
+  const named = temp("named");
+  const ok = run(["send", "--file", stepsFile([{ do: "Turn the page" }]), "--sim", SIM], { HIFTH_SIMCTL: standIn(named, "simctl", several) });
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.deepEqual(calls(named).at(-1), ["launch", "--terminate-running-process", SIM, "com.bytesofpurpose.hifth"]);
+
+  const answers = temp("answers");
+  const got = run(["answers", "--sim", SIM, "--out", temp("out")], { HIFTH_SIMCTL: standIn(answers, "simctl", several) });
+  assert.deepEqual(calls(answers).at(-1).slice(0, 2), ["get_app_container", SIM], got.stderr);
 });
 
 test("send --device opens the app on the iPad with the link", () => {
@@ -184,7 +210,7 @@ test("answers --sim copies the app's answers off the simulator and sums each one
   const out = temp("out");
   const r = run(["answers", "--sim", "--out", out], { HIFTH_SIMCTL: simctl });
   assert.equal(r.status, 0, r.stderr);
-  assert.deepEqual(calls(dir)[0], ["get_app_container", "booted", BUNDLE, "data"]);
+  assert.deepEqual(calls(dir).at(-1), ["get_app_container", "booted", BUNDLE, "data"]);
   assert.deepEqual(readdirSync(out), ["made-up-20270115-080000.json"]);
   const line = r.stdout.split("\n").find((l) => l.includes("ev=answer"));
   assert.match(line, /id=made-up /);

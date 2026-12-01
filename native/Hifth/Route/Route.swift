@@ -172,6 +172,16 @@ nonisolated enum Route {
         #endif
     }
 
+    /// The links the laptop's tools started the app with. Always empty in the
+    /// store build.
+    static func launchLinks() -> [URL] {
+        #if STORE
+        return []
+        #else
+        return links()
+        #endif
+    }
+
     /// The language the laptop's tools started the app in, or `nil` for the
     /// reader's own. Always `nil` in the store build.
     static func launchLanguage() -> String? {
@@ -194,6 +204,22 @@ nonisolated enum Route {
             .first { $0.hasPrefix(argumentPrefix) }
             .map { String($0.dropFirst(argumentPrefix.count)) }
             .flatMap(hash(from:))
+    }
+
+    static let linksKey = "HIFTH_LINKS"
+
+    /// Links the laptop's tools started the app with (`HIFTH_LINKS`, separated
+    /// by spaces), to open in order as if each had arrived as a link. Only
+    /// `hifth:` links count. The feature check uses it in the simulator, where
+    /// iOS 18.5 asks "Open in 'Hifth'?" on every link sent the usual way and
+    /// nothing answers (2026-12-01).
+    static func links(
+        _ environment: [String: String] = ProcessInfo.processInfo.environment
+    ) -> [URL] {
+        (environment[linksKey] ?? "")
+            .split(whereSeparator: \.isWhitespace)
+            .compactMap { URL(string: String($0)) }
+            .filter { $0.scheme == "hifth" }
     }
 
     static let languageKey = "HIFTH_LANG"

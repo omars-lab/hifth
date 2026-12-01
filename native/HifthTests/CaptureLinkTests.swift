@@ -62,10 +62,13 @@ struct CaptureLinkTests {
         var routeAtCapture: [String] = []
     }
 
-    private func shell(captureReturns: URL? = URL(fileURLWithPath: "/x/walk-captures/20270115-080000")) -> (ShellModel, Seen, URL) {
+    private func shell(
+        captureReturns: URL? = URL(fileURLWithPath: "/x/walk-captures/20270115-080000"),
+        launchLinks: [URL] = []
+    ) -> (ShellModel, Seen, URL) {
         let seen = Seen()
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("captures-\(UUID().uuidString)")
-        let model = ShellModel(launchRoute: nil, callbackTimeout: .milliseconds(200))
+        let model = ShellModel(launchRoute: nil, launchLinks: launchLinks, callbackTimeout: .milliseconds(200))
         model.openCallback = { seen.opened.append($0) }
         model.captureStore = CaptureStore(folder: folder)
         model.captureSettle = .zero
@@ -123,6 +126,28 @@ struct CaptureLinkTests {
         model.receive(.route("#/hafs-kfqc/p45"))
         try await settle()
         #expect(seen.captured == ["after-open"])
+        #expect(seen.routeAtCapture == ["#/hafs-kfqc/p45"])
+    }
+
+    // The iOS 18.5 simulator asks "Open in 'Hifth'?" on every link the laptop
+    // sends, and nothing answers it (2026-12-01). So the feature check starts
+    // the app with its links instead, and the app opens them as if they had
+    // arrived as links: the capture still waits for the page the open asked for.
+    @Test("links the app was started with are opened in order, once, as if each had arrived as a link")
+    func launchLinksOpenOnce() async throws {
+        let (model, seen, _) = shell(launchLinks: [
+            try url("hifth://x-callback-url/open?page=45"),
+            try url("hifth://x-callback-url/capture?name=at-launch"),
+        ])
+        model.receive(.ready)
+        model.receive(.route("#/hafs-kfqc/p1"))
+        model.openLaunchLinks()
+        model.openLaunchLinks()
+        try await settle()
+        #expect(seen.captured.isEmpty)
+        model.receive(.route("#/hafs-kfqc/p45"))
+        try await settle()
+        #expect(seen.captured == ["at-launch"])
         #expect(seen.routeAtCapture == ["#/hafs-kfqc/p45"])
     }
 
