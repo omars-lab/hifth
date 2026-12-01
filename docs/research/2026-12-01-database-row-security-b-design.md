@@ -10,7 +10,7 @@ question separately, and a third person checks both.
 - **The doors are already shut to the public.** All five Supabase tables have row rules on, and the public key can reach only the four email-list functions. Each of those checks the site's own list key.
 - **The gap is the keys we hold ourselves.** Every laptop tool signs in as the database owner, `postgres`, and Supabase gives that role a permanent bypass of row rules (1, 18). So a leaked database password, or the command-line login, reads every email address on the list. The database stays open to every internet address (decided 2026-12-01), so that password is the one thing in the way.
 - **`FORCE ROW LEVEL SECURITY` does not close it.** It makes an owner obey row rules, but a bypass always wins (2). The fix is one narrow login per tool.
-- **Our own checks have blind spots.** The offline migration check only looks at tables in `public`. The database test only acts as the public key. Nothing checks functions. The secret key still has rights on the library tables.
+- **Our own checks have blind spots.** The offline migration check only looks at tables in `public`. The database test only acts as the public key. Nothing checks functions. And nothing in our files ever takes the secret key's rights off the library tables. Whether it holds them on the live project depends on the project's age (5); step 1's test settles it.
 - **Recommendation: option A.** Do it in order:
   1. Close the check gaps.
   2. Take the secret key's rights off the library tables.
@@ -54,7 +54,7 @@ question separately, and a third person checks both.
 | --- | --- | --- |
 | Anyone with the public key (it ships in nothing today, but lives in the website's server settings) | call `notify_add / confirm / leave / tidy` with the right list key | not needed: no table rights, functions check the list key |
 | The website's server | the same four functions | — |
-| Anyone with the secret key | everything the default grants left it, which includes the three library tables (5) | **no**, it bypasses (3) |
+| Anyone with the secret key | whatever the default grants gave it. Our files never revoke it on the three library tables; whether the live project granted it depends on the project's age (5), and that was not looked at | **no**, it bypasses (3) |
 | Anyone with the database password | everything, including every email on the list | **no**, owner bypasses, and forcing does not help (2, 18) |
 | Anyone with the owner's Supabase command-line login | everything (a temporary admin login is made for them) (15) | **no** |
 | Anyone with the Cloudflare token | read and write every D1 row, accounts and marks included (30, snippet) | D1 has no row rules (29, snippet) |
@@ -103,7 +103,8 @@ Close the checks first, then cut the owner password down to migrations only. The
 | | |
 | --- | --- |
 | **Pros** | Each tool can only reach what it needs, so a leaked fixture-tool password reads the library but never the list. Supabase records each login's queries separately (4). Every future table and function is checked before it can merge. It matches Supabase's own advice (4, 19). |
-| **Cons** | Five more passwords to save and rotate through `make` (the secrets skill), and five more `SUPABASE_*_URL` settings. Rotating a custom login's password through the shared pooler (the connection gateway) can be slow to take; making a new login is the work-around (32, snippet). About a day of work, most of it the tests. |
+| **For a hafiz** | The email they left, and later any reader data, can only leak through the one backup login or the owner password, not through any of the everyday tools. |
+| **Cons** | Four more passwords to save and rotate through `make` (the secrets skill), and four more `SUPABASE_*_URL` settings. The global "new functions are not public" line (step 2) applies to every schema `postgres` makes functions in, not just ours, so a function Supabase or an extension expects to be public must then be granted by hand. Rotating a custom login's password through the shared pooler (the connection gateway) can be slow to take; making a new login is the work-around (32, snippet). About a day of work, most of it the tests. |
 | **Implications** | Every new laptop tool must name a login, not reach for the owner one. The backup login still bypasses row rules (pg_dump needs it (19, 20)), so it stays the most sensitive after the owner. The owner password is then used only by `supabase db push` and the one-off key-hash insert. |
 
 ### B. Close the checks only; keep the owner login for tools
@@ -112,6 +113,7 @@ Do steps 1 and 2 below (the tests and the secret-key revoke), and stop there.
 
 | | |
 | --- | --- |
+| **For a hafiz** | No new table or function can leave their data open by mistake, but a leaked tool password still exposes the email list. |
 | **Pros** | Half a day. Catches the next open table or function before merge. No new secrets to look after. |
 | **Cons** | One password still reads every email on the list, and six tools carry it. Forcing row rules does not change that (2). |
 | **Implications** | The first time a laptop tool leaks its environment, the list leaks with it. When reader data grows, this has to be redone under pressure. |
@@ -123,6 +125,7 @@ the web API exposes. `public` (with the library) then leaves the exposed list.
 
 | | |
 | --- | --- |
+| **For a hafiz** | The same as A. The only extra protection is against a forgotten grant on a library table, which holds no reader data. |
 | **Pros** | Follows Supabase's advice that internal tables and helpers stay in unexposed schemas (5). A forgotten grant on a library table can no longer reach the web. Answers Supabase's warning against owner-rights functions in an exposed schema (1): the only ones exposed are the four we mean to expose. |
 | **Cons** | Changes the web API's schema list in `config.toml` and the matching setting on the live project. The website's calls need a profile header for the new schema. It touches the same setting the App Store launch work owns. |
 | **Implications** | Has to wait for, or be done together with, the decision on whether the web API is on. If that decision turns the API off and moves the form to another route, C is moot. |
@@ -131,6 +134,7 @@ the web API exposes. `public` (with the library) then leaves the exposed list.
 
 | | |
 | --- | --- |
+| **For a hafiz** | Nothing changes until a password leaks. If one does, every email on the list is exposed. |
 | **Pros** | No work. The public key is already shut out. |
 | **Cons** | Everything in "What happens if nobody decides". |
 | **Implications** | Reader data arrives on top of an owner password that six tools carry. |
@@ -191,9 +195,12 @@ $$, 'no table rights for the public, signed-in or secret-key roles');
 select is_empty($$
   select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname in ('public','notify')
-    and (has_function_privilege('public', p.oid, 'execute')   -- needs a role-free check; see note
-         or (has_function_privilege('anon', p.oid, 'execute')
-             and p.proname not in ('notify_add','notify_confirm','notify_leave','notify_tidy')))
+    and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')  -- skip extensions' own
+    and ( p.proacl is null                                    -- never revoked: PUBLIC can run it
+          or exists (select 1 from aclexplode(p.proacl) a     -- grantee 0 means PUBLIC
+                     where a.grantee = 0 and a.privilege_type = 'EXECUTE')
+          or (has_function_privilege('anon', p.oid, 'execute')
+              and p.proname not in ('notify_add','notify_confirm','notify_leave','notify_tidy')))
 $$, 'functions are closed unless named');
 
 -- every owner-rights function pins its search path
@@ -204,10 +211,12 @@ select is_empty($$
 $$, 'owner-rights functions set search_path');
 ```
 
-Note: `has_function_privilege` takes a role name, and `public` is not a role. The test should read
-`aclexplode(p.proacl)` for a grantee of `0` (which means PUBLIC) instead. It must also treat a
-`null` ACL as "default", meaning PUBLIC can run it. Write that test first, watch it go red on a
-local function made without a revoke, then fix it.
+`has_function_privilege` cannot ask about PUBLIC, because PUBLIC is not a role. So the sketch reads
+the function's rights list directly: an empty list means "never changed", which means PUBLIC can
+run it. Write this test first, watch it go red on a local function made without a revoke, then
+fix the cause.
+
+- **Views.** There are none today. If one is ever added, it must say `with (security_invoker = true)`. Otherwise it reads its tables with its owner's rights, and the owner bypasses row rules (1, 13). The offline check refuses a `create view` without it. The catalogue test asserts that every view in our schemas has `security_invoker=true` in `pg_class.reloptions`. Supabase's check 0010 also flags it (6).
 
 - **Test the default rights** (12). In the test, create a throwaway function in `public` with no revoke, then assert `anon` cannot run it.
   - Today this is expected to fail. The per-schema default-rights line cannot remove the built-in PUBLIC grant, and that is exactly the gap to prove.
@@ -218,6 +227,7 @@ local function made without a revoke, then fix it.
 **Advisors:**
 - Add a `make db-advisors` target: `supabase db advisors --type security --fail-on warn` on the local stack (7).
 - Our four list functions will show as 0028 by design, once a check that includes 0028 runs. The advisors check has no list of allowed findings, so the make target filters 0028 for exactly those four names and fails on any other.
+- `supabase db lint` is a different tool. It checks our functions for type errors (9), not security, so it is not part of this. It could still be added to the same target.
 - One source says the local run stops at check 0024 (9). So also run splinter's single query file (10) against the local database in the same target, with `pgrst.db_schemas` set to our exposed list, so 0028 and later are covered. Check which is true when wiring it.
 
 ### Step 2. Can the secret key, or a new function, reach the library?
@@ -249,11 +259,19 @@ alter default privileges for role postgres revoke execute on functions from publ
 | `list_backup` | `backup-reader-data.mjs` | `select` on `notify.people` only; `bypassrls` (pg_dump refuses to dump a table row rules would filter (20)) | bypasses, by necessity (19) |
 
 ```sql
-create role qul_reader login password '…set by the owner, not in the file…' connection limit 3;
+create role qul_reader nologin connection limit 3;   -- the owner turns on login and sets the password, by hand
 grant usage on schema public to qul_reader;
 grant select on public.qul_page_lines, public.qul_layout_info, public.qul_words to qul_reader;
 create policy qul_reader_reads on public.qul_words for select to qul_reader using (true);
 -- … the same for the other two tables, and the same shape for qul_loader
+
+create role list_counter nologin connection limit 1;
+grant usage on schema notify to list_counter;
+grant execute on function notify.list_counts() to list_counter;   -- returns two numbers, never a row
+
+create role list_backup nologin bypassrls connection limit 1;
+grant usage on schema notify to list_backup;
+grant select on notify.people to list_backup;                     -- not server_keys
 ```
 
 - Passwords never go in a migration. The migration makes each role `nologin`. The owner turns each one into a login with a password, once, in their own terminal, through a new `make` target the secrets skill lists, and saves the address as `SUPABASE_QUL_READER_URL` (and so on).
@@ -274,9 +292,25 @@ create policy qul_reader_reads on public.qul_words for select to qul_reader usin
 D1 has no logins or row rules (29, snippet). The whole website's server holds one connection that
 can read every row. So on D1, "row-level" is a rule the code keeps:
 
-- **One way in.** Every per-reader table (`accounts`, `sessions`, `apple_tickets`, `marks_copies`, and any later one) is read only through functions that take an account id. That id comes only from `reader()` in `sign-in-api.mjs`, which takes it from the session cookie or answers 401. It already works this way for the marks copy.
-- **A check that refuses a query that skips it.** A static test reads `apps/landing/lib/*.mjs` and finds every `prepare(…)` that names a per-reader table. It fails unless the statement has `account_id = ?` (or `id = ?` on `accounts`, `token_hash = ?` on `sessions`), unless it is on a short named allow-list (the daily tidy, which deletes expired rows for everyone).
-- **A test per table.** "Reader A cannot read, change or delete reader B's row", in the style of `marks-copy.test.mjs`'s "each reader sees only their own copy" (21, 23). Today that exists for the marks copy only.
+- **Only proven identities pick a row.** Every per-reader table (`accounts`, `sessions`, `apple_tickets`, `marks_copies`, and any later one) is reached by a key the code has proven. That is one of:
+  - the account id from `reader()` in `sign-in-api.mjs`, which takes it from the session or answers 401;
+  - a session's own scrambled token;
+  - Apple's user id from a note Apple signed (sign-in, and Apple's notices).
+
+  This is already how the code works.
+- **A check that refuses a statement that skips it.** A static test reads `apps/landing/lib/*.mjs` and finds every `prepare(…)` that names a per-reader table. It fails unless one of these is true:
+  - the statement is keyed by `account_id = ?`, `id = ?` (accounts), `token_hash = ?` (sessions) or `apple_user = ?` (accounts);
+  - it is an `INSERT`;
+  - it is on a short named allow-list.
+
+  Measured 2026-12-01: 19 statements touch those four tables (14 in `accounts.mjs`, 5 in `marks-copy.mjs`). 18 pass that rule as the code stands. One needs the allow-list: `DELETE FROM sessions WHERE expires_at < ?`, which clears run-out sessions for everyone. The sign-in word and count tables hold no reader's identity and are left out.
+- **A test per table.** "Reader A cannot read, change or delete reader B's row" (21, 23). Much of it exists already:
+  - "each reader sees only their own copy" (marks copy);
+  - "deleting an account removes the account, every session and the ticket", which checks that a second reader's account, sessions and ticket survive;
+  - "signing out on one device ends that session only";
+  - "nothing, or a session nobody was given, finds no one".
+
+  What is missing is a named cross-reader test for each table, so a new per-reader table cannot arrive without one. The static check can require that: each per-reader table named in a migration must appear in a test whose name says "another reader" or similar.
 - **The Cloudflare token is D1's owner password.** It can read every row over the web (30, snippet). Keep the token the laptop uses scoped to the Pages and D1 rights the deploy needs, and never put it in the website's own settings.
 
 **Should per-reader rows ever live in Supabase?** Not now. Accounts must not live there (decided).
