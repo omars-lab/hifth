@@ -254,3 +254,10 @@ row-level security set up, researched first.
 third against the sources: which roles each tool gets, whether the owner is made to obey the row
 rules too, what local check refuses a new table without them, and what the same protection means
 for reader accounts on Cloudflare, which has no row rules of its own.
+
+**The design is written (2026-12-01):** [database-row-security.md](database-row-security.md),
+checked against both researches and their sources. It recommends giving each laptop tool its own
+login that reaches only its own table, then retiring the saved owner password. Before that, a local
+test that lists every table, function and view, and one migration that closes two small gaps. For
+reader accounts on Cloudflare, it adds a check that every statement names its reader, and a
+two-reader test per table, before the first tester signs in. Still open until the owner chooses.

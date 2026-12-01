@@ -2169,7 +2169,8 @@
       "date": "2026-11-12",
       "related": [
         "hifth-app-site",
-        "notify-list-sender"
+        "notify-list-sender",
+        "database-row-security"
       ]
     },
     {
@@ -2324,7 +2325,8 @@
       "related": [
         "storage-model",
         "sign-in-first-unlock",
-        "sign-in-locked-copy"
+        "sign-in-locked-copy",
+        "database-row-security"
       ]
     },
     {
@@ -2351,6 +2353,33 @@
       "related": [
         "storage-model",
         "sign-in-first-unlock",
+        "sign-in-accounts-home"
+      ]
+    },
+    {
+      "id": "database-row-security",
+      "question": "Should each laptop tool get its own narrow login, so one leaked password no longer opens the whole email list?",
+      "status": "open",
+      "options": [
+        {
+          "id": "A",
+          "label": "Tighten the rights and add the checks, and keep the one owner password in the tools"
+        },
+        {
+          "id": "B",
+          "label": "Also give each tool its own narrow login and retire the saved owner password (recommended)"
+        },
+        {
+          "id": "C",
+          "label": "Also replace the tools' passwords with short-lived sign-ins from the owner's account, once that leaves preview"
+        }
+      ],
+      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/database-row-security.html",
+      "page": "docs/design/database-row-security.html",
+      "builtBy": "scripts/build-design-note.mjs",
+      "doc": "docs/design/database-row-security.md",
+      "related": [
+        "notify-list-store",
         "sign-in-accounts-home"
       ]
     }

@@ -7041,7 +7041,7 @@
       "status": "open",
       "severity": "risk",
       "owner": "agent",
-      "note": "Every table has row rules switched on and the website keys read nothing, but the laptop tools sign in as the owner, who skips row rules, so one leaked password reads everything, the email list included. Owner asked 2026-12-01 for proper row-level security, researched first: two researchers on their own, then a checker writes the design (roles per tool, the owner made to obey the rules, a local check that refuses a table without them, and the same for reader accounts on Cloudflare).",
+      "note": "Every table has row rules switched on and the website keys read nothing, but the laptop tools sign in as the owner, who skips row rules, so one leaked password reads everything, the email list included. Owner asked 2026-12-01 for proper row-level security. Design written 2026-12-01 in docs/design/database-row-security.md, from two independent researches and a checker: a local test of every table, function and view; one migration closing the secret key's table rights and public-by-default functions; one narrow login per laptop tool, then the saved owner password retired; and for reader accounts on Cloudflare, a check that every statement names its reader plus a two-reader test per table, before the first tester signs in. Waits on the owner's choice (decision database-row-security).",
       "launch": true
     },
     {
