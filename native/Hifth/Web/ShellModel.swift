@@ -32,6 +32,9 @@ final class ShellModel {
     /// Whether the web view exists yet: the tests read it.
     @ObservationIgnored private(set) var webViewBuilt = false
     @ObservationIgnored private let launchRoute: String?
+    /// Links the laptop's tools started the app with; opened once, by
+    /// `openLaunchLinks()`.
+    @ObservationIgnored private var launchLinks: [URL]
     private let bridge = Bridge()
     private let navigation = NavigationPolicy()
     private var pendingHash: String?
@@ -139,10 +142,12 @@ final class ShellModel {
 
     init(
         launchRoute: String? = Route.launchRoute(),
+        launchLinks: [URL] = Route.launchLinks(),
         callbackTimeout: Duration = .seconds(8)
     ) {
         self.callbackTimeout = callbackTimeout
         self.launchRoute = launchRoute
+        self.launchLinks = launchLinks
         missingBundle = BundleFiles.root == nil
 
         bridge.onMessage = { [weak self] message in self?.receive(message) }
@@ -249,6 +254,14 @@ final class ShellModel {
             guard !linksOff, let hash = Route.destination(url) else { return }
             show(hash)
         }
+    }
+
+    /// Opens the links the app was started with, in order, as if each had
+    /// arrived as a link. Only the first call does anything.
+    func openLaunchLinks() {
+        let links = launchLinks
+        launchLinks = []
+        for url in links { open(url) }
     }
 
     // MARK: - x-callback-url
