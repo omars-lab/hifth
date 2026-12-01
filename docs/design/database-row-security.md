@@ -5,6 +5,9 @@ Every claim the plan leans on was re-opened at its source or settled by reading 
 the table near the end says which. Nothing here has been built yet, and nothing here connected to
 the live database.*
 
+> [!note] Decided 2026-12-01 by the owner: **B**, all five steps. Being built on the branch
+> `row-security`; the owner's own part (step 4) is on the waiting list.
+
 *This note is the record. Its page is [database-row-security.html](database-row-security.html), on
 the site at <https://blog.bytesofpurpose.com/hifth/docs/design/database-row-security.html>, and it is
 rebuilt from this note by `scripts/build-design-note.mjs`. It answers item ⑥ of

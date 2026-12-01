@@ -15,8 +15,8 @@ password file and the page-fixture script ran against the new store, so the move
 On 2026-11-15 the owner chose to pause the old project and keep it for now, not delete it (③). (This page said on
 2026-11-12 that the old one was paused; on 2026-11-13 it showed as running and answered
 queries, so that was wrong.) Tracked as the `supabase-move` row in the issue register, with
-its follow-ups settled: ②, ③ and ④ answered, ⑤ fixed. One is open: ⑥, proper row-level
-security, being researched since 2026-12-01.
+its follow-ups settled: ②, ③ and ④ answered, ⑤ fixed. ⑥, proper row-level
+security: researched 2026-12-01, the owner chose one narrow login per tool (B) the same day, being built.
 
 **A leak on the way (2026-11-13).** While checking the saved settings, a Claude session printed
 every saved value into its chat. The two Cloudflare tokens were replaced the same day, and the
@@ -248,7 +248,8 @@ Every table has row-level security switched on (a rule in the database that hide
 a policy lets a given user see it), and the website's keys can read nothing. But this laptop's
 tools all sign in as the database's owner, and the owner skips those row rules, so one leaked
 password reads everything, the email list included. Asked on 2026-12-01, the owner wants proper
-row-level security set up, researched first.
+row-level security set up, researched first. Researched the same day; the owner chose B, all five
+steps, and it is being built on the branch `row-security`.
 
 **What would answer it:** a design, researched by two people on their own and checked by a
 third against the sources: which roles each tool gets, whether the owner is made to obey the row
