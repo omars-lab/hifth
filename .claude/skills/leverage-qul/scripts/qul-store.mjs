@@ -106,19 +106,46 @@ select 'sign-ups', count(*)::bigint from auth.users
 union all
 select 'stored files', count(*)::bigint from storage.objects`;
 
-/** Posture findings from the SQL rows, the SSL line and the settings preview; empty is good. */
-export function postureProblems({ rows, sslText, configText }) {
+/**
+ * Whether the command line says unencrypted connections are refused: the 2.x words, or the
+ * 3.x JSON (`currentConfig.database: true`, 2026-12-01).
+ */
+export function sslEnforced(text) {
+  if (/SSL is being enforced/.test(text)) return true;
+  const json = String(text).split("\n").find((l) => l.trim().startsWith("{"));
+  try {
+    return JSON.parse(json)?.currentConfig?.database === true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Posture findings from the SQL rows, the SSL line and the settings preview (`supabase config
+ * diff` as JSON, or null when it could not be read); empty is good. Only settings the file
+ * declares count: one set on the project alone is not drift the file can speak to.
+ */
+export function postureProblems({ rows, sslText, diff }) {
   const problems = rows
     .filter((r) => Number(r.found) > 0)
     .map((r) => `${r.check_name}: ${r.found}`);
-  if (!/SSL is being enforced/.test(sslText)) problems.push("unencrypted connections are allowed");
-  for (const service of ["API", "Auth", "DB", "Storage"]) {
-    if (!new RegExp(`Remote ${service} config is up to date`).test(configText)) {
-      problems.push(`live ${service} settings differ from supabase/config.toml`);
-    }
+  if (!sslEnforced(sslText)) problems.push("unencrypted connections are allowed");
+  if (!Array.isArray(diff?.changes)) {
+    problems.push("the live settings could not be compared with supabase/config.toml");
+    return problems;
+  }
+  for (const c of diff.changes.filter((c) => c.declared)) {
+    problems.push(`live ${c.path.join(".")} is ${JSON.stringify(c.remote)}, supabase/config.toml says ${JSON.stringify(c.local)}`);
   }
   return problems;
 }
+
+/**
+ * The arguments for one SQL read on the hosted database. --read-only runs it in a read-only
+ * transaction, which the command line (3.4, 2026-12-01) requires before it will run anything
+ * on a hosted project without asking; the check only reads.
+ */
+export const queryArgs = (sql) => ["db", "query", "--remote", "--read-only", sql];
 
 /** The settings supabase/config.toml must keep for the store (checked offline by the test). */
 export function configProblems(toml) {
@@ -187,8 +214,18 @@ function supabaseAll(args, { profile, workdir, input } = {}) {
   return `${r.stdout}\n${r.stderr}`;
 }
 
+/** The command's stdout whatever its exit status (config diff exits non-zero on a difference). */
+function supabaseAny(args, { profile, workdir } = {}) {
+  const env = { ...process.env };
+  delete env.SUPABASE_ACCESS_TOKEN;
+  return spawnSync("supabase", ["--profile", profilePath(profile), "--workdir", folder(workdir), ...args], {
+    encoding: "utf8",
+    env,
+  }).stdout;
+}
+
 function query(sql, where) {
-  return parseQueryOutput(supabase(["db", "query", "--remote", sql], where));
+  return parseQueryOutput(supabase(queryArgs(sql), where));
 }
 
 function fingerprint(where) {
@@ -251,13 +288,19 @@ function main() {
   if (command === "posture") {
     const rows = query(POSTURE_SQL, here);
     const sslText = supabaseAll(["ssl-enforcement", "get", "--experimental"], here);
-    // Answer no to every prompt: this only reads the difference, it never pushes.
-    const configText = supabaseAll(["config", "push"], { ...here, input: "n\n".repeat(10) });
+    // The preview command only reads; it never pushes (an earlier version started a push and
+    // answered no, which the 3.x command line no longer reads from a pipe).
+    let diff = null;
+    try {
+      diff = JSON.parse(supabaseAny(["config", "diff", "--output-format", "json"], here));
+    } catch {
+      console.error("ev=store_check_error msg=\"the settings preview did not answer as JSON\"");
+    }
     const netText = supabaseAll(["network-restrictions", "get", "--experimental"], here);
     const tomlProblems = configProblems(readFileSync(join(folder(opts.workdir), "supabase", "config.toml"), "utf8"));
-    const problems = [...tomlProblems, ...postureProblems({ rows, sslText, configText })];
+    const problems = [...tomlProblems, ...postureProblems({ rows, sslText, diff })];
     for (const r of rows) console.log(`  ${r.check_name.padEnd(50)} ${r.found}`);
-    console.log(`  ${"unencrypted connections refused".padEnd(50)} ${/SSL is being enforced/.test(sslText) ? "yes" : "NO"}`);
+    console.log(`  ${"unencrypted connections refused".padEnd(50)} ${sslEnforced(sslText) ? "yes" : "NO"}`);
     const openToAll = /0\.0\.0\.0\/0/.test(netText);
     console.log(`  ${"network allow-list".padEnd(50)} ${openToAll ? "open to every address (reported, not enforced)" : "restricted"}`);
     if (problems.length) {

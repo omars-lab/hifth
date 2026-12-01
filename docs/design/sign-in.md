@@ -372,9 +372,11 @@ Apple's developer support says yes for apps and websites under one team; one for
 
 Apple's help page does not require it; Apple's set-up page says an existing App Store app is needed. **What would answer it:** set up the website's Apple name and try a sign-in on a hifth.app preview address.
 
-### ⑦ Does the notify list reach Supabase through a door the settings say is closed? · **suspected**
+### ⑦ Does the notify list reach Supabase through a door the settings say is closed? · **open**
 
 The notify list's server code calls Supabase's data door with the public key, but the checked-in settings switch that door off, and the Supabase move page says nothing uses it. Either the settings file is out of date or the list does not work. **What would answer it:** the store check, which prints settings and never a row, compared against the settings file; then one test sign-up on the notify form. This matters before anything else is added to that project.
+
+**Answered 2026-12-01: it does not work.** The list is installed on the live project, but the Data API is off there, as the settings file says. Asking it for a function that does not exist gets 503 instead of "no such function", so every sign-up is told to try again later. `make hifth-app-list-door` checks this without reading or writing anything. It stays open until the form reaches the list; how it should is the owner's choice.
 
 ### ⑧ Is the Sign in with Apple key file made and saved on Cloudflare? · **answered**
 

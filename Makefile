@@ -867,7 +867,7 @@ deploy-cloudflare: ## Publish to Cloudflare Pages from this machine (GitHub Page
 # that holds the domain. The script and its tests live in the deploy-site skill.
 RELEASE := node .claude/skills/deploy-site/scripts/release-hifth-app.mjs
 
-.PHONY: hifth-app-check hifth-app-serve hifth-app-publish hifth-app-verify hifth-app-list-count hifth-app-source
+.PHONY: hifth-app-check hifth-app-serve hifth-app-publish hifth-app-verify hifth-app-list-count hifth-app-list-door hifth-app-source
 hifth-app-serve: ## Serve hifth.app on this laptop at http://127.0.0.1:7124, with page comments (the app at /read/, the form with test keys); ARGS=--no-build reuses the last build
 	@$(RELEASE) prepare $(ARGS)
 	@echo "hifth.app on this laptop, with comments: http://127.0.0.1:7124/ (the app is at /read/)"
@@ -891,6 +891,9 @@ hifth-app-verify: ## Look at live hifth.app: pages answer, the app is this commi
 
 hifth-app-list-count: ## How many people are on hifth.app's Mac-app list, and how many still to confirm; never shows an address. ARGS=--local counts the copy on this laptop
 	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/list-count.mjs $(ARGS)
+
+hifth-app-list-door: ## Can hifth.app's sign-up form reach its list? Asks the list's Data API for a function that does not exist; reads and writes nothing, prints the status only
+	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/list-door.mjs
 
 hifth-app-apple-key: ## Are the Sign in with Apple key, its id and the team id saved on hifth.app's Cloudflare project? Prints set or not set only. ARGS="--save <AuthKey_<id>.p8>" (owner, own terminal) sends them
 	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/apple-sign-in-key.mjs $(ARGS)

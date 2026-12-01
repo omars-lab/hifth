@@ -4245,10 +4245,10 @@
         "file": "docs/design/sign-in.md",
         "item": "⑦"
       },
-      "status": "suspected",
+      "status": "open",
       "severity": "risk",
       "owner": "agent",
-      "note": "The notify list's server code calls Supabase's data door with the public key, but the checked-in Supabase settings switch that door off, and the Supabase move page says nothing uses it. Found by researcher A on 2026-11-15 and confirmed in the files by the checker; the live project was not looked at. Either the settings file is out of date or the list does not work. Answer with the store check (prints settings, never a row) against the settings file, then one test sign-up on the notify form. 2026-11-30: now the next thing for hifth.app, because the list's settings went live today and readers can reach the form; until this is answered nobody knows whether a sign-up is kept. Both steps read the hosted list from this laptop, so each waits on the owner's yes in the chat."
+      "note": "The notify list's server code calls Supabase's data door with the public key, but the checked-in Supabase settings switch that door off, and the Supabase move page says nothing uses it. Found by researcher A on 2026-11-15 and confirmed in the files by the checker; the live project was not looked at. Either the settings file is out of date or the list does not work. Answer with the store check (prints settings, never a row) against the settings file, then one test sign-up on the notify form. 2026-11-30: now the next thing for hifth.app, because the list's settings went live today and readers can reach the form; until this is answered nobody knows whether a sign-up is kept. Both steps read the hosted list from this laptop, so each waits on the owner's yes in the chat. CONFIRMED 2026-12-01 (owner said continue): the list is installed on the live project (its 4 functions and its own schema, all 5 setup steps applied), but the Data API is off there, as the settings file says, so asking it for a function that does not exist answers 503 (PGRST002) instead of 'no such function'. Every sign-up gets 'try again later'. New check: make hifth-app-list-door (reads and writes nothing). The fix needs the owner's choice of how the form reaches the list, and a change to the live project's settings."
     },
     {
       "id": "sharing-paid",

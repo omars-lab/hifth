@@ -17,6 +17,7 @@ import {
   TABLES,
   compareFingerprints,
   configProblems,
+  queryArgs,
   fingerprintSql,
   folder,
   parseQueryOutput,
@@ -52,25 +53,48 @@ test("two stores match only when every table has the same count and the same row
   assert.match(compareFingerprints(fp(3, "aa"), fp(3, "aa").slice(1))[0], /missing on the new store/);
 });
 
-const UP_TO_DATE = ["API", "Auth", "DB", "Storage"].map((s) => `Remote ${s} config is up to date.`).join("\n");
+// What `supabase config diff --output-format json` answers (CLI 3.4, 2026-12-01).
+const NO_DIFF = { changes: [] };
+const AUTH_DIFF = {
+  changes: [
+    { path: ["auth", "enable_signup"], class: "update", declared: true, local: false, remote: true },
+    // Set on the project but not in the file: not drift the file can speak to.
+    { path: ["db", "ssl_enforcement", "enabled"], class: "remote_only", declared: false, local: null, remote: true },
+  ],
+};
 
 test("a closed store has no posture problems", () => {
   const rows = [{ check_name: "sign-ups", found: 0 }, { check_name: "tables without row rules", found: "0" }];
-  assert.deepEqual(postureProblems({ rows, sslText: "SSL is being enforced.", configText: UP_TO_DATE }), []);
+  assert.deepEqual(postureProblems({ rows, sslText: "SSL is being enforced.", diff: NO_DIFF }), []);
 });
 
 test("each way a store can drift open is reported", () => {
   const rows = [{ check_name: "rights the public roles hold on tables", found: "4" }];
-  const problems = postureProblems({
-    rows,
-    sslText: "SSL is *NOT* being enforced.",
-    configText: UP_TO_DATE.replace("Remote Auth config is up to date.", "Updating Auth service with config"),
-  });
+  const problems = postureProblems({ rows, sslText: "SSL is *NOT* being enforced.", diff: AUTH_DIFF });
   assert.deepEqual(problems, [
     "rights the public roles hold on tables: 4",
     "unencrypted connections are allowed",
-    "live Auth settings differ from supabase/config.toml",
+    "live auth.enable_signup is true, supabase/config.toml says false",
   ]);
+});
+
+test("a settings preview that could not be read is a problem, never a pass", () => {
+  assert.deepEqual(postureProblems({ rows: [], sslText: "SSL is being enforced.", diff: null }), [
+    "the live settings could not be compared with supabase/config.toml",
+  ]);
+});
+
+test("unencrypted connections count as refused in both the old words and the 3.x JSON", () => {
+  const rows = [];
+  const ok = (sslText) => postureProblems({ rows, sslText, diff: NO_DIFF });
+  assert.deepEqual(ok("SSL is being enforced."), []);
+  assert.deepEqual(ok('{"currentConfig":{"database":true},"appliedSuccessfully":true}'), []);
+  assert.deepEqual(ok('{"currentConfig":{"database":false}}'), ["unencrypted connections are allowed"]);
+  assert.deepEqual(ok("SSL is *NOT* being enforced."), ["unencrypted connections are allowed"]);
+});
+
+test("reads go to the hosted database as read-only, so the tool needs no yes", () => {
+  assert.deepEqual(queryArgs("select 1"), ["db", "query", "--remote", "--read-only", "select 1"]);
 });
 
 test("the checked-in settings keep sign-ups and the Data API off", () => {
