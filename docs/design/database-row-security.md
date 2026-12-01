@@ -150,11 +150,11 @@ Three layers, all on this laptop, all before the push.
 
 | Tool | Login | Rights | Why |
 | --- | --- | --- | --- |
-| Library loader (`ingest-qul-supabase.mjs`) | `qul_loader` | select, insert, update on the three library tables; `temporary` on the database | It upserts and stages rows in a temporary table. It never deletes or empties a table, so it gets no delete or truncate. |
-| Library page fixtures (two tools) | `qul_reader` | select on the three library tables | They only read. |
+| Library loader (`ingest-qul-supabase.mjs`) | `qul_loader` | select, insert, update on the three library tables; `temporary` on the database; with the skip power (see "What the build found") | It upserts and stages rows in a temporary table. It never deletes or empties a table, so it gets no delete or truncate. |
+| Library page fixtures (two tools) | `qul_reader` | select on the three library tables; with the skip power | They only read. |
 | List counter (`list-count.mjs`) | `list_counter` | usage on the `notify` schema; execute on one new function, `notify.list_counts()`, which returns numbers only | It needs a count, never an address. |
 | List backup (`backup-reader-data.mjs`) | `list_backup` | usage on the `notify` schema; select on `notify.people` only; with the skip power | See below. |
-| "Can I connect" check (`db-connects.mjs`) | none new | — | It already takes `--name` to check any saved address, so it checks each new login. |
+| "Can I connect" check (`db-connects.mjs`) | none new | — | It already takes `--name` to check any saved address; `--logins` (`make db-logins-check`) checks all four at once and names the command that saves a missing one. |
 
 Each login is made `nologin` with a small connection limit by the migration, so no password ever appears in the repo. The owner then turns on login and sets each password in the dashboard, and saves each address through `make` (the secrets skill). Through the shared pooler the username is the login's name, a dot, then the project's reference. After a password change the shared pooler can refuse the new password for a short while; Supabase's advice is to confirm it on a direct connection, then retry the pooler a few times.
 
@@ -168,6 +168,12 @@ The project's rule is to fail loud, so the skip power wins. Supabase let the own
 **A gap neither research found: the backup's "new table" guard goes blind.** Before copying, the backup lists the list's tables and stops if one was neither copied nor named as left out. It reads that list from `information_schema.tables`, and Postgres documents that this view shows "only those tables and views … that the current user has access to". Signed in as a login that can read one table, it would see one table, and a new table holding real data would pass silently. The fix ships in step 3 with its test: read the list from `pg_class` and `pg_namespace`, which show every table whatever the login's rights.
 
 **And the library posture check.** It runs through the account's short sign-in, which can already do everything, so giving it a narrow login changes little (B suggested it; the account's two-step sign-in is the real lock there). Its check itself needs fixing: it looks only at the `public` schema, and it would count the four list actions as a problem while missing a function opened through `PUBLIC`. It should reuse the catalogue test's queries and the same allow-list.
+
+**What the build found (2026-12-01).**
+
+- **The library logins need the skip power too.** The library tables have row rules on and no rule that lets anyone in, so a login without the skip power reads *no rows*, with no error: the page drawer would draw empty pages and the loader's "already there?" checks would always say no. That is the soft failure the backup's choice above rules out, so the loader and the drawer carry the skip power as well. Each still has rights on the three library tables only, so the power reaches nothing else. Only the counter, which reads no table, goes without it.
+- **The password stayed off the command line.** The tools used to hand psql the whole address, password inside, as an argument, which every other program on the laptop can read while it runs. Now each tool splits the address into psql's own settings and passes them in psql's environment, and a test refuses any tool that puts an address back on the command line.
+- **The posture check asks the catalogue test's questions.** It now covers both our schemas and all three keys, reads the website's functions from the same allow-list, and checks forced rules, owners, views, search paths and the defaults for things made later. `--local` asks the same of a local copy; it was proven there clean, then with four holes opened on purpose (each was caught).
 
 ### Step 4: what does the owner do, and what retires?
 

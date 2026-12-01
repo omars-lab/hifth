@@ -8,6 +8,10 @@ reader uses touches it. The app and the site never call it; only three building 
 **What does a hafiz notice?** Nothing. The store feeds the tools that make and check pages, not
 the app.
 
+**Since 2026-12-01 the tools no longer use the owner's address** saved in step 6 below: each signs
+in as a narrow login of its own (the `manage-database` skill, "Turn on a tool's login";
+`docs/design/database-row-security.md`). The steps below are the record of the move as it ran.
+
 **Status:** started 2026-11-12. On 2026-11-13 the data was loaded into the new store, and every
 row was checked against the old store: the same rows in all three tables. The new store was
 also locked down further than the old one (below). Later that day the owner saved the new

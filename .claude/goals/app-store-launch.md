@@ -331,8 +331,9 @@ Most work freed first.
    reader who leaves the list stays in older copies until those are pruned, so a shorter time
    means fewer copies of someone who asked to go. Whether copies are locked with a password. And a
    yes to the first real copy and to running it on a schedule. The first real copy also needs
-   the database password in the saved keys (`make env-set NAME=SUPABASE_DB_URL`, in your own
-   terminal).
+   the backup's own login turned on and its address saved (`make env-set NAME=SUPABASE_LIST_BACKUP_URL`,
+   in your own terminal; the `manage-database` skill, "Turn on a tool's login"). It can read the
+   list and nothing else, so the owner's password is no longer needed for it.
 
 # Measuring Success
 
