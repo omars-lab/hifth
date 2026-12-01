@@ -13,7 +13,9 @@ two.
 - **The doors left open are the back ones:**
   - the owner's database password, which reads and writes everything, and is saved in five
     laptop tools [0.8];
-  - Supabase's background role, which was never shut out of the outside library's tables [0.2];
+  - Supabase's background role, which no migration ever shuts out of any of our five tables
+    [0.2]. Whether it actually holds rights on them depends on the live project's defaults,
+    which were not checked; step 0 below finds out on the local copy;
   - any *future* function, which starts callable by everyone [0.3], [2.4].
 - **The owner chose to leave the store reachable from any internet address.** That makes the
   password the whole lock, so the back doors matter more than the front one.
@@ -114,7 +116,7 @@ If nobody decides:
 | Gap | Who can get in | How bad | Evidence |
 | --- | --- | --- | --- |
 | The owner password reads and writes everything, from any address | Anyone holding the password saved in five laptop tools | **High**: the whole list, the whole library copy, and the power to drop tables | [0.8], [3.1], [3.18] |
-| The background role was never shut out of the three library tables | Anyone holding a secret key or the old service key, over the web API, which address limits never cover anyway | **Medium**: the library copy, including its word text. The list tables *are* shut to it | [0.2], [3.4], [3.18] |
+| The background role is never explicitly shut out of any of the five tables. Whether it holds rights depends on the project's defaults [3.3], unchecked | Anyone holding a secret key or the old service key, over the web API, which address limits never cover anyway | **Unknown until step 0**. At worst: the whole list and the library copy, including its word text | [0.2], [3.3], [3.4], [3.18] |
 | A new function is callable by everyone until its own migration shuts it | Anyone with the public key, once such a function exists | **Medium**: none today; it is a trap for the next function | [0.3], [2.4], [3.2] |
 | The command-line login makes a short-lived admin account | Anyone signed in to the Supabase account on this laptop | **Low to medium**: it is short-lived, but it is a second admin way in | [0.8], [3.5] |
 | The old keys, and the one secret that signed them, may still be live | Anyone holding an old key, or the secret that can forge one | **Unknown**: not checked against the live store | [3.4], [3.22] |
@@ -174,6 +176,33 @@ If nobody decides:
 - **Checks run on this laptop before the push.** Every new check below runs against the local
   copy of the database, not the live one.
 - **The settings conflict over the web API belongs to the App Store launch work** [0.6].
+
+## Should a shut table have no rules at all, or a rule that says "nobody"?
+
+A table with row rules on can be shut two ways:
+- **No rules written.** The database refuses everyone the rules apply to [2.1]. This is what all
+  five tables do today.
+- **A rule that says "nobody"**, for example
+  `create policy nobody on t as restrictive for all to anon, authenticated using (false)`.
+
+They refuse the same people today. They differ only in what happens after someone adds a rule:
+- An ordinary rule only ever *adds* rows [2.1], so an ordinary "nobody" rule adds nothing. It is
+  just a label.
+- A *restrictive* "nobody" rule must also pass, so it still refuses the web roles even if a later
+  rule forgets to name its role and so applies to everyone [3.1].
+
+**This design keeps "no rules" for the web roles and adds no "nobody" rules.** Three reasons:
+- The web roles also have no rights on these tables [0.2]. A forgotten role name in a later rule
+  still meets "permission denied" before row rules are even consulted.
+- The role-by-role test in step 2 proves that, and would catch the rights coming back.
+- The linter's note about "rules on, no rules written" (lint 0008) is only informational [3.10].
+
+**The exception list for that lint changes as B lands:**
+- After step 1, all five tables are on it.
+- After step 3, four of them gain a rule naming one tool login each. Only the list's key table
+  (`notify.server_keys`) keeps no rules at all, and so stays on the list.
+- The exception list is one checked-in file, and step 3 shrinks it in the same change. The
+  linter check fails on a stale entry as well as a new finding, so the list cannot drift.
 
 ## What are the options?
 
@@ -317,7 +346,8 @@ alter table public.qul_words force row level security;  -- likewise the other fo
 
 - **The linter:** `supabase db advisors --type security --fail-on warn` against the local copy
   [3.11]. Its findings are compared with a short checked-in list of deliberate exceptions:
-  - 0008: five tables, rules on with no policy;
+  - 0008: tables with rules on and none written. That is five tables until step 3, then only
+    the list's key table;
   - 0028: the four list actions the public key may run.
 
   The check fails on anything new. It is wired as a `make` target and run in the pre-push hook,
@@ -366,9 +396,15 @@ Notes on step 3:
 **Step D1 · The reader database** (can run in parallel with steps 1–5):
 - **Add the missing test:** a second reader's write (PUT) to the marks address leaves the first
   reader's copy unchanged, and creates or changes only their own.
-- **Add a check over the source:** every SQL string in the D1 code that names a reader table
-  (`marks_copies`, `sessions`, `apple_tickets`, `accounts`) has a `WHERE account_id = ?` (or
-  `WHERE id = ?` for `accounts`). The check fails with a message naming the file and line.
+- **Add a check over the source.** Every read, update or delete of a reader table
+  (`marks_copies`, `sessions`, `apple_tickets`, `accounts`) must be keyed by something only that
+  reader holds:
+  - their account id, taken from the session;
+  - their session token's hash;
+  - or Apple's signed user id.
+
+  Whole-table sweeps of expired rows are listed by name as exceptions, and inserts are exempt
+  [0.10]. Any other query fails the check, with a message naming the file and line.
 - **Keep the account id coming only from the session**, never from the request body. A test can
   send a body carrying a different `account_id` and prove it is ignored.
 

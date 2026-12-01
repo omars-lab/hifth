@@ -59,7 +59,7 @@ alter default privileges for role postgres in schema public revoke all on tables
 ```
 
 There is no global (schema-less) line revoking `execute on functions from public`. Compare [2.4]
-and [2.5]: a per-schema revoke cannot remove the global grant to everyone, so **a new function
+and [3.2]: a per-schema revoke cannot remove the global grant to everyone, so **a new function
 added later is callable by `anon` until its own migration revokes it**. Each of today's five
 functions does revoke it explicitly, so none is open now.
 
@@ -151,9 +151,23 @@ What the tests prove (`lib/marks-copy.test.mjs`, "each reader sees only their ow
 - "delete my account deletes the copy too" leaves the other reader's row.
 
 What no test proves:
-- that a second reader's *write* leaves the first reader's copy unchanged;
+- that a second reader's *write* leaves the first reader's copy unchanged. This is only partly
+  covered: in "delete my account deletes the copy too" the other reader does write their own
+  copy, and the test proves a separate row exists, but it never checks the first reader's copy
+  still holds what they wrote;
 - that every per-reader query is scoped to the signed-in reader. Today that holds only because
   the code was written that way, not because a check enforces it.
+
+How the reader tables are actually keyed in `lib/accounts.mjs` (read 2026-12-01). Not every
+query uses `account_id`, so a check must allow these shapes:
+
+| Shape | Example |
+| --- | --- |
+| a session, by its token's hash, before the account is known | `SELECT account_id FROM sessions WHERE token_hash = ? AND expires_at >= ?` |
+| an account, by Apple's signed user id | `SELECT id FROM accounts WHERE apple_user = ?` |
+| sweeps of expired rows across all readers | `DELETE FROM sessions WHERE expires_at < ?` |
+| inserts, which have no `WHERE` | `INSERT INTO sessions (token_hash, account_id, …)` |
+| everything else | `WHERE account_id = ?` or `WHERE id = ?` |
 
 [0.11] **The marks copy is not locked.** The migration says the copy "is not locked, so whoever
 runs the server could read it; the button says so". That is consistent with the privacy tenet
