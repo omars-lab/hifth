@@ -162,3 +162,5 @@
 {"commit": "20aedb125453d0bfc03863b7c757cc56a8f45692", "kind": "task", "name": "hifth-app-first-release", "by": "hand", "sure": true, "words": "One command makes the email list's key, and hifth.app can be pointed at its site"}
 {"commit": "13c859110e1ec121a6912f65ec21ed9a8fad2cfa", "kind": "task", "name": "hifth-app-first-release", "by": "hand", "sure": true, "words": "hifth.app's first upload ran and its address now points at the site; the list key is one command"}
 {"commit": "d6c76429dca907673937f9f29db6fafb64613efd", "kind": "task", "name": "hifth-app-first-release", "by": "hand", "sure": true, "words": "hifth.app is live: the goal page records the first upload, and Cloudflare's added counting script goes on the backlog"}
+{"commit": "53e342866616967971b19d1963ef87469a15a9cd", "kind": "task", "name": "sharing-sign-in", "by": "hand", "sure": true, "words": "Session note for the sign-in research"}
+{"commit": "c56af3010f96c6e3f3b46d47e2d9605eeafac98b", "kind": "task", "name": "sharing-sign-in", "by": "hand", "sure": true, "words": "Session note for the sign-in research"}

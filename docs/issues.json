@@ -7015,10 +7015,10 @@
         "file": "docs/design/supabase-move.md",
         "item": "④"
       },
-      "status": "open",
+      "status": "answered",
       "severity": "question",
       "owner": "user",
-      "note": "Should the new store accept connections only from listed internet addresses? Today it accepts any address that has the password. A list would shut out a stolen password used elsewhere, but this laptop's address changes, so a fixed list would lock the owner out until it is updated. The store check reports it and does not fail on it."
+      "note": "Should the new store accept connections only from listed internet addresses? Today it accepts any address that has the password. A list would shut out a stolen password used elsewhere, but this laptop's address changes, so a fixed list would lock the owner out until it is updated. The store check reports it and does not fail on it. Answered 2026-12-01: keep it open. A list would only cover this laptop's tools; the email sign-up form and reader accounts do not connect that way."
     },
     {
       "id": "env-formats-upstream",
@@ -7026,10 +7026,23 @@
         "file": "docs/design/supabase-move.md",
         "item": "⑤"
       },
+      "status": "fixed",
+      "severity": "risk",
+      "owner": "agent",
+      "closedBy": "scripts/env-set.test.mjs",
+      "note": "The value-shape checks and the refusal to save with only the encrypted copy (added 2026-11-13) live in files the global cloudflare-onboarding installer overwrites. Carry them, with their tests, into that skill's own copies so a reinstall keeps them and other repos get them. Fixed 2026-12-01: the skill's installer copies the shape list and its tests cover every check; Hifth's store region moved to a local file the installer never writes, and the repo's copy now matches the skill's exactly."
+    },
+    {
+      "id": "database-row-security",
+      "source": {
+        "file": "docs/design/supabase-move.md",
+        "item": "⑥"
+      },
       "status": "open",
       "severity": "risk",
       "owner": "agent",
-      "note": "The value-shape checks and the refusal to save with only the encrypted copy (added 2026-11-13) live in files the global cloudflare-onboarding installer overwrites. Carry them, with their tests, into that skill's own copies so a reinstall keeps them and other repos get them."
+      "note": "Every table has row rules switched on and the website keys read nothing, but the laptop tools sign in as the owner, who skips row rules, so one leaked password reads everything, the email list included. Owner asked 2026-12-01 for proper row-level security. Design written 2026-12-01 in docs/design/database-row-security.md, from two independent researches and a checker: a local test of every table, function and view; one migration closing the secret key's table rights and public-by-default functions; one narrow login per laptop tool, then the saved owner password retired; and for reader accounts on Cloudflare, a check that every statement names its reader plus a two-reader test per table, before the first tester signs in. Waits on the owner's choice (decision database-row-security).",
+      "launch": true
     },
     {
       "id": "hifth-app-dev-sidebar",

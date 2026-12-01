@@ -166,5 +166,7 @@ count the marker in the output: it must be 0.
 | `scripts/env/cf-token-check.py` (repo) | Each Cloudflare token works, and when it ends | Through `make cf-tokens`; also at session start | `make cf-tokens` |
 
 The `make env-*` and `make cf-*` targets come from the global `cloudflare-onboarding` skill's
-installer, which rewrites `env.mk` and `scripts/env/` when rerun. The format checks added in
-hifth on 2026-11-13 are not in that installer yet (backlog: `env-formats-upstream`).
+installer, which rewrites `env.mk` and `scripts/env/` when rerun. Since 2026-12-01 the installer
+carries the shape checks too, so a rerun keeps them. Hifth's own additions (the store's region)
+live in `scripts/env/lib/formats_local.py`, which the installer never writes; put any new
+Hifth-only shape there, and a shape every repo would want in the skill's own `formats.py`.

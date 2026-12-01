@@ -15,7 +15,8 @@ password file and the page-fixture script ran against the new store, so the move
 On 2026-11-15 the owner chose to pause the old project and keep it for now, not delete it (③). (This page said on
 2026-11-12 that the old one was paused; on 2026-11-13 it showed as running and answered
 queries, so that was wrong.) Tracked as the `supabase-move` row in the issue register, with
-smaller items after it (④, ⑤); ② and ③ are answered.
+its follow-ups settled: ②, ③ and ④ answered, ⑤ fixed. One is open: ⑥, proper row-level
+security, being researched since 2026-12-01.
 
 **A leak on the way (2026-11-13).** While checking the saved settings, a Claude session printed
 every saved value into its chat. The two Cloudflare tokens were replaced the same day, and the
@@ -194,7 +195,7 @@ old database password is the one printed into a chat on 2026-11-13, so if it is 
 again, reset that password first. Deleting it, and removing its command-line profile, is left
 for later and needs nothing else first.
 
-### ④ Should the new store accept connections only from listed addresses? · **open**
+### ④ Should the new store accept connections only from listed addresses? · **answered**
 
 Today it accepts a connection from any internet address that has the password, the same as the
 old store. Supabase can limit that to a list of addresses.
@@ -213,9 +214,19 @@ list would have made that password useless from anywhere but this laptop.
 sign-in, especially once testers use the app. This item is only about who may connect straight
 to the database with its password, which is this laptop's tools. Readers signing in to an
 online part of the app is a separate question, researched in
-[sign-in.md](sign-in.md). This item stays open.
+[sign-in.md](sign-in.md).
 
-### ⑤ Will reinstalling the Cloudflare setup keep the format checks? · **open**
+**Answered 2026-12-01: keep it open.** Asked with what a list would and would not touch: a list
+covers only direct connections to the database, which today are this laptop's tools (loading the
+outside-library copy, reading the email list to send mail). The site's email sign-up form goes
+through Supabase's web interface, which an address list does not cover (Supabase's own page on
+network restrictions says so), and reader accounts will live on Cloudflare (sign-in ⑨). The owner
+chose to keep it open: no lockouts and nothing to keep up, with the password as the only lock.
+If the password leaks again, replace it the same day, as on 2026-11-14. The store check keeps
+reporting the setting. Ask again if something new connects straight to the database from
+somewhere other than this laptop.
+
+### ⑤ Will reinstalling the Cloudflare setup keep the format checks? · **fixed**
 
 The saving and checking commands (`make env-set`, `make env-check` and the scripts under
 `scripts/env/`) are written into this repo by the global `cloudflare-onboarding` skill, and its
@@ -225,3 +236,28 @@ yet, so a reinstall would quietly drop them.
 
 **What would answer it:** the same checks carried into the `cloudflare-onboarding` skill's own
 copies, with their tests, so every repo it sets up gets them.
+
+**Yes, since 2026-12-01.** The skill's installer now copies the shape list too, and its own
+tests cover every check (23 cases, made-up values only). The one thing that is Hifth's alone, the
+store's region, moved out of the shared list into a small local file the installer never writes,
+so a reinstall keeps it. Every script the installer writes now matches this repo's copy exactly.
+
+### ⑥ Can each tool that opens the database reach only the data it needs? · **open**
+
+Every table has row-level security switched on (a rule in the database that hides each row unless
+a policy lets a given user see it), and the website's keys can read nothing. But this laptop's
+tools all sign in as the database's owner, and the owner skips those row rules, so one leaked
+password reads everything, the email list included. Asked on 2026-12-01, the owner wants proper
+row-level security set up, researched first.
+
+**What would answer it:** a design, researched by two people on their own and checked by a
+third against the sources: which roles each tool gets, whether the owner is made to obey the row
+rules too, what local check refuses a new table without them, and what the same protection means
+for reader accounts on Cloudflare, which has no row rules of its own.
+
+**The design is written (2026-12-01):** [database-row-security.md](database-row-security.md),
+checked against both researches and their sources. It recommends giving each laptop tool its own
+login that reaches only its own table, then retiring the saved owner password. Before that, a local
+test that lists every table, function and view, and one migration that closes two small gaps. For
+reader accounts on Cloudflare, it adds a check that every statement names its reader, and a
+two-reader test per table, before the first tester signs in. Still open until the owner chooses.
