@@ -155,8 +155,15 @@ function ipad(device) {
     close: () => ({ status: 0 }),
     // --terminate-existing restarts the app with the link; only the card's
     // own link does that, so its capture link reaches the page it opened.
+    // Each restart also turns the screen recorder off: the debug app starts
+    // it at every launch and iOS asks the reader each time, so a run of 26
+    // cards meant 26 questions on the iPad. The check keeps no video.
     send: (link, { fresh = false } = {}) =>
-      devicectl(["device", "process", "launch", "--device", device, ...(fresh ? ["--terminate-existing"] : []), "--payload-url", link, BUNDLE_ID]),
+      devicectl([
+        "device", "process", "launch", "--device", device,
+        ...(fresh ? ["--terminate-existing", "--environment-variables", JSON.stringify({ HIFTH_WALK_VIDEO: "off" })] : []),
+        "--payload-url", link, BUNDLE_ID,
+      ]),
     captures: () => {
       const found = listIpad(device, { log });
       if (!found) return null;
