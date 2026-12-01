@@ -15,7 +15,7 @@ password file and the page-fixture script ran against the new store, so the move
 On 2026-11-15 the owner chose to pause the old project and keep it for now, not delete it (③). (This page said on
 2026-11-12 that the old one was paused; on 2026-11-13 it showed as running and answered
 queries, so that was wrong.) Tracked as the `supabase-move` row in the issue register, with
-smaller items after it (④, ⑤); ② and ③ are answered.
+a smaller item after it (④); ② and ③ are answered and ⑤ is fixed.
 
 **A leak on the way (2026-11-13).** While checking the saved settings, a Claude session printed
 every saved value into its chat. The two Cloudflare tokens were replaced the same day, and the
@@ -215,7 +215,7 @@ to the database with its password, which is this laptop's tools. Readers signing
 online part of the app is a separate question, researched in
 [sign-in.md](sign-in.md). This item stays open.
 
-### ⑤ Will reinstalling the Cloudflare setup keep the format checks? · **open**
+### ⑤ Will reinstalling the Cloudflare setup keep the format checks? · **fixed**
 
 The saving and checking commands (`make env-set`, `make env-check` and the scripts under
 `scripts/env/`) are written into this repo by the global `cloudflare-onboarding` skill, and its
@@ -225,3 +225,8 @@ yet, so a reinstall would quietly drop them.
 
 **What would answer it:** the same checks carried into the `cloudflare-onboarding` skill's own
 copies, with their tests, so every repo it sets up gets them.
+
+**Yes, since 2026-12-01.** The skill's installer now copies the shape list too, and its own
+tests cover every check (23 cases, made-up values only). The one thing that is Hifth's alone, the
+store's region, moved out of the shared list into a small local file the installer never writes,
+so a reinstall keeps it. Every script the installer writes now matches this repo's copy exactly.

@@ -7026,10 +7026,11 @@
         "file": "docs/design/supabase-move.md",
         "item": "⑤"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "risk",
       "owner": "agent",
-      "note": "The value-shape checks and the refusal to save with only the encrypted copy (added 2026-11-13) live in files the global cloudflare-onboarding installer overwrites. Carry them, with their tests, into that skill's own copies so a reinstall keeps them and other repos get them."
+      "closedBy": "scripts/env-set.test.mjs",
+      "note": "The value-shape checks and the refusal to save with only the encrypted copy (added 2026-11-13) live in files the global cloudflare-onboarding installer overwrites. Carry them, with their tests, into that skill's own copies so a reinstall keeps them and other repos get them. Fixed 2026-12-01: the skill's installer copies the shape list and its tests cover every check; Hifth's store region moved to a local file the installer never writes, and the repo's copy now matches the skill's exactly."
     },
     {
       "id": "hifth-app-dev-sidebar",
