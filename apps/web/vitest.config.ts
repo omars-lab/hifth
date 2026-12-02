@@ -26,6 +26,11 @@ export default defineConfig({
     // at Preact as the app's are, and the helper shares the app's copy of Preact.
     server: { deps: { inline: [/@testing-library\/preact/, /@use-gesture\/react/] } },
     environment: "jsdom",
+    // Many tests import the app afresh or draw all of it, and that alone took
+    // over 5 s when the commit hook ran three packages' tests at once on a busy
+    // laptop (2026-12-02: two start-up repair tests and the tajweed-key link test).
+    // A test that timed out also kept running into the next one's shared setup.
+    testTimeout: 20_000,
     globals: true,
     setupFiles: ["./vitest.setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],

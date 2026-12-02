@@ -34,6 +34,27 @@ folded: no
   together from the page, and the word's drawer gets 20 s for its first load. My first guess (the
   verse still sliding) was wrong; the failure picture showed the hold menu. Run a flaky spec at
   `--workers=6 --repeat-each=3` and open its picture before guessing the cause.
+- 2026-12-02: the size buttons lost a press made while the page was still loading, two ways: a
+  press before the page's stage existed was dropped (`App.tsx`, now held in `heldZoomRef`), and
+  the first landing put the page back at its fitted size (`PageStage.tsx`, `pressRef`). A test that
+  holds the page's picture back 1.5 s makes both happen every time.
+- 2026-12-02: a guess that an arrow pressed just as a turn lands is lost was wrong. A throwaway
+  test that pressed at 12 delays from 0 to 700 ms all passed, so no app fix went in. Sweep the
+  timing before writing the fix.
+- 2026-12-02: stress runs at 8 Firefox workers are meaningless while other sessions load the
+  laptop (load average 121). Check `uptime` first, and judge a flake at the push's own 2 workers.
+  The page-lift tests did have two real timing faults: a frame watch with a fixed 4 s that began
+  before the drag, and a demand for more than 3 frames in a 420 ms turn.
+- 2026-12-02: once the frame watch ran long enough, it caught a real fault the short watch had hidden:
+  after a page lift, the laid-down leaf's 1.5 s backup timer lifted it off a page whose drawing had not
+  arrived, so the left page showed only "loading". `EdgeGrabRails.tsx` now lets the timer act only when
+  no new pages are being waited for, with a 15 s cap that warns. A test that holds page 10's drawing back
+  failed in Chrome and Firefox before the fix. A frame list with "null" in it: open the failure picture
+  before deciding it is the test's fault.
+- 2026-12-02: the commit hook's unit test run failed 3 tests that passed alone minutes earlier: a
+  5 s limit covered a fresh import of the whole app, and the timed-out test ran on into the next
+  one's shared setup (`pwa.test.ts` uses one module-level harness). The web tests now get 20 s
+  (`apps/web/vitest.config.ts`).
 
 ## Worth copying
 - A scratch local Supabase with its own `project_id` and ports (5832x) proved the fix end to end,

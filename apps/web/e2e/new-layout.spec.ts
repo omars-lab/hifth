@@ -16,13 +16,22 @@ const NUM = "header .numeric";
 const bar = (page: Page): Locator => page.getByRole("navigation", { name: "Page bar" });
 const header = (page: Page): Locator => page.locator("header");
 
-async function open(page: Page, on: boolean, extra: Record<string, string> = {}): Promise<void> {
+async function open(
+  page: Page,
+  on: boolean,
+  extra: Record<string, string> = {},
+  { drawn = true }: { drawn?: boolean } = {},
+): Promise<void> {
   const store = { ...(on ? { [NEW_LAYOUT_KEY]: "bar" } : {}), ...extra };
   await page.addInitScript((pairs) => {
     for (const [key, value] of Object.entries(pairs)) localStorage.setItem(key, value);
   }, store);
   await page.goto("/#/hafs-kfqc/p7");
   await expect(page.locator(NUM)).toHaveText(pageNumber(7));
+  // The header names the page from the address before the page is drawn, and
+  // an arrow pressed in between turned nothing (failed 1 in 4 at eight
+  // workers, 2026-12-02). Wait for the page itself, as desktop.spec.ts does.
+  if (drawn) await expect(page.locator("#hifth-overlay").first()).toBeAttached({ timeout: 20_000 });
 }
 
 test("off by default: the top bar keeps Go to, the size buttons and one page or two", async ({ page }) => {
@@ -59,6 +68,30 @@ test("on: one page or two, and the size buttons, work from the bar", async ({ pa
   await expect(level).not.toHaveText(before!);
   await bar(page).getByRole("button", { name: "Zoom out" }).click();
   await expect(level).toHaveText(before!);
+});
+
+test("on: a size pressed before the page has finished loading is kept once it lands", async ({ page }) => {
+  // Two faults, both found 2026-12-02 when the test above needed a second try
+  // under load. The page's first landing put it back at its fitted size and
+  // threw the press away (the reader saw 125% and then 100%); and a press made
+  // before the page's stage existed at all was dropped outright (the bar stayed
+  // at 100%). The page's picture is held back here so the press always comes
+  // before the landing, sometimes before the stage too.
+  await page.route(/\/assets\/pages\/hafs-kfqc\/\d+\.svg/, async (route) => {
+    await new Promise((r) => setTimeout(r, 1500));
+    await route.continue();
+  });
+  await open(page, true, {}, { drawn: false });
+  const level = bar(page).getByText(/^\d+%$/);
+  const zoomIn = bar(page).getByRole("button", { name: "Zoom in" });
+  await expect(zoomIn).toBeEnabled();
+  await zoomIn.click();
+  // The readout follows the press a moment later; reading it at once raced it.
+  await expect(level).not.toHaveText("100%");
+  const asked = await level.textContent();
+  await expect(page.locator("#hifth-overlay").first()).toBeAttached({ timeout: 20_000 });
+  await page.waitForTimeout(800);
+  await expect(level).toHaveText(asked!);
 });
 
 test("on: Full screen is on the bar, and the way out stays in reach", async ({ page }) => {
