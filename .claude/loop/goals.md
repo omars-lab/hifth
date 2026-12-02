@@ -16,7 +16,8 @@ and `.claude/loop-prompts/walk-and-fix.md` (walking the app and fixing what the 
 
 ## The short version
 
-1. **Count** each goal's numbers with its commands (below). Never copy a number from this page.
+1. **Count**, cheaply: the quick counts every pass, the slow ones only when due (below). Never
+   copy a number from this page.
 2. **Pick** the free task that moves a goal's main number most for the effort, the pitch first.
 3. **Do it**, test first, in the worktree that already carries that work.
 4. **Write it down** the same turn: the goal page, the backlog row, `docs/tasks/done.md`, and one
@@ -52,8 +53,18 @@ unless the owner asks for it.
 
 ## How to count (step 1 of every pass)
 
-Run these; write the new numbers and today's date into the goal page's "The current numbers"
-table. A command that fails or cannot run is written down as "could not run", never as a pass.
+Write each new number and today's date into the goal page's "The current numbers" table. A
+command that fails or cannot run is written down as "could not run", never as a pass.
+
+**Do not rerun everything every pass.** That is the waste the stop rules count.
+
+- **Every pass (seconds):** `make issues PITCH=1`, `make issues LAUNCH=1`, `make goals`,
+  `pnpm gate:decisions`.
+- **The goal this pass worked on:** the commands in its table that measure what the pass changed.
+- **The slow ones** (the pitch walk, the feature check, the release run, the restore check,
+  start-up time, the full push checks): only when what they measure changed, or when the last
+  reading on the goal page is older than the "good" age in the table. Otherwise carry the last
+  reading forward with its own date.
 
 <details>
 <summary>The pitch</summary>
@@ -134,7 +145,7 @@ Unmerged work the loop must continue, not redo:
 
 | Worktree | Branch | State when written |
 |---|---|---|
-| `../hifth-walk` | `pitch-next` | this page and one pitch record commit; rides on the next pitch feature |
+| `../hifth-walk` | a fresh branch off main | nothing unmerged; **the loop's home**: this page and the pass log are always edited here, whichever worktree the task itself was in, so the stop rules count from one file |
 | `../hifth-auth` | `launch-after-668` | 6 commits, not pushed, no pull request |
 | `../hifth-landing` | `front-page-next` | draft pull request #663, pushed; must not merge before the owner picks |
 
@@ -207,7 +218,8 @@ block that holds up weeks of work is named to the owner in one line, early, with
 
 ### The pass log
 
-After each pass, add one line to `.claude/loop/passes.md` (make the file on the first pass):
+After each pass, add one line to `.claude/loop/passes.md` (make the file on the first pass),
+always in the `../hifth-walk` worktree, and commit it with the pass's other records there:
 
 ```
 2026-12-02 pass=1 goal=pitch task=P4 minutes=40 moved="open pitch faults 12→11" closed=1 used=yes
@@ -249,9 +261,11 @@ account ids and addresses stay out of files and chat.
 ## The prompt
 
 > Continue Hifth's goals loop, following `.claude/loop/goals.md` (its "Starting in a new
-> session" first, if this session has not done it). Each pass: count each goal's numbers with
-> the commands in "How to count" and write them, with today's date, into that goal page's
-> numbers table. Pick the task from "Free to build now" (then from the goal pages' "What comes
+> session" first, if this session has not done it). Each pass: run the quick counts in "How to
+> count", plus the commands for the goal the last pass touched, and write them, with today's
+> date, into that goal page's numbers table; run a slow count only when what it measures
+> changed or its last reading is too old. Edit this page and the pass log only in the
+> `../hifth-walk` worktree. Pick the task from "Free to build now" (then from the goal pages' "What comes
 > next") that moves a goal's main number most for the effort, the pitch first when two are
 > equal, and say in one line why it is the pick. Continue unmerged work in the worktree and
 > branch the page names; check `ListAgents` first and hand the task to a session still working
