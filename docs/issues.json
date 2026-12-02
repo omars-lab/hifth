@@ -7981,7 +7981,7 @@
       "note": "The layout plan first set aside hiding the bars until the page is tapped. The research on other open apps (docs/research/influences/catalog.md, findings 1, 2, 8 and 10) found it in four reading apps, three of them by both researchers, so it is now a rough build to try: bars hide while reading, stay while a pen is in hand, behind a switch. Answered by trying it on an iPad and a phone."
     },
     {
-      "id": "verse-tap-tools-missed-once",
+      "id": "firefox-checks-fail-under-load",
       "source": {
         "file": "docs/design/app-layout.md",
         "item": "⑫"
@@ -7989,7 +7989,7 @@
       "status": "suspected",
       "severity": "defect",
       "owner": "agent",
-      "note": "Seen once, 2026-12-02: the Firefox laptop check that taps a verse with the bars away (apps/web/e2e/reading-bars.spec.ts) failed twice in a row during a 45-minute full run on an overloaded laptop; the bars came back but the verse's tools did not show in five seconds. It passed 69 of 69 alone afterwards, and the failed run's pictures were lost to the rerun. If it fails again, keep the pictures and recording first. Close it if it has not come back by the end of December."
+      "note": "Three full push runs on 2026-12-02 each failed on different Firefox laptop checks (a verse tap with the bars away; the record month view; the crease on page 2; the word drawer closing) while other projects held the laptop load at 70 to 110 on 18 cores, on a branch with no app change. Alone, the verse tap passed 69 of 69; the word drawer still failed 2 of 6 under load, with the verse chosen and the word parts never opening, so that one may be a real race. Next: rerun the Firefox laptop project on a quiet laptop; if it passes, make the slow steps load-aware or keep pushes to quiet hours; if the word drawer still fails, fix it with its test."
     },
     {
       "id": "hifth-app-csp-for-the-app",

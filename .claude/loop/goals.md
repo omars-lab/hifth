@@ -68,6 +68,11 @@ command that fails or cannot run is written down as "could not run", never as a 
   start-up time, the full push checks): only when what they measure changed, or when the last
   reading on the goal page is older than the "good" age in the table. Otherwise carry the last
   reading forward with its own date.
+- **Before any run longer than a few minutes** (the full push checks, the walk, start-up time),
+  read the laptop's load (`uptime`; the second number is the last five minutes). Above about 24
+  on this 18-core laptop, other projects' builds make the Firefox checks fail at random
+  (`firefox-checks-fail-under-load`). Do work that needs no long run, and start the run when it
+  drops. A run that fails under that load counts as wasted in the pass log.
 
 <details>
 <summary>The pitch</summary>

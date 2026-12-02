@@ -418,13 +418,17 @@ The first version of this plan set this aside. The research on other apps revers
 - **A tap on a verse brings the bars back and also does what it does today** (opens the verses like it). Whether the first tap should only bring the bars back is for a hand to say.
 - **Still to try on a real iPad and phone:** it is parked on the by-hand list.
 
-### ⑫ Does a tap on a verse always bring its tools up when the bars were away? · **suspected**
+### ⑫ Do the Firefox laptop checks fail only because the laptop is overloaded? · **suspected**
 
-**What it changes for a hafiz:** if this is a real fault, a tap on a verse would now and then bring the bars back and choose nothing, and they would have to tap again.
+**What it changes for a hafiz:** if one of these is a real fault, a tap would now and then do the wrong thing: bring the bars back without the verse's tools, or choose the verse when the reader asked for the word's parts. If it is only the overloaded laptop, nothing changes for a reader, but every push stalls.
 
-One browser check of this failed once, twice in a row, in Firefox on a laptop (2026-12-02): the bars came back after the tap but the verse's tools did not show within five seconds. It happened during a 45-minute run of every check while the laptop was heavily overloaded by other work. The same check then passed 69 times out of 69 on its own, so nothing is known to be wrong in the app.
+On 2026-12-02 three full runs of the push checks each failed on different Firefox laptop checks, while sessions in other projects kept the laptop's load between 70 and 110 on 18 cores. The branch being pushed changed nothing in the app.
 
-*What would answer it:* if it fails again, keep the pictures and the recording from that run before rerunning anything, and read where the tap landed. A second failure makes this a fault to fix; none by the end of December closes it.
+- The tap on a verse with the bars away: the bars came back, the verse's tools did not show within five seconds. Then 69 of 69 passed alone.
+- The month view of the record, the crease on page 2, the word's drawer closing: failed in the full run.
+- The word's drawer closing then failed 2 of 6 even alone, still under load: the tap chose the verse, its menu showed, and the word's parts never opened.
+
+*What would answer it:* run the Firefox laptop checks with the laptop quiet. If they pass, give the slow steps more time when the load is high, or keep the push checks for quiet hours. If the word's-drawer one still fails, it is a real race between the word setting and the tap, and it gets fixed with its test.
 
 ## What else could be considered, and why is it not here?
 
