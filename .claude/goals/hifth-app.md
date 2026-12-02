@@ -82,6 +82,8 @@ off, a local stand-in) and does not drift to other goals while it waits.
 - **2026-11-30:** uploaded again from main (c5c9cb88, #668): the live check passes on every page,
   and Chrome on the live "no page here" page shows Cloudflare's script refused, nothing sent.
   Cloudflare's counting script is answered (`hifth-app-cloudflare-beacon` fixed).
+- **2026-12-02:** this goal's backlog rows carry their own tag (`"site": true`, 19 open rows), so
+  `make issues SITE=1` lists and counts them the way the pitch and the launch already could.
 
 ## Open
 
@@ -189,6 +191,6 @@ state, and count the five "done" lines above that hold on the live site.
 | Keys and secrets, never printed | `secrets` skill |
 | The list's database | `manage-database` skill, `make hifth-app-list-count` |
 | A first-time Cloudflare setup | `cloudflare-onboarding` skill |
-| Track the work | `issues` skill, `docs/issues.json`, `make issues-doc tasks-doc` |
+| Track the work | `issues` skill, `docs/issues.json`, `make issues SITE=1`, `make issues-doc tasks-doc` |
 | Fix with a test | `testing` skill |
 | A choice to record | `decide` skill |

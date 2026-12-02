@@ -19,6 +19,8 @@ and `.claude/loop-prompts/walk-and-fix.md` (walking the app and fixing what the 
 1. **Count**, cheaply: the quick counts every pass, the slow ones only when due (below). Never
    copy a number from this page.
 2. **Pick** the free task that moves a goal's main number most for the effort, the pitch first.
+   Say which goal it serves and which use case (who it is for, from `make use-cases`); a task
+   with no use case either gets one written or is said out loud to serve none.
 3. **Do it**, test first, in the worktree that already carries that work.
 4. **Write it down** the same turn: the goal page, the backlog row, `docs/tasks/done.md`, and one
    line in `.claude/loop/passes.md`.
@@ -58,13 +60,19 @@ command that fails or cannot run is written down as "could not run", never as a 
 
 **Do not rerun everything every pass.** That is the waste the stop rules count.
 
-- **Every pass (seconds):** `make issues PITCH=1`, `make issues LAUNCH=1`, `make goals`,
+- **Every pass (seconds):** `make issues PITCH=1`, `make issues LAUNCH=1`, `make issues SITE=1`
+  (one goal's open rows each), `make issues NOGOAL=1` (open rows that name no goal), `make goals`,
   `pnpm gate:decisions`.
 - **The goal this pass worked on:** the commands in its table that measure what the pass changed.
 - **The slow ones** (the pitch walk, the feature check, the release run, the restore check,
   start-up time, the full push checks): only when what they measure changed, or when the last
   reading on the goal page is older than the "good" age in the table. Otherwise carry the last
   reading forward with its own date.
+- **Before any run longer than a few minutes** (the full push checks, the walk, start-up time),
+  read the laptop's load (`uptime`; the second number is the last five minutes). Above about 24
+  on this 18-core laptop, other projects' builds make the Firefox checks fail at random
+  (`firefox-checks-fail-under-load`). Do work that needs no long run, and start the run when it
+  drops. A run that fails under that load counts as wasted in the pass log.
 
 <details>
 <summary>The pitch</summary>
@@ -113,7 +121,7 @@ A launch pass follows `.claude/loop-prompts/operational-readiness.md` for its st
 |---|---|---|
 | Is the site ready for an upload | `make hifth-app-ready` | every line a tick |
 | The live site answers and is this commit | `make hifth-app-verify` | passes |
-| Can the sign-up form reach its list | `make hifth-app-list-door` (exists only on branch `launch-after-668` until that merges) | says yes (it got a refusal when written) |
+| Can the sign-up form reach its list | `make hifth-app-list-door` (on main since pull request #675) | says yes (it got a refusal when written) |
 | How many addresses are on the list | `make hifth-app-list-count` | 1 after the first test sign-up |
 | The daily clean-up, tried here | `make hifth-app-tidy-try SUPABASE_WORKDIR=<dir>` | runs clean |
 | The five "done looks like" lines | by hand today, from the goal page | 5 of 5 |
@@ -146,8 +154,17 @@ Unmerged work the loop must continue, not redo:
 | Worktree | Branch | State when written |
 |---|---|---|
 | `../hifth-walk` | a fresh branch off main | nothing unmerged; **the loop's home**: this page and the pass log are always edited here, whichever worktree the task itself was in, so the stop rules count from one file |
-| `../hifth-auth` | `launch-after-668` | 6 commits, not pushed, no pull request |
+| `../hifth-auth` | `launch-after-675` | pull request #675 merged 2026-12-02; one local commit (the developer-key row handed to the owner, and a session note), rides on the next push |
 | `../hifth-landing` | `front-page-next` | draft pull request #663, pushed; must not merge before the owner picks |
+| `../hifth-rings` | `axe-remaining-screens` | 2 commits from 2026-11-20, never merged: the accessibility scan of the remaining screens, apparently built, with one colour left open. Task L2 starts here |
+| `../hifth-dbpush` | `word-stack-tap-settles` | 1 commit, not pushed (2026-12-02): the word-drawer test checks the gap the page measured between press and release, fails at once naming it when Playwright's Firefox click arrived past the 350 ms hold limit, and gets three more tries. Row `word-stack-test-tap-read-as-hold` stays open: under heavy load 4 in 170 still failed every try. It is the measured cause behind part of `firefox-checks-fail-under-load` ("the verse chosen instead" is the hold menu, which opens on a press over 350 ms; the page itself was busy only about 100 ms of it). Ride it on the next feature's branch (cherry-pick the one commit); join the two rows once both are on main. Remove the worktree and branch once merged |
+| none (branch only) | `fold-retros-pass3` | 1 commit from 2026-11-20: session notes folded into the skills. Read it; merge what still applies, on the next feature's branch |
+| none (branch only) | `sign-in-retro` | 2 commits from 2026-11-15: the session note for the sign-in research. Same as above |
+| `.claude/worktrees/agent-a0e2b8f6fa039ee74` in the main checkout | `app-links-chips-review` | 1 commit from 2026-11-12: a comparison of our app links with another approach, and a plan. Read it; give it a backlog row or close it |
+
+Found 2026-12-02 by listing every branch with commits main does not have
+(`git branch --no-merged origin/main`). Run that again when this table looks stale. A branch
+called `native-shell` (last touched 2026-09-30) is old work main has long passed; leave it.
 
 Before editing in a worktree, run `ListAgents`. If a session is still working there, send it the
 task instead of editing under it.
@@ -156,11 +173,14 @@ task instead of editing under it.
 
 | # | Task | Goal | Backlog row | Where it stands |
 |---|---|---|---|---|
-| H0 | **Make one decision page out of two.** Two sessions each drew the same choice (how the sign-up form reaches its list): one page with three options in draft pull request #663, one with four options on `launch-after-668`. Keep one page and one decision row, with every option from both, and say which built option goes with it. | hifth.app, launch | `notify-list-data-door`, decision `notify-list-door` | The form fails for every visitor to the live site until the owner picks, and the owner cannot pick from two pages. First. |
-| L1 | Push `launch-after-668` and open its pull request (after H0), then build the box for typing a developer key into the app and the site, with its privacy-check entry | launch | `launch-dev-key-in-app` | Server side built and tested, off by default |
+| H0 | **Make one decision page out of two.** Two sessions each drew the same choice (how the sign-up form reaches its list): one page with three options in draft pull request #663, one with four options on `launch-after-668`. Keep one page and one decision row, with every option from both, and say which built option goes with it. | hifth.app, launch | `notify-list-data-door`, decision `notify-list-door` | The list cannot open until the owner picks, and the owner cannot pick from two pages. First. (Today the live form tells visitors the list is not open yet; nobody can sign up.) |
+| H1 | **The form's "the list isn't open yet" message also gives the hello address**, in English and Arabic, so a visitor has somewhere to write while the list is closed. Test first: the form with no mail sender set up answers "not open yet" with the address. A small change of its own off main. Drop it if the list opens first (O1). | hifth.app | `notify-form-dead-end-while-closed` (the row is on `front-page-next`, commit b53c5181, not yet on main) | Free to build; the upload needs the owner's yes. Accepted 2026-12-02 from the front-page session |
+| ~~L1~~ | ~~Push `launch-after-668` and build the box for typing a developer key~~ Done 2026-12-02: merged in pull request #675. The rest is the owner's (O11). The box on the website is its own row, waiting on whether developers need it | launch | `launch-dev-key-in-app`, `launch-dev-key-on-site` | Merged, off until the owner sets the keys |
 | P4 | Read the slant of the notes on the pages one turn either side of each of the six passages against the print | pitch | `pitch-commentary-differs-from-print` | Sized 2026-12-01; everything further out stays on the picture rule. Private build only: nothing of the book goes in a commit |
 | H3 | One command that counts the hifth.app goal's numbers | hifth.app | add a row | Counted by hand today |
-| L2 | Accessibility check on the bookmark, note and mistake screens and the computer layout; a rough build of the larger-text options | launch | `a11y-axe-remaining-screens`, `a11y-larger-text` | Named free on the goal page |
+| G1 | **Give every open backlog row a goal, or say why it has none.** `make issues NOGOAL=1` lists them (141 when written). Take them a feature at a time: tag the row for its goal (`"pitch"`, `"launch"` or `"site"`: true), or leave it untagged with a note saying what it waits on. Twenty or so a pass, beside the pass's main task, never as the whole pass | all three | add a row | The hifth.app tag was added 2026-12-02 and its 19 rows tagged; the rest are untouched |
+| G2 | **Read the older plans for work no goal page names.** In the main checkout's `.claude/plans/`: the launch plan, the sign-in build, the hifth.app site, the open-work list from November, the commit labels, the calendar. For each: is everything in it on a goal page or in the backlog? Add what is missing, then say on the plan's first line that it has been folded in | all three | add a row | Not started; only the iPad-walk capture plan (P7) is named here |
+| L2 | **Check and merge the accessibility scan that is already built** on `axe-remaining-screens` (bookmark, note and mistake screens, the computer layout): bring it up to main, run its checks, settle the one colour it left open, merge. Do not rebuild it. Then a rough build of the larger-text options | launch | `a11y-axe-remaining-screens`, `a11y-larger-text` | Scan built 2026-11-20 and never merged; larger text not started |
 | L3 | Sign in with Apple on the hifth.app website | launch, hifth.app | `launch-sign-in` | Not built; ranked after the owner switches sign-in on |
 | P6 | The pitch goal's two tools still to build: the walk rewrites the numbers table itself; a reminder of the numbers at the start of a session | pitch | add rows | Listed on the goal page |
 | P7 | Keeping what the owner saw on an iPad walk (a screenshot, where they were, a note) | pitch | `walk-feedback-capture` | Read the row for where it stands; the plan is `.claude/plans/refactored-bouncing-cerf.md` in the main checkout |
@@ -182,10 +202,10 @@ tool signed in, did the owner already answer). Ordered by how much work each one
 | O5 | Switch sign-in on at the server and upload; then one sitting with the iPad | launch | `launch-sign-in` | The first real sign-in; then the sign-in button in the store apps |
 | O6 | Download Apple's logo artwork for the sign-in button | launch | sign-in question 19 | The button, with O5 |
 | O7 | Send the three permission emails and set the date we stop waiting | launch | `launch-corpus-permission`, `launch-tajweed-permission`, `launch-recitation-permission` | The upload to Apple; the answer takes weeks, so this is the long one |
-| O8 | The seven steps that move each laptop tool to its own database login and retire the owner password | launch | `database-tool-logins-owner-steps` | One leaked password can no longer read the list; the backup's own login |
+| O8 | The seven steps that move each laptop tool to its own database login and retire the owner password. Next: step 1, the push. Run it from the main checkout (its database changes match main): `supabase --profile ~/.supabase/profiles/hifth.yaml --workdir /Users/omareid/Workspace/git/hifth db push --remote`; then the posture check should say CLOSED | launch | `database-tool-logins-owner-steps` | One leaked password can no longer read the list; the backup's own login |
 | O9 | OK to deploy the list's daily clean-up, with its three secrets (after O1) | hifth.app | `notify-list-keep-awake` | The free database stays awake; old unconfirmed addresses go |
 | O10 | Answer the open decisions: what sends the list's emails, the phone note's two, and the rest `pnpm gate:decisions` lists | launch, hifth.app, pitch | `notify-list-sender` and others | Each frees its own build |
-| O11 | Register hifth.app's notice address on Apple's developer site; yes or no to the marks-copy table; switch the developer keys on | launch | sign-in questions 10, 21, 23 | Sign-in's remaining small steps |
+| O11 | Register hifth.app's notice address on Apple's developer site; yes or no to the marks-copy table; make the developer keys in your own terminal, set them on hifth.app, upload, then try one on a device (manual check `dev-key-signs-in-on-device`) | launch | sign-in questions 10, 21, 23; `launch-dev-key-in-app` | Sign-in's remaining small steps; developers can sign in |
 | O12 | Install Tailscale on the iPad | pitch | `walk-the-ipad-together` | Walking the iPad together |
 | O13 | Answer the open settings on the pitch path | pitch | `make issues PITCH=1` | The pitch rows that wait on a choice |
 | O14 | The rest of the launch page's "Blockers, Open" (14 items when written) | launch | on the goal page | Named there, most work freed first |
@@ -232,7 +252,9 @@ says so.
 ## Starting in a new session
 
 1. Read `CLAUDE.md`, `.claude/goals/README.md` and the goal page of the task you pick.
-2. Work in a worktree, never the main checkout, which other sessions share. Run
+2. Start the session in the main checkout (`/Users/omareid/Workspace/git/hifth`), where this
+   page is once main is up to date (`git -C . pull --ff-only` if `.claude/loop/` is missing).
+   Edit in a worktree, never the main checkout, which other sessions share. Run
    `git branch --show-current` before every commit. Stage files by name; never a
    `.page-comments` file.
 3. Set the shell up once (the plain shell has Node 18, which fails here):
@@ -267,7 +289,7 @@ account ids and addresses stay out of files and chat.
 > changed or its last reading is too old. Edit this page and the pass log only in the
 > `../hifth-walk` worktree. Pick the task from "Free to build now" (then from the goal pages' "What comes
 > next") that moves a goal's main number most for the effort, the pitch first when two are
-> equal, and say in one line why it is the pick. Continue unmerged work in the worktree and
+> equal, and say in one line why it is the pick, with the goal and the use case it serves. Continue unmerged work in the worktree and
 > branch the page names; check `ListAgents` first and hand the task to a session still working
 > there. Write the test first and watch it fail for the real reason, then fix it. If a task
 > waits on the owner, look for a way around it, write the block on the goal page, and take
