@@ -274,7 +274,8 @@ describe("what counts as our error", () => {
     const { code, out } = run(sit({ said }));
     expect(code).toBe(0);
     expect(out).toMatch(/1 of 9 gradable marks — 11\.1%/);
-    expect(out).not.toMatch(/NaN/);
+    // A word of its own: the random temp folder in the output can hold "NaN" (hifth-score-HNaNtM).
+    expect(out).not.toMatch(/\bNaN\b/);
     // Counted in, both are faults over all ten — which is the other reading, and the
     // gap between the two is what that sentence exists to show.
     expect(out).toMatch(/the rate would read 20\.0%/);

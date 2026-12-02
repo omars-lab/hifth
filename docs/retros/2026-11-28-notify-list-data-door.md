@@ -24,6 +24,10 @@ folded: no
   the status command's error text; it now prints it (`noLocalCopyReason`, with a test).
 - 2026-12-01: merging main brought a renamed setting (`[auth.email] enabled`) that this branch's own
   test sample still spelled the old way; the commit hook's full test run caught it.
+- 2026-12-02: the PR, the backlog row and the decision page said live visitors get "that didn't
+  go through". They get "not open yet": `handleNotify` in `apps/landing/lib/notify.mjs` answers
+  that first when no mail sender is set, before the database is ever called. Before saying what a
+  user sees, read the handler from its first early return, not from the failing call.
 
 ## Worth copying
 - A scratch local Supabase with its own `project_id` and ports (5832x) proved the fix end to end,

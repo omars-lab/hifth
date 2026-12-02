@@ -94,8 +94,11 @@ off, a local stand-in) and does not drift to other goals while it waits.
    and the list's functions sit where the store check keeps closed. Fix A is built and tried on a
    local copy (pull request #663): the door shows only the list's own four functions. Since the
    owner's database push of 2026-11-29, A moves the functions in a new database change rather than
-   editing the ones already pushed. It waits on the owner choosing A, B or C; then the owner pushes
-   that change and the settings, and one test sign-up shows it works.
+   editing the ones already pushed. It waits on the owner choosing among six options (A
+   recommended, merged 2026-12-02 with a second page on the same question); then the owner pushes
+   that change and the settings. The form also needs a mail sender (`notify-list-sender`): with
+   none set up, it says "not open yet" before it reaches the database, so a test sign-up shows
+   it works only once both are in.
 4. **The list goes live** (`notify-list-not-live`, the owner's). One sign-up with a throwaway
    address, and `make hifth-app-list-count` says 1.
 5. **The daily clean-up job goes live** (`notify-list-keep-awake`, the owner's OK). Push the
@@ -151,8 +154,9 @@ Most work freed first.
    - the list's address, its public key and the site's key: saved and sent 2026-11-30 on the
      owner's yes; they go live with the next upload.
 2. How the list reaches its database (decision `notify-list-data-door`, page
-   `docs/design/notify-list-data-door.md`): A, built and recommended (pull request #663), or B
-   or C. Until it is settled and pushed, no sign-up can be kept, whatever the settings above say.
+   `docs/design/notify-list-data-door.md`): A, built and recommended (pull request #663), or
+   one of five others. Until it is settled and pushed, and a sender is chosen, no sign-up can be
+   kept, whatever the settings above say.
 3. The OK to deploy the clean-up job, with its three secrets.
 4. The DMARC record.
 
