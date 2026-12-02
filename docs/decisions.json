@@ -2195,7 +2195,15 @@
         },
         {
           "id": "D",
-          "label": "Leave it for now; the form fails for every visitor"
+          "label": "Leave it for now; the form keeps saying the list is not open yet"
+        },
+        {
+          "id": "E",
+          "label": "Switch Supabase's web door back on for the whole database, as it ships (never recommended)"
+        },
+        {
+          "id": "F",
+          "label": "Move the list out of Supabase into Cloudflare's own database, beside the site"
         }
       ],
       "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/notify-list-data-door.html",
@@ -2205,7 +2213,8 @@
       "related": [
         "notify-list-store",
         "qul-store-purpose",
-        "hifth-app-site"
+        "hifth-app-site",
+        "notify-list-sender"
       ]
     },
     {
@@ -2240,7 +2249,8 @@
       "doc": "docs/design/hifth-app-mailing-list.md#what-sends-the-launch-email",
       "related": [
         "hifth-app-site",
-        "notify-list-store"
+        "notify-list-store",
+        "notify-list-data-door"
       ]
     },
     {
