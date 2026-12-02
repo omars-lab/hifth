@@ -121,7 +121,7 @@ A launch pass follows `.claude/loop-prompts/operational-readiness.md` for its st
 |---|---|---|
 | Is the site ready for an upload | `make hifth-app-ready` | every line a tick |
 | The live site answers and is this commit | `make hifth-app-verify` | passes |
-| Can the sign-up form reach its list | `make hifth-app-list-door` (exists only on branch `launch-after-668` until that merges) | says yes (it got a refusal when written) |
+| Can the sign-up form reach its list | `make hifth-app-list-door` (on main since pull request #675) | says yes (it got a refusal when written) |
 | How many addresses are on the list | `make hifth-app-list-count` | 1 after the first test sign-up |
 | The daily clean-up, tried here | `make hifth-app-tidy-try SUPABASE_WORKDIR=<dir>` | runs clean |
 | The five "done looks like" lines | by hand today, from the goal page | 5 of 5 |
@@ -154,7 +154,7 @@ Unmerged work the loop must continue, not redo:
 | Worktree | Branch | State when written |
 |---|---|---|
 | `../hifth-walk` | a fresh branch off main | nothing unmerged; **the loop's home**: this page and the pass log are always edited here, whichever worktree the task itself was in, so the stop rules count from one file |
-| `../hifth-auth` | `launch-after-668` | 6 commits, not pushed, no pull request |
+| `../hifth-auth` | `launch-after-675` | pull request #675 merged 2026-12-02; one local commit (the developer-key row handed to the owner, and a session note), rides on the next push |
 | `../hifth-landing` | `front-page-next` | draft pull request #663, pushed; must not merge before the owner picks |
 | `../hifth-rings` | `axe-remaining-screens` | 2 commits from 2026-11-20, never merged: the accessibility scan of the remaining screens, apparently built, with one colour left open. Task L2 starts here |
 | none (branch only) | `fold-retros-pass3` | 1 commit from 2026-11-20: session notes folded into the skills. Read it; merge what still applies, on the next feature's branch |
@@ -174,7 +174,7 @@ task instead of editing under it.
 |---|---|---|---|---|
 | H0 | **Make one decision page out of two.** Two sessions each drew the same choice (how the sign-up form reaches its list): one page with three options in draft pull request #663, one with four options on `launch-after-668`. Keep one page and one decision row, with every option from both, and say which built option goes with it. | hifth.app, launch | `notify-list-data-door`, decision `notify-list-door` | The list cannot open until the owner picks, and the owner cannot pick from two pages. First. (Today the live form tells visitors the list is not open yet; nobody can sign up.) |
 | H1 | **The form's "the list isn't open yet" message also gives the hello address**, in English and Arabic, so a visitor has somewhere to write while the list is closed. Test first: the form with no mail sender set up answers "not open yet" with the address. A small change of its own off main. Drop it if the list opens first (O1). | hifth.app | `notify-form-dead-end-while-closed` (the row is on `front-page-next`, commit b53c5181, not yet on main) | Free to build; the upload needs the owner's yes. Accepted 2026-12-02 from the front-page session |
-| L1 | Push `launch-after-668` and open its pull request (after H0), then build the box for typing a developer key into the app and the site, with its privacy-check entry | launch | `launch-dev-key-in-app` | Server side built and tested, off by default |
+| ~~L1~~ | ~~Push `launch-after-668` and build the box for typing a developer key~~ Done 2026-12-02: merged in pull request #675. The rest is the owner's (O11). The box on the website is its own row, waiting on whether developers need it | launch | `launch-dev-key-in-app`, `launch-dev-key-on-site` | Merged, off until the owner sets the keys |
 | P4 | Read the slant of the notes on the pages one turn either side of each of the six passages against the print | pitch | `pitch-commentary-differs-from-print` | Sized 2026-12-01; everything further out stays on the picture rule. Private build only: nothing of the book goes in a commit |
 | H3 | One command that counts the hifth.app goal's numbers | hifth.app | add a row | Counted by hand today |
 | G1 | **Give every open backlog row a goal, or say why it has none.** `make issues NOGOAL=1` lists them (141 when written). Take them a feature at a time: tag the row for its goal (`"pitch"`, `"launch"` or `"site"`: true), or leave it untagged with a note saying what it waits on. Twenty or so a pass, beside the pass's main task, never as the whole pass | all three | add a row | The hifth.app tag was added 2026-12-02 and its 19 rows tagged; the rest are untouched |
@@ -204,7 +204,7 @@ tool signed in, did the owner already answer). Ordered by how much work each one
 | O8 | The seven steps that move each laptop tool to its own database login and retire the owner password | launch | `database-tool-logins-owner-steps` | One leaked password can no longer read the list; the backup's own login |
 | O9 | OK to deploy the list's daily clean-up, with its three secrets (after O1) | hifth.app | `notify-list-keep-awake` | The free database stays awake; old unconfirmed addresses go |
 | O10 | Answer the open decisions: what sends the list's emails, the phone note's two, and the rest `pnpm gate:decisions` lists | launch, hifth.app, pitch | `notify-list-sender` and others | Each frees its own build |
-| O11 | Register hifth.app's notice address on Apple's developer site; yes or no to the marks-copy table; switch the developer keys on | launch | sign-in questions 10, 21, 23 | Sign-in's remaining small steps |
+| O11 | Register hifth.app's notice address on Apple's developer site; yes or no to the marks-copy table; make the developer keys in your own terminal, set them on hifth.app, upload, then try one on a device (manual check `dev-key-signs-in-on-device`) | launch | sign-in questions 10, 21, 23; `launch-dev-key-in-app` | Sign-in's remaining small steps; developers can sign in |
 | O12 | Install Tailscale on the iPad | pitch | `walk-the-ipad-together` | Walking the iPad together |
 | O13 | Answer the open settings on the pitch path | pitch | `make issues PITCH=1` | The pitch rows that wait on a choice |
 | O14 | The rest of the launch page's "Blockers, Open" (14 items when written) | launch | on the goal page | Named there, most work freed first |
