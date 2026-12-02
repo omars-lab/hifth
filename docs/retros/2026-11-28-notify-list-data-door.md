@@ -28,6 +28,12 @@ folded: no
   go through". They get "not open yet": `handleNotify` in `apps/landing/lib/notify.mjs` answers
   that first when no mail sender is set, before the database is ever called. Before saying what a
   user sees, read the handler from its first early return, not from the failing call.
+- 2026-12-02: the push's full browser run failed on two specs that fail on main too. In
+  `e2e/word-stack.spec.ts`, Firefox under load delivered `page.mouse.click`'s press and release
+  more than 350 ms apart, so the app read it as a hold; the press and release are now sent
+  together from the page, and the word's drawer gets 20 s for its first load. My first guess (the
+  verse still sliding) was wrong; the failure picture showed the hold menu. Run a flaky spec at
+  `--workers=6 --repeat-each=3` and open its picture before guessing the cause.
 
 ## Worth copying
 - A scratch local Supabase with its own `project_id` and ports (5832x) proved the fix end to end,

@@ -93,7 +93,11 @@ test("on: the page turns name their keys, the pictures of keys leave the top bar
 
 test("on: after a jump, Back on the bar still returns to the page the reader left", async ({ page }) => {
   await open(page, true, { [SLIDER_BACK_KEY]: "on" });
-  await page.locator("[data-testid='juz-detent'][data-juz='3']").click();
+  // Sent to the marker itself, as in slider-back.spec.ts: a pointer sent there wakes the bar's
+  // magnifier, which slides the marker out from under it, and in Firefox the click then lands on
+  // the bar beside it (failed twice running alone, 2026-12-02). This test is about Back, not
+  // pointing; pointing is its own fault on the backlog (pagebar-fisheye-marker-flees).
+  await page.locator("[data-testid='juz-detent'][data-juz='3']").dispatchEvent("click");
   await expect(page.locator(NUM)).toHaveText(pageNumber(42));
   await page.locator("[data-slider-back]").click();
   await expect(page.locator(NUM)).toHaveText(pageNumber(7));

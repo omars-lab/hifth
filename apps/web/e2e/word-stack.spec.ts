@@ -31,6 +31,28 @@ async function inLitVerse(page: Page): Promise<{ x: number; y: number }> {
   });
 }
 
+/**
+ * A quick click at one spot, its press and release sent from inside the page
+ * in the same instant. The page times a hold by the browser's own clock on the
+ * press and the release (350 ms), and on a busy machine Firefox delivered
+ * Playwright's separate press and release further apart than that: the click
+ * opened the verse's hold menu instead of the word (pre-push run, 2026-12-02,
+ * and 4 of 102 with six tests at once). A reader's quick tap is never that
+ * slow, so this is the test's clock, not the app's. The word's drawer is
+ * fetched the first time it opens, so the wait after this click allows 20
+ * seconds, as the wait for the verse's drawer does (it arrived after 5 in 2 of
+ * 102 with six at once).
+ */
+async function quickClick(page: Page, at: { x: number; y: number }): Promise<void> {
+  await page.evaluate(({ x, y }) => {
+    const el = document.elementFromPoint(x, y)!;
+    const o = { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerId: 1, pointerType: "mouse", isPrimary: true, button: 0 };
+    el.dispatchEvent(new PointerEvent("pointerdown", { ...o, buttons: 1 }));
+    el.dispatchEvent(new PointerEvent("pointerup", { ...o, buttons: 0 }));
+    el.dispatchEvent(new MouseEvent("click", { ...o, buttons: 0 }));
+  }, at);
+}
+
 for (const size of [
   { name: "a laptop", width: 1440, height: 900 },
   { name: "an iPad on its side", width: 1180, height: 820 },
@@ -46,9 +68,9 @@ for (const size of [
       await expect(drawer(page)).toBeVisible({ timeout: 20_000 });
 
       const at = await inLitVerse(page);
-      await page.mouse.click(at.x, at.y);
+      await quickClick(page, at);
 
-      await expect(parts(page)).toBeVisible();
+      await expect(parts(page)).toBeVisible({ timeout: 20_000 });
       await parts(page).evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
       // The verse stays lit and its drawer stays up, under the word's.
       await expect(drawer(page)).toBeVisible();
@@ -101,8 +123,8 @@ for (const size of [
         await page.goto("/#/hafs-kfqc/2:45");
         await expect(drawer(page)).toBeVisible({ timeout: 20_000 });
         const at = await inLitVerse(page);
-        await page.mouse.click(at.x, at.y);
-        await expect(parts(page)).toBeVisible();
+        await quickClick(page, at);
+        await expect(parts(page)).toBeVisible({ timeout: 20_000 });
 
         await away.go(page);
         if (away.how.includes("full screen")) await expect(drawer(page)).toHaveCount(0);
@@ -124,8 +146,8 @@ for (const size of [
         await page.goto("/#/hafs-kfqc/2:45");
         await expect(drawer(page)).toBeVisible({ timeout: 20_000 });
         const at = await inLitVerse(page);
-        await page.mouse.click(at.x, at.y);
-        await expect(parts(page)).toBeVisible();
+        await quickClick(page, at);
+        await expect(parts(page)).toBeVisible({ timeout: 20_000 });
 
         await page.evaluate((hash) => {
           location.hash = hash;
@@ -145,7 +167,7 @@ for (const size of [
       await expect(drawer(page)).toBeVisible({ timeout: 20_000 });
       await page.getByRole("toolbar", { name: "Page tools" }).getByRole("radio", { name: "Highlight", exact: true }).click();
       const at = await inLitVerse(page);
-      await page.mouse.click(at.x, at.y);
+      await quickClick(page, at);
       await expect(drawer(page)).toHaveCount(0);
       await expect(parts(page)).toHaveCount(0);
     });
@@ -169,7 +191,7 @@ for (const size of [
       await page.goto("/#/hafs-kfqc/2:45");
       await expect(drawer(page)).toBeVisible({ timeout: 20_000 });
       const at = await inLitVerse(page);
-      await page.mouse.click(at.x, at.y);
+      await quickClick(page, at);
       await expect(drawer(page)).toHaveCount(0);
       await expect(parts(page)).toHaveCount(0);
     });
