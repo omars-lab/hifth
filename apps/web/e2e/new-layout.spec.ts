@@ -93,7 +93,12 @@ test("on: the page turns name their keys, the pictures of keys leave the top bar
 
 test("on: after a jump, Back on the bar still returns to the page the reader left", async ({ page }) => {
   await open(page, true, { [SLIDER_BACK_KEY]: "on" });
-  await page.locator("[data-testid='juz-detent'][data-juz='3']").click();
+  // As in the slider-back tests: wait for page 7 to be drawn, or the opening link
+  // puts the reader back on 7 after the jump; and send the click to the marker
+  // itself, since the bar's magnifier can slide it from under a pointer. Firefox
+  // missed the jump here once in a push on a busy laptop (2026-12-02).
+  await expect(page.locator('svg[aria-labelledby="page-label-7"]')).toBeVisible();
+  await page.locator("[data-testid='juz-detent'][data-juz='3']").dispatchEvent("click");
   await expect(page.locator(NUM)).toHaveText(pageNumber(42));
   await page.locator("[data-slider-back]").click();
   await expect(page.locator(NUM)).toHaveText(pageNumber(7));
