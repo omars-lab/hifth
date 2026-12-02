@@ -265,4 +265,32 @@ checked against both researches and their sources. It recommends giving each lap
 login that reaches only its own table, then retiring the saved owner password. Before that, a local
 test that lists every table, function and view, and one migration that closes two small gaps. For
 reader accounts on Cloudflare, it adds a check that every statement names its reader, and a
-two-reader test per table, before the first tester signs in. Still open until the owner chooses.
+two-reader test per table, before the first tester signs in. The owner chose B on 2026-12-01; the
+build is on the branch `row-security`, and what is left for the owner is ⑦.
+
+### ⑦ What is left for you to do, so each tool uses its own login and the saved owner password can go? · **open**
+
+The code is built (branch `row-security`, 2026-12-01): each laptop tool now signs in as a narrow
+login of its own, and refuses to borrow the owner's password. The logins arrive switched off, with
+no password, so nothing opens until you turn each one on. These steps are yours, in this order;
+the `manage-database` skill gives each in full.
+
+1. **Check, then push the database changes.** `make qul-store-check` should end in CLOSED, then
+   the push (`db push`, as for every migration).
+2. **Turn on the four logins.** In the Supabase dashboard's SQL editor, give each its own long
+   password: the loader, the page reader, the list counter and the list backup.
+3. **Save each address** in your own terminal, one `make env-set NAME=…` per login (the four
+   names are in the `secrets` skill). The prompt refuses the owner's address under a tool's name.
+4. **`make db-logins-check`.** Every line should say `connects`.
+5. **Reset the owner password and stop saving it.** Nothing on the laptop needs it once step 4
+   passes; keep it only in your password manager.
+6. **Turn on two-step sign-in** for the Supabase account, which is then the one key that opens
+   everything.
+7. **Switch off the old public and secret keys** (the ones Supabase calls `anon` and
+   `service_role`) in the dashboard. Nothing uses them.
+
+**What it changes for a hafiz:** nothing they can see. It means one leaked password on this laptop
+can no longer read the list of people waiting for the app.
+
+**Until it is done:** the tools that need the database stop and say which address is missing; the
+website and the app are not affected.

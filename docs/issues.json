@@ -7045,6 +7045,18 @@
       "launch": true
     },
     {
+      "id": "database-tool-logins-owner-steps",
+      "source": {
+        "file": "docs/design/supabase-move.md",
+        "item": "⑦"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "user",
+      "note": "Yours, once the row-security build merges: check and push the database changes, turn on the four tool logins with their own passwords, save each address with make env-set, run make db-logins-check, then reset the owner password and stop saving it, turn on two-step sign-in, and switch off the old public and secret keys. Until then the tools that need the database stop and say which address is missing.",
+      "launch": true
+    },
+    {
       "id": "hifth-app-dev-sidebar",
       "source": {
         "file": "docs/design/hifth-app-site.md",
