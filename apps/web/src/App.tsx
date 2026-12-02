@@ -130,6 +130,7 @@ import { USE_PENS } from "./usage";
 import { useT, type Strings } from "./i18n";
 import { JumpPicker, type JumpChoice } from "./components/JumpPicker";
 import { useHashRouter } from "./useHashRouter";
+import { firstPage } from "./first-page";
 import { exposeToShell, isNative, nativeInfo, nativeShare, shareBase } from "./native-bridge";
 import { rememberTipPens, savedTipPens, type TipPens } from "./pen-ring";
 import { pencilAction, pencilGesture, swapTool } from "./pencil";
@@ -494,7 +495,7 @@ export function App(): JSX.Element {
   }, [commentaryOpen]);
   // Set only through `setPage` from `usePageDestination` below, which keeps
   // where the reader is going in step with it.
-  const [page, setPageState] = useState(START_PAGE);
+  const [page, setPageState] = useState(() => firstPage(location.hash, START_PAGE));
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   // Words marked inside the selected verse, by a hold or a link's `?w=`. Kept
   // here, not in the page, because the page is built afresh when the book goes

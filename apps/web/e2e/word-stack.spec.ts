@@ -1,5 +1,6 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { WORD_TAP_KEY } from "../src/word-tap";
+import { quickClick } from "./quick-click";
 
 /*
  * A word's drawer stacked on top of the verse's (decision selection-drawer,
@@ -31,27 +32,13 @@ async function inLitVerse(page: Page): Promise<{ x: number; y: number }> {
   });
 }
 
-/**
- * A quick click at one spot, its press and release sent from inside the page
- * in the same instant. The page times a hold by the browser's own clock on the
- * press and the release (350 ms), and on a busy machine Firefox delivered
- * Playwright's separate press and release further apart than that: the click
- * opened the verse's hold menu instead of the word (pre-push run, 2026-12-02,
- * and 4 of 102 with six tests at once). A reader's quick tap is never that
- * slow, so this is the test's clock, not the app's. The word's drawer is
- * fetched the first time it opens, so the wait after this click allows 20
- * seconds, as the wait for the verse's drawer does (it arrived after 5 in 2 of
- * 102 with six at once).
+/*
+ * Quick clicks go through `quickClick` (./quick-click.ts): its press and release
+ * are sent together, since a busy Firefox read Playwright's own click as a hold.
+ * The word's drawer is fetched the first time it opens, so the wait after a
+ * click allows 20 seconds, as the wait for the verse's drawer does (it arrived
+ * after 5 in 2 of 102 with six at once).
  */
-async function quickClick(page: Page, at: { x: number; y: number }): Promise<void> {
-  await page.evaluate(({ x, y }) => {
-    const el = document.elementFromPoint(x, y)!;
-    const o = { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerId: 1, pointerType: "mouse", isPrimary: true, button: 0 };
-    el.dispatchEvent(new PointerEvent("pointerdown", { ...o, buttons: 1 }));
-    el.dispatchEvent(new PointerEvent("pointerup", { ...o, buttons: 0 }));
-    el.dispatchEvent(new MouseEvent("click", { ...o, buttons: 0 }));
-  }, at);
-}
 
 for (const size of [
   { name: "a laptop", width: 1440, height: 900 },

@@ -55,6 +55,22 @@ folded: no
   5 s limit covered a fresh import of the whole app, and the timed-out test ran on into the next
   one's shared setup (`pwa.test.ts` uses one module-level harness). The web tests now get 20 s
   (`apps/web/vitest.config.ts`).
+- 2026-12-02: the press-and-release-too-far-apart fault from `word-stack.spec.ts` showed up again in
+  `verse-gestures.spec.ts`: a quick click on a page corner opened its hold menu in Firefox under
+  load. The fix was a copy inside one spec, so the next spec repeated the fault. It is now one shared
+  helper, `e2e/quick-click.ts`, used by both. A fix for a kind of test fault goes in a shared helper,
+  not one spec.
+- 2026-12-02: the two tests that failed on push (a page turned by hand during a run) passed 9 of 9
+  locally. The same runs failed two other tests in the file, so a flaky spec gets run whole, not
+  only the lines the push named.
+- 2026-12-02: moving `verse-gestures.spec.ts`'s `tap()` to `e2e/quick-click.ts` broke the focus-ring
+  test 3 of 3: a click sent from inside the page moves no focus. `tap()` uses the real mouse again;
+  only the corner quick tap needs the in-page click.
+- 2026-12-02: the iPad zoom test that failed on push was an app fault, not test timing. The app always
+  opened on page 7 and moved to the address's page once the verse lookup loaded, so page 7's drawing
+  was fetched anyway and could land on the open leaf, showing page 7 twice. A page link now opens on
+  its own page (`apps/web/src/first-page.ts`); a test in `e2e/deeplink.spec.ts` fails if page 7 is
+  fetched for a page-19 link. A throwaway test that logged each frame's pages found it in one run.
 
 ## Worth copying
 - A scratch local Supabase with its own `project_id` and ports (5832x) proved the fix end to end,
