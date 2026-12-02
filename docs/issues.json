@@ -7015,10 +7015,10 @@
         "file": "docs/design/supabase-move.md",
         "item": "④"
       },
-      "status": "open",
+      "status": "answered",
       "severity": "question",
       "owner": "user",
-      "note": "Should the new store accept connections only from listed internet addresses? Today it accepts any address that has the password. A list would shut out a stolen password used elsewhere, but this laptop's address changes, so a fixed list would lock the owner out until it is updated. The store check reports it and does not fail on it."
+      "note": "Should the new store accept connections only from listed internet addresses? Today it accepts any address that has the password. A list would shut out a stolen password used elsewhere, but this laptop's address changes, so a fixed list would lock the owner out until it is updated. The store check reports it and does not fail on it. Answered 2026-12-01: keep it open. A list would only cover this laptop's tools; the email sign-up form and reader accounts do not connect that way."
     },
     {
       "id": "env-formats-upstream",
@@ -7026,10 +7026,36 @@
         "file": "docs/design/supabase-move.md",
         "item": "⑤"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "risk",
       "owner": "agent",
-      "note": "The value-shape checks and the refusal to save with only the encrypted copy (added 2026-11-13) live in files the global cloudflare-onboarding installer overwrites. Carry them, with their tests, into that skill's own copies so a reinstall keeps them and other repos get them."
+      "closedBy": "scripts/env-set.test.mjs",
+      "note": "The value-shape checks and the refusal to save with only the encrypted copy (added 2026-11-13) live in files the global cloudflare-onboarding installer overwrites. Carry them, with their tests, into that skill's own copies so a reinstall keeps them and other repos get them. Fixed 2026-12-01: the skill's installer copies the shape list and its tests cover every check; Hifth's store region moved to a local file the installer never writes, and the repo's copy now matches the skill's exactly."
+    },
+    {
+      "id": "database-row-security",
+      "source": {
+        "file": "docs/design/supabase-move.md",
+        "item": "⑥"
+      },
+      "status": "fixed",
+      "severity": "risk",
+      "owner": "agent",
+      "closedBy": "scripts/db-logins.test.mjs",
+      "note": "Built and merged 2026-12-01 (pull request #672, option B of docs/design/database-row-security.md): the secret key and public keys reach none of our tables or functions, every table holds its owner to its row rules, a catalogue test and the wide posture check prove both; each laptop tool signs in as its own narrow login and refuses the owner's password; on Cloudflare a test fails any website statement on a reader's table that does not name the reader, and every reader table has a two-reader test. The owner's steps to switch the logins on and retire the owner password are their own row, database-tool-logins-owner-steps. Nothing changes on the live database until the owner checks and pushes the database changes (step 1 of item 7 on docs/design/supabase-move.md). The database's own tests (supabase/tests/) run only by hand with make notify-db-test, so the closing test named here is the one every push runs; apps/landing/lib/reader-rows.test.mjs guards the Cloudflare side the same way.",
+      "launch": true
+    },
+    {
+      "id": "database-tool-logins-owner-steps",
+      "source": {
+        "file": "docs/design/supabase-move.md",
+        "item": "⑦"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "user",
+      "note": "Yours, once the row-security build merges: check and push the database changes, turn on the four tool logins with their own passwords, save each address with make env-set, run make db-logins-check, then reset the owner password and stop saving it, turn on two-step sign-in, and switch off the old public and secret keys. Until then the tools that need the database stop and say which address is missing.",
+      "launch": true
     },
     {
       "id": "hifth-app-dev-sidebar",

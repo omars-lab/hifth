@@ -50,7 +50,7 @@ const allSet = () => ({
 
 test("everything in place: ready, and the two after-upload switches are named as next", async () => {
   const out = said();
-  const ok = await firstUpload({ env: { ...env, SUPABASE_DB_URL: "postgres://made-up" }, fetch: cloudflare(allSet()).fetch, readMain: main(ready), say: out.say });
+  const ok = await firstUpload({ env: { ...env, SUPABASE_LIST_COUNTER_URL: "postgres://made-up", SUPABASE_LIST_BACKUP_URL: "postgres://made-up" }, fetch: cloudflare(allSet()).fetch, readMain: main(ready), say: out.say });
   assert.equal(ok, true);
   assert.match(out.text(), /ready for the first upload/i);
   assert.match(out.text(), /SIGN_IN/);
@@ -59,7 +59,7 @@ test("everything in place: ready, and the two after-upload switches are named as
 
 test("prints names and yes or no, never a value, the token or the account", async () => {
   const out = said();
-  await firstUpload({ env: { ...env, SUPABASE_DB_URL: "postgres://made-up" }, fetch: cloudflare(allSet()).fetch, readMain: main(ready), say: out.say });
+  await firstUpload({ env: { ...env, SUPABASE_LIST_COUNTER_URL: "postgres://made-up", SUPABASE_LIST_BACKUP_URL: "postgres://made-up" }, fetch: cloudflare(allSet()).fetch, readMain: main(ready), say: out.say });
   for (const hidden of ["made-up-secret-value", "made-up-token", "made-up-account", "postgres://made-up", REAL_KEY]) {
     assert.ok(!out.text().includes(hidden), `printed ${hidden}`);
   }
@@ -153,21 +153,28 @@ test("sign-in code not yet on main is a warning about sign-in, not a block on th
   const out = said();
   const files = { ...ready };
   delete files["apps/landing/functions/api/sign-in/index.js"];
-  const ok = await firstUpload({ env: { ...env, SUPABASE_DB_URL: "x" }, fetch: cloudflare(allSet()).fetch, readMain: main(files), say: out.say });
+  const ok = await firstUpload({ env: { ...env, SUPABASE_LIST_COUNTER_URL: "x", SUPABASE_LIST_BACKUP_URL: "x" }, fetch: cloudflare(allSet()).fetch, readMain: main(files), say: out.say });
   assert.equal(ok, true);
   assert.match(out.text(), /sign-in.*not on main/i);
 });
 
 test("an earlier upload means this is no longer the first one", async () => {
   const out = said();
-  await firstUpload({ env: { ...env, SUPABASE_DB_URL: "x" }, fetch: cloudflare({ ...allSet(), uploads: 2 }).fetch, readMain: main(ready), say: out.say });
+  await firstUpload({ env: { ...env, SUPABASE_LIST_COUNTER_URL: "x", SUPABASE_LIST_BACKUP_URL: "x" }, fetch: cloudflare({ ...allSet(), uploads: 2 }).fetch, readMain: main(ready), say: out.say });
   assert.match(out.text(), /already has 2 upload/i);
   assert.match(out.text(), /without --no-carry/);
 });
 
-test("the database address missing from the saved keys is named, but does not block the upload", async () => {
+test("the list logins' addresses missing from the saved keys are named, but do not block the upload", async () => {
   const out = said();
   const ok = await firstUpload({ env, fetch: cloudflare(allSet()).fetch, readMain: main(ready), say: out.say });
   assert.equal(ok, true);
-  assert.match(out.text(), /SUPABASE_DB_URL/);
+  assert.match(out.text(), /SUPABASE_LIST_COUNTER_URL not saved/);
+  assert.match(out.text(), /SUPABASE_LIST_BACKUP_URL not saved/);
+});
+
+test("the owner's own database address is not asked for: no tool uses it any more", async () => {
+  const out = said();
+  await firstUpload({ env, fetch: cloudflare(allSet()).fetch, readMain: main(ready), say: out.say });
+  assert.doesNotMatch(out.text(), /SUPABASE_DB_URL/);
 });

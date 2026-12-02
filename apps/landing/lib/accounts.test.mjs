@@ -410,3 +410,27 @@ test("a used-up stretch never touches readers who are already signed in", async 
   assert.equal(refused, true);
   assert.equal(await whoIs(db, reader.session, { now: T0 + 60 }), reader.accountId);
 });
+
+// Two readers, side by side (docs/design/database-row-security.md, step 5). Cloudflare's database
+// has no row rules, so each action is tried as one reader and the other's rows are checked
+// untouched. Deleting an account and Apple's notices have their own two-reader checks above.
+
+test("two readers: one signing out leaves the other signed in", async () => {
+  const { db, rows } = localD1();
+  const one = await freshSignIn(db, "000001.made-up.0001");
+  const two = await freshSignIn(db, "000002.made-up.0002");
+  await signOut(db, one.session);
+  assert.equal(await whoIs(db, one.session, { now: T0 + 60 }), null);
+  assert.equal(await whoIs(db, two.session, { now: T0 + 60 }), two.accountId);
+  assert.deepEqual(rows("sessions").map((r) => r.account_id), [two.accountId]);
+});
+
+test("two readers: each keeps their own Apple ticket, and a second reader's sign-in never replaces the first's", async () => {
+  const { db, rows } = localD1();
+  const { trade } = standInTrade();
+  const one = await signInWithCode(db, "000001.made-up.0001", { code: "code-one", trade });
+  const two = await signInWithCode(db, "000002.made-up.0002", { code: "code-two", trade, at: T0 + 30 });
+  const byAccount = Object.fromEntries(rows("apple_tickets").map((r) => [r.account_id, r.sealed]));
+  assert.deepEqual(byAccount, { [one.accountId]: "locked(code-one)", [two.accountId]: "locked(code-two)" });
+  assert.notEqual(one.accountId, two.accountId);
+});

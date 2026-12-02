@@ -1,0 +1,10 @@
+{
+  "$comment": "The only functions of ours the website's keys may run. Each one checks the site's own list key before it does anything, and none returns anyone's address. Read by scripts/supabase-migrations.test.mjs (the migrations may grant these and nothing else to the website's logins), by supabase/tests/catalogue.test.sql (the database itself agrees), and by the library posture check (the live project agrees). The design is docs/design/database-row-security.md. The secret key (service_role) gets none of them: nothing of ours uses it.",
+  "anon": {
+    "public.notify_add(text,text,text,text)": "the sign-up form keeps an address, waiting for its confirmation",
+    "public.notify_confirm(text,text)": "the reader pressed the button in the confirm email",
+    "public.notify_leave(text,text)": "the reader pressed \"Leave the list\"",
+    "public.notify_tidy(text)": "the daily tidy deletes addresses left unconfirmed for over 7 days, and its call keeps the free project awake"
+  },
+  "authenticated": {}
+}

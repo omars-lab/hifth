@@ -42,3 +42,33 @@ test("a missing entry says so and exits 2", () => {
   assert.equal(r.status, 2);
   assert.match(r.stdout, /missing: SUPABASE_DB_URL/);
 });
+
+// --logins: one line for each laptop tool's own login (scripts/lib/db-logins.mjs), so after the
+// owner sets their passwords one command says which connect.
+const { LOGINS } = await import("../../../../scripts/lib/db-logins.mjs");
+const NAMES = Object.values(LOGINS).map((l) => l.name);
+const runLogins = (env) => spawnSync(process.execPath, [SCRIPT, "--logins"], { env: { PATH: process.env.PATH, ...env }, encoding: "utf8" });
+
+test("--logins checks every tool login by name and prints no part of an address", () => {
+  const r = runLogins({ [LOGINS.counter.name]: MADE_UP });
+  assert.equal(r.status, 1, "a refused login fails the check");
+  const lines = r.stdout.trim().split("\n");
+  assert.equal(lines.length, NAMES.length);
+  assert.ok(lines.includes(`refused: ${LOGINS.counter.name}`), r.stdout);
+  for (const n of NAMES.filter((n) => n !== LOGINS.counter.name)) assert.ok(lines.some((l) => l.startsWith(`missing: ${n}`)), `${n} not reported`);
+  for (const part of ["made_up_user", "madeupref", "made-up-password-123", "127.0.0.1"]) {
+    assert.ok(!r.stdout.includes(part) && !r.stderr.includes(part), `printed ${part}`);
+  }
+});
+
+test("--logins with nothing saved says each is missing and how to save it, and exits 2", () => {
+  const r = runLogins({});
+  assert.equal(r.status, 2);
+  for (const n of NAMES) assert.match(r.stdout, new RegExp(`missing: ${n}.*make env-set NAME=${n}`));
+});
+
+test("--logins never stands the owner's address in for a tool's", () => {
+  const r = runLogins({ ["SUPABASE_DB_" + "URL"]: MADE_UP });
+  assert.equal(r.status, 2);
+  assert.doesNotMatch(r.stdout, /refused|connects/);
+});
