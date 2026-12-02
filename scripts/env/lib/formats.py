@@ -2,20 +2,38 @@
 
 The hidden-prompt save (make env-set) shows the shape from here before asking,
 and refuses a value of the wrong shape. A refusal names the part that is wrong,
-never the value: the value may be a password.
+never the value: the value may be a password. make env-check runs the same
+checks over every value already saved.
 
 A name with no entry here is saved as given. To add one, add an entry to FORMATS
 with a `hint` (the lines shown before the prompt) and a `check` (value -> list of
 problems, each a plain sentence that does not repeat the value).
+
+This file is written by the cloudflare-onboarding skill's install.sh, and a rerun
+overwrites it. A repo's own shapes and settings go in formats_local.py beside it,
+which the installer never writes:
+
+    STORE_REGION = 'us-east-1'     # refuse a Supabase pooler address in another region
+    SUPABASE_LOGINS = {'MY_READER_URL': 'my_reader'}           # a narrow database login's address
+    FORMATS = {'MY_KEY': {'hint': [...], 'check': my_check}}   # added to the list here
+
+Each SUPABASE_LOGINS entry gets the same check as SUPABASE_DB_URL, with the user
+written <login>.<project ref> instead of postgres.<project ref>, so the owner's
+address is refused where a narrow login's belongs, and the other way round.
 """
 import re
 from urllib.parse import parse_qs, urlsplit
 
-# The new store's region. An address in another region is the old store's.
-STORE_REGION = 'us-east-1'
+try:
+    import formats_local as _local  # this repo's own shapes; never written by the installer
+except ImportError:
+    _local = None
+
+# The Supabase store's region, when the repo pins one. None checks no region.
+STORE_REGION = getattr(_local, 'STORE_REGION', None)
 
 
-def _supabase_db_url(value):
+def _supabase_db_url(value, login='postgres'):
     if re.search(r'\s', value):
         return ['it has a space or a line break in it; paste the address on its own']
     if not re.match(r'postgres(ql)?://', value):
@@ -35,17 +53,18 @@ def _supabase_db_url(value):
     host = u.hostname or ''
     problems = []
     if not u.password:
-        problems.append('it has no password (expected postgres.<project ref>:<password>@...)')
+        problems.append(f'it has no password (expected {login}.<project ref>:<password>@...)')
     if host.startswith('db.') and host.endswith('.supabase.co'):
-        return ['that is the direct address, which needs IPv6 and this laptop has none; '
+        return ['that is the direct address, which needs IPv6 and many networks have none; '
                 'use the session pooler address (Connect, then Session pooler)']
     if not host.endswith('.pooler.supabase.com'):
         problems.append('the host should end in .pooler.supabase.com (the session pooler)')
-    elif f'-{STORE_REGION}.' not in host:
-        problems.append(f'the host is in another region; the new store is in {STORE_REGION} '
-                        '(an address elsewhere is probably the old store)')
-    if not re.fullmatch(r'postgres\.[a-z0-9]{20}', u.username or ''):
-        problems.append('the pooler needs the user written postgres.<project ref>, not just postgres')
+    elif STORE_REGION and f'-{STORE_REGION}.' not in host:
+        problems.append(f'the host is in another region; this repo\'s store is in {STORE_REGION} '
+                        '(an address elsewhere is probably another project)')
+    if not re.fullmatch(re.escape(login) + r'\.[a-z0-9]{20}', u.username or ''):
+        problems.append(f'the pooler needs the user written {login}.<project ref>, '
+                        f'not just {login} and not another login\'s')
     if port == 6543:
         problems.append('port 6543 is the transaction pooler; use the session pooler, port 5432')
     elif port != 5432:
@@ -54,21 +73,33 @@ def _supabase_db_url(value):
         problems.append('the database name at the end should be /postgres')
     mode = (parse_qs(u.query).get('sslmode') or [''])[0]
     if mode in ('disable', 'allow', 'prefer'):
-        problems.append('sslmode would allow unencrypted connections, which the store refuses; '
+        problems.append('sslmode would allow unencrypted connections, which Supabase refuses; '
                         'leave sslmode out or set it to require')
     return problems
 
 
-FORMATS = {
-    'SUPABASE_DB_URL': {
+def _supabase_login(login):
+    if login == 'postgres':
+        lead = 'Expected: the session pooler address from the Supabase dashboard (Connect, then Session pooler):'
+        password = 'Put the database password in place of [YOUR-PASSWORD].'
+    else:
+        lead = (f'Expected: the session pooler address (Connect, then Session pooler), '
+                f'with the user changed to {login}:')
+        password = f'Put the password set for {login} in place of [YOUR-PASSWORD].'
+    return {
         'hint': [
-            'Expected: the session pooler address from the Supabase dashboard (Connect, then Session pooler):',
-            f'  postgresql://postgres.<project ref>:<password>@aws-0-{STORE_REGION}.pooler.supabase.com:5432/postgres',
-            'Put the database password in place of [YOUR-PASSWORD]. Write @ as %40, # as %23, / as %2F, ? as %3F.',
+            lead,
+            f'  postgresql://{login}.<project ref>:<password>@aws-0-{STORE_REGION or "<region>"}.pooler.supabase.com:5432/postgres',
+            f'{password} Write @ as %40, # as %23, / as %2F, ? as %3F.',
         ],
-        'check': _supabase_db_url,
-    },
-}
+        'check': lambda value: _supabase_db_url(value, login),
+    }
+
+
+FORMATS = {'SUPABASE_DB_URL': _supabase_login('postgres')}
+for _name, _login in getattr(_local, 'SUPABASE_LOGINS', {}).items():
+    FORMATS[_name] = _supabase_login(_login)
+FORMATS.update(getattr(_local, 'FORMATS', {}))
 
 
 def hint(name):

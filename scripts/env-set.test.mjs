@@ -129,3 +129,18 @@ test("a drift names both fixes, because either side may be the stale one", () =>
   assert.match(r.stderr, /make env-bootstrap/);
   assert.ok(!(r.stderr + r.stdout).includes("made-up-"), "no value is printed");
 });
+
+// Each laptop tool's own login (scripts/env/lib/formats_local.py, SUPABASE_LOGINS): its address is
+// the owner's shape under the login's own user, and the owner's address is refused in its place.
+test("a tool login's address is checked under its own user, and the owner's is refused there", () => {
+  const hint = envfile(["hint", "SUPABASE_LIST_COUNTER_URL"]);
+  assert.match(hint.stdout, /postgresql:\/\/list_counter\.<project ref>:<password>@aws-0-us-east-1\./);
+  const own = GOOD.replace(`postgres.${REF}`, `list_counter.${REF}`);
+  const ok = fresh();
+  assert.equal(envfile(["set", "SUPABASE_LIST_COUNTER_URL", ok], own + "\n").status, 0);
+  const wrong = fresh();
+  const r = envfile(["set", "SUPABASE_LIST_COUNTER_URL", wrong], GOOD + "\n");
+  assert.equal(r.status, 1);
+  assert.ok(!existsSync(wrong), "nothing saved");
+  assert.ok(!r.stderr.includes(PASS) && !r.stdout.includes(PASS), "the password is never repeated");
+});

@@ -53,9 +53,10 @@ test("a line it cannot read runs the checks", () => {
 
 test("the push check asks the script first and falls back to every check", () => {
   // Read off a dry run, so it is what `make pre-push` would do. With no
-  // input the script says no, and the full plan must follow.
+  // input the script says no, and the full plan must follow. The push check
+  // asks push-already-checked.mjs, which asks this script's deletesOnly first.
   const ROOT = fileURLToPath(new URL("..", import.meta.url));
   const plan = spawnSync("make", ["-n", "-C", ROOT, "pre-push"], { input: "", encoding: "utf8" }).stdout;
-  assert.match(plan, /push-deletes-only\.mjs/);
+  assert.match(plan, /push-already-checked\.mjs/);
   assert.match(plan, /playwright test/);
 });

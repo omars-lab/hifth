@@ -30,9 +30,13 @@ function fakeApp(dir, { flavour = "public", wrongTool = false, silent = [], noWo
 const fs = require("fs"), path = require("path"), { spawn } = require("child_process");
 const a = process.argv.slice(2), at = (k) => a[a.indexOf(k) + 1];
 const dir = ${JSON.stringify(dir)}, stateFile = ${JSON.stringify(state)};
-fs.appendFileSync(path.join(dir, "calls.log"), a.join(" ") + "\\n");
+const sent = process.env.SIMCTL_CHILD_HIFTH_LINKS;
+fs.appendFileSync(path.join(dir, "calls.log"), a.join(" ") + (sent !== undefined ? " HIFTH_LINKS=" + sent + " HIFTH_WALK_VIDEO=" + process.env.SIMCTL_CHILD_HIFTH_WALK_VIDEO : "") + "\\n");
 const container = path.join(dir, "container");
-const link = a.includes("openurl") ? a[a.length - 1] : a.includes("--payload-url") ? at("--payload-url") : null;
+// The iOS 18.5 simulator asks "Open in 'Hifth'?" on every openurl and nothing
+// answers it, so a link sent that way never arrives (2026-12-01). Links reach
+// the debug app as a launch with HIFTH_LINKS, opened in order.
+const links = a.includes("--payload-url") ? [at("--payload-url")] : a[0] === "launch" && sent ? sent.split(/\\s+/) : [];
 if (a[0] === "get_app_container") { console.log(container); process.exit(0); }
 if (a.includes("info")) {
   const base = path.join(container, at("--subdirectory"));
@@ -47,14 +51,15 @@ if (a.includes("info")) {
   process.exit(0);
 }
 if (a.includes("copy")) { fs.copyFileSync(path.join(container, at("--source")), at("--destination")); process.exit(0); }
-if (!link) process.exit(0);
+for (const link of links) handle(link);
+function handle(link) {
 const state = JSON.parse(fs.readFileSync(stateFile, "utf8"));
 const u = new URL(link);
 const action = u.pathname.replace(/^\\//, "");
-if (action === "open") { state.last = link; fs.writeFileSync(stateFile, JSON.stringify(state)); process.exit(0); }
-if (action !== "capture") process.exit(0);
+if (action === "open") { state.last = link; fs.writeFileSync(stateFile, JSON.stringify(state)); return; }
+if (action !== "capture") return;
 const name = u.searchParams.get("name");
-if (${JSON.stringify(silent)}.some((id) => name === "check-" + id)) process.exit(0);
+if (${JSON.stringify(silent)}.some((id) => name === "check-" + id)) return;
 const o = new URL(state.last).searchParams;
 const route = "/hafs-kfqc/" + (o.get("verse") ?? (o.get("surah") ? o.get("surah") + ":1" : "p" + o.get("page")));
 const open = [];
@@ -74,6 +79,7 @@ fs.writeFileSync(path.join(folder, "where.json"), JSON.stringify({ ...base, open
 const later = JSON.stringify({ ...base, open, pageAnswered: true, video: "simulator" });
 spawn(process.execPath, ["-e", "setTimeout(() => require('fs').writeFileSync(" + JSON.stringify(path.join(folder, "where.json")) + ", " + JSON.stringify(later) + "), 1200)"],
   { detached: true, stdio: "ignore" }).unref();
+}
 `;
   const bin = join(dir, "fake-tool");
   writeFileSync(bin, `#!/usr/bin/env node\n${body}`);
@@ -153,6 +159,19 @@ test("on an iPad, only the card's own link restarts the app", async () => {
   assert.equal(launches.length, 2);
   assert.match(launches[0], /--terminate-existing .*open\?verse=2:255/);
   assert.doesNotMatch(launches[1], /--terminate-existing/);
+});
+
+test("on an iPad, each restart turns the screen recorder off, so iOS does not ask to record once per card", async () => {
+  // The debug app starts Apple's screen recorder at every launch, and iOS asks
+  // the reader each time. 26 cards meant 26 questions on the owner's iPad
+  // (2026-11-14). The check needs no video, so it starts the app without it.
+  const dir = mkdtempSync(join(tmpdir(), "hifth-feature-check-"));
+  const out = join(dir, "out.json");
+  const r = await run(["--device", "FAKE-IPAD", "--only", "place-verse,place-page", "--wait", "10", "--out", out], { HIFTH_DEVICECTL: fakeApp(dir) });
+  assert.equal(r.status, 0, r.out);
+  const restarts = readFileSync(join(dir, "calls.log"), "utf8").split("\n").filter((l) => l.includes("--terminate-existing"));
+  assert.equal(restarts.length, 2);
+  for (const line of restarts) assert.match(line, /--environment-variables \{"HIFTH_WALK_VIDEO":"off"\}/);
 });
 
 test("an unknown card or a missing device is a usage error", async () => {
@@ -264,4 +283,36 @@ test("an app whose web pages were built from another commit is named, so a failu
   );
   assert.equal(buildNote(null, "2365bc6c"), null);
   assert.equal(buildNote({ commit: "6ef91b5b" }, null), null);
+});
+
+test("in the simulator, each card starts the app with its two links, and nothing goes through iOS's open-link question", async () => {
+  // The iOS 18.5 simulator asks "Open in 'Hifth'?" on every link sent with
+  // simctl openurl, and nothing answers it: all 26 cards came back with no
+  // capture (2026-12-01). A launch with the links in HIFTH_LINKS asks nothing.
+  const dir = mkdtempSync(join(tmpdir(), "hifth-feature-check-"));
+  const out = join(dir, "out.json");
+  const r = await run(["--simulator", UDID, "--only", "place-verse,tool-note", "--wait", "10", "--out", out], { HIFTH_SIMCTL: fakeApp(dir) });
+  assert.equal(r.status, 0, r.out);
+  const calls = readFileSync(join(dir, "calls.log"), "utf8").split("\n");
+  assert.equal(calls.filter((l) => l.includes("openurl")).length, 0, "no link went through openurl");
+  const launches = calls.filter((l) => l.startsWith("launch"));
+  assert.equal(launches.length, 2, "one launch per card");
+  assert.match(launches[0], /--terminate-running-process .*HIFTH_LINKS=hifth:\/\/x-callback-url\/open\?verse=2:255 hifth:\/\/x-callback-url\/capture\?name=check-place-verse HIFTH_WALK_VIDEO=off/);
+});
+
+test("when no card gets a capture, the run says plainly that the app never answered, and what to look at", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "hifth-feature-check-"));
+  const out = join(dir, "out.json");
+  const r = await run(["--simulator", UDID, "--only", "place-page,place-verse", "--wait", "2", "--out", out], {
+    HIFTH_SIMCTL: fakeApp(dir, { silent: ["place-page", "place-verse"] }),
+  });
+  assert.equal(r.status, 1, r.out);
+  assert.match(r.out, /ev=no_answer_at_all .*msg="no card got a capture: the app never answered a link\./);
+  assert.match(r.out, /screenshot/);
+  // One card silent is an ordinary miss, not this line.
+  const dir2 = mkdtempSync(join(tmpdir(), "hifth-feature-check-"));
+  const r2 = await run(["--simulator", UDID, "--only", "place-page,place-verse", "--wait", "2", "--out", join(dir2, "out.json")], {
+    HIFTH_SIMCTL: fakeApp(dir2, { silent: ["place-page"] }),
+  });
+  assert.doesNotMatch(r2.out, /ev=no_answer_at_all/);
 });

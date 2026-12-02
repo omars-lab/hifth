@@ -16,11 +16,15 @@
  *       [--profile hifth] [--workdir .]
  *       Fingerprints both stores and fails unless every table matches row for row.
  *
- *   node .claude/skills/leverage-qul/scripts/qul-store.mjs posture [--profile hifth] [--workdir .]
- *       Fails if the store has drifted open: a table without row rules, any right for the
- *       public roles (now or for tables made later), a sign-up, unencrypted connections allowed,
+ *   node .claude/skills/leverage-qul/scripts/qul-store.mjs posture [--profile hifth] [--workdir .] [--local]
+ *       Fails if the database has drifted open. It asks what supabase/tests/catalogue.test.sql
+ *       asks the local copy, of both our schemas: a table without row rules or not holding its
+ *       owner to them, any right a key (the website's two or the secret one) holds on a table,
+ *       a website function supabase/web-callable.json does not name, a function the secret key
+ *       can run, rights for things made later, a sign-up; plus unencrypted connections allowed,
  *       or live settings that differ from supabase/config.toml (which keeps sign-ups and the
- *       Data API off). The network allow-list is reported, not enforced.
+ *       Data API off). The network allow-list is reported, not enforced. --local asks a local
+ *       copy started from --workdir (`supabase start`) the database questions only.
  *
  * --profile takes a profile name, read from ~/.supabase/profiles/<name>.yaml. --workdir is a
  * folder whose supabase/ is linked to the project to use (the link lives in its git-ignored
@@ -31,7 +35,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /** The tables the store holds, each with the key that orders its rows for the fingerprint. */
@@ -79,32 +83,90 @@ export function compareFingerprints(from, to) {
   return out;
 }
 
-/** The SQL behind the posture check. Every column is a number or a name, never a row's text. */
-export const POSTURE_SQL = `
-select 'tables without row rules' as check_name, count(*)::bigint as found
+/** The website's functions, from the one list the migrations and the database tests also read. */
+const WEB_CALLABLE_FILE = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "supabase", "web-callable.json");
+export const readWebCallable = () => JSON.parse(readFileSync(WEB_CALLABLE_FILE, "utf8"));
+
+const KEYS = "('anon'), ('authenticated'), ('service_role')";
+const quote = (text) => `'${String(text).replace(/'/g, "''")}'`;
+
+/**
+ * The SQL behind the posture check: the questions supabase/tests/catalogue.test.sql asks the
+ * local copy, asked of the live project. Both schemas of ours, all three keys, extension objects
+ * left out. Every column is a number or a name, never a row's text; each row is a count of
+ * things that should not be there, so 0 everywhere is closed.
+ */
+export function postureSql(callable = readWebCallable()) {
+  const allowed = ["anon", "authenticated"].flatMap((role) =>
+    Object.keys(callable[role] ?? {}).map((name) => `(${quote(role)}, ${quote(name)})`),
+  );
+  const allowedRows = allowed.length ? `values ${allowed.join(", ")}` : "select null::text, null::text where false";
+  return `
+with ours as (
+  select c.oid, c.relkind, c.relrowsecurity, c.relforcerowsecurity, c.reloptions, c.relowner
   from pg_class c join pg_namespace n on n.oid = c.relnamespace
-  where n.nspname = 'public' and c.relkind in ('r', 'p') and not c.relrowsecurity
+  where n.nspname in ('public', 'notify') and c.relkind in ('r', 'p', 'v', 'm', 'f', 'S')
+    and not exists (select 1 from pg_depend d where d.objid = c.oid and d.deptype = 'e')
+), our_functions as (
+  select p.oid, p.prosecdef, p.proconfig, p.proowner,
+         n.nspname || '.' || p.proname || '(' || replace(oidvectortypes(p.proargtypes), ', ', ',') || ')' as name
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname in ('public', 'notify')
+    and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')
+), web_callable(role, name) as (${allowedRows}),
+keys(role) as (values ${KEYS})
+select 'tables without row rules' as check_name, count(*)::bigint as found
+  from ours where relkind in ('r', 'p') and not relrowsecurity
 union all
-select 'rights the public roles hold on tables', count(*)::bigint
-  from information_schema.role_table_grants
-  where table_schema = 'public' and grantee in ('anon', 'authenticated')
+select 'tables whose owner is not held to their row rules', count(*)::bigint
+  from ours where relkind in ('r', 'p') and not relforcerowsecurity
 union all
-select 'rights the public roles hold on functions', count(*)::bigint
-  from information_schema.routine_privileges
-  where routine_schema = 'public' and grantee in ('anon', 'authenticated')
+select 'rights a key holds on our tables, views or counters', count(*)::bigint
+  from ours o cross join keys k
+  where (o.relkind <> 'S' and has_table_privilege(k.role, o.oid, 'select,insert,update,delete,truncate,references,trigger'))
+     or (o.relkind = 'S' and has_sequence_privilege(k.role, o.oid, 'usage,select,update'))
 union all
-select 'row rules that let the public roles in', count(*)::bigint
+select 'views that read with their maker''s rights', count(*)::bigint
+  from ours where relkind = 'v' and not coalesce(reloptions && array['security_invoker=true', 'security_invoker=on'], false)
+union all
+select 'row rules that let the website''s keys in', count(*)::bigint
   from pg_policies
-  where schemaname = 'public' and roles && array['anon', 'authenticated', 'public']::name[]
+  where schemaname in ('public', 'notify') and roles && array['anon', 'authenticated', 'public']::name[]
 union all
-select 'rights later tables would give the public roles', count(*)::bigint
-  from pg_default_acl a join pg_namespace n on n.oid = a.defaclnamespace
-  where n.nspname = 'public' and a.defaclrole = 'postgres'::regrole
-    and (a.defaclacl::text like '%anon=%' or a.defaclacl::text like '%authenticated=%')
+select 'functions the website can run that web-callable.json does not name', count(*)::bigint
+  from our_functions f cross join (values ('anon'), ('authenticated')) k(role)
+  where has_function_privilege(k.role, f.oid, 'execute')
+    and not exists (select 1 from web_callable w where w.role = k.role and w.name = f.name)
+union all
+select 'functions the secret key can run', count(*)::bigint
+  from our_functions where has_function_privilege('service_role', oid, 'execute')
+union all
+select 'functions with their maker''s rights and no fixed search path', count(*)::bigint
+  from our_functions
+  where prosecdef and not coalesce(proconfig @> array['search_path=""'] or proconfig @> array['search_path='], false)
+union all
+select 'rights later tables or functions would give a key or everyone', count(*)::bigint
+  from pg_default_acl a
+  where a.defaclrole = 'postgres'::regrole
+    and (a.defaclnamespace = 0 or a.defaclnamespace in (select oid from pg_namespace where nspname in ('public', 'notify')))
+    and (a.defaclacl::text ~ '(anon|authenticated|service_role)=' or a.defaclacl::text ~ '[{,]=')
+union all
+select 'later functions everyone could run', (not exists (
+  select 1 from pg_default_acl
+  where defaclrole = 'postgres'::regrole and defaclnamespace = 0 and defaclobjtype = 'f'))::int::bigint
+union all
+select 'tables or functions owned by someone other than postgres', (
+  (select count(*) from ours where relowner <> 'postgres'::regrole)
+  + (select count(*) from our_functions where proowner <> 'postgres'::regrole))::bigint
+union all
+select 'library tables not found', (${TABLES.length} - (
+  select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public' and c.relname in (${TABLES.map((t) => quote(t.name)).join(", ")})))::bigint
 union all
 select 'sign-ups', count(*)::bigint from auth.users
 union all
 select 'stored files', count(*)::bigint from storage.objects`;
+}
 
 /**
  * Whether the command line says unencrypted connections are refused: the 2.x words, or the
@@ -173,6 +235,11 @@ function parseArgs(argv) {
   const [command, ...rest] = argv;
   const opts = { profile: "hifth", workdir: "." };
   for (let i = 0; i < rest.length; i += 2) {
+    if (rest[i] === "--local") {
+      opts.local = true;
+      i -= 1;
+      continue;
+    }
     const k = rest[i]?.replace(/^--/, "").replace(/-([a-z])/g, (_, c) => c.toUpperCase());
     if (!k || rest[i + 1] === undefined) die(`expected --name value pairs, got ${rest[i]}`);
     opts[k] = rest[i + 1];
@@ -285,8 +352,27 @@ function main() {
     return;
   }
 
+  if (command === "posture" && opts.local) {
+    // The local copy: no profile, no network settings; only the database's own answers.
+    const rows = parseQueryOutput(
+      execFileSync("supabase", ["--workdir", folder(opts.workdir), "db", "query", postureSql()], {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+        maxBuffer: 16 * 1024 * 1024,
+      }),
+    );
+    const problems = rows.filter((r) => Number(r.found) > 0).map((r) => `${r.check_name}: ${r.found}`);
+    for (const r of rows) console.log(`  ${r.check_name.padEnd(68)} ${r.found}`);
+    if (problems.length) {
+      for (const p of problems) console.log(`PROBLEM  ${p}`);
+      process.exit(1);
+    }
+    console.log("CLOSED   nothing is open that should not be (local copy; the network settings were not asked)");
+    return;
+  }
+
   if (command === "posture") {
-    const rows = query(POSTURE_SQL, here);
+    const rows = query(postureSql(), here);
     const sslText = supabaseAll(["ssl-enforcement", "get", "--experimental"], here);
     // The preview command only reads; it never pushes (an earlier version started a push and
     // answered no, which the 3.x command line no longer reads from a pipe).
@@ -299,10 +385,10 @@ function main() {
     const netText = supabaseAll(["network-restrictions", "get", "--experimental"], here);
     const tomlProblems = configProblems(readFileSync(join(folder(opts.workdir), "supabase", "config.toml"), "utf8"));
     const problems = [...tomlProblems, ...postureProblems({ rows, sslText, diff })];
-    for (const r of rows) console.log(`  ${r.check_name.padEnd(50)} ${r.found}`);
-    console.log(`  ${"unencrypted connections refused".padEnd(50)} ${sslEnforced(sslText) ? "yes" : "NO"}`);
+    for (const r of rows) console.log(`  ${r.check_name.padEnd(68)} ${r.found}`);
+    console.log(`  ${"unencrypted connections refused".padEnd(68)} ${sslEnforced(sslText) ? "yes" : "NO"}`);
     const openToAll = /0\.0\.0\.0\/0/.test(netText);
-    console.log(`  ${"network allow-list".padEnd(50)} ${openToAll ? "open to every address (reported, not enforced)" : "restricted"}`);
+    console.log(`  ${"network allow-list".padEnd(68)} ${openToAll ? "open to every address (reported, not enforced)" : "restricted"}`);
     if (problems.length) {
       for (const p of problems) console.log(`PROBLEM  ${p}`);
       process.exit(1);
@@ -311,7 +397,7 @@ function main() {
     return;
   }
 
-  die("usage: qul-store.mjs fingerprint | load --backup <file> | compare --from-profile <name> --from-workdir <dir> | posture");
+  die("usage: qul-store.mjs fingerprint | load --backup <file> | compare --from-profile <name> --from-workdir <dir> | posture [--local]");
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

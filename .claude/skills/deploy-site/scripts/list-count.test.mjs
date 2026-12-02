@@ -21,8 +21,10 @@ test("an answer holding anything but the two counts is refused, never printed", 
   assert.ok(countFrom("").error);
 });
 
-test("the question asked is the two counts alone", () => {
-  assert.match(QUERY, /^select json_build_object\('confirmed', count\(\*\) filter \(where confirmed_at is not null\), 'waiting', count\(\*\) filter \(where confirmed_at is null\)\) from notify\.people$/);
+test("the question asked is the two counts alone, from the count function, never the addresses' table", () => {
+  // The counter's own login can run notify.list_counts() and cannot read notify.people at all
+  // (supabase/migrations/20261201000002_tool_logins.sql), so asking the table would fail.
+  assert.equal(QUERY, "select json_build_object('confirmed', confirmed, 'waiting', waiting) from notify.list_counts()");
 });
 
 test("the database address is split into psql's own settings, so the password is never on a command line", () => {

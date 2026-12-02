@@ -22,6 +22,7 @@ import {
   folder,
   parseQueryOutput,
   postureProblems,
+  postureSql,
 } from "./qul-store.mjs";
 
 const CONFIG = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "supabase", "config.toml");
@@ -129,16 +130,42 @@ test("the old email sign-up name no longer counts as off (version 3 renamed it)"
 
 test("every building script that talks to the store asks for an encrypted connection", () => {
   // The store refuses unencrypted connections; the scripts ask for encryption too, so a store
-  // whose setting drifted back would still not be spoken to in the clear.
+  // whose setting drifted back would still not be spoken to in the clear. Each gets psql's
+  // settings from psqlEnv, which asks for encryption for anything but this laptop
+  // (packages/etl/scripts/lib/psql.test.mjs holds that).
   const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
   for (const name of ["qul-page-fixture.mjs", "qul-page-fixtures-all.mjs", "ingest-qul-supabase.mjs"]) {
     const src = readFileSync(join(ROOT, "packages", "etl", "scripts", name), "utf8");
-    const calls = src.split('execFileSync(findPsql()').slice(1);
+    const calls = src.split("execFileSync(findPsql()").slice(1);
     assert.ok(calls.length > 0, `${name} still calls psql`);
     for (const call of calls) {
-      assert.match(call.slice(0, 400), /PGSSLMODE: process\.env\.PGSSLMODE \|\| "require"/, `${name} asks for encryption`);
+      assert.match(call.slice(0, 400), /env: (?:psqlEnv\(DB\.address\)|PSQL_ENV),/, `${name} runs psql with psqlEnv's settings`);
     }
+    if (!src.includes("env: psqlEnv(")) assert.match(src, /const PSQL_ENV = psqlEnv\(/, `${name} builds PSQL_ENV from psqlEnv`);
   }
+});
+
+// The live check asks the project the same questions supabase/tests/catalogue.test.sql asks the
+// local copy: both schemas of ours, the secret key as well as the website's two, and the
+// website's functions read from the one list in supabase/web-callable.json.
+const WEB_CALLABLE = JSON.parse(readFileSync(join(dirname(CONFIG), "web-callable.json"), "utf8"));
+
+test("the posture check covers both our schemas and every key, the secret one too", () => {
+  const sql = postureSql();
+  assert.match(sql, /in \('public', 'notify'\)/);
+  for (const role of ["anon", "authenticated", "service_role"]) assert.ok(sql.includes(`'${role}'`), `${role} is checked`);
+  for (const check of ["not held to their row rules", "the secret key can run", "no fixed search path", "owned by someone other than"]) {
+    assert.ok(sql.includes(check), `checks ${check}`);
+  }
+  assert.doesNotMatch(sql, /select \*/);
+});
+
+test("the posture check takes the website's functions from web-callable.json", () => {
+  const sql = postureSql();
+  for (const name of Object.keys(WEB_CALLABLE.anon)) assert.ok(sql.includes(`('anon', '${name}')`), `${name} allowed`);
+  const madeUp = postureSql({ anon: { "public.made_up(text)": "x" }, authenticated: {} });
+  assert.ok(madeUp.includes("('anon', 'public.made_up(text)')"));
+  assert.ok(!madeUp.includes("notify_add"), "only the list given is allowed");
 });
 
 test("a folder given as ~/... is read from the home folder", async () => {

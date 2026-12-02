@@ -125,7 +125,10 @@ the first real check of a note is the live site after the owner's upload.
      the keys file (`make env-set NAME=…`); Claude then sends them, with `TURNSTILE_SECRET`
      (already sent 2026-11-29), through `make hifth-app-site ARGS="--account <id> --send …"`. Also the sender's settings, once the decision
      `notify-list-sender` is made.
-  3. Add `SUPABASE_DB_URL` to the saved keys, so `make hifth-app-list-count` can count.
+  3. Turn on the list's two logins and save their addresses, `SUPABASE_LIST_COUNTER_URL` and
+     `SUPABASE_LIST_BACKUP_URL` (the `manage-database` skill, "Turn on a tool's login"), so
+     `make hifth-app-list-count` can count and `make hifth-app-backup` can copy. Neither can do
+     anything else; `make db-logins-check` says whether each connects.
   4. **The Sign in with Apple key** (sign-in step 12): make it on Apple's site
      (<https://developer.apple.com/account/resources/authkeys/add>) as the `app-setup` skill's
      step ⑥ says, field by field, keep the file in `~/.appstoreconnect/sign-in-with-apple/`, then in
@@ -224,7 +227,7 @@ laptop. Short version:
   wrangler's local database and sqlite. Before sign-in is merged, point it at the sign-in branch's
   tables: `ARGS="--accounts-migrations ../hifth-auth/apps/landing/migrations"`.
 - **A real copy waits on the owner's yes**, and so does running it on a schedule.
-  `make hifth-app-backup` needs `SUPABASE_DB_URL` in the saved keys, and for accounts, the site's
+  `make hifth-app-backup` needs `SUPABASE_LIST_BACKUP_URL` (the `list_backup` login) in the saved keys, and for accounts, the site's
   `wrangler.toml` naming the database.
 - **How old is the last copy?** `make hifth-app-backup-status`, which fails past two days.
 

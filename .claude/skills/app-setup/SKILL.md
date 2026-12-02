@@ -185,8 +185,8 @@ reads anything that is not one of its built-in names as a path to a profile file
 no file called `hifth`. Leave
 `SUPABASE_ACCESS_TOKEN` unset, because it overrides every saved login. The link to a project is
 kept per checkout, in the ignored `supabase/.temp`, so a new worktree links again. The
-building scripts don't use the login at all: they connect with the password-bearing address in
-`SUPABASE_DB_URL`, which is yours to hold. Where to get it, how to save it, check it and replace it are in the `secrets`
+building scripts don't use the login at all: each connects as a narrow database login of its own
+(`scripts/lib/db-logins.mjs`), whose password-bearing address is yours to hold. Where to get it, how to save it, check it and replace it are in the `secrets`
 skill, with every other saved entry.
 
 ## This laptop

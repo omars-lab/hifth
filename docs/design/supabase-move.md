@@ -8,6 +8,10 @@ reader uses touches it. The app and the site never call it; only three building 
 **What does a hafiz notice?** Nothing. The store feeds the tools that make and check pages, not
 the app.
 
+**Since 2026-12-01 the tools no longer use the owner's address** saved in step 6 below: each signs
+in as a narrow login of its own (the `manage-database` skill, "Turn on a tool's login";
+`docs/design/database-row-security.md`). The steps below are the record of the move as it ran.
+
 **Status:** started 2026-11-12. On 2026-11-13 the data was loaded into the new store, and every
 row was checked against the old store: the same rows in all three tables. The new store was
 also locked down further than the old one (below). Later that day the owner saved the new
@@ -15,7 +19,8 @@ password file and the page-fixture script ran against the new store, so the move
 On 2026-11-15 the owner chose to pause the old project and keep it for now, not delete it (③). (This page said on
 2026-11-12 that the old one was paused; on 2026-11-13 it showed as running and answered
 queries, so that was wrong.) Tracked as the `supabase-move` row in the issue register, with
-smaller items after it (④, ⑤); ② and ③ are answered.
+its follow-ups settled: ②, ③ and ④ answered, ⑤ fixed. ⑥, proper row-level
+security: researched 2026-12-01, the owner chose one narrow login per tool (B) the same day, being built.
 
 **A leak on the way (2026-11-13).** While checking the saved settings, a Claude session printed
 every saved value into its chat. The two Cloudflare tokens were replaced the same day, and the
@@ -194,7 +199,7 @@ old database password is the one printed into a chat on 2026-11-13, so if it is 
 again, reset that password first. Deleting it, and removing its command-line profile, is left
 for later and needs nothing else first.
 
-### ④ Should the new store accept connections only from listed addresses? · **open**
+### ④ Should the new store accept connections only from listed addresses? · **answered**
 
 Today it accepts a connection from any internet address that has the password, the same as the
 old store. Supabase can limit that to a list of addresses.
@@ -213,9 +218,19 @@ list would have made that password useless from anywhere but this laptop.
 sign-in, especially once testers use the app. This item is only about who may connect straight
 to the database with its password, which is this laptop's tools. Readers signing in to an
 online part of the app is a separate question, researched in
-[sign-in.md](sign-in.md). This item stays open.
+[sign-in.md](sign-in.md).
 
-### ⑤ Will reinstalling the Cloudflare setup keep the format checks? · **open**
+**Answered 2026-12-01: keep it open.** Asked with what a list would and would not touch: a list
+covers only direct connections to the database, which today are this laptop's tools (loading the
+outside-library copy, reading the email list to send mail). The site's email sign-up form goes
+through Supabase's web interface, which an address list does not cover (Supabase's own page on
+network restrictions says so), and reader accounts will live on Cloudflare (sign-in ⑨). The owner
+chose to keep it open: no lockouts and nothing to keep up, with the password as the only lock.
+If the password leaks again, replace it the same day, as on 2026-11-14. The store check keeps
+reporting the setting. Ask again if something new connects straight to the database from
+somewhere other than this laptop.
+
+### ⑤ Will reinstalling the Cloudflare setup keep the format checks? · **fixed**
 
 The saving and checking commands (`make env-set`, `make env-check` and the scripts under
 `scripts/env/`) are written into this repo by the global `cloudflare-onboarding` skill, and its
@@ -225,3 +240,58 @@ yet, so a reinstall would quietly drop them.
 
 **What would answer it:** the same checks carried into the `cloudflare-onboarding` skill's own
 copies, with their tests, so every repo it sets up gets them.
+
+**Yes, since 2026-12-01.** The skill's installer now copies the shape list too, and its own
+tests cover every check (23 cases, made-up values only). The one thing that is Hifth's alone, the
+store's region, moved out of the shared list into a small local file the installer never writes,
+so a reinstall keeps it. Every script the installer writes now matches this repo's copy exactly.
+
+### ⑥ Can each tool that opens the database reach only the data it needs? · **fixed**
+
+Every table has row-level security switched on (a rule in the database that hides each row unless
+a policy lets a given user see it), and the website's keys can read nothing. But this laptop's
+tools all sign in as the database's owner, and the owner skips those row rules, so one leaked
+password reads everything, the email list included. Asked on 2026-12-01, the owner wants proper
+row-level security set up, researched first. Researched the same day; the owner chose B, all five
+steps, and it is being built on the branch `row-security`.
+
+**What would answer it:** a design, researched by two people on their own and checked by a
+third against the sources: which roles each tool gets, whether the owner is made to obey the row
+rules too, what local check refuses a new table without them, and what the same protection means
+for reader accounts on Cloudflare, which has no row rules of its own.
+
+**The design is written (2026-12-01):** [database-row-security.md](database-row-security.md),
+checked against both researches and their sources. It recommends giving each laptop tool its own
+login that reaches only its own table, then retiring the saved owner password. Before that, a local
+test that lists every table, function and view, and one migration that closes two small gaps. For
+reader accounts on Cloudflare, it adds a check that every statement names its reader, and a
+two-reader test per table, before the first tester signs in. The owner chose B on 2026-12-01; it
+was built and merged in pull request #672, and what is left for the owner is ⑦. Nothing changes
+on the live database until the owner checks and pushes the database changes (⑦, step 1).
+
+### ⑦ What is left for you to do, so each tool uses its own login and the saved owner password can go? · **open**
+
+The code is built (pull request #672, 2026-12-01): each laptop tool now signs in as a narrow
+login of its own, and refuses to borrow the owner's password. The logins arrive switched off, with
+no password, so nothing opens until you turn each one on. These steps are yours, in this order;
+the `manage-database` skill gives each in full.
+
+1. **Check, then push the database changes.** `make qul-store-check` should end in CLOSED, then
+   the push (`db push`, as for every migration).
+2. **Turn on the four logins.** In the Supabase dashboard's SQL editor, give each its own long
+   password: the loader, the page reader, the list counter and the list backup.
+3. **Save each address** in your own terminal, one `make env-set NAME=…` per login (the four
+   names are in the `secrets` skill). The prompt refuses the owner's address under a tool's name.
+4. **`make db-logins-check`.** Every line should say `connects`.
+5. **Reset the owner password and stop saving it.** Nothing on the laptop needs it once step 4
+   passes; keep it only in your password manager.
+6. **Turn on two-step sign-in** for the Supabase account, which is then the one key that opens
+   everything.
+7. **Switch off the old public and secret keys** (the ones Supabase calls `anon` and
+   `service_role`) in the dashboard. Nothing uses them.
+
+**What it changes for a hafiz:** nothing they can see. It means one leaked password on this laptop
+can no longer read the list of people waiting for the app.
+
+**Until it is done:** the tools that need the database stop and say which address is missing; the
+website and the app are not affected.

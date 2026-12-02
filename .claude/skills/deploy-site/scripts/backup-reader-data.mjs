@@ -30,6 +30,7 @@ import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { pgEnvFrom } from "./list-count.mjs";
+import { loginAddress } from "../../../../scripts/lib/db-logins.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
 const LANDING = join(REPO, "apps/landing");
@@ -83,6 +84,12 @@ export function tablesToCopy(store, names) {
 
 /** Why a Postgres address cannot be copied from, or null. pg_dump cannot work through Supabase's
  *  transaction pooler (port 6543); the direct or session address (port 5432) works. */
+/** Which tables the list has. pg_class, not information_schema.tables: the latter shows only
+ *  tables the asking login has a right on, and the backup's login reads notify.people alone,
+ *  so a new table would be hidden from it and never copied or named as left out. */
+export const LIST_TABLES_QUERY =
+  "select coalesce(string_agg(n.nspname || '.' || c.relname, ','), '') from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'notify' and c.relkind in ('r', 'p')";
+
 export function poolerProblem(pg) {
   return pg.PGPORT === "6543" ? "the list's address goes through the pooler on port 6543, which pg_dump cannot use; save the session address (port 5432) instead" : null;
 }
@@ -241,7 +248,7 @@ function pgCopy(address, file) {
   const psql = libpq("psql");
   if (!dump || !psql) return { error: "pg_dump or psql is not installed (brew install libpq)" };
   const env = { ...process.env, ...pg, SUPABASE_DB_URL: "" };
-  const t = spawnSync(psql, ["-X", "-A", "-t", "-v", "ON_ERROR_STOP=1", "-c", "select coalesce(string_agg(table_schema || '.' || table_name, ','), '') from information_schema.tables where table_schema = 'notify'"], { env, encoding: "utf8" });
+  const t = spawnSync(psql, ["-X", "-A", "-t", "-v", "ON_ERROR_STOP=1", "-c", LIST_TABLES_QUERY], { env, encoding: "utf8" });
   if (t.status !== 0) return { error: "the list did not say which tables it has" };
   const unlisted = unlistedTables("list", t.stdout.trim().split(",").filter(Boolean));
   if (unlisted.length) return { error: `the list has tables nobody decided to copy or leave out: ${unlisted.join(",")}; add each to STORES` };
@@ -541,8 +548,9 @@ function valueOf(argv, flag) {
 
 function realTargets() {
   const targets = {};
-  if (process.env.SUPABASE_DB_URL) targets.list = { address: process.env.SUPABASE_DB_URL };
-  else say("store_missing", { store: "list", msg: "SUPABASE_DB_URL is not loaded; run through make, which loads the saved keys" });
+  const list = loginAddress("backup");
+  if (list.address) targets.list = { address: list.address };
+  else say("store_missing", { store: "list", msg: list.error });
   const toml = existsSync(join(LANDING, "wrangler.toml")) ? readFileSync(join(LANDING, "wrangler.toml"), "utf8") : "";
   const name = d1DatabaseName(toml);
   if (name) targets.accounts = { name, where: "remote" };

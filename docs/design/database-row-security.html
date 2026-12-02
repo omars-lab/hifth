@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database row security</title>
+<meta name="description" content="Should each laptop tool get its own narrow login, so one leaked password no longer opens the whole email list?">
+<!-- Built by scripts/build-design-note.mjs from design/database-row-security.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; --hafiz: #fff3c4; --flow: #4b5563; --marks: #b4690e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.8rem; }
+a { color: var(--link); }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+thead:not(:has(th:not(:empty))) { display: none; }
+tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 560px !important; height: auto; }
+.diagram svg .flowchart-link.edge-pattern-solid { stroke: var(--flow) !important; stroke-dasharray: 8 5 !important; animation: note-flow 0.9s linear infinite; }
+.diagram svg .flowchart-link.edge-thickness-thick { stroke: var(--marks) !important; stroke-width: 3.5px !important; }
+.diagram svg .flowchart-link.edge-pattern-dotted { stroke-dasharray: 2 6 !important; stroke-linecap: round; animation: none; }
+@keyframes note-flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .diagram svg .flowchart-link { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Should each laptop tool get its own narrow login, so one leaked password no longer opens the whole email list?</h1>
+<p><em>Written 2026-12-01 by the checker, from two independent researches (A and B, linked at the end).
+Every claim the plan leans on was re-opened at its source or settled by reading this repo&#39;s code;
+the table near the end says which. Nothing here has been built yet, and nothing here connected to
+the live database.</em></p>
+<p><em>This note is the record. Its page is <a href="database-row-security.html">database-row-security.html</a>, on
+the site at <a href="https://blog.bytesofpurpose.com/hifth/docs/design/database-row-security.html">https://blog.bytesofpurpose.com/hifth/docs/design/database-row-security.html</a>, and it is
+rebuilt from this note by <code>scripts/build-design-note.mjs</code>. It answers item ⑥ of
+<a href="supabase-move.md">the Supabase move</a>.</em></p>
+<aside class="callout tip"><p class="callout-title">Short version</p>
+
+<p><strong>The fundamental.</strong> Row rules only bind a login that does not have the power to skip them. Every tool on this laptop signs in as the database&#39;s owner, and the owner has that power. So the rules are switched on, but against a leaked password they do nothing.
+<strong>Recommended: option B, in five steps.</strong></p>
+<ol>
+<li><strong>Checks first.</strong> A local test lists every table, function and view and refuses any that the website&#39;s keys can reach without a reason written down.</li>
+<li><strong>Close two small gaps</strong> in one migration: no migration ever took the server&#39;s secret key&#39;s rights away (the live check shows whether it has any), and new functions start callable by everyone.</li>
+<li><strong>One login per tool.</strong> The library loader, the library reader, the list counter and the list backup each get a login that reaches only its own table.</li>
+<li><strong>Retire the saved owner password.</strong> Migrations already go through the Supabase account&#39;s own short-lived sign-in, so nothing needs the password. Switch off the old keys and turn on two-step sign-in for the account.</li>
+<li><strong>Reader accounts on Cloudflare.</strong> A check that every statement touching a reader&#39;s rows names that reader, and a test per table that one reader cannot reach another&#39;s. This must land before the first tester signs in.
+<strong>For a hafiz: nothing changes on screen.</strong> What changes is who could read the email list and, soon, their saved marks if one laptop secret leaked.</li>
+</ol>
+</aside>
+
+<h2>What do the words on this page mean?</h2>
+<ul>
+<li><strong>Row rules</strong> (row-level security): a switch on a table that hides every row from a login unless a written rule (a <em>policy</em>) lets that login see it. With the switch on and no rule, the answer is &quot;no rows&quot;.</li>
+<li><strong>Login</strong> (a database <em>role</em>): a name and password the database knows. Each has its own rights on each table.</li>
+<li><strong>The owner login</strong>: the database&#39;s main login, <code>postgres</code>. It created our tables, and it holds the power to skip row rules.</li>
+<li><strong>Skip-the-rules power</strong>: a flag a login can carry (Postgres calls it <code>BYPASSRLS</code>) that makes row rules not apply to it at all.</li>
+<li><strong>The website&#39;s keys</strong>: the <em>publishable key</em> the web page uses (the database sees it as the login <code>anon</code>), and the <em>secret key</em> a server would use (<code>service_role</code>, which also skips row rules).</li>
+<li><strong>The account&#39;s short sign-in</strong>: when the Supabase command-line tool runs without a database password, it signs in with the owner&#39;s Supabase account and makes a short-lived admin login for that one command.</li>
+<li><strong>The library</strong>: the three tables holding the outside Qur&#39;an data the tools compare against (word positions, pages; none of it ships).</li>
+<li><strong>The list</strong>: the notify-me email list, two tables: the people on it, and the site&#39;s own key for adding to it.</li>
+<li><strong>Reader accounts</strong>: who signed in with Apple, their sessions, and the copy of their marks. They live in Cloudflare&#39;s small database (called D1), which has no row rules of its own.</li>
+</ul>
+<h2>What is the same whichever option is chosen?</h2>
+<ul>
+<li><strong>The website&#39;s keys stay shut out.</strong> Today the publishable key can read no table, and only four list actions (join, confirm, leave, tidy) run for it. Every option keeps that and adds a test that proves it.</li>
+<li><strong>The database stays reachable from any address.</strong> The owner decided that on 2026-12-01. So the only lock on the database is who holds a working password or key, and that is what every option is about.</li>
+<li><strong>Reader accounts stay on Cloudflare</strong> (decided 2026-11-18). Their protection has to be in our code, because D1 has no row rules to switch on.</li>
+</ul>
+<h2>What does this change for a hafiz?</h2>
+<blockquote>
+<p><strong>For a hafiz: nothing they can see.</strong> The list, the library and the reader accounts all work the same. What changes is what one leaked laptop secret could expose: today it is every email on the list and, once testers sign in, every reader&#39;s marks. After this plan it is one table per secret, and the email list&#39;s only full reader is a backup login used a few times a month.</p>
+</blockquote>
+<h2>Why is this being asked now?</h2>
+<ul>
+<li><strong>The owner asked</strong> on 2026-12-01 for proper row-level security, researched first.</li>
+<li><strong>Testers are about to arrive.</strong> Once a tester signs in, the Cloudflare database holds a real reader&#39;s marks, and the email list already holds real addresses. A leak after that is a leak of people&#39;s data, not test rows.</li>
+<li><strong>Supabase has changed its defaults.</strong> New tables are no longer opened automatically to the website&#39;s keys or the secret key: for new projects from 30 May 2026, and for existing projects from 30 October 2026. Our project was made on 2026-11-12, so it probably started under the new default, but Supabase warns that defaults &quot;differ between projects, depending on when the project was created&quot;. Our migrations shut the tables by hand either way; the change is a reason to prove it with a test rather than trust the defaults. The old keys are being retired in early 2027.</li>
+</ul>
+<h2>What happens if nobody decides?</h2>
+<p>The tables stay shut to the website, which is the larger risk and is already closed. What stays open:</p>
+<ul>
+<li><strong>One password reads everything.</strong> Six tools on this laptop sign in with the saved owner password. Anyone who gets it, from a backup of the laptop, a shell history or a leaked env file, reads the whole email list and can change or drop any table.</li>
+<li><strong>No test notices a new opening.</strong> The current offline check only looks at tables named <code>public.…</code>, so a new table in the list&#39;s own area, a new function, or a view would go unchecked.</li>
+<li><strong>Reader accounts have no check that a statement names its reader.</strong> All 19 statements are correct today; nothing stops the twentieth from being wrong.</li>
+</ul>
+<p>Nothing else is waiting on this decision, so it can be taken step by step. Step 5 has a deadline: the first tester&#39;s sign-in.</p>
+<h2>What can each login reach today?</h2>
+<p>Read from the migrations and the tools&#39; code on 2026-12-01, not tried against the live database.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Who signs in</th>
+<th>How</th>
+<th>What it can reach</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The web page</td>
+<td>publishable key (<code>anon</code>)</td>
+<td>No table. Can run the four list actions, which check their own inputs.</td>
+</tr>
+<tr>
+<td>A server with the secret key</td>
+<td>secret key (<code>service_role</code>, skips row rules)</td>
+<td>Nothing uses it. The migrations that shut the tables never named it, so whatever the project&#39;s defaults gave it is still there. On a project made after 30 May 2026 that is probably nothing; the live check in step 0 says.</td>
+</tr>
+<tr>
+<td>Six laptop tools</td>
+<td>saved owner password</td>
+<td><strong>Everything.</strong> The library loader, the library page fixtures (two tools), the list counter, the list backup, and the &quot;can I connect&quot; check.</td>
+</tr>
+<tr>
+<td>Migrations, the list key change, the library posture check</td>
+<td>the account&#39;s short sign-in</td>
+<td>Everything, for a few minutes per command.</td>
+</tr>
+<tr>
+<td>The Cloudflare site</td>
+<td>its binding to D1</td>
+<td>Every reader row. Each statement picks its rows by the signed-in reader, except the sweep of expired sessions.</td>
+</tr>
+<tr>
+<td>The laptop&#39;s Cloudflare token</td>
+<td>Cloudflare&#39;s web API</td>
+<td>Every reader row, if the token carries D1 rights.</td>
+</tr>
+</tbody></table></div>
+<h2>What do people outside this project do about it?</h2>
+<ul>
+<li><strong>Supabase&#39;s own guidance</strong> (re-opened): turn row rules on for every table the web can reach; the owner and the secret key skip them (&quot;On Supabase the owner is <code>postgres</code>, which has <code>bypassrls</code>.&quot;); make views obey the caller&#39;s rights; and revoke the default &quot;anyone can run new functions&quot; grant with one global line, because &quot;a revoke limited to one schema can&#39;t remove it.&quot;</li>
+<li><strong>Postgres</strong> (re-opened): &quot;Superusers and roles with the <code>BYPASSRLS</code> attribute always bypass the row security system.&quot; Forcing row rules on a table binds an owner only if that owner lacks the skip power.</li>
+<li><strong>Supabase&#39;s checker</strong> (its advisors, built from the open-source linter) has named checks for each of these mistakes: tables with rules off, functions with a loose search path, and functions the website can run that act with the owner&#39;s rights.</li>
+<li><strong>What happens without it.</strong> Generated apps that shipped Supabase tables with missing rules let anyone read or write them (a 2025 security advisory; seen only as a search summary, not re-opened).</li>
+<li><strong>For Cloudflare&#39;s database</strong>, the standard advice is OWASP&#39;s top API risk, <a href="https://api-security.owasp.org/editions/2023/en/0xa1-broken-object-level-authorization">broken object-level authorisation</a> (re-opened): &quot;Use the authorization mechanism to check if the logged-in user has access to perform the requested action on the record&quot;, &quot;Write tests to evaluate the vulnerability of the authorization mechanism&quot;, and &quot;Do not deploy changes that make the tests fail.&quot;</li>
+</ul>
+<h2>What have we already decided that constrains this?</h2>
+<ul>
+<li><strong>The list lives in Supabase</strong> (<code>notify-list-store</code>, decided A). So the list&#39;s protection is Supabase&#39;s rights and rules.</li>
+<li><strong>Reader accounts live on Cloudflare</strong> (<code>sign-in-accounts-home</code>, decided A). So their protection is our code plus tests, not row rules.</li>
+<li><strong>The database stays open to all addresses</strong> (owner, 2026-12-01). So a network allow-list is not an option on this page.</li>
+<li><strong>The website API switch is owned by the App Store launch work.</strong> <code>supabase/config.toml</code> says the web API is off, while the live project serves the list&#39;s four actions through it. Which one is right is that session&#39;s call, and this page does not change it.</li>
+</ul>
+<h2>Should a shut table have no rules at all, or a rule that says &quot;nobody&quot;?</h2>
+<p>No rules. With row rules on, no rule already means no rows for every login that cannot skip them, and Postgres documents that default. A &quot;nobody&quot; rule adds nothing and makes the checker quieter about a table that really has no readers. Supabase&#39;s checker reports &quot;rules on, no rule written&quot; as information only, so it is expected on all five tables. Both researches agree.</p>
+<h2>What are the options?</h2>
+<p>Doing nothing is the status quo described above. All three options include the checks (step 1), the small migration (step 2), switching off the old keys, and the Cloudflare checks (step 5), because each of those is cheap and closes a real gap.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th><strong>A. Tighten and test, keep the one owner password</strong></th>
+<th><strong>B. Also one login per tool, owner password retired — recommended</strong></th>
+<th><strong>C. B, plus no saved passwords at all</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>What it is</td>
+<td>Steps 1, 2 and 5. The six tools keep the owner password.</td>
+<td>Steps 1 to 5. Four narrow logins replace the owner password in the tools; admin goes only through the account&#39;s short sign-in.</td>
+<td>B, then the tools sign in with short-lived tokens from the owner&#39;s Supabase account instead of passwords (Supabase&#39;s &quot;temporary access&quot;), and the list&#39;s four actions move out of the website&#39;s default area.</td>
+</tr>
+<tr>
+<td>Pros</td>
+<td>A morning&#39;s work. Catches every future opening the website could reach.</td>
+<td>A leaked tool password opens one table. The email list&#39;s full reader is one backup login. Nothing new for the owner to learn: the tools read their address from the same encrypted file.</td>
+<td>No password to leak at all; each sign-in expires.</td>
+</tr>
+<tr>
+<td>Cons</td>
+<td>A leaked owner password still reads the whole list and can drop tables.</td>
+<td>Four new saved addresses to keep and change, through the secrets skill. About a day of work. A narrow login can surprise a tool the first time (it needs exactly the right rights).</td>
+<td>Temporary access is off by default and needs the database to refuse unencrypted connections first, which our settings file does not turn on. Moving the list actions touches the web API setting the launch work owns. Supabase calls it &quot;an experimental feature&quot;.</td>
+</tr>
+<tr>
+<td>Implications</td>
+<td>The next leak review starts from &quot;everything&quot;. Readers&#39; data on Supabase later would need this step anyway.</td>
+<td>Sets the shape for any future table: it gets a login, a grant, and a row in the catalogue test. Opens the door to C later without redoing anything.</td>
+<td>Waits on the launch session&#39;s API decision and on turning on encrypted-only connections.</td>
+</tr>
+<tr>
+<td><strong>For a hafiz</strong></td>
+<td><strong>Nothing visible. Their email stays one leaked password away from being read.</strong></td>
+<td><strong>Nothing visible. Their email is readable only by the backup login.</strong></td>
+<td><strong>Nothing visible. The same as B, with nothing long-lived to steal.</strong></td>
+</tr>
+</tbody></table></div>
+<p><strong>Recommended: B.</strong> It turns &quot;one secret opens everything&quot; into &quot;one secret opens one table&quot; for about a day&#39;s work, it builds on how migrations are already run, and it leaves C open for when the launch work settles the web API.</p>
+<h2>What exactly is in the recommended plan, step by step?</h2>
+<figure class="diagram"><svg id="note-diagram-0" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 480px;" viewBox="4 4 480 632" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#note-diagram-0{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#note-diagram-0 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#note-diagram-0 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#note-diagram-0 .error-icon{fill:#552222;}#note-diagram-0 .error-text{fill:#552222;stroke:#552222;}#note-diagram-0 .edge-thickness-normal{stroke-width:1px;}#note-diagram-0 .edge-thickness-thick{stroke-width:3.5px;}#note-diagram-0 .edge-pattern-solid{stroke-dasharray:0;}#note-diagram-0 .edge-thickness-invisible{stroke-width:0;fill:none;}#note-diagram-0 .edge-pattern-dashed{stroke-dasharray:3;}#note-diagram-0 .edge-pattern-dotted{stroke-dasharray:2;}#note-diagram-0 .marker{fill:#666;stroke:#666;}#note-diagram-0 .marker.cross{stroke:#666;}#note-diagram-0 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#note-diagram-0 p{margin:0;}#note-diagram-0 .label{font-family:ui-sans-serif,system-ui,sans-serif;color:#000000;}#note-diagram-0 .cluster-label text{fill:#333;}#note-diagram-0 .cluster-label span{color:#333;}#note-diagram-0 .cluster-label span p{background-color:transparent;}#note-diagram-0 .label text,#note-diagram-0 span{fill:#000000;color:#000000;}#note-diagram-0 .node rect,#note-diagram-0 .node circle,#note-diagram-0 .node ellipse,#note-diagram-0 .node polygon,#note-diagram-0 .node path{fill:#eee;stroke:#999;stroke-width:1px;}#note-diagram-0 .rough-node .label text,#note-diagram-0 .node .label text,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-anchor:middle;}#note-diagram-0 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#note-diagram-0 .rough-node .label,#note-diagram-0 .node .label,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-align:center;}#note-diagram-0 .node.clickable{cursor:pointer;}#note-diagram-0 .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}#note-diagram-0 .arrowheadPath{fill:#333333;}#note-diagram-0 .edgePaths .path{stroke:#666;stroke-width:1px;}#note-diagram-0 .flowchart-link{stroke:#666;fill:none;}#note-diagram-0 .edgeLabel{background-color:white;text-align:center;}#note-diagram-0 .edgeLabel p{background-color:white;}#note-diagram-0 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#note-diagram-0 .cluster rect{fill:hsl(0, 0%, 98.9%);stroke:#707070;stroke-width:1px;}#note-diagram-0 .cluster text{fill:#333;}#note-diagram-0 .cluster span{color:#333;}#note-diagram-0 .node .collapsed-indicator{fill:#707070;stroke:none;opacity:0.6;}#note-diagram-0 .node .collapsed-separator{stroke:#707070;stroke-width:0.7px;}#note-diagram-0 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#note-diagram-0 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#note-diagram-0 rect.text{fill:none;stroke-width:0;}#note-diagram-0 .icon-shape,#note-diagram-0 .image-shape{background-color:white;text-align:center;}#note-diagram-0 .icon-shape p,#note-diagram-0 .image-shape p{background-color:white;padding:2px;}#note-diagram-0 .icon-shape .label rect,#note-diagram-0 .image-shape .label rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.1em;}#note-diagram-0 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#note-diagram-0 .node .neo-node{stroke:#999;}#note-diagram-0 [data-look="neo"].node rect,#note-diagram-0 [data-look="neo"].cluster rect,#note-diagram-0 [data-look="neo"].node polygon{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].swimlane.cluster rect{filter:none;}#note-diagram-0 [data-look="neo"].node path{stroke:url(#note-diagram-0-gradient);stroke-width:1px;}#note-diagram-0 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#note-diagram-0 [data-look="neo"].node circle{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node circle .state-start{fill:#000000;}#note-diagram-0 [data-look="neo"].icon-shape .icon{fill:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}#note-diagram-0 .person&gt;*{fill:rgb(253, 231, 200)!important;stroke:rgb(180, 105, 14)!important;color:rgb(61, 42, 15)!important;}#note-diagram-0 .person span{fill:rgb(253, 231, 200)!important;stroke:rgb(180, 105, 14)!important;color:rgb(61, 42, 15)!important;}#note-diagram-0 .person tspan{fill:rgb(61, 42, 15)!important;}#note-diagram-0 .ours&gt;*{fill:rgb(220, 239, 226)!important;stroke:rgb(47, 122, 74)!important;color:rgb(16, 48, 28)!important;}#note-diagram-0 .ours span{fill:rgb(220, 239, 226)!important;stroke:rgb(47, 122, 74)!important;color:rgb(16, 48, 28)!important;}#note-diagram-0 .ours tspan{fill:rgb(16, 48, 28)!important;}#note-diagram-0 .other&gt;*{fill:rgb(246, 222, 222)!important;stroke:rgb(163, 58, 58)!important;color:rgb(61, 16, 16)!important;}#note-diagram-0 .other span{fill:rgb(246, 222, 222)!important;stroke:rgb(163, 58, 58)!important;color:rgb(61, 16, 16)!important;}#note-diagram-0 .other tspan{fill:rgb(61, 16, 16)!important;}</style><g><marker id="note-diagram-0_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="note-diagram-0_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.2" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M212,84L212,96.9Q212,104 204.9,104L125.0,104Q118,104 118,111.0L118,120" id="note-diagram-0-L_S0_S1_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 120.6 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_S0_S1_0" data-points="W3sieCI6MjEyLCJ5Ijo4NH0seyJ4IjoyMTIsInkiOjEwNH0seyJ4IjoxMTgsInkiOjEwNH0seyJ4IjoxMTgsInkiOjEyNH1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M118,220L118,256" id="note-diagram-0-L_S1_S2_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_S1_S2_0" data-points="W3sieCI6MTE4LCJ5IjoyMjB9LHsieCI6MTE4LCJ5IjoyNjB9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M118,332L118,368" id="note-diagram-0-L_S2_S3_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_S2_S3_0" data-points="W3sieCI6MTE4LCJ5IjozMzJ9LHsieCI6MTE4LCJ5IjozNzJ9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M118,468L118,504" id="note-diagram-0-L_S3_S4_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_S3_S4_0" data-points="W3sieCI6MTE4LCJ5Ijo0Njh9LHsieCI6MTE4LCJ5Ijo1MDh9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M276,84L276,96.9Q276,104 283.0,104L362.9,104Q370,104 370,111.0L370,120" id="note-diagram-0-L_S0_S5_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 120.6 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_S0_S5_0" data-points="W3sieCI6Mjc2LCJ5Ijo4NH0seyJ4IjoyNzYsInkiOjEwNH0seyJ4IjozNzAsInkiOjEwNH0seyJ4IjozNzAsInkiOjEyNH1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M370,220L370,256" id="note-diagram-0-L_S5_T_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_S5_T_0" data-points="W3sieCI6MzcwLCJ5IjoyMjB9LHsieCI6MzcwLCJ5IjoyNjB9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"></g><g class="nodes"><g class="node default ours" id="note-diagram-0-flowchart-S0-0" data-look="neo" transform="translate(244, 48)"><rect class="basic label-container" style="fill:#dcefe2 !important;stroke:#2f7a4a !important" x="-106" y="-36" width="212" height="72"></rect><g class="label" style="color:#10301c !important" transform="translate(-90, -24)"><rect></rect><foreignObject width="180" height="48"><div style="color: rgb(16, 48, 28) !important; display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;" xmlns="http://www.w3.org/1999/xhtml"><span style="color:#10301c !important" class="nodeLabel"><p>0. Settle the unknowns on the local copy</p></span></div></foreignObject></g></g><g class="node default ours" id="note-diagram-0-flowchart-S1-1" data-look="neo" transform="translate(118, 172)"><rect class="basic label-container" style="fill:#dcefe2 !important;stroke:#2f7a4a !important" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="color:#10301c !important" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div style="color: rgb(16, 48, 28) !important; display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;" xmlns="http://www.w3.org/1999/xhtml"><span style="color:#10301c !important" class="nodeLabel"><p>1. Checks: a test that lists every table, function and view</p></span></div></foreignObject></g></g><g class="node default ours" id="note-diagram-0-flowchart-S2-2" data-look="neo" transform="translate(118, 296)"><rect class="basic label-container" style="fill:#dcefe2 !important;stroke:#2f7a4a !important" x="-106" y="-36" width="212" height="72"></rect><g class="label" style="color:#10301c !important" transform="translate(-90, -24)"><rect></rect><foreignObject width="180" height="48"><div style="color: rgb(16, 48, 28) !important; display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;" xmlns="http://www.w3.org/1999/xhtml"><span style="color:#10301c !important" class="nodeLabel"><p>2. Close the two small gaps in one migration</p></span></div></foreignObject></g></g><g class="node default ours" id="note-diagram-0-flowchart-S3-3" data-look="neo" transform="translate(118, 420)"><rect class="basic label-container" style="fill:#dcefe2 !important;stroke:#2f7a4a !important" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="color:#10301c !important" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div style="color: rgb(16, 48, 28) !important; display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;" xmlns="http://www.w3.org/1999/xhtml"><span style="color:#10301c !important" class="nodeLabel"><p>3. One login per tool, and fix the backup's table list</p></span></div></foreignObject></g></g><g class="node default person" id="note-diagram-0-flowchart-S4-4" data-look="neo" transform="translate(118, 568)"><rect class="basic label-container" style="fill:#fde7c8 !important;stroke:#b4690e !important" x="-106" y="-60" width="212" height="120"></rect><g class="label" style="color:#3d2a0f !important" transform="translate(-90, -48)"><rect></rect><foreignObject width="180" height="96"><div style="color: rgb(61, 42, 15) !important; display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;" xmlns="http://www.w3.org/1999/xhtml"><span style="color:#3d2a0f !important" class="nodeLabel"><p>4. Retire the saved owner password, switch off old keys, two-step sign-in</p></span></div></foreignObject></g></g><g class="node default ours" id="note-diagram-0-flowchart-S5-5" data-look="neo" transform="translate(370, 172)"><rect class="basic label-container" style="fill:#dcefe2 !important;stroke:#2f7a4a !important" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="color:#10301c !important" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div style="color: rgb(16, 48, 28) !important; display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;" xmlns="http://www.w3.org/1999/xhtml"><span style="color:#10301c !important" class="nodeLabel"><p>5. Reader accounts: scoping check and one test per table</p></span></div></foreignObject></g></g><g class="node default other" id="note-diagram-0-flowchart-T-6" data-look="neo" transform="translate(370, 284)"><g class="basic label-container outer-path"><path d="M-70.6 -24 C-15.0 -24, 40.5 -24, 70.6 -24 C70.6 -24, 70.6 -24, 70.6 -24 C71.0 -23.9, 71.4 -23.9, 72.1 -23.9 C72.7 -23.8, 73.3 -23.8, 73.6 -23.8 C74.0 -23.7, 74.3 -23.6, 75.2 -23.5 C75.5 -23.4, 75.8 -23.4, 76.7 -23.2 C77.1 -23.0, 77.6 -22.9, 78.1 -22.7 C78.4 -22.6, 78.8 -22.5, 79.6 -22.2 C79.9 -22.0, 80.2 -21.9, 81.0 -21.6 C81.3 -21.4, 81.6 -21.3, 82.3 -20.9 C82.7 -20.6, 83.1 -20.4, 83.7 -20.1 C84.1 -19.8, 84.5 -19.5, 84.9 -19.2 C85.2 -19.0, 85.4 -18.8, 86.1 -18.2 C86.5 -17.9, 86.9 -17.5, 87.3 -17.2 C87.6 -16.8, 88.0 -16.4, 88.3 -16.1 C88.7 -15.6, 89.1 -15.2, 89.3 -14.9 C89.6 -14.6, 89.8 -14.2, 90.3 -13.7 C90.4 -13.4, 90.6 -13.1, 91.1 -12.4 C91.4 -11.9, 91.7 -11.4, 91.8 -11.1 C92.1 -10.6, 92.3 -10.1, 92.5 -9.7 C92.7 -9.1, 93.0 -8.6, 93.1 -8.2 C93.2 -7.8, 93.4 -7.3, 93.6 -6.8 C93.7 -6.2, 93.9 -5.6, 94.0 -5.3 C94.0 -4.9, 94.1 -4.5, 94.3 -3.8 C94.3 -3.3, 94.4 -2.8, 94.5 -2.3 C94.5 -1.8, 94.5 -1.3, 94.6 -0.7 C94.6 -0.2, 94.6 0.2, 94.6 0.7 C94.5 1.1, 94.5 1.6, 94.5 2.3 C94.4 2.6, 94.4 3.0, 94.3 3.8 C94.2 4.2, 94.1 4.6, 94.0 5.3 C93.8 5.7, 93.7 6.2, 93.6 6.8 C93.4 7.3, 93.3 7.7, 93.1 8.2 C92.9 8.6, 92.8 9.0, 92.5 9.7 C92.4 9.9, 92.2 10.2, 91.8 11.1 C91.6 11.5, 91.4 11.9, 91.1 12.4 C90.8 12.8, 90.6 13.2, 90.3 13.7 C90.0 14.0, 89.7 14.4, 89.3 14.9 C89.0 15.3, 88.7 15.6, 88.3 16.1 C87.9 16.5, 87.6 16.9, 87.3 17.2 C86.9 17.6, 86.5 17.9, 86.1 18.2 C85.7 18.6, 85.3 18.9, 84.9 19.2 C84.4 19.5, 84.0 19.8, 83.7 20.1 C83.2 20.4, 82.6 20.7, 82.3 20.9 C81.8 21.1, 81.4 21.4, 81.0 21.6 C80.6 21.8, 80.1 21.9, 79.6 22.2 C79.0 22.4, 78.4 22.6, 78.1 22.7 C77.7 22.9, 77.2 23.0, 76.7 23.2 C76.2 23.3, 75.7 23.4, 75.2 23.5 C74.7 23.6, 74.1 23.7, 73.6 23.8 C73.1 23.8, 72.7 23.8, 72.1 23.9 C71.7 23.9, 71.3 23.9, 70.6 24 C70.6 24, 70.6 24, 70.6 24 C19.3 24, -31.9 24, -70.6 24 C-71.1 23.9, -71.7 23.9, -72.1 23.9 C-72.5 23.9, -72.9 23.8, -73.6 23.8 C-74.0 23.7, -74.3 23.6, -75.2 23.5 C-75.6 23.4, -76.1 23.3, -76.7 23.2 C-77.0 23.0, -77.4 22.9, -78.1 22.7 C-78.5 22.6, -78.9 22.4, -79.6 22.2 C-80.0 22.0, -80.4 21.8, -81.0 21.6 C-81.5 21.3, -82.0 21.1, -82.3 20.9 C-82.7 20.7, -83.0 20.5, -83.7 20.1 C-84.0 19.8, -84.3 19.6, -84.9 19.2 C-85.4 18.8, -85.8 18.5, -86.1 18.2 C-86.5 17.8, -87.0 17.5, -87.3 17.2 C-87.6 16.9, -87.9 16.5, -88.3 16.1 C-88.6 15.7, -88.9 15.4, -89.3 14.9 C-89.7 14.4, -90.0 14.0, -90.3 13.7 C-90.5 13.3, -90.7 13.0, -91.1 12.4 C-91.3 12.1, -91.4 11.8, -91.8 11.1 C-92.1 10.6, -92.3 10.1, -92.5 9.7 C-92.7 9.2, -92.9 8.7, -93.1 8.2 C-93.2 7.8, -93.4 7.3, -93.6 6.8 C-93.7 6.4, -93.8 6.0, -94.0 5.3 C-94.0 4.9, -94.1 4.5, -94.3 3.8 C-94.3 3.5, -94.3 3.2, -94.5 2.3 C-94.5 1.9, -94.5 1.5, -94.6 0.7 C-94.6 0.3, -94.6 -0.0, -94.6 -0.7 C-94.5 -1.3, -94.5 -1.8, -94.5 -2.3 C-94.4 -2.8, -94.3 -3.4, -94.3 -3.8 C-94.2 -4.2, -94.1 -4.6, -94.0 -5.3 C-93.8 -5.8, -93.7 -6.4, -93.6 -6.8 C-93.4 -7.2, -93.3 -7.5, -93.1 -8.2 C-93.0 -8.5, -92.8 -8.9, -92.5 -9.7 C-92.3 -10.0, -92.2 -10.4, -91.8 -11.1 C-91.7 -11.3, -91.5 -11.6, -91.1 -12.4 C-90.8 -12.9, -90.5 -13.4, -90.3 -13.7 C-90.1 -13.9, -89.9 -14.2, -89.3 -14.9 C-89.1 -15.2, -88.9 -15.4, -88.3 -16.1 C-88.1 -16.3, -87.9 -16.6, -87.3 -17.2 C-86.9 -17.5, -86.6 -17.8, -86.1 -18.2 C-85.8 -18.5, -85.4 -18.8, -84.9 -19.2 C-84.5 -19.5, -84.1 -19.7, -83.7 -20.1 C-83.3 -20.3, -83.0 -20.5, -82.3 -20.9 C-82.0 -21.0, -81.7 -21.2, -81.0 -21.6 C-80.6 -21.7, -80.2 -21.9, -79.6 -22.2 C-79.0 -22.4, -78.5 -22.6, -78.1 -22.7 C-77.7 -22.8, -77.4 -23.0, -76.7 -23.2 C-76.3 -23.2, -75.9 -23.3, -75.2 -23.5 C-74.8 -23.6, -74.5 -23.6, -73.6 -23.8 C-73.2 -23.8, -72.8 -23.8, -72.1 -23.9 C-71.7 -23.9, -71.3 -23.9, -70.6 -24 C-70.6 -24, -70.6 -24, -70.6 -24" stroke="none" stroke-width="0" fill="#f6dede" style="fill:#f6dede !important;stroke:#a33a3a !important"></path><path d="M-70.6 -24 C-39.6 -24, -8.6 -24, 70.6 -24 M-70.6 -24 C-26.8 -24, 16.9 -24, 70.6 -24 M70.6 -24 C70.6 -24, 70.6 -24, 70.6 -24 M70.6 -24 C70.6 -24, 70.6 -24, 70.6 -24 M70.6 -24 C71.1 -23.9, 71.6 -23.9, 72.1 -23.9 M70.6 -24 C70.9 -23.9, 71.2 -23.9, 72.1 -23.9 M72.1 -23.9 C72.6 -23.9, 73.1 -23.8, 73.6 -23.8 M72.1 -23.9 C72.6 -23.9, 73.1 -23.8, 73.6 -23.8 M73.6 -23.8 C74.2 -23.7, 74.7 -23.6, 75.2 -23.5 M73.6 -23.8 C74.1 -23.7, 74.6 -23.6, 75.2 -23.5 M75.2 -23.5 C75.5 -23.4, 75.8 -23.4, 76.7 -23.2 M75.2 -23.5 C75.5 -23.4, 75.8 -23.4, 76.7 -23.2 M76.7 -23.2 C77.0 -23.1, 77.3 -23.0, 78.1 -22.7 M76.7 -23.2 C77.0 -23.1, 77.4 -22.9, 78.1 -22.7 M78.1 -22.7 C78.5 -22.6, 79.0 -22.4, 79.6 -22.2 M78.1 -22.7 C78.6 -22.6, 79.0 -22.4, 79.6 -22.2 M79.6 -22.2 C80.0 -22.0, 80.5 -21.8, 81.0 -21.6 M79.6 -22.2 C80.0 -22.0, 80.4 -21.8, 81.0 -21.6 M81.0 -21.6 C81.3 -21.4, 81.6 -21.3, 82.3 -20.9 M81.0 -21.6 C81.3 -21.4, 81.7 -21.2, 82.3 -20.9 M82.3 -20.9 C82.7 -20.6, 83.1 -20.4, 83.7 -20.1 M82.3 -20.9 C82.9 -20.5, 83.4 -20.2, 83.7 -20.1 M83.7 -20.1 C84.0 -19.8, 84.4 -19.6, 84.9 -19.2 M83.7 -20.1 C83.9 -19.9, 84.2 -19.7, 84.9 -19.2 M84.9 -19.2 C85.2 -18.9, 85.5 -18.7, 86.1 -18.2 M84.9 -19.2 C85.3 -18.9, 85.6 -18.6, 86.1 -18.2 M86.1 -18.2 C86.5 -17.9, 86.9 -17.5, 87.3 -17.2 M86.1 -18.2 C86.5 -17.9, 86.9 -17.5, 87.3 -17.2 M87.3 -17.2 C87.5 -16.9, 87.8 -16.6, 88.3 -16.1 M87.3 -17.2 C87.6 -16.8, 88.0 -16.4, 88.3 -16.1 M88.3 -16.1 C88.6 -15.7, 88.9 -15.4, 89.3 -14.9 M88.3 -16.1 C88.6 -15.8, 88.8 -15.5, 89.3 -14.9 M89.3 -14.9 C89.5 -14.7, 89.7 -14.4, 90.3 -13.7 M89.3 -14.9 C89.6 -14.5, 89.9 -14.1, 90.3 -13.7 M90.3 -13.7 C90.5 -13.3, 90.7 -13.0, 91.1 -12.4 M90.3 -13.7 C90.5 -13.4, 90.7 -13.0, 91.1 -12.4 M91.1 -12.4 C91.3 -12.1, 91.4 -11.8, 91.8 -11.1 M91.1 -12.4 C91.4 -11.9, 91.6 -11.4, 91.8 -11.1 M91.8 -11.1 C92.1 -10.6, 92.3 -10.2, 92.5 -9.7 M91.8 -11.1 C92.1 -10.5, 92.3 -10.0, 92.5 -9.7 M92.5 -9.7 C92.7 -9.2, 92.9 -8.7, 93.1 -8.2 M92.5 -9.7 C92.7 -9.2, 92.9 -8.7, 93.1 -8.2 M93.1 -8.2 C93.2 -7.8, 93.4 -7.4, 93.6 -6.8 M93.1 -8.2 C93.3 -7.7, 93.5 -7.1, 93.6 -6.8 M93.6 -6.8 C93.7 -6.2, 93.9 -5.7, 94.0 -5.3 M93.6 -6.8 C93.7 -6.3, 93.8 -5.7, 94.0 -5.3 M94.0 -5.3 C94.1 -4.7, 94.2 -4.1, 94.3 -3.8 M94.0 -5.3 C94.0 -4.9, 94.1 -4.6, 94.3 -3.8 M94.3 -3.8 C94.3 -3.4, 94.4 -3.0, 94.5 -2.3 M94.3 -3.8 C94.3 -3.3, 94.4 -2.9, 94.5 -2.3 M94.5 -2.3 C94.5 -1.7, 94.5 -1.1, 94.6 -0.7 M94.5 -2.3 C94.5 -1.7, 94.5 -1.1, 94.6 -0.7 M94.6 -0.7 C94.6 -0.2, 94.6 0.2, 94.6 0.7 M94.6 -0.7 C94.6 -0.1, 94.6 0.3, 94.6 0.7 M94.6 0.7 C94.5 1.1, 94.5 1.6, 94.5 2.3 M94.6 0.7 C94.5 1.2, 94.5 1.6, 94.5 2.3 M94.5 2.3 C94.4 2.7, 94.3 3.1, 94.3 3.8 M94.5 2.3 C94.4 2.6, 94.4 2.9, 94.3 3.8 M94.3 3.8 C94.2 4.3, 94.1 4.8, 94.0 5.3 M94.3 3.8 C94.2 4.1, 94.1 4.5, 94.0 5.3 M94.0 5.3 C93.8 5.8, 93.7 6.4, 93.6 6.8 M94.0 5.3 C93.8 5.7, 93.7 6.2, 93.6 6.8 M93.6 6.8 C93.4 7.3, 93.2 7.9, 93.1 8.2 M93.6 6.8 C93.4 7.3, 93.2 7.9, 93.1 8.2 M93.1 8.2 C93.0 8.6, 92.8 8.9, 92.5 9.7 M93.1 8.2 C92.9 8.6, 92.8 9.0, 92.5 9.7 M92.5 9.7 C92.4 10.0, 92.2 10.2, 91.8 11.1 M92.5 9.7 C92.3 10.2, 92.0 10.7, 91.8 11.1 M91.8 11.1 C91.5 11.6, 91.3 12.1, 91.1 12.4 M91.8 11.1 C91.6 11.5, 91.4 11.9, 91.1 12.4 M91.1 12.4 C90.9 12.7, 90.8 12.9, 90.3 13.7 M91.1 12.4 C90.9 12.7, 90.7 13.0, 90.3 13.7 M90.3 13.7 C89.9 14.1, 89.6 14.6, 89.3 14.9 M90.3 13.7 C89.9 14.2, 89.5 14.6, 89.3 14.9 M89.3 14.9 C89.0 15.3, 88.7 15.7, 88.3 16.1 M89.3 14.9 C89.0 15.3, 88.7 15.7, 88.3 16.1 M88.3 16.1 C88.0 16.4, 87.7 16.7, 87.3 17.2 M88.3 16.1 C88.1 16.3, 87.8 16.6, 87.3 17.2 M87.3 17.2 C86.9 17.5, 86.5 17.9, 86.1 18.2 M87.3 17.2 C87.0 17.5, 86.7 17.7, 86.1 18.2 M86.1 18.2 C85.9 18.4, 85.6 18.6, 84.9 19.2 M86.1 18.2 C85.8 18.5, 85.5 18.7, 84.9 19.2 M84.9 19.2 C84.6 19.4, 84.3 19.6, 83.7 20.1 M84.9 19.2 C84.6 19.4, 84.3 19.6, 83.7 20.1 M83.7 20.1 C83.3 20.3, 83.0 20.5, 82.3 20.9 M83.7 20.1 C83.3 20.3, 82.9 20.5, 82.3 20.9 M82.3 20.9 C82.0 21.0, 81.7 21.2, 81.0 21.6 M82.3 20.9 C82.0 21.0, 81.6 21.2, 81.0 21.6 M81.0 21.6 C80.6 21.8, 80.2 21.9, 79.6 22.2 M81.0 21.6 C80.7 21.7, 80.4 21.8, 79.6 22.2 M79.6 22.2 C79.2 22.3, 78.8 22.5, 78.1 22.7 M79.6 22.2 C79.2 22.3, 78.8 22.5, 78.1 22.7 M78.1 22.7 C77.6 22.9, 77.1 23.0, 76.7 23.2 M78.1 22.7 C77.6 22.9, 77.2 23.0, 76.7 23.2 M76.7 23.2 C76.3 23.2, 76.0 23.3, 75.2 23.5 M76.7 23.2 C76.3 23.2, 76.0 23.3, 75.2 23.5 M75.2 23.5 C74.7 23.6, 74.3 23.6, 73.6 23.8 M75.2 23.5 C74.7 23.6, 74.3 23.7, 73.6 23.8 M73.6 23.8 C73.0 23.8, 72.4 23.9, 72.1 23.9 M73.6 23.8 C73.2 23.8, 72.7 23.8, 72.1 23.9 M72.1 23.9 C71.6 23.9, 71.0 23.9, 70.6 24 M72.1 23.9 C71.5 23.9, 70.9 23.9, 70.6 24 M70.6 24 C70.6 24, 70.6 24, 70.6 24 M70.6 24 C70.6 24, 70.6 24, 70.6 24 M70.6 24 C33.3 24, -3.9 24, -70.6 24 M70.6 24 C20.7 24, -29.1 24, -70.6 24 M-70.6 24 C-71.0 23.9, -71.4 23.9, -72.1 23.9 M-70.6 24 C-71.2 23.9, -71.7 23.9, -72.1 23.9 M-72.1 23.9 C-72.6 23.9, -73.0 23.8, -73.6 23.8 M-72.1 23.9 C-72.6 23.9, -73.1 23.8, -73.6 23.8 M-73.6 23.8 C-74.0 23.7, -74.4 23.6, -75.2 23.5 M-73.6 23.8 C-73.9 23.7, -74.3 23.7, -75.2 23.5 M-75.2 23.5 C-75.5 23.4, -75.8 23.3, -76.7 23.2 M-75.2 23.5 C-75.5 23.4, -75.8 23.4, -76.7 23.2 M-76.7 23.2 C-77.0 23.1, -77.4 22.9, -78.1 22.7 M-76.7 23.2 C-77.2 23.0, -77.8 22.8, -78.1 22.7 M-78.1 22.7 C-78.5 22.6, -78.9 22.5, -79.6 22.2 M-78.1 22.7 C-78.6 22.6, -79.0 22.4, -79.6 22.2 M-79.6 22.2 C-80.0 22.0, -80.4 21.8, -81.0 21.6 M-79.6 22.2 C-80.1 22.0, -80.6 21.7, -81.0 21.6 M-81.0 21.6 C-81.3 21.4, -81.7 21.2, -82.3 20.9 M-81.0 21.6 C-81.3 21.4, -81.7 21.2, -82.3 20.9 M-82.3 20.9 C-82.6 20.7, -82.9 20.5, -83.7 20.1 M-82.3 20.9 C-82.8 20.6, -83.2 20.4, -83.7 20.1 M-83.7 20.1 C-84.0 19.8, -84.4 19.6, -84.9 19.2 M-83.7 20.1 C-83.9 19.9, -84.2 19.7, -84.9 19.2 M-84.9 19.2 C-85.2 19.0, -85.5 18.7, -86.1 18.2 M-84.9 19.2 C-85.3 18.9, -85.7 18.6, -86.1 18.2 M-86.1 18.2 C-86.4 18.0, -86.7 17.7, -87.3 17.2 M-86.1 18.2 C-86.6 17.8, -87.0 17.5, -87.3 17.2 M-87.3 17.2 C-87.6 16.9, -87.9 16.5, -88.3 16.1 M-87.3 17.2 C-87.6 16.8, -88.0 16.4, -88.3 16.1 M-88.3 16.1 C-88.7 15.7, -89.0 15.3, -89.3 14.9 M-88.3 16.1 C-88.6 15.7, -88.9 15.4, -89.3 14.9 M-89.3 14.9 C-89.7 14.5, -90.0 14.1, -90.3 13.7 M-89.3 14.9 C-89.7 14.4, -90.0 14.0, -90.3 13.7 M-90.3 13.7 C-90.6 13.2, -90.9 12.7, -91.1 12.4 M-90.3 13.7 C-90.4 13.4, -90.6 13.2, -91.1 12.4 M-91.1 12.4 C-91.3 12.0, -91.5 11.7, -91.8 11.1 M-91.1 12.4 C-91.3 12.1, -91.4 11.8, -91.8 11.1 M-91.8 11.1 C-92.1 10.6, -92.3 10.2, -92.5 9.7 M-91.8 11.1 C-92.0 10.7, -92.2 10.4, -92.5 9.7 M-92.5 9.7 C-92.7 9.1, -92.9 8.6, -93.1 8.2 M-92.5 9.7 C-92.7 9.2, -92.9 8.8, -93.1 8.2 M-93.1 8.2 C-93.2 7.8, -93.4 7.3, -93.6 6.8 M-93.1 8.2 C-93.2 7.8, -93.4 7.4, -93.6 6.8 M-93.6 6.8 C-93.7 6.2, -93.9 5.7, -94.0 5.3 M-93.6 6.8 C-93.7 6.4, -93.8 6.1, -94.0 5.3 M-94.0 5.3 C-94.0 4.9, -94.1 4.6, -94.3 3.8 M-94.0 5.3 C-94.1 4.7, -94.2 4.2, -94.3 3.8 M-94.3 3.8 C-94.3 3.2, -94.4 2.7, -94.5 2.3 M-94.3 3.8 C-94.3 3.3, -94.4 2.8, -94.5 2.3 M-94.5 2.3 C-94.5 1.7, -94.5 1.2, -94.6 0.7 M-94.5 2.3 C-94.5 1.8, -94.5 1.4, -94.6 0.7 M-94.6 0.7 C-94.6 0.3, -94.6 -0.0, -94.6 -0.7 M-94.6 0.7 C-94.6 0.1, -94.6 -0.4, -94.6 -0.7 M-94.6 -0.7 C-94.5 -1.1, -94.5 -1.4, -94.5 -2.3 M-94.6 -0.7 C-94.5 -1.3, -94.5 -1.9, -94.5 -2.3 M-94.5 -2.3 C-94.4 -2.8, -94.3 -3.2, -94.3 -3.8 M-94.5 -2.3 C-94.4 -2.7, -94.3 -3.2, -94.3 -3.8 M-94.3 -3.8 C-94.2 -4.2, -94.1 -4.6, -94.0 -5.3 M-94.3 -3.8 C-94.2 -4.2, -94.1 -4.7, -94.0 -5.3 M-94.0 -5.3 C-93.8 -5.8, -93.7 -6.4, -93.6 -6.8 M-94.0 -5.3 C-93.8 -5.9, -93.7 -6.4, -93.6 -6.8 M-93.6 -6.8 C-93.4 -7.2, -93.3 -7.6, -93.1 -8.2 M-93.6 -6.8 C-93.4 -7.2, -93.3 -7.6, -93.1 -8.2 M-93.1 -8.2 C-92.9 -8.7, -92.7 -9.2, -92.5 -9.7 M-93.1 -8.2 C-92.9 -8.6, -92.8 -9.0, -92.5 -9.7 M-92.5 -9.7 C-92.3 -10.0, -92.2 -10.4, -91.8 -11.1 M-92.5 -9.7 C-92.3 -10.1, -92.1 -10.5, -91.8 -11.1 M-91.8 -11.1 C-91.6 -11.5, -91.3 -12.0, -91.1 -12.4 M-91.8 -11.1 C-91.7 -11.4, -91.5 -11.7, -91.1 -12.4 M-91.1 -12.4 C-90.8 -12.8, -90.5 -13.3, -90.3 -13.7 M-91.1 -12.4 C-90.8 -12.8, -90.6 -13.2, -90.3 -13.7 M-90.3 -13.7 C-90.0 -14.0, -89.8 -14.3, -89.3 -14.9 M-90.3 -13.7 C-90.0 -14.0, -89.7 -14.4, -89.3 -14.9 M-89.3 -14.9 C-89.0 -15.3, -88.7 -15.7, -88.3 -16.1 M-89.3 -14.9 C-89.1 -15.2, -88.9 -15.4, -88.3 -16.1 M-88.3 -16.1 C-88.0 -16.5, -87.6 -16.8, -87.3 -17.2 M-88.3 -16.1 C-88.1 -16.3, -87.9 -16.6, -87.3 -17.2 M-87.3 -17.2 C-87.0 -17.4, -86.8 -17.6, -86.1 -18.2 M-87.3 -17.2 C-87.0 -17.4, -86.7 -17.7, -86.1 -18.2 M-86.1 -18.2 C-85.7 -18.5, -85.4 -18.8, -84.9 -19.2 M-86.1 -18.2 C-85.6 -18.6, -85.2 -19.0, -84.9 -19.2 M-84.9 -19.2 C-84.7 -19.4, -84.4 -19.6, -83.7 -20.1 M-84.9 -19.2 C-84.6 -19.4, -84.4 -19.6, -83.7 -20.1 M-83.7 -20.1 C-83.2 -20.4, -82.7 -20.7, -82.3 -20.9 M-83.7 -20.1 C-83.2 -20.3, -82.7 -20.6, -82.3 -20.9 M-82.3 -20.9 C-82.1 -21.0, -81.8 -21.2, -81.0 -21.6 M-82.3 -20.9 C-81.8 -21.1, -81.3 -21.4, -81.0 -21.6 M-81.0 -21.6 C-80.6 -21.8, -80.2 -21.9, -79.6 -22.2 M-81.0 -21.6 C-80.6 -21.8, -80.2 -21.9, -79.6 -22.2 M-79.6 -22.2 C-79.1 -22.4, -78.7 -22.5, -78.1 -22.7 M-79.6 -22.2 C-79.2 -22.3, -78.8 -22.5, -78.1 -22.7 M-78.1 -22.7 C-77.6 -22.9, -77.0 -23.1, -76.7 -23.2 M-78.1 -22.7 C-77.7 -22.9, -77.2 -23.0, -76.7 -23.2 M-76.7 -23.2 C-76.3 -23.2, -75.9 -23.3, -75.2 -23.5 M-76.7 -23.2 C-76.1 -23.3, -75.5 -23.4, -75.2 -23.5 M-75.2 -23.5 C-74.7 -23.6, -74.3 -23.6, -73.6 -23.8 M-75.2 -23.5 C-74.8 -23.6, -74.4 -23.6, -73.6 -23.8 M-73.6 -23.8 C-73.3 -23.8, -72.9 -23.8, -72.1 -23.9 M-73.6 -23.8 C-73.0 -23.8, -72.5 -23.9, -72.1 -23.9 M-72.1 -23.9 C-71.6 -23.9, -71.2 -23.9, -70.6 -24 M-72.1 -23.9 C-71.5 -23.9, -71.0 -23.9, -70.6 -24 M-70.6 -24 C-70.6 -24, -70.6 -24, -70.6 -24 M-70.6 -24 C-70.6 -24, -70.6 -24, -70.6 -24" stroke="#a33a3a" stroke-width="1.3" fill="none" stroke-dasharray="0 0" style="fill:#f6dede !important;stroke:#a33a3a !important"></path></g><g class="label" style="color:#3d1010 !important" transform="translate(-68.6, -12)"><rect></rect><foreignObject width="137.2" height="24"><div style="color: rgb(61, 16, 16) !important; display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span style="color:#3d1010 !important" class="nodeLabel"><p>First tester signs in</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="note-diagram-0-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="note-diagram-0-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="note-diagram-0-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<p>Orange is the owner&#39;s part (only the owner can reset the password and change account settings); green is ours. Step 5 runs beside steps 1 to 4 and has the tester deadline.</p>
+<h3>Step 1: what local test refuses a new opening?</h3>
+<p>Three layers, all on this laptop, all before the push.</p>
+<ul>
+<li><strong>Widen the offline check</strong> (<code>scripts/supabase-migrations.test.mjs</code>). Today it only matches <code>create table public.…</code>. It should match a table in any schema, require row rules on for each, require a revoke from <code>anon</code>, <code>authenticated</code> and <code>service_role</code> for each, require every new function to carry its own <code>revoke … from public</code> (so we never depend on the default), and refuse a view without <code>security_invoker = true</code>. An allow-list file names the four list actions the website may run, with the reason for each.</li>
+<li><strong>A catalogue test</strong> in pgTAP beside <code>supabase/tests/notify_list.test.sql</code>, run by <code>make notify-db-test</code> on the local copy. It asks the database itself, so a change made by hand or by a Supabase default is caught too:<ul>
+<li>every table in <code>public</code> and <code>notify</code> has <code>relrowsecurity</code> on;</li>
+<li><code>information_schema.role_table_grants</code> shows no right for <code>anon</code>, <code>authenticated</code> or <code>service_role</code> on any of them;</li>
+<li>in our two schemas (<code>public</code> and <code>notify</code>), the functions <code>anon</code> or <code>authenticated</code> can run (through a direct grant or through <code>PUBLIC</code>, read from <code>pg_proc.proacl</code> with <code>aclexplode</code>) are exactly the four list actions; Supabase&#39;s own schemas are left out, because many of their functions are open to everyone on purpose;</li>
+<li>every security-definer function has <code>search_path=&#39;&#39;</code> set;</li>
+<li>every view has <code>security_invoker</code> on.</li>
+</ul>
+</li>
+<li><strong>Supabase&#39;s advisors on the local copy</strong>: <code>supabase db advisors --type security --fail-on warn</code>. The installed tool (3.4.0) carries the checker&#39;s tests only up to number 24 (the names of tests 26 to 29 are not in it), so it cannot report &quot;a function the website can run acts with the owner&#39;s rights&quot;. The catalogue test above carries that one.</li>
+</ul>
+<h3>Step 2: which small gaps does one migration close?</h3>
+<ul>
+<li><strong>Revoke the secret key&#39;s rights</strong> on all five tables: <code>revoke all on all tables in schema public, notify from service_role;</code>. Our migrations never named the secret key, so whatever the project&#39;s defaults gave it is still there; on our project that may well be nothing (see &quot;Why is this being asked now?&quot;). The revoke is harmless either way, nothing uses the secret key, and the catalogue test then holds it at zero.</li>
+<li><strong>Stop new functions starting public</strong>: <code>alter default privileges for role postgres revoke execute on functions from public;</code>. This is Supabase&#39;s own documented line. Its caveat: every function the owner makes after this must be granted to whoever calls it. The four list actions already carry their own grants, so they keep working; step 0 proves it.</li>
+<li><strong>Force row rules</strong> on the five tables, as insurance only. It does not bind <code>postgres</code>, which skips the rules whatever the table says; it would matter only if a table were ever owned by a login without the skip power.</li>
+</ul>
+<h3>Step 3: what login does each tool get?</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Login</th>
+<th>Rights</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Library loader (<code>ingest-qul-supabase.mjs</code>)</td>
+<td><code>qul_loader</code></td>
+<td>select, insert, update on the three library tables; <code>temporary</code> on the database</td>
+<td>It upserts and stages rows in a temporary table. It never deletes or empties a table, so it gets no delete or truncate.</td>
+</tr>
+<tr>
+<td>Library page fixtures (two tools)</td>
+<td><code>qul_reader</code></td>
+<td>select on the three library tables</td>
+<td>They only read.</td>
+</tr>
+<tr>
+<td>List counter (<code>list-count.mjs</code>)</td>
+<td><code>list_counter</code></td>
+<td>usage on the <code>notify</code> schema; execute on one new function, <code>notify.list_counts()</code>, which returns numbers only</td>
+<td>It needs a count, never an address.</td>
+</tr>
+<tr>
+<td>List backup (<code>backup-reader-data.mjs</code>)</td>
+<td><code>list_backup</code></td>
+<td>usage on the <code>notify</code> schema; select on <code>notify.people</code> only; with the skip power</td>
+<td>See below.</td>
+</tr>
+<tr>
+<td>&quot;Can I connect&quot; check (<code>db-connects.mjs</code>)</td>
+<td>none new</td>
+<td>—</td>
+<td>It already takes <code>--name</code> to check any saved address, so it checks each new login.</td>
+</tr>
+</tbody></table></div>
+<p>Each login is made <code>nologin</code> with a small connection limit by the migration, so no password ever appears in the repo. The owner then turns on login and sets each password in the dashboard, and saves each address through <code>make</code> (the secrets skill). Through the shared pooler the username is the login&#39;s name, a dot, then the project&#39;s reference. After a password change the shared pooler can refuse the new password for a short while; Supabase&#39;s advice is to confirm it on a direct connection, then retry the pooler a few times.</p>
+<p><strong>Why the backup login skips row rules.</strong> Two ways work, and they fail differently:</p>
+<ul>
+<li><strong>With the skip power</strong> (B&#39;s way). The login&#39;s only right is reading <code>notify.people</code>, so the skip power reaches nothing else. If its right is ever lost, the copy <em>stops with an error</em>.</li>
+<li><strong>Without it</strong> (A&#39;s way): a rule that lets this login see every row, and the dump told to obey rules (<code>--enable-row-security</code>). If that rule is ever changed or dropped, the copy <em>succeeds with fewer rows</em>, and the tool&#39;s own count, made by the same login, agrees with it. Nothing notices.</li>
+</ul>
+<p>The project&#39;s rule is to fail loud, so the skip power wins. Supabase let the owner create logins with it from March 2023. A&#39;s other worry, that a dump obeying rules needs the slower row-by-row format, does not bite either way: the restore practice loads the copy as the database&#39;s superuser.</p>
+<p><strong>A gap neither research found: the backup&#39;s &quot;new table&quot; guard goes blind.</strong> Before copying, the backup lists the list&#39;s tables and stops if one was neither copied nor named as left out. It reads that list from <code>information_schema.tables</code>, and Postgres documents that this view shows &quot;only those tables and views … that the current user has access to&quot;. Signed in as a login that can read one table, it would see one table, and a new table holding real data would pass silently. The fix ships in step 3 with its test: read the list from <code>pg_class</code> and <code>pg_namespace</code>, which show every table whatever the login&#39;s rights.</p>
+<p><strong>And the library posture check.</strong> It runs through the account&#39;s short sign-in, which can already do everything, so giving it a narrow login changes little (B suggested it; the account&#39;s two-step sign-in is the real lock there). Its check itself needs fixing: it looks only at the <code>public</code> schema, and it would count the four list actions as a problem while missing a function opened through <code>PUBLIC</code>. It should reuse the catalogue test&#39;s queries and the same allow-list.</p>
+<h3>Step 4: what does the owner do, and what retires?</h3>
+<ul>
+<li><strong>Reset the owner password and stop saving it.</strong> Migrations (<code>db push</code>) and the list key change already run through the account&#39;s short sign-in, so after step 3 nothing on the laptop needs it. Keep it only in the owner&#39;s password manager for emergencies.</li>
+<li><strong>Turn on two-step sign-in for the Supabase account.</strong> After step 4 the account is the one key that opens everything.</li>
+<li><strong>Switch off the old <code>anon</code> and <code>service_role</code> keys</strong> in the dashboard. Nothing in the repo uses them: the website uses the new publishable key. Supabase retires them in early 2027 anyway, but they stay valid until switched off.</li>
+</ul>
+<h3>Step 5: how are reader accounts on Cloudflare protected?</h3>
+<p>D1 has no row rules, so the rule lives in code and tests.</p>
+<ul>
+<li><strong>A static check over every statement.</strong> All 19 statements that touch the four reader tables (accounts, sessions, Apple tickets, copies of marks) are <code>prepare(…)</code> calls in two files. Eighteen pick their rows by a value that came from a proven sign-in: the Apple user id from Apple&#39;s signed note, the account id from a checked session, or the session&#39;s own hash. The nineteenth is the sweep of expired sessions, which is meant to touch everyone&#39;s and goes on a named allow-list. The check fails any new statement on a reader table that does not name the reader (the Apple user id, the account id or the session hash) in its <code>WHERE</code> or in the values it inserts, unless it is allow-listed with a reason. The sign-in word tables are not per reader and are left out by name.</li>
+<li><strong>A two-reader test per table.</strong> Copies of marks already have one (&quot;each reader sees only their own copy&quot;). Accounts, sessions and Apple tickets get the same: sign in two made-up readers, act as one, check the other&#39;s rows are untouched and unseen.</li>
+<li><strong>The laptop&#39;s Cloudflare token</strong> should carry only the rights the deploy needs. Whether a token can be limited to one D1 database is not settled (see below).</li>
+</ul>
+<h3>When testers and reader accounts grow, what changes?</h3>
+<ul>
+<li><strong>If readers&#39; data ever moves to Supabase</strong>, each table gets row rules with one rule per action for signed-in readers, written as <code>(select auth.uid()) = reader_id</code>, with an index on <code>reader_id</code>, and the catalogue test gains a check that every such table has them. Not today: readers live on Cloudflare.</li>
+<li><strong>A new table anywhere</strong> gets a login, a grant and a row in the catalogue test&#39;s allow-list, or the test fails.</li>
+</ul>
+<h2>Where the two researches agreed, disagreed, and what only one found</h2>
+<p>&quot;Reopened&quot; means the checker fetched the page on 2026-12-01 and quoted it; &quot;repo&quot; means the checker read the code.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>A</th>
+<th>B</th>
+<th>What the source says</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>How many tools use the saved owner password</td>
+<td>5</td>
+<td>6</td>
+<td>Repo: the loader, two page-fixture tools (A missed the &quot;all pages&quot; one), the counter, the backup, the connect check.</td>
+<td><strong>B</strong></td>
+</tr>
+<tr>
+<td>Keep the owner password for migrations and the list key</td>
+<td>Retire it</td>
+<td>Keep it for those two</td>
+<td>Repo: the database skill pushes migrations with the account&#39;s short sign-in; the key change script does the same.</td>
+<td><strong>A</strong>. Nothing needs the password.</td>
+</tr>
+<tr>
+<td>The loader&#39;s rights</td>
+<td>select, insert, update</td>
+<td>adds delete, truncate, temporary</td>
+<td>Repo: upserts and a temporary staging table; no delete or truncate.</td>
+<td><strong>A&#39;s rights plus <code>temporary</code></strong> (B was right about that one).</td>
+</tr>
+<tr>
+<td>How the backup login reads the list</td>
+<td>No skip power, rule for it, <code>--enable-row-security</code>, row-by-row format</td>
+<td>Skip power</td>
+<td><a href="https://www.postgresql.org/docs/current/app-pgdump.html">pg_dump docs</a>, reopened: the option sets row rules on, &quot;allowing the user to dump the parts of the contents of the table that they have access to&quot;; the row-by-row format is advised because &quot;the <code>COPY FROM</code> during restore does not support row security&quot;. Repo: the restore practice loads as superuser.</td>
+<td><strong>B</strong>, because A&#39;s way fails soft (above). A&#39;s row-by-row format is not needed.</td>
+</tr>
+<tr>
+<td>Can the owner create a login with the skip power</td>
+<td>—</td>
+<td>Yes</td>
+<td><a href="https://github.com/orgs/supabase/discussions/9314">Supabase discussion 9314</a>, reopened: &quot;you should now be able to create <code>bypassrls</code> roles without being superuser&quot; (Mar 2023).</td>
+<td><strong>B</strong>. Step 0 confirms locally.</td>
+</tr>
+<tr>
+<td>A connect-only login for the connect check</td>
+<td>Yes</td>
+<td>No</td>
+<td>Repo: the check already takes <code>--name</code>.</td>
+<td><strong>Not needed.</strong></td>
+</tr>
+<tr>
+<td>Force row rules on the tables</td>
+<td>Add, as insurance</td>
+<td>Does not bind the owner</td>
+<td><a href="https://www.postgresql.org/docs/17/ddl-rowsecurity.html">Postgres</a>, reopened: bypass roles &quot;always bypass the row security system&quot;.</td>
+<td><strong>Both right.</strong> Kept as insurance, not counted as protection.</td>
+</tr>
+<tr>
+<td>The global &quot;new functions are not public&quot; line</td>
+<td>Include</td>
+<td>Doubted it was allowed</td>
+<td><a href="https://supabase.com/docs/guides/database/hardening-data-api">Supabase hardening page</a>, reopened: lists that exact line, with the caveat that each later function needs its own grant.</td>
+<td><strong>Include.</strong> Documented.</td>
+</tr>
+<tr>
+<td>Where to revoke the secret key&#39;s rights</td>
+<td>All five tables</td>
+<td>The three library tables only; the list &quot;needs no secret-key revoke: its tables were revoked from all three roles when made&quot;</td>
+<td>Repo: the list migration&#39;s revokes name <code>public</code>, <code>anon</code> and <code>authenticated</code>, not <code>service_role</code>, so B&#39;s reason is wrong. The <a href="https://supabase.com/docs/guides/database/hardening-data-api">hardening page</a>, reopened: &quot;Default privileges differ between projects, depending on when the project was created&quot;.</td>
+<td><strong>A: revoke on all five.</strong> Harmless, and step 0 shows what the live project has.</td>
+</tr>
+<tr>
+<td>Whether the secret key holds any rights on our tables today</td>
+<td>Implies yes</td>
+<td>Says yes, on the library</td>
+<td><a href="https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically">Changelog 45329</a>, reopened: the old default granted to &quot;<code>anon</code>, <code>authenticated</code> and <code>service_role</code>&quot;; the new one grants none, for new projects from 30 May 2026; &quot;Existing tables are not affected&quot;. Our project was made on 2026-11-12.</td>
+<td><strong>Probably none, not proven.</strong> Neither research weighed the project&#39;s date. The revoke stays, as insurance, and the live check settles it.</td>
+</tr>
+<tr>
+<td>Local advisors cover the &quot;website can run an owner-rights function&quot; check</td>
+<td>Unsure</td>
+<td>Only one blog says no</td>
+<td><a href="https://www.guardlayer.io/blog/supabase-db-advisors">GuardLayer</a>, reopened: CLI 3.0.0 &quot;contains lints 0001 to 0024&quot;. <a href="https://github.com/supabase/splinter/tree/main/lints">Linter list</a>, reopened: that check is 0028. Repo: the installed CLI 3.4.0 holds test 24&#39;s name and not 26 to 29.</td>
+<td><strong>Not covered locally.</strong> The catalogue test carries it.</td>
+</tr>
+<tr>
+<td>Lint 24 would flag a &quot;see every row&quot; rule</td>
+<td>—</td>
+<td>—</td>
+<td><a href="https://github.com/supabase/splinter/blob/main/lints/0024_rls_policy_always_true.sql">Linter source</a>, reopened: &quot;SELECT policies with <code>USING (true)</code> are intentionally excluded&quot;, and only for the website&#39;s logins.</td>
+<td>Moot after choosing the skip power.</td>
+</tr>
+<tr>
+<td>When the old keys stop working</td>
+<td>Early 2027 (notes an earlier draft said end of 2026)</td>
+<td>Early 2027</td>
+<td><a href="https://supabase.com/docs/guides/api/api-keys">API keys page</a>, reopened: &quot;deprecating the <code>anon</code> and <code>service_role</code> keys in early 2027&quot;; they &quot;stay valid until you disable them&quot;.</td>
+<td><strong>Early 2027.</strong> Switch them off by hand now.</td>
+</tr>
+<tr>
+<td>Pooler username for a custom login</td>
+<td>Snippet only</td>
+<td>Fetched</td>
+<td><a href="https://supabase.com/docs/guides/troubleshooting/tenant-or-user-not-found">Tenant or user not found</a>, reopened: &quot;the username is <code>[ROLE].[PROJECT-REF]</code>&quot;.</td>
+<td><strong>Confirmed.</strong></td>
+</tr>
+<tr>
+<td>Pooler refusing a new password briefly</td>
+<td>—</td>
+<td>Snippet only</td>
+<td><a href="https://supabase.com/kb/troubleshooting/fatal-password-authentication-failed">Password authentication failed</a>, reopened: &quot;The pooler may still use cached credentials briefly.&quot;</td>
+<td><strong>Confirmed.</strong> Add the retry to the connect check.</td>
+</tr>
+<tr>
+<td>What the account&#39;s short sign-in is</td>
+<td>Admin for a few minutes</td>
+<td>The same</td>
+<td><a href="https://supabase.com/docs/guides/troubleshooting/permission-denied-when-deleting-the-cli_login_postgres-role-808bae">Supabase troubleshooting</a>, reopened: &quot;only generated when the CLI runs a command against a linked project without a database password&quot;; &quot;set to expire within a few hundred seconds&quot;.</td>
+<td><strong>Agree.</strong></td>
+</tr>
+<tr>
+<td>Temporary access (option C)</td>
+<td>Preview, off by default</td>
+<td>—</td>
+<td><a href="https://supabase.com/docs/guides/platform/temporary-access">Temporary access</a>, reopened: &quot;disabled by default&quot;; needs &quot;Enforce SSL&quot;; Postgres 17.6.1.081 or later. <a href="https://supabase.com/changelog/46346-feature-preview-temporary-token-based-database-access">Changelog 46346</a>, reopened: &quot;We are enabling an experimental feature&quot;.</td>
+<td><strong>Agree.</strong> Not now.</td>
+</tr>
+<tr>
+<td>How the library posture check signs in</td>
+<td>The account&#39;s short sign-in, not the password</td>
+<td>The same</td>
+<td>Repo: it runs <code>supabase db query --remote</code>.</td>
+<td><strong>Agree.</strong></td>
+</tr>
+<tr>
+<td>Move the library posture check off the short sign-in</td>
+<td>—</td>
+<td>Yes</td>
+<td>Reasoning: that sign-in is the owner&#39;s account, which can already do everything.</td>
+<td><strong>Little gain</strong>; fix what the check counts instead.</td>
+</tr>
+<tr>
+<td>18 of 19 reader statements are scoped</td>
+<td>—</td>
+<td>Yes</td>
+<td>Repo: 14 statements in the accounts code, 5 in the marks code, all <code>prepare(…)</code>; one unscoped sweep.</td>
+<td><strong>B.</strong></td>
+</tr>
+<tr>
+<td>A Cloudflare token with D1 rights can read every reader row</td>
+<td>—</td>
+<td>Yes</td>
+<td><a href="https://developers.cloudflare.com/api/resources/d1/subresources/database/methods/query/">D1 query endpoint</a>, reopened: accepts a token with &quot;D1 Metadata Read&quot;, &quot;D1 Read&quot; or &quot;D1 Write&quot;.</td>
+<td><strong>B.</strong> Any such token on the laptop is a full reader of the accounts.</td>
+</tr>
+<tr>
+<td>A Cloudflare token can be limited to one D1 database</td>
+<td>Snippet</td>
+<td>Snippet</td>
+<td><a href="https://developers.cloudflare.com/fundamentals/api/reference/permissions/">Cloudflare permissions</a>, reopened: lists &quot;D1 Read&quot; and &quot;D1 Edit&quot; at account level only; neither it nor the query endpoint says anything about one database.</td>
+<td><strong>Not settled.</strong></td>
+</tr>
+<tr>
+<td>D1 has no row rules of its own</td>
+<td>Snippet</td>
+<td>Snippet (a third-party package page)</td>
+<td>Not found on any Cloudflare page. It follows from D1 being SQLite, which has no logins or rules.</td>
+<td><strong>Accepted, not proven from Cloudflare.</strong> The plan does not depend on it: step 5 protects reader rows in code either way.</td>
+</tr>
+<tr>
+<td>What the outside advice for per-user data is</td>
+<td>Scope each query to the user</td>
+<td>The same</td>
+<td><a href="https://api-security.owasp.org/editions/2023/en/0xa1-broken-object-level-authorization">OWASP API1</a>, reopened: check &quot;the logged-in user has access to perform the requested action on the record&quot;; &quot;Write tests&quot;; &quot;Do not deploy changes that make the tests fail.&quot;</td>
+<td><strong>Agree.</strong> Step 5&#39;s check and two-reader tests.</td>
+</tr>
+<tr>
+<td>Drop the GraphQL extension</td>
+<td>—</td>
+<td>Snippet</td>
+<td>Not reopened. Touches the web API setting the launch work owns.</td>
+<td><strong>Handed to the launch work.</strong></td>
+</tr>
+<tr>
+<td>Generated apps leaked through missing rules (the 2025 advisory)</td>
+<td>Snippet</td>
+<td>Snippet</td>
+<td>Not reopened; the official record page returned no text to either.</td>
+<td><strong>Illustration only</strong>, nothing rests on it.</td>
+</tr>
+<tr>
+<td>The backup&#39;s &quot;new table&quot; guard goes blind under a narrow login</td>
+<td>—</td>
+<td>—</td>
+<td><a href="https://www.postgresql.org/docs/17/infoschema-tables.html">Postgres information schema</a>, reopened: &quot;Only those tables and views are shown that the current user has access to&quot;. Repo: the guard reads that view.</td>
+<td><strong>Found by the checker.</strong> Fixed in step 3.</td>
+</tr>
+<tr>
+<td>Which login ends up owning objects a migration makes through the short sign-in</td>
+<td>—</td>
+<td>—</td>
+<td>No committed schema dump shows owners; no source found.</td>
+<td><strong>Not settled.</strong> Step 0, and the per-function revoke in step 1 makes the plan not depend on it.</td>
+</tr>
+</tbody></table></div>
+<h2>What stays unknown until someone runs it (step 0)?</h2>
+<p>Each is settled on the local copy (<code>supabase start</code>, then <code>psql</code> against the address <code>supabase status</code> prints) unless it says live. Nothing here reads a row of the list.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Unknown</th>
+<th>The check that settles it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Do the four list actions still work after the global function revoke?</td>
+<td>Apply the step 2 migration locally, then <code>make notify-db-test</code> (all 19 list tests must pass).</td>
+</tr>
+<tr>
+<td>Does <code>postgres</code> really carry the skip power, and does <code>service_role</code>?</td>
+<td><code>select rolname, rolsuper, rolbypassrls from pg_roles where rolname in (&#39;postgres&#39;,&#39;service_role&#39;,&#39;anon&#39;,&#39;authenticated&#39;);</code></td>
+</tr>
+<tr>
+<td>Can <code>postgres</code> create a login with the skip power here?</td>
+<td><code>create role probe_skip nologin bypassrls; drop role probe_skip;</code></td>
+</tr>
+<tr>
+<td>What rights do the website&#39;s logins and the secret key hold today, locally?</td>
+<td><code>select grantee, table_schema, table_name, privilege_type from information_schema.role_table_grants where table_schema in (&#39;public&#39;,&#39;notify&#39;) and grantee in (&#39;anon&#39;,&#39;authenticated&#39;,&#39;service_role&#39;);</code></td>
+</tr>
+<tr>
+<td>What do the advisors say before and after?</td>
+<td><code>supabase db advisors --type security --level info</code> (expect &quot;rules on, no rule written&quot; on all five tables, as information).</td>
+</tr>
+<tr>
+<td>Do the loader and the page-fixture tools run with only their new rights?</td>
+<td>Make <code>qul_loader</code> and <code>qul_reader</code> locally, then run each tool against the local copy signed in as its login, with made-up rows. A missing right (a sequence, the temporary table) shows up as an error.</td>
+</tr>
+<tr>
+<td>Does the backup run as <code>list_backup</code>, and does the new table guard still see every table?</td>
+<td>Make the login locally, point the backup&#39;s drill at it, add a made-up table to <code>notify</code>, and confirm the backup stops.</td>
+</tr>
+<tr>
+<td>Live: which login owns the tables and functions, and what rights the secret key holds on the live project</td>
+<td>The library posture check, widened as in step 3, run through the account&#39;s short sign-in. It reads only the catalogue.</td>
+</tr>
+<tr>
+<td>Live: does each new login connect through the pooler?</td>
+<td><code>node .claude/skills/secrets/scripts/db-connects.mjs --name &lt;each new address&gt;</code> after the owner sets the password.</td>
+</tr>
+</tbody></table></div>
+<h2>What else could we consider, and why is it not here?</h2>
+<ul>
+<li><strong>Shut the database to all but a few addresses.</strong> The owner decided on 2026-12-01 that it stays open to all.</li>
+<li><strong>A trigger that turns row rules on for every new table automatically.</strong> Supabase documents one (seen only as a search summary). The catalogue test catches the same mistake and also says which table, so the trigger adds a second place for the rule to live.</li>
+<li><strong>A &quot;nobody&quot; rule on every shut table.</strong> No rule already means no rows (above).</li>
+<li><strong>Have the website&#39;s server use the secret key.</strong> Nothing needs it, and it skips every rule.</li>
+</ul>
+<h2>What would change the answer?</h2>
+<ul>
+<li><strong>Readers&#39; data moving to Supabase.</strong> Then the row rules for signed-in readers stop being a footnote and become step 2.</li>
+<li><strong>Temporary access leaving preview</strong>, with encrypted-only connections turned on. Then C costs little more than B, and it removes the saved passwords entirely.</li>
+<li><strong>A tool that needs to write the list</strong> (an unsubscribe from the laptop, say). It would get its own login, not the backup&#39;s.</li>
+<li><strong>Step 0 showing the global function revoke breaks a list action.</strong> Then each function gets its own revoke and grant instead, which the step 1 check already requires.</li>
+</ul>
+<h2>What does this not settle?</h2>
+<ul>
+<li><strong>Whether the web API should be on.</strong> <code>supabase/config.toml</code> says it is off, while the live list&#39;s four actions depend on it. The App Store launch session owns that switch; this plan works either way, and moving the list actions to their own area (part of C) waits on it.</li>
+<li><strong>Whether a Cloudflare token can be limited to one D1 database.</strong> The permissions page does not say.</li>
+<li><strong>Which login owns objects that migrations create through the short sign-in.</strong> Step 0, live.</li>
+<li><strong>How often to change the four new passwords.</strong> That belongs to the secrets skill&#39;s schedule.</li>
+</ul>
+<h2>Where are the sources?</h2>
+<ul>
+<li>Research A: <a href="../research/2026-12-01-database-row-security-a-findings.md">findings</a> and <a href="../research/2026-12-01-database-row-security-a-design.md">design</a>.</li>
+<li>Research B: <a href="../research/2026-12-01-database-row-security-b-findings.md">findings</a> and <a href="../research/2026-12-01-database-row-security-b-design.md">design</a>.</li>
+<li>Every page re-opened by the checker is linked in the table above.</li>
+</ul>
+<h2>So what is being decided?</h2>
+<p><strong>Should each laptop tool get its own narrow login, so one leaked password no longer opens the whole email list?</strong></p>
+<ul>
+<li><strong>A.</strong> Tighten the rights and add the checks, and keep the one owner password in the tools.</li>
+<li><strong>B.</strong> Also give each tool its own narrow login and retire the saved owner password. <strong>Recommended.</strong></li>
+<li><strong>C.</strong> Also replace the tools&#39; passwords with short-lived sign-ins from the owner&#39;s account, once that feature leaves preview.</li>
+</ul>
+
+</main>
+</body>
+</html>

@@ -36,8 +36,10 @@
  *
  * RUN.
  *   node packages/etl/scripts/ingest-qul-supabase.mjs --pages --dry-run   # read cache, count, touch no db
- *   SUPABASE_DB_URL=... node .../ingest-qul-supabase.mjs --pages          # upsert the page map
- *   SUPABASE_DB_URL=... node .../ingest-qul-supabase.mjs --words --licence-cleared
+ *   make ingest-qul PAGES=1                                          # upsert the page map
+ *   make ingest-qul WORDS=1 LICENCE=1
+ *   It signs in as qul_loader (SUPABASE_QUL_LOADER_URL), which can read, add and update the
+ *   three library tables and nothing else; see scripts/lib/db-logins.mjs.
  *
  * A missing cache is news about this machine, not an error: the half is skipped and
  * exit stays 0, the same contract the ruler probe keeps. Populate the caches with the
@@ -45,7 +47,8 @@
  * real (non-dry-run) ingest.
  */
 import { execFileSync } from "node:child_process";
-import { findPsql } from "./lib/psql.mjs";
+import { findPsql, psqlEnv } from "./lib/psql.mjs";
+import { loginAddress } from "../../../scripts/lib/db-logins.mjs";
 import { existsSync, readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -71,7 +74,7 @@ const CACHE = {
 const LEDGER = join(REPO, "docs/validation/ledger.json");
 const LICENCE_CHECK = "qul-held-copy-licensed-and-offbundle";
 
-const DB_URL = process.env.SUPABASE_DB_URL || "";
+const DB = loginAddress("loader");
 
 function die(msg) {
   console.error(`ingest-qul-supabase — ${msg}`);
@@ -81,9 +84,9 @@ function die(msg) {
 /** Run a batch of SQL against the database over psql (numbers-only, safe to log). */
 function psqlExec(sql) {
   if (DRY) return;
-  if (!DB_URL) die("set SUPABASE_DB_URL to a Postgres connection string (or pass --dry-run)");
-  execFileSync(findPsql(), [DB_URL, "-v", "ON_ERROR_STOP=1", "-q", "-f", "-"], {
-    env: { ...process.env, PGSSLMODE: process.env.PGSSLMODE || "require" }, // never talk to the store unencrypted
+  if (!DB.address) die(`${DB.error} (Or pass --dry-run.)`);
+  execFileSync(findPsql(), ["-X", "-v", "ON_ERROR_STOP=1", "-q", "-f", "-"], {
+    env: psqlEnv(DB.address), // the address goes in psql's environment; encrypted unless it is this laptop
     input: sql,
     stdio: ["pipe", "inherit", "inherit"],
   });

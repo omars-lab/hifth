@@ -17,6 +17,7 @@
 import { execFileSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { LOGINS } from "../../../../scripts/lib/db-logins.mjs";
 
 const API = "https://api.cloudflare.com/client/v4";
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
@@ -137,8 +138,10 @@ export async function firstUpload({
   else yes("the sign-in code is on main");
 
   say("Saved on this laptop");
-  if (env.SUPABASE_DB_URL) yes("SUPABASE_DB_URL (for make hifth-app-list-count)");
-  else say("  ! SUPABASE_DB_URL not saved; only make hifth-app-list-count needs it, not the upload");
+  for (const [l, use] of [[LOGINS.counter, "make hifth-app-list-count"], [LOGINS.backup, "the nightly copy of the list"]]) {
+    if (env[l.name]) yes(`${l.name} (the ${l.login} login, for ${use})`);
+    else say(`  ! ${l.name} not saved; only ${use} needs it, not the upload (make env-set NAME=${l.name})`);
+  }
 
   say("Not checked here (needs the database password): the email list's tables pushed to the real Supabase project, and the site key's hash stored there. The owner confirms.");
   say(ready ? "✓ ready for the first upload: make hifth-app-publish ARGS=--no-carry, by the owner, from a clean copy of main." : "✗ not ready for the first upload yet.");

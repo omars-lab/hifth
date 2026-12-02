@@ -9,14 +9,15 @@
  *
  * The word text is text-bearing and flows store -> gitignored fixture directly,
  * NEVER a tracked file. This script carries no Qur'an text, so gate:scripture /
- * gate:notext stay green. The store is reached with SUPABASE_DB_URL from the
+ * gate:notext stay green. The store is reached as qul_reader (SUPABASE_QUL_READER_URL) from the
  * environment (via `dotenvx run --`), handed to psql, never printed.
  *
  * RUN:
  *   dotenvx run -- node packages/etl/scripts/qul-page-fixtures-all.mjs
  */
 import { execFileSync } from "node:child_process";
-import { findPsql } from "./lib/psql.mjs";
+import { findPsql, psqlEnv } from "./lib/psql.mjs";
+import { loginAddress } from "../../../scripts/lib/db-logins.mjs";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,13 +26,12 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, "..", "..", "..");
 const OUT_DIR = join(REPO, "apps/web/dev-fixtures");
 
-const DB_URL = process.env.SUPABASE_DB_URL || "";
-if (!DB_URL) {
-  console.error(
-    "qul-page-fixtures-all — set SUPABASE_DB_URL (via `dotenvx run --`). Not printing it.",
-  );
+const DB = loginAddress("reader");
+if (!DB.address) {
+  console.error(`qul-page-fixtures-all — ${DB.error}`);
   process.exit(1);
 }
+const DB_URL = DB.address;
 
 // One query: every page's lines-and-words as a single-line JSON, one row per page.
 // Two columns, tab-separated (the JSON text carries no tabs). Same shape the
@@ -73,10 +73,11 @@ from generate_series(1,604) as p(page)
 order by p.page;
 `;
 
+const PSQL_ENV = psqlEnv(DB_URL); // the address goes in psql's environment, never its command line
 let out;
 try {
-  out = execFileSync(findPsql(), [DB_URL, "-t", "-A", "-X", "-q", "-F", "\t", "-c", SQL], {
-    env: { ...process.env, PGSSLMODE: process.env.PGSSLMODE || "require" }, // never talk to the store unencrypted
+  out = execFileSync(findPsql(), ["-t", "-A", "-X", "-q", "-F", "\t", "-c", SQL], {
+    env: PSQL_ENV,
     encoding: "utf8",
     maxBuffer: 512 * 1024 * 1024,
   });

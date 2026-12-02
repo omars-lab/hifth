@@ -94,6 +94,10 @@ The steps below are the ones no single row holds.
 - **The owner's iPad on the cable**, for the walk checks that only the real iPad can answer
   (most of the open pitch faults wait on it; see "The current numbers" below).
 - **The owner's answers to the open settings questions** on the pitch path (`make issues PITCH=1`).
+- **Tailscale on the iPad**, for walking the iPad together (`walk-the-ipad-together`). Checked
+  2026-12-01: the laptop has it and is signed in; no iPad is on the private network yet.
+- **The iPad on its side, on the cable**, for the one feature-check card the simulator cannot
+  stand in for (`feature-links-hub`). Checked 2026-12-01: the iPad is not connected to the laptop.
 
 # Measuring Success
 
@@ -112,7 +116,7 @@ The first one is the main measure. The other three explain why it passes or fail
 
 | Measure | Value | As of |
 |---|---|---|
-| Pitch walk steps passing on the iPad | **14 of 14** a machine can check, in the iPad simulator on its side, in one run (`make pitch-walk`, 45 seconds); 2 steps are by hand; not yet walked on the owner's own iPad. Walked again 2026-11-14 with the checks that ask the window for one page or two: 14 of 14 on the iPad mini on its side (one page) and the 13-inch iPad Pro on its side (two pages) | 2026-11-14 |
+| Pitch walk steps passing on the iPad | **14 of 14** a machine can check, in the iPad simulator on its side, in one run (`make pitch-walk`, 45 seconds); 2 steps are by hand; not yet walked on the owner's own iPad. Walked again 2026-11-14 with the checks that ask the window for one page or two: 14 of 14 on the iPad mini on its side (one page) and the 13-inch iPad Pro on its side (two pages). Walked again 2026-12-01: 14 of 14 on the 13-inch iPad Pro (M4) simulator on its side; and every link the app answers (26 cards on the features page) opens where it says in that simulator, 26 of 26 (`make feature-check`) | 2026-12-01 |
 | Pitch walk steps passing on the iPhone | **14 of 14** a machine can check, in the iPhone 17 simulator, upright and on its side (`make pitch-walk ON="iPhone 17"`, `UPRIGHT=1`); one page; each note shows The Study Quran's commentary before any scroll (upright, a card at the foot with the translation cut to two lines; on its side, standing beside the page), no line of the verse under the note, and on its side no line under the bars at the foot either (they step aside while the note stands beside the page; steps 3 and 4 walked again 2026-11-14); which way stays is the open decisions phone-note-lead and phone-note-sideways (docs/decisions/phone-note.md) | 2026-11-14 |
 | Pitch steps passing in the browser (`make pitch-script`) | **14 of 14** a browser can check, in Safari's and Chrome's engines; 2 steps are by hand | 2026-11-09 |
 | Open faults on the pitch path | **12** (`make issues PITCH=1`): 9 open (8 the agent's, most of them waiting on the owner's iPad on the cable or the owner's answer to a setting), 2 waiting on a real iPhone or the Mac install, 1 by-hand check | 2026-11-28 |

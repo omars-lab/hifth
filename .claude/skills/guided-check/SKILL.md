@@ -77,7 +77,12 @@ make app-device-install DEVICE="$HIFTH_IPAD"
 A build that writes its own log for this check (a throwaway probe, say) is installed the same way.
 It writes into the app's `Documents/<its folder>/`, so `ALSO=` can bring the log back.
 
-In the simulator: `make app-run`, then `SIM=1` in place of `DEVICE=` everywhere below.
+In the simulator: `make app-run`, then `SIM=<simulator id>` in place of `DEVICE=` everywhere below
+(`xcrun simctl list devices booted` lists them). `SIM=1` works only when one simulator is booted;
+with several it refuses rather than let Apple pick one. The card goes in as the app starts
+(`HIFTH_LINKS`), because the iOS 18.5 simulator asks "Open in 'Hifth'?" on every link sent the
+usual way, and nothing answers that question. If that question is already on the screen from an
+earlier link, restart the simulator once.
 
 ## How do I send it?
 
@@ -150,7 +155,7 @@ xcrun devicectl device copy from --device "$HIFTH_IPAD" --domain-type appDataCon
 | script | what it does | reach for it when | command |
 | --- | --- | --- | --- |
 | `scripts/check-card.mjs link` | prints the card's link, and names any step that asks for a note | checking a card's wording and length before sending it | `node .claude/skills/guided-check/scripts/check-card.mjs link --file .claude/skills/guided-check/checks/<name>.json` |
-| `make check-card` (`check-card.mjs send`) | sends the card to the iPad (`DEVICE=`) or the booted simulator (`SIM=1`) | every guided check | `make check-card FILE=… DEVICE="$HIFTH_IPAD"` |
+| `make check-card` (`check-card.mjs send`) | sends the card to the iPad (`DEVICE=`) or a simulator (`SIM=<its id>`, or `SIM=1` when only one is booted) | every guided check | `make check-card FILE=… DEVICE="$HIFTH_IPAD"` |
 | `make check-answers` (`check-card.mjs answers`) | copies the answers into `native/shots/checks/` and sums each one up; `ALSO=` copies one more folder from the app's data | after the owner says they've answered | `make check-answers DEVICE="$HIFTH_IPAD" ALSO=Documents/<folder>` |
 | `scripts/check-card.test.mjs` | tests the script against stand-ins for Apple's tools, with no device | after changing the script; the push check runs it too | `node --test .claude/skills/guided-check/scripts/check-card.test.mjs` |
 
