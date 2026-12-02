@@ -45,7 +45,7 @@ changes together and asked whether a call from the site could land.
 At first the two database changes that made the list were edited in place, since they had never
 been pushed. On 2026-11-29 the owner pushed them to the real project as they were, with the
 functions still in `public`. An edit to them would now never run there, so on 2026-12-01 they were
-put back as pushed and a new change, `supabase/migrations/20261201000001_notify_api.sql`, moves the
+put back as pushed and a new change, `supabase/migrations/20261202000001_notify_api.sql`, moves the
 four functions with `alter function … set schema` and sets their rights again.
 
 ## How it was tried

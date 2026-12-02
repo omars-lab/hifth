@@ -2404,7 +2404,7 @@
     {
       "id": "database-row-security",
       "question": "Should each laptop tool get its own narrow login, so one leaked password no longer opens the whole email list?",
-      "status": "open",
+      "status": "decided",
       "options": [
         {
           "id": "A",
@@ -2412,7 +2412,7 @@
         },
         {
           "id": "B",
-          "label": "Also give each tool its own narrow login and retire the saved owner password (recommended)"
+          "label": "Also give each tool its own narrow login and retire the saved owner password"
         },
         {
           "id": "C",
@@ -2426,7 +2426,10 @@
       "related": [
         "notify-list-store",
         "sign-in-accounts-home"
-      ]
+      ],
+      "decided": "B",
+      "by": "omar",
+      "date": "2026-12-01"
     }
   ]
 }

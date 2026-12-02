@@ -21,3 +21,17 @@ test("the sheet lists each code once, then one line for the setting holding only
   assert.equal(setting, `SIGN_IN_INVITES=${await inviteHash(codes[0])},${await inviteHash(codes[1])}`);
   for (const code of codes) assert.ok(!setting.includes(code));
 });
+
+test("--dev makes developers' keys: one by default, and the line for the dev setting", async () => {
+  assert.deepEqual(countFrom(["--dev"]), { count: 1, dev: true });
+  assert.deepEqual(countFrom(["--dev", "--count", "3"]), { count: 3, dev: true });
+  assert.deepEqual(countFrom(["--count", "3", "--dev"]), { count: 3, dev: true });
+  assert.ok(countFrom(["--dev", "--dev"]).error);
+  const keys = ["0a1b-2c3d-4e5f-6g7h"];
+  const text = await sheet(keys, { dev: true });
+  assert.equal(text.split(keys[0]).length, 2);
+  assert.match(text, /dev@hifth\.app/);
+  const setting = text.split("\n").find((line) => line.startsWith("SIGN_IN_DEV_TOKENS="));
+  assert.equal(setting, `SIGN_IN_DEV_TOKENS=${await inviteHash(keys[0])}`);
+  assert.ok(!text.includes("SIGN_IN_INVITES="));
+});

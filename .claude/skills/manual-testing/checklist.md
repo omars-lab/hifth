@@ -232,6 +232,13 @@ Two ways to open the app: this laptop, `make pitch` then `http://localhost:7122/
     and say whether a hafiz would really mix them up. Right: most are genuine look-alikes; every
     verdict, right or wrong, is kept. Why not a machine: whether two verses are confusable is a
     hafiz's judgement (30 to 45 minutes). Steps in the ledger: `edge-spot-audit`.
+31. **A developer key typed into the app on a real device.** Once you have made the keys, set
+    them on hifth.app and uploaded it: type one key into the Developer key box in the info
+    panel and press the button, close and reopen the app, then try Delete my account. Right:
+    signed in to the shared account, still signed in after reopening, and delete refused. Why
+    not a machine: only the real site with real keys set proves it end to end, and only you
+    make and set the keys (sign-in question 23). Steps in the ledger:
+    `dev-key-signs-in-on-device`.
 
 ## Done
 

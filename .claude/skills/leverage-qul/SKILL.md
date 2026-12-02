@@ -137,7 +137,7 @@ line's own login (the `hifth` profile), so none of these needs a database passwo
 
 | Script | What it does | When to reach for it | Command |
 | --- | --- | --- | --- |
-| `scripts/qul-store.mjs posture` | Fails if the store has drifted open: a table without row rules, any right for the public roles (now or for later tables), a sign-up, a stored file, unencrypted connections allowed, or live settings that differ from `supabase/config.toml`. Reports the address allow-list without failing on it | After any change to the store's settings or migrations, and before trusting a store you have not looked at lately | `make qul-store-check` |
+| `scripts/qul-store.mjs posture` | Fails if the database has drifted open. It asks the live project what `supabase/tests/catalogue.test.sql` asks the local copy, across both our schemas: a table without row rules or not holding its owner to them, any right a key (the website's two or the secret one) holds on a table, a website function `supabase/web-callable.json` does not name, a function the secret key can run, rights for things made later, an owner other than `postgres`; plus a sign-up, a stored file, unencrypted connections allowed, or live settings that differ from `supabase/config.toml`. Reports the address allow-list without failing on it. `--local --workdir <dir>` asks a local copy the database questions only | After any change to the store's settings or migrations, before `db push`, and before trusting a store you have not looked at lately | `make qul-store-check` (live); `node .claude/skills/leverage-qul/scripts/qul-store.mjs posture --local --workdir <folder with a started copy>` |
 | `scripts/qul-store.mjs fingerprint` | Row count and one hash over every row, per table, in key order. Prints numbers and hashes only | To pin what a store holds before and after a change | `make qul-store-fingerprint [PROFILE=…] [WORKDIR=…]` |
 | `scripts/qul-store.mjs load` | Loads a data-only backup into an empty store in one transaction, then fingerprints it. Refuses a store that has rows | Filling a new store from a backup | `make qul-store-load BACKUP=<file.sql>` |
 | `scripts/qul-store.mjs compare` | Fingerprints two stores and fails unless every table matches | After a load, to prove the new store holds exactly the old one's rows | `make qul-store-compare FROM_PROFILE=<name> FROM_WORKDIR=<dir>` |
@@ -146,11 +146,17 @@ line's own login (the `hifth` profile), so none of these needs a database passwo
 project to use; the link is kept in its git-ignored `supabase/.temp`. The old store's link is
 kept outside the repo, at `~/.supabase/workdirs/hifth-old-store`, until that project is deleted.
 
-**Never preview a settings push without answering no.** The settings push asks "[Y/n]" per
-part and counts an empty answer as yes, so a "preview" with no input pushes the file live. Pipe
-the answers in: `printf 'n\nn\nn\nn\n' | supabase --profile ~/.supabase/profiles/hifth.yaml config push`.
-It also prints the project's id, which must not be copied anywhere. Why:
+**Preview settings with `config diff`, never with a push.** Before version 3.4 of the command
+line, the settings push counted an empty answer as yes, so a "preview" with no input pushed the
+file live. Since 3.4 (2026-12-02) the push no longer reads piped answers at all, and the
+read-only preview is its own command:
+`supabase --profile ~/.supabase/profiles/hifth.yaml config diff`. The store check uses it. It
+prints the project's id, which must not be copied anywhere. Why:
 `docs/issues/supabase-config-push-answers-yes.md`.
+
+**Questions to the live store say `--read-only`.** Since 3.4 the command line refuses any other
+statement from an agent until someone confirms it; a read-only one runs in a read-only
+transaction and needs no confirmation. The store check sends its questions that way.
 
 ## The guardrails
 

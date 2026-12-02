@@ -52,6 +52,9 @@ extension SignIn {
             store.clear()
             return (nil, nil)
         }
+        // The shared developer account (question ㉓) belongs to no Apple user, so there is no one
+        // to ask about; it ends on its own date.
+        if saved.appleUser == devUser { return (saved, nil) }
         switch await check?.standing(of: saved.appleUser) ?? .unknown {
         case .allowed, .unknown:
             return (saved, nil)

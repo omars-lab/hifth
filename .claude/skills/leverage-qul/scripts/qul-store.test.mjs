@@ -17,12 +17,18 @@ import { fileURLToPath } from "node:url";
 import {
   TABLES,
   compareFingerprints,
-  POSTURE_SQL,
+  LIST_FUNCTIONS,
+  LIST_SCHEMA,
+  configDiffProblems,
+  sslEnforced,
   configProblems,
   fingerprintSql,
   folder,
   parseQueryOutput,
   postureProblems,
+  postureSql,
+  queryFailure,
+  readQueryArgs,
 } from "./qul-store.mjs";
 
 const CONFIG = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "supabase", "config.toml");
@@ -54,11 +60,15 @@ test("two stores match only when every table has the same count and the same row
   assert.match(compareFingerprints(fp(3, "aa"), fp(3, "aa").slice(1))[0], /missing on the new store/);
 });
 
-const UP_TO_DATE = ["API", "Auth", "DB", "Storage"].map((s) => `Remote ${s} config is up to date.`).join("\n");
+// What `supabase config diff --output-format json` prints (version 3.4), with a made-up reference.
+const diff = (changes) =>
+  "Target: project hifth.app (abcdefghijklmnopqrst) · production\n" +
+  JSON.stringify({ schema_version: 1, target: { project_ref: "abcdefghijklmnopqrst" }, changes, masked: [] });
+const SAME = diff([]);
 
 test("a closed store has no posture problems", () => {
   const rows = [{ check_name: "sign-ups", found: 0 }, { check_name: "tables without row rules", found: "0" }];
-  assert.deepEqual(postureProblems({ rows, sslText: "SSL is being enforced.", configText: UP_TO_DATE }), []);
+  assert.deepEqual(postureProblems({ rows, sslText: "SSL is being enforced.", configText: SAME }), []);
 });
 
 test("each way a store can drift open is reported", () => {
@@ -66,12 +76,33 @@ test("each way a store can drift open is reported", () => {
   const problems = postureProblems({
     rows,
     sslText: "SSL is *NOT* being enforced.",
-    configText: UP_TO_DATE.replace("Remote Auth config is up to date.", "Updating Auth service with config"),
+    configText: diff([{ path: ["auth", "enable_signup"], class: "update", declared: true, local: false, remote: true }]),
   });
   assert.deepEqual(problems, [
     "rights the public roles hold on tables: 4",
     "unencrypted connections are allowed",
-    "live Auth settings differ from supabase/config.toml",
+    "live setting auth.enable_signup is true, supabase/config.toml says false",
+  ]);
+});
+
+test("a live setting our file does not name is not drift; one it names is", () => {
+  const configText = diff([
+    { path: ["db", "ssl_enforcement", "enabled"], class: "remote_only", declared: false, local: null, remote: true },
+    { path: ["db", "pooler", "max_client_conn"], class: "update", declared: true, local: 100, remote: 200 },
+  ]);
+  assert.deepEqual(configDiffProblems(configText), [
+    "live setting db.pooler.max_client_conn is 200, supabase/config.toml says 100",
+  ]);
+});
+
+test("a setting whose value is text is named but its value is not printed", () => {
+  const configText = diff([{ path: ["auth", "site_url"], class: "update", declared: true, local: "a", remote: "b" }]);
+  assert.deepEqual(configDiffProblems(configText), ["live setting auth.site_url differs from supabase/config.toml"]);
+});
+
+test("a settings preview that cannot be read fails the check instead of passing it", () => {
+  assert.deepEqual(configDiffProblems("Remote API config is up to date."), [
+    "the live settings could not be compared with supabase/config.toml (the preview printed no JSON)",
   ]);
 });
 
@@ -100,9 +131,13 @@ test("the Data API may be on only when it shows the list's schema and nothing el
 });
 
 test("the store check counts anything in the list's schema beyond its four functions", () => {
-  assert.match(POSTURE_SQL, /tables or views in the list''s schema/);
-  assert.match(POSTURE_SQL, /functions in the list''s schema beyond its four/);
-  assert.match(POSTURE_SQL, /rights the signed-in role holds in the list''s schema/);
+  const sql = postureSql();
+  assert.match(sql, /tables or views in the list''s schema/);
+  assert.match(sql, /functions in the list''s schema beyond its four/);
+  assert.equal(LIST_SCHEMA, "notify_api");
+  for (const f of LIST_FUNCTIONS) assert.ok(sql.includes(`'${f}'`), `${f} is one of the four`);
+  // A right for a signed-in visitor is caught by the web-callable.json check: none is listed.
+  assert.deepEqual(Object.keys(WEB_CALLABLE.authenticated ?? {}), []);
 });
 
 test("the settings check catches the defaults Supabase writes into a new settings file", () => {
@@ -133,20 +168,90 @@ test("the old email sign-up name no longer counts as off (version 3 renamed it)"
 
 test("every building script that talks to the store asks for an encrypted connection", () => {
   // The store refuses unencrypted connections; the scripts ask for encryption too, so a store
-  // whose setting drifted back would still not be spoken to in the clear.
+  // whose setting drifted back would still not be spoken to in the clear. Each gets psql's
+  // settings from psqlEnv, which asks for encryption for anything but this laptop
+  // (packages/etl/scripts/lib/psql.test.mjs holds that).
   const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
   for (const name of ["qul-page-fixture.mjs", "qul-page-fixtures-all.mjs", "ingest-qul-supabase.mjs"]) {
     const src = readFileSync(join(ROOT, "packages", "etl", "scripts", name), "utf8");
-    const calls = src.split('execFileSync(findPsql()').slice(1);
+    const calls = src.split("execFileSync(findPsql()").slice(1);
     assert.ok(calls.length > 0, `${name} still calls psql`);
     for (const call of calls) {
-      assert.match(call.slice(0, 400), /PGSSLMODE: process\.env\.PGSSLMODE \|\| "require"/, `${name} asks for encryption`);
+      assert.match(call.slice(0, 400), /env: (?:psqlEnv\(DB\.address\)|PSQL_ENV),/, `${name} runs psql with psqlEnv's settings`);
     }
+    if (!src.includes("env: psqlEnv(")) assert.match(src, /const PSQL_ENV = psqlEnv\(/, `${name} builds PSQL_ENV from psqlEnv`);
   }
+});
+
+// The live check asks the project the same questions supabase/tests/catalogue.test.sql asks the
+// local copy: our three schemas, the secret key as well as the website's two, and the
+// website's functions read from the one list in supabase/web-callable.json.
+const WEB_CALLABLE = JSON.parse(readFileSync(join(dirname(CONFIG), "web-callable.json"), "utf8"));
+
+test("the posture check covers our three schemas and every key, the secret one too", () => {
+  const sql = postureSql();
+  assert.match(sql, /in \('public', 'notify', 'notify_api'\)/);
+  assert.doesNotMatch(sql, /in \('public', 'notify'\)/, "no check left looking at two schemas only");
+  for (const role of ["anon", "authenticated", "service_role"]) assert.ok(sql.includes(`'${role}'`), `${role} is checked`);
+  for (const check of ["not held to their row rules", "the secret key can run", "no fixed search path", "owned by someone other than"]) {
+    assert.ok(sql.includes(check), `checks ${check}`);
+  }
+  assert.doesNotMatch(sql, /select \*/);
+});
+
+test("the posture check takes the website's functions from web-callable.json", () => {
+  const sql = postureSql();
+  for (const name of Object.keys(WEB_CALLABLE.anon)) assert.ok(sql.includes(`('anon', '${name}')`), `${name} allowed`);
+  const madeUp = postureSql({ anon: { "public.made_up(text)": "x" }, authenticated: {} });
+  assert.ok(madeUp.includes("('anon', 'public.made_up(text)')"));
+  assert.ok(!madeUp.includes("('anon', 'notify_api.notify_add"), "only the list given is allowed");
 });
 
 test("a folder given as ~/... is read from the home folder", async () => {
   const { homedir } = await import("node:os");
   assert.equal(folder("~/.supabase/workdirs/x"), join(homedir(), ".supabase", "workdirs", "x"));
   assert.equal(folder("/tmp/a~b"), "/tmp/a~b");
+});
+
+// Version 3.4 of the Supabase command line (2026-12-02) refuses any statement against the live
+// project from an agent unless it says --read-only; the posture check died before asking a thing.
+test("the store's questions to the live project are read-only, so they need no confirmation", () => {
+  const args = readQueryArgs("select 1");
+  assert.deepEqual(args, ["db", "query", "--remote", "--read-only", "select 1"]);
+});
+
+// The command line's refusal quotes the project's reference, which never reaches a chat or a log.
+test("a refused question fails with one short line that names the fix, not the project", () => {
+  const ref = "abcdefghijklmnopqrst";
+  const err = Object.assign(new Error("Command failed: supabase ... select 1"), {
+    status: 1,
+    stdout: JSON.stringify({
+      target: { kind: "linked", project_ref: ref },
+      _tag: "Error",
+      error: { code: "HostedMutationConsentRequiredError", message: `Confirmation required (target: ${ref}).` },
+    }),
+    stderr: `Target: project hifth.app (${ref}) · production\n`,
+  });
+  const line = queryFailure(err);
+  assert.ok(!line.includes(ref), "the reference is left out");
+  assert.ok(!line.includes("\n"), "one line");
+  assert.match(line, /HostedMutationConsentRequiredError/);
+  assert.match(line, /supabase --version|--read-only/);
+});
+
+test("a failure the command line did not explain still fails, with its exit status", () => {
+  const line = queryFailure(Object.assign(new Error("boom"), { status: 7, stdout: "", stderr: "" }));
+  assert.match(line, /exit 7/);
+});
+
+// Version 3.4 answers an agent in JSON, not the sentence; the check read "NO" while live refused
+// unencrypted connections (2026-12-02).
+test("the encryption setting is read from the command line's JSON reply as well as its sentence", () => {
+  const json = (on) => `Target: x\n{"currentConfig":{"database":${on}},"appliedSuccessfully":true}`;
+  assert.equal(sslEnforced(json(true)), true);
+  assert.equal(sslEnforced(json(false)), false);
+  assert.equal(sslEnforced("SSL is being enforced."), true);
+  assert.equal(sslEnforced("SSL is *NOT* being enforced."), false);
+  assert.equal(sslEnforced("something else"), false);
+  assert.deepEqual(postureProblems({ rows: [], sslText: json(true), configText: SAME }), []);
 });

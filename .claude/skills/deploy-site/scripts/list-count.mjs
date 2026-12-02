@@ -7,9 +7,10 @@
  *   make hifth-app-list-count ARGS=--local  the copy on this laptop
  *
  * Asks the list's Supabase database for two counts: people who pressed the button in
- * the confirm email, and people still waiting to. The real list needs SUPABASE_DB_URL
- * (the database's address, password included), saved encrypted and loaded by dotenvx
- * (the make target does). --local asks `supabase status` for the local copy instead;
+ * the confirm email, and people still waiting to. It signs in as list_counter, a login that
+ * can run notify.list_counts() and nothing else: it cannot read a single address. Its saved
+ * address is SUPABASE_LIST_COUNTER_URL, loaded by dotenvx (the make target does); see
+ * scripts/lib/db-logins.mjs. --local asks `supabase status` for the local copy instead;
  * SUPABASE_WORKDIR names the folder to ask in, when it is not this repo.
  * Needs psql: on PATH, or Homebrew's libpq.
  */
@@ -17,10 +18,13 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { loginAddress } from "../../../../scripts/lib/db-logins.mjs";
+import { pgEnvFrom } from "../../../../packages/etl/scripts/lib/psql.mjs";
+
+export { pgEnvFrom };
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
-export const QUERY =
-  "select json_build_object('confirmed', count(*) filter (where confirmed_at is not null), 'waiting', count(*) filter (where confirmed_at is null)) from notify.people";
+export const QUERY = "select json_build_object('confirmed', confirmed, 'waiting', waiting) from notify.list_counts()";
 
 /**
  * The two counts from psql's answer, or an error. Anything shaped other than one line
@@ -44,29 +48,6 @@ export function countFrom(text) {
   return { confirmed: answer.confirmed, waiting: answer.waiting };
 }
 
-/**
- * psql's own settings from a postgres:// address, so the password goes to psql in its
- * environment and never on a command line another program could read.
- */
-export function pgEnvFrom(address) {
-  let u;
-  try {
-    u = new URL(address);
-  } catch {
-    return null;
-  }
-  if (u.protocol !== "postgresql:" && u.protocol !== "postgres:") return null;
-  const local = u.hostname === "127.0.0.1" || u.hostname === "localhost";
-  return {
-    PGHOST: u.hostname,
-    PGPORT: u.port || "5432",
-    PGUSER: decodeURIComponent(u.username),
-    PGPASSWORD: decodeURIComponent(u.password),
-    PGDATABASE: u.pathname.replace(/^\//, "") || "postgres",
-    PGSSLMODE: local ? "disable" : "require",
-  };
-}
-
 function psqlPath() {
   const onPath = spawnSync("which", ["psql"], { encoding: "utf8" });
   if (onPath.status === 0) return onPath.stdout.trim();
@@ -86,11 +67,10 @@ function localAddress() {
 
 function main(argv) {
   const local = argv.includes("--local");
-  const address = local ? localAddress() : process.env.SUPABASE_DB_URL;
+  const found = local ? { address: localAddress() } : loginAddress("counter");
+  const address = found.address;
   if (!address) {
-    console.log(local
-      ? "✗ no local Supabase is running here (supabase start)."
-      : "✗ SUPABASE_DB_URL is not loaded. Run this through make hifth-app-list-count, which loads the saved keys; the owner adds the key once (manage-database skill).");
+    console.log(local ? "✗ no local Supabase is running here (supabase start)." : `✗ ${found.error}`);
     return false;
   }
   const pg = pgEnvFrom(address);
@@ -109,7 +89,7 @@ function main(argv) {
   });
   if (r.status !== 0) {
     // psql's own words can name the host; say only that it failed.
-    console.log("✗ the database did not answer. Is the list's table made yet? (supabase/migrations, manage-database skill)");
+    console.log("✗ the database did not answer. Is the count function made there yet, and the list_counter login turned on? (supabase/migrations, manage-database skill)");
     return false;
   }
   const { confirmed, waiting, error } = countFrom(r.stdout);

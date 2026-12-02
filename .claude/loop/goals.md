@@ -1,0 +1,281 @@
+# Move the three goals forward, count, and stop when it stops paying
+
+*The question this page answers: what does a session do, pass after pass, to move Hifth's goals,
+how does it know a pass moved anything, and when does it stop?*
+
+*Written 2026-12-02, when the owner asked for one loop prompt holding every session's open
+tasks. It replaces four sessions' task lists: after this page, the open work lives here, on the
+goal pages and in the backlog, and nowhere else.*
+
+Paste everything under **The prompt** into `/loop` with no interval, so the session sets its own
+pace. This page is meant to be enough on its own for a session with no memory of the last one.
+
+Two older loop pages still hold the detail for their own kind of pass, and this page points at
+them instead of repeating them: `.claude/loop-prompts/operational-readiness.md` (a launch pass)
+and `.claude/loop-prompts/walk-and-fix.md` (walking the app and fixing what the walk finds).
+
+## The short version
+
+1. **Count**, cheaply: the quick counts every pass, the slow ones only when due (below). Never
+   copy a number from this page.
+2. **Pick** the free task that moves a goal's main number most for the effort, the pitch first.
+3. **Do it**, test first, in the worktree that already carries that work.
+4. **Write it down** the same turn: the goal page, the backlog row, `docs/tasks/done.md`, and one
+   line in `.claude/loop/passes.md`.
+5. **Check the stop rules.** If one holds, stop the loop and give the owner one list.
+
+```mermaid
+flowchart TD
+  count["Count each goal's numbers<br/>with its commands"] --> pick["Pick the free task that moves<br/>a main number most for the effort"]
+  pick --> free{"Anything free<br/>to build?"}
+  free -- "no, all waits on the owner or a device" --> check["Run the cheap check on each block:<br/>is it really still blocked?"]
+  check --> stop["STOP: one list for the owner,<br/>most work freed first"]
+  free -- "yes" --> build["Test first, then the fix,<br/>in the worktree that carries the work"]
+  build --> record["Same turn: goal page, backlog row,<br/>done.md, one line in passes.md"]
+  record --> rules{"Did a number move or a row close,<br/>in this pass or the last?"}
+  rules -- "yes" --> count
+  rules -- "no, two passes in a row" --> stop
+```
+
+## The three goals
+
+Each has its own page in `.claude/goals/`. Read the page before working on its goal; the page,
+not this summary, is the record.
+
+| Goal | In one line | Its main number | Page |
+|---|---|---|---|
+| **The pitch** (first) | A demo good enough to show The Study Quran's team, so they want to work with us: a few verses done beautifully on the iPad, their commentary beside the scripture, shown privately | Pitch walk steps passing **on the owner's real iPad** (the simulator already passes) | `study-quran-pitch.md` |
+| **The App Store launch** (beside it) | Hifth in the store for iPad, iPhone and Mac, and able to hear about and fix a problem within days | Open launch rows that would stop an upload or a review | `app-store-launch.md` |
+| **hifth.app** | The front page, the app at /read, and the Mac-app email list, live and working | How many of its five "done looks like" lines hold on the live site | `hifth-app.md` |
+
+The pitch comes first when two free tasks are otherwise equal. A task that serves no goal waits
+unless the owner asks for it.
+
+## How to count (step 1 of every pass)
+
+Write each new number and today's date into the goal page's "The current numbers" table. A
+command that fails or cannot run is written down as "could not run", never as a pass.
+
+**Do not rerun everything every pass.** That is the waste the stop rules count.
+
+- **Every pass (seconds):** `make issues PITCH=1`, `make issues LAUNCH=1`, `make goals`,
+  `pnpm gate:decisions`.
+- **The goal this pass worked on:** the commands in its table that measure what the pass changed.
+- **The slow ones** (the pitch walk, the feature check, the release run, the restore check,
+  start-up time, the full push checks): only when what they measure changed, or when the last
+  reading on the goal page is older than the "good" age in the table. Otherwise carry the last
+  reading forward with its own date.
+
+<details>
+<summary>The pitch</summary>
+
+| What | Command | Good |
+|---|---|---|
+| The demo walked in the real iPad app, in the simulator | `make pitch-walk` (iPhone: `ON="iPhone 17"`, upright: `UPRIGHT=1`) | every step a machine can check passes (14 of 14 when written) |
+| The demo in the browsers | `make pitch-script` | the same |
+| Every link the app answers opens where it says | `make feature-check SIM=<simulator id>`, or `DEVICE=…` for the real iPad | every card passes (26 of 26 when written) |
+| Open faults a scholar would hit | `make issues PITCH=1` | falls toward zero |
+| Demo-ready passages, and the date to show it | the goal page's table | 6 of 6; a date set by the owner |
+| A card of things for the owner to look at | `make check-card FILE=… SIM=<id>` | it shows; the owner answers |
+
+The number that matters is the walk on the owner's own iPad (`docs/ipad-walk.md`), which no
+simulator run stands in for. Name the simulator; never let "booted" pick one. Do not use the
+"iPad Pro 13-inch (M5)" simulator, which another line of work keeps.
+
+</details>
+
+<details>
+<summary>The App Store launch</summary>
+
+| What | Command | Good |
+|---|---|---|
+| Open launch rows | `make issues LAUNCH=1` | zero except the upload itself |
+| Rows the goal page forgot | `node .claude/skills/issues/scripts/goal-names-every-row.mjs` | prints none |
+| Owner steps waiting | the goal page's "Blockers, Open" | falls |
+| Age of the last practised restore | `make hifth-app-backup-status` | under 30 days |
+| Age of the last clean release run | `make app-release KEEP_VERSION=1` (stops at the locked upload) | under 14 days |
+| Store reviews unanswered | `make app-store-reviews ARGS=pull` | zero |
+| Tests that passed only on a second try | `make second-tries` | zero |
+| Each laptop tool's own database login | `make db-logins-check` | all four connect (after the owner's steps) |
+| The database's rules and tests | `make qul-store-check`, `make notify-db-test` | pass |
+| Sign-in, list and accounts tests | `node --test apps/landing/lib/*.test.mjs` | all pass |
+| Open decisions | `pnpm gate:decisions` | passes; count the open ones |
+| Session notes not yet folded into skills | count `folded: no` in `docs/retros/` | zero |
+
+A launch pass follows `.claude/loop-prompts/operational-readiness.md` for its steps.
+
+</details>
+
+<details>
+<summary>hifth.app</summary>
+
+| What | Command | Good |
+|---|---|---|
+| Is the site ready for an upload | `make hifth-app-ready` | every line a tick |
+| The live site answers and is this commit | `make hifth-app-verify` | passes |
+| Can the sign-up form reach its list | `make hifth-app-list-door` (exists only on branch `launch-after-668` until that merges) | says yes (it got a refusal when written) |
+| How many addresses are on the list | `make hifth-app-list-count` | 1 after the first test sign-up |
+| The daily clean-up, tried here | `make hifth-app-tidy-try SUPABASE_WORKDIR=<dir>` | runs clean |
+| The five "done looks like" lines | by hand today, from the goal page | 5 of 5 |
+
+There is no single command that counts this goal. Building one is task H3 below.
+
+</details>
+
+<details>
+<summary>Every goal</summary>
+
+| What | Command |
+|---|---|
+| The goal pages keep their outline | `make goals` |
+| The backlog pages match the backlog | `make -s issues-doc tasks-doc` |
+| Start-up time and download size (before a demo, or when the size check trips) | `make lighthouse`, `pnpm gate:budget` |
+| Every check a push runs, recorded so the push itself is quick | `make pre-push` |
+
+</details>
+
+## The open tasks (accepted 2026-12-02 from four sessions)
+
+This list is where the loop starts, not a second backlog. Each task names its backlog row; the
+row and the goal page are the record. When a task finishes or changes, change the row and the
+goal page, and strike the line here in the same commit. A task found later goes in the backlog,
+not here.
+
+Unmerged work the loop must continue, not redo:
+
+| Worktree | Branch | State when written |
+|---|---|---|
+| `../hifth-walk` | a fresh branch off main | nothing unmerged; **the loop's home**: this page and the pass log are always edited here, whichever worktree the task itself was in, so the stop rules count from one file |
+| `../hifth-auth` | `launch-after-668` | 6 commits, not pushed, no pull request |
+| `../hifth-landing` | `front-page-next` | draft pull request #663, pushed; must not merge before the owner picks |
+
+Before editing in a worktree, run `ListAgents`. If a session is still working there, send it the
+task instead of editing under it.
+
+### Free to build now, best value for effort first
+
+| # | Task | Goal | Backlog row | Where it stands |
+|---|---|---|---|---|
+| H0 | **Make one decision page out of two.** Two sessions each drew the same choice (how the sign-up form reaches its list): one page with three options in draft pull request #663, one with four options on `launch-after-668`. Keep one page and one decision row, with every option from both, and say which built option goes with it. | hifth.app, launch | `notify-list-data-door`, decision `notify-list-door` | The form fails for every visitor to the live site until the owner picks, and the owner cannot pick from two pages. First. |
+| L1 | Push `launch-after-668` and open its pull request (after H0), then build the box for typing a developer key into the app and the site, with its privacy-check entry | launch | `launch-dev-key-in-app` | Server side built and tested, off by default |
+| P4 | Read the slant of the notes on the pages one turn either side of each of the six passages against the print | pitch | `pitch-commentary-differs-from-print` | Sized 2026-12-01; everything further out stays on the picture rule. Private build only: nothing of the book goes in a commit |
+| H3 | One command that counts the hifth.app goal's numbers | hifth.app | add a row | Counted by hand today |
+| L2 | Accessibility check on the bookmark, note and mistake screens and the computer layout; a rough build of the larger-text options | launch | `a11y-axe-remaining-screens`, `a11y-larger-text` | Named free on the goal page |
+| L3 | Sign in with Apple on the hifth.app website | launch, hifth.app | `launch-sign-in` | Not built; ranked after the owner switches sign-in on |
+| P6 | The pitch goal's two tools still to build: the walk rewrites the numbers table itself; a reminder of the numbers at the start of a session | pitch | add rows | Listed on the goal page |
+| P7 | Keeping what the owner saw on an iPad walk (a screenshot, where they were, a note) | pitch | `walk-feedback-capture` | Read the row for where it stands; the plan is `.claude/plans/refactored-bouncing-cerf.md` in the main checkout |
+
+Then whatever the goal pages' "What comes next" lists name as free. They are longer than this
+table and are kept current.
+
+### Waiting on the owner or a device
+
+Run the cheap check before repeating any of these as a block (is the iPad on the cable, is the
+tool signed in, did the owner already answer). Ordered by how much work each one frees.
+
+| # | What the owner does | Goal | Backlog row | What it frees |
+|---|---|---|---|---|
+| O1 | Pick how the sign-up form reaches its list (after H0), push the database change and the setting, make one test sign-up | hifth.app | `notify-list-data-door`, `notify-list-not-live` | The live form works; the list goes live; the clean-up job |
+| O2 | Say yes to the second upload of hifth.app (the yes of 2026-11-30 covered the first only) | hifth.app | `hifth-app-first-release`, `hifth-app-cloudflare-beacon` | The last page's fix goes live; the live check; the counting-script row closes |
+| O3 | Walk the six passages on the iPad, with `docs/ipad-walk.md` | pitch | the pitch rows | The pitch's main number |
+| O4 | Put the iPad on the cable and turn it on its side | pitch | `feature-links-hub` | The one feature-check card the simulator cannot stand in for (`make feature-check DEVICE=…`) |
+| O5 | Switch sign-in on at the server and upload; then one sitting with the iPad | launch | `launch-sign-in` | The first real sign-in; then the sign-in button in the store apps |
+| O6 | Download Apple's logo artwork for the sign-in button | launch | sign-in question 19 | The button, with O5 |
+| O7 | Send the three permission emails and set the date we stop waiting | launch | `launch-corpus-permission`, `launch-tajweed-permission`, `launch-recitation-permission` | The upload to Apple; the answer takes weeks, so this is the long one |
+| O8 | The seven steps that move each laptop tool to its own database login and retire the owner password | launch | `database-tool-logins-owner-steps` | One leaked password can no longer read the list; the backup's own login |
+| O9 | OK to deploy the list's daily clean-up, with its three secrets (after O1) | hifth.app | `notify-list-keep-awake` | The free database stays awake; old unconfirmed addresses go |
+| O10 | Answer the open decisions: what sends the list's emails, the phone note's two, and the rest `pnpm gate:decisions` lists | launch, hifth.app, pitch | `notify-list-sender` and others | Each frees its own build |
+| O11 | Register hifth.app's notice address on Apple's developer site; yes or no to the marks-copy table; switch the developer keys on | launch | sign-in questions 10, 21, 23 | Sign-in's remaining small steps |
+| O12 | Install Tailscale on the iPad | pitch | `walk-the-ipad-together` | Walking the iPad together |
+| O13 | Answer the open settings on the pitch path | pitch | `make issues PITCH=1` | The pitch rows that wait on a choice |
+| O14 | The rest of the launch page's "Blockers, Open" (14 items when written) | launch | on the goal page | Named there, most work freed first |
+
+## When to stop
+
+The loop exists to move numbers. When it stops doing that, it stops. Check after every pass:
+
+1. **Nothing moved, twice.** Two passes in a row where no number in a goal page's table changed
+   and no backlog row closed. A pass whose only output is its own note, a recount, or a redrawn
+   page counts as nothing moved.
+2. **Everything free is gone.** Every task left waits on the owner or a device, and the cheap
+   check was run on each one and written next to it.
+3. **The same failure twice.** The same test, command or approach failed in two passes with no
+   new evidence between them. Write it up in `docs/issues/<slug>.md` and stop on that line of
+   work; stop the loop if it was the only free line.
+4. **Waste.** In the last five passes, more than two had their result thrown away (a run redone
+   after a later fix, a build nobody used, the same checks run twice on one commit).
+5. **A one-way door.** The next step publishes, uploads, sends, spends real money or deletes,
+   and the owner has not said yes in the chat. Park it, take another task; stop only if nothing
+   else is free.
+
+On stopping: end the loop (`ScheduleWakeup` with `stop: true`), and send the owner one message
+with which rule ended it, what moved since the loop began, and one list of what is waiting on
+them, most work freed first. Do not restart on a timer; the owner restarts it.
+
+A block alone is never a reason to stop: work around it (a draft, a switch that is off, the
+half that needs no answer), write it on the goal page's blockers, and move to another line. A
+block that holds up weeks of work is named to the owner in one line, early, without stopping.
+
+### The pass log
+
+After each pass, add one line to `.claude/loop/passes.md` (make the file on the first pass),
+always in the `../hifth-walk` worktree, and commit it with the pass's other records there:
+
+```
+2026-12-02 pass=1 goal=pitch task=P4 minutes=40 moved="open pitch faults 12→11" closed=1 used=yes
+```
+
+`moved` names the number and its old and new value, or `none`. `used` is `no` when the pass's
+result was thrown away. The stop rules are counted from this file, so a pass that moved nothing
+says so.
+
+## Starting in a new session
+
+1. Read `CLAUDE.md`, `.claude/goals/README.md` and the goal page of the task you pick.
+2. Work in a worktree, never the main checkout, which other sessions share. Run
+   `git branch --show-current` before every commit. Stage files by name; never a
+   `.page-comments` file.
+3. Set the shell up once (the plain shell has Node 18, which fails here):
+
+   ```
+   export PATH="$HOME/.local/bin:$HOME/.nvm/versions/node/v22.22.3/bin:/opt/homebrew/bin:$PATH"
+   ```
+
+   Run the iPad build, the walks and `git push` with `env -u CPATH`.
+4. On a new branch, run `intent start <backlog row>` before the first commit.
+5. A commit and a push each run checks for a few minutes. Run them in the background, send the
+   output to a file, and do not edit the worktree while they run.
+
+<details>
+<summary>Never without the owner's yes in the chat</summary>
+
+Uploading a build to Apple · uploading hifth.app or switching sign-in on there · setting a
+secret on the live site · changing the live database · sending an email (draft it) · a new
+signing certificate · re-taking the golden pictures (show the diff first) · the Mac keyboard
+test while the owner is at the laptop. The Study Quran's words never go in anything committed;
+tests use made-up text. Secrets are never printed or decrypted to the terminal. Device ids,
+account ids and addresses stay out of files and chat.
+
+</details>
+
+## The prompt
+
+> Continue Hifth's goals loop, following `.claude/loop/goals.md` (its "Starting in a new
+> session" first, if this session has not done it). Each pass: run the quick counts in "How to
+> count", plus the commands for the goal the last pass touched, and write them, with today's
+> date, into that goal page's numbers table; run a slow count only when what it measures
+> changed or its last reading is too old. Edit this page and the pass log only in the
+> `../hifth-walk` worktree. Pick the task from "Free to build now" (then from the goal pages' "What comes
+> next") that moves a goal's main number most for the effort, the pitch first when two are
+> equal, and say in one line why it is the pick. Continue unmerged work in the worktree and
+> branch the page names; check `ListAgents` first and hand the task to a session still working
+> there. Write the test first and watch it fail for the real reason, then fix it. If a task
+> waits on the owner, look for a way around it, write the block on the goal page, and take
+> another; never do anything on the "never without the owner's yes" list. The same turn a task
+> finishes: move it to Done on its goal page with the date, update its backlog row, add a dated
+> line with its commit to `docs/tasks/done.md`, strike it on this page, and add one line to
+> `.claude/loop/passes.md`. Small fixes and records ride on the next feature's branch; merge
+> your own pull request when its checks pass. After each pass check the five rules in "When to
+> stop"; if one holds, end the loop with `ScheduleWakeup` `stop: true` and send the owner one
+> message: which rule, what moved since the loop began, and one list of what waits on them,
+> most work freed first. Otherwise tell the owner in one sentence what moved and go on.

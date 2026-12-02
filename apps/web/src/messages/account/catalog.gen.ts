@@ -24,10 +24,16 @@ export interface Catalog {
   readonly accountDeleteFailed: string;
   readonly accountDeleteNo: string;
   readonly accountDeleteOffline: string;
+  readonly accountDeleteShared: string;
   readonly accountDeleteSignedOut: string;
   readonly accountDeleteYes: string;
   readonly accountDeletedCut: string;
   readonly accountDeletedLeft: string;
+  readonly accountDevHelp: string;
+  readonly accountDevLabel: string;
+  readonly accountDevRefused: string;
+  readonly accountDevSignIn: string;
+  readonly accountDevSignedIn: string;
   readonly accountFailed: string;
   readonly accountForgetInvite: string;
   readonly accountHeld: string;

@@ -75,6 +75,14 @@ folded: no
   on demand: 18 runs without the fix, never two copies in any frame. It passed both ways, so it was
   not kept. The guard is the fetch test, which does fail without the fix; the push's own iPad runs
   are the watch for the rest.
+- 2026-12-02: merging main (#675) clashed with this branch's database change in four ways no file
+  conflict showed. Both sides had used the date number 20261201000001 for a change, so ours was
+  renamed to run after main's. Main's store check and catalogue test looked only at `public` and
+  `notify`, not the list's new section. `scripts/supabase-migrations.test.mjs` did not follow a
+  function moved with `set schema`, so it saw main's grants under the old name until it was taught to
+  (with a test). And main's `supabase/tests/logins.test.sql` called the list's function by its old
+  place; only running the SQL tests on the scratch copy found that. After a merge that touches
+  `supabase/`, run `make notify-db-test` on a scratch copy, not only the offline tests.
 
 ## Worth copying
 - A scratch local Supabase with its own `project_id` and ports (5832x) proved the fix end to end,

@@ -101,10 +101,15 @@ const tick = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0
  */
 const pollingWindow = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 50));
 
-let h: Harness;
+/**
+ * Each test makes its own harness rather than sharing one the hooks replace. On a laptop so busy
+ * that a test ran past its time limit (pre-push, 2026-12-02), the late test's last step still ran,
+ * reached the next test's harness through the shared variable and installed *its* worker, so the
+ * next test failed for nothing it did.
+ */
+const fresh = (): Harness => ({ registered: [], installing: null, shell: false });
 
 beforeEach(() => {
-  h = { registered: [], installing: null, shell: false };
   window.sessionStorage.setItem(RELOAD_FLAG, "1");
 });
 
@@ -113,8 +118,9 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("repairShellCache", () => {
+describe("repairShellCache", { timeout: 20_000 }, () => {
   it("waits for the install to finish, not for the shell to reappear", async () => {
+    const h = fresh();
     stub(h);
     const { repairShellCache } = await load();
 
@@ -135,6 +141,7 @@ describe("repairShellCache", () => {
   });
 
   it("a failed install is not a repair, however full the cache looks", async () => {
+    const h = fresh();
     stub(h);
     const { repairShellCache } = await load();
 
@@ -148,6 +155,7 @@ describe("repairShellCache", () => {
   });
 
   it("registers a script URL the registration has never seen", async () => {
+    const h = fresh();
     stub(h);
     const { repairShellCache } = await load();
 
@@ -166,6 +174,7 @@ describe("repairShellCache", () => {
   });
 
   it("tries once per document, so a dead repair does not loop", async () => {
+    const h = fresh();
     stub(h);
     const { repairShellCache } = await load();
 
@@ -181,6 +190,7 @@ describe("repairShellCache", () => {
   });
 
   it("leaves an intact shell alone", async () => {
+    const h = fresh();
     h.shell = true;
     stub(h);
     const { repairShellCache } = await load();
@@ -190,6 +200,7 @@ describe("repairShellCache", () => {
   });
 
   it("does not try to rebuild a cache from a network that is not there", async () => {
+    const h = fresh();
     stub(h, { onLine: false });
     const { repairShellCache } = await load();
 
@@ -198,6 +209,7 @@ describe("repairShellCache", () => {
   });
 
   it("does nothing when there is no registration to copy a script URL from", async () => {
+    const h = fresh();
     stub(h, { hasRegistration: false });
     const { repairShellCache } = await load();
 

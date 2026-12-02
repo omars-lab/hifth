@@ -94,6 +94,10 @@ The steps below are the ones no single row holds.
 - **The owner's iPad on the cable**, for the walk checks that only the real iPad can answer
   (most of the open pitch faults wait on it; see "The current numbers" below).
 - **The owner's answers to the open settings questions** on the pitch path (`make issues PITCH=1`).
+- **Tailscale on the iPad**, for walking the iPad together (`walk-the-ipad-together`). Checked
+  2026-12-01: the laptop has it and is signed in; no iPad is on the private network yet.
+- **The iPad on its side, on the cable**, for the one feature-check card the simulator cannot
+  stand in for (`feature-links-hub`). Checked 2026-12-01: the iPad is not connected to the laptop.
 
 # Measuring Success
 

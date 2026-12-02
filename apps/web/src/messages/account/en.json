@@ -39,5 +39,11 @@
   "accountCopyDropNo": "Keep the copy",
   "accountCopyDropped": "The copy on hifth.app is deleted. The marks on this device are not touched.",
   "accountCopyDropSignedOut": "This device was no longer signed in, so the copy was not deleted. Sign in again, then delete it.",
-  "accountCopyDropFailed": "The copy could not be deleted just now. Try again, or write to us from “Help and support” below."
+  "accountCopyDropFailed": "The copy could not be deleted just now. Try again, or write to us from “Help and support” below.",
+  "accountDevLabel": "Developer key",
+  "accountDevHelp": "For people building Hifth. A developer key signs this device in to one shared test account, not your own. The key is sent to hifth.app once to be checked and is not kept on this device.",
+  "accountDevSignIn": "Sign in with the key",
+  "accountDevRefused": "That key was not accepted. Check it and try again.",
+  "accountDevSignedIn": "This device is signed in to the shared developer account. Everyone with a developer key uses the same account, so a copy of marks kept here can be seen and changed by the other developers.",
+  "accountDeleteShared": "The shared developer account cannot be deleted. Sign out on this device instead."
 }

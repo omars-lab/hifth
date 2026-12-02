@@ -23,6 +23,9 @@ async function inLitVerse(page: Page): Promise<{ x: number; y: number }> {
   await expect
     .poll(() => page.locator("#hifth-overlay .hl-sel").count(), { message: "a verse is lit" })
     .toBeGreaterThan(0);
+  // Let the verse's drawer finish sliding in first: on a busy laptop Firefox took
+  // the tap while the drawer was still moving, and no word drawer opened.
+  await drawer(page).evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
   return page.evaluate(() => {
     const r = [...document.querySelectorAll<SVGGraphicsElement>("#hifth-overlay .hl-sel")]
       .map((el) => el.getBoundingClientRect())

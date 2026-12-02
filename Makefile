@@ -399,13 +399,29 @@ pre-commit: secrets-staged env-check-staged checks-fast ## Everything checked be
 
 .PHONY: pre-push
 pre-push: ## Everything checked before each push — the pre-push hook runs exactly this
-	@# A push that only deletes branches on GitHub sends no code, so there is
-	@# nothing to check, and clearing 352 old branches cost 5 minutes each
-	@# (2026-10-29). The script reads the refs git hands the hook and says yes
-	@# only when every one is a delete; anything else, or no refs at all (a
-	@# hand-run `make pre-push`), runs every check below. A new check goes in
-	@# pre-push-checks, not here: added here it would also run on delete pushes.
-	@node scripts/push-deletes-only.mjs || $(MAKE) -s pre-push-checks
+	@# The script reads the refs git hands the hook and skips the checks in two
+	@# cases. A push that only deletes branches sends no code (clearing 352 old
+	@# branches cost 5 minutes each, 2026-10-29). A push whose commits already
+	@# passed every check here, from a clean tree, has nothing new to check:
+	@# GitHub drops a push kept waiting too long (twice on 2026-12-01, after 42
+	@# and 56 minutes of passing checks), and the retry used to run them all
+	@# again. Anything else, or no refs at all (a hand-run `make pre-push`),
+	@# runs every check, and a full pass from a clean tree is recorded, so
+	@# running `make pre-push` by hand first makes the push itself quick.
+	@# docs/issues/push-connection-drops-during-long-checks.md has the story.
+	@# A new check goes in pre-push-checks, not here: added here it would also
+	@# run on pushes that skip.
+	@node scripts/push-already-checked.mjs || $(MAKE) -s pre-push-recorded
+
+.PHONY: pre-push-recorded
+pre-push-recorded: ## Every push check, and a record of the pass when the tree was clean throughout
+	@# Three lines, not one: make runs a line that calls make itself even in a
+	@# dry run (`make -n`), so a pass recorded on that line would be recorded
+	@# without a single check run. Here a dry run only prints them. The record
+	@# line runs only when every check passed, since make stops at a failure.
+	@node scripts/push-already-checked.mjs --begin
+	@$(MAKE) -s pre-push-checks
+	@node scripts/push-already-checked.mjs --mark
 
 .PHONY: e2e-port-free
 e2e-port-free: ## Is anything already on the ports the browser tests serve the app on?
@@ -867,7 +883,7 @@ deploy-cloudflare: ## Publish to Cloudflare Pages from this machine (GitHub Page
 # that holds the domain. The script and its tests live in the deploy-site skill.
 RELEASE := node .claude/skills/deploy-site/scripts/release-hifth-app.mjs
 
-.PHONY: hifth-app-check hifth-app-serve hifth-app-publish hifth-app-verify hifth-app-list-count hifth-app-source
+.PHONY: hifth-app-check hifth-app-serve hifth-app-publish hifth-app-verify hifth-app-list-count hifth-app-list-door hifth-app-invites hifth-app-dev-keys hifth-app-source db-logins-check
 hifth-app-serve: ## Serve hifth.app on this laptop at http://127.0.0.1:7124, with page comments (the app at /read/, the form with test keys); ARGS=--no-build reuses the last build
 	@$(RELEASE) prepare $(ARGS)
 	@echo "hifth.app on this laptop, with comments: http://127.0.0.1:7124/ (the app is at /read/)"
@@ -892,6 +908,12 @@ hifth-app-verify: ## Look at live hifth.app: pages answer, the app is this commi
 hifth-app-list-count: ## How many people are on hifth.app's Mac-app list, and how many still to confirm; never shows an address. ARGS=--local counts the copy on this laptop
 	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/list-count.mjs $(ARGS)
 
+hifth-app-list-door: ## Can hifth.app's sign-up form reach its list? Asks the list's Data API for a function that does not exist; reads and writes nothing, prints the status only
+	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/list-door.mjs
+
+db-logins-check: ## Does each laptop tool's own database login let it in? One word per saved address (connects, refused, missing); never shows an address
+	@dotenvx run --quiet -- node .claude/skills/secrets/scripts/db-connects.mjs --logins
+
 hifth-app-apple-key: ## Are the Sign in with Apple key, its id and the team id saved on hifth.app's Cloudflare project? Prints set or not set only. ARGS="--save <AuthKey_<id>.p8>" (owner, own terminal) sends them
 	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/apple-sign-in-key.mjs $(ARGS)
 
@@ -909,6 +931,9 @@ list-settings-save: ## The email list's address and browser key (SUPABASE_URL, S
 
 hifth-app-invites: ## Makes invite codes for sign-in's tester stage and the line for the SIGN_IN_INVITES setting. The owner runs it; the codes are shown once. ARGS="--count 12"
 	@node .claude/skills/deploy-site/scripts/invite-codes.mjs $(ARGS)
+
+hifth-app-dev-keys: ## Makes developers' keys for the shared dev@hifth.app account and the line for the SIGN_IN_DEV_TOKENS setting. The owner runs it; the keys are shown once. ARGS="--count 3"
+	@node .claude/skills/deploy-site/scripts/invite-codes.mjs --dev $(ARGS)
 
 # Copies of what readers gave hifth.app (the Mac-app list, and accounts once sign-in is
 # merged), kept on this laptop outside every repo. Counts only on screen.
@@ -1055,11 +1080,11 @@ ingest-qul: ## Load the held QUL copy into the store: make ingest-qul [PAGES=1] 
 	@# LICENCE=1 is set AND the ledger's per-resource licence check has cleared,
 	@# because that copy is bytes we hold and the licence has not been read yet.
 	@#
-	@# The connection string is the owner's to supply as SUPABASE_DB_URL; this
-	@# target enters no credential. A missing cache makes either half skip and
+	@# It signs in as qul_loader, whose address is saved as SUPABASE_QUL_LOADER_URL
+	@# (make env-set); this target enters no credential. A missing cache makes either half skip and
 	@# exit 0, so a clean checkout is never red. DRY=1 prints what it would do and
 	@# writes nothing. See the qul-reliance record and the qul-store map node.
-	@SUPABASE_DB_URL="$(SUPABASE_DB_URL)" node packages/etl/scripts/ingest-qul-supabase.mjs \
+	@dotenvx run --quiet -- node packages/etl/scripts/ingest-qul-supabase.mjs \
 	  $(if $(PAGES),--pages,) $(if $(WORDS),--words,) \
 	  $(if $(DRY),--dry-run,) $(if $(LICENCE),--licence-cleared,)
 

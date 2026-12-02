@@ -102,6 +102,14 @@ export default defineConfig({
   // GitHub e2e job used to check, was retired on 2026-09-27).
   snapshotPathTemplate: "{testDir}/__screenshots__/{platform}/{arg}{ext}",
   expect: {
+    // Ten seconds, not Playwright's five, for an expectation to come true. The
+    // first page of a test is drawn from its shard on a cold load, and when the
+    // laptop is busy (other sessions, a local database copy) Firefox can take
+    // longer than five: on 2026-12-02 three Firefox tests failed waiting for
+    // page 7 that the failure picture shows fully drawn, in a 41-minute run.
+    // Two specs had already raised it by hand to 20 s for the same wait. A real
+    // fault still fails, five seconds later.
+    timeout: 10_000,
     // Aria snapshots are text, not geometry — they must NOT inherit the golden
     // images' `{platform}` path. The accessibility tree is the same tree on
     // macOS and Linux; splitting it per platform would mean a label fixed on
