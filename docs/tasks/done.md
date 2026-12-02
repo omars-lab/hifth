@@ -9,6 +9,66 @@ deleted and forgotten.
 Nothing here is hand-restated from those sources beyond a one-line summary — read the linked
 commit or design-doc item for the actual reasoning.
 
+## 2026-12-02: four sessions' task lists folded into the goals loop
+
+The owner asked for one loop prompt holding every session's open work. Open tasks from the four
+sessions below now live in [.claude/loop/goals.md](../../.claude/loop/goals.md), on the goal
+pages and in the backlog; the sessions' own task lists were emptied after this was merged. Task
+numbers are each session's own; match by title.
+
+### The iPad walk and the feature check (pitch)
+
+**Done:**
+- #51: The two feature-check fixes landed: the debug app can be started with a list of links, and
+  the check starts the app with each card's links, so the simulator's "Open in Hifth?" question
+  never comes up (PR #670, commit 6710ebbe, 2026-12-01).
+- #57: The guided check sends its card as the app starts, to the simulator named, and refuses to
+  let Apple pick one when several are booted (PR #670, commit 8adf6cbc).
+- #54: The pitch walk and the feature check rerun in the iPad simulator on current main: 14 of 14
+  steps and 26 of 26 cards (2026-12-01; the numbers are on the pitch goal page).
+- #55: The pull request for the simulator link fix opened and merged (PR #670, merge ade099e7).
+- #56: The 2026-12-01 simulator result added to the feature-links backlog row (PR #670).
+- #53: The next pitch item picked and sized: the notes on the pages one turn either side of each
+  of the six passages (backlog `pitch-commentary-differs-from-print`; commit 2554796a, which also
+  names the two device blocks on the goal page).
+
+**Moved to the loop:** #52, the feature check with the iPad on its side (the loop's O4; waits on
+the iPad on the cable).
+
+### The database's row rules and each tool's own login (launch)
+
+**Done, all in PR #672 (merge a20a2338, 2026-12-01 and 2026-12-02):**
+- The database's row rules, built in five steps: every table refuses a reader it was not written
+  for, and each laptop tool gets a login that can do only its own job (commits ccb5e0e8, 001de428,
+  7bf4d9dc, 396762fd, b10c4887, 2a1ac855).
+- A push whose exact commit already passed every push check skips them, so a dropped connection
+  costs seconds (commit 51693020; serves no goal, written up in
+  `docs/issues/push-connection-drops-during-long-checks.md`).
+- The session's retro note: `docs/retros/2026-12-01-row-security-build.md`.
+
+**Moved to the loop:** the owner's seven steps that move each tool to its own login (backlog
+`database-tool-logins-owner-steps`; the loop's O8). The session had no open task of its own.
+
+### Sign in with Apple and hifth.app's first days online (launch, hifth.app)
+
+**Done:**
+- The first half of Sign in with Apple merged (PR #655, 2026-11-27).
+- hifth.app online for the first time, by the owner (2026-11-29 and 2026-11-30); the follow-ups,
+  the list's settings and the "no page here" page refusing Cloudflare's counting script, in PRs
+  #667 and #668.
+
+**Moved to the loop:** the unpushed branch `launch-after-668` (six commits: the sign-up form's
+missing way to its list and the command that checks it, developers' keys, a decision page), and
+the sign-in steps that wait on the owner (the loop's L1, L3, O5, O6, O10, O11).
+
+### The hifth.app front page and its email list (hifth.app)
+
+**Done:** nothing new on this list since the section below.
+
+**Moved to the loop:** letting the email list reach its database (draft PR #663, which must not
+merge before the owner picks), the list's daily clean-up going live, and the second upload of
+hifth.app (the loop's H0, O1, O2, O9).
+
 ## Session of 2026-11-19: the hifth.app front page
 
 Task numbers are this session's own; match by title.
