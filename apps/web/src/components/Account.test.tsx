@@ -155,6 +155,8 @@ describe("the invite code a tester types", () => {
     expect(box.getAttribute("autocapitalize")).toBe("off");
     expect(box.getAttribute("spellcheck")).toBe("false");
     fireEvent.input(box, { target: { value: CODE } });
+    // The box shows while the first press is still finishing; wait for the button to free up.
+    await waitFor(async () => expect(((await button(AR.accountSignIn)) as HTMLButtonElement).disabled).toBe(false));
     await press(AR.accountSignIn);
     await waitFor(() => expect(fake.asked.filter((a) => a.name === "sign-in")).toHaveLength(2));
   }
@@ -195,6 +197,55 @@ describe("the invite code a tester types", () => {
     await waitFor(() => expect(screen.queryByText(AR.accountInviteKept)).toBeNull());
     expect(fake.names()).toContain("forget-invite");
     expect(screen.queryByRole("button", { name: AR.accountForgetInvite })).toBeNull();
+  });
+});
+
+describe("a developer's key (sign-in question 23)", () => {
+  const KEY = "MADE-UP-DEV-CODE-0001";
+  const offered = (extra: Record<string, Reply | Reply[]> = {}) =>
+    app({ account: { value: "signed-out" }, "invite-kept": { value: "no" }, developer: { value: "offered" }, ...extra });
+
+  it("draws no key box unless the app offers one", async () => {
+    const fake = app({ account: { value: "signed-out" }, "invite-kept": { value: "no" }, developer: { value: "off" } });
+    render(<Account ask={fake.ask} />);
+    await button(AR.accountSignIn);
+    await waitFor(() => expect(fake.names()).toContain("developer"));
+    expect(screen.queryByLabelText(AR.accountDevLabel)).toBeNull();
+  });
+
+  it("hands the key to the app, empties the box at once, and keeps the key nowhere on the page", async () => {
+    const fake = offered({ "dev-sign-in": { hold: true } });
+    render(<Account ask={fake.ask} />);
+    const box = (await screen.findByLabelText(AR.accountDevLabel)) as HTMLInputElement;
+    expect(box.type).toBe("password");
+    expect(box.getAttribute("spellcheck")).toBe("false");
+    fireEvent.input(box, { target: { value: KEY } });
+    await press(AR.accountDevSignIn);
+    await waitFor(() => expect(fake.names()).toContain("dev-sign-in"));
+    expect(fake.asked.find((a) => a.name === "dev-sign-in")?.text).toBe(KEY);
+    expect(whereACodeCouldStay()).not.toContain(KEY);
+  });
+
+  it("says so when the key is not accepted", async () => {
+    render(<Account ask={offered({ "dev-sign-in": { error: "dev-key-unknown" } }).ask} />);
+    fireEvent.input(await screen.findByLabelText(AR.accountDevLabel), { target: { value: KEY } });
+    await press(AR.accountDevSignIn);
+    expect((await screen.findByRole("status")).textContent).toBe(AR.accountDevRefused);
+  });
+
+  it("signed in with a key, says the account is shared, and a delete is refused with a plain line", async () => {
+    const fake = app({
+      account: { value: "signed-in" },
+      "invite-kept": { value: "no" },
+      developer: { value: "signed-in" },
+      "delete-account": { error: "shared-account" },
+    });
+    render(<Account ask={fake.ask} />);
+    expect(await screen.findByText(AR.accountDevSignedIn)).toBeTruthy();
+    await press(AR.accountDelete);
+    await press(AR.accountDeleteYes);
+    expect((await screen.findByRole("status")).textContent).toBe(AR.accountDeleteShared);
+    expect(screen.getByText(AR.accountSignedIn)).toBeTruthy();
   });
 });
 

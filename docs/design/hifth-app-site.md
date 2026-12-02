@@ -376,7 +376,7 @@ What would answer it:
   `.claude/data/intent/sessions.jsonl`, written by the intent plugin, but the plugin has no code
   for it yet and the file does not exist.
 
-### ㉑ Does Cloudflare add anything to the live pages that the site did not ship? · **open**
+### ㉑ Does Cloudflare add anything to the live pages that the site did not ship? · **fixed**
 
 Yes, found on the first look at the live site (2026-11-30): Cloudflare adds its own visitor-counting
 script (Web Analytics) to the pages it serves. The site's script rule blocks it, so nothing reaches
@@ -398,3 +398,6 @@ After the upload (2026-11-30) the real pages were clean, but the "no page here" 
 carried the script: Cloudflare answers an address with no page using its own caching header, so
 no-transform never reaches it. That page now carries its own script rule, which lets no script
 run, and a browser was seen refusing the script with it.
+
+Live since the upload of 2026-11-30 (main at c5c9cb88): the live check passes on every page, and
+on hifth.app's "no page here" page Chrome refuses Cloudflare's script, so nothing is sent.

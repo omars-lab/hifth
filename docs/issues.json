@@ -943,6 +943,14 @@
       "owner": "user"
     },
     {
+      "id": "check-dev-key-signs-in-on-device",
+      "source": {
+        "ledger": "dev-key-signs-in-on-device"
+      },
+      "severity": "risk",
+      "owner": "user"
+    },
+    {
       "id": "check-kfgqpc-terms",
       "source": {
         "ledger": "kfgqpc-terms-primary-source"
@@ -4245,10 +4253,39 @@
         "file": "docs/design/sign-in.md",
         "item": "⑦"
       },
-      "status": "suspected",
+      "status": "open",
+      "severity": "defect",
+      "next": true,
+      "launch": true,
+      "owner": "user",
+      "note": "The notify list's server code calls Supabase's data door with the public key, but the checked-in Supabase settings switch that door off, and the Supabase move page says nothing uses it. Found by researcher A on 2026-11-15 and confirmed in the files by the checker; the live project was not looked at. Either the settings file is out of date or the list does not work. Answer with the store check (prints settings, never a row) against the settings file, then one test sign-up on the notify form. 2026-11-30: now the next thing for hifth.app, because the list's settings went live today and readers can reach the form; until this is answered nobody knows whether a sign-up is kept. Both steps read the hosted list from this laptop, so each waits on the owner's yes in the chat. CONFIRMED 2026-12-01 (owner said continue): the list is installed on the live project (its 4 functions and its own schema, all 5 setup steps applied), but the Data API is off there, as the settings file says, so asking it for a function that does not exist answers 503 (PGRST002) instead of 'no such function'. So the form could not keep a sign-up even once it opens. (Corrected 2026-12-02: today a visitor sees 'not open yet', because no mail sender is chosen, and that is checked before the database is called.) New check: make hifth-app-list-door (reads and writes nothing). The fix needs the owner's choice of how the form reaches the list (decision notify-list-data-door, written on the front-page branch, which on 2026-12-02 took in every option from a second page drawn the same day; recommended: the web door on for the list's own small section only, fallback Cloudflare Hyperdrive), and a change to the live project's settings."
+    },
+    {
+      "id": "launch-dev-key-in-app",
+      "useCase": "sign-in-so-my-marks-follow-me",
+      "source": {
+        "file": "docs/design/sign-in.md",
+        "item": "㉓"
+      },
+      "status": "open",
       "severity": "risk",
+      "next": true,
+      "launch": true,
       "owner": "agent",
-      "note": "The notify list's server code calls Supabase's data door with the public key, but the checked-in Supabase settings switch that door off, and the Supabase move page says nothing uses it. Found by researcher A on 2026-11-15 and confirmed in the files by the checker; the live project was not looked at. Either the settings file is out of date or the list does not work. Answer with the store check (prints settings, never a row) against the settings file, then one test sign-up on the notify form."
+      "note": "The owner asked on 2026-12-01 for developers' keys that sign in to one shared account, dev@hifth.app, without Apple. The server half is built and tested (POST /api/sign-in/dev, the SIGN_IN_DEV_TOKENS setting, make hifth-app-dev-keys), switched off until the owner sets it. 2026-12-02: the box in the app is built and tested (the account section; the store copy shows it only when the launch file names dev-keys; the app keeps the shared account across launches without asking Apple; delete answers that the shared account cannot be deleted). The privacy check passes unchanged: the key is not the reader's data, and it leaves only when the developer presses the button. Left: a by-hand try on a device once the owner has made the keys, set them and uploaded (manual check dev-key-signs-in-on-device). A box on hifth.app's own pages is its own row, launch-dev-key-on-site."
+    },
+    {
+      "id": "launch-dev-key-on-site",
+      "useCase": "sign-in-so-my-marks-follow-me",
+      "source": {
+        "file": "docs/design/sign-in.md",
+        "item": "㉓"
+      },
+      "status": "open",
+      "severity": "question",
+      "launch": true,
+      "owner": "user",
+      "note": "A box for a developer's key on hifth.app's own pages, split out of launch-dev-key-in-app on 2026-12-02. The site has no sign-in of its own in a browser (the session lives in the app), so a box there first needs a way to hold a session in the browser. Waits on whether developers need it at all once the app's box has been tried on a device."
     },
     {
       "id": "sharing-paid",
@@ -6931,11 +6968,12 @@
         "file": "docs/design/hifth-app-site.md",
         "item": "㉑"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "risk",
       "owner": "user",
       "feature": "hifth-app-site",
-      "note": "Found 2026-11-30 on the first look at the live site: Cloudflare adds its own visitor-counting script (Web Analytics) to the pages, and the site's script rule blocks it, so nothing is sent but every page logs a console error. The privacy page promises no tracking, so the fix is to switch Cloudflare's automatic Web Analytics off for hifth.app (dashboard: hifth.app, Analytics, Web Analytics, or the zone's RUM setting), not to allow the script. A live setting, so the owner's yes. Then add the beacon to the live check's markers so it cannot come back unnoticed. 2026-11-30, with the owner's yes: Cloudflare's list of counted sites was empty, and its documented switch (turn automatic counting off for the address) was refused with the saved key (403, no Web Analytics permission). Fixed on our side instead: every page's Cache-Control now says no-transform, which Cloudflare's help page says stops it rewriting the page. The release refuses a page rule without it, and the live check now asks for pages as a browser does and reports the script on any page. Closes once the next upload's live check passes. Upload of 2026-11-30 (main at 24d59e7a): the real pages came back clean, but the 'no page here' page still had the script, because Cloudflare answers unknown addresses with its own Cache-Control (no-store) and the no-transform rule never reaches them. That page now carries its own script rule (a meta tag that lets no script run), which Chrome was seen refusing the script with; the release refuses a 404 page without it and the live check accepts the script there only when the page's own rule refuses it. Write-up: docs/issues/hifth-app-cloudflare-beacon.md. Closes once the next upload's live check passes."
+      "note": "Found 2026-11-30 on the first look at the live site: Cloudflare adds its own visitor-counting script (Web Analytics) to the pages, and the site's script rule blocks it, so nothing is sent but every page logs a console error. The privacy page promises no tracking, so the fix is to switch Cloudflare's automatic Web Analytics off for hifth.app (dashboard: hifth.app, Analytics, Web Analytics, or the zone's RUM setting), not to allow the script. A live setting, so the owner's yes. Then add the beacon to the live check's markers so it cannot come back unnoticed. 2026-11-30, with the owner's yes: Cloudflare's list of counted sites was empty, and its documented switch (turn automatic counting off for the address) was refused with the saved key (403, no Web Analytics permission). Fixed on our side instead: every page's Cache-Control now says no-transform, which Cloudflare's help page says stops it rewriting the page. The release refuses a page rule without it, and the live check now asks for pages as a browser does and reports the script on any page. Upload of 2026-11-30 (main at 24d59e7a): the real pages came back clean, but the 'no page here' page still had the script, because Cloudflare answers unknown addresses with its own Cache-Control (no-store) and the no-transform rule never reaches them. That page now carries its own script rule (a meta tag that lets no script run), which Chrome was seen refusing the script with; the release refuses a 404 page without it and the live check accepts the script there only when the page's own rule refuses it. Write-up: docs/issues/hifth-app-cloudflare-beacon.md. Fixed 2026-11-30: after the upload of main at c5c9cb88 (#668) the live check passed on every page, and Chrome on hifth.app's 'no page here' page showed Cloudflare's script refused by the page's rule, with nothing sent. The root switch at Cloudflare is still the owner's (the saved key needs the Web Analytics permission); the pages no longer depend on it.",
+      "closedBy": ".claude/skills/deploy-site/scripts/shipped.test.mjs"
     },
     {
       "id": "notify-form-promise",

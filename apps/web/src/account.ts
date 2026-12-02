@@ -23,8 +23,20 @@ export type AccountState = "off" | "signed-out" | "signed-in";
  */
 export type SignInOutcome = "signed-in" | "nothing" | "invite" | "invite-refused" | "too-many" | "offline" | "failed";
 
-/** "cut": Apple dropped its side too. "left": the reader removes Hifth in Apple's settings. */
-export type DeleteOutcome = "deleted-cut" | "deleted-left" | "signed-out" | "offline" | "failed";
+/**
+ * "cut": Apple dropped its side too. "left": the reader removes Hifth in Apple's settings.
+ * "shared": this is the shared developer account, which hifth.app will not delete.
+ */
+export type DeleteOutcome = "deleted-cut" | "deleted-left" | "signed-out" | "shared" | "offline" | "failed";
+
+/**
+ * The shared developer account (sign-in question ㉓). "offered": show the box
+ * for a developer's key. "signed-in": this device is on the shared account.
+ */
+export type DeveloperState = "off" | "offered" | "signed-in";
+
+/** What a try with a developer's key ends in. "refused": hifth.app does not know the key. */
+export type DevSignInOutcome = "signed-in" | "nothing" | "refused" | "too-many" | "offline" | "failed";
 
 /** A question the app answers by itself, with no person in the way. */
 const QUICK_MS = 15_000;
@@ -70,6 +82,43 @@ export async function signIn(code?: string, ask: Ask = askApp): Promise<SignInOu
   }
 }
 
+export async function developerState(ask: Ask = askApp): Promise<DeveloperState> {
+  try {
+    const answer = await ask("developer", { waitMs: QUICK_MS });
+    return answer === "offered" || answer === "signed-in" ? answer : "off";
+  } catch {
+    return "off";
+  }
+}
+
+/**
+ * A developer's key, handed to the app once. Like an invite code it is not
+ * held, stored or put in an error here; unlike one, the app keeps it nowhere
+ * either. An empty box asks the app nothing.
+ */
+export async function devSignIn(key: string, ask: Ask = askApp): Promise<DevSignInOutcome> {
+  const typed = key.trim();
+  if (typed === "") return "nothing";
+  try {
+    const answer = await ask("dev-sign-in", { waitMs: QUICK_MS, text: typed });
+    return answer === "signed-in" ? "signed-in" : "failed";
+  } catch (e) {
+    switch (why(e)) {
+      case "dev-key-unknown":
+        return "refused";
+      case "too-many":
+        return "too-many";
+      case "offline":
+        return "offline";
+      case "busy":
+      case "no-answer":
+        return (await accountState(ask)) === "signed-in" ? "signed-in" : "failed";
+      default:
+        return "failed";
+    }
+  }
+}
+
 /** `true` once this device is signed out. */
 export async function signOut(ask: Ask = askApp): Promise<boolean> {
   try {
@@ -86,6 +135,7 @@ export async function deleteAccount(ask: Ask = askApp): Promise<DeleteOutcome> {
   } catch (e) {
     const reason = why(e);
     if (reason === "signed-out" || reason === "offline") return reason;
+    if (reason === "shared-account") return "shared";
     // The wait ran out. The app may still have finished, so say only what it
     // now holds: signed out (sign in again to be sure), or still signed in.
     if (reason === "no-answer" && (await accountState(ask)) === "signed-out") return "signed-out";

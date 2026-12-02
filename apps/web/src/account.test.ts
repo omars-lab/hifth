@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { accountState, deleteAccount, forgetInvite, inviteKept, signIn, signOut } from "./account";
+import { accountState, deleteAccount, devSignIn, developerState, forgetInvite, inviteKept, signIn, signOut } from "./account";
 
 /*
  * Sign-in step 16: what the account section shows for each answer the app can
@@ -108,6 +108,7 @@ describe("deleting the account", () => {
     [{ value: "deleted" }, "failed"],
     [{ error: "signed-out" }, "signed-out"],
     [{ error: "offline" }, "offline"],
+    [{ error: "shared-account" }, "shared"],
     [{ error: "server-error" }, "failed"],
     [{ error: "busy" }, "failed"],
   ] as const)("the app says %j, the section shows %s", async (reply, shown) => {
@@ -119,6 +120,43 @@ describe("deleting the account", () => {
     expect(await deleteAccount(gone.ask)).toBe("signed-out");
     expect(gone.asked.map((a) => a.name)).toEqual(["delete-account", "account"]);
     expect(await deleteAccount(app({ "delete-account": { error: "no-answer" }, account: { value: "signed-in" } }).ask)).toBe("failed");
+  });
+});
+
+describe("a developer's key", () => {
+  it.each([
+    [{ value: "offered" }, "offered"],
+    [{ value: "signed-in" }, "signed-in"],
+    [{ value: "off" }, "off"],
+    [{ value: "a-word-from-a-later-app" }, "off"],
+    [{ error: "not-in-app" }, "off"],
+  ] as const)("the app says %j about the key box, the section is %s", async (reply, shown) => {
+    expect(await developerState(app({ developer: reply }).ask)).toBe(shown);
+  });
+
+  it("hands the key to the app once, tidied, and an empty box asks nothing", async () => {
+    const fake = app({ "dev-sign-in": { value: "signed-in" } });
+    expect(await devSignIn("  MADE-UP-DEV-CODE ", fake.ask)).toBe("signed-in");
+    expect(fake.asked).toEqual([{ name: "dev-sign-in", text: "MADE-UP-DEV-CODE", waitMs: expect.any(Number) }]);
+    const empty = app({});
+    expect(await devSignIn("   ", empty.ask)).toBe("nothing");
+    expect(empty.asked).toEqual([]);
+  });
+
+  it.each([
+    [{ error: "dev-key-unknown" }, "refused"],
+    [{ error: "too-many" }, "too-many"],
+    [{ error: "offline" }, "offline"],
+    [{ error: "sign-in-off" }, "failed"],
+    [{ value: "MADE-UP-DEV-CODE" }, "failed"],
+  ] as const)("the app says %j, the section shows %s", async (reply, shown) => {
+    expect(await devSignIn("MADE-UP-DEV-CODE", app({ "dev-sign-in": reply }).ask)).toBe(shown);
+  });
+
+  it("when the wait runs out, it asks whether the device is now signed in", async () => {
+    const fake = app({ "dev-sign-in": { error: "no-answer" }, account: { value: "signed-in" } });
+    expect(await devSignIn("MADE-UP-DEV-CODE", fake.ask)).toBe("signed-in");
+    expect(await devSignIn("MADE-UP-DEV-CODE", app({ "dev-sign-in": { error: "no-answer" }, account: { value: "signed-out" } }).ask)).toBe("failed");
   });
 });
 
