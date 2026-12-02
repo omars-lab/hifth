@@ -943,6 +943,14 @@
       "owner": "user"
     },
     {
+      "id": "check-dev-key-signs-in-on-device",
+      "source": {
+        "ledger": "dev-key-signs-in-on-device"
+      },
+      "severity": "risk",
+      "owner": "user"
+    },
+    {
       "id": "check-kfgqpc-terms",
       "source": {
         "ledger": "kfgqpc-terms-primary-source"
@@ -4254,6 +4262,7 @@
     },
     {
       "id": "launch-dev-key-in-app",
+      "useCase": "sign-in-so-my-marks-follow-me",
       "source": {
         "file": "docs/design/sign-in.md",
         "item": "㉓"
@@ -4263,7 +4272,20 @@
       "next": true,
       "launch": true,
       "owner": "agent",
-      "note": "The owner asked on 2026-12-01 for developers' keys that sign in to one shared account, dev@hifth.app, without Apple. The server half is built and tested (POST /api/sign-in/dev, the SIGN_IN_DEV_TOKENS setting, make hifth-app-dev-keys), switched off until the owner sets it. Left: a box to type a key into, in the app's account section and on hifth.app, shown only with the developer setting on; the privacy check's entry for it (the key leaves the device only when the developer presses the button); a by-hand try once the owner has set the keys and uploaded."
+      "note": "The owner asked on 2026-12-01 for developers' keys that sign in to one shared account, dev@hifth.app, without Apple. The server half is built and tested (POST /api/sign-in/dev, the SIGN_IN_DEV_TOKENS setting, make hifth-app-dev-keys), switched off until the owner sets it. 2026-12-02: the box in the app is built and tested (the account section; the store copy shows it only when the launch file names dev-keys; the app keeps the shared account across launches without asking Apple; delete answers that the shared account cannot be deleted). The privacy check passes unchanged: the key is not the reader's data, and it leaves only when the developer presses the button. Left: a by-hand try on a device once the owner has made the keys, set them and uploaded (manual check dev-key-signs-in-on-device). A box on hifth.app's own pages is its own row, launch-dev-key-on-site."
+    },
+    {
+      "id": "launch-dev-key-on-site",
+      "useCase": "sign-in-so-my-marks-follow-me",
+      "source": {
+        "file": "docs/design/sign-in.md",
+        "item": "㉓"
+      },
+      "status": "open",
+      "severity": "question",
+      "launch": true,
+      "owner": "user",
+      "note": "A box for a developer's key on hifth.app's own pages, split out of launch-dev-key-in-app on 2026-12-02. The site has no sign-in of its own in a browser (the session lives in the app), so a box there first needs a way to hold a session in the browser. Waits on whether developers need it at all once the app's box has been tried on a device."
     },
     {
       "id": "sharing-paid",

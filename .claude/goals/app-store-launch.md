@@ -80,6 +80,8 @@ Built so far, with dates where they were written down:
 - sign-in merged to main, everything still switched off (pull request #655, 2026-11-27);
 - developers' keys for one shared account, dev@hifth.app, on the server side, switched off
   until the owner sets them (sign-in ㉓, 2026-12-01).
+- the box in the app to type a developer's key into, shown in the store copy only when the
+  launch file names it (sign-in ㉓, 2026-12-02); the try on a device waits on the owner's keys.
 
 (Done 2026-11-18: the Sign in with Apple key file, and the accounts database made on hifth.app's
 Cloudflare, its tables in place and empty.)
