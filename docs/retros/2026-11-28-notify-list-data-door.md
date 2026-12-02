@@ -71,6 +71,10 @@ folded: no
   was fetched anyway and could land on the open leaf, showing page 7 twice. A page link now opens on
   its own page (`apps/web/src/first-page.ts`); a test in `e2e/deeplink.spec.ts` fails if page 7 is
   fetched for a page-19 link. A throwaway test that logged each frame's pages found it in one run.
+  A test that slowed the first data file, page 7's drawing, or both, could not make the double show
+  on demand: 18 runs without the fix, never two copies in any frame. It passed both ways, so it was
+  not kept. The guard is the fetch test, which does fail without the fix; the push's own iPad runs
+  are the watch for the rest.
 
 ## Worth copying
 - A scratch local Supabase with its own `project_id` and ports (5832x) proved the fix end to end,
