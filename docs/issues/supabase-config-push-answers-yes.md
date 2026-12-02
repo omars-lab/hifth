@@ -25,3 +25,10 @@ anywhere else.
 **The rule for next time.** Never run `supabase config push` to preview without piping "n" into
 it (`printf 'n\nn\nn\nn\n' | supabase … config push`). An empty input is a yes. The leverage-qul
 skill says the same.
+
+**Update, 2026-12-02: the preview is its own command now.** Version 3.4 of the command line no
+longer reads piped answers on a push (a run with no terminal needs `--yes` or fails), and it has
+a read-only preview, `supabase … config diff`. The store check switched to it after the old
+piped "n" made it fail. The preview also compares the connection-pool sizes and the
+text-message settings, which the old one did not; three of them differed from the file and none
+opened anything, so the file now says what the live project says.
