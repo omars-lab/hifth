@@ -19,6 +19,8 @@ and `.claude/loop-prompts/walk-and-fix.md` (walking the app and fixing what the 
 1. **Count**, cheaply: the quick counts every pass, the slow ones only when due (below). Never
    copy a number from this page.
 2. **Pick** the free task that moves a goal's main number most for the effort, the pitch first.
+   Say which goal it serves and which use case (who it is for, from `make use-cases`); a task
+   with no use case either gets one written or is said out loud to serve none.
 3. **Do it**, test first, in the worktree that already carries that work.
 4. **Write it down** the same turn: the goal page, the backlog row, `docs/tasks/done.md`, and one
    line in `.claude/loop/passes.md`.
@@ -58,7 +60,8 @@ command that fails or cannot run is written down as "could not run", never as a 
 
 **Do not rerun everything every pass.** That is the waste the stop rules count.
 
-- **Every pass (seconds):** `make issues PITCH=1`, `make issues LAUNCH=1`, `make goals`,
+- **Every pass (seconds):** `make issues PITCH=1`, `make issues LAUNCH=1`, `make issues SITE=1`
+  (one goal's open rows each), `make issues NOGOAL=1` (open rows that name no goal), `make goals`,
   `pnpm gate:decisions`.
 - **The goal this pass worked on:** the commands in its table that measure what the pass changed.
 - **The slow ones** (the pitch walk, the feature check, the release run, the restore check,
@@ -148,6 +151,14 @@ Unmerged work the loop must continue, not redo:
 | `../hifth-walk` | a fresh branch off main | nothing unmerged; **the loop's home**: this page and the pass log are always edited here, whichever worktree the task itself was in, so the stop rules count from one file |
 | `../hifth-auth` | `launch-after-668` | 6 commits, not pushed, no pull request |
 | `../hifth-landing` | `front-page-next` | draft pull request #663, pushed; must not merge before the owner picks |
+| `../hifth-rings` | `axe-remaining-screens` | 2 commits from 2026-11-20, never merged: the accessibility scan of the remaining screens, apparently built, with one colour left open. Task L2 starts here |
+| none (branch only) | `fold-retros-pass3` | 1 commit from 2026-11-20: session notes folded into the skills. Read it; merge what still applies, on the next feature's branch |
+| none (branch only) | `sign-in-retro` | 2 commits from 2026-11-15: the session note for the sign-in research. Same as above |
+| `.claude/worktrees/agent-a0e2b8f6fa039ee74` in the main checkout | `app-links-chips-review` | 1 commit from 2026-11-12: a comparison of our app links with another approach, and a plan. Read it; give it a backlog row or close it |
+
+Found 2026-12-02 by listing every branch with commits main does not have
+(`git branch --no-merged origin/main`). Run that again when this table looks stale. A branch
+called `native-shell` (last touched 2026-09-30) is old work main has long passed; leave it.
 
 Before editing in a worktree, run `ListAgents`. If a session is still working there, send it the
 task instead of editing under it.
@@ -161,7 +172,9 @@ task instead of editing under it.
 | L1 | Push `launch-after-668` and open its pull request (after H0), then build the box for typing a developer key into the app and the site, with its privacy-check entry | launch | `launch-dev-key-in-app` | Server side built and tested, off by default |
 | P4 | Read the slant of the notes on the pages one turn either side of each of the six passages against the print | pitch | `pitch-commentary-differs-from-print` | Sized 2026-12-01; everything further out stays on the picture rule. Private build only: nothing of the book goes in a commit |
 | H3 | One command that counts the hifth.app goal's numbers | hifth.app | add a row | Counted by hand today |
-| L2 | Accessibility check on the bookmark, note and mistake screens and the computer layout; a rough build of the larger-text options | launch | `a11y-axe-remaining-screens`, `a11y-larger-text` | Named free on the goal page |
+| G1 | **Give every open backlog row a goal, or say why it has none.** `make issues NOGOAL=1` lists them (141 when written). Take them a feature at a time: tag the row for its goal (`"pitch"`, `"launch"` or `"site"`: true), or leave it untagged with a note saying what it waits on. Twenty or so a pass, beside the pass's main task, never as the whole pass | all three | add a row | The hifth.app tag was added 2026-12-02 and its 19 rows tagged; the rest are untouched |
+| G2 | **Read the older plans for work no goal page names.** In the main checkout's `.claude/plans/`: the launch plan, the sign-in build, the hifth.app site, the open-work list from November, the commit labels, the calendar. For each: is everything in it on a goal page or in the backlog? Add what is missing, then say on the plan's first line that it has been folded in | all three | add a row | Not started; only the iPad-walk capture plan (P7) is named here |
+| L2 | **Check and merge the accessibility scan that is already built** on `axe-remaining-screens` (bookmark, note and mistake screens, the computer layout): bring it up to main, run its checks, settle the one colour it left open, merge. Do not rebuild it. Then a rough build of the larger-text options | launch | `a11y-axe-remaining-screens`, `a11y-larger-text` | Scan built 2026-11-20 and never merged; larger text not started |
 | L3 | Sign in with Apple on the hifth.app website | launch, hifth.app | `launch-sign-in` | Not built; ranked after the owner switches sign-in on |
 | P6 | The pitch goal's two tools still to build: the walk rewrites the numbers table itself; a reminder of the numbers at the start of a session | pitch | add rows | Listed on the goal page |
 | P7 | Keeping what the owner saw on an iPad walk (a screenshot, where they were, a note) | pitch | `walk-feedback-capture` | Read the row for where it stands; the plan is `.claude/plans/refactored-bouncing-cerf.md` in the main checkout |
@@ -233,7 +246,9 @@ says so.
 ## Starting in a new session
 
 1. Read `CLAUDE.md`, `.claude/goals/README.md` and the goal page of the task you pick.
-2. Work in a worktree, never the main checkout, which other sessions share. Run
+2. Start the session in the main checkout (`/Users/omareid/Workspace/git/hifth`), where this
+   page is once main is up to date (`git -C . pull --ff-only` if `.claude/loop/` is missing).
+   Edit in a worktree, never the main checkout, which other sessions share. Run
    `git branch --show-current` before every commit. Stage files by name; never a
    `.page-comments` file.
 3. Set the shell up once (the plain shell has Node 18, which fails here):
@@ -268,7 +283,7 @@ account ids and addresses stay out of files and chat.
 > changed or its last reading is too old. Edit this page and the pass log only in the
 > `../hifth-walk` worktree. Pick the task from "Free to build now" (then from the goal pages' "What comes
 > next") that moves a goal's main number most for the effort, the pitch first when two are
-> equal, and say in one line why it is the pick. Continue unmerged work in the worktree and
+> equal, and say in one line why it is the pick, with the goal and the use case it serves. Continue unmerged work in the worktree and
 > branch the page names; check `ListAgents` first and hand the task to a session still working
 > there. Write the test first and watch it fail for the real reason, then fix it. If a task
 > waits on the owner, look for a way around it, write the block on the goal page, and take

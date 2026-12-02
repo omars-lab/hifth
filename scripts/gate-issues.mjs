@@ -46,6 +46,9 @@
  *                                               in the pitch demo (rows tagged "pitch": true)
  *   node scripts/gate-issues.mjs --list --launch only the open items between us and the
  *                                               App Store (rows tagged "launch": true)
+ *   node scripts/gate-issues.mjs --list --site   only the open items for the hifth.app front
+ *                                               page (rows tagged "site": true)
+ *   node scripts/gate-issues.mjs --list --no-goal the open items tagged for none of the goals
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -90,6 +93,14 @@ function namesIn(file, list) {
   if (!existsSync(path)) return null;
   return new Set((JSON.parse(readFileSync(path, "utf8"))[list] ?? []).map((x) => x.id));
 }
+// One tag per goal page in .claude/goals/. A row carries a tag when it stands between
+// us and that goal; `make issues PITCH=1`, `LAUNCH=1` or `SITE=1` lists one goal's rows.
+const GOAL_TAGS = [
+  { tag: "pitch", heading: "On the pitch path", page: "study-quran-pitch.md" },
+  { tag: "launch", heading: "Before the App Store", page: "app-store-launch.md" },
+  { tag: "site", heading: "For hifth.app", page: "hifth-app.md" },
+];
+
 const LINKS = [
   { field: "useCase", what: "use case", file: "docs/use-cases.json", list: "useCases" },
   { field: "feature", what: "feature", file: "docs/map.json", list: "features" },
@@ -147,23 +158,23 @@ if (flag("--id") !== null) {
 
 if (argv.includes("--list") || argv.includes("--all")) {
   const all = argv.includes("--all");
-  const pitch = argv.includes("--pitch");
-  const launch = argv.includes("--launch");
   const open = issues.filter((i) => !["answered", "fixed", "done"].includes(statusOf(i)));
+  const goal = GOAL_TAGS.find((g) => argv.includes(`--${g.tag}`));
+  const noGoal = argv.includes("--no-goal");
   const shown = all
     ? issues
-    : pitch
-      ? open.filter((i) => i.pitch === true)
-      : launch
-        ? open.filter((i) => i.launch === true)
+    : goal
+      ? open.filter((i) => i[goal.tag] === true)
+      : noGoal
+        ? open.filter((i) => !GOAL_TAGS.some((g) => i[g.tag] === true))
         : open;
   console.log(
     all
       ? `\nEvery item this repo has written down — ${issues.length} of them.\n`
-      : pitch
-        ? `\nOn the pitch path — ${shown.length} still open (.claude/goals/study-quran-pitch.md).\n`
-        : launch
-          ? `\nBefore the App Store — ${shown.length} still open (.claude/goals/app-store-launch.md).\n`
+      : goal
+        ? `\n${goal.heading} — ${shown.length} still open (.claude/goals/${goal.page}).\n`
+        : noGoal
+          ? `\nNaming no goal — ${shown.length} still open. Tag each for its goal, or say what it waits on.\n`
           : `\nWhat is still open — ${shown.length} of ${issues.length}. \`make issues ID=<id>\` for one.\n`,
   );
   if (!shown.length) process.exit(0);
@@ -194,7 +205,7 @@ for (const i of issues) {
   if (!SEVERITIES.includes(i.severity)) {
     problems.push(`${where}: severity "${i.severity}" is not one of ${SEVERITIES.join(", ")}.`);
   }
-  for (const tag of ["pitch", "launch"]) {
+  for (const { tag } of GOAL_TAGS) {
     if (tag in i && i[tag] !== true) {
       problems.push(`${where}: "${tag}" is true or left out, not ${JSON.stringify(i[tag])}.`);
     }

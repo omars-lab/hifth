@@ -418,6 +418,14 @@ The first version of this plan set this aside. The research on other apps revers
 - **A tap on a verse brings the bars back and also does what it does today** (opens the verses like it). Whether the first tap should only bring the bars back is for a hand to say.
 - **Still to try on a real iPad and phone:** it is parked on the by-hand list.
 
+### ⑫ Does a tap on a verse always bring its tools up when the bars were away? · **suspected**
+
+**What it changes for a hafiz:** if this is a real fault, a tap on a verse would now and then bring the bars back and choose nothing, and they would have to tap again.
+
+One browser check of this failed once, twice in a row, in Firefox on a laptop (2026-12-02): the bars came back after the tap but the verse's tools did not show within five seconds. It happened during a 45-minute run of every check while the laptop was heavily overloaded by other work. The same check then passed 69 times out of 69 on its own, so nothing is known to be wrong in the app.
+
+*What would answer it:* if it fails again, keep the pictures and the recording from that run before rerunning anything, and read where the tap landed. A second failure makes this a fault to fix; none by the end of December closes it.
+
 ## What else could be considered, and why is it not here?
 
 - **A row of page icons along the bottom, like a Mac app.** It is built and switched off. It costs 52 points of height on every screen, and this plan is about giving height back. It stays a switch.

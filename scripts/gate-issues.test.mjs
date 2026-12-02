@@ -233,3 +233,40 @@ test("make issues LAUNCH=1 lists only the open items standing between us and the
 test("gate:issues refuses a launch tag that is anything but true", () => {
   refuses(files(patched("late-turn", { launch: "yes" })), /late-turn: "launch" is true or left out, not "yes"/);
 });
+
+// The hifth.app front page is the third goal, with its own tag (.claude/goals/hifth-app.md).
+// Added 2026-12-02: its open rows could not be listed by a command the way the other two could.
+const listSite = (root) => {
+  const r = spawnSync(process.execPath, [new URL("gate-issues.mjs", import.meta.url).pathname, "--list", "--site"], {
+    encoding: "utf8",
+    env: { ...fixtureEnv(), HIFTH_GATE_ROOT: root },
+  });
+  return { status: r.status, out: `${r.stdout}${r.stderr}` };
+};
+
+test("make issues SITE=1 lists only the open items for the hifth.app front page, and counts them", () => {
+  withTree(files(patched("late-turn", { site: true }).map((i) => (i.id === "fade-in" ? { ...i, site: true } : i))), (root) => {
+    const r = listSite(root);
+    assert.equal(r.status, 0, r.out);
+    assert.match(r.out, /For hifth\.app — 1 still open/);
+    assert.match(r.out, /late-turn/);
+    assert.doesNotMatch(r.out, /fade-in|plan-licence|on-device/);
+  });
+});
+
+test("gate:issues refuses a site tag that is anything but true", () => {
+  refuses(files(patched("late-turn", { site: "yes" })), /late-turn: "site" is true or left out, not "yes"/);
+});
+
+test("make issues NOGOAL=1 lists the open items that name none of the three goals", () => {
+  withTree(files(patched("late-turn", { site: true })), (root) => {
+    const r = spawnSync(process.execPath, [new URL("gate-issues.mjs", import.meta.url).pathname, "--list", "--no-goal"], {
+      encoding: "utf8",
+      env: { ...fixtureEnv(), HIFTH_GATE_ROOT: root },
+    });
+    const out = `${r.stdout}${r.stderr}`;
+    assert.equal(r.status, 0, out);
+    assert.match(out, /Naming no goal — \d+ still open/);
+    assert.doesNotMatch(out, /late-turn/);
+  });
+});

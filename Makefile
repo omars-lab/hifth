@@ -650,7 +650,7 @@ goals: ## Check every goal page in .claude/goals/ follows the outline (# Tasks w
 	@node scripts/gate-goals.mjs
 
 .PHONY: issues
-issues: ## What is still open, worst first:  make issues  ·  make issues ID=<id>  ·  PITCH=1 or LAUNCH=1 for one goal's items
+issues: ## What is still open, worst first:  make issues  ·  make issues ID=<id>  ·  PITCH=1, LAUNCH=1 or SITE=1 for one goal's items  ·  NOGOAL=1 for rows naming none
 	@# docs/issues.json is the source, and it is an index: no titles, no
 	@# descriptions, no reproductions. Those live in PLAN.md's follow-ups,
 	@# performance.md, a design doc's open-questions section, or the validation
@@ -664,6 +664,10 @@ issues: ## What is still open, worst first:  make issues  ·  make issues ID=<id
 	  node scripts/gate-issues.mjs --list --pitch; \
 	elif [ -n "$(LAUNCH)" ]; then \
 	  node scripts/gate-issues.mjs --list --launch; \
+	elif [ -n "$(SITE)" ]; then \
+	  node scripts/gate-issues.mjs --list --site; \
+	elif [ -n "$(NOGOAL)" ]; then \
+	  node scripts/gate-issues.mjs --list --no-goal; \
 	else \
 	  node scripts/gate-issues.mjs --list; \
 	fi
