@@ -399,13 +399,29 @@ pre-commit: secrets-staged env-check-staged checks-fast ## Everything checked be
 
 .PHONY: pre-push
 pre-push: ## Everything checked before each push — the pre-push hook runs exactly this
-	@# A push that only deletes branches on GitHub sends no code, so there is
-	@# nothing to check, and clearing 352 old branches cost 5 minutes each
-	@# (2026-10-29). The script reads the refs git hands the hook and says yes
-	@# only when every one is a delete; anything else, or no refs at all (a
-	@# hand-run `make pre-push`), runs every check below. A new check goes in
-	@# pre-push-checks, not here: added here it would also run on delete pushes.
-	@node scripts/push-deletes-only.mjs || $(MAKE) -s pre-push-checks
+	@# The script reads the refs git hands the hook and skips the checks in two
+	@# cases. A push that only deletes branches sends no code (clearing 352 old
+	@# branches cost 5 minutes each, 2026-10-29). A push whose commits already
+	@# passed every check here, from a clean tree, has nothing new to check:
+	@# GitHub drops a push kept waiting too long (twice on 2026-12-01, after 42
+	@# and 56 minutes of passing checks), and the retry used to run them all
+	@# again. Anything else, or no refs at all (a hand-run `make pre-push`),
+	@# runs every check, and a full pass from a clean tree is recorded, so
+	@# running `make pre-push` by hand first makes the push itself quick.
+	@# docs/issues/push-connection-drops-during-long-checks.md has the story.
+	@# A new check goes in pre-push-checks, not here: added here it would also
+	@# run on pushes that skip.
+	@node scripts/push-already-checked.mjs || $(MAKE) -s pre-push-recorded
+
+.PHONY: pre-push-recorded
+pre-push-recorded: ## Every push check, and a record of the pass when the tree was clean throughout
+	@# Three lines, not one: make runs a line that calls make itself even in a
+	@# dry run (`make -n`), so a pass recorded on that line would be recorded
+	@# without a single check run. Here a dry run only prints them. The record
+	@# line runs only when every check passed, since make stops at a failure.
+	@node scripts/push-already-checked.mjs --begin
+	@$(MAKE) -s pre-push-checks
+	@node scripts/push-already-checked.mjs --mark
 
 .PHONY: e2e-port-free
 e2e-port-free: ## Is anything already on the ports the browser tests serve the app on?

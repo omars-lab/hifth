@@ -17,6 +17,10 @@ folded: no
   the plugin moved to the personal marketplace, and this session started before the move, so it
   kept the old copy's hook. The install on disk was already right; a new session drops it. Check
   `~/.claude/plugins/installed_plugins.json` before "fixing" a missing hook script.
+- `make pre-push` holds GitHub's connection open while it runs; at 42 and 56 minutes on a loaded
+  laptop GitHub dropped it after every check passed. `scripts/push-already-checked.mjs` now
+  remembers a clean pass, so run `make pre-push` by hand first, then push
+  (docs/issues/push-connection-drops-during-long-checks.md).
 
 ## Worth copying
 - Proving a posture check by opening holes on purpose in the local copy (a forced-rules gap, a key
