@@ -16,13 +16,16 @@ import { fileURLToPath } from "node:url";
 import {
   TABLES,
   compareFingerprints,
+  configDiffProblems,
+  sslEnforced,
   configProblems,
-  queryArgs,
   fingerprintSql,
   folder,
   parseQueryOutput,
   postureProblems,
   postureSql,
+  queryFailure,
+  readQueryArgs,
 } from "./qul-store.mjs";
 
 const CONFIG = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "supabase", "config.toml");
@@ -54,48 +57,50 @@ test("two stores match only when every table has the same count and the same row
   assert.match(compareFingerprints(fp(3, "aa"), fp(3, "aa").slice(1))[0], /missing on the new store/);
 });
 
-// What `supabase config diff --output-format json` answers (CLI 3.4, 2026-12-01).
-const NO_DIFF = { changes: [] };
-const AUTH_DIFF = {
-  changes: [
-    { path: ["auth", "enable_signup"], class: "update", declared: true, local: false, remote: true },
-    // Set on the project but not in the file: not drift the file can speak to.
-    { path: ["db", "ssl_enforcement", "enabled"], class: "remote_only", declared: false, local: null, remote: true },
-  ],
-};
+// What `supabase config diff --output-format json` prints (version 3.4), with a made-up reference.
+const diff = (changes) =>
+  "Target: project hifth.app (abcdefghijklmnopqrst) · production\n" +
+  JSON.stringify({ schema_version: 1, target: { project_ref: "abcdefghijklmnopqrst" }, changes, masked: [] });
+const SAME = diff([]);
 
 test("a closed store has no posture problems", () => {
   const rows = [{ check_name: "sign-ups", found: 0 }, { check_name: "tables without row rules", found: "0" }];
-  assert.deepEqual(postureProblems({ rows, sslText: "SSL is being enforced.", diff: NO_DIFF }), []);
+  assert.deepEqual(postureProblems({ rows, sslText: "SSL is being enforced.", configText: SAME }), []);
 });
 
 test("each way a store can drift open is reported", () => {
   const rows = [{ check_name: "rights the public roles hold on tables", found: "4" }];
-  const problems = postureProblems({ rows, sslText: "SSL is *NOT* being enforced.", diff: AUTH_DIFF });
+  const problems = postureProblems({
+    rows,
+    sslText: "SSL is *NOT* being enforced.",
+    configText: diff([{ path: ["auth", "enable_signup"], class: "update", declared: true, local: false, remote: true }]),
+  });
   assert.deepEqual(problems, [
     "rights the public roles hold on tables: 4",
     "unencrypted connections are allowed",
-    "live auth.enable_signup is true, supabase/config.toml says false",
+    "live setting auth.enable_signup is true, supabase/config.toml says false",
   ]);
 });
 
-test("a settings preview that could not be read is a problem, never a pass", () => {
-  assert.deepEqual(postureProblems({ rows: [], sslText: "SSL is being enforced.", diff: null }), [
-    "the live settings could not be compared with supabase/config.toml",
+test("a live setting our file does not name is not drift; one it names is", () => {
+  const configText = diff([
+    { path: ["db", "ssl_enforcement", "enabled"], class: "remote_only", declared: false, local: null, remote: true },
+    { path: ["db", "pooler", "max_client_conn"], class: "update", declared: true, local: 100, remote: 200 },
+  ]);
+  assert.deepEqual(configDiffProblems(configText), [
+    "live setting db.pooler.max_client_conn is 200, supabase/config.toml says 100",
   ]);
 });
 
-test("unencrypted connections count as refused in both the old words and the 3.x JSON", () => {
-  const rows = [];
-  const ok = (sslText) => postureProblems({ rows, sslText, diff: NO_DIFF });
-  assert.deepEqual(ok("SSL is being enforced."), []);
-  assert.deepEqual(ok('{"currentConfig":{"database":true},"appliedSuccessfully":true}'), []);
-  assert.deepEqual(ok('{"currentConfig":{"database":false}}'), ["unencrypted connections are allowed"]);
-  assert.deepEqual(ok("SSL is *NOT* being enforced."), ["unencrypted connections are allowed"]);
+test("a setting whose value is text is named but its value is not printed", () => {
+  const configText = diff([{ path: ["auth", "site_url"], class: "update", declared: true, local: "a", remote: "b" }]);
+  assert.deepEqual(configDiffProblems(configText), ["live setting auth.site_url differs from supabase/config.toml"]);
 });
 
-test("reads go to the hosted database as read-only, so the tool needs no yes", () => {
-  assert.deepEqual(queryArgs("select 1"), ["db", "query", "--remote", "--read-only", "select 1"]);
+test("a settings preview that cannot be read fails the check instead of passing it", () => {
+  assert.deepEqual(configDiffProblems("Remote API config is up to date."), [
+    "the live settings could not be compared with supabase/config.toml (the preview printed no JSON)",
+  ]);
 });
 
 test("the checked-in settings keep sign-ups and the Data API off", () => {
@@ -172,4 +177,47 @@ test("a folder given as ~/... is read from the home folder", async () => {
   const { homedir } = await import("node:os");
   assert.equal(folder("~/.supabase/workdirs/x"), join(homedir(), ".supabase", "workdirs", "x"));
   assert.equal(folder("/tmp/a~b"), "/tmp/a~b");
+});
+
+// Version 3.4 of the Supabase command line (2026-12-02) refuses any statement against the live
+// project from an agent unless it says --read-only; the posture check died before asking a thing.
+test("the store's questions to the live project are read-only, so they need no confirmation", () => {
+  const args = readQueryArgs("select 1");
+  assert.deepEqual(args, ["db", "query", "--remote", "--read-only", "select 1"]);
+});
+
+// The command line's refusal quotes the project's reference, which never reaches a chat or a log.
+test("a refused question fails with one short line that names the fix, not the project", () => {
+  const ref = "abcdefghijklmnopqrst";
+  const err = Object.assign(new Error("Command failed: supabase ... select 1"), {
+    status: 1,
+    stdout: JSON.stringify({
+      target: { kind: "linked", project_ref: ref },
+      _tag: "Error",
+      error: { code: "HostedMutationConsentRequiredError", message: `Confirmation required (target: ${ref}).` },
+    }),
+    stderr: `Target: project hifth.app (${ref}) · production\n`,
+  });
+  const line = queryFailure(err);
+  assert.ok(!line.includes(ref), "the reference is left out");
+  assert.ok(!line.includes("\n"), "one line");
+  assert.match(line, /HostedMutationConsentRequiredError/);
+  assert.match(line, /supabase --version|--read-only/);
+});
+
+test("a failure the command line did not explain still fails, with its exit status", () => {
+  const line = queryFailure(Object.assign(new Error("boom"), { status: 7, stdout: "", stderr: "" }));
+  assert.match(line, /exit 7/);
+});
+
+// Version 3.4 answers an agent in JSON, not the sentence; the check read "NO" while live refused
+// unencrypted connections (2026-12-02).
+test("the encryption setting is read from the command line's JSON reply as well as its sentence", () => {
+  const json = (on) => `Target: x\n{"currentConfig":{"database":${on}},"appliedSuccessfully":true}`;
+  assert.equal(sslEnforced(json(true)), true);
+  assert.equal(sslEnforced(json(false)), false);
+  assert.equal(sslEnforced("SSL is being enforced."), true);
+  assert.equal(sslEnforced("SSL is *NOT* being enforced."), false);
+  assert.equal(sslEnforced("something else"), false);
+  assert.deepEqual(postureProblems({ rows: [], sslText: json(true), configText: SAME }), []);
 });

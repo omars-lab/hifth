@@ -168,46 +168,54 @@ union all
 select 'stored files', count(*)::bigint from storage.objects`;
 }
 
+/** Posture findings from the SQL rows, the SSL line and the settings preview; empty is good. */
+export function postureProblems({ rows, sslText, configText }) {
+  const problems = rows
+    .filter((r) => Number(r.found) > 0)
+    .map((r) => `${r.check_name}: ${r.found}`);
+  if (!sslEnforced(sslText)) problems.push("unencrypted connections are allowed");
+  return [...problems, ...configDiffProblems(configText)];
+}
+
 /**
- * Whether the command line says unencrypted connections are refused: the 2.x words, or the
- * 3.x JSON (`currentConfig.database: true`, 2026-12-01).
+ * Whether the live project refuses unencrypted connections. Version 3.4 of the command line
+ * answers an agent in JSON (`currentConfig.database`); a person's terminal gets the sentence.
+ * Anything else counts as not enforced.
  */
-export function sslEnforced(text) {
-  if (/SSL is being enforced/.test(text)) return true;
-  const json = String(text).split("\n").find((l) => l.trim().startsWith("{"));
+export function sslEnforced(sslText) {
+  if (/SSL is being enforced/.test(sslText)) return true;
+  const line = String(sslText).split("\n").find((l) => l.trim().startsWith("{"));
   try {
-    return JSON.parse(json)?.currentConfig?.database === true;
+    return JSON.parse(line ?? "").currentConfig?.database === true;
   } catch {
     return false;
   }
 }
 
 /**
- * Posture findings from the SQL rows, the SSL line and the settings preview (`supabase config
- * diff` as JSON, or null when it could not be read); empty is good. Only settings the file
- * declares count: one set on the project alone is not drift the file can speak to.
+ * The live settings that differ from what supabase/config.toml says, from the read-only preview
+ * (`supabase config diff --output-format json`, version 3.4). A live setting the file does not
+ * name is not drift. Only yes/no and number values are printed; a text value can be an address.
+ * A preview with no JSON in it is a problem, never a pass.
  */
-export function postureProblems({ rows, sslText, diff }) {
-  const problems = rows
-    .filter((r) => Number(r.found) > 0)
-    .map((r) => `${r.check_name}: ${r.found}`);
-  if (!sslEnforced(sslText)) problems.push("unencrypted connections are allowed");
-  if (!Array.isArray(diff?.changes)) {
-    problems.push("the live settings could not be compared with supabase/config.toml");
-    return problems;
+export function configDiffProblems(configText) {
+  const line = String(configText).split("\n").reverse().find((l) => l.trim().startsWith("{"));
+  let diff;
+  try {
+    diff = JSON.parse(line ?? "");
+  } catch {
+    return ["the live settings could not be compared with supabase/config.toml (the preview printed no JSON)"];
   }
-  for (const c of diff.changes.filter((c) => c.declared)) {
-    problems.push(`live ${c.path.join(".")} is ${JSON.stringify(c.remote)}, supabase/config.toml says ${JSON.stringify(c.local)}`);
-  }
-  return problems;
+  const plain = (v) => typeof v === "boolean" || typeof v === "number";
+  return (diff.changes ?? [])
+    .filter((c) => c.declared)
+    .map((c) => {
+      const name = c.path.join(".");
+      return plain(c.remote) && plain(c.local)
+        ? `live setting ${name} is ${c.remote}, supabase/config.toml says ${c.local}`
+        : `live setting ${name} differs from supabase/config.toml`;
+    });
 }
-
-/**
- * The arguments for one SQL read on the hosted database. --read-only runs it in a read-only
- * transaction, which the command line (3.4, 2026-12-01) requires before it will run anything
- * on a hosted project without asking; the check only reads.
- */
-export const queryArgs = (sql) => ["db", "query", "--remote", "--read-only", sql];
 
 /** The settings supabase/config.toml must keep for the store (checked offline by the test). */
 export function configProblems(toml) {
@@ -281,18 +289,34 @@ function supabaseAll(args, { profile, workdir, input } = {}) {
   return `${r.stdout}\n${r.stderr}`;
 }
 
-/** The command's stdout whatever its exit status (config diff exits non-zero on a difference). */
-function supabaseAny(args, { profile, workdir } = {}) {
-  const env = { ...process.env };
-  delete env.SUPABASE_ACCESS_TOKEN;
-  return spawnSync("supabase", ["--profile", profilePath(profile), "--workdir", folder(workdir), ...args], {
-    encoding: "utf8",
-    env,
-  }).stdout;
+/**
+ * The arguments for a question to the live project. Read-only, so it runs in a read-only
+ * transaction: version 3.4 of the command line refuses any other statement from an agent
+ * without a confirmation, and a question that only reads should never need one.
+ */
+export const readQueryArgs = (sql) => ["db", "query", "--remote", "--read-only", sql];
+
+/**
+ * One line saying why a question failed and what to do. The command line's own reply names the
+ * project's reference, which never goes into a chat or a log, so only its error code is kept.
+ */
+export function queryFailure(e) {
+  let code = "";
+  try {
+    code = JSON.parse(String(e.stdout ?? "").trim().split("\n").pop() || "{}")?.error?.code ?? "";
+  } catch {
+    code = "";
+  }
+  const why = code ? `the command line said ${code}` : `exit ${e.status ?? "unknown"}`;
+  return `a question to the live store failed (${why}); check \`supabase --version\` and that the question is sent --read-only, then run again`;
 }
 
 function query(sql, where) {
-  return parseQueryOutput(supabase(queryArgs(sql), where));
+  try {
+    return parseQueryOutput(supabase(readQueryArgs(sql), where));
+  } catch (e) {
+    die(queryFailure(e));
+  }
 }
 
 function fingerprint(where) {
@@ -374,17 +398,12 @@ function main() {
   if (command === "posture") {
     const rows = query(postureSql(), here);
     const sslText = supabaseAll(["ssl-enforcement", "get", "--experimental"], here);
-    // The preview command only reads; it never pushes (an earlier version started a push and
-    // answered no, which the 3.x command line no longer reads from a pipe).
-    let diff = null;
-    try {
-      diff = JSON.parse(supabaseAny(["config", "diff", "--output-format", "json"], here));
-    } catch {
-      console.error("ev=store_check_error msg=\"the settings preview did not answer as JSON\"");
-    }
+    // The read-only preview. Version 3.4's push no longer reads a piped "no", so the old way of
+    // previewing (start a push, answer no) now fails; the preview never writes.
+    const configText = supabaseAll(["config", "diff", "--output-format", "json"], here);
     const netText = supabaseAll(["network-restrictions", "get", "--experimental"], here);
     const tomlProblems = configProblems(readFileSync(join(folder(opts.workdir), "supabase", "config.toml"), "utf8"));
-    const problems = [...tomlProblems, ...postureProblems({ rows, sslText, diff })];
+    const problems = [...tomlProblems, ...postureProblems({ rows, sslText, configText })];
     for (const r of rows) console.log(`  ${r.check_name.padEnd(68)} ${r.found}`);
     console.log(`  ${"unencrypted connections refused".padEnd(68)} ${sslEnforced(sslText) ? "yes" : "NO"}`);
     const openToAll = /0\.0\.0\.0\/0/.test(netText);
