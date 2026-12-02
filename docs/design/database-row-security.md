@@ -189,6 +189,8 @@ D1 has no row rules, so the rule lives in code and tests.
 - **A two-reader test per table.** Copies of marks already have one ("each reader sees only their own copy"). Accounts, sessions and Apple tickets get the same: sign in two made-up readers, act as one, check the other's rows are untouched and unseen.
 - **The laptop's Cloudflare token** should carry only the rights the deploy needs. Whether a token can be limited to one D1 database is not settled (see below).
 
+**What was built (2026-12-01).** The check is `apps/landing/lib/reader-rows.test.mjs`, run with the other script tests on every push. It reads every `prepare(…)` in the website's server code, finds the statements on the four reader tables, and refuses any that does not pick its rows by the reader. It refuses to pass if it finds fewer than 19, so the day the code moves elsewhere it says so instead of checking nothing. With the expired-session sweep taken off its allow-list, it went red on exactly that statement, so it is wired to the real code. Two two-reader tests joined `accounts.test.mjs`: one reader signing out leaves the other signed in, and each reader keeps their own Apple ticket. Both passed at once, because the code already scoped them right; they are there to catch the day it stops. With the account-deletion, Apple-notice and copy-of-marks tests already there, every reader table now has a two-reader test.
+
 ### When testers and reader accounts grow, what changes?
 
 - **If readers' data ever moves to Supabase**, each table gets row rules with one rule per action for signed-in readers, written as `(select auth.uid()) = reader_id`, with an index on `reader_id`, and the catalogue test gains a check that every such table has them. Not today: readers live on Cloudflare.
