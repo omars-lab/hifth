@@ -2169,8 +2169,7 @@
       "date": "2026-11-12",
       "related": [
         "hifth-app-site",
-        "notify-list-sender",
-        "notify-list-door"
+        "notify-list-sender"
       ]
     },
     {
@@ -2205,39 +2204,7 @@
       "doc": "docs/design/hifth-app-mailing-list.md#what-sends-the-launch-email",
       "related": [
         "hifth-app-site",
-        "notify-list-store",
-        "notify-list-door"
-      ]
-    },
-    {
-      "id": "notify-list-door",
-      "question": "How should the \"notify me\" form on hifth.app reach its list, now that Supabase's web door is shut?",
-      "status": "open",
-      "options": [
-        {
-          "id": "A",
-          "label": "Switch the web door back on for one small section that holds only the list's four functions (recommended)"
-        },
-        {
-          "id": "B",
-          "label": "Switch the web door back on for the whole database"
-        },
-        {
-          "id": "C",
-          "label": "The site logs straight into the database with a password of its own, through Cloudflare's Hyperdrive"
-        },
-        {
-          "id": "D",
-          "label": "Move the list into Cloudflare's own database, next to the sign-in accounts"
-        }
-      ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/notify-list-door.html",
-      "page": "docs/design/notify-list-door.html",
-      "builtBy": "scripts/build-design-note.mjs",
-      "doc": "docs/design/notify-list-door.md",
-      "related": [
-        "notify-list-store",
-        "notify-list-sender"
+        "notify-list-store"
       ]
     },
     {
