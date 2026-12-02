@@ -427,6 +427,7 @@ On 2026-12-02 three full runs of the push checks each failed on different Firefo
 - The tap on a verse with the bars away: the bars came back, the verse's tools did not show within five seconds. Then 69 of 69 passed alone.
 - The month view of the record, the crease on page 2, the word's drawer closing: failed in the full run.
 - The word's drawer closing then failed 2 of 6 even alone, still under load: the tap chose the verse, its menu showed, and the word's parts never opened.
+- **That one is explained** (measured by the sign-in session, 2026-12-02): under load, Firefox's test click arrives more than 350 ms after the press, so the app reads it as a hold and opens the verse's hold menu. The page itself was busy for only about 100 ms of it. The fix to the test is on its own branch (`word-stack-test-tap-read-as-hold`); the other three stay suspected.
 
 *What would answer it:* run the Firefox laptop checks with the laptop quiet. If they pass, give the slow steps more time when the load is high, or keep the push checks for quiet hours. If the word's-drawer one still fails, it is a real race between the word setting and the tap, and it gets fixed with its test.
 
