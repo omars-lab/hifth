@@ -36,6 +36,10 @@ async function openBoth(page: Page, seed: Record<string, string> = {}): Promise<
   await page.goto("/#/hafs-kfqc/2:45");
   await expect(verse(page)).toBeVisible({ timeout: 20_000 });
   await expect.poll(() => page.locator("#hifth-overlay .hl-sel").count()).toBeGreaterThan(0);
+  // The verse's drawer rises and moves the page; a tap measured before it settles can land as a
+  // drag across a passage, which opens the passage menu instead (Firefox on a busy laptop,
+  // pre-push 2026-12-02). Wait for its movement to finish, as word-stack.spec.ts does.
+  await verse(page).evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
   const measure = () =>
     page.evaluate(() => {
       const r = [...document.querySelectorAll("#hifth-overlay .hl-sel")]
