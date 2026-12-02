@@ -72,8 +72,13 @@ The schema lives in `supabase/migrations/`, one SQL file per change, named by da
    ignores. The project's reference comes from the dashboard and is never written into a
    checked-in file or a chat:
    `supabase --profile ~/.supabase/profiles/hifth.yaml link --project-ref "$HIFTH_SUPABASE_REF"`
-3. See what would change: `supabase --profile ~/.supabase/profiles/hifth.yaml migration list`
-4. Apply: `supabase --profile ~/.supabase/profiles/hifth.yaml db push`
+3. See what would change: `supabase --profile ~/.supabase/profiles/hifth.yaml migration list --remote`
+4. Apply: `supabase --profile ~/.supabase/profiles/hifth.yaml db push --remote`
+   Since version 3 of the command line (2026-11-29), `db push`, `db query` and `migration list`
+   act on the local copy unless given `--remote`; without it, a push quietly leaves the live
+   project behind. A test checks every page here says it. Version 3 also has a real-terminal
+   sign-in only: `!` in the prompt cannot run `login`, so the owner signs in from their own
+   terminal. `db push --remote` asks to confirm; from `!`, add `--yes`.
 5. Try a migration locally first when it is more than a new table: `supabase start`, then
    `supabase db reset` (local only, no profile needed).
 

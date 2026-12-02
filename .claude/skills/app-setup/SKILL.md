@@ -131,7 +131,10 @@ anything written down.
 release, not to the laptop. The words for Apple's store forms (name, subtitle, keywords,
 description, privacy answers, notes for the reviewer) are drafted in
 `docs/design/store-listing.md`. `make app-store-listing` checks each field's length against
-Apple's limit and that it agrees with the app. `make app-release-setup` says which release
+Apple's limit and that it agrees with the app. Draft Arabic store words from the app's own
+Arabic messages (`apps/web/src/messages/ar.json`, looked up by the English), so the listing and
+the app say the same thing. A check that compares Arabic words drops the vowel marks first
+(`normalize("NFD")`, then remove `\p{M}`): a reader sees one word where a plain compare sees two. `make app-release-setup` says which release
 needs are in place. The whole road, click by click, is the `understanding-processes` skill's
 `app-release.md`.
 
@@ -163,7 +166,7 @@ file, `~/.supabase/profiles/hifth.yaml`. So every command that reaches the hoste
 | Log in (opens a browser) | you, in your own terminal | `supabase login --profile ~/.supabase/profiles/hifth.yaml` |
 | Check it is the right account | agent | `supabase --profile ~/.supabase/profiles/hifth.yaml projects list` |
 | Link a checkout (per checkout) | agent | `supabase --profile ~/.supabase/profiles/hifth.yaml link --project-ref <ref>` |
-| Build the tables | agent | `supabase --profile ~/.supabase/profiles/hifth.yaml db push` |
+| Build the tables | agent | `supabase --profile ~/.supabase/profiles/hifth.yaml db push --remote` |
 
 ```
 name: hifth

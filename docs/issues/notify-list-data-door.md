@@ -42,8 +42,11 @@ changes together and asked whether a call from the site could land.
   changes and fails if a function the site calls is not in the section the door shows, or the
   public key's role may not run it. It failed for the real reason before the fix.
 
-The migrations had never been pushed to the real project, so they were edited in place rather
-than given a follow-up change.
+At first the two database changes that made the list were edited in place, since they had never
+been pushed. On 2026-11-29 the owner pushed them to the real project as they were, with the
+functions still in `public`. An edit to them would now never run there, so on 2026-12-01 they were
+put back as pushed and a new change, `supabase/migrations/20261201000001_notify_api.sql`, moves the
+four functions with `alter function … set schema` and sets their rights again.
 
 ## How it was tried
 
@@ -52,15 +55,32 @@ On a scratch local copy of the database built from the checked-in settings:
 - the 19 database tests pass;
 - the clean-up job's real call (`make hifth-app-tidy-try`) goes through the door;
 - asking the door for the list's table, a library table, or the `public` section is refused
-  (404 or 406), and a wrong key is refused (401);
+  (404 or 406), and a wrong clean-up key is refused (401);
 - the door's index lists the four functions and no table;
 - the store check's counts were all zero; a planted table, a planted fifth function and a planted
   right for the signed-in role were each counted as 1, then removed.
+
+Tried again on 2026-12-01, after the owner's push, on a scratch copy built from the five changes
+already pushed with the new one applied last (Supabase command line 3.4.0):
+
+- all six changes apply in order, and the 19 database tests pass;
+- the door's index lists the four functions and nothing else;
+- asking for `notify` or `public` is refused (406), and asking for the list's table is refused (404);
+- the clean-up job's real call (`make hifth-app-tidy-try`) goes through the door with the public
+  key and runs;
+- the clean-up called with a wrong clean-up key is refused (401, the function's own "not allowed").
+
+One thing was seen that the first write-up did not say: on this local copy, a made-up public key
+still reached the door, and was treated as the public role. The 401 above came from the clean-up
+function checking its own key, not from the door. This was only seen locally and was not checked
+on the real project. Either way, such a caller gets only the public role's rights, which anyone
+already has from the key in the page, so it opens nothing new.
 
 ## What is still open
 
 - The owner picks A, B (a project of its own) or C (a direct connection from Cloudflare). If not
   A, this change is reworked before it merges.
-- One real sign-up once the site is live (`notify-list-not-live`).
-- The real project is paused. A free project paused for 90 days can no longer be woken from the
-  dashboard.
+- If A: the owner pushes the new database change and the door setting to the real project, then
+  one real sign-up (`notify-list-not-live`). The site is live, so until then every sign-up fails.
+- A free project pauses after a week with no use, and once paused for 90 days it can no longer be
+  woken from the dashboard. Option A's daily clean-up would keep it awake.

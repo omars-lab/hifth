@@ -104,7 +104,9 @@ which the unit tests replace with a collector (`ShellMenuTests.swift`). After ch
 side, `make app-web` before `make app-run-mac`, or the shell runs a bundle without the hook.
 
 **Automation uses the env var, not `simctl openurl`.** `openurl` shows a "open in Hifth?"
-alert once per install; the env var (`SIMCTL_CHILD_HIFTH_ROUTE`) does not. `make app-open`
+alert every time on the iOS 18.5 simulator (not once per install, as it was thought), and
+nothing answers it; the env vars (`SIMCTL_CHILD_HIFTH_ROUTE`, or `SIMCTL_CHILD_HIFTH_LINKS` for a
+list of `hifth:` links opened in order) do not. `make app-open`
 is for a human turning a running app, not for scripts. `simctl launch` on an already-running
 app ignores the env, so the Makefile terminates first — do the same if you script it by hand.
 
@@ -466,7 +468,7 @@ exist only on the real iPad, so the last check is a finger (and the Pencil) on t
 | old page after a rebuild on the simulator | stale install | `xcrun simctl uninstall <udid> com.bytesofpurpose.hifth`, then `make app-run-ipad` |
 | "no simulator named …" | name not in `simctl list devices available` | pass `IPAD='<exact name>'`; boot with `xcrun simctl bootstatus <udid> -b` |
 | new route ignored on `simctl launch` | app already running; launch ignores env | `xcrun simctl terminate <udid> com.bytesofpurpose.hifth` first |
-| "open in Hifth?" alert in the simulator | `simctl openurl` | expected once per install; use the env var in scripts |
+| "open in Hifth?" alert in the simulator | `simctl openurl` | asked every time on iOS 18.5; scripts start the app with `HIFTH_LINKS` or `HIFTH_ROUTE` instead, and a question left on screen clears with a simulator restart |
 | a UI test that opens a `hifth://` link waits on a screen that never comes | `XCUIDevice.shared.system.open` brings up the same "Open in Hifth?" prompt, on the Home Screen's side | tap the prompt's Open button if it shows up (`springboard.buttons["Open"]`), as `SmokeTests.swift` does |
 | `make app-unit-test` ends "Executed 0 tests" | that last line is the old test runner's count; the newer suites report as `Suite "…" passed after` or `failed after` | grep for those lines, not the last one |
 | words in a new native panel missing, though the UI test passes and finds them | on the iOS 26.5 iPad simulator, `.secondary` text inside a ScrollView over a `.regularMaterial` card is not drawn at all (2026-11-12) | use `Color.gray`, and look at a cropped picture of every new native panel, not only the test's pass |

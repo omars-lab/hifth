@@ -80,6 +80,27 @@ export const MARKERS = [
 ];
 
 /** The reason for each development sign found in a text, as "it mentions ..." lines. */
+/**
+ * Whether a page carries, before any outside script tag, its own script rule (a
+ * Content-Security-Policy meta tag) that lets no other site's script run: its script-src (or
+ * default-src, when it has none) names no outside address, no wildcard and no bare scheme.
+ * The "no page here" page needs this, as Cloudflare answers unknown addresses with its own
+ * Cache-Control and adds its counting script (hifth-app-cloudflare-beacon, 2026-11-30).
+ */
+export function refusesOutsideScripts(html) {
+  const meta = /<meta\s+http-equiv=["']Content-Security-Policy["']\s+content=(?:"([^"]*)"|'([^']*)')/i.exec(html);
+  if (!meta) return false;
+  const rule = meta[1] ?? meta[2];
+  const firstOutside = html.search(/<script[^>]+src=["']https?:/i);
+  if (firstOutside !== -1 && firstOutside < meta.index) return false;
+  const directives = Object.fromEntries(
+    rule.split(";").map((d) => d.trim().split(/\s+/)).filter((d) => d[0]).map(([name, ...values]) => [name.toLowerCase(), values]),
+  );
+  const sources = directives["script-src"] ?? directives["default-src"];
+  if (!sources?.length) return false;
+  return !sources.some((s) => /^(\*|https?:|data:|blob:)$/i.test(s) || /^(https?:\/\/|\*\.|[\w-]+\.[\w.-]+)/i.test(s));
+}
+
 export function markersIn(text) {
   return MARKERS.filter(([re]) => re.test(text)).map(([, why]) => `it mentions ${why}`);
 }
@@ -120,6 +141,13 @@ export function isText(path) {
  */
 export function auditShipped(files, opts = {}) {
   const problems = [];
+  const notFound = files.find((f) => f.path === "404.html");
+  if (notFound?.text != null && !refusesOutsideScripts(notFound.text)) {
+    problems.push({
+      path: "404.html",
+      why: "has no script rule of its own (a Content-Security-Policy meta tag whose script-src lets no other site in); Cloudflare answers unknown addresses with its own Cache-Control, so no-transform never reaches this page and its counting script would run here",
+    });
+  }
   for (const { path, text } of files) {
     const never = NEVER.find(([re, , applies = () => true]) => re.test(path) && applies(path));
     if (never) {
@@ -148,6 +176,18 @@ export function auditShipped(files, opts = {}) {
     }
   }
   const headers = files.find((f) => f.path === "_headers")?.text ?? "";
+  // Cloudflare rewrites a page to add its visitor-counting script unless its Cache-Control says
+  // no-transform (its Web Analytics FAQ). A page rule is one with a script rule.
+  for (const block of headers.split(/\n(?=\S)/)) {
+    const [address] = block.trim().split("\n");
+    if (!/Content-Security-Policy:/i.test(block)) continue;
+    if (!/Cache-Control:[^\n]*no-transform/i.test(block)) {
+      problems.push({
+        path: "_headers",
+        why: `the page rule for ${address.trim()} lets Cloudflare rewrite the page and add its visitor-counting script; its Cache-Control must say no-transform`,
+      });
+    }
+  }
   if (headers.includes(APP_SCRIPTS_GAP)) {
     problems.push({
       path: "_headers",

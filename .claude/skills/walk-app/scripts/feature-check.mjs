@@ -3,7 +3,8 @@
 // (docs/design/feature-links.md, step 4.)
 //
 // For each card: start the app afresh with the card's own link, send a capture
-// link named after the card, wait until that capture's where.json is written,
+// link named after the card (in the simulator, both go in at the launch, see
+// simulator() below), wait until that capture's where.json is written,
 // and compare it with the card. The capture link is in builds put on from this
 // laptop only, so this runs against a debug build.
 //
@@ -115,14 +116,15 @@ export function judge(card, where) {
   return { result: "pass", why: "" };
 }
 
-function run(cmd, rest) {
-  return spawnSync(cmd, rest, { encoding: "utf8", timeout: 120_000 });
+function run(cmd, rest, env = {}) {
+  return spawnSync(cmd, rest, { encoding: "utf8", timeout: 120_000, env: { ...process.env, ...env } });
 }
 
 /** The iPad simulator, driven with simctl; captures are read from its folder directly. */
 function simulator(udid) {
-  const simctl = (rest) => (process.env.HIFTH_SIMCTL ? run(process.env.HIFTH_SIMCTL, rest) : run("xcrun", ["simctl", ...rest]));
+  const simctl = (rest, env) => (process.env.HIFTH_SIMCTL ? run(process.env.HIFTH_SIMCTL, rest, env) : run("xcrun", ["simctl", ...rest], env));
   let folder = null;
+  let pending = null;
   const captures = () => {
     folder ??= join(simctl(["get_app_container", udid, BUNDLE_ID, "data"]).stdout.trim(), ON_IPAD);
     if (!existsSync(folder)) return {};
@@ -136,7 +138,24 @@ function simulator(udid) {
   return {
     kind: "simulator",
     close: () => simctl(["terminate", udid, BUNDLE_ID]),
-    send: (link) => simctl(["openurl", udid, link]),
+    // The iOS 18.5 simulator asks "Open in 'Hifth'?" on every link sent with
+    // `simctl openurl`, and nothing answers it, so no link arrived and every
+    // card came back with no capture (2026-12-01). So the card's own link is
+    // held, and the capture link starts the app afresh with both in
+    // HIFTH_LINKS, which the debug app opens in order, as if each had arrived
+    // as a link. The recorder is off, as on the iPad: the check keeps no video.
+    send: (link, { fresh = false } = {}) => {
+      if (fresh) {
+        pending = link;
+        return { status: 0 };
+      }
+      const links = [pending, link].filter(Boolean).join(" ");
+      pending = null;
+      return simctl(["launch", "--terminate-running-process", udid, BUNDLE_ID], {
+        SIMCTL_CHILD_HIFTH_LINKS: links,
+        SIMCTL_CHILD_HIFTH_WALK_VIDEO: "off",
+      });
+    },
     /** Capture folder → a function that reads its where.json, or null on failure. */
     captures: () => {
       const found = captures();
@@ -155,8 +174,15 @@ function ipad(device) {
     close: () => ({ status: 0 }),
     // --terminate-existing restarts the app with the link; only the card's
     // own link does that, so its capture link reaches the page it opened.
+    // Each restart also turns the screen recorder off: the debug app starts
+    // it at every launch and iOS asks the reader each time, so a run of 26
+    // cards meant 26 questions on the iPad. The check keeps no video.
     send: (link, { fresh = false } = {}) =>
-      devicectl(["device", "process", "launch", "--device", device, ...(fresh ? ["--terminate-existing"] : []), "--payload-url", link, BUNDLE_ID]),
+      devicectl([
+        "device", "process", "launch", "--device", device,
+        ...(fresh ? ["--terminate-existing", "--environment-variables", JSON.stringify({ HIFTH_WALK_VIDEO: "off" })] : []),
+        "--payload-url", link, BUNDLE_ID,
+      ]),
     captures: () => {
       const found = listIpad(device, { log });
       if (!found) return null;
@@ -290,6 +316,17 @@ async function main(argv) {
   }
 
   const count = (r) => results.filter((x) => x.result === r).length;
+  // Every card silent is not 26 broken links; it is one thing in the way of all
+  // of them (iOS's open-link question, 2026-12-01). Say so, and what to look at.
+  if (!stopped && results.length > 1 && results.every((r) => r.result === "no-capture")) {
+    log("no_answer_at_all", {
+      msg: quote(
+        `no card got a capture: the app never answered a link. Look at the screen for a question iOS is asking (${
+          udid ? `xcrun simctl io ${udid} screenshot <file.png>` : "a screenshot on the iPad"
+        }), and check the app is the current debug build`,
+      ),
+    });
+  }
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, JSON.stringify({ at: new Date().toISOString(), on: target.kind, ...(stale ? { stale } : {}), ...(stopped ? { stopped } : {}), results }, null, 2) + "\n");
   log("done", { pass: count("pass"), fail: count("fail"), not_in_build: count("not-in-build"), screen_too_narrow: count("screen-too-narrow"), no_capture: count("no-capture"), not_sent: count("not-sent"), stale_build: stale ? 1 : 0, out });

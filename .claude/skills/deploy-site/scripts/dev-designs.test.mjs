@@ -108,16 +108,16 @@ test("each page is dated by its last commit, not by when the build copied it", (
   git("init", "-q");
   tree(repo, { "docs/design/old.html": "<title>Old</title>", "docs/design/new.md": "# New\n" });
   git("add", "docs/design/old.html");
-  execFileSync("git", ["-C", repo, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", "old"], {
+  execFileSync("git", ["-C", repo, "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "core.hooksPath=/dev/null", "commit", "-qm", "old"], {
     env: { ...env, GIT_COMMITTER_DATE: "2026-01-02T00:00:00Z" },
     stdio: "pipe",
   });
   git("add", "docs/design/new.md");
-  execFileSync("git", ["-C", repo, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", "new"], {
+  execFileSync("git", ["-C", repo, "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "core.hooksPath=/dev/null", "commit", "-qm", "new"], {
     env: { ...env, GIT_COMMITTER_DATE: "2026-03-04T00:00:00Z" },
     stdio: "pipe",
   });
-  git("-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "x");
+  git("-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "core.hooksPath=/dev/null", "commit", "-q", "--allow-empty", "-m", "x");
   const dates = commitDates(repo, "docs/design");
   assert.equal(new Date(dates.get("new.md")).toISOString().slice(0, 10), "2026-03-04");
   assert.ok(dates.has("old.html"));

@@ -43,7 +43,7 @@ function fixture(appExtra = {}) {
     "sources.html": "<p>sources</p>",
     "support.html": "<p>support</p>",
     "ar/draft.md": "draft",
-    "404.html": "<h1>No page here</h1>",
+    "404.html": `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'"><h1>No page here</h1>`,
     "styles.css": "body{}",
     "notify.js": "fetch('/api/notify')",
     "shots/feature-notes.jpg": "jpg",
@@ -104,11 +104,11 @@ test("putting it together writes the fingerprint of the app page's own script in
   const { landing, app, out } = fixture({
     "index.html": "<script>window.lang='en'</script><script src=\"./assets/index-abc.js\"></script>",
   });
-  writeFileSync(join(landing, "_headers"), "/read/\n  Content-Security-Policy: script-src 'self' {app-inline-scripts}; object-src 'none'\n");
+  writeFileSync(join(landing, "_headers"), "/read/\n  Cache-Control: no-cache, no-transform\n  Content-Security-Policy: script-src 'self' {app-inline-scripts}; object-src 'none'\n");
   assemble({ landing, app, out });
   const headers = readFileSync(join(out, "_headers"), "utf8");
   const [hash] = inlineScriptHashes("<script>window.lang='en'</script>");
-  assert.equal(headers, `/read/\n  Content-Security-Policy: script-src 'self' ${hash}; object-src 'none'\n`);
+  assert.equal(headers, `/read/\n  Cache-Control: no-cache, no-transform\n  Content-Security-Policy: script-src 'self' ${hash}; object-src 'none'\n`);
   assert.deepEqual(auditShipped(readFolder(out).files).problems.filter((p) => /script/.test(p.why)), []);
   // The front page's own copy keeps the gap, so the next build fills it again.
   assert.match(readFileSync(join(landing, "_headers"), "utf8"), /\{app-inline-scripts\}/);

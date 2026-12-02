@@ -16,6 +16,14 @@ folded: no
   had to be piped through psql by hand. It wants a `--db-url` option.
 - `scripts/gate-decisions.mjs` runs `builtBy` with no arguments, so a page builder can't take the
   note's name. Renaming the builder to a list of notes (`build-note-pages.mjs`) worked around it.
+- 2026-12-01: `supabase start` output saved to a file was a table, not name=value lines, so
+  `cut -d= -f1` on it printed the throwaway local keys. Send `supabase start` output to /dev/null
+  and read only key names from `supabase status -o json | jq keys`.
+- 2026-12-01: `make hifth-app-tidy-try` said "no local copy of the list is running" when the
+  real cause was `docker` missing from a hand-set PATH (`/usr/local/bin`). The script threw away
+  the status command's error text; it now prints it (`noLocalCopyReason`, with a test).
+- 2026-12-01: merging main brought a renamed setting (`[auth.email] enabled`) that this branch's own
+  test sample still spelled the old way; the commit hook's full test run caught it.
 
 ## Worth copying
 - A scratch local Supabase with its own `project_id` and ports (5832x) proved the fix end to end,

@@ -1,0 +1,2 @@
+# Each session adds its own line to the record of what it is for, so two branches merge by keeping both.
+.claude/data/intent/sessions.jsonl merge=union

@@ -13,13 +13,13 @@ import { checkIndex, checkOutline } from "./gate-goals.mjs";
 
 const script = fileURLToPath(new URL("./gate-goals.mjs", import.meta.url));
 
-const GOOD = `# Is the made-up goal met?
+const GOOD = `# Goal: Finish the made-up thing
 
-Some words about it.
+Why it matters, in a line.
 
-## The goal
+### Are we on it?
 
-The goal itself.
+Partly.
 
 # Tasks
 
@@ -33,69 +33,75 @@ The goal itself.
 
 1. the next step.
 
+# Blockers
+
+## Addressed
+
+- None yet.
+
+## Open
+
+- a made-up answer we are waiting on.
+
 # Measuring Success
 
-## How we measure progress
+### How we measure progress
 
 A table.
-
-# How we work on it
-
-## How to use this page
-
-Read it first.
 `;
 
 test("a page in the outline passes", () => {
   assert.deepEqual(checkOutline(GOOD), []);
 });
 
-test("a page with no Tasks section is refused, naming the heading to add", () => {
-  const page = GOOD.replace("# Tasks\n", "");
+test("a page with no Blockers section is refused, showing the outline it wants", () => {
+  const page = GOOD.replace(/# Blockers[\s\S]*?(?=# Measuring Success)/, "");
   const problems = checkOutline(page);
-  assert.ok(problems.some((p) => p.includes('"# Tasks"')), problems.join("\n"));
+  assert.equal(problems.length, 1, problems.join("\n"));
+  assert.match(problems[0], /# Blockers/);
+  assert.match(problems[0], /Found:/);
 });
 
-test("a page with no Measuring Success section is refused", () => {
-  const problems = checkOutline(GOOD.replace("# Measuring Success", "# Numbers"));
-  assert.ok(problems.some((p) => p.includes('"# Measuring Success"')), problems.join("\n"));
+test("a page with no Tasks or no Measuring Success is refused", () => {
+  assert.equal(checkOutline(GOOD.replace("# Tasks\n", "")).length, 1);
+  assert.equal(checkOutline(GOOD.replace("# Measuring Success", "# Numbers")).length, 1);
 });
 
-test("Done and Open must both sit under Tasks", () => {
-  const noOpen = checkOutline(GOOD.replace("## Open\n", "## Later\n"));
-  assert.ok(noOpen.some((p) => p.includes('"## Open"')), noOpen.join("\n"));
-  const doneElsewhere = GOOD.replace("## Done\n\n- the first step.\n\n", "").replace(
-    "## How to use this page",
-    "## Done\n\n- moved.\n\n## How to use this page",
-  );
-  const problems = checkOutline(doneElsewhere);
-  assert.ok(problems.some((p) => p.includes('"## Done"')), problems.join("\n"));
+test("any other # or ## heading is refused, but ### and deeper are free", () => {
+  assert.equal(checkOutline(GOOD.replace("### Are we on it?", "## Are we on it?")).length, 1);
+  assert.equal(checkOutline(GOOD + "\n# How we work on it\n\nwords\n").length, 1);
+  assert.deepEqual(checkOutline(GOOD + "\n#### A deep note\n\nwords\n"), []);
 });
 
-test("Tasks comes before Measuring Success, and Done before Open", () => {
-  const swapped = `# T\n\n# Measuring Success\n\nx\n\n# Tasks\n\n## Open\n\nx\n\n## Done\n\nx\n`;
-  const problems = checkOutline(swapped);
-  assert.ok(problems.some((p) => p.includes("before")), problems.join("\n"));
-  assert.ok(problems.filter((p) => p.includes("before")).length >= 2, problems.join("\n"));
+test("the sections must come in order", () => {
+  const swapped = GOOD.replace("## Done\n\n- the first step.\n\n## Open\n\n### What comes next\n\n1. the next step.", "## Open\n\n1. the next step.\n\n## Done\n\n- the first step.");
+  assert.equal(checkOutline(swapped).length, 1);
 });
 
-test("an empty Done, Open or Measuring Success is refused", () => {
-  const problems = checkOutline(GOOD.replace("- the first step.\n", ""));
-  assert.ok(problems.some((p) => p.includes('"## Done"') && p.includes("empty")), problems.join("\n"));
+test("the title must start with Goal:", () => {
+  const problems = checkOutline(GOOD.replace("# Goal: Finish the made-up thing", "# Is the made-up thing finished?"));
+  assert.ok(problems.some((p) => p.includes("Goal: <the goal>")), problems.join("\n"));
+  assert.ok(checkOutline(GOOD.replace("# Goal: Finish the made-up thing", "# Goal: ")).length > 0);
+});
+
+test("an empty section is refused, but Tasks and Blockers need no words of their own", () => {
+  const problems = checkOutline(GOOD.replace("- None yet.\n", ""));
+  assert.ok(problems.some((p) => p.includes('"## Addressed"') && p.includes("empty")), problems.join("\n"));
+  assert.deepEqual(checkOutline(GOOD), []);
+});
+
+test("words under a ### heading count for the ## section above it", () => {
+  assert.deepEqual(checkOutline(GOOD), []); // "## Open" under Tasks has only a ### and its list
 });
 
 test("a heading inside a code block does not count", () => {
   const page = GOOD.replace("# Tasks\n", "```\n# Tasks\n```\n");
-  assert.ok(checkOutline(page).some((p) => p.includes('"# Tasks"')));
+  assert.equal(checkOutline(page).length, 1);
+  assert.deepEqual(checkOutline(GOOD + "\n```\n# Not a heading\n```\n"), []);
 });
 
-test("a heading written twice is refused", () => {
-  const problems = checkOutline(GOOD + "\n# Tasks\n\n## Done\n\nx\n\n## Open\n\nx\n");
-  assert.ok(problems.some((p) => p.includes("more than once")), problems.join("\n"));
-});
-
-test("the first line must be the page's title", () => {
-  assert.ok(checkOutline("Some words.\n" + GOOD).some((p) => p.includes("title")));
+test("words before the first heading are refused", () => {
+  assert.ok(checkOutline("Some words.\n" + GOOD).some((p) => p.includes("before the first heading")));
 });
 
 test("the index and the goal files agree both ways", () => {
@@ -140,11 +146,11 @@ test("the sweep fails loudly when there are no goal pages at all", () => {
 });
 
 test("the hook: a goal page out of the outline is sent back, with exit 2", () => {
-  const root = tree({ "README.md": "| [G](g.md) |\n", "g.md": GOOD.replace("## Open\n", "") });
+  const root = tree({ "README.md": "| [G](g.md) |\n", "g.md": GOOD.replace("## Addressed\n", "") });
   const file = join(root, ".claude/goals/g.md");
   const r = run(["--hook"], { input: JSON.stringify({ tool_input: { file_path: file } }) });
   assert.equal(r.status, 2);
-  assert.match(r.stderr, /"## Open"/);
+  assert.match(r.stderr, /# Addressed/);
 });
 
 test("the hook: a goal page in the outline passes quietly", () => {

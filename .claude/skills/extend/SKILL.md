@@ -101,7 +101,8 @@ to read it as a newcomer would.
   (`pre-commit` or `pre-push`) that reaches it. A gate no hook runs is a comment;
   `gate:gates` fails on one.
 - **Before naming a new make switch, search both Makefiles for the name.** The root `Makefile`
-  includes `native/Makefile.native`, so a name the other one sets is always on. `SHOTS=1` on
+  includes `native/Makefile.native`, so a name the other one sets is always on. Search both before
+  saying a command does not exist, too: the store commands live only in the second. `SHOTS=1` on
   `make feature-links` was always on for that reason; it is now `PICTURES=1`.
 - **Ask for a review right after the first commit of a new tool, before building on it.** One
   such review found three gaps that 45 passing tests did not cover (2026-11-10). Each gap then

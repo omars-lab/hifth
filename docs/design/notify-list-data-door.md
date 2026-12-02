@@ -39,25 +39,25 @@ Two pieces of work were each right on their own and did not fit together.
    The web door was switched off, because none of our building scripts use it. The list's
    functions also sat in the section the store check keeps closed to the public.
 
-So every sign-up, confirm and leave would have failed. The tests did not catch it, because they
-stand in for Supabase and pass whatever the real settings say. Nothing is live yet, so no reader
-saw it. A new test now reads the real settings file and fails if a call the site makes could not
-get through.
+So every sign-up, confirm and leave fails. The tests did not catch it, because they stand in for
+Supabase and pass whatever the real settings say. A new test now reads the real settings file and
+fails if a call the site makes could not get through.
 
 ## Why is this being asked now?
 
-The first upload of hifth.app is next. Pushing the list's tables to the real database is one of
-its steps, and the database change differs between the options below. It should be settled before
-that push.
+hifth.app went live on 2026-11-30 with the form on it, and the list's tables were pushed to the
+real database on 2026-11-29 as they were, with the functions still in the closed section. So a
+visitor who leaves an email today is told "that didn't go through". Each option below needs one
+more push to the real database, and that push differs between them.
 
 ## What happens if nobody decides?
 
-The site can still go live, but the form fails for every visitor ("that didn't go through"), and
-nobody can join the list. Nothing else is blocked behind it.
+The form keeps failing for every visitor, and nobody can join the list. Nothing else is blocked
+behind it.
 
-There is a second clock. The free Supabase project is paused today, because nothing used it for a
-week. Once it has been paused for 90 days it can no longer be woken from the dashboard. Option A's
-daily clean-up job would keep it awake.
+There is a second clock. A free Supabase project pauses after a week with no use, and once it has
+been paused for 90 days it can no longer be woken from the dashboard. Option A's daily clean-up
+job would keep it awake.
 
 ## What do others do?
 
@@ -105,10 +105,17 @@ On a local copy of the database, made from the checked-in settings and database 
 - the 19 database tests for the list pass;
 - the clean-up job's real call goes through the door;
 - asking the door for the list's table, any of the library's tables, or the section the library
-  sits in is refused, and a wrong key is refused;
+  sits in is refused, and a wrong clean-up key is refused;
 - the door's index lists the four functions and no table;
 - the store check's counts were all zero, and a planted table, a planted fifth function and a
   planted right for signed-in users were each counted, then removed.
+
+Tried again on 2026-12-01 on a copy built from exactly what you pushed, with A's one new change
+applied last: it applies cleanly, the 19 tests pass, the clean-up job's real call goes through the
+door, and the door again shows only the four functions and refuses the rest. One thing it showed:
+on that local copy a made-up public key still got through the door, treated as the public role,
+and it was the clean-up's own key check that refused the wrong caller. That gives such a caller
+nothing it could not get from the key in the page, and it was not checked on the real project.
 
 ## What else was considered?
 
@@ -129,8 +136,7 @@ On a local copy of the database, made from the checked-in settings and database 
 
 ## What is this not settling?
 
-What sends the list's emails (`notify-list-sender`, still open), the spam check, and when the site
-goes live.
+What sends the list's emails (`notify-list-sender`, still open), and the spam check.
 
 ## So what is being decided?
 

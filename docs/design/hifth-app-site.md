@@ -71,7 +71,12 @@ since 2026-11-12 it names hifth.app.)
 What would answer it: `make hifth-app-publish` from a clean worktree at origin/main, ending in
 its own "live" line, and a look at hifth.app in Firefox and Chrome.
 
-### ⑤ Which spam-check key does the email form carry? · **open**
+### ⑤ Which spam-check key does the email form carry? · **answered**
+
+**Answered 2026-11-29.** The widget for hifth.app is made on the new account, with the wrangler
+sign-in named "hifth" (the saved key could not make widgets; the sign-in can). Its secret and its
+public site key are saved in the encrypted keys file and were never shown. The release puts the
+site key into its copy of the page and the secret into the site's settings.
 
 The front page carries Cloudflare's published test key for its spam check (Turnstile), which
 lets every robot through. The release check refuses it. The real key comes from the new
@@ -370,3 +375,26 @@ What would answer it:
 - **A record of what each session is for.** It was chosen on 2026-11-12 to live in
   `.claude/data/intent/sessions.jsonl`, written by the intent plugin, but the plugin has no code
   for it yet and the file does not exist.
+
+### ㉑ Does Cloudflare add anything to the live pages that the site did not ship? · **open**
+
+Yes, found on the first look at the live site (2026-11-30): Cloudflare adds its own visitor-counting
+script (Web Analytics) to the pages it serves. The site's script rule blocks it, so nothing reaches
+Cloudflare, but every page logs an error in the browser's console, and the privacy page promises
+no tracking.
+
+What would answer it:
+
+- **Switch Cloudflare's automatic Web Analytics off for hifth.app** (a live setting, so the
+  owner's yes), rather than letting the script through.
+- **Name the script in the live check**, so the check fails if it ever comes back.
+
+What was done (2026-11-30, on the owner's yes): Cloudflare's switch was refused with the saved
+key, so the pages now say no-transform in their Cache-Control. Cloudflare's own help says it
+then leaves a page as sent and adds no script. The release refuses a page rule without it, and
+the live check asks for each page the way a browser does and fails on the script.
+
+After the upload (2026-11-30) the real pages were clean, but the "no page here" page still
+carried the script: Cloudflare answers an address with no page using its own caching header, so
+no-transform never reaches it. That page now carries its own script rule, which lets no script
+run, and a browser was seen refusing the script with it.

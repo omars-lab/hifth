@@ -105,6 +105,25 @@ test("each card says whether make feature-check last found it working in the app
   assert.match(html, /Checked in the app: 2 of 4 work, 1 does not \(simulator, 2026-11-13\)/);
 });
 
+test("the two-page card checked on an upright iPad says to turn it, and is not counted as broken", () => {
+  // feature-check reports screen-too-narrow when the screen is below the width the book
+  // opens at; the card is neither working nor broken, so the page must not draw a cross.
+  const checks = {
+    at: "2026-11-14T18:13:00.000Z",
+    on: "ipad",
+    results: [
+      { id: "place-view-one", result: "pass" },
+      { id: "place-view-two", result: "screen-too-narrow", why: "the screen is 834 points wide, and the app shows two pages only from 1024; turn the iPad on its side and run this card again" },
+    ],
+  };
+  const html = renderPage(cards(contract), { pictures: new Set(), checks });
+  const at = html.indexOf(`id="place-view-two"`);
+  const card = html.slice(at, html.indexOf("</article>", at));
+  assert.match(card, /class="check none"[^>]*>Not checked: the screen is 834 points wide/);
+  assert.doesNotMatch(card, /✗/);
+  assert.match(html, /Checked in the app: 1 of 2 work, 0 do not/);
+});
+
 test("with no check run yet, every card says so and the page says how to run one", () => {
   const html = renderPage(cards(contract), { pictures: new Set() });
   assert.match(html, /Not checked in the app yet/);

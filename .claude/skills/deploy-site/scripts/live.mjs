@@ -19,7 +19,7 @@
  *
  * Tests: live.test.mjs. Called by release-hifth-app.mjs verify.
  */
-import { markersIn } from "./shipped.mjs";
+import { markersIn, refusesOutsideScripts } from "./shipped.mjs";
 import { APP_LINKS_FILE, appLinksProblems } from "./app-links.mjs";
 
 const PAGES = ["/", "/privacy.html", "/sources.html", "/support.html", "/read/"];
@@ -38,15 +38,36 @@ export const DEV_PATHS = [
 ];
 
 /**
+ * verifyLive, after waiting for the upload to reach the live site. Right after an upload,
+ * Cloudflare can serve the old app for a minute (the first check on 2026-11-30 failed that way
+ * and passed a minute later), so while the only sign is the old commit, wait and look again,
+ * up to `tries` times, then judge once on the last look.
+ * @param {string} base
+ * @param {{commit: string, fetch?: typeof fetch, tries?: number, pause?: number, sleep?: (ms: number) => Promise<unknown>}} opts
+ */
+export async function verifyLiveSettled(base, { commit, fetch, tries = 8, pause = 15000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
+  for (let attempt = 1; ; attempt++) {
+    const problems = await verifyLive(base, { commit, fetch });
+    const oldApp = problems.some((p) => /does not carry commit/.test(p.why));
+    if (!oldApp || attempt >= tries) return problems;
+    console.log(`ev=live_wait attempt=${attempt} tries=${tries} msg="the live app is still the old one; looking again in ${Math.round(pause / 1000)}s"`);
+    await sleep(pause);
+  }
+}
+
+/**
  * @param {string} base  the site's address, such as https://hifth.app
  * @param {{commit: string, fetch?: typeof fetch}} opts
  * @returns {Promise<{path: string, why: string}[]>}
  */
 export async function verifyLive(base, { commit, fetch = globalThis.fetch }) {
   const problems = [];
+  // Asked for as a browser asks: Cloudflare adds its counting script only to a page a browser
+  // asks for, so a plain fetch would never see it (measured on hifth.app, 2026-11-30).
+  const headers = { Accept: "text/html,application/xhtml+xml", "User-Agent": "Mozilla/5.0 (Macintosh) hifth-release-check" };
   const get = async (path) => {
     try {
-      const res = await fetch(new URL(path, base).href, { redirect: "follow" });
+      const res = await fetch(new URL(path, base).href, { redirect: "follow", headers });
       return { status: res.status, body: await res.text() };
     } catch (error) {
       problems.push({ path, why: `could not reach it (${error.message})` });
@@ -64,6 +85,9 @@ export async function verifyLive(base, { commit, fetch = globalThis.fetch }) {
       continue;
     }
     for (const why of markersIn(res.body)) problems.push({ path, why });
+    if (res.body.includes("cloudflareinsights.com")) {
+      problems.push({ path, why: "Cloudflare added its visitor-counting script; the privacy page promises no counting. Each page's Cache-Control must say no-transform (apps/landing/_headers)" });
+    }
   }
 
   const src = /src="(\.?\/?(?:read\/)?assets\/index-[\w-]+\.js)"/.exec(bodies["/read/"] ?? "")?.[1];
@@ -117,6 +141,12 @@ export async function verifyLive(base, { commit, fetch = globalThis.fetch }) {
   for (const path of ["/no-such-page-hifth-release-check", "/read/no-such-page-hifth-release-check"]) {
     const res = await get(path);
     if (res) nothing.add(res.body);
+    // Cloudflare answers unknown addresses with its own Cache-Control, so no-transform never
+    // reaches this page and its script is still added (2026-11-30). The page's own script rule
+    // must refuse it.
+    if (res?.body.includes("cloudflareinsights.com") && !refusesOutsideScripts(res.body)) {
+      problems.push({ path, why: "Cloudflare added its visitor-counting script to the 'no page here' page and nothing refuses it; apps/landing/404.html must carry its own script rule (a Content-Security-Policy meta tag that lets no other site's script in), since Cloudflare overrides that page's Cache-Control" });
+    }
   }
   for (const path of DEV_PATHS) {
     const res = await get(path);

@@ -68,20 +68,20 @@ functions through the web door.</li>
 The web door was switched off, because none of our building scripts use it. The list&#39;s
 functions also sat in the section the store check keeps closed to the public.</li>
 </ol>
-<p>So every sign-up, confirm and leave would have failed. The tests did not catch it, because they
-stand in for Supabase and pass whatever the real settings say. Nothing is live yet, so no reader
-saw it. A new test now reads the real settings file and fails if a call the site makes could not
-get through.</p>
+<p>So every sign-up, confirm and leave fails. The tests did not catch it, because they stand in for
+Supabase and pass whatever the real settings say. A new test now reads the real settings file and
+fails if a call the site makes could not get through.</p>
 <h2>Why is this being asked now?</h2>
-<p>The first upload of hifth.app is next. Pushing the list&#39;s tables to the real database is one of
-its steps, and the database change differs between the options below. It should be settled before
-that push.</p>
+<p>hifth.app went live on 2026-11-30 with the form on it, and the list&#39;s tables were pushed to the
+real database on 2026-11-29 as they were, with the functions still in the closed section. So a
+visitor who leaves an email today is told &quot;that didn&#39;t go through&quot;. Each option below needs one
+more push to the real database, and that push differs between them.</p>
 <h2>What happens if nobody decides?</h2>
-<p>The site can still go live, but the form fails for every visitor (&quot;that didn&#39;t go through&quot;), and
-nobody can join the list. Nothing else is blocked behind it.</p>
-<p>There is a second clock. The free Supabase project is paused today, because nothing used it for a
-week. Once it has been paused for 90 days it can no longer be woken from the dashboard. Option A&#39;s
-daily clean-up job would keep it awake.</p>
+<p>The form keeps failing for every visitor, and nobody can join the list. Nothing else is blocked
+behind it.</p>
+<p>There is a second clock. A free Supabase project pauses after a week with no use, and once it has
+been paused for 90 days it can no longer be woken from the dashboard. Option A&#39;s daily clean-up
+job would keep it awake.</p>
 <h2>What do others do?</h2>
 <p>Supabase&#39;s own advice on hardening the web door says the same thing option A does: &quot;A dedicated
 schema adds another boundary around your Data API&quot;. Their example is a section called <code>api</code> that
@@ -165,11 +165,17 @@ project has an open door again, even though nothing of the library is behind it.
 <li>the 19 database tests for the list pass;</li>
 <li>the clean-up job&#39;s real call goes through the door;</li>
 <li>asking the door for the list&#39;s table, any of the library&#39;s tables, or the section the library
-sits in is refused, and a wrong key is refused;</li>
+sits in is refused, and a wrong clean-up key is refused;</li>
 <li>the door&#39;s index lists the four functions and no table;</li>
 <li>the store check&#39;s counts were all zero, and a planted table, a planted fifth function and a
 planted right for signed-in users were each counted, then removed.</li>
 </ul>
+<p>Tried again on 2026-12-01 on a copy built from exactly what you pushed, with A&#39;s one new change
+applied last: it applies cleanly, the 19 tests pass, the clean-up job&#39;s real call goes through the
+door, and the door again shows only the four functions and refuses the rest. One thing it showed:
+on that local copy a made-up public key still got through the door, treated as the public role,
+and it was the clean-up&#39;s own key check that refused the wrong caller. That gives such a caller
+nothing it could not get from the key in the page, and it was not checked on the real project.</p>
 <h2>What else was considered?</h2>
 <ul>
 <li><strong>Put the list&#39;s functions back in the library&#39;s section and show that section.</strong> It would have
@@ -188,8 +194,7 @@ further.</li>
 that keeps it awake.</li>
 </ul>
 <h2>What is this not settling?</h2>
-<p>What sends the list&#39;s emails (<code>notify-list-sender</code>, still open), the spam check, and when the site
-goes live.</p>
+<p>What sends the list&#39;s emails (<code>notify-list-sender</code>, still open), and the spam check.</p>
 <h2>So what is being decided?</h2>
 <p>How the notify list reaches its database: through a door that shows only its own section (A), from
 a project of its own (B), by a direct connection from Cloudflare (C), or not at all for now (D).</p>

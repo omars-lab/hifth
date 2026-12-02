@@ -1,8 +1,10 @@
-# Can a reader find Hifth at hifth.app, open it, and hear when the Mac app is out?
+# Goal: Hifth's front door at hifth.app: the page, the app at /read, and the Mac-app list
+
+*The question this page answers: Can a reader find Hifth at hifth.app, open it, and hear when the Mac app is out?*
 
 **Status: current**, beside the pitch and the App Store launch. Started 2026-11-11.
 
-## The goal
+### The goal
 
 hifth.app is Hifth's front door. A reader who types it sees what Hifth is for, opens the web app
 at hifth.app/read, and can leave an email to hear when the Mac app ships. A reader still at the
@@ -13,14 +15,25 @@ says.
 This is not on the pitch's path: a Study Quran scholar never sees it. It is here because the owner
 asked for it, and because the App Store launch waits on its first upload: the support page, the
 citations page, the off-switch's file and the file that tells Apple which links open the app all
-go live with that upload (see `app-store-launch.md`, "Waiting on the owner", item 5).
+go live with that upload (see `app-store-launch.md`, "Blockers, Open", item 5).
 
-## Are we on it? (checked 2026-11-28)
+### Are we on it? (checked 2026-12-01)
 
-Everything a session can build is built and checked on this laptop. Nothing is live. Each line of
-work left is waiting on the owner: the keys, the database step, the spam-check permission, and an
-OK to deploy. A session on this goal works around those blocks (a build behind a switch that is
+hifth.app is live (first upload 2026-11-30). The email form does not keep addresses yet: it waits
+on the owner choosing how the list reaches its database (A, B or C, pull request #663), then one
+more database push. The clean-up job waits on an OK to deploy. A session on this goal works around those blocks (a build behind a switch that is
 off, a local stand-in) and does not drift to other goals while it waits.
+
+### How to use this page
+
+- A session on the front page reads this page first, and names this goal before its first
+  commit (`intent start <backlog row>`).
+- Take the next item in "What comes next" that is not waiting on the owner. When all are, say so
+  once, in one list, and stop rather than drifting to another goal.
+- When a piece of work is finished, add it to "Done" in the same turn, with the date, and take it
+  out of "Open". Update "The current numbers" on every pass.
+- When every "done looks like" line holds live for a week, mark this goal **done** here and in
+  the README.
 
 # Tasks
 
@@ -50,22 +63,39 @@ off, a local stand-in) and does not drift to other goals while it waits.
   copy of main again. The worktree was reading an old plain copy of the keys from Nov 12, and
   the saved copy was fine. The mismatch check now names both ways to fix it, because its old
   advice would have saved the dead keys over the good ones.
+- **2026-11-30:** the first upload (`hifth-app-first-release`), on the owner's yes. hifth.app
+  now points at the site project (`make hifth-app-site ARGS="… --point"`, which removed the old
+  address record and kept mail), Cloudflare shows the domain active, and the live check passes:
+  the front page, the privacy, sources and support pages, the app at /read and Apple's links file
+  all answer. A command now makes the email list's key, adds its fingerprint to the list and sends
+  it to the site, never shown (`make list-key-rotate`).
+
+- **2026-11-30:** the email list's three settings saved and sent to the site, on the owner's
+  yes: the list key (`make list-key-rotate`, its hash in the live list) and the list's address
+  and browser key (`make list-settings-save`, new). Cloudflare's counting script is answered in
+  our pages' own headers (no-transform), because the saved key may not switch it off; the
+  release and the live check both now catch it (`hifth-app-cloudflare-beacon`).
+- **2026-11-30:** uploaded from main (24d59e7a, pull request #667) on the owner's yes: the site
+  has the list's settings, the old list key is retired (the list keeps only the saved one), and
+  the real pages no longer carry Cloudflare's counting script. The "no page here" page still did,
+  as Cloudflare overrides its caching header; it now carries its own script rule, and the release
+  check waits for the new app before judging, since its first look came a minute too soon.
 
 ## Open
 
 ### What comes next, in order
 
-1. **The first upload** (`hifth-app-first-release`, the owner's). Push the list's table to the
-   real database, set the site's four secrets, then `make hifth-app-publish` from a clean copy
-   of main. Then look at hifth.app and hifth.app/read in Firefox and Chrome.
-2. **The real spam check** (`hifth-app-turnstile-key`, the owner's). The Cloudflare key needs the
-   permission Account → Turnstile → Edit; then the command makes the widget and saves its secret.
+1. **Upload again** (ours, the same yes of 2026-11-30): only the "no page here" page's script
+   rule is left to go live; then the live check must pass and `hifth-app-cloudflare-beacon` closes.
+2. **The real spam check** (`hifth-app-turnstile-key`). Done 2026-11-29: made with the wrangler
+   sign-in "hifth", which can make widgets where the saved key could not; secret and site key saved.
 3. **Let the list reach its database** (`notify-list-data-door`, the owner's pick). Checked
-   2026-11-28: as checked in, every sign-up would have failed, because the web door into the
-   database was off and the list's functions sat where the store check keeps closed. A fix is
-   built and tried on a local copy (the door shows only the list's own four functions); it waits
-   on the owner choosing between it and two other ways. Then one test sign-up once the site is
-   live.
+   2026-11-28: as checked in, every sign-up fails, because the web door into the database is off
+   and the list's functions sit where the store check keeps closed. Fix A is built and tried on a
+   local copy (pull request #663): the door shows only the list's own four functions. Since the
+   owner's database push of 2026-11-29, A moves the functions in a new database change rather than
+   editing the ones already pushed. It waits on the owner choosing A, B or C; then the owner pushes
+   that change and the settings, and one test sign-up shows it works.
 4. **The list goes live** (`notify-list-not-live`, the owner's). One sign-up with a throwaway
    address, and `make hifth-app-list-count` says 1.
 5. **The daily clean-up job goes live** (`notify-list-keep-awake`, the owner's OK). Push the
@@ -82,6 +112,10 @@ off, a local stand-in) and does not drift to other goals while it waits.
    and the registrar's old mail servers taken out of SPF.
 10. **A record of what each session is for** (`hifth-app-goal-page`, ours): the intent plugin
     writes `.claude/data/intent/sessions.jsonl`, ids only, as chosen on 2026-11-12.
+11. **Confirm Cloudflare's counting script is gone** (`hifth-app-cloudflare-beacon`, ours): the
+    real pages are clean since the 2026-11-30 upload; the "no page here" page goes with item 1.
+    The root switch stays the owner's: add Web Analytics edit to the saved key, then
+    `make hifth-app-site ARGS="--account <id> --no-counting"` turns Cloudflare's counting off.
 
 ### Later (blocked on something else first)
 
@@ -92,28 +126,39 @@ retiring the old address (`retire-old-app-address`), which features cost money
 (`hifth-paid-features`), and moving the domain's registration after about 2027-01-09
 (`hifth-app-domain`).
 
-### Waiting on the owner, most work freed first
+# Blockers
 
-1. The first upload's four steps, as `make hifth-app-ready` listed them on 2026-11-28. These free
-   items 3 to 8 above, and the App Store launch's support and citations pages:
-   - attach hifth.app to the site project, under Custom domains;
-   - push the list's tables to the real database, with the site key's hash;
-   - save the site's four secrets: the list's address, its public key, the site's key to the
-     list, and the spam check's secret half;
-   - the spam-check widget (item 2), whose secret is the fourth of those.
+## Addressed
 
-   The project, the three Sign in with Apple values and the sign-in code are already in place.
-2. The spam-check permission on the Cloudflare key (Account → Turnstile → Edit): frees the real
-   spam check. It was retried on 2026-11-28 with working keys and was still refused.
-3. How the list reaches its database (decision `notify-list-data-door`, page
-   `docs/design/notify-list-data-door.md`): A, built and recommended, or B or C. Settle it before
-   the database push in item 1, since the push differs between them.
-4. The OK to deploy the clean-up job, with its three secrets.
-5. The DMARC record.
+- The site project, the three Sign in with Apple values and the sign-in code are in place
+  (by 2026-11-28).
+- The spam-check widget, made with the `hifth` Cloudflare sign-in instead of widening the saved
+  key (2026-11-29).
+- hifth.app attached to the site project, and the spam check's secret set on it, on the owner's
+  yes for the account they named, which the command checks against the saved one (2026-11-29, `make hifth-app-site`).
+- The domain pointed at the site and the first upload made, on the owner's yes (2026-11-30);
+  the domain is active. To undo the pointing, the old record was a proxied A record to the
+  registrar's parking address, noted in the backlog row.
+
+## Open
+
+Most work freed first.
+
+1. The email list on Supabase (the owner setting it up, 2026-11-29). These free items 3 to 8 above, and the App Store launch's support and
+   citations pages:
+   - push the list's tables to the real database: done 2026-11-29 by the owner (the list and
+     its daily tidy); left, the site key's hash (owner);
+   - the list's address, its public key and the site's key: saved and sent 2026-11-30 on the
+     owner's yes; they go live with the next upload.
+2. How the list reaches its database (decision `notify-list-data-door`, page
+   `docs/design/notify-list-data-door.md`): A, built and recommended (pull request #663), or B
+   or C. Until it is settled and pushed, no sign-up can be kept, whatever the settings above say.
+3. The OK to deploy the clean-up job, with its three secrets.
+4. The DMARC record.
 
 # Measuring Success
 
-## What does done look like?
+### What does done look like?
 
 - hifth.app and hifth.app/read answer, from a release made on this laptop, and look right in
   Firefox and Chrome at 1280 and 390 px.
@@ -122,24 +167,22 @@ retiring the old address (`retire-old-app-address`), which features cost money
 - A reader at the old address is told, and three marks carried arrive as three.
 - The privacy page names every place an address goes.
 
-## How we measure progress
+### How we measure progress
 
 Count the front-page rows in the backlog (feature `hifth-app-site` and the rows named above) by
 state, and count the five "done" lines above that hold on the live site.
 
-## The current numbers
+### The current numbers
 
-| Measure | 2026-11-28 |
-|---|---|
-| Front-page rows fixed | 13 |
-| Open, ours | 5 (one waits on nothing but the site being live) |
-| Open, the owner's | 6 (one is a choice: how the list reaches its database) |
-| Later, blocked | 9 |
-| "Done looks like" lines holding live | 0 of 5 |
+| Measure | 2026-12-01 | 2026-11-30 | 2026-11-28 |
+|---|---|---|---|
+| Front-page rows fixed | 13 | 13 (the first-upload row stays open on the list's settings) | 13 |
+| Open, ours | 5 | 6 | 6 (one waits on nothing but the site being live) |
+| Open, the owner's | 6 (one is a choice: how the list reaches its database) | 5 | 5 |
+| Later, blocked | 9 | 9 | 9 |
+| "Done looks like" lines holding live | 0 of 5 | 0 of 5 (line 1's pages answer; its look in Firefox and Chrome at two widths is not yet done) | 0 of 5 |
 
-# How we work on it
-
-## The tools that make this repeatable
+### The tools that make this repeatable
 
 | Step | Tool |
 |---|---|
@@ -147,7 +190,7 @@ state, and count the five "done" lines above that hold on the live site.
 | Publish hifth.app, and look at it live | `deploy-site` skill, `make hifth-app-publish`, `make hifth-app-verify` |
 | Put the previous release back | `make hifth-app-put-back` |
 | Run hifth.app on this laptop, with page comments | `make hifth-app-serve` |
-| Make the real spam-check widget | `make hifth-app-turnstile ARGS=--make` |
+| Make the real spam-check widget | `make hifth-app-turnstile ARGS="--make --signed-in"` |
 | Try the list's daily clean-up here | `make hifth-app-tidy-try` |
 | Keys and secrets, never printed | `secrets` skill |
 | The list's database | `manage-database` skill, `make hifth-app-list-count` |
@@ -155,14 +198,3 @@ state, and count the five "done" lines above that hold on the live site.
 | Track the work | `issues` skill, `docs/issues.json`, `make issues-doc tasks-doc` |
 | Fix with a test | `testing` skill |
 | A choice to record | `decide` skill |
-
-## How to use this page
-
-- A session on the front page reads this page first, and names this goal before its first
-  commit (`intent start <backlog row>`).
-- Take the next item in "What comes next" that is not waiting on the owner. When all are, say so
-  once, in one list, and stop rather than drifting to another goal.
-- When a piece of work is finished, add it to "Done" in the same turn, with the date, and take it
-  out of "Open". Update "The current numbers" on every pass.
-- When every "done looks like" line holds live for a week, mark this goal **done** here and in
-  the README.

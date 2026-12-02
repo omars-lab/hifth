@@ -139,6 +139,18 @@ struct RouteTests {
         #expect(Route.fromArguments(["Hifth"]) == nil)
     }
 
+    @Test("links named for this launch: in order, hifth links only")
+    func launchLinks() {
+        let got = Route.links([
+            "HIFTH_LINKS": "hifth://x-callback-url/open?verse=2:255  hifth://x-callback-url/capture?name=check-a\nhttps://example.com/x nonsense",
+        ])
+        #expect(got.map(\.absoluteString) == [
+            "hifth://x-callback-url/open?verse=2:255",
+            "hifth://x-callback-url/capture?name=check-a",
+        ])
+        #expect(Route.links([:]).isEmpty)
+    }
+
     // The app's own language button outranks the device's language, so a walk
     // that only set the device's showed Arabic on a simulator with Arabic
     // picked. A language named for this launch rides in the first address.
