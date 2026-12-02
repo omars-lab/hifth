@@ -266,7 +266,8 @@ login that reaches only its own table, then retiring the saved owner password. B
 test that lists every table, function and view, and one migration that closes two small gaps. For
 reader accounts on Cloudflare, it adds a check that every statement names its reader, and a
 two-reader test per table, before the first tester signs in. The owner chose B on 2026-12-01; it
-was built and merged in pull request #672, and what is left for the owner is ⑦.
+was built and merged in pull request #672, and what is left for the owner is ⑦. Nothing changes
+on the live database until the owner checks and pushes the database changes (⑦, step 1).
 
 ### ⑦ What is left for you to do, so each tool uses its own login and the saved owner password can go? · **open**
 

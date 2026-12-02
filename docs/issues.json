@@ -7041,8 +7041,8 @@
       "status": "fixed",
       "severity": "risk",
       "owner": "agent",
-      "closedBy": "supabase/tests/logins.test.sql",
-      "note": "Built and merged 2026-12-01 (pull request #672, option B of docs/design/database-row-security.md): the secret key and public keys reach none of our tables or functions, every table holds its owner to its row rules, a catalogue test and the wide posture check prove both; each laptop tool signs in as its own narrow login and refuses the owner's password; on Cloudflare a test fails any website statement on a reader's table that does not name the reader, and every reader table has a two-reader test. The owner's steps to switch the logins on and retire the owner password are their own row, database-tool-logins-owner-steps.",
+      "closedBy": "scripts/db-logins.test.mjs",
+      "note": "Built and merged 2026-12-01 (pull request #672, option B of docs/design/database-row-security.md): the secret key and public keys reach none of our tables or functions, every table holds its owner to its row rules, a catalogue test and the wide posture check prove both; each laptop tool signs in as its own narrow login and refuses the owner's password; on Cloudflare a test fails any website statement on a reader's table that does not name the reader, and every reader table has a two-reader test. The owner's steps to switch the logins on and retire the owner password are their own row, database-tool-logins-owner-steps. Nothing changes on the live database until the owner checks and pushes the database changes (step 1 of item 7 on docs/design/supabase-move.md). The database's own tests (supabase/tests/) run only by hand with make notify-db-test, so the closing test named here is the one every push runs; apps/landing/lib/reader-rows.test.mjs guards the Cloudflare side the same way.",
       "launch": true
     },
     {
