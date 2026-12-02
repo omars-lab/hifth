@@ -15,6 +15,7 @@ import {
   matchCounts,
   pgDumpCounts,
   poolerProblem,
+  LIST_TABLES_QUERY,
   runName,
   runsToPrune,
   statusLines,
@@ -84,6 +85,16 @@ test("every table the accounts database's changes make is copied or named as lef
     .flatMap((n) => [...readFileSync(join(dir, n), "utf8").matchAll(/CREATE TABLE (?:IF NOT EXISTS )?(\w+)/gi)].map((m) => m[1]));
   assert.ok(made.length > 0, "the changes make at least one table");
   assert.deepEqual(unlistedTables("accounts", made), []);
+});
+
+test("the list's tables are asked of the catalogue, which shows tables the backup's login cannot read", () => {
+  // information_schema.tables lists only tables the asking login has a right on. The backup's
+  // narrow login reads notify.people alone, so a new table there would be invisible to it and
+  // left out of the copies without anyone deciding it. pg_class lists every table.
+  assert.doesNotMatch(LIST_TABLES_QUERY, /information_schema/);
+  assert.match(LIST_TABLES_QUERY, /from pg_class c join pg_namespace n on n\.oid = c\.relnamespace/);
+  assert.match(LIST_TABLES_QUERY, /n\.nspname = 'notify'/);
+  assert.match(LIST_TABLES_QUERY, /c\.relkind in \('r', 'p'\)/);
 });
 
 test("the list's address is refused when it goes through the pooler that pg_dump cannot use", () => {

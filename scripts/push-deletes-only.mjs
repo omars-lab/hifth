@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /**
- * Says whether a push only deletes branches, so `make pre-push` can skip the
- * checks for it. git hands the pre-push hook one line per ref on stdin:
+ * Says whether a push only deletes branches, so the checks can be skipped for
+ * it. `make pre-push` reaches it through scripts/push-already-checked.mjs,
+ * which imports deletesOnly. git hands the pre-push hook one line per ref on
+ * stdin:
  *
  *   <local ref> <local sha> <remote ref> <remote sha>
  *

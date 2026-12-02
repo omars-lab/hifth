@@ -37,7 +37,7 @@ export default {
   // What it needs before it can do the real (non-dry-run) work — surfaced so a
   // reader of the plugin list sees why it is not the default.
   needs: [
-    "SUPABASE_DB_URL (the owner's)",
+    "SUPABASE_QUL_LOADER_URL (the library loader's own login, scripts/lib/db-logins.mjs)",
     "the per-item licence read for any text, font, or morphology held",
   ],
   async run(args = []) {

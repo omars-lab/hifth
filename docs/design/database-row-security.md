@@ -5,6 +5,9 @@ Every claim the plan leans on was re-opened at its source or settled by reading 
 the table near the end says which. Nothing here has been built yet, and nothing here connected to
 the live database.*
 
+> [!note] Decided 2026-12-01 by the owner: **B**, all five steps. Being built on the branch
+> `row-security`; the owner's own part (step 4) is on the waiting list.
+
 *This note is the record. Its page is [database-row-security.html](database-row-security.html), on
 the site at <https://blog.bytesofpurpose.com/hifth/docs/design/database-row-security.html>, and it is
 rebuilt from this note by `scripts/build-design-note.mjs`. It answers item ⑥ of
@@ -147,11 +150,11 @@ Three layers, all on this laptop, all before the push.
 
 | Tool | Login | Rights | Why |
 | --- | --- | --- | --- |
-| Library loader (`ingest-qul-supabase.mjs`) | `qul_loader` | select, insert, update on the three library tables; `temporary` on the database | It upserts and stages rows in a temporary table. It never deletes or empties a table, so it gets no delete or truncate. |
-| Library page fixtures (two tools) | `qul_reader` | select on the three library tables | They only read. |
+| Library loader (`ingest-qul-supabase.mjs`) | `qul_loader` | select, insert, update on the three library tables; `temporary` on the database; with the skip power (see "What the build found") | It upserts and stages rows in a temporary table. It never deletes or empties a table, so it gets no delete or truncate. |
+| Library page fixtures (two tools) | `qul_reader` | select on the three library tables; with the skip power | They only read. |
 | List counter (`list-count.mjs`) | `list_counter` | usage on the `notify` schema; execute on one new function, `notify.list_counts()`, which returns numbers only | It needs a count, never an address. |
 | List backup (`backup-reader-data.mjs`) | `list_backup` | usage on the `notify` schema; select on `notify.people` only; with the skip power | See below. |
-| "Can I connect" check (`db-connects.mjs`) | none new | — | It already takes `--name` to check any saved address, so it checks each new login. |
+| "Can I connect" check (`db-connects.mjs`) | none new | — | It already takes `--name` to check any saved address; `--logins` (`make db-logins-check`) checks all four at once and names the command that saves a missing one. |
 
 Each login is made `nologin` with a small connection limit by the migration, so no password ever appears in the repo. The owner then turns on login and sets each password in the dashboard, and saves each address through `make` (the secrets skill). Through the shared pooler the username is the login's name, a dot, then the project's reference. After a password change the shared pooler can refuse the new password for a short while; Supabase's advice is to confirm it on a direct connection, then retry the pooler a few times.
 
@@ -166,6 +169,12 @@ The project's rule is to fail loud, so the skip power wins. Supabase let the own
 
 **And the library posture check.** It runs through the account's short sign-in, which can already do everything, so giving it a narrow login changes little (B suggested it; the account's two-step sign-in is the real lock there). Its check itself needs fixing: it looks only at the `public` schema, and it would count the four list actions as a problem while missing a function opened through `PUBLIC`. It should reuse the catalogue test's queries and the same allow-list.
 
+**What the build found (2026-12-01).**
+
+- **The library logins need the skip power too.** The library tables have row rules on and no rule that lets anyone in, so a login without the skip power reads *no rows*, with no error: the page drawer would draw empty pages and the loader's "already there?" checks would always say no. That is the soft failure the backup's choice above rules out, so the loader and the drawer carry the skip power as well. Each still has rights on the three library tables only, so the power reaches nothing else. Only the counter, which reads no table, goes without it.
+- **The password stayed off the command line.** The tools used to hand psql the whole address, password inside, as an argument, which every other program on the laptop can read while it runs. Now each tool splits the address into psql's own settings and passes them in psql's environment, and a test refuses any tool that puts an address back on the command line.
+- **The posture check asks the catalogue test's questions.** It now covers both our schemas and all three keys, reads the website's functions from the same allow-list, and checks forced rules, owners, views, search paths and the defaults for things made later. `--local` asks the same of a local copy; it was proven there clean, then with four holes opened on purpose (each was caught).
+
 ### Step 4: what does the owner do, and what retires?
 
 - **Reset the owner password and stop saving it.** Migrations (`db push`) and the list key change already run through the account's short sign-in, so after step 3 nothing on the laptop needs it. Keep it only in the owner's password manager for emergencies.
@@ -179,6 +188,8 @@ D1 has no row rules, so the rule lives in code and tests.
 - **A static check over every statement.** All 19 statements that touch the four reader tables (accounts, sessions, Apple tickets, copies of marks) are `prepare(…)` calls in two files. Eighteen pick their rows by a value that came from a proven sign-in: the Apple user id from Apple's signed note, the account id from a checked session, or the session's own hash. The nineteenth is the sweep of expired sessions, which is meant to touch everyone's and goes on a named allow-list. The check fails any new statement on a reader table that does not name the reader (the Apple user id, the account id or the session hash) in its `WHERE` or in the values it inserts, unless it is allow-listed with a reason. The sign-in word tables are not per reader and are left out by name.
 - **A two-reader test per table.** Copies of marks already have one ("each reader sees only their own copy"). Accounts, sessions and Apple tickets get the same: sign in two made-up readers, act as one, check the other's rows are untouched and unseen.
 - **The laptop's Cloudflare token** should carry only the rights the deploy needs. Whether a token can be limited to one D1 database is not settled (see below).
+
+**What was built (2026-12-01).** The check is `apps/landing/lib/reader-rows.test.mjs`, run with the other script tests on every push. It reads every `prepare(…)` in the website's server code, finds the statements on the four reader tables, and refuses any that does not pick its rows by the reader. It refuses to pass if it finds fewer than 19, so the day the code moves elsewhere it says so instead of checking nothing. With the expired-session sweep taken off its allow-list, it went red on exactly that statement, so it is wired to the real code. Two two-reader tests joined `accounts.test.mjs`: one reader signing out leaves the other signed in, and each reader keeps their own Apple ticket. Both passed at once, because the code already scoped them right; they are there to catch the day it stops. With the account-deletion, Apple-notice and copy-of-marks tests already there, every reader table now has a two-reader test.
 
 ### When testers and reader accounts grow, what changes?
 

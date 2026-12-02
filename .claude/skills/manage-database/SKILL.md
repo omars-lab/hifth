@@ -82,9 +82,34 @@ The schema lives in `supabase/migrations/`, one SQL file per change, named by da
 5. Try a migration locally first when it is more than a new table: `supabase start`, then
    `supabase db reset` (local only, no profile needed).
 
-The load scripts for the held outside-library copy (`make ingest-qul`) talk to the database
-through `psql` and the address in `SUPABASE_DB_URL`, the session pooler (the direct address is
-IPv6 only). That address carries the password, so it is the owner's to hold and is never printed.
+The laptop tools talk to the database through `psql`, each as a narrow login of its own, at the
+session pooler (the direct address is IPv6 only). `scripts/lib/db-logins.mjs` names the four:
+
+| login | its job, and all it can do | saved as |
+| --- | --- | --- |
+| `qul_loader` | fill the outside-library tables (`make ingest-qul`) | `SUPABASE_QUL_LOADER_URL` |
+| `qul_reader` | read the outside-library tables (`qul-page-fixture.mjs`) | `SUPABASE_QUL_READER_URL` |
+| `list_counter` | run the list's count; it cannot read an address | `SUPABASE_LIST_COUNTER_URL` |
+| `list_backup` | read the list, for the nightly copy | `SUPABASE_LIST_BACKUP_URL` |
+
+They are made by `supabase/migrations/20261201000002_tool_logins.sql` with sign-in turned off and
+no password, so pushing the migration opens nothing. A tool whose address is not saved stops and
+says so; it never borrows the owner's address. psql gets each address in its environment, never
+on its command line, where other programs could read the password. Each address is the owner's
+to hold and is never printed. Why: `docs/design/database-row-security.md`.
+
+## Turn on a tool's login
+
+Owner only, once per login, after the migration is pushed:
+
+1. Supabase dashboard → the hifth project → **SQL editor**:
+   `alter role qul_reader login password '<a new long password>';` (one line per login).
+2. In your own terminal, `make env-set NAME=SUPABASE_QUL_READER_URL`, pasting the session-pooler
+   address with the user `qul_reader.<project ref>` and that password. The prompt refuses the
+   owner's address under a tool's name.
+3. `make db-logins-check`: each saved login should say `connects`.
+
+To take a login away again: `alter role <login> nologin;`.
 
 ## How a Pages Function writes to it
 
@@ -104,8 +129,8 @@ What any version must keep:
   only the publishable key. The secret key never goes on the site: it gets past every rule in the
   project, including the held outside library. The Supabase address and publishable key reach
   the Pages project through `make push-secrets`, never `wrangler.toml` or the front page.
-- The laptop send script reads the list with the database password the load scripts already
-  use, so no new all-powerful key is made.
+- The laptop tools read the list as narrow logins of their own (`list_counter` counts,
+  `list_backup` copies), never with the owner's password, and no all-powerful key is made.
 - Counting the list prints a number only, as `make hifth-app-list-count` does today.
 
 ## Rules

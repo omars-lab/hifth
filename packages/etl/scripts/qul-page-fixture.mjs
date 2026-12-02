@@ -13,19 +13,20 @@
  * store -> gitignored fixture directly, NEVER a tracked file. The fixture lands under
  * apps/web/dev-fixtures/ which is gitignored and is NOT apps/web/public/, so a production build
  * cannot copy it into the shipped bundle. This file itself carries no Qur'an text, so
- * gate:scripture / gate:notext stay green. The store is reached with the same credential the
- * ingest uses (SUPABASE_DB_URL), which is the owner's to hold; this script only reads it from
- * the environment and hands it to psql, never prints it.
+ * gate:scripture / gate:notext stay green. The store is reached as qul_reader, a login that can
+ * only read the three library tables (SUPABASE_QUL_READER_URL; scripts/lib/db-logins.mjs); this
+ * script only reads the address from the environment and hands it to psql, never prints it.
  *
  * RUN (the credential comes from dotenvx, never typed):
  *   dotenvx run -- node packages/etl/scripts/qul-page-fixture.mjs --page 1
  *   dotenvx run -- node packages/etl/scripts/qul-page-fixture.mjs --page 604 --out /tmp/p604.json
  *
- * A missing SUPABASE_DB_URL is news about this machine, not an error the tree should carry:
+ * A missing SUPABASE_QUL_READER_URL is news about this machine, not an error the tree should carry:
  * the script says so and exits non-zero, but writes nothing.
  */
 import { execFileSync } from "node:child_process";
-import { findPsql } from "./lib/psql.mjs";
+import { findPsql, psqlEnv } from "./lib/psql.mjs";
+import { loginAddress } from "../../../scripts/lib/db-logins.mjs";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -46,14 +47,12 @@ if (!Number.isInteger(page) || page < 1 || page > 604) {
   process.exit(1);
 }
 
-const DB_URL = process.env.SUPABASE_DB_URL || "";
-if (!DB_URL) {
-  console.error(
-    "qul-page-fixture — set SUPABASE_DB_URL (via `dotenvx run --`). Not printing it; " +
-      "it is the owner's credential and never lands in the tree or the logs.",
-  );
+const DB = loginAddress("reader");
+if (!DB.address) {
+  console.error(`qul-page-fixture — ${DB.error}`);
   process.exit(1);
 }
+const DB_URL = DB.address;
 
 // One query: the page's lines in order, each with its words in word-id order. All the text
 // stays inside the JSON psql streams back on stdout. `page` is inlined as a bare integer we
@@ -93,10 +92,11 @@ select coalesce(json_build_object(
 ), '{}'::json)::text as fixture;
 `;
 
+const PSQL_ENV = psqlEnv(DB_URL); // the address goes in psql's environment, never its command line
 let out;
 try {
-  out = execFileSync(findPsql(), [DB_URL, "-t", "-A", "-X", "-q", "-c", SQL], {
-    env: { ...process.env, PGSSLMODE: process.env.PGSSLMODE || "require" }, // never talk to the store unencrypted
+  out = execFileSync(findPsql(), ["-t", "-A", "-X", "-q", "-c", SQL], {
+    env: PSQL_ENV,
     encoding: "utf8",
     maxBuffer: 64 * 1024 * 1024,
   }).trim();
