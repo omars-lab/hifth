@@ -37,7 +37,7 @@ work, and update their numbers when a walk runs.
 When it is done, the same turn moves it from that goal's tasks "Open" to its "Done", with the
 date, and updates the goal's numbers under "Measuring Success" if it moved them. A block found
 goes under the goal's "Blockers", "Open" the same day, and moves to "Addressed" when it clears. Backlog rows carry the
-link too: `"pitch": true` or `"launch": true`. Work that serves no goal is said out loud as
+link too: `"pitch": true`, `"launch": true` or `"site": true` (the hifth.app front page); `make issues NOGOAL=1` lists the open rows that name none. Work that serves no goal is said out loud as
 such, and it waits unless the owner asks for it. A new goal gets its own page before work on it
 starts.
 

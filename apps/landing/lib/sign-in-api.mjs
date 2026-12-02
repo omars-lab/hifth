@@ -4,6 +4,8 @@
 //   POST /api/sign-in/word   { invite? } -> 200 { word } | 403 { reason: "invite-needed" }
 //                            | 429 { reason: "too-many" } past the ten-minute limit
 //   POST /api/sign-in        { note, word, code? } -> 200 { session, expiresAt } | 400 | 401 { reason } | 413
+//   POST /api/sign-in/dev    { token } -> 200 { session, expiresAt } on the shared dev account
+//                            | 403 { reason: "dev-token-unknown" } | 404 when dev keys are not set
 //   POST /api/sign-out       Authorization: Bearer <session> -> 204
 //   POST /api/sign-in/apple-notice   { payload } from Apple -> 200 | 400 | 401 { reason } | 413
 //   POST /api/sign-in/delete-account Authorization: Bearer <session>
@@ -23,6 +25,11 @@
 //                  a secret only because every code is 80 random bits made by invites.mjs,
 //                  never a word someone picked. The codes themselves are never set here, kept
 //                  in the database or logged.
+//   SIGN_IN_DEV_TOKENS  optional (question ㉓). The scrambled copies of the developers' keys,
+//                  separated by commas, made the same way as invite codes. Each key signs in to
+//                  the one shared dev account (accounts.mjs, DEV_ACCOUNT) without Apple. Unset
+//                  or empty, the dev address is not there at all. Take one copy out to shut that
+//                  developer out; their sessions run out within a week.
 // And three secrets, for Apple's cancel ticket (step 13, apple-link.mjs): APPLE_SIGN_IN_KEY,
 // APPLE_SIGN_IN_KEY_ID and APPLE_TEAM_ID. With any of them missing a reader can still sign in;
 // no ticket is kept. `code` is the one-time code from Apple's sheet; the app may leave it out.
@@ -34,7 +41,7 @@ import { createRemoteJWKSet } from "jose";
 import { APPLE_KEYS, checkAppleNote } from "./apple-signin.mjs";
 import { appleConfig, checkAppleNotice, openTicket, revokeTicket, sealTicket, tradeCode } from "./apple-link.mjs";
 import { inviteHash, tidyInvite } from "./invites.mjs";
-import { WORD_SECONDS, actOnAppleNotice, deleteAccount, handOutWord, signIn, signOut, whoIs } from "./accounts.mjs";
+import { WORD_SECONDS, actOnAppleNotice, deleteAccount, handOutWord, isDevAccount, signIn, signInAsDev, signOut, whoIs } from "./accounts.mjs";
 import { MOST_COPY_BYTES, dropCopy, isMarksFile, keepCopy, readCopy } from "./marks-copy.mjs";
 
 /** A sign-in body is a note of a few kilobytes and a 64-letter word; anything far bigger is not one. */
@@ -114,6 +121,35 @@ export async function handleWord(request, env) {
     return res;
   }
   return reply(200, { word });
+}
+
+/** The scrambled copies of the dev keys in the setting, or [] when there are none. */
+const devKeys = (env) =>
+  String(env?.SIGN_IN_DEV_TOKENS ?? "")
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+
+/**
+ * POST /api/sign-in/dev { token }. A developer's key in, a session on the shared dev account out
+ * (question ㉓). Not there (404) unless sign-in is on, the database is set and dev keys are set;
+ * Apple's app ids are not needed, since no Apple note is involved. A wrong key is turned away
+ * before the database is touched, so it cannot make the server write. The comparison is between
+ * scrambled copies, as for invite codes, and an entry that is not one matches nothing.
+ */
+export async function handleDevSignIn(request, env) {
+  if (env?.SIGN_IN !== "on" || !env.ACCOUNTS) return reply(404, { reason: "not-found" });
+  const allowed = devKeys(env);
+  if (allowed.length === 0) return reply(404, { reason: "not-found" });
+
+  const body = await readBody(request);
+  if (body.stop) return body.stop;
+  const { token } = body.fields;
+  const ok = tidyInvite(token) !== "" && allowed.includes(await inviteHash(token));
+  if (!ok) return reply(403, { reason: "dev-token-unknown" });
+
+  const result = await signInAsDev(env.ACCOUNTS);
+  return reply(200, { session: result.session, expiresAt: result.expiresAt });
 }
 
 /** The request's JSON body as { fields }, or { stop } with the reply that refuses it. */
@@ -224,6 +260,8 @@ export async function handleDeleteAccount(request, env, { fetch } = {}) {
   if (stop) return stop;
   const accountId = await whoIs(env.ACCOUNTS, sessionFrom(request));
   if (!accountId) return reply(401, { reason: "signed-out" });
+  // The shared dev account belongs to every developer at once; one of them must not wipe it.
+  if (await isDevAccount(env.ACCOUNTS, accountId)) return reply(403, { reason: "shared-account" });
   const { appleLink } = await deleteAccount(env.ACCOUNTS, accountId, { cut: ticketCut(env, fetch) });
   return reply(200, { deleted: true, appleLink });
 }

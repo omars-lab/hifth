@@ -653,6 +653,38 @@ final class ShellModel {
             }
         case "signed-in":
             return ["ok": true, "value": await currentSession() == nil ? "signed-out" : "signed-in"]
+        case "developer":
+            // The shared developer account (question ㉓): "signed-in" on it, "offered" when the
+            // box for a key may be shown, "off" otherwise (a reader signed in with Apple included).
+            if let held = await currentSession() {
+                return ["ok": true, "value": held.appleUser == SignIn.devUser ? "signed-in" : "off"]
+            }
+            await statusRead?.value
+            let offered = SignIn.devKeysOffered(server: server != nil, on: status.on, storeBuild: storeBuild)
+            return ["ok": true, "value": offered ? "offered" : "off"]
+        case "dev-sign-in":
+            // `text` is the developer's key: it goes to hifth.app once and is kept nowhere,
+            // neither here nor in the Keychain, and never back to the page.
+            guard !signingIn else { return ["ok": false, "error": SignIn.Failure.busy.code] }
+            signingIn = true
+            defer { signingIn = false }
+            await checkSessionOnce().value
+            await statusRead?.value
+            guard let server, SignIn.devKeysOffered(server: true, on: status.on, storeBuild: storeBuild) else {
+                return ["ok": false, "error": SignIn.Failure.off.code]
+            }
+            let key = text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            guard !key.isEmpty else { return ["ok": false, "error": "bad-request"] }
+            do {
+                let session = try await server.devSignIn(key: key)
+                self.session = session
+                sessionStore?.save(session)
+                return ["ok": true, "value": "signed-in"]
+            } catch let failure as SignIn.Failure {
+                return ["ok": false, "error": failure.code]
+            } catch {
+                return ["ok": false, "error": SignIn.Failure.badReply.code]
+            }
         case "marks-fetch", "marks-keep", "marks-drop":
             return await answerCopy(question: name, text: text)
         default:
@@ -797,7 +829,7 @@ final class ShellModel {
         lastCutOffCheck = Task { [weak self] in
             guard let self else { return }
             await self.checkSessionOnce().value
-            guard let held = self.session, let check = self.credentialCheck else { return }
+            guard let held = self.session, held.appleUser != SignIn.devUser, let check = self.credentialCheck else { return }
             switch await check.standing(of: held.appleUser) {
             case .allowed, .unknown:
                 return

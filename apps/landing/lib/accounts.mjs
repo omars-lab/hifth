@@ -38,6 +38,18 @@ export const WORD_SECONDS = 10 * 60;
  */
 export const MOST_WORDS_A_STRETCH = 60;
 
+/**
+ * The shared dev account (question ㉓ on the sign-in page): developers and scripts sign in to it
+ * with a dev key instead of Apple's sheet. It sits in the accounts table under this reserved
+ * name in the column that otherwise holds Apple's user number, so no new table is needed. Apple's
+ * numbers are digits, dots and hex letters, never a colon or an @, so no Apple number can be it;
+ * signIn and actOnAppleNotice still refuse it outright.
+ */
+export const DEV_ACCOUNT = "hifth:dev@hifth.app";
+/** How long a dev session lasts: 7 days, so a leaked one dies on its own soon. */
+export const DEV_SESSION_SECONDS = 7 * 24 * 60 * 60;
+const isReserved = (appleUser) => typeof appleUser === "string" && appleUser.startsWith("hifth:");
+
 const nowSeconds = () => Math.floor(Date.now() / 1000);
 
 /** 32 random bytes as 64 hex letters. */
@@ -91,6 +103,7 @@ export async function signIn(db, { note, word, check, code, trade, opens, now = 
 
   const checked = await check(note, word);
   if (!checked.ok) return { ok: false, reason: checked.reason };
+  if (isReserved(checked.appleUser)) return { ok: false, reason: "reserved-user" };
 
   await db
     .prepare("INSERT INTO accounts (id, apple_user, created_at) VALUES (?, ?, ?) ON CONFLICT (apple_user) DO NOTHING")
@@ -156,7 +169,7 @@ async function keepTicket(db, { accountId, appId, code, trade, opens, now }) {
  * sign-in made after it. Returns "signed-out", "deleted" or "nothing".
  */
 export async function actOnAppleNotice(db, { type, appleUser, at }) {
-  if (typeof appleUser !== "string" || appleUser === "" || !Number.isFinite(at)) return "nothing";
+  if (typeof appleUser !== "string" || appleUser === "" || isReserved(appleUser) || !Number.isFinite(at)) return "nothing";
   if (type === "account-delete") {
     const gone = await db.prepare("DELETE FROM accounts WHERE apple_user = ? AND created_at <= ?").bind(appleUser, at).run();
     return gone.meta.changes > 0 ? "deleted" : "nothing";
@@ -196,6 +209,32 @@ export async function deleteAccount(db, accountId, { cut } = {}) {
   // Sessions and the ticket go with the account (ON DELETE CASCADE in the migrations).
   await db.prepare("DELETE FROM accounts WHERE id = ?").bind(accountId).run();
   return { appleLink };
+}
+
+/**
+ * Signs in to the shared dev account, making it the first time (question ㉓). The caller has
+ * already checked the dev key; nothing about who asked is kept. Same shape as signIn's answer.
+ */
+export async function signInAsDev(db, { now = nowSeconds(), newCode = randomCode } = {}) {
+  await db
+    .prepare("INSERT INTO accounts (id, apple_user, created_at) VALUES (?, ?, ?) ON CONFLICT (apple_user) DO NOTHING")
+    .bind(newCode(), DEV_ACCOUNT, now)
+    .run();
+  const accountId = await db.prepare("SELECT id FROM accounts WHERE apple_user = ?").bind(DEV_ACCOUNT).first("id");
+  await db.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(now).run();
+  const session = newCode();
+  const expiresAt = now + DEV_SESSION_SECONDS;
+  await db
+    .prepare("INSERT INTO sessions (token_hash, account_id, created_at, expires_at) VALUES (?, ?, ?, ?)")
+    .bind(await hashWord(session), accountId, now, expiresAt)
+    .run();
+  return { ok: true, session, accountId, expiresAt };
+}
+
+/** Whether an account is the shared dev account. */
+export async function isDevAccount(db, accountId) {
+  const user = await db.prepare("SELECT apple_user FROM accounts WHERE id = ?").bind(accountId).first("apple_user");
+  return user === DEV_ACCOUNT;
 }
 
 /** The account a session belongs to, or null if it is unknown or has run out. */

@@ -79,13 +79,18 @@ off, a local stand-in) and does not drift to other goals while it waits.
   the real pages no longer carry Cloudflare's counting script. The "no page here" page still did,
   as Cloudflare overrides its caching header; it now carries its own script rule, and the release
   check waits for the new app before judging, since its first look came a minute too soon.
+- **2026-11-30:** uploaded again from main (c5c9cb88, #668): the live check passes on every page,
+  and Chrome on the live "no page here" page shows Cloudflare's script refused, nothing sent.
+  Cloudflare's counting script is answered (`hifth-app-cloudflare-beacon` fixed).
+- **2026-12-02:** this goal's backlog rows carry their own tag (`"site": true`, 19 open rows), so
+  `make issues SITE=1` lists and counts them the way the pitch and the launch already could.
 
 ## Open
 
 ### What comes next, in order
 
-1. **Upload again** (ours, the same yes of 2026-11-30): only the "no page here" page's script
-   rule is left to go live; then the live check must pass and `hifth-app-cloudflare-beacon` closes.
+1. **Upload again** — done 2026-11-30 (see Done). Nothing more for the list's settings or the
+   counting script.
 2. **The real spam check** (`hifth-app-turnstile-key`). Done 2026-11-29: made with the wrangler
    sign-in "hifth", which can make widgets where the saved key could not; secret and site key saved.
 3. **Check the list really answers** (`notify-list-data-door`, ours). The server code uses a door
@@ -107,10 +112,9 @@ off, a local stand-in) and does not drift to other goals while it waits.
    and the registrar's old mail servers taken out of SPF.
 10. **A record of what each session is for** (`hifth-app-goal-page`, ours): the intent plugin
     writes `.claude/data/intent/sessions.jsonl`, ids only, as chosen on 2026-11-12.
-11. **Confirm Cloudflare's counting script is gone** (`hifth-app-cloudflare-beacon`, ours): the
-    real pages are clean since the 2026-11-30 upload; the "no page here" page goes with item 1.
-    The root switch stays the owner's: add Web Analytics edit to the saved key, then
-    `make hifth-app-site ARGS="--account <id> --no-counting"` turns Cloudflare's counting off.
+11. **Cloudflare's own counting switch** (the owner's, optional): the pages refuse the script
+    already. To stop Cloudflare adding it at all, add Web Analytics edit to the saved key, then
+    `make hifth-app-site ARGS="--account <id> --no-counting"`.
 
 ### Later (blocked on something else first)
 
@@ -168,8 +172,8 @@ state, and count the five "done" lines above that hold on the live site.
 
 | Measure | 2026-11-30 | 2026-11-28 |
 |---|---|---|
-| Front-page rows fixed | 13 (the first-upload row stays open on the list's settings) | 13 |
-| Open, ours | 6 | 6 (one waits on nothing but the site being live) |
+| Front-page rows fixed | 14 (the counting script fixed; the first-upload row stays open until the list takes a sign-up) | 13 |
+| Open, ours | 5 | 6 (one waits on nothing but the site being live) |
 | Open, the owner's | 5 | 5 |
 | Later, blocked | 9 | 9 |
 | "Done looks like" lines holding live | 0 of 5 (line 1's pages answer; its look in Firefox and Chrome at two widths is not yet done) | 0 of 5 |
@@ -187,6 +191,6 @@ state, and count the five "done" lines above that hold on the live site.
 | Keys and secrets, never printed | `secrets` skill |
 | The list's database | `manage-database` skill, `make hifth-app-list-count` |
 | A first-time Cloudflare setup | `cloudflare-onboarding` skill |
-| Track the work | `issues` skill, `docs/issues.json`, `make issues-doc tasks-doc` |
+| Track the work | `issues` skill, `docs/issues.json`, `make issues SITE=1`, `make issues-doc tasks-doc` |
 | Fix with a test | `testing` skill |
 | A choice to record | `decide` skill |

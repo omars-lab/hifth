@@ -1515,6 +1515,79 @@
         "done": "The simulated crash and freeze are listed in the report, and a tester's crash is in the list.",
         "unlocks": "The readers' crashes item on the App Store launch list"
       }
+    },
+    {
+      "id": "dev-key-signs-in-on-device",
+      "title": "A developer key typed into the app signs a real device in to the shared developer account, and it stays signed in after the app reopens",
+      "why": "Since 2026-12-02 the account section can show a box for a developer key. The tests play hifth.app with a made-up server and made-up keys. What no test here can do is send a real key to the real site: that needs the keys made and set on hifth.app, which only the owner does.",
+      "how": "Once the owner has made the keys, set them on hifth.app and uploaded it, type one key into the box in the app on a device and press the button; close and reopen the app; try Delete my account.",
+      "owner": "user",
+      "status": "pending",
+      "blocks": [
+        "launch-dev-key-in-app"
+      ],
+      "runbook": {
+        "needs": [
+          "The keys made with make hifth-app-dev-keys in your own terminal, set on hifth.app with sign-in on, and hifth.app uploaded.",
+          "A test build, or the app run from Xcode, with the developer key box switched on.",
+          "Five minutes."
+        ],
+        "steps": [
+          {
+            "id": "key-signs-in",
+            "do": "Open the info panel, type one developer key into the Developer key box and press Sign in with the key.",
+            "expect": "The section says this device is signed in, and that the account is the shared developer one. The box is empty.",
+            "why": "This is the first time the app sends a real key to the real site.",
+            "short": "Type a key, press the button: signed in to the shared account.",
+            "noLink": {
+              "why": "This happens in the installed app, not in a browser, so there is no address to open.",
+              "add": "None is needed."
+            }
+          },
+          {
+            "id": "key-survives-reopen",
+            "do": "Close the app fully and open it again, then open the info panel.",
+            "expect": "Still signed in to the shared account; Apple is not asked anything.",
+            "why": "A developer sign-in belongs to no Apple user; the app must keep it without asking Apple.",
+            "short": "Reopen the app: still signed in.",
+            "noLink": {
+              "why": "This happens in the installed app, so there is no address to open.",
+              "add": "None is needed."
+            }
+          },
+          {
+            "id": "shared-delete-refused",
+            "do": "Press Delete my account, then Yes, delete it.",
+            "expect": "A line says the shared account cannot be deleted; the device stays signed in.",
+            "why": "One developer must not be able to wipe the account for the others.",
+            "short": "Delete is refused on the shared account.",
+            "noLink": {
+              "why": "This happens in the installed app, so there is no address to open.",
+              "add": "None is needed."
+            }
+          }
+        ],
+        "reading": [
+          "All three hold: record the device and the date, and close the backlog row.",
+          "The key is refused: check the key was copied whole and that its scrambled copy is in the setting on hifth.app.",
+          "Signed out after reopening: the app is asking Apple about the shared account; fix it in StaySignedIn.swift with a test."
+        ],
+        "record": "make record CHECK=dev-key-signs-in-on-device RESULT=\"<device>, <date>: signed in; kept after reopen; delete refused\""
+      },
+      "tunes": [
+        "native/HifthTests/DevKeyTests.swift: if the real site answers differently, the made-up server changes with it",
+        "docs/design/sign-in.md question 23: the question this answers"
+      ],
+      "record": "docs/design/sign-in.md",
+      "brief": {
+        "label": "A developer key works in the app",
+        "ask": "On a real device, does a developer key sign the app in to the shared account, and stay signed in after reopening?",
+        "what": "The app now has a box for a developer key. Only the real site, with real keys set, proves it end to end.",
+        "need": "The keys made and set on hifth.app, and a test build.",
+        "time": "5 minutes",
+        "done": "Signed in with a key, still signed in after reopening, and delete refused.",
+        "unlocks": "The developer key item on the App Store launch list"
+      }
     }
   ]
 }

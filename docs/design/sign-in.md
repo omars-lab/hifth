@@ -372,9 +372,11 @@ Apple's developer support says yes for apps and websites under one team; one for
 
 Apple's help page does not require it; Apple's set-up page says an existing App Store app is needed. **What would answer it:** set up the website's Apple name and try a sign-in on a hifth.app preview address.
 
-### ⑦ Does the notify list reach Supabase through a door the settings say is closed? · **suspected**
+### ⑦ Does the notify list reach Supabase through a door the settings say is closed? · **open**
 
 The notify list's server code calls Supabase's data door with the public key, but the checked-in settings switch that door off, and the Supabase move page says nothing uses it. Either the settings file is out of date or the list does not work. **What would answer it:** the store check, which prints settings and never a row, compared against the settings file; then one test sign-up on the notify form. This matters before anything else is added to that project.
+
+**Answered 2026-12-01: it does not work.** The list is installed on the live project, but the Data API is off there, as the settings file says. Asking it for a function that does not exist gets 503 instead of "no such function", so the form could not keep a sign-up even once it opens. (Today a visitor sees "not open yet", because no mail sender is chosen; that is checked before the database is called. Corrected 2026-12-02.) `make hifth-app-list-door` checks this without reading or writing anything. It stays open until the form reaches the list; how it should is the owner's choice, laid out on the list's own decision page, `notify-list-data-door` (written on the front-page branch; on 2026-12-02 it took in this session's two extra ways too: the web door for the whole database, and moving the list into Cloudflare's own database).
 
 ### ⑧ Is the Sign in with Apple key file made and saved on Cloudflare? · **answered**
 
@@ -486,3 +488,25 @@ Two things came with it:
 
 - **Undo after a copy is loaded in changes only what Undo's own step changed.** Before, Undo put back the whole set as it was before the step, so a bookmark, note or jump that a file had brought in since was taken away again, and that would have been sent on to every device as a deletion. Now a mark the step did not touch stays as it is.
 - **One rare gap is left, for jumps.** Two devices that each marked the same pair of look-alike verses before they ever shared a copy hold it under two names. When the copies meet, both settle on the same name, so a later deletion reaches both. Only when that name is already taken on one device does each keep its own, and then a deletion on one may not reach the other. It needs two devices to mark the same pair in the same moment, so it is noted here and not fixed.
+
+### ㉓ Can a developer sign in without an Apple account? · **open**
+
+Asked by the owner on 2026-12-01: a developer's key that signs in to one shared account, dev@hifth.app.
+
+**The server half is built and tested; it is off until you switch it on.** Whoever sends a developer's key to the site gets a session on the one shared account, the same one for every key, for a week. Nothing about Apple is asked, so a developer or a test script can sign in on any device. The site keeps only the keys' scrambled copies, like the invite codes, so the setting is not a secret; the keys are. A wrong key is turned away before the accounts database is touched. "Delete my account" is refused on the shared account, so one developer cannot wipe it for the others, and no reader's Apple sign-in can ever land on it.
+
+What to know before you switch it on:
+
+- **Everyone with a key shares one copy of marks.** Whoever holds a key can read and replace the dev account's saved copy. Keep real reading out of it.
+- **Switching sign-in on also opens Apple sign-in**, limited to invited testers while the invite codes are set (question ⑮).
+- **The app has a box to type a key into (built 2026-12-02).** It sits under the Apple button in the account section. A test copy run from Xcode shows it whenever sign-in is on. The App Store copy shows it only when the launch file on hifth.app names `dev-keys` as well as `sign-in`. So a reader from the store never sees it unless you switch it on for a while, for testers. The key goes to hifth.app once and is kept nowhere on the device. After reopening, the app keeps the shared account without asking Apple, and the account still ends on its own date. Signed in this way, the section says the account and any copy of marks on it are shared. "Delete my account" answers that the shared account cannot be deleted.
+- **hifth.app's own pages have no key box.** The site has no sign-in of its own in a browser, so a box there would need that first. It is a separate backlog row.
+
+**You, when you want it** (each one is yours to say yes to):
+
+1. In your own terminal: `make hifth-app-dev-keys` (`ARGS="--count 3"` for three). It shows the keys once and prints the setting's line.
+2. Put that line on the hifth.app project as the `SIGN_IN_DEV_TOKENS` setting, with `SIGN_IN` set to `on`.
+3. Upload hifth.app.
+4. For testers on the App Store copy only: add `dev-keys` to the launch file's list beside `sign-in`. Take it out again when the testing is over.
+
+To shut one key out, take its scrambled copy out of the setting; clearing the setting turns developer sign-in off.

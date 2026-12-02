@@ -1,7 +1,18 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useAccountWords, type AccountWords } from "../account-words";
 import { askApp } from "../ask-app";
-import { accountState, deleteAccount, forgetInvite, inviteKept, signIn, signOut, type AccountState } from "../account";
+import {
+  accountState,
+  deleteAccount,
+  devSignIn,
+  developerState,
+  forgetInvite,
+  inviteKept,
+  signIn,
+  signOut,
+  type AccountState,
+  type DeveloperState,
+} from "../account";
 import { copyState, dropCopy, keepCopy, type CopyState } from "../marks-copy";
 import styles from "./Account.module.css";
 
@@ -29,7 +40,13 @@ export type CopyMarks = { file: () => string; load: (marksFile: string) => void 
  * and no message here.
  *
  * Signed in, and where the app offers it, the section also offers "Keep a copy
- * of my marks on hifth.app" (sign-in step 21c). The sentence above the button
+ * of my marks on hifth.app" (sign-in step 21c).
+ *
+ * Where the app offers it, a reader who is signed out also sees a box for a
+ * developer's key (sign-in question ㉓), which signs the device in to one
+ * shared test account. The key is read and the box emptied in one breath, as
+ * an invite code is; signed in that way, the section says the account and any
+ * copy of marks on it are shared, and "delete" is refused. The sentence above the button
  * says what goes, that the copy is not locked and who could read it; the
  * section says when a copy was last kept and offers to delete it. What comes
  * back is loaded the way a saved file is, so the reader hears what it brought.
@@ -48,6 +65,8 @@ type Line = keyof Pick<
   | "accountDeleteSignedOut"
   | "accountDeleteOffline"
   | "accountDeleteFailed"
+  | "accountDeleteShared"
+  | "accountDevRefused"
   | "accountCopyDone"
   | "accountCopyBusy"
   | "accountCopyTooBig"
@@ -72,6 +91,7 @@ export function Account({
 }): JSX.Element | null {
   const [state, setState] = useState<AccountState | null>(null);
   const [kept, setKept] = useState(false);
+  const [developer, setDeveloper] = useState<DeveloperState>("off");
   const [copy, setCopy] = useState<CopyState>({ kind: "off" });
   const [busy, setBusy] = useState(false);
   const [wantsCode, setWantsCode] = useState(false);
@@ -82,6 +102,7 @@ export function Account({
   // only once the app says there is something to draw.
   const t = useAccountWords(state !== null && (state !== "off" || line !== null));
   const box = useRef<HTMLInputElement | null>(null);
+  const devBox = useRef<HTMLInputElement | null>(null);
   const shown = useRef(true);
   const id = useId();
   const offersCopy = marks !== undefined;
@@ -89,10 +110,12 @@ export function Account({
   const look = useCallback(async () => {
     const now = await accountState(ask);
     const keeps = now === "off" ? false : await inviteKept(ask);
+    const dev = now === "off" ? "off" : await developerState(ask);
     const held: CopyState = now === "signed-in" && offersCopy ? await copyState(ask) : { kind: "off" };
     if (!shown.current) return;
     setState(now);
     setKept(keeps);
+    setDeveloper(dev);
     setCopy(held);
   }, [ask, offersCopy]);
 
@@ -151,6 +174,27 @@ export function Account({
     });
   };
 
+  const onDevSignIn = () => {
+    // As with an invite code: read the box and empty it before the app is asked.
+    const typed = devBox.current?.value ?? "";
+    if (devBox.current) devBox.current.value = "";
+    press(async () => {
+      switch (await devSignIn(typed, ask)) {
+        case "signed-in":
+        case "nothing":
+          return null;
+        case "refused":
+          return "accountDevRefused";
+        case "too-many":
+          return "accountTooMany";
+        case "offline":
+          return "accountOffline";
+        default:
+          return "accountFailed";
+      }
+    });
+  };
+
   const onSignOut = () => press(async () => ((await signOut(ask)) ? null : "accountSignOutFailed"));
 
   const onDelete = () => {
@@ -165,6 +209,8 @@ export function Account({
           return "accountDeleteSignedOut";
         case "offline":
           return "accountDeleteOffline";
+        case "shared":
+          return "accountDeleteShared";
         default:
           return "accountDeleteFailed";
       }
@@ -266,12 +312,40 @@ export function Account({
             <div className={styles.actions}>
               <AppleSignInButton title={t.accountSignIn} describedBy={leaves} disabled={busy} onPress={onSignIn} />
             </div>
+            {developer === "offered" && (
+              <div className={styles.copy}>
+                <label className={styles.code}>
+                  <span className={styles.codeLabel}>{t.accountDevLabel}</span>
+                  <span className={styles.body}>{t.accountDevHelp}</span>
+                  <input
+                    ref={(el) => {
+                      devBox.current = el;
+                      el?.setAttribute("spellcheck", "false");
+                    }}
+                    className={styles.box}
+                    type="password"
+                    dir="ltr"
+                    aria-label={t.accountDevLabel}
+                    autoComplete="off"
+                    autoCorrect="off"
+                    autoCapitalize="off"
+                    disabled={busy}
+                  />
+                </label>
+                <div className={styles.actions}>
+                  <button type="button" className={styles.quiet} disabled={busy} onClick={onDevSignIn}>
+                    {t.accountDevSignIn}
+                  </button>
+                </div>
+              </div>
+            )}
           </>
         )}
 
         {state === "signed-in" && (
           <>
             <p className={styles.signedIn}>{t.accountSignedIn}</p>
+            {developer === "signed-in" && <p className={styles.body}>{t.accountDevSignedIn}</p>}
             {/* What hifth.app keeps, then whether that includes a copy of the marks.
                 While the app cannot say, nothing is claimed either way. */}
             <p className={styles.body}>

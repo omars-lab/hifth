@@ -40,6 +40,10 @@ struct AppStatus: Equatable {
         /// The button that keeps a copy of the reader's marks on hifth.app (sign-in step 21).
         /// Offered only beside sign-in, so the file names both.
         case marksCopy = "marks-copy"
+        /// The box for a developer's key to the shared developer account (sign-in question ㉓).
+        /// Off in the store build unless named, so a reader from the App Store never sees it
+        /// unless the owner switches it on for a while, for testers. Offered only beside sign-in.
+        case devKeys = "dev-keys"
     }
 
     /// The lowest version still allowed, by platform ("ios", "macos").
