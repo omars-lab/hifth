@@ -79,6 +79,7 @@ Built so far, with dates where they were written down:
 - backups of readers' data, with a restore practised on made-up rows (㉘);
 - sign-in merged to main, everything still switched off (pull request #655, 2026-11-27).
 - proper row-level security researched by two agents on their own and checked against the sources by a third; the design recommends one narrow database login per laptop tool and a two-reader test per accounts table (2026-12-01, `docs/design/database-row-security.md`).
+- proper row-level security built (pull request #672, 2026-12-01): the secret key reaches nothing of ours, every table holds its owner to its row rules, one narrow database login per laptop tool, and a check that every website statement on a reader's rows names that reader, with a two-reader test per reader table. Turning the logins on is the owner's (Blockers, Open, item 14).
 
 (Done 2026-11-18: the Sign in with Apple key file, and the accounts database made on hifth.app's
 Cloudflare, its tables in place and empty.)

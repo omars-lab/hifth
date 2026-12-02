@@ -7038,10 +7038,11 @@
         "file": "docs/design/supabase-move.md",
         "item": "⑥"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "risk",
       "owner": "agent",
-      "note": "Every table has row rules switched on and the website keys read nothing, but the laptop tools sign in as the owner, who skips row rules, so one leaked password reads everything, the email list included. Owner asked 2026-12-01 for proper row-level security. Design written 2026-12-01 in docs/design/database-row-security.md, from two independent researches and a checker: a local test of every table, function and view; one migration closing the secret key's table rights and public-by-default functions; one narrow login per laptop tool, then the saved owner password retired; and for reader accounts on Cloudflare, a check that every statement names its reader plus a two-reader test per table, before the first tester signs in. The owner chose B, all five steps, on 2026-12-01 (decision database-row-security); being built on the branch row-security. Stays open until the build merges and the owner's own steps (reset and stop saving the owner password, two-step sign-in, switch off the old keys) are done.",
+      "closedBy": "supabase/tests/logins.test.sql",
+      "note": "Built and merged 2026-12-01 (pull request #672, option B of docs/design/database-row-security.md): the secret key and public keys reach none of our tables or functions, every table holds its owner to its row rules, a catalogue test and the wide posture check prove both; each laptop tool signs in as its own narrow login and refuses the owner's password; on Cloudflare a test fails any website statement on a reader's table that does not name the reader, and every reader table has a two-reader test. The owner's steps to switch the logins on and retire the owner password are their own row, database-tool-logins-owner-steps.",
       "launch": true
     },
     {

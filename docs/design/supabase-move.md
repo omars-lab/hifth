@@ -246,7 +246,7 @@ tests cover every check (23 cases, made-up values only). The one thing that is H
 store's region, moved out of the shared list into a small local file the installer never writes,
 so a reinstall keeps it. Every script the installer writes now matches this repo's copy exactly.
 
-### ⑥ Can each tool that opens the database reach only the data it needs? · **open**
+### ⑥ Can each tool that opens the database reach only the data it needs? · **fixed**
 
 Every table has row-level security switched on (a rule in the database that hides each row unless
 a policy lets a given user see it), and the website's keys can read nothing. But this laptop's
@@ -265,12 +265,12 @@ checked against both researches and their sources. It recommends giving each lap
 login that reaches only its own table, then retiring the saved owner password. Before that, a local
 test that lists every table, function and view, and one migration that closes two small gaps. For
 reader accounts on Cloudflare, it adds a check that every statement names its reader, and a
-two-reader test per table, before the first tester signs in. The owner chose B on 2026-12-01; the
-build is on the branch `row-security`, and what is left for the owner is ⑦.
+two-reader test per table, before the first tester signs in. The owner chose B on 2026-12-01; it
+was built and merged in pull request #672, and what is left for the owner is ⑦.
 
 ### ⑦ What is left for you to do, so each tool uses its own login and the saved owner password can go? · **open**
 
-The code is built (branch `row-security`, 2026-12-01): each laptop tool now signs in as a narrow
+The code is built (pull request #672, 2026-12-01): each laptop tool now signs in as a narrow
 login of its own, and refuses to borrow the owner's password. The logins arrive switched off, with
 no password, so nothing opens until you turn each one on. These steps are yours, in this order;
 the `manage-database` skill gives each in full.
