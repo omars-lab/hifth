@@ -6237,6 +6237,17 @@
       "note": "Owner's page comment of 2026-11-07 asked whether a tap on a word opens a word drawer stacked on the verse drawer. Today the Verse tool lights the verse and only the Word tool opens the word's drawer, in the same place. Built 2026-11-09 as a setting in the info panel (putting the verse out stays the default): a second tap on a word of the lit verse opens its letters and signs in a drawer on top of the verse's, both stay, and the page lifts the verse clear of the two. Left: the owner tries the setting and says whether it becomes the default. Checked 2026-11-10: going full screen or picking another tool is a tap outside the word's drawer, which closes it, and the keys for both do nothing while it is open. Moving to another verse or page by the address (the back button, a link from another app) left it floating over the next verse; fixed the same day, so it closes when its verse's drawer moves on (browser tests in the word-stack tests)."
     },
     {
+      "id": "word-stack-test-tap-read-as-hold",
+      "source": {
+        "file": "docs/decisions/selection-drawer.md",
+        "item": "①"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "note": "Found as a flaky Firefox check (2026-12-02, 2 to 7 in 50 with no second tries): the test's second tap on the lit verse sometimes opened the press-and-hold menu instead of the word. Measured in the page over 20 taps, four tests at a time: the page saw 20 to 400 ms between press and release while it was busy for at most about 100 ms after the press, and the one tap past the 350 ms hold limit was the one that failed. So the delay is Playwright's click waiting for Firefox to answer the press before sending the release, on a busy laptop; the app read a long press correctly, and a finger has no such round trip. Tried: waiting for the page to go quiet, and sending press and release together (13 and 46 in 170 still failed); skipping a run whose click came late (a third skipped, so the check quietly did not run); a tap built inside the page (ruled out: the drag library's pointer capture throws on a press the browser did not make, so it would not follow a real tap's path). Done: each tap now checks the gap the page measured and fails at once naming it, and this file's tests get three more tries; a quick tap read as a hold has a short gap and fails every try. Still open: with three other sessions busy on the laptop, clicks arrived 0.4 to 5 s late and 4 in 170 failed all four tries (20 more passed on a later try). What would close it: running the Firefox browser checks fewer at a time when the laptop is busy, or on a quieter machine."
+    },
+    {
       "id": "verse-glows-on-drawer-hover",
       "source": {
         "file": "docs/decisions/selection-drawer.md",
