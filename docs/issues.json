@@ -4260,6 +4260,7 @@
       },
       "status": "open",
       "severity": "risk",
+      "next": true,
       "launch": true,
       "owner": "agent",
       "note": "The owner asked on 2026-12-01 for developers' keys that sign in to one shared account, dev@hifth.app, without Apple. The server half is built and tested (POST /api/sign-in/dev, the SIGN_IN_DEV_TOKENS setting, make hifth-app-dev-keys), switched off until the owner sets it. Left: a box to type a key into, in the app's account section and on hifth.app, shown only with the developer setting on; the privacy check's entry for it (the key leaves the device only when the developer presses the button); a by-hand try once the owner has set the keys and uploaded."
