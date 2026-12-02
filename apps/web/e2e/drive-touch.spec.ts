@@ -29,7 +29,9 @@ test("the finger mark sits under the finger, its ring fills while held, and a ta
   const page = await ctx.newPage();
   await page.goto(`${baseURL}/#/hafs-kfqc/p7`);
   await page.locator("svg[role='group']").filter({ visible: true }).first().waitFor();
-  await page.evaluate("window.TOUCH_HOLD_MS = 500");
+  // A slow fill, so the ring is still near empty when it is first read even on a busy laptop
+  // (at 500 ms it had mostly filled before the read, pre-push 2026-12-02).
+  await page.evaluate("window.TOUCH_HOLD_MS = 3000");
   await page.evaluate(readFileSync(MARKS, "utf8"));
   const cdp = await ctx.newCDPSession(page);
   const touch = (type: "touchStart" | "touchEnd", x = 0, y = 0) =>
@@ -41,6 +43,7 @@ test("the finger mark sits under the finger, its ring fills while held, and a ta
     });
 
   // A hold: the mark is centred on the finger, the ring starts empty and is full by the hold time.
+  const heldFrom = Date.now();
   await touch("touchStart", 200, 400);
   const mark = page.locator("[data-touch-mark]");
   await expect(mark).toHaveCount(1);
@@ -49,8 +52,10 @@ test("the finger mark sits under the finger, its ring fills while held, and a ta
   expect(Math.abs(box.y + box.height / 2 - 400)).toBeLessThan(2);
   const empty = (await ringLeft())!;
   expect(empty).toBeGreaterThan(100);
-  await page.waitForTimeout(700);
-  expect(await ringLeft()).toBeLessThan(1);
+  await expect.poll(ringLeft, { timeout: 8000 }).toBeLessThan(1);
+  // The ring is full a moment before the hold counts (it starts after a short delay), and the
+  // mark is a hold only once the whole hold time has passed, so keep the finger down past it.
+  await page.waitForTimeout(Math.max(0, heldFrom + 3300 - Date.now()));
   await touch("touchEnd");
   await expect(mark).toHaveAttribute("data-touch-kind", "hold");
   await expect(mark).toHaveCount(0, { timeout: 2000 });

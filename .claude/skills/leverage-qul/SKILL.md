@@ -146,11 +146,17 @@ line's own login (the `hifth` profile), so none of these needs a database passwo
 project to use; the link is kept in its git-ignored `supabase/.temp`. The old store's link is
 kept outside the repo, at `~/.supabase/workdirs/hifth-old-store`, until that project is deleted.
 
-**Never preview a settings push without answering no.** The settings push asks "[Y/n]" per
-part and counts an empty answer as yes, so a "preview" with no input pushes the file live. Pipe
-the answers in: `printf 'n\nn\nn\nn\n' | supabase --profile ~/.supabase/profiles/hifth.yaml config push`.
-It also prints the project's id, which must not be copied anywhere. Why:
+**Preview settings with `config diff`, never with a push.** Before version 3.4 of the command
+line, the settings push counted an empty answer as yes, so a "preview" with no input pushed the
+file live. Since 3.4 (2026-12-02) the push no longer reads piped answers at all, and the
+read-only preview is its own command:
+`supabase --profile ~/.supabase/profiles/hifth.yaml config diff`. The store check uses it. It
+prints the project's id, which must not be copied anywhere. Why:
 `docs/issues/supabase-config-push-answers-yes.md`.
+
+**Questions to the live store say `--read-only`.** Since 3.4 the command line refuses any other
+statement from an agent until someone confirms it; a read-only one runs in a read-only
+transaction and needs no confirmation. The store check sends its questions that way.
 
 ## The guardrails
 

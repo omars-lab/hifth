@@ -156,6 +156,17 @@ enum SignIn {
             return Session(token: token, expiresAt: expiresAt)
         }
 
+        /// A developer's key, traded for a session on the shared developer account (question ㉓).
+        /// The key is sent once, tidied of spaces, and kept nowhere.
+        func devSignIn(key: String) async throws -> Session {
+            let typed = String(key.trimmingCharacters(in: .whitespacesAndNewlines).prefix(SignIn.mostDevKeyLetters))
+            let reply = try await call("api/sign-in/dev", body: ["token": typed])
+            guard let token = reply["session"] as? String, !token.isEmpty,
+                  let expiresAt = (reply["expiresAt"] as? NSNumber)?.intValue
+            else { throw Failure.badReply }
+            return Session(token: token, expiresAt: expiresAt, appleUser: SignIn.devUser)
+        }
+
         /// Ends the session on hifth.app. Nothing comes back and nothing is thrown: the device
         /// is signed out either way, and a session hifth.app never hears about ends by itself.
         func signOut(session: String) async {
@@ -245,6 +256,9 @@ enum SignIn {
             case 429: throw Failure.tooMany
             // Only our own 403 means the invite code; any other is not ours to explain.
             case 403 where json?["reason"] as? String == "invite-needed": throw Failure.inviteNeeded
+            // A developer's key hifth.app does not know, and the shared account it will not delete.
+            case 403 where json?["reason"] as? String == "dev-token-unknown": throw Failure("dev-key-unknown")
+            case 403 where json?["reason"] as? String == "shared-account": throw Failure("shared-account")
             default: throw Failure("server-error")
             }
         }
@@ -278,6 +292,21 @@ enum SignIn {
     static func copyOffered(server: Bool, on: Set<AppStatus.Offer>, storeBuild: Bool) -> Bool {
         offered(server: server, on: on, storeBuild: storeBuild) && (!storeBuild || on.contains(.marksCopy))
     }
+
+    /// Whether a reader who is not signed in is offered the box for a developer's key (question
+    /// ㉓). Only where sign-in is offered, and in the store build only once the launch file names
+    /// the keys too, so a reader from the App Store does not see it by default.
+    static func devKeysOffered(server: Bool, on: Set<AppStatus.Offer>, storeBuild: Bool) -> Bool {
+        offered(server: server, on: on, storeBuild: storeBuild) && (!storeBuild || on.contains(.devKeys))
+    }
+
+    /// The name a session on the shared developer account carries where a reader's carries their
+    /// Apple user id. Apple has never heard of it, so Apple is never asked about it; the account
+    /// ends on its own date (a week) or when the developer signs out.
+    static let devUser = "hifth:dev"
+
+    /// The most letters a developer's key is sent with; a real one is far shorter.
+    static let mostDevKeyLetters = 200
 
     /// The store build, which takes its switches from the launch file alone.
     #if STORE

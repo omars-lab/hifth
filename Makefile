@@ -887,7 +887,7 @@ deploy-cloudflare: ## Publish to Cloudflare Pages from this machine (GitHub Page
 # that holds the domain. The script and its tests live in the deploy-site skill.
 RELEASE := node .claude/skills/deploy-site/scripts/release-hifth-app.mjs
 
-.PHONY: hifth-app-check hifth-app-serve hifth-app-publish hifth-app-verify hifth-app-list-count db-logins-check hifth-app-source
+.PHONY: hifth-app-check hifth-app-serve hifth-app-publish hifth-app-verify hifth-app-list-count hifth-app-list-door hifth-app-invites hifth-app-dev-keys hifth-app-source db-logins-check
 hifth-app-serve: ## Serve hifth.app on this laptop at http://127.0.0.1:7124, with page comments (the app at /read/, the form with test keys); ARGS=--no-build reuses the last build
 	@$(RELEASE) prepare $(ARGS)
 	@echo "hifth.app on this laptop, with comments: http://127.0.0.1:7124/ (the app is at /read/)"
@@ -912,6 +912,9 @@ hifth-app-verify: ## Look at live hifth.app: pages answer, the app is this commi
 hifth-app-list-count: ## How many people are on hifth.app's Mac-app list, and how many still to confirm; never shows an address. ARGS=--local counts the copy on this laptop
 	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/list-count.mjs $(ARGS)
 
+hifth-app-list-door: ## Can hifth.app's sign-up form reach its list? Asks the list's Data API for a function that does not exist; reads and writes nothing, prints the status only
+	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/list-door.mjs
+
 db-logins-check: ## Does each laptop tool's own database login let it in? One word per saved address (connects, refused, missing); never shows an address
 	@dotenvx run --quiet -- node .claude/skills/secrets/scripts/db-connects.mjs --logins
 
@@ -932,6 +935,9 @@ list-settings-save: ## The email list's address and browser key (SUPABASE_URL, S
 
 hifth-app-invites: ## Makes invite codes for sign-in's tester stage and the line for the SIGN_IN_INVITES setting. The owner runs it; the codes are shown once. ARGS="--count 12"
 	@node .claude/skills/deploy-site/scripts/invite-codes.mjs $(ARGS)
+
+hifth-app-dev-keys: ## Makes developers' keys for the shared dev@hifth.app account and the line for the SIGN_IN_DEV_TOKENS setting. The owner runs it; the keys are shown once. ARGS="--count 3"
+	@node .claude/skills/deploy-site/scripts/invite-codes.mjs --dev $(ARGS)
 
 # Copies of what readers gave hifth.app (the Mac-app list, and accounts once sign-in is
 # merged), kept on this laptop outside every repo. Counts only on screen.

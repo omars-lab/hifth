@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { actOnAppleNotice, deleteAccount, handOutWord, signIn, signOut, whoIs, MOST_WORDS_A_STRETCH, SESSION_SECONDS, WORD_SECONDS } from "./accounts.mjs";
+import { actOnAppleNotice, deleteAccount, handOutWord, isDevAccount, signIn, signInAsDev, signOut, whoIs, DEV_ACCOUNT, DEV_SESSION_SECONDS, MOST_WORDS_A_STRETCH, SESSION_SECONDS, WORD_SECONDS } from "./accounts.mjs";
 import { localD1 } from "./test-d1.mjs";
 
 /*
@@ -409,6 +409,48 @@ test("a used-up stretch never touches readers who are already signed in", async 
   for (let i = 0; i <= MOST_WORDS_A_STRETCH && !refused; i += 1) refused = (await handOutWord(db, { now: T0, newCode })) === null;
   assert.equal(refused, true);
   assert.equal(await whoIs(db, reader.session, { now: T0 + 60 }), reader.accountId);
+});
+
+// The shared dev account (question ㉓ on the sign-in page) is found by a reserved name in the
+// column that otherwise holds Apple's user number. Apple's numbers are digits, dots and hex
+// letters, so they can never be that name; these tests make sure nothing from Apple reaches it
+// even if a note or a notice somehow named it.
+
+test("signing in as dev makes one shared account, each sign-in with its own session", async () => {
+  const { db, rows } = localD1();
+  const a = await signInAsDev(db, { now: T0, newCode });
+  const b = await signInAsDev(db, { now: T0 + 1, newCode });
+  assert.equal(a.accountId, b.accountId);
+  assert.notEqual(a.session, b.session);
+  assert.equal(rows("accounts").length, 1);
+  assert.equal(rows("accounts")[0].apple_user, DEV_ACCOUNT);
+  assert.equal(a.expiresAt, T0 + DEV_SESSION_SECONDS);
+  assert.equal(await isDevAccount(db, a.accountId), true);
+});
+
+test("an Apple note naming the dev account's reserved name is refused", async () => {
+  const { db, rows } = localD1();
+  const dev = await signInAsDev(db, { now: T0, newCode });
+  const result = await freshSignIn(db, DEV_ACCOUNT);
+  assert.deepEqual(result, { ok: false, reason: "reserved-user" });
+  assert.equal(rows("sessions").length, 1);
+  assert.equal(await whoIs(db, dev.session, { now: T0 + 1 }), dev.accountId);
+});
+
+test("Apple's notices never touch the dev account", async () => {
+  const { db, rows } = localD1();
+  const dev = await signInAsDev(db, { now: T0, newCode });
+  assert.equal(await actOnAppleNotice(db, { type: "account-delete", appleUser: DEV_ACCOUNT, at: T0 + 10 }), "nothing");
+  assert.equal(await actOnAppleNotice(db, { type: "consent-revoked", appleUser: DEV_ACCOUNT, at: T0 + 10 }), "nothing");
+  assert.equal(rows("accounts").length, 1);
+  assert.equal(await whoIs(db, dev.session, { now: T0 + 11 }), dev.accountId);
+});
+
+test("a reader's account is not the dev account", async () => {
+  const { db } = localD1();
+  const reader = await freshSignIn(db, "000001.made-up.0001");
+  assert.equal(await isDevAccount(db, reader.accountId), false);
+  assert.equal(await isDevAccount(db, "no-such-account"), false);
 });
 
 // Two readers, side by side (docs/design/database-row-security.md, step 5). Cloudflare's database

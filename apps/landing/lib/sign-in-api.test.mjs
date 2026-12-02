@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createLocalJWKSet, exportJWK, exportPKCS8, generateKeyPair, SignJWT } from "jose";
-import { handleAppleNotice, handleDeleteAccount, handleKeepMarks, handleWord, handleSignIn, handleSignOut } from "./sign-in-api.mjs";
+import { handleAppleNotice, handleDeleteAccount, handleDevSignIn, handleKeepMarks, handleWord, handleSignIn, handleSignOut } from "./sign-in-api.mjs";
 import { inviteHash } from "./invites.mjs";
-import { MOST_WORDS_A_STRETCH, whoIs } from "./accounts.mjs";
+import { DEV_SESSION_SECONDS, MOST_WORDS_A_STRETCH, isDevAccount, whoIs } from "./accounts.mjs";
 import { localD1 } from "./test-d1.mjs";
 
 /*
@@ -602,4 +602,91 @@ test("a setting that holds something other than scrambled copies lets nobody in,
   const { env } = setUp({ SIGN_IN_INVITES: INVITE });
   assert.equal((await askWord(env, { invite: INVITE })).status, 403);
   assert.equal((await askWord(env, {})).status, 403);
+});
+
+/*
+ * The developers' key (docs/design/sign-in.md, question ㉓): one shared account, dev@hifth.app,
+ * that developers and scripts sign in to with a key instead of Apple's sheet. Off unless
+ * SIGN_IN_DEV_TOKENS holds the keys' scrambled copies. The keys here are made up.
+ */
+const DEV_CODE = "0a1b-2c3d-4e5f-6g7h";
+const OTHER_DEV_CODE = "zzzz-zzzz-zzzz-zzzz";
+
+async function devSetUp(extra = {}) {
+  return setUp({ SIGN_IN_DEV_TOKENS: `${await inviteHash(OTHER_DEV_CODE)},${await inviteHash(DEV_CODE)}`, ...extra });
+}
+const devSignIn = (env, body) => handleDevSignIn(post("/api/sign-in/dev", body), env);
+
+test("a developer's key gives a session on the shared dev account", async () => {
+  const { db, env } = await devSetUp();
+  const res = await devSignIn(env, { token: DEV_CODE.toUpperCase() });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.deepEqual(Object.keys(body).sort(), ["expiresAt", "session"]);
+  const accountId = await whoIs(db, body.session);
+  assert.ok(accountId);
+  assert.equal(await isDevAccount(db, accountId), true);
+});
+
+test("two developers land on the same account, each with their own session", async () => {
+  const { db, env } = await devSetUp();
+  const a = await (await devSignIn(env, { token: DEV_CODE })).json();
+  const b = await (await devSignIn(env, { token: OTHER_DEV_CODE })).json();
+  assert.notEqual(a.session, b.session);
+  assert.equal(await whoIs(db, a.session), await whoIs(db, b.session));
+});
+
+test("a dev session lasts a week, not sixty days", async () => {
+  const { env } = await devSetUp();
+  const before = Math.floor(Date.now() / 1000);
+  const { expiresAt } = await (await devSignIn(env, { token: DEV_CODE })).json();
+  assert.ok(Math.abs(expiresAt - before - DEV_SESSION_SECONDS) <= 5);
+});
+
+test("a wrong or missing key is turned away before the database is touched", async () => {
+  const { rows, env } = await devSetUp();
+  for (const body of [{ token: "aaaa-aaaa-aaaa-aaaa" }, {}, { token: "" }, { token: 42 }, "not json"]) {
+    const res = await devSignIn(env, body);
+    assert.equal(res.status, 403, JSON.stringify(body));
+    assert.equal((await res.json()).reason, "dev-token-unknown");
+  }
+  assert.equal(rows("accounts").length, 0);
+  assert.equal(rows("sessions").length, 0);
+});
+
+test("the dev address is not there unless sign-in is on and dev keys are set", async () => {
+  for (const env of [
+    (await devSetUp({ SIGN_IN: "off" })).env,
+    setUp().env,
+    setUp({ SIGN_IN_DEV_TOKENS: " , " }).env,
+    (await devSetUp({ ACCOUNTS: undefined })).env,
+  ]) {
+    assert.equal((await devSignIn(env, { token: DEV_CODE })).status, 404);
+  }
+});
+
+test("a dev-key setting that holds something other than scrambled copies lets nobody in", async () => {
+  const { env } = setUp({ SIGN_IN_DEV_TOKENS: DEV_CODE });
+  assert.equal((await devSignIn(env, { token: DEV_CODE })).status, 403);
+});
+
+test("the dev key works without Apple's app ids, since no Apple note is involved", async () => {
+  const { env } = await devSetUp({ APPLE_APP_IDS: "" });
+  assert.equal((await devSignIn(env, { token: DEV_CODE })).status, 200);
+});
+
+test("delete my account is refused on the shared dev account, and nothing goes", async () => {
+  const { rows, env } = await devSetUp();
+  const { session } = await (await devSignIn(env, { token: DEV_CODE })).json();
+  const res = await handleDeleteAccount(post("/api/sign-in/delete-account", {}, { authorization: `Bearer ${session}` }), env);
+  assert.equal(res.status, 403);
+  assert.equal((await res.json()).reason, "shared-account");
+  assert.equal(rows("accounts").length, 1);
+});
+
+test("a dev session signs out like any other", async () => {
+  const { db, env } = await devSetUp();
+  const { session } = await (await devSignIn(env, { token: DEV_CODE })).json();
+  assert.equal((await handleSignOut(post("/api/sign-out", {}, { authorization: `Bearer ${session}` }), env)).status, 204);
+  assert.equal(await whoIs(db, session), null);
 });
