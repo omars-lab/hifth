@@ -7172,12 +7172,13 @@
         "file": "docs/design/supabase-move.md",
         "item": "⑧"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "risk",
       "owner": "agent",
       "launch": true,
-      "note": "The live check of the database (the posture check) says whether tables are closed to the keys, but not what the four tool logins (library loader, library reader, list counter, list backup) can reach on the live database. The local tests prove it on a copy; a right given on the live database some other way (a hand-typed grant in the web editor) would go unseen. Add a posture line that lists each login's rights on the live database and compares them with the expected list in supabase/tests/logins.test.sql. Matters once the owner turns the logins on (database-tool-logins-owner-steps, step 2).",
-      "useCase": "sign-in-so-my-marks-follow-me"
+      "note": "The live check of the database (the posture check) says whether tables are closed to the keys, but not what the four tool logins (library loader, library reader, list counter, list backup) can reach on the live database. The local tests prove it on a copy; a right given on the live database some other way (a hand-typed grant in the web editor) would go unseen. Add a posture line that lists each login's rights on the live database and compares them with the expected list in supabase/tests/logins.test.sql. Matters once the owner turns the logins on (database-tool-logins-owner-steps, step 2). Since 2026-12-02 the live check also tries the public door from outside (make db-front-door-live, run by make qul-store-check); this row is the other half: the logins that skip that door. It is next up for the security work the owner asked for on 2026-12-02 (\"only the right folks can access data, and no one has too much access\"). FIXED 2026-12-02: supabase/login-rights.json holds the expected rights (a test keeps it equal to logins.test.sql), and the store check's posture asks the live database for rights beyond it, rights it gives that are missing, and extra logins that skip row rules. Each proved red on the local copy.",
+      "useCase": "sign-in-so-my-marks-follow-me",
+      "closedBy": ".claude/skills/leverage-qul/scripts/qul-store.test.mjs"
     },
     {
       "id": "hifth-app-dev-sidebar",

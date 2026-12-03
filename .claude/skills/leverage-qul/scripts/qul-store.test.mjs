@@ -28,6 +28,7 @@ import {
   postureProblems,
   postureSql,
   queryFailure,
+  readLoginRights,
   readQueryArgs,
 } from "./qul-store.mjs";
 
@@ -254,4 +255,28 @@ test("the encryption setting is read from the command line's JSON reply as well 
   assert.equal(sslEnforced("SSL is *NOT* being enforced."), false);
   assert.equal(sslEnforced("something else"), false);
   assert.deepEqual(postureProblems({ rows: [], sslText: json(true), configText: SAME }), []);
+});
+
+const LOGINS_TEST = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "supabase", "tests", "logins.test.sql");
+
+test("the tool logins' rights file says the same as the local database test, so live and local are held to one list", () => {
+  const rights = readLoginRights();
+  const sql = readFileSync(LOGINS_TEST, "utf8");
+  const quoted = [...sql.matchAll(/\('([a-z_]+(?: [a-z_.]+)+)'\)/g)].map((m) => m[1]);
+  assert.deepEqual(quoted.filter((q) => q.split(" ").length === 3).sort(), [...rights.tables].sort(), "table rights");
+  assert.deepEqual(quoted.filter((q) => q.split(" ").length === 2).sort(), [...rights.functions].sort(), "function rights");
+  const skip = /rolbypassrls[\s\S]*?\$\$ values ([^$]+)\$\$/.exec(sql)[1];
+  assert.deepEqual([...skip.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]).sort(), [...rights.skipRowRules].sort(), "who skips row rules");
+  for (const login of rights.logins) assert.ok(sql.includes(login), `${login} is in the local test`);
+});
+
+test("the posture check compares every tool login's live rights with the rights file, both ways", () => {
+  const sql = postureSql();
+  for (const line of [...readLoginRights().tables, ...readLoginRights().functions]) assert.ok(sql.includes(`('${line}')`), `${line} expected`);
+  for (const check of ["rights beyond supabase/login-rights.json", "rights supabase/login-rights.json gives that the live project lacks", "logins that skip row rules beyond supabase/login-rights.json"]) {
+    assert.ok(sql.includes(check), `checks ${check}`);
+  }
+  const fewer = postureSql(undefined, { logins: ["qul_reader"], tables: ["qul_reader select public.qul_words"], functions: [], skipRowRules: ["qul_reader"] });
+  assert.ok(!fewer.includes("qul_loader insert"), "only the rights given are allowed");
+  assert.match(sql, /cli_login_/, "the command line's own short-lived login is not counted as a tool");
 });

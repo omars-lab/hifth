@@ -309,7 +309,7 @@ can no longer read the list of people waiting for the app.
 **Until it is done:** the tools that need the database stop and say which address is missing; the
 website and the app are not affected.
 
-### ⑧ Would we notice if a tool login were given more on the live database than it should have? · **open**
+### ⑧ Would we notice if a tool login were given more on the live database than it should have? · **fixed**
 
 The tests in ⑥ prove each login's rights on the local copy, built from our own database changes.
 The store check reads the live database, but it only asks whether the tables are closed to the
@@ -322,3 +322,12 @@ It matters once the logins are switched on (⑦, step 2).
 
 **What it changes for a hafiz:** nothing they can see. It keeps the list of people waiting for the
 app from being opened up later without anyone noticing.
+
+**Done (2026-12-02):** the expected rights now live in one file, `supabase/login-rights.json`,
+and a test keeps it equal to the local tests' lists. The store check (`make qul-store-check`)
+asks the live database three more questions and fails on any answer but 0:
+- does a login hold a right the file does not give?
+- does the file give a right the live database lacks?
+- does a login skip the row rules when the file does not say it may?
+
+Each one was proved on the local copy by making that change and seeing it fail.

@@ -1,6 +1,7 @@
 -- The laptop tools' own logins: each can do its one job, sees real rows while doing it, and can
 -- reach nothing else. Every row here is made up. Design: docs/design/database-row-security.md.
--- Run with: make notify-db-test.
+-- Run with: make notify-db-test. The expected lists below are also in supabase/login-rights.json,
+-- which the live store check (make qul-store-check) uses; a test keeps the two the same.
 begin;
 select plan(24);
 

@@ -99,6 +99,9 @@ const OUR_SCHEMAS = `'public', 'notify', '${LIST_SCHEMA}'`;
 /** The website's functions, from the one list the migrations and the database tests also read. */
 const WEB_CALLABLE_FILE = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "supabase", "web-callable.json");
 export const readWebCallable = () => JSON.parse(readFileSync(WEB_CALLABLE_FILE, "utf8"));
+const LOGIN_RIGHTS_FILE = join(dirname(WEB_CALLABLE_FILE), "login-rights.json");
+/** What each laptop tool's own login may reach; supabase/tests/logins.test.sql says the same. */
+export const readLoginRights = () => JSON.parse(readFileSync(LOGIN_RIGHTS_FILE, "utf8"));
 
 const KEYS = "('anon'), ('authenticated'), ('service_role')";
 const quote = (text) => `'${String(text).replace(/'/g, "''")}'`;
@@ -109,11 +112,12 @@ const quote = (text) => `'${String(text).replace(/'/g, "''")}'`;
  * left out. Every column is a number or a name, never a row's text; each row is a count of
  * things that should not be there, so 0 everywhere is closed.
  */
-export function postureSql(callable = readWebCallable()) {
+export function postureSql(callable = readWebCallable(), rights = readLoginRights()) {
   const allowed = ["anon", "authenticated"].flatMap((role) =>
     Object.keys(callable[role] ?? {}).map((name) => `(${quote(role)}, ${quote(name)})`),
   );
   const allowedRows = allowed.length ? `values ${allowed.join(", ")}` : "select null::text, null::text where false";
+  const listOf = (lines) => (lines.length ? `values ${lines.map((l) => `(${quote(l)})`).join(", ")}` : "select null::text where false");
   return `
 with ours as (
   select c.oid, c.relkind, c.relrowsecurity, c.relforcerowsecurity, c.reloptions, c.relowner
@@ -127,7 +131,26 @@ with ours as (
   where n.nspname in (${OUR_SCHEMAS})
     and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')
 ), web_callable(role, name) as (${allowedRows}),
-keys(role) as (values ${KEYS})
+keys(role) as (values ${KEYS}),
+-- Every login other than the owner, the website's keys and Supabase's own, as the local test
+-- picks them. cli_login_* is the command line's own short-lived login that asks these questions.
+tool_logins as (
+  select rolname from pg_roles
+  where rolname !~ '^(pg_|supabase|cli_login_)' and rolname not in ('postgres', 'anon', 'authenticated', 'service_role')
+), tool_rights_live(line) as (
+  select r.rolname || ' ' || p.priv || ' ' || n.nspname || '.' || c.relname
+  from tool_logins r
+  cross join (values ('select'), ('insert'), ('update'), ('delete'), ('truncate'), ('references'), ('trigger')) p(priv)
+  cross join pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname in (${OUR_SCHEMAS}) and c.relkind in ('r', 'p', 'v', 'm')
+    and has_table_privilege(r.rolname, c.oid, p.priv)
+  union all
+  select r.rolname || ' ' || n.nspname || '.' || p.proname
+  from tool_logins r cross join pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname in (${OUR_SCHEMAS}) and has_function_privilege(r.rolname, p.oid, 'execute')
+    and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')
+), tool_rights_expected(line) as (${listOf([...rights.tables, ...rights.functions])}),
+skip_expected(rolname) as (${listOf(rights.skipRowRules)})
 select 'tables without row rules' as check_name, count(*)::bigint as found
   from ours where relkind in ('r', 'p') and not relrowsecurity
 union all
@@ -183,6 +206,17 @@ union all
 select 'functions in the list''s schema beyond its four', count(*)::bigint
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = '${LIST_SCHEMA}' and p.proname not in (${LIST_FUNCTIONS.map((f) => `'${f}'`).join(", ")})
+union all
+select 'tool logins'' rights beyond supabase/login-rights.json', count(*)::bigint
+  from tool_rights_live where line not in (select line from tool_rights_expected)
+union all
+select 'rights supabase/login-rights.json gives that the live project lacks', count(*)::bigint
+  from tool_rights_expected where line not in (select line from tool_rights_live)
+union all
+select 'logins that skip row rules beyond supabase/login-rights.json', count(*)::bigint
+  from pg_roles
+  where rolbypassrls and rolname !~ '^(pg_|supabase|cli_login_)' and rolname <> 'postgres'
+    and rolname not in (select rolname from skip_expected)
 union all
 select 'sign-ups', count(*)::bigint from auth.users
 union all
