@@ -9,6 +9,8 @@
  *                         its old A/AAAA/CNAME records; mail and other names untouched)
  *   --no-counting         stop Cloudflare adding its visitor-counting script (Web Analytics) to
  *                         hifth.app's pages (the automatic install is turned off, nothing deleted)
+ *   --dmarc               add the watch-only mail record at _dmarc.hifth.app (p=none, reports to
+ *                         hello@hifth.app); never a second one, and SPF and MX are left alone
  *   --send NAME[,NAME…]   send these saved settings to the project as secrets (only the names in
  *                         SENDABLE, and only ones saved in the keys file)
  *
@@ -105,6 +107,50 @@ async function pointDomain({ env, project, fetch, say }) {
   return true;
 }
 
+/** The watch-only mail record: receivers report to hello@hifth.app and act on nothing (p=none). */
+export const DMARC_NAME = `_dmarc.${DOMAIN}`;
+export const DMARC_RECORD = `v=DMARC1; p=none; rua=mailto:hello@${DOMAIN}`;
+
+/**
+ * Add the watch-only DMARC record at _dmarc.hifth.app. Two DMARC records make receivers ignore
+ * both, so an existing one is never replaced or doubled: the same one is left alone, a different
+ * one is shown and nothing is changed. SPF, MX and the address records are not touched.
+ */
+async function addDmarc({ env, fetch, say }) {
+  const zones = await askZone(fetch, env, `/zones?name=${DOMAIN}&account.id=${env.CLOUDFLARE_ACCOUNT_ID}`);
+  const zone = zones.ok ? zones.body.result?.[0] : null;
+  if (!zone) {
+    say(`✗ Could not find ${DOMAIN}'s zone on this account (${zones.status}, ${errorsOf(zones.body)}). Nothing was changed.`);
+    return false;
+  }
+  const recs = await askZone(fetch, env, `/zones/${zone.id}/dns_records?type=TXT&name=${DMARC_NAME}`);
+  if (!recs.ok) {
+    say(`✗ Could not read ${DMARC_NAME} (${recs.status}, ${errorsOf(recs.body)}). Nothing was changed.`);
+    return false;
+  }
+  // Cloudflare may hand TXT content back wrapped in quotes; compare without them.
+  const unquote = (s) => String(s ?? "").trim().replace(/^"(.*)"$/s, "$1").trim();
+  const there = (recs.body.result ?? []).filter((r) => r.name === DMARC_NAME && /^v=DMARC1/i.test(unquote(r.content)));
+  if (there.length === 1 && unquote(there[0].content) === DMARC_RECORD) {
+    say(`  ${DMARC_NAME}: the watch-only record is already there`);
+    return true;
+  }
+  if (there.length) {
+    for (const r of there) say(`  ${DMARC_NAME} already holds: ${unquote(r.content)}`);
+    say(`✗ ${DMARC_NAME} already has a DMARC record that is not the watch-only one, and a second would make receivers ignore both. Nothing was changed; edit or remove it by hand in Cloudflare first.`);
+    return false;
+  }
+  const made = await askZone(fetch, env, `/zones/${zone.id}/dns_records`, "POST", {
+    type: "TXT", name: DMARC_NAME, content: DMARC_RECORD, comment: "hifth.app mail: watch only, reports to hello@",
+  });
+  if (!made.ok) {
+    say(`✗ Cloudflare would not add ${DMARC_NAME} (${made.status}, ${errorsOf(made.body)}).`);
+    return false;
+  }
+  say(`  ${DMARC_NAME}: added "${DMARC_RECORD}". Reports reach hello@${DOMAIN} within a day or two; no mail is refused.`);
+  return true;
+}
+
 /**
  * Stop Cloudflare adding its visitor-counting script (Web Analytics) to hifth.app's pages. The
  * site's script rule blocks it anyway, so it only ever logged an error; and the privacy page
@@ -162,6 +208,7 @@ export async function siteSetup({
   attach = false,
   point = false,
   noCounting = false,
+  dmarc = false,
   send = [],
 } = {}) {
   const missing = ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"].filter((k) => !env[k]);
@@ -213,6 +260,7 @@ export async function siteSetup({
 
   if (point) ok = (await pointDomain({ env, project, fetch, say })) && ok;
   if (noCounting) ok = (await stopCounting({ env, fetch, say })) && ok;
+  if (dmarc) ok = (await addDmarc({ env, fetch, say })) && ok;
 
   if (send.length) {
     const env_vars = Object.fromEntries(send.map((n) => [n, { type: "secret_text", value: env[n] }]));
@@ -246,6 +294,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(dirname(proces
     attach: args.includes("--attach"),
     point: args.includes("--point"),
     noCounting: args.includes("--no-counting"),
+    dmarc: args.includes("--dmarc"),
     send: sendList ? sendList.split(",").filter(Boolean) : [],
   });
   process.exit(ok ? 0 : 1);
