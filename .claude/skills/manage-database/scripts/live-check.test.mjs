@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CHECKS, alertText, classify, logLine, plist } from "./live-check.mjs";
+import { CHECKS, alertText, classify, logLine, plist, runCheck } from "./live-check.mjs";
 
 test("the store check: CLOSED is clean, PROBLEM lines are found, anything else could not run", () => {
   assert.deepEqual(classify("store", "  rows 3\nCLOSED   nothing is open that should not be\n", false), { outcome: "clean", why: "" });
@@ -31,6 +31,22 @@ test("each check runs once: the store half alone, then the door test", () => {
   assert.deepEqual(CHECKS.map((c) => c.target), ["qul-store-posture", "db-front-door-live"]);
 });
 
+// Found 2026-12-03: a plain time limit stopped make but not a program under it that ignored the
+// stop, and the run waited out that program instead; launchd would never start the next day's.
+test("the time limit stops everything the check started, even a program that ignores the stop", async () => {
+  const t = Date.now();
+  const r = await runCheck("sh", ["-c", "trap '' TERM INT; sh -c 'trap \"\" TERM INT; sleep 30'"], { timeoutMs: 300 });
+  assert.equal(r.timedOut, true);
+  assert.ok(Date.now() - t < 5000, `it waited ${Date.now() - t} ms`);
+});
+
+test("a program left behind after the check ends does not hold the run open", async () => {
+  const t = Date.now();
+  const r = await runCheck("sh", ["-c", "(trap '' TERM INT; sleep 30) & echo done"], { timeoutMs: 20000 });
+  assert.deepEqual([r.timedOut, r.status, r.out.trim()], [false, 0, "done"]);
+  assert.ok(Date.now() - t < 5000, `it waited ${Date.now() - t} ms`);
+});
+
 test("a timeout could not run, whatever was printed before it", () => {
   assert.equal(classify("store", "CLOSED   nothing is open", true).outcome, "could_not_run");
 });
@@ -39,8 +55,11 @@ test("found and could-not-run alerts never read alike; all clean raises none", (
   const found = alertText([{ name: "store", outcome: "found" }, { name: "door", outcome: "could_not_run" }]);
   const blind = alertText([{ name: "store", outcome: "clean" }, { name: "door", outcome: "could_not_run" }]);
   assert.match(found, /^PROBLEM: .*found something open \(store\)/);
-  assert.match(blind, /could not run \(door\), so nothing was checked today/);
-  assert.doesNotMatch(blind, /PROBLEM/);
+  // A clean check beside one that could not run is named as clean, not swept into "nothing checked".
+  assert.match(blind, /could not run \(door\), so that part was not checked today; clean: store/);
+  assert.doesNotMatch(blind, /PROBLEM|nothing was checked/);
+  const none = alertText([{ name: "store", outcome: "could_not_run" }, { name: "door", outcome: "could_not_run" }]);
+  assert.match(none, /could not run \(store, door\), so nothing was checked today/);
   assert.equal(alertText([{ name: "store", outcome: "clean" }, { name: "door", outcome: "clean" }]), "");
 });
 

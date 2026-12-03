@@ -180,10 +180,12 @@ Two of the open steps are the owner's, and each is tracked where it started:
 
 ### ① Would a right typed into the dashboard by hand be caught the same day? · **blocked**
 
-**What would answer it:** the live check running once a day by itself, read-only, saying loudly
-when it finds something or could not run. Today it runs only when someone types it, so such a
-right is caught on the next run. It waits on the door passing (above), since until then every run
-repeats the same known answer.
+**What answers it:** the live check running once a day by itself, read-only, saying loudly
+when it finds something or could not run. It is built (2026-12-03): `make live-check` runs it now,
+and a Mac notice says "found something" and "could not run" in different words, naming any part
+that was clean. It is not switched on yet, because until the door passes (above) every run repeats
+the same known answer. Once it passes: `make live-check-install` from the main checkout, which also starts
+it once; read its log a minute later, since that is the only run through the real background path.
 
 ## What is this page not covering?
 

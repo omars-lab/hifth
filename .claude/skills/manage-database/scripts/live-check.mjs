@@ -15,7 +15,7 @@
 // Why: a right typed into the Supabase dashboard by hand is caught only when someone runs
 // make qul-store-check. Backlog row live-check-not-scheduled.
 
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -28,6 +28,7 @@ export const LABEL = "com.omareid.hifth.live-check";
 const LOG = join(homedir(), "Library", "Logs", "hifth-live-check.log");
 const PLIST = join(homedir(), "Library", "LaunchAgents", `${LABEL}.plist`);
 const TIMEOUT_MS = 5 * 60 * 1000;
+const GRACE_MS = 2000;
 
 /** The two live checks, each run through its make target so the command lives in one place. */
 export const CHECKS = [
@@ -76,6 +77,8 @@ export function alertText(results) {
   const found = results.filter((r) => r.outcome === "found").map((r) => r.name);
   const blind = results.filter((r) => r.outcome === "could_not_run").map((r) => r.name);
   if (found.length) return `PROBLEM: the live database check found something open (${found.join(", ")}). Read ${LOG}.`;
+  const clean = results.filter((r) => r.outcome === "clean").map((r) => r.name);
+  if (blind.length && clean.length) return `The live database check could not run (${blind.join(", ")}), so that part was not checked today; clean: ${clean.join(", ")}. Read ${LOG}.`;
   if (blind.length) return `The live database check could not run (${blind.join(", ")}), so nothing was checked today. Read ${LOG}.`;
   return "";
 }
@@ -85,18 +88,66 @@ function log(ev, fields) {
   appendFileSync(LOG, logLine(new Date().toISOString(), process.pid, ev, fields) + "\n");
 }
 
-function run() {
+/**
+ * Run one check in its own process group and stop the whole group at the time limit, or as soon as
+ * the check itself ends. A plain time limit stops only the first program: one under it that ignores
+ * the stop keeps the output open and the run waits it out (found 2026-12-03), and launchd does not
+ * start the next day's run while one is still going.
+ */
+export function runCheck(cmd, args, { cwd, env, timeoutMs }) {
+  return new Promise((done) => {
+    let out = "";
+    let settled = false;
+    const child = spawn(cmd, args, { cwd, env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
+    const stopGroup = () => {
+      try {
+        process.kill(-child.pid, "SIGKILL");
+      } catch {
+        // the group is already gone
+      }
+    };
+    const finish = (r) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      done({ out, ...r });
+    };
+    const timer = setTimeout(() => {
+      stopGroup();
+      finish({ status: null, timedOut: true });
+    }, timeoutMs);
+    child.stdout.on("data", (d) => (out += d));
+    child.stderr.on("data", (d) => (out += d));
+    child.on("error", (e) => finish({ status: null, timedOut: false, error: e.message }));
+    // The check ended: whatever it left behind is stopped, so the output closes and the run goes on.
+    // A program caught mid-start can miss that stop (about one run in twelve on this Mac), so after
+    // a short grace the group is stopped again and the output closed by hand, and the run says so.
+    child.on("exit", (code) => {
+      stopGroup();
+      setTimeout(() => {
+        if (settled) return;
+        stopGroup();
+        child.stdout.destroy();
+        child.stderr.destroy();
+        finish({ status: code, timedOut: false, leftRunning: true });
+      }, GRACE_MS).unref();
+    });
+    child.on("close", (code) => finish({ status: code, timedOut: false }));
+  });
+}
+
+async function run() {
   const env = { ...process.env };
   delete env.SUPABASE_ACCESS_TOKEN; // it would beat the hifth profile's login
   log("live_check_start", { repo: REPO });
   const results = [];
   for (const c of CHECKS) {
     log("check_before", { check: c.name });
-    const r = spawnSync("make", ["-s", c.target], { cwd: REPO, env, encoding: "utf8", timeout: TIMEOUT_MS });
-    const timedOut = r.error?.code === "ETIMEDOUT";
-    if (timedOut) log("check_timeout", { check: c.name });
-    if (r.error && !timedOut) log("check_spawn_error", { check: c.name, msg: r.error.message });
-    const { outcome, why } = classify(c.name, `${r.stdout ?? ""}\n${r.stderr ?? ""}`, timedOut);
+    const r = await runCheck("make", ["-s", c.target], { cwd: REPO, env, timeoutMs: TIMEOUT_MS });
+    if (r.timedOut) log("check_timeout", { check: c.name });
+    if (r.error) log("check_spawn_error", { check: c.name, msg: r.error });
+    if (r.leftRunning) log("check_left_running", { check: c.name, msg: "a program it started kept its output open after it ended; stopped again and closed" });
+    const { outcome, why } = classify(c.name, r.out, r.timedOut);
     log("check_after", { check: c.name, outcome, exit: r.status ?? "none", ...(why ? { msg: why } : {}) });
     results.push({ name: c.name, outcome });
   }
@@ -148,7 +199,11 @@ function install() {
   const r = spawnSync("launchctl", ["bootstrap", `gui/${uid}`, PLIST], { encoding: "utf8" });
   if (r.status !== 0) throw new Error(`launchctl could not load it: ${r.stderr.trim()}`);
   log("live_check_installed", { label: LABEL, hour: 9 });
-  console.log(`installed: ${LABEL} runs every day at 09:00 (or at the next wake); log ${LOG}`);
+  // One run now, through the real background path, which no test from a terminal can stand in for.
+  const k = spawnSync("launchctl", ["kickstart", `gui/${uid}/${LABEL}`], { encoding: "utf8" });
+  if (k.status !== 0) throw new Error(`installed, but launchctl could not start the first run: ${k.stderr.trim()}`);
+  console.log(`installed: ${LABEL} runs every day at 09:00 (or at the next wake), and has started once now.`);
+  console.log(`In a minute, read the last lines of ${LOG}: a live_check_done line means the background path works.`);
 }
 
 function uninstall() {
@@ -161,7 +216,7 @@ function uninstall() {
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   const command = process.argv[2];
   try {
-    if (command === "run") run();
+    if (command === "run") await run();
     else if (command === "install") install();
     else if (command === "uninstall") uninstall();
     else throw new Error("usage: live-check.mjs run | install | uninstall");
