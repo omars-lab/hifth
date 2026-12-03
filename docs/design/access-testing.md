@@ -166,13 +166,15 @@ Two of the open steps are the owner's, and each is tracked where it started:
 - **Does the live database pass every check, with the web door on?** The database change is
   pushed and the door's settings say "serve only the list's section" (2026-12-03). But the running
   door never took those settings: its own log shows it still loading Supabase's "serve nothing"
-  stand-in, so it answers 503. The owner restarts the project in the Supabase dashboard, then
-  `make db-front-door-live` should pass. Why, and how it was found:
+  stand-in, so it answers 503. A project restart did not fix it. Every setting we can read is
+  right, so the owner saves the Data API settings again in the Supabase dashboard (or turns the
+  Data API off and on). Then `make db-front-door-live` should pass; if it doesn't, it is
+  Supabase's to fix. Why, and how it was found:
   [the web door kept its old settings](../issues/web-door-kept-old-settings.md). Backlog rows
   `notify-list-data-door` and `notify-list-not-live`.
 - **Do the tool logins hold to their list once they can sign in?** Turning them on is one command
   now, `make db-login-enable LOGIN=all`; its first run was refused by the same Supabase-side fault,
-  and runs again after the restart (item ⑦ of [the Supabase move](supabase-move.md),
+  and runs again once SQL sent through Supabase stops answering 502 (item ⑦ of [the Supabase move](supabase-move.md),
   `database-tool-logins-owner-steps`). The live check already compares their rights, so it guards
   them from the day they can sign in.
 

@@ -344,9 +344,10 @@ Most work freed first.
 14. **Switch each laptop tool to its own database login, then stop saving the owner password**
    (`database-tool-logins-owner-steps`; the steps are item ⑦ on the move page,
    `docs/design/supabase-move.md`). The database changes are pushed (2026-12-03, run by Claude
-   with your go). First, **restart the project** in the Supabase dashboard (project settings →
-   General → Restart project): the live web door is still running its old "serve nothing"
-   setting, and SQL sent through Supabase answers 502
+   with your go). First, **save the Data API settings again** in the Supabase dashboard (project
+   settings → Data API: only `notify_api` exposed, save; or turn the Data API off and on). The
+   live web door still runs its old "serve nothing" setting, and a restart on 2026-12-03 did not
+   change that. SQL sent through Supabase also answers 502
    (`docs/issues/web-door-kept-old-settings.md`). Then Claude runs `make db-login-enable
    LOGIN=all`, which gives each login its own password without anyone seeing it, and
    `make db-logins-check`. Yours after that: reset the owner password, turn on two-step sign-in
