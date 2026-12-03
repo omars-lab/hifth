@@ -39,9 +39,10 @@ describe("where Hifth lived, and where it lives now", () => {
     expect(addressesFor("https:", stored)).toBe(ADDRESSES);
   });
 
-  it("keeps the sheet off on the real sites until the switch is flipped", () => {
-    expect(MOVED_SHEET_ON).toBe(false);
-    expect(sheetOn(ADDRESSES)).toBe(false);
+  // Switched on 2026-12-03, once hifth.app/read was live and answered the old address's carry.
+  it("shows the sheet on the real sites now hifth.app/read is live", () => {
+    expect(MOVED_SHEET_ON).toBe(true);
+    expect(sheetOn(ADDRESSES)).toBe(true);
     expect(sheetOn(addressesFor("http:", JSON.stringify({ old: "http://a.test", next: "http://b.test" })))).toBe(true);
   });
 
