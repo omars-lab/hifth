@@ -39,6 +39,20 @@ export function tidyOutcome(log) {
   return failed ? { ok: false, line: failed[0] } : null;
 }
 
+/**
+ * Why no local copy was found, from the `supabase status` call's result: the command missing, its
+ * own first error line (with anything shaped like a key masked), or no copy running. A failed
+ * status call is not the same as no copy, so it is never folded into "start one".
+ */
+export function noLocalCopyReason(status) {
+  if (status.error?.code === "ENOENT") return "supabase is not on PATH";
+  if (status.status !== 0) {
+    const line = (status.stderr || "").split("\n").find((l) => l.trim()) || `exit ${status.status}`;
+    return `the local copy's status call failed: ${line.replace(/sb_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9._-]+/g, "<key>")}`;
+  }
+  return "no local copy of the list is running: supabase start, then try again";
+}
+
 async function knock(port, tries = 60) {
   for (let i = 0; i < tries; i++) {
     try {
@@ -58,7 +72,7 @@ async function main(argv) {
   const status = spawnSync("supabase", ["--workdir", workdir, "status", "-o", "json"], { encoding: "utf8" });
   const list = status.status === 0 ? localListFrom(status.stdout) : null;
   if (!list) {
-    console.log("✗ no local copy of the list is running: supabase start, then try again");
+    console.log(`✗ ${noLocalCopyReason(status)}`);
     return false;
   }
   const persist = mkdtempSync(join(tmpdir(), "hifth-tidy-"));

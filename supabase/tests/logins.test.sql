@@ -86,7 +86,7 @@ set local role list_counter;
 select results_eq($$ select confirmed, waiting from notify.list_counts() $$, $$ values (2::bigint, 1::bigint) $$,
   'the counter gets the two numbers');
 select throws_ok($$ select * from notify.people $$, '42501', null, 'the counter cannot read the addresses');
-select throws_ok($$ select public.notify_add('x', 'someone@example.com', 'en', repeat('d', 48)) $$, '42501', null,
+select throws_ok($$ select notify_api.notify_add('x', 'someone@example.com', 'en', repeat('d', 48)) $$, '42501', null,
   'the counter cannot add to the list');
 reset role;
 

@@ -199,10 +199,11 @@ function, `notify_tidy`, that deletes addresses left unconfirmed for over 7 days
 many went. The daily call also keeps Supabase's free plan from pausing the database after a week
 with no use. Its log line carries only that count (`ev=tidy_ok removed=N`), never an address.
 
-- **To try it on this laptop:** start a local copy with its web interface on, then
-  `make hifth-app-tidy-try`. The repo's own copy has the web interface off on purpose (it also
-  holds the outside library's store), so use a scratch copy: copy `supabase/` into a scratch
-  folder, set `[api] enabled = true` and a `project_id` and ports of its own there, run
+- **To try it on this laptop:** start a local copy, then `make hifth-app-tidy-try`. The repo's
+  settings show the list's functions through the web interface (and nothing else), so any local
+  copy works. To keep it apart from another session's copy, use a scratch copy: copy `supabase/`
+  into a scratch folder, give it a `project_id` and ports of its own there (for example every
+  `5432x` port as `5832x`, and the inspector port 8083 as 8183), run
   `supabase --profile ~/.supabase/profiles/hifth.yaml --workdir <scratch> start`, and pass `SUPABASE_WORKDIR=<scratch>`. It runs the real
   Worker in Cloudflare's local runner, presses its timer once, and prints the count.
 - **Putting it live, by the owner** (deploying needs the owner's OK; not done yet):

@@ -62,7 +62,7 @@ live settings on 2026-11-13 (a preview that answers no to every change, so nothi
 
 | What | Old store | New store |
 | --- | --- | --- |
-| The web door that answers the public key (Supabase's Data API) | On | **Off.** Nothing we run uses it. Our scripts talk to the database directly. |
+| The web door that answers the public key (Supabase's Data API) | On, showing the library's tables | **On for the mailing list only.** It shows one section of the database, `notify_api`, which holds the list's four functions and no table. The library's tables are not shown. Our building scripts talk to the database directly. (It was off from 2026-11-13 to 2026-11-28, which also shut out the list; see `docs/issues/notify-list-data-door.md`.) |
 | Sign-ups | On (Supabase's default), with email confirmation on | **Off.** Nobody signs in to this store. If they are ever turned on, an email must be confirmed, passwords are at least 12 characters, and one-time codes are 8 digits. |
 | Unencrypted connections | Allowed | **Refused.** The three building scripts also ask for encryption themselves. |
 | Tables, now and later | Closed on 2026-11-12, after being open | Closed by the migrations before any data went in. Tables added later start closed too. |
@@ -71,10 +71,11 @@ live settings on 2026-11-13 (a preview that answers no to every change, so nothi
 **What keeps it from drifting back:** `make qul-store-check` asks the live store and fails if any
 table lacks row rules, the public roles hold any right, anyone has signed up, unencrypted
 connections are allowed, or the live settings differ from the repo's settings file. It prints
-counts and settings only, never a row. It runs only when someone runs it; nothing watches the
-store on a schedule. An offline test, which does run with every commit, fails if the settings
-file ever stops keeping sign-ups and the web door off, or if a building script stops asking for
-encryption.
+counts and settings only, never a row. It also fails if the list's section holds a table, a
+fifth function, or a right for signed-in users. It runs only when someone runs it; nothing
+watches the store on a schedule. An offline test, which does run with every commit, fails if the
+settings file ever stops keeping sign-ups off, if the web door shows anything but the list's
+section, or if a building script stops asking for encryption.
 
 **Still open to every address:** the store accepts connections from any internet address (with
 the password). Limiting it to a list of addresses is possible, but this laptop's address changes,

@@ -166,6 +166,13 @@ function answer(request, status, key, lang = "en", action) {
 const hasListSettings = (env) => LIST_SETTINGS.every((k) => env?.[k]);
 
 /**
+ * The one schema Supabase's web door shows (supabase/config.toml, [api] schemas). It holds the
+ * list's four functions and nothing else, so the public key reaches those and no table. The
+ * outside library's tables stay in `public`, which the door does not show.
+ */
+export const LIST_SCHEMA = "notify_api";
+
+/**
  * Calls one of the list's database functions. Returns its answer, or throws when the list could
  * not be reached or refused: a free Supabase project that has slept answers 503, and every such
  * failure is "please try again later" to the reader. The error carries the answer's `status`, so
@@ -174,7 +181,12 @@ const hasListSettings = (env) => LIST_SETTINGS.every((k) => env?.[k]);
 export async function rpc(env, fetch, name, args) {
   const res = await fetch(`${String(env.SUPABASE_URL).replace(/\/+$/, "")}/rest/v1/rpc/${name}`, {
     method: "POST",
-    headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, "content-type": "application/json", accept: "application/json" },
+    headers: {
+      apikey: env.SUPABASE_PUBLISHABLE_KEY,
+      "content-profile": LIST_SCHEMA,
+      "content-type": "application/json",
+      accept: "application/json",
+    },
     body: JSON.stringify({ p_key: env.LIST_KEY, ...args }),
   });
   if (!res.ok) throw Object.assign(new Error(`list answered ${res.status}`), { status: res.status });

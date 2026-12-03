@@ -18,13 +18,15 @@
  *
  *   node .claude/skills/leverage-qul/scripts/qul-store.mjs posture [--profile hifth] [--workdir .] [--local]
  *       Fails if the database has drifted open. It asks what supabase/tests/catalogue.test.sql
- *       asks the local copy, of both our schemas: a table without row rules or not holding its
+ *       asks the local copy, of our three schemas: a table without row rules or not holding its
  *       owner to them, any right a key (the website's two or the secret one) holds on a table,
  *       a website function supabase/web-callable.json does not name, a function the secret key
- *       can run, rights for things made later, a sign-up; plus unencrypted connections allowed,
- *       or live settings that differ from supabase/config.toml (which keeps sign-ups and the
- *       Data API off). The network allow-list is reported, not enforced. --local asks a local
- *       copy started from --workdir (`supabase start`) the database questions only.
+ *       can run, rights for things made later, a sign-up. It also fails if the mailing list's
+ *       schema (notify_api, the only one the Data API shows) holds a table or view, or a function
+ *       beyond the list's four. Plus unencrypted connections allowed, or live settings that differ
+ *       from supabase/config.toml (which keeps sign-ups off, and the Data API off or showing only
+ *       notify_api). The network allow-list is reported, not enforced. --local asks a local copy
+ *       started from --workdir (`supabase start`) the database questions only.
  *
  * --profile takes a profile name, read from ~/.supabase/profiles/<name>.yaml. --workdir is a
  * folder whose supabase/ is linked to the project to use (the link lives in its git-ignored
@@ -83,6 +85,17 @@ export function compareFingerprints(from, to) {
   return out;
 }
 
+/**
+ * The mailing list's door: the one schema the Data API may show, and the only functions in it
+ * (supabase/migrations/20261202000001_notify_api.sql). The list's own server code names the same
+ * schema (apps/landing/lib/notify.mjs, LIST_SCHEMA); a test holds the two together.
+ */
+export const LIST_SCHEMA = "notify_api";
+export const LIST_FUNCTIONS = ["notify_add", "notify_confirm", "notify_leave", "notify_tidy"];
+
+/** Our schemas, as an SQL list. Supabase's own (auth, storage…) are left out on purpose. */
+const OUR_SCHEMAS = `'public', 'notify', '${LIST_SCHEMA}'`;
+
 /** The website's functions, from the one list the migrations and the database tests also read. */
 const WEB_CALLABLE_FILE = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "supabase", "web-callable.json");
 export const readWebCallable = () => JSON.parse(readFileSync(WEB_CALLABLE_FILE, "utf8"));
@@ -92,7 +105,7 @@ const quote = (text) => `'${String(text).replace(/'/g, "''")}'`;
 
 /**
  * The SQL behind the posture check: the questions supabase/tests/catalogue.test.sql asks the
- * local copy, asked of the live project. Both schemas of ours, all three keys, extension objects
+ * local copy, asked of the live project. Our three schemas, all three keys, extension objects
  * left out. Every column is a number or a name, never a row's text; each row is a count of
  * things that should not be there, so 0 everywhere is closed.
  */
@@ -105,13 +118,13 @@ export function postureSql(callable = readWebCallable()) {
 with ours as (
   select c.oid, c.relkind, c.relrowsecurity, c.relforcerowsecurity, c.reloptions, c.relowner
   from pg_class c join pg_namespace n on n.oid = c.relnamespace
-  where n.nspname in ('public', 'notify') and c.relkind in ('r', 'p', 'v', 'm', 'f', 'S')
+  where n.nspname in (${OUR_SCHEMAS}) and c.relkind in ('r', 'p', 'v', 'm', 'f', 'S')
     and not exists (select 1 from pg_depend d where d.objid = c.oid and d.deptype = 'e')
 ), our_functions as (
   select p.oid, p.prosecdef, p.proconfig, p.proowner,
          n.nspname || '.' || p.proname || '(' || replace(oidvectortypes(p.proargtypes), ', ', ',') || ')' as name
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-  where n.nspname in ('public', 'notify')
+  where n.nspname in (${OUR_SCHEMAS})
     and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')
 ), web_callable(role, name) as (${allowedRows}),
 keys(role) as (values ${KEYS})
@@ -131,7 +144,7 @@ select 'views that read with their maker''s rights', count(*)::bigint
 union all
 select 'row rules that let the website''s keys in', count(*)::bigint
   from pg_policies
-  where schemaname in ('public', 'notify') and roles && array['anon', 'authenticated', 'public']::name[]
+  where schemaname in (${OUR_SCHEMAS}) and roles && array['anon', 'authenticated', 'public']::name[]
 union all
 select 'functions the website can run that web-callable.json does not name', count(*)::bigint
   from our_functions f cross join (values ('anon'), ('authenticated')) k(role)
@@ -148,7 +161,7 @@ union all
 select 'rights later tables or functions would give a key or everyone', count(*)::bigint
   from pg_default_acl a
   where a.defaclrole = 'postgres'::regrole
-    and (a.defaclnamespace = 0 or a.defaclnamespace in (select oid from pg_namespace where nspname in ('public', 'notify')))
+    and (a.defaclnamespace = 0 or a.defaclnamespace in (select oid from pg_namespace where nspname in (${OUR_SCHEMAS})))
     and (a.defaclacl::text ~ '(anon|authenticated|service_role)=' or a.defaclacl::text ~ '[{,]=')
 union all
 select 'later functions everyone could run', (not exists (
@@ -162,6 +175,14 @@ union all
 select 'library tables not found', (${TABLES.length} - (
   select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace
   where n.nspname = 'public' and c.relname in (${TABLES.map((t) => quote(t.name)).join(", ")})))::bigint
+union all
+select 'tables or views in the list''s schema', count(*)::bigint
+  from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = '${LIST_SCHEMA}' and c.relkind in ('r', 'p', 'v', 'm', 'f')
+union all
+select 'functions in the list''s schema beyond its four', count(*)::bigint
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = '${LIST_SCHEMA}' and p.proname not in (${LIST_FUNCTIONS.map((f) => `'${f}'`).join(", ")})
 union all
 select 'sign-ups', count(*)::bigint from auth.users
 union all
@@ -224,17 +245,24 @@ export function configProblems(toml) {
     return m ? m[1] : "";
   };
   const value = (name, key) => section(name).match(new RegExp(`^${key}\\s*=\\s*(.+)$`, "m"))?.[1].trim();
+  // The Data API is the public key's way in. It may be off, or on showing only the list's
+  // schema, which holds four functions and no table; never `public`, where the library lives.
+  const door = `["${LIST_SCHEMA}"]`;
+  const apiProblems =
+    value("api", "enabled") === "false" || value("api", "schemas") === door
+      ? []
+      : [`[api] schemas should be ${door}: the Data API may show only the mailing list's functions, never the library's tables (or set [api] enabled = false)`];
   const want = [
-    ["api", "enabled", "false", "the Data API must stay off: nothing uses it, and it is the public key's way in"],
     ["auth", "enable_signup", "false", "sign-ups must stay off: no app signs anyone in"],
     ["auth", "enable_anonymous_sign_ins", "false", "anonymous sign-ins must stay off"],
     // Version 3 of the command line renamed this one from enable_signup (2026-11-29).
     ["auth.email", "enabled", "false", "email sign-ups must stay off"],
     ["auth.email", "enable_confirmations", "true", "an email must be confirmed before it can sign in"],
   ];
-  return want
-    .filter(([s, k, v]) => value(s, k) !== v)
-    .map(([s, k, v, why]) => `[${s}] ${k} should be ${v}: ${why}`);
+  return [
+    ...apiProblems,
+    ...want.filter(([s, k, v]) => value(s, k) !== v).map(([s, k, v, why]) => `[${s}] ${k} should be ${v}: ${why}`),
+  ];
 }
 
 // --- running the command line -------------------------------------------------------------

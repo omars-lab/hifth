@@ -31,7 +31,7 @@ const SUPABASE = join(dirname(fileURLToPath(import.meta.url)), "..", "supabase")
 const MIGRATIONS = join(SUPABASE, "migrations");
 
 /** Our schemas. Supabase's own (auth, storage, graphql…) are left out on purpose. */
-export const OUR_SCHEMAS = ["public", "notify"];
+export const OUR_SCHEMAS = ["public", "notify", "notify_api"];
 /** The logins that come with every Supabase project's keys. */
 export const KEY_ROLES = ["anon", "authenticated", "service_role"];
 
@@ -95,10 +95,25 @@ export function views(sql) {
   }));
 }
 
-/** Functions created in our schemas, as "schema.name(type,type)" with argument names dropped. */
+/**
+ * Functions created in our schemas, as "schema.name(type,type)" with argument names dropped. A
+ * later `alter function … set schema …` renames one, as Postgres does.
+ */
 export function functions(sql) {
   const re = new RegExp(`create\\s+(?:or\\s+replace\\s+)?function\\s+${SCHEMA}\\.${NAME}\\s*\\(([^)]*)\\)`, "g");
-  return [...new Set([...sql.matchAll(re)].map((m) => `${m[1]}.${m[2]}(${argTypes(m[3])})`))];
+  const rename = moves(sql);
+  return [...new Set([...sql.matchAll(re)].map((m) => rename(`${m[1]}.${m[2]}(${argTypes(m[3])})`)))];
+}
+
+/** Each `alter function … set schema …` as old name → new name; returns a lookup that follows them. */
+function moves(sql) {
+  const re = new RegExp(`alter\\s+function\\s+${SCHEMA}\\.${NAME}\\s*\\(([^)]*)\\)\\s+set\\s+schema\\s+${SCHEMA}\\s*;`, "g");
+  const map = new Map();
+  for (const m of sql.matchAll(re)) map.set(`${m[1]}.${m[2]}(${argTypes(m[3])})`, `${m[4]}.${m[2]}(${argTypes(m[3])})`);
+  return (fn) => {
+    for (let hops = 0; map.has(fn) && hops < 10; hops++) fn = map.get(fn);
+    return fn;
+  };
 }
 
 /** Does the SQL turn on (word = "enable") or force (word = "force") row rules for this table? */
@@ -128,15 +143,19 @@ export function revokedFrom(sql, table) {
   return out;
 }
 
-/** The function targets and roles of every `<verb> … on function … <to|from> …;`. */
+/**
+ * The function targets and roles of every `<verb> … on function … <to|from> …;`. A function
+ * moved later is named by where it ended up, since its rights go with it.
+ */
 function functionStatements(sql, verb, prep) {
   const out = [];
+  const rename = moves(sql);
   const re = new RegExp(`${verb}\\s+(?:all|execute)\\s+on\\s+function\\s+([^;]*?)\\s+${prep}\\s+([^;]*);`, "g");
   for (const m of sql.matchAll(re)) {
     const roles = m[2].split(",").map(unquote);
     for (const t of splitTargets(m[1])) {
       const tm = t.match(FN_TARGET);
-      if (tm) out.push({ fn: `${tm[1]}.${tm[2]}(${argTypes(tm[3])})`, roles });
+      if (tm) out.push({ fn: rename(`${tm[1]}.${tm[2]}(${argTypes(tm[3])})`), roles });
     }
   }
   return out;
@@ -197,6 +216,20 @@ test("the rules read function signatures, their revokes and their grants", () =>
     { fn: "public.f(text,int)", role: "anon" },
     { fn: "notify.g()", role: "anon" },
   ]);
+});
+
+// A later migration can move a function to another schema (the list's four went from public to
+// notify_api on 2026-12-02). Postgres knows it by its new name from then on, so the rules must too,
+// or they would ask web-callable.json for a name the database no longer has.
+test("a function moved with set schema is known by its new name", () => {
+  const sql =
+    "create function public.f(p_key text) returns void language sql as $$ select 1 $$;" +
+    "\ncreate function public.h() returns int language sql as $$ select 1 $$;" +
+    "\nalter function public.f(text) set schema notify_api;";
+  assert.deepEqual(functions(sql).sort(), ["notify_api.f(text)", "public.h()"]);
+  // a right given under the old name goes with the function
+  const granted = sql.replace("alter function", "grant execute on function public.f(text) to anon;\nalter function");
+  assert.deepEqual(functionGrants(granted), [{ fn: "notify_api.f(text)", role: "anon" }]);
 });
 
 test("the rules spot a view that runs with its maker's rights", () => {

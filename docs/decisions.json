@@ -1208,7 +1208,8 @@
         "qul-reliance",
         "similar-ayah-enrichment",
         "qul-etl-plugins",
-        "qul-dev-draw-toggle"
+        "qul-dev-draw-toggle",
+        "notify-list-data-door"
       ]
     },
     {
@@ -2146,7 +2147,8 @@
         "notify-list-store",
         "notify-list-sender",
         "site-publish-from",
-        "repo-private"
+        "repo-private",
+        "notify-list-data-door"
       ]
     },
     {
@@ -2170,7 +2172,49 @@
       "related": [
         "hifth-app-site",
         "notify-list-sender",
+        "notify-list-data-door",
         "database-row-security"
+      ]
+    },
+    {
+      "id": "notify-list-data-door",
+      "question": "How should the notify list reach its database, now that the way it was built cannot work?",
+      "status": "open",
+      "options": [
+        {
+          "id": "A",
+          "label": "Open Supabase's web door, but show only the list's own section, which holds its four functions and no table (recommended, built and tried locally)"
+        },
+        {
+          "id": "B",
+          "label": "Move the list to a Supabase project of its own, and keep the library's door shut"
+        },
+        {
+          "id": "C",
+          "label": "Keep the door shut, and connect the site's server to the database directly through Cloudflare, with a password of its own"
+        },
+        {
+          "id": "D",
+          "label": "Leave it for now; the form keeps saying the list is not open yet"
+        },
+        {
+          "id": "E",
+          "label": "Switch Supabase's web door back on for the whole database, as it ships (never recommended)"
+        },
+        {
+          "id": "F",
+          "label": "Move the list out of Supabase into Cloudflare's own database, beside the site"
+        }
+      ],
+      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/notify-list-data-door.html",
+      "page": "docs/design/notify-list-data-door.html",
+      "builtBy": "scripts/build-note-pages.mjs",
+      "doc": "docs/design/notify-list-data-door.md",
+      "related": [
+        "notify-list-store",
+        "qul-store-purpose",
+        "hifth-app-site",
+        "notify-list-sender"
       ]
     },
     {
@@ -2201,11 +2245,12 @@
       ],
       "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/hifth-app-mailing-list.html",
       "page": "docs/design/hifth-app-mailing-list.html",
-      "builtBy": "scripts/build-hifth-app-mailing-list.mjs",
+      "builtBy": "scripts/build-note-pages.mjs",
       "doc": "docs/design/hifth-app-mailing-list.md#what-sends-the-launch-email",
       "related": [
         "hifth-app-site",
-        "notify-list-store"
+        "notify-list-store",
+        "notify-list-data-door"
       ]
     },
     {

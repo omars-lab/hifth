@@ -82,3 +82,10 @@ test("the push runs this check", () => {
   const body = makefile.slice(start, makefile.indexOf("\n.PHONY", start + 1));
   assert.match(body, /db-tests-before-push/);
 });
+
+test("what changed is worked out before asking whether the local copy is running", () => {
+  const src = readFileSync(new URL("./db-tests-before-push.mjs", import.meta.url), "utf8");
+  const main = src.slice(src.indexOf("function main()"));
+  assert.ok(main.indexOf("changedFiles(mode)") < main.indexOf('supabase("status")'), "changedFiles runs first");
+  assert.match(main, /skip \? false : supabase\("status"\)/);
+});

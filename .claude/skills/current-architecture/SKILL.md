@@ -73,8 +73,11 @@ flowchart LR
 - **Still open:** what sends the mail to the list, decision `notify-list-sender`, with Resend's
   free plan from news.hifth.app recommended. The design is `docs/design/hifth-app-mailing-list.md`
   (its page, `docs/design/hifth-app-mailing-list.html`, is rebuilt by
-  `scripts/build-hifth-app-mailing-list.mjs`); the research behind it is in
+  `scripts/build-note-pages.mjs`); the research behind it is in
   `docs/research/2026-11-12-mailing-list-*`.
+- **Also open:** how the list reaches its database, decision `notify-list-data-door`. As first
+  checked in it could not (the web door was off); the recommended fix, built and tried locally,
+  shows only the list's own section, `notify_api`. Page `docs/design/notify-list-data-door.md`.
 - **Worth a look:** hifth.app's mail records (checked 2026-11-12) send mail to Apple and carry
   Apple's signing record, but the sender rule still also names the registrar's old mail
   forwarding, and there is no record telling other mail servers what to do with forged mail

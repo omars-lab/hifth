@@ -9,9 +9,13 @@ import {
   judgeGraphql,
   judgeListing,
   judgeRead,
+  judgeUnserved,
   judgeWrite,
   judgeWrongKey,
+  servedSchemas,
+  splitSig,
   tablesIn,
+  unservedSchemas,
 } from "./db-front-door.mjs";
 
 const webCallable = JSON.parse(readFileSync(new URL("../supabase/web-callable.json", import.meta.url), "utf8"));
@@ -21,9 +25,27 @@ test("the public key should see the root and exactly the allowed functions", () 
   assert.deepEqual(expected, ["/", "/rpc/notify_add", "/rpc/notify_confirm", "/rpc/notify_leave", "/rpc/notify_tidy"]);
 });
 
+test("only the sign-up functions' own section is served; the library's and the list's tables are not", () => {
+  assert.deepEqual(servedSchemas(webCallable), ["notify_api"]);
+  const unserved = unservedSchemas(webCallable, ["notify.people", "public.qul_words"]);
+  for (const s of ["public", "notify", "graphql_public"]) assert.ok(unserved.includes(s), s);
+  assert.ok(!unserved.includes("notify_api"));
+});
+
+test("a function written without its section is refused, with the fix", () => {
+  assert.deepEqual(splitSig("notify_api.notify_add(text,text)"), { schema: "notify_api", name: "notify_add" });
+  assert.throws(() => splitSig("notify_add(text)"), /write it as notify_api\.notify_add/);
+});
+
+test("a section that should not be served must answer not served", () => {
+  assert.equal(judgeUnserved(406, { code: "PGRST106" }), null);
+  assert.match(judgeUnserved(200, { paths: {} }), /serves it/);
+  assert.match(judgeUnserved(503, { code: "PGRST002" }), /instead of "not served"/);
+});
+
 test("every allowed function has a wrong-key call written for it", () => {
   assert.deepEqual(callsMissing(webCallable), []);
-  assert.deepEqual(callsMissing({ anon: { "public.notify_new(text)": "x" } }), ["public.notify_new(text)"]);
+  assert.deepEqual(callsMissing({ anon: { "notify_api.notify_new(text)": "x" } }), ["notify_api.notify_new(text)"]);
   for (const args of Object.values(WRONG_KEY_CALLS)) assert.equal(args.p_key, "wrong");
 });
 
@@ -63,6 +85,7 @@ test("an allowed function must be reached and must say not allowed to a wrong ke
 test("GraphQL passes when it is off or shows none of our tables", () => {
   const tables = ["public.qul_words", "notify.people"];
   assert.equal(judgeGraphql(200, { errors: [{ message: "pg_graphql extension is not enabled." }] }, tables), null);
+  assert.equal(judgeGraphql(406, { code: "PGRST106" }, tables), null);
   assert.equal(judgeGraphql(200, { data: { __schema: { types: [{ name: "Query" }] } } }, tables), null);
   assert.match(judgeGraphql(200, { data: { __schema: { types: [{ name: "qul_words" }] } } }, tables), /shows qul_words/);
   assert.match(judgeGraphql(200, { data: { __schema: { types: [{ name: "People" }] } } }, tables), /shows people/);

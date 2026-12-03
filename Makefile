@@ -1109,6 +1109,12 @@ qul-store-check: ## Is the store still closed? Row rules, no public rights, no s
 	@# Goes through the Supabase command line's own login (the hifth profile), so
 	@# it needs no database password. Prints counts and settings, never a row.
 	@$(QUL_STORE) posture $(if $(PROFILE),--profile $(PROFILE),)
+	@# Then the same door tried from outside, as a visitor's browser would.
+	@$(MAKE) -s db-front-door-live
+
+.PHONY: db-front-door-live
+db-front-door-live: ## Try the live database's public door from outside with the site's public key: only the sign-up functions answer, every table refuses. Reads only; prints no key or address
+	@dotenvx run --quiet -- node scripts/db-front-door.mjs --live
 
 .PHONY: qul-store-fingerprint
 qul-store-fingerprint: ## Row count and a content fingerprint per store table: make qul-store-fingerprint [PROFILE=hifth] [WORKDIR=.]

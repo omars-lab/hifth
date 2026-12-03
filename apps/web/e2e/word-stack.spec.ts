@@ -89,6 +89,14 @@ async function inLitVerse(page: Page): Promise<{ x: number; y: number }> {
   });
 }
 
+/*
+ * Quick taps go through `tap` above, not the shared `quickClick`: a press made
+ * inside the page does not take the drag library's real path (see `tap`).
+ * The word's drawer is fetched the first time it opens, so the wait after a
+ * click allows 20 seconds, as the wait for the verse's drawer does (it arrived
+ * after 5 in 2 of 102 with six at once).
+ */
+
 for (const size of [
   { name: "a laptop", width: 1440, height: 900 },
   { name: "an iPad on its side", width: 1180, height: 820 },
@@ -106,7 +114,7 @@ for (const size of [
       const at = await inLitVerse(page);
       await tap(page, at);
 
-      await expect(parts(page)).toBeVisible();
+      await expect(parts(page)).toBeVisible({ timeout: 20_000 });
       await parts(page).evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
       // The verse stays lit and its drawer stays up, under the word's.
       await expect(drawer(page)).toBeVisible();
@@ -160,7 +168,7 @@ for (const size of [
         await expect(drawer(page)).toBeVisible({ timeout: 20_000 });
         const at = await inLitVerse(page);
         await tap(page, at);
-        await expect(parts(page)).toBeVisible();
+        await expect(parts(page)).toBeVisible({ timeout: 20_000 });
 
         await away.go(page);
         if (away.how.includes("full screen")) await expect(drawer(page)).toHaveCount(0);
@@ -183,7 +191,7 @@ for (const size of [
         await expect(drawer(page)).toBeVisible({ timeout: 20_000 });
         const at = await inLitVerse(page);
         await tap(page, at);
-        await expect(parts(page)).toBeVisible();
+        await expect(parts(page)).toBeVisible({ timeout: 20_000 });
 
         await page.evaluate((hash) => {
           location.hash = hash;

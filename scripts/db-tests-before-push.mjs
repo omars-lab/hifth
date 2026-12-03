@@ -74,7 +74,11 @@ function supabase(...args) {
 
 function main() {
   const mode = process.argv.includes("--always") ? "always" : process.argv.includes("--staged") ? "commit" : "push";
-  const d = decide({ changed: mode === "always" ? null : changedFiles(mode), running: supabase("status").ok, mode });
+  const changed = mode === "always" ? null : changedFiles(mode);
+  // Ask whether the copy is running only when the answer matters: a commit that
+  // touches nothing under supabase/ should not wait on Docker.
+  const skip = mode !== "always" && changed && changed.length === 0;
+  const d = decide({ changed, running: skip ? false : supabase("status").ok, mode });
   if (d.action === "refuse") {
     console.error(d.say);
     return 1;

@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // Knocks on the database's public door the way an outsider would: plain web calls to Supabase's
 // web interface (the same addresses its JavaScript library calls), carrying only the public key
-// that hifth.app's pages hold. It passes only when the key reaches exactly the four sign-up
-// functions in supabase/web-callable.json, each of those answers "not allowed" to a wrong list
-// key, and every table we have refuses it.
+// that hifth.app's pages hold. It passes only when the web interface serves the sign-up
+// functions' own section and no other, the key reaches exactly the functions in
+// supabase/web-callable.json, each of those answers "not allowed" to a wrong list key, and every
+// table we have refuses it.
 //
 //   node scripts/db-front-door.mjs            the local copy (supabase start first); also tries writes
-//   node scripts/db-front-door.mjs --live     the live project, read-only: run under `dotenvx run`
-//                                             so SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY are set
+//   make db-front-door-live                   the live project, read-only (also run by
+//                                             make qul-store-check); it loads SUPABASE_URL and
+//                                             SUPABASE_PUBLISHABLE_KEY, never printed
 //
 // A door that could not be tried is a failure, never a pass: the four functions must be seen
 // answering, so a web interface that is off, or a wrong address, turns this red.
@@ -24,15 +26,39 @@ export const blank = (text) => String(text).replace(/\b[a-z]{20}\b/g, "<ref>");
 // How each allowed function is called with a wrong list key. A new function in
 // web-callable.json without a line here fails the run (callsMissing), so none goes untried.
 export const WRONG_KEY_CALLS = {
-  "public.notify_add(text,text,text,text)": { p_key: "wrong", p_email: "door-test@example.invalid", p_lang: "en", p_confirm: "door-test" },
-  "public.notify_confirm(text,text)": { p_key: "wrong", p_code: "door-test" },
-  "public.notify_leave(text,text)": { p_key: "wrong", p_code: "door-test" },
-  "public.notify_tidy(text)": { p_key: "wrong" },
+  "notify_api.notify_add(text,text,text,text)": { p_key: "wrong", p_email: "door-test@example.invalid", p_lang: "en", p_confirm: "door-test" },
+  "notify_api.notify_confirm(text,text)": { p_key: "wrong", p_code: "door-test" },
+  "notify_api.notify_leave(text,text)": { p_key: "wrong", p_code: "door-test" },
+  "notify_api.notify_tidy(text)": { p_key: "wrong" },
 };
 
-/** The addresses the public key should see at the root: "/" and one per allowed function. */
-export function expectedPaths(webCallable) {
-  const names = Object.keys(webCallable.anon ?? {}).map((sig) => `/rpc/${sig.replace(/^public\./, "").replace(/\(.*$/, "")}`);
+// Sections the web interface must never serve, besides those of our own tables.
+const NEVER_SERVED = ["public", "graphql_public", "auth", "storage", "extensions"];
+
+/** "notify_api.notify_add(text,…)" → { schema: "notify_api", name: "notify_add" }. */
+export function splitSig(sig) {
+  const m = /^([a-z_0-9]+)\.([a-z_0-9]+)\(/i.exec(sig);
+  if (!m) throw new Error(`supabase/web-callable.json: "${sig}" is not schema.name(args); write it as notify_api.notify_add(text,…)`);
+  return { schema: m[1], name: m[2] };
+}
+
+/** The sections the web interface should serve: the ones the allowed functions live in. */
+export function servedSchemas(webCallable) {
+  return [...new Set(Object.keys(webCallable.anon ?? {}).map((sig) => splitSig(sig).schema))].sort();
+}
+
+/** The sections that must answer "not served": every table's section and the usual ones. */
+export function unservedSchemas(webCallable, tables) {
+  const served = servedSchemas(webCallable);
+  return [...new Set([...NEVER_SERVED, ...tables.map((t) => t.split(".")[0])])].filter((s) => !served.includes(s)).sort();
+}
+
+/** The addresses the public key should see in one section's listing: "/" and one per allowed function there. */
+export function expectedPaths(webCallable, schema = servedSchemas(webCallable)[0]) {
+  const names = Object.keys(webCallable.anon ?? {})
+    .map(splitSig)
+    .filter((f) => f.schema === schema)
+    .map((f) => `/rpc/${f.name}`);
   return ["/", ...names].sort();
 }
 
@@ -57,6 +83,13 @@ export function judgeListing(status, body, expected) {
   if (extra.length) return `the public key can see ${extra.join(", ")}, which supabase/web-callable.json does not allow`;
   if (missing.length) return `the public key cannot see ${missing.join(", ")}, which the sign-up form needs`;
   return null;
+}
+
+/** A section that is not ours to serve must answer "not served" (406, code PGRST106). */
+export function judgeUnserved(status, body) {
+  if (status === 406 && body?.code === "PGRST106") return null;
+  if (status === 200) return "the web interface serves it; only the sign-up functions' own section should be";
+  return `it answered ${status} (${body?.code ?? "no code"}) instead of "not served"`;
 }
 
 /** A table read with the public key must be refused. A 200, even with no rows, means the door is open. */
@@ -90,6 +123,7 @@ export function judgeGraphql(status, body, tables) {
   const text = JSON.stringify(body ?? {});
   if (/pg_graphql extension is not enabled/i.test(text)) return null;
   if (status === 404) return null;
+  if (status === 406 && body?.code === "PGRST106") return null; // its section is not served
   const types = (body?.data?.__schema?.types ?? []).map((t) => String(t.name).toLowerCase());
   if (status === 200 && body?.data) {
     const seen = tables.map((t) => t.split(".")[1]).filter((name) => types.some((ty) => ty === name || ty === name.replace(/_(\w)/g, (_, c) => c)));
@@ -104,7 +138,7 @@ function target(live) {
   if (live) {
     const url = process.env.SUPABASE_URL;
     const key = process.env.SUPABASE_PUBLISHABLE_KEY;
-    if (!url || !key) return { problem: "SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY are not set. Run: make db-front-door-live" };
+    if (!url || !key) return { problem: "SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY are not set. Run it as: make db-front-door-live (the secrets skill says how to save them)" };
     return { url: url.replace(/\/+$/, ""), key };
   }
   const res = spawnSync("supabase", ["--workdir", process.env.SUPABASE_WORKDIR ?? ROOT, "status", "-o", "json"], { encoding: "utf8" });
@@ -157,24 +191,32 @@ export async function main(argv = process.argv.slice(2)) {
   }
 
   try {
-    const root = await call(t, "/rest/v1/", { headers: { Accept: "application/openapi+json" } });
-    failures += say("listing", judgeListing(root.status, root.body, expectedPaths(webCallable)));
+    // Each served section lists exactly its allowed functions and no table.
+    for (const schema of servedSchemas(webCallable)) {
+      const root = await call(t, "/rest/v1/", { headers: { Accept: "application/openapi+json", "Accept-Profile": schema } });
+      failures += say(`listing:${schema}`, judgeListing(root.status, root.body, expectedPaths(webCallable, schema)));
+    }
+
+    // Every other section is not served at all.
+    for (const schema of unservedSchemas(webCallable, tables)) {
+      const root = await call(t, "/rest/v1/", { headers: { Accept: "application/openapi+json", "Accept-Profile": schema } });
+      failures += say(`not-served:${schema}`, judgeUnserved(root.status, root.body));
+    }
 
     for (const table of tables) {
       const [schema, name] = table.split(".");
-      const profile = schema === "public" ? {} : { "Accept-Profile": schema };
-      const read = await call(t, `/rest/v1/${name}?select=*&limit=1`, { headers: profile });
+      const read = await call(t, `/rest/v1/${name}?select=*&limit=1`, { headers: { "Accept-Profile": schema } });
       failures += say(`read:${table}`, judgeRead(read.status));
       if (!live) {
-        const write = await call(t, `/rest/v1/${name}`, { method: "POST", headers: { ...(schema === "public" ? {} : { "Content-Profile": schema }), Prefer: "return=minimal" }, body: {} });
+        const write = await call(t, `/rest/v1/${name}`, { method: "POST", headers: { "Content-Profile": schema, Prefer: "return=minimal" }, body: {} });
         failures += say(`write:${table}`, judgeWrite(write.status));
       }
     }
 
     for (const [sig, args] of Object.entries(WRONG_KEY_CALLS)) {
       if (!webCallable.anon?.[sig]) continue;
-      const name = sig.replace(/^public\./, "").replace(/\(.*$/, "");
-      const res = await call(t, `/rest/v1/rpc/${name}`, { method: "POST", body: args });
+      const { schema, name } = splitSig(sig);
+      const res = await call(t, `/rest/v1/rpc/${name}`, { method: "POST", headers: { "Content-Profile": schema }, body: args });
       failures += say(`wrong-key:${name}`, judgeWrongKey(res.status, res.body));
     }
 

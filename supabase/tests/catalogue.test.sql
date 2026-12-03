@@ -8,26 +8,27 @@
 begin;
 select plan(10);
 
--- Ours: our two schemas, leaving out anything an extension installed there.
+-- Ours: our three schemas (notify_api holds only the list's four functions, and is the one the
+-- web door shows), leaving out anything an extension installed there.
 create temp view ours as
   select c.oid, n.nspname || '.' || c.relname as name, c.relkind, c.relrowsecurity, c.relforcerowsecurity, c.reloptions
   from pg_class c join pg_namespace n on n.oid = c.relnamespace
-  where n.nspname in ('public', 'notify') and c.relkind in ('r', 'p', 'v', 'm', 'f', 'S')
+  where n.nspname in ('public', 'notify', 'notify_api') and c.relkind in ('r', 'p', 'v', 'm', 'f', 'S')
     and not exists (select 1 from pg_depend d where d.objid = c.oid and d.deptype = 'e');
 create temp view our_functions as
   select p.oid, n.nspname || '.' || p.proname || '(' || replace(oidvectortypes(p.proargtypes), ', ', ',') || ')' as name,
          p.prosecdef, p.proconfig
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-  where n.nspname in ('public', 'notify')
+  where n.nspname in ('public', 'notify', 'notify_api')
     and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e');
 -- The functions the website's logins may run. Must match supabase/web-callable.json;
 -- scripts/supabase-migrations.test.mjs checks that it does.
 create temp table web_callable (role text, name text);
 insert into web_callable values
-  ('anon', 'public.notify_add(text,text,text,text)'),
-  ('anon', 'public.notify_confirm(text,text)'),
-  ('anon', 'public.notify_leave(text,text)'),
-  ('anon', 'public.notify_tidy(text)');
+  ('anon', 'notify_api.notify_add(text,text,text,text)'),
+  ('anon', 'notify_api.notify_confirm(text,text)'),
+  ('anon', 'notify_api.notify_leave(text,text)'),
+  ('anon', 'notify_api.notify_tidy(text)');
 -- the temp objects above live in pg_temp, not in our schemas, so they are not counted
 
 select ok((select count(*) from ours where relkind in ('r', 'p')) >= 5, 'our tables are found (if not, has a schema moved?)');
