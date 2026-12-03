@@ -35,12 +35,12 @@ export const ADDRESSES: Addresses = {
 export const CARRY_HASH = "#/carry";
 
 /**
- * The switch. Off until hifth.app/read is live and checked (plan step 5); the
- * new page's side of the carry works either way, since nothing reaches it
- * until the old page shows the sheet. A test that names stand-in addresses
- * turns it on for itself (`sheetOn`).
+ * The switch. On since 2026-12-03 (plan step 5), once hifth.app/read was live
+ * and its carry page answered the old address with "ready". The sheet still
+ * shows only at the old address, never in the iPad or Mac app. A test that
+ * names stand-in addresses turns it on for itself (`sheetOn`).
  */
-export const MOVED_SHEET_ON = false;
+export const MOVED_SHEET_ON = true;
 
 /** Test-only stand-in addresses `{old, next, page?}`, honoured only over plain http. */
 export const ADDRESSES_KEY = "hifth.moved.addresses.v1";

@@ -38,14 +38,8 @@ off, a local stand-in) and does not drift to other goals while it waits.
 - **This worktree has no saved keys.** The guard refuses copying them from another checkout, so
   the owner signs in to LastPass (`! lpass login`), then `make env-keys-pull` and
   `make env-bootstrap`. That frees the mail record, the clean-up job and the next upload.
-- **Agreed with the session restructuring the goal pages:** whichever branch merges second fixes,
-  by hand, the related-decision lists of `notify-list-store` and `notify-list-sender`. Their
-  branch (#675) merged first, on 2026-12-02, and main was merged into #663 by hand the same day,
-  that fix included. Main's own database changes of 2026-12-01 still named the list's functions
-  where they used to live, so #663's change was renamed to run after them, and the database
-  checks now cover all three of our schemas.
-- **The "or write to hello@hifth.app" line** in the form's "not open yet" message is the iPad
-  feedback session's loop task (H1), not this page's; check it reached main before doing it again.
+- **The "or write to hello@hifth.app" line** is on main (done 2026-12-03); readers see it from the
+  next upload.
 
 ### How to use this page
 
@@ -136,11 +130,12 @@ off, a local stand-in) and does not drift to other goals while it waits.
 1. **Let the list reach its database** (`notify-list-data-door`; the owner picked A on 2026-12-02). Checked
    2026-11-28: as checked in, every sign-up fails, because the web door into the database is off
    and the list's functions sit where the store check keeps closed; seen live 2026-12-01 (the door
-   answers "not available", `make hifth-app-list-door`). Fix A is built and tried on a local copy
-   (pull request #663): the door shows only the list's own four functions, moved in a new database
-   change that runs after the two pushed since. Since 2026-12-02 an outside test tries that door
-   with the site's public key on every database change, and on the live project from
-   `make qul-store-check`. It waits on the owner pushing that change and the door setting. The form also needs a mail
+   answers "not available", `make hifth-app-list-door`). Fix A is on main (#677) and pushed live
+   on 2026-12-03: the door shows only the list's own four functions. An outside test tries that
+   door with the site's public key on every database change, and on the live project from
+   `make qul-store-check`. It waits on the owner restarting the project, since the running door
+   kept its old settings. Rechecked 2026-12-03: the door check cannot run here until this
+   worktree has its keys. The form also needs a mail
    sender (`notify-list-sender`): with none set up, it says "not open yet" before it reaches the
    database, so a test sign-up shows it works only once both are in.
 2. **Choose the mail sender** (decision `notify-list-sender`, the owner's; Resend's free plan
@@ -149,15 +144,17 @@ off, a local stand-in) and does not drift to other goals while it waits.
    database. Frees 4, 7 and the launch email.
 3. **Until then, give the closed form a way through** (`notify-form-dead-end-while-closed`,
    ours): **done in code and test 2026-12-03**, the "not open yet" message ends "or write to
-   hello@hifth.app" in English and Arabic. Readers see it from the next upload, the owner's yes.
+   hello@hifth.app" in English and Arabic. Readers see it from the next upload (go given
+   2026-12-03; waits on the keys).
 4. **The list goes live** (`notify-list-not-live`, the owner's). One sign-up with a throwaway
    address, and `make hifth-app-list-count` says 1.
-5. **The daily clean-up job goes live** (`notify-list-keep-awake`, the owner's OK). Push the
-   database change, set the job's three secrets, deploy, and read its first log line the next
-   morning.
-6. **Tell readers at the old address** (`carry-marks-switched-off`, ours once 4 is done). Turn
-   the card on in a change that merges alone, then carry three marks in Firefox and Chrome and
-   see three at hifth.app/read.
+5. **The daily clean-up job goes live** (`notify-list-keep-awake`; the owner's OK given
+   2026-12-03). Set the job's three secrets, deploy, and read its first log line the next
+   morning. Waits on the keys.
+6. **Tell readers at the old address** (`carry-marks-switched-off`, ours, **next**). It needs
+   only hifth.app/read live (since 2026-11-30), not the list. Check the carry against the live
+   site first, then turn the card on in a change that merges alone, carry three marks in Firefox
+   and Chrome, and see three at hifth.app/read.
 7. **Name the sender on the privacy page** (`privacy-page-names-d1`, ours once the sender is
    chosen).
 8. **Publish only from this laptop** (`laptop-publish`, ours, after 6). The design pages get a
@@ -235,8 +232,8 @@ state, and count the five "done" lines above that hold on the live site.
 |---|---|---|---|---|
 | Front-page rows fixed | 15, and 1 answered (34 rows tagged) | 14 | 14 (the counting script fixed; the first-upload row stays open until the list takes a sign-up) | 13 |
 | Open, ours | 5 | 4 | 5 | 6 (one waits on nothing but the site being live) |
-| Open, the owner's | 4 open, 3 blocked (the door's restart, the keys, the sender) | 6 (two are choices: the database way and the mail sender) | 5 | 5 |
-| Later, blocked | 6 | 9 | 9 | 9 |
+| Open, the owner's | 4 (the first upload's last look, the list going live, the mail records, the clean-up job) | 6 (two are choices: the database way and the mail sender) | 5 | 5 |
+| Later, blocked | 9 (6 ours; 3 the owner's: the domain's transfer lock, the door's restart, paid features) | 9 | 9 | 9 |
 | "Done looks like" lines holding live | 0 of 5 | 0 of 5 | 0 of 5 (line 1's pages answer; its look in Firefox and Chrome at two widths is not yet done) | 0 of 5 |
 
 ### The tools that make this repeatable
