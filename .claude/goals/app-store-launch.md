@@ -86,6 +86,7 @@ Built so far, with dates where they were written down:
 - proper row-level security built (pull request #672, 2026-12-01): the secret key reaches nothing of ours, every table holds its owner to its row rules, one narrow database login per laptop tool, and a check that every website statement on a reader's rows names that reader, with a two-reader test per reader table. Turning the logins on is the owner's (Blockers, Open, item 14).
 - the database tried from outside with the public key, the way a visitor's browser would, on every commit and push that touches the database, and against the live door by the live check; the live check also holds each tool login to its written list of rights (pull request #677, 2026-12-02).
 - every access test written up in one page: what each catches, when it runs and what is still open (2026-12-03, `docs/design/access-testing.md`).
+- the live access check built to run once a day on the laptop, read-only, with a Mac notice that says "found something" and "could not run" in different words (2026-12-03, `make live-check`); it is switched on once the live door passes, with `make live-check-install`. The store checks now also work outside Claude: they ask the Supabase tool for its data outright, which it only gave unasked when an agent ran it.
 
 (Done 2026-11-18: the Sign in with Apple key file, and the accounts database made on hifth.app's
 Cloudflare, its tables in place and empty.)

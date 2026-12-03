@@ -73,6 +73,11 @@ test("the live query says yes up front, since the database tool will not ask a h
   assert.equal(args.at(-1), "select 1");
 });
 
+test("the live query asks for JSON outright, so a refusal's code reads the same in the owner's terminal as in an agent", () => {
+  const args = queryArgs("select 1");
+  assert.equal(args[args.indexOf("--output-format") + 1], "json", "outside an agent the tool prints text unless asked");
+});
+
 test("a refusal prints the tool's own reason, not its 'Target:' line", () => {
   const out = 'Target: project made-up · production\n{"_tag":"Error","error":{"code":"SomeError","message":"Confirmation required. Nothing was changed."}}';
   assert.equal(supabaseSaid(out), "SomeError: Confirmation required. Nothing was changed.");

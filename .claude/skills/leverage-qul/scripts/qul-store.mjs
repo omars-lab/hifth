@@ -356,7 +356,8 @@ function supabaseAll(args, { profile, workdir, input } = {}) {
  * transaction: version 3.4 of the command line refuses any other statement from an agent
  * without a confirmation, and a question that only reads should never need one.
  */
-export const readQueryArgs = (sql) => ["db", "query", "--remote", "--read-only", sql];
+// JSON is asked for outright: the command line picks it by itself only when an agent runs it.
+export const readQueryArgs = (sql) => ["db", "query", "--remote", "--read-only", "--output-format", "json", sql];
 
 /**
  * One line saying why a question failed and what to do. The command line's own reply names the
