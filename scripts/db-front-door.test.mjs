@@ -111,6 +111,12 @@ test("a door that is off or does not serve the list's section stops the run with
   assert.match(judgeDoorOpen(404, { code: "PGRST202" }), /function is missing/);
   assert.match(judgeDoorOpen(503, null), /switched off/);
   assert.match(judgeDoorOpen(404, null), /switched off/);
+  // A door that is on but cannot read the database's layout answers 503 with its own code; it must
+  // not be told to "switch it on", which it already is.
+  assert.match(judgeDoorOpen(503, { code: "PGRST002", message: "Could not query the database for the schema cache. Retrying." }), /cannot read the database's layout/);
+  assert.doesNotMatch(judgeDoorOpen(503, { code: "PGRST002" }), /switched off/);
+  // Any other refusal names the code and the door's own words, so the line says what it met.
+  assert.match(judgeDoorOpen(500, { code: "PGRST999", message: "something new" }), /PGRST999.*something new/);
 });
 
 test("the hosted project's refusal of the listing to the public key is told apart from a door that is off", () => {
