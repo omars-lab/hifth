@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { siteSetup, SENDABLE } from "./site-setup.mjs";
+import { siteSetup, SENDABLE, DMARC_NAME, DMARC_RECORD } from "./site-setup.mjs";
 
 // Before hifth.app's first upload, the site's project needs hifth.app attached and the email
 // form's settings set. This script does both with the saved Cloudflare keys, and prints names,
@@ -125,11 +125,18 @@ function zoneWith(records) {
       return reply(200, { success: true, result: { id } });
     }
     if (url.includes("/dns_records") && method === "POST") {
-      if (recs.some((r) => ["A", "AAAA"].includes(r.type))) return reply(400, { success: false, errors: [{ code: 81053, message: "An A, AAAA, or CNAME record with that host already exists." }] });
-      recs.push({ id: "new", ...body });
+      // Cloudflare refuses a CNAME beside address records on the same name; other types may sit together.
+      const clash = body.type === "CNAME" && recs.some((r) => r.name === body.name && ["A", "AAAA"].includes(r.type));
+      if (clash) return reply(400, { success: false, errors: [{ code: 81053, message: "An A, AAAA, or CNAME record with that host already exists." }] });
+      recs.push({ id: `new${recs.length}`, ...body });
       return reply(200, { success: true, result: recs.at(-1) });
     }
-    if (url.includes("/dns_records")) return reply(200, { success: true, result: recs });
+    if (url.includes("/dns_records")) {
+      // Answer the way Cloudflare does: only the records matching the name and type asked for.
+      const q = new URL(url).searchParams;
+      const hits = recs.filter((r) => (!q.get("name") || r.name === q.get("name")) && (!q.get("type") || r.type === q.get("type")));
+      return reply(200, { success: true, result: hits });
+    }
     if (url.endsWith("/domains")) return reply(200, { success: true, result: [] });
     return reply(200, { success: true, result: { deployment_configs: { production: { env_vars: {} } } } });
   };
@@ -164,6 +171,52 @@ test("does nothing when hifth.app already points at the project", async () => {
 test("does not point without --point", async () => {
   const out = said();
   const cf = zoneWith([{ type: "A", content: "192.0.2.10" }]);
+  await siteSetup({ env: base, fetch: cf.fetch, say: out.say, account: ACCOUNT });
+  assert.equal(cf.calls.filter((c) => c.url.includes("/zones")).length, 0);
+});
+
+// --dmarc adds the watch-only mail record: receivers send reports to hello@hifth.app and act on
+// nothing. Two DMARC records make receivers ignore both, so it never adds a second one.
+const mailRecords = () => [
+  { type: "CNAME", content: "hifth-app.pages.dev" },
+  { type: "MX", content: "mx01.mail.example" },
+  { type: "TXT", content: "v=spf1 include:example ~all" },
+];
+
+test("--dmarc adds the watch-only record at _dmarc.hifth.app and leaves mail and the address alone", async () => {
+  const out = said();
+  const cf = zoneWith(mailRecords());
+  assert.equal(await siteSetup({ env: base, fetch: cf.fetch, say: out.say, dmarc: true, account: ACCOUNT }), true);
+  const added = cf.recs.filter((r) => r.name === DMARC_NAME);
+  assert.equal(added.length, 1);
+  assert.equal(added[0].type, "TXT");
+  assert.equal(added[0].content, DMARC_RECORD);
+  assert.match(DMARC_RECORD, /^v=DMARC1; p=none; rua=mailto:hello@hifth\.app$/);
+  assert.deepEqual(cf.recs.filter((r) => r.name === "hifth.app").map((r) => `${r.type} ${r.content}`), mailRecords().map((r) => `${r.type} ${r.content}`));
+  assert.equal(cf.calls.filter((c) => c.method === "DELETE").length, 0);
+  assert.match(out.text(), /added/);
+});
+
+test("--dmarc does nothing when the same record is already there, quoted the way Cloudflare may show it", async () => {
+  const out = said();
+  const cf = zoneWith([...mailRecords(), { type: "TXT", name: DMARC_NAME, content: `"${DMARC_RECORD}"` }]);
+  assert.equal(await siteSetup({ env: base, fetch: cf.fetch, say: out.say, dmarc: true, account: ACCOUNT }), true);
+  assert.equal(cf.calls.filter((c) => c.method !== "GET").length, 0);
+  assert.match(out.text(), /already there/);
+});
+
+test("--dmarc refuses to add a second record when a different one is there, and shows it", async () => {
+  const out = said();
+  const cf = zoneWith([...mailRecords(), { type: "TXT", name: DMARC_NAME, content: "v=DMARC1; p=reject" }]);
+  assert.equal(await siteSetup({ env: base, fetch: cf.fetch, say: out.say, dmarc: true, account: ACCOUNT }), false);
+  assert.equal(cf.calls.filter((c) => c.method !== "GET").length, 0);
+  assert.match(out.text(), /v=DMARC1; p=reject/);
+  assert.match(out.text(), /Nothing was changed/);
+});
+
+test("does not touch mail records without --dmarc", async () => {
+  const out = said();
+  const cf = zoneWith(mailRecords());
   await siteSetup({ env: base, fetch: cf.fetch, say: out.say, account: ACCOUNT });
   assert.equal(cf.calls.filter((c) => c.url.includes("/zones")).length, 0);
 });
