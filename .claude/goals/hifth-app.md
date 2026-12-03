@@ -117,6 +117,10 @@ off, a local stand-in) and does not drift to other goals while it waits.
   steps left, with every long section folded. Every highlighted box on a note page is drawn (a
   test holds it), diagrams draw at one text size, and CLAUDE.md gains "draw it, then cut the
   words the drawing says".
+- **2026-12-03:** the mail-sender page, picture first (`mail-sender-page-picture-first`): the
+  question, a diagram for Resend and one for a newsletter service's second copy, a five-row table
+  and the owner's four steps, then folds. 3,731 words before the first fold became 461, and a test
+  now holds every note page to a diagram first and at most 600 words before the folds.
 
 ## Open
 
