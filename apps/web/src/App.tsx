@@ -130,6 +130,7 @@ import { USE_PENS } from "./usage";
 import { useT, type Strings } from "./i18n";
 import { JumpPicker, type JumpChoice } from "./components/JumpPicker";
 import { useHashRouter } from "./useHashRouter";
+import { firstPage } from "./first-page";
 import { exposeToShell, isNative, nativeInfo, nativeShare, shareBase } from "./native-bridge";
 import { rememberTipPens, savedTipPens, type TipPens } from "./pen-ring";
 import { pencilAction, pencilGesture, swapTool } from "./pencil";
@@ -494,7 +495,7 @@ export function App(): JSX.Element {
   }, [commentaryOpen]);
   // Set only through `setPage` from `usePageDestination` below, which keeps
   // where the reader is going in step with it.
-  const [page, setPageState] = useState(START_PAGE);
+  const [page, setPageState] = useState(() => firstPage(location.hash, START_PAGE));
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   // Words marked inside the selected verse, by a hold or a link's `?w=`. Kept
   // here, not in the page, because the page is built afresh when the book goes
@@ -643,6 +644,8 @@ export function App(): JSX.Element {
   const [nowhere, setNowhere] = useState(false);
 
   const stageRef = useRef<PageStageHandle>(null);
+  // A size pressed before the page's stage exists, applied when it lands.
+  const heldZoomRef = useRef<number | null>(null);
   // The page's room, which the cards stand inside rather than over the bars.
   const roomRef = useRef<HTMLElement>(null);
   useRoomForCards(roomRef);
@@ -1012,7 +1015,11 @@ export function App(): JSX.Element {
   const pageOpened = useCallback(
     (z: number) => {
       const way = typeof window.matchMedia !== "function" || window.matchMedia(UPRIGHT_QUERY).matches ? "up" : "side";
-      const back = restoreRef.current;
+      // A size the reader pressed before the page existed wins over one put
+      // back after turning the iPad: it is the newer of the two.
+      const held = heldZoomRef.current;
+      heldZoomRef.current = null;
+      const back = held ?? restoreRef.current;
       restoreRef.current = null;
       if (back === null) {
         openedRef.current[way] = z;
@@ -1073,9 +1080,20 @@ export function App(): JSX.Element {
    * can refuse part of a step near an edge, and a chrome that announces 250%
    * over paper sitting at 200% is worse than one that says nothing.
    */
-  const zoomNow = useCallback(() => stageRef.current?.zoomNow() ?? 1, []);
+  const zoomNow = useCallback(() => stageRef.current?.zoomNow() ?? heldZoomRef.current ?? 1, []);
   const handleZoom = useCallback(
     (z: number) => {
+      // Pressed before either leaf exists (a cold open, the page still on its
+      // way): there is nothing to grow yet, so the press waits and is applied
+      // when the page lands (`pageOpened`). It was dropped, and the reader saw
+      // the bar stay at 100% (found 2026-12-02, 1 in 6 under load).
+      if (!stageRef.current && !facingStageRef.current) {
+        heldZoomRef.current = z;
+        setZoom(z);
+        announce(t.arrivedZoom(Math.round(z * 100)));
+        return;
+      }
+      heldZoomRef.current = null;
       stage.setZoom(z);
       announce(t.arrivedZoom(Math.round((stageRef.current?.zoomNow() ?? z) * 100)));
     },

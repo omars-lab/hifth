@@ -303,7 +303,7 @@ The checker re-opened the sources behind every claim that would change the recom
 
 | Only A | Checked |
 | --- | --- |
-| The notify list's server code calls Supabase's data door, but the checked-in settings say that door is off, and another design page says nothing uses it | **Confirmed as a contradiction in the files.** The live project was not looked at. Question ⑦ below |
+| The notify list's server code calls Supabase's data door, but the checked-in settings say that door is off, and another design page says nothing uses it | **Confirmed as a contradiction in the files.** The live project was not looked at. On 2026-11-28 a local copy showed the list could not work; a fix is built. Question ⑦ below |
 | Better Auth's website sign-in had the cookie fault, closed as fixed and reportedly reverted | Confirmed, and then superseded: the first fix was reverted on 2025-11-04, but a second fix that turns Apple's form into an ordinary page load was merged on 2025-11-05 and is still in the code. Read, not tried; one later "still failing" comment went unanswered. Checked 2026-11-18 in [library-check.md](../research/sign-in/library-check.md) |
 | One forum report says the same person gets a different account number in the app and on the website | Apple's developer support says the same number is given when both belong to one team; the contrary forum thread (2019, plus a 2023 "same issue") has no cause or answer. **Unsettled; trial ④** |
 | One Apple page says website sign-in needs an existing app in the App Store; another does not | **Confirmed: the two Apple pages disagree.** Unsettled; trial ⑥ |
@@ -372,11 +372,15 @@ Apple's developer support says yes for apps and websites under one team; one for
 
 Apple's help page does not require it; Apple's set-up page says an existing App Store app is needed. **What would answer it:** set up the website's Apple name and try a sign-in on a hifth.app preview address.
 
-### ⑦ Does the notify list reach Supabase through a door the settings say is closed? · **open**
+### ⑦ Does the notify list reach Supabase through a door the settings say is closed? · **blocked**
 
 The notify list's server code calls Supabase's data door with the public key, but the checked-in settings switch that door off, and the Supabase move page says nothing uses it. Either the settings file is out of date or the list does not work. **What would answer it:** the store check, which prints settings and never a row, compared against the settings file; then one test sign-up on the notify form. This matters before anything else is added to that project.
 
-**Answered 2026-12-01: it does not work.** The list is installed on the live project, but the Data API is off there, as the settings file says. Asking it for a function that does not exist gets 503 instead of "no such function", so the form could not keep a sign-up even once it opens. (Today a visitor sees "not open yet", because no mail sender is chosen; that is checked before the database is called. Corrected 2026-12-02.) `make hifth-app-list-door` checks this without reading or writing anything. It stays open until the form reaches the list; how it should is the owner's choice, laid out on the list's own decision page, `notify-list-data-door` (written on the front-page branch; on 2026-12-02 it took in this session's two extra ways too: the web door for the whole database, and moving the list into Cloudflare's own database).
+**Answered 2026-11-28: the list does not work as checked in.** The door was off, and the list's functions sat in the section the store check keeps closed, so every call would have failed. A fix is built and tried on a local copy: the door shows only a section of the list's own, holding its four functions and no table. Opening the door at all is the owner's call, so it is an open decision (`notify-list-data-door` in the decision register). See `docs/issues/notify-list-data-door.md`.
+
+**Seen live 2026-12-01: it does not work there either.** The list is installed on the live project, but the Data API is off there, as the settings file says. Asking it for a function that does not exist gets 503 instead of "no such function", so the form could not keep a sign-up even once it opens. (Today a visitor sees "not open yet", because no mail sender is chosen; that is checked before the database is called. Corrected 2026-12-02.) `make hifth-app-list-door` checks this without reading or writing anything. It stays blocked on the owner's pick on the list's decision page, which on 2026-12-02 took in this session's two extra ways too: the web door for the whole database, and moving the list into Cloudflare's own database.
+
+**Picked 2026-12-02: A**, the web door on but showing only the list's four functions, tried from outside with the site's public key on every database change and from the store check. It now waits on the owner pushing the change and the door setting to the live project.
 
 ### ⑧ Is the Sign in with Apple key file made and saved on Cloudflare? · **answered**
 

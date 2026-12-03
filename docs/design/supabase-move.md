@@ -62,7 +62,7 @@ live settings on 2026-11-13 (a preview that answers no to every change, so nothi
 
 | What | Old store | New store |
 | --- | --- | --- |
-| The web door that answers the public key (Supabase's Data API) | On | **Off.** Nothing we run uses it. Our scripts talk to the database directly. |
+| The web door that answers the public key (Supabase's Data API) | On, showing the library's tables | **On for the mailing list only.** It shows one section of the database, `notify_api`, which holds the list's four functions and no table. The library's tables are not shown. Our building scripts talk to the database directly. (It was off from 2026-11-13 to 2026-11-28, which also shut out the list; see `docs/issues/notify-list-data-door.md`.) |
 | Sign-ups | On (Supabase's default), with email confirmation on | **Off.** Nobody signs in to this store. If they are ever turned on, an email must be confirmed, passwords are at least 12 characters, and one-time codes are 8 digits. |
 | Unencrypted connections | Allowed | **Refused.** The three building scripts also ask for encryption themselves. |
 | Tables, now and later | Closed on 2026-11-12, after being open | Closed by the migrations before any data went in. Tables added later start closed too. |
@@ -71,10 +71,11 @@ live settings on 2026-11-13 (a preview that answers no to every change, so nothi
 **What keeps it from drifting back:** `make qul-store-check` asks the live store and fails if any
 table lacks row rules, the public roles hold any right, anyone has signed up, unencrypted
 connections are allowed, or the live settings differ from the repo's settings file. It prints
-counts and settings only, never a row. It runs only when someone runs it; nothing watches the
-store on a schedule. An offline test, which does run with every commit, fails if the settings
-file ever stops keeping sign-ups and the web door off, or if a building script stops asking for
-encryption.
+counts and settings only, never a row. It also fails if the list's section holds a table, a
+fifth function, or a right for signed-in users. It runs only when someone runs it; nothing
+watches the store on a schedule. An offline test, which does run with every commit, fails if the
+settings file ever stops keeping sign-ups off, if the web door shows anything but the list's
+section, or if a building script stops asking for encryption.
 
 **Still open to every address:** the store accepts connections from any internet address (with
 the password). Limiting it to a list of addresses is possible, but this laptop's address changes,
@@ -269,6 +270,13 @@ two-reader test per table, before the first tester signs in. The owner chose B o
 was built and merged in pull request #672, and what is left for the owner is ⑦. Nothing changes
 on the live database until the owner checks and pushes the database changes (⑦, step 1).
 
+**The tests that prove it now run on every push that touches the database (2026-12-02).** There
+are 53 of them, run against the local copy of the database: each key and each tool login reaches
+only its own tables, and every new table starts closed. Until then they ran only by hand, and the
+first run that day failed, because the local copy had never been given the two newest database
+changes. Now a push that changes anything under the database folder brings the local copy up to
+date, then runs them, and refuses with the command to run if the copy is not started.
+
 ### ⑦ What is left for you to do, so each tool uses its own login and the saved owner password can go? · **open**
 
 The code is built (pull request #672, 2026-12-01): each laptop tool now signs in as a narrow
@@ -300,3 +308,26 @@ can no longer read the list of people waiting for the app.
 
 **Until it is done:** the tools that need the database stop and say which address is missing; the
 website and the app are not affected.
+
+### ⑧ Would we notice if a tool login were given more on the live database than it should have? · **fixed**
+
+The tests in ⑥ prove each login's rights on the local copy, built from our own database changes.
+The store check reads the live database, but it only asks whether the tables are closed to the
+public keys. It never lists what the four logins can reach there. So a right given on the live
+database some other way, such as a line typed into the dashboard's SQL editor, would go unseen.
+
+**What would answer it:** a line in the store check that lists each login's rights on the live
+database and compares them with the list the local tests expect. It should fail on any difference.
+It matters once the logins are switched on (⑦, step 2).
+
+**What it changes for a hafiz:** nothing they can see. It keeps the list of people waiting for the
+app from being opened up later without anyone noticing.
+
+**Done (2026-12-02):** the expected rights now live in one file, `supabase/login-rights.json`,
+and a test keeps it equal to the local tests' lists. The store check (`make qul-store-check`)
+asks the live database three more questions and fails on any answer but 0:
+- does a login hold a right the file does not give?
+- does the file give a right the live database lacks?
+- does a login skip the row rules when the file does not say it may?
+
+Each one was proved on the local copy by making that change and seeing it fail.

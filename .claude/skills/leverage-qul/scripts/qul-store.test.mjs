@@ -5,8 +5,9 @@
  *
  * The settings check was earned the hard way on 2026-11-13: `supabase config push` asks
  * "[Y/n]" and takes an empty answer as yes, so a preview run with no input pushed the file's
- * local defaults live (email confirmation off, sign-ups on). The file now keeps sign-ups and
- * the Data API off, and this test fails if it ever stops saying so.
+ * local defaults live (email confirmation off, sign-ups on). The file now keeps sign-ups off,
+ * and the Data API either off or showing only the mailing list's functions (since 2026-11-28),
+ * and this test fails if it ever stops saying so.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -16,6 +17,8 @@ import { fileURLToPath } from "node:url";
 import {
   TABLES,
   compareFingerprints,
+  LIST_FUNCTIONS,
+  LIST_SCHEMA,
   configDiffProblems,
   sslEnforced,
   configProblems,
@@ -25,6 +28,7 @@ import {
   postureProblems,
   postureSql,
   queryFailure,
+  readLoginRights,
   readQueryArgs,
 } from "./qul-store.mjs";
 
@@ -103,8 +107,38 @@ test("a settings preview that cannot be read fails the check instead of passing 
   ]);
 });
 
-test("the checked-in settings keep sign-ups and the Data API off", () => {
+test("the checked-in settings keep sign-ups off, and the Data API off or showing only the list's functions", () => {
   assert.deepEqual(configProblems(readFileSync(CONFIG, "utf8")), []);
+});
+
+test("the Data API may be on only when it shows the list's schema and nothing else", () => {
+  const auth = [
+    "[auth]",
+    "enable_signup = false",
+    "enable_anonymous_sign_ins = false",
+    "[auth.email]",
+    "enabled = false",
+    "enable_confirmations = true",
+  ].join("\n");
+  const withApi = (lines) => ["[api]", ...lines, auth].join("\n");
+  assert.deepEqual(configProblems(withApi(["enabled = false", 'schemas = ["public", "graphql_public"]'])), []);
+  assert.deepEqual(configProblems(withApi(["enabled = true", 'schemas = ["notify_api"]'])), []);
+  for (const schemas of ['["public", "graphql_public"]', '["notify_api", "public"]', '["public"]', "[]"]) {
+    const problems = configProblems(withApi(["enabled = true", `schemas = ${schemas}`]));
+    assert.equal(problems.length, 1, schemas);
+    assert.match(problems[0], /\[api\] schemas should be \["notify_api"\]/);
+  }
+  assert.equal(configProblems(withApi(["enabled = true"])).length, 1, "no schemas line means Supabase's default, public");
+});
+
+test("the store check counts anything in the list's schema beyond its four functions", () => {
+  const sql = postureSql();
+  assert.match(sql, /tables or views in the list''s schema/);
+  assert.match(sql, /functions in the list''s schema beyond its four/);
+  assert.equal(LIST_SCHEMA, "notify_api");
+  for (const f of LIST_FUNCTIONS) assert.ok(sql.includes(`'${f}'`), `${f} is one of the four`);
+  // A right for a signed-in visitor is caught by the web-callable.json check: none is listed.
+  assert.deepEqual(Object.keys(WEB_CALLABLE.authenticated ?? {}), []);
 });
 
 test("the settings check catches the defaults Supabase writes into a new settings file", () => {
@@ -122,7 +156,7 @@ test("the settings check catches the defaults Supabase writes into a new setting
   ].join("\n");
   const problems = configProblems(defaults);
   assert.equal(problems.length, 4);
-  assert.match(problems.join("\n"), /\[api\] enabled should be false/);
+  assert.match(problems.join("\n"), /\[api\] schemas should be \["notify_api"\]/);
   assert.match(problems.join("\n"), /\[auth\.email\] enable_confirmations should be true/);
   assert.match(problems.join("\n"), /\[auth\.email\] enabled should be false/);
 });
@@ -151,13 +185,14 @@ test("every building script that talks to the store asks for an encrypted connec
 });
 
 // The live check asks the project the same questions supabase/tests/catalogue.test.sql asks the
-// local copy: both schemas of ours, the secret key as well as the website's two, and the
+// local copy: our three schemas, the secret key as well as the website's two, and the
 // website's functions read from the one list in supabase/web-callable.json.
 const WEB_CALLABLE = JSON.parse(readFileSync(join(dirname(CONFIG), "web-callable.json"), "utf8"));
 
-test("the posture check covers both our schemas and every key, the secret one too", () => {
+test("the posture check covers our three schemas and every key, the secret one too", () => {
   const sql = postureSql();
-  assert.match(sql, /in \('public', 'notify'\)/);
+  assert.match(sql, /in \('public', 'notify', 'notify_api'\)/);
+  assert.doesNotMatch(sql, /in \('public', 'notify'\)/, "no check left looking at two schemas only");
   for (const role of ["anon", "authenticated", "service_role"]) assert.ok(sql.includes(`'${role}'`), `${role} is checked`);
   for (const check of ["not held to their row rules", "the secret key can run", "no fixed search path", "owned by someone other than"]) {
     assert.ok(sql.includes(check), `checks ${check}`);
@@ -170,7 +205,7 @@ test("the posture check takes the website's functions from web-callable.json", (
   for (const name of Object.keys(WEB_CALLABLE.anon)) assert.ok(sql.includes(`('anon', '${name}')`), `${name} allowed`);
   const madeUp = postureSql({ anon: { "public.made_up(text)": "x" }, authenticated: {} });
   assert.ok(madeUp.includes("('anon', 'public.made_up(text)')"));
-  assert.ok(!madeUp.includes("notify_add"), "only the list given is allowed");
+  assert.ok(!madeUp.includes("('anon', 'notify_api.notify_add"), "only the list given is allowed");
 });
 
 test("a folder given as ~/... is read from the home folder", async () => {
@@ -220,4 +255,28 @@ test("the encryption setting is read from the command line's JSON reply as well 
   assert.equal(sslEnforced("SSL is *NOT* being enforced."), false);
   assert.equal(sslEnforced("something else"), false);
   assert.deepEqual(postureProblems({ rows: [], sslText: json(true), configText: SAME }), []);
+});
+
+const LOGINS_TEST = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "supabase", "tests", "logins.test.sql");
+
+test("the tool logins' rights file says the same as the local database test, so live and local are held to one list", () => {
+  const rights = readLoginRights();
+  const sql = readFileSync(LOGINS_TEST, "utf8");
+  const quoted = [...sql.matchAll(/\('([a-z_]+(?: [a-z_.]+)+)'\)/g)].map((m) => m[1]);
+  assert.deepEqual(quoted.filter((q) => q.split(" ").length === 3).sort(), [...rights.tables].sort(), "table rights");
+  assert.deepEqual(quoted.filter((q) => q.split(" ").length === 2).sort(), [...rights.functions].sort(), "function rights");
+  const skip = /rolbypassrls[\s\S]*?\$\$ values ([^$]+)\$\$/.exec(sql)[1];
+  assert.deepEqual([...skip.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]).sort(), [...rights.skipRowRules].sort(), "who skips row rules");
+  for (const login of rights.logins) assert.ok(sql.includes(login), `${login} is in the local test`);
+});
+
+test("the posture check compares every tool login's live rights with the rights file, both ways", () => {
+  const sql = postureSql();
+  for (const line of [...readLoginRights().tables, ...readLoginRights().functions]) assert.ok(sql.includes(`('${line}')`), `${line} expected`);
+  for (const check of ["rights beyond supabase/login-rights.json", "rights supabase/login-rights.json gives that the live project lacks", "logins that skip row rules beyond supabase/login-rights.json"]) {
+    assert.ok(sql.includes(check), `checks ${check}`);
+  }
+  const fewer = postureSql(undefined, { logins: ["qul_reader"], tables: ["qul_reader select public.qul_words"], functions: [], skipRowRules: ["qul_reader"] });
+  assert.ok(!fewer.includes("qul_loader insert"), "only the rights given are allowed");
+  assert.match(sql, /cli_login_/, "the command line's own short-lived login is not counted as a tool");
 });

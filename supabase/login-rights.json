@@ -1,0 +1,21 @@
+{
+  "_what": "What each laptop tool's own database login may reach, and nothing more. supabase/tests/logins.test.sql holds the local copy to this, and the store check (make qul-store-check) holds the live project to it. A test in .claude/skills/leverage-qul/scripts/qul-store.test.mjs keeps the two lists the same. Change a right here and in logins.test.sql together. Design: docs/design/database-row-security.md.",
+  "logins": ["qul_loader", "qul_reader", "list_counter", "list_backup"],
+  "tables": [
+    "qul_loader select public.qul_page_lines",
+    "qul_loader insert public.qul_page_lines",
+    "qul_loader update public.qul_page_lines",
+    "qul_loader select public.qul_layout_info",
+    "qul_loader insert public.qul_layout_info",
+    "qul_loader update public.qul_layout_info",
+    "qul_loader select public.qul_words",
+    "qul_loader insert public.qul_words",
+    "qul_loader update public.qul_words",
+    "qul_reader select public.qul_page_lines",
+    "qul_reader select public.qul_layout_info",
+    "qul_reader select public.qul_words",
+    "list_backup select notify.people"
+  ],
+  "functions": ["list_counter notify.list_counts"],
+  "skipRowRules": ["qul_loader", "qul_reader", "list_backup", "service_role"]
+}

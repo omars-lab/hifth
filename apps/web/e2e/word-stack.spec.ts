@@ -14,6 +14,61 @@ import { WORD_TAP_KEY } from "../src/word-tap";
 
 test.use({ locale: "en-US" });
 
+/**
+ * The hold limit in @hifth/core (LONG_PRESS_MS): a press the page sees held
+ * this long, by its own clock, is a hold and opens the verse menu.
+ */
+const HOLD_MS = 350;
+
+type Presses = { down: number; up: number };
+
+// Note the page's own time for each press and release, the same clock the
+// app uses to tell a tap from a hold.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __presses: Presses };
+    w.__presses = { down: 0, up: 0 };
+    window.addEventListener("pointerdown", (e) => (w.__presses.down = e.timeStamp), true);
+    window.addEventListener("pointerup", (e) => (w.__presses.up = e.timeStamp), true);
+  });
+});
+
+/**
+ * A quick tap, checked to have reached the page as one.
+ *
+ * Playwright's click sends the release only after Firefox has answered the
+ * press. On a busy laptop that round trip alone can pass the hold limit: in a
+ * measured run (2026-12-02, 20 taps, four at a time) the page saw 20 to 400 ms
+ * between press and release while it was busy for at most about 100 ms after
+ * the press. The one run past 350 ms opened the verse menu, exactly as a
+ * reader's long press would. The app was right; the tap never arrived. A
+ * finger has no such round trip.
+ *
+ * So when the page saw a hold, the test fails at once, naming the gap, rather
+ * than later on a picture of the verse menu, and this file's tests get three
+ * more tries (below) for a click that arrives in time. A real fault (a quick
+ * tap read as a hold) shows a short gap, so it fails on every try.
+ *
+ * Skipping such a run instead was tried and dropped: under four tests at a
+ * time a third of the runs skipped, so the check would quietly not run.
+ * Building the tap inside the page was ruled out too: the drag library takes
+ * pointer capture on the press, which throws for a press the browser did not
+ * make itself, so it would not follow a real tap's path.
+ */
+async function tap(page: Page, at: { x: number; y: number }): Promise<void> {
+  await page.mouse.click(at.x, at.y);
+  const p = await page.evaluate(() => (window as unknown as { __presses: Presses }).__presses);
+  const gap = Math.round(p.up - p.down);
+  expect(
+    gap,
+    `Playwright's click reached the page as a ${gap} ms press, past the ${HOLD_MS} ms hold limit, so it was a hold and not a tap (a busy laptop; the test tries again)`,
+  ).toBeLessThan(HOLD_MS);
+}
+
+// A click that arrives late is the laptop, not the app (see `tap`), so give
+// each test three more tries than the usual one.
+test.describe.configure({ retries: 3 });
+
 const drawer = (page: Page): Locator => page.getByRole("region", { name: /^Tools for / });
 const parts = (page: Page): Locator => page.getByRole("dialog", { name: /^The parts of a word in / });
 
@@ -34,6 +89,14 @@ async function inLitVerse(page: Page): Promise<{ x: number; y: number }> {
   });
 }
 
+/*
+ * Quick taps go through `tap` above, not the shared `quickClick`: a press made
+ * inside the page does not take the drag library's real path (see `tap`).
+ * The word's drawer is fetched the first time it opens, so the wait after a
+ * click allows 20 seconds, as the wait for the verse's drawer does (it arrived
+ * after 5 in 2 of 102 with six at once).
+ */
+
 for (const size of [
   { name: "a laptop", width: 1440, height: 900 },
   { name: "an iPad on its side", width: 1180, height: 820 },
@@ -49,9 +112,9 @@ for (const size of [
       await expect(drawer(page)).toBeVisible({ timeout: 20_000 });
 
       const at = await inLitVerse(page);
-      await page.mouse.click(at.x, at.y);
+      await tap(page, at);
 
-      await expect(parts(page)).toBeVisible();
+      await expect(parts(page)).toBeVisible({ timeout: 20_000 });
       await parts(page).evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
       // The verse stays lit and its drawer stays up, under the word's.
       await expect(drawer(page)).toBeVisible();
@@ -104,8 +167,8 @@ for (const size of [
         await page.goto("/#/hafs-kfqc/2:45");
         await expect(drawer(page)).toBeVisible({ timeout: 20_000 });
         const at = await inLitVerse(page);
-        await page.mouse.click(at.x, at.y);
-        await expect(parts(page)).toBeVisible();
+        await tap(page, at);
+        await expect(parts(page)).toBeVisible({ timeout: 20_000 });
 
         await away.go(page);
         if (away.how.includes("full screen")) await expect(drawer(page)).toHaveCount(0);
@@ -127,8 +190,8 @@ for (const size of [
         await page.goto("/#/hafs-kfqc/2:45");
         await expect(drawer(page)).toBeVisible({ timeout: 20_000 });
         const at = await inLitVerse(page);
-        await page.mouse.click(at.x, at.y);
-        await expect(parts(page)).toBeVisible();
+        await tap(page, at);
+        await expect(parts(page)).toBeVisible({ timeout: 20_000 });
 
         await page.evaluate((hash) => {
           location.hash = hash;
@@ -148,7 +211,7 @@ for (const size of [
       await expect(drawer(page)).toBeVisible({ timeout: 20_000 });
       await page.getByRole("toolbar", { name: "Page tools" }).getByRole("radio", { name: "Highlight", exact: true }).click();
       const at = await inLitVerse(page);
-      await page.mouse.click(at.x, at.y);
+      await tap(page, at);
       await expect(drawer(page)).toHaveCount(0);
       await expect(parts(page)).toHaveCount(0);
     });
@@ -172,7 +235,7 @@ for (const size of [
       await page.goto("/#/hafs-kfqc/2:45");
       await expect(drawer(page)).toBeVisible({ timeout: 20_000 });
       const at = await inLitVerse(page);
-      await page.mouse.click(at.x, at.y);
+      await tap(page, at);
       await expect(drawer(page)).toHaveCount(0);
       await expect(parts(page)).toHaveCount(0);
     });

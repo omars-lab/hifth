@@ -396,6 +396,9 @@ pre-commit: secrets-staged env-check-staged checks-fast ## Everything checked be
 	@if git diff --cached --name-only | grep -q '^apps/web/public/assets/'; then \
 	  $(PNPM) gate:assets && $(PNPM) gate:pages; \
 	fi
+	@# Who can reach what in the database, when the commit touches supabase/:
+	@# its own tests, then the public door tried from outside. Needs the local copy.
+	@SUPABASE_WORKDIR=$(SUPABASE_WORKDIR) node scripts/db-tests-before-push.mjs --staged
 
 .PHONY: pre-push
 pre-push: ## Everything checked before each push — the pre-push hook runs exactly this
@@ -433,6 +436,9 @@ e2e-port-free: ## Is anything already on the ports the browser tests serve the a
 
 .PHONY: pre-push-checks
 pre-push-checks: e2e-port-free commit-labels secrets-history checks-fast ## The checks a push that sends code must pass
+	@# The database's access tests, only when the branch changes supabase/;
+	@# they need the local copy up and refuse, saying so, when it is not.
+	$(MAKE) -s db-tests-before-push
 	$(MAKE) etl-check
 	$(PNPM) audit:corpus
 	$(PNPM) gate:assets
@@ -961,8 +967,12 @@ hifth-app-turnstile: ## Does hifth.app's spam-check widget exist? Prints its pub
 # SUPABASE_WORKDIR (the deploy-site skill says how).
 SUPABASE_WORKDIR ?= .
 .PHONY: notify-db-test
-notify-db-test: ## Check the sign-up list's database rules against the local Supabase copy (supabase start first)
-	@supabase --workdir $(SUPABASE_WORKDIR) test db
+notify-db-test: ## Check who can reach what in the database, on the local Supabase copy (supabase start first): its own tests, then the public door from outside
+	@SUPABASE_WORKDIR=$(SUPABASE_WORKDIR) node scripts/db-tests-before-push.mjs --always
+
+.PHONY: db-tests-before-push
+db-tests-before-push: ## The same database access tests, run by the commit and the push when they change anything under supabase/
+	@SUPABASE_WORKDIR=$(SUPABASE_WORKDIR) node scripts/db-tests-before-push.mjs
 
 .PHONY: hifth-app-tidy-try
 hifth-app-tidy-try: ## Run the list's daily tidy once on this laptop, against the local Supabase copy, and say how many it removed; nothing reaches Cloudflare
@@ -1099,6 +1109,12 @@ qul-store-check: ## Is the store still closed? Row rules, no public rights, no s
 	@# Goes through the Supabase command line's own login (the hifth profile), so
 	@# it needs no database password. Prints counts and settings, never a row.
 	@$(QUL_STORE) posture $(if $(PROFILE),--profile $(PROFILE),)
+	@# Then the same door tried from outside, as a visitor's browser would.
+	@$(MAKE) -s db-front-door-live
+
+.PHONY: db-front-door-live
+db-front-door-live: ## Try the live database's public door from outside with the site's public key: only the sign-up functions answer, every table refuses. Reads only; prints no key or address
+	@dotenvx run --quiet -- node scripts/db-front-door.mjs --live
 
 .PHONY: qul-store-fingerprint
 qul-store-fingerprint: ## Row count and a content fingerprint per store table: make qul-store-fingerprint [PROFILE=hifth] [WORKDIR=.]

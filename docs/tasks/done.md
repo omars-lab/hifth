@@ -78,6 +78,13 @@ Task numbers are this session's own; match by title.
 - #39: The list's daily tidy, built and tried on this laptop but not live: a database function
   deletes addresses left unconfirmed for over 7 days and the daily call keeps the free database
   awake (backlog `notify-list-keep-awake`, mailing-list note ⑦). Putting it live is the owner's.
+- #40 (2026-11-28): The front page's own goal page, `.claude/goals/hifth-app.md`, listed in the
+  goals README, with the launch page pointing at it. Also, the keys mismatch check now names both
+  fixes, after an old worktree's plain keys file was found to be stale (PR #662).
+- #33 (2026-11-29): The real spam-check widget for hifth.app, made with the "hifth" Cloudflare
+  sign-in, its secret and site key saved (`hifth-app-turnstile-key`). Done on main by another
+  session; taken off this list when main was merged into the front-page branch on 2026-12-01.
+- #42 (2026-12-01): Handed to the session restructuring the goal pages.
 
 ## Sessions of 2026-11-15 to 2026-11-18
 

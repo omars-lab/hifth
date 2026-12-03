@@ -73,8 +73,14 @@ interface Held {
 /** How long the corner takes to finish its travel, or to fall back, after release. */
 const CARRY_MS = 220;
 const FALL_MS = 160;
-/** Longest the laid-down leaf waits for the new opening before it gets out of the way. */
+/** How long a laid-down leaf waits for a turn that never brings a new opening. */
 const LANDED_HOLD_MS = 1500;
+/**
+ * Longest it waits for a new opening's drawings to arrive. Until then the leaf's
+ * picture of the page is better than the empty page under it (2026-12-02: a slow
+ * download left the page blank once the leaf lifted at 1.5 s).
+ */
+const LANDED_DRAW_CAP_MS = 15_000;
 /** A turn played for a key, the wheel or a button: the whole sweep, corner to spine and over. */
 const PLAY_MS = 420;
 
@@ -297,6 +303,8 @@ export function EdgeGrabRails({
   // rails and their overlay re-render as it moves, never the book.
   const [lifted, setLifted] = useState<Held | null>(null);
   const liftedRef = useRef<Held | null>(null);
+  /** The new opening has turned and the leaf is waiting for its drawings. */
+  const awaitingDraw = useRef(false);
   const anim = useRef(0);
   const bookEl = useRef<HTMLElement | null>(null);
   const put = (h: Held | null): void => {
@@ -313,14 +321,33 @@ export function EdgeGrabRails({
     if (!liftedRef.current?.landed) return;
     let seen = 0;
     let raf = 0;
+    awaitingDraw.current = true;
     const check = (): void => {
+      // A new corner taken up meanwhile is the reader's, not this watch's.
+      if (!liftedRef.current?.landed) {
+        awaitingDraw.current = false;
+        return;
+      }
       const book = bookEl.current;
       seen = book && openingDrawn(book) ? seen + 1 : 0;
-      if (seen >= 2) put(null);
-      else raf = requestAnimationFrame(check);
+      if (seen >= 2) {
+        awaitingDraw.current = false;
+        put(null);
+      } else raf = requestAnimationFrame(check);
     };
     raf = requestAnimationFrame(check);
-    return () => cancelAnimationFrame(raf);
+    const cap = window.setTimeout(() => {
+      cancelAnimationFrame(raf);
+      awaitingDraw.current = false;
+      if (!liftedRef.current?.landed) return;
+      console.warn(`[hifth] ev=peel_draw_timeout ms=${LANDED_DRAW_CAP_MS} msg="the new pages never drew; lifting the laid-down leaf"`);
+      put(null);
+    }, LANDED_DRAW_CAP_MS);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(cap);
+      awaitingDraw.current = false;
+    };
   }, [opening]);
   // Fetch and decode the pages either edge would show before a hand arrives,
   // so a lifted corner never uncovers a page still loading.
@@ -335,7 +362,11 @@ export function EdgeGrabRails({
   }, [urls.join(" ")]);
   useEffect(() => {
     if (!lifted?.landed) return;
-    const t = window.setTimeout(() => put(null), LANDED_HOLD_MS);
+    // Only for a turn that brought no new opening: when one did, the watch above
+    // lifts the leaf once its pages are drawn, however long that takes.
+    const t = window.setTimeout(() => {
+      if (!awaitingDraw.current) put(null);
+    }, LANDED_HOLD_MS);
     return () => window.clearTimeout(t);
   }, [lifted?.landed]);
   useEffect(() => () => cancelAnimationFrame(anim.current), []);

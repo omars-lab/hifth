@@ -1,27 +1,29 @@
 #!/usr/bin/env node
 /**
- * Render docs/design/hifth-app-mailing-list.html from the note beside it,
- * docs/design/hifth-app-mailing-list.md.
+ * Render each decision note in NOTES (docs/design/<name>.md) to the page beside it,
+ * docs/design/<name>.html.
  *
- * The note is the record, written for the docs vault. The site serves only
- * HTML, so the open decision "what sends the notify list's emails?" needs a
- * page a stranger can open: this is that page, made from the note and nothing
- * else, so the two cannot say different things. Edit the note, then run this.
+ * The note is the record, written for the docs vault. The site serves only HTML, so an open
+ * decision needs a page a stranger can open: this is that page, made from the note and nothing
+ * else, so the two cannot say different things. Edit the note, then run this. A new note page is
+ * one more line in NOTES.
  *
- * The note's one Mermaid diagram is drawn to an inline SVG here, at build time,
- * in a headless browser (the same way scripts/render-diagrams.mjs draws the
- * field guide's), because the site blocks every outside script. The Obsidian
- * callout at the top becomes a plain highlighted box.
+ * A note's Mermaid diagrams are drawn to inline SVG here, at build time, in a headless browser
+ * (the same way scripts/render-diagrams.mjs draws the field guide's), because the site blocks
+ * every outside script. The note's first Obsidian callout becomes a plain highlighted box.
  *
- * Usage: node scripts/build-hifth-app-mailing-list.mjs
+ * Usage: node scripts/build-note-pages.mjs
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { ROOT } from "./code-pointers.mjs";
 
-const SRC = join(ROOT, "docs", "design", "hifth-app-mailing-list.md");
-const OUT = join(ROOT, "docs", "design", "hifth-app-mailing-list.html");
+/** Each note, with the short name its browser tab shows. */
+const NOTES = [
+  { name: "hifth-app-mailing-list", tab: "Hifth notify list" },
+  { name: "notify-list-data-door", tab: "Notify list database door" },
+];
 
 // marked comes with Mermaid; Playwright lives with the app's tests.
 const rootRequire = createRequire(join(ROOT, "package.json"));
@@ -29,24 +31,9 @@ const mermaidJs = rootRequire.resolve("mermaid/dist/mermaid.min.js");
 const { marked } = await import(createRequire(rootRequire.resolve("mermaid/package.json")).resolve("marked"));
 const { chromium } = createRequire(join(ROOT, "apps", "web", "package.json"))("@playwright/test");
 
-let md = readFileSync(SRC, "utf8");
-
-// The diagram: pull each ```mermaid block out, draw it, put a marker back.
-const diagrams = [];
-md = md.replace(/```mermaid\n([\s\S]*?)```/g, (_, src) => {
-  diagrams.push(src);
-  return `\n<div data-diagram="${diagrams.length - 1}"></div>\n`;
-});
-
-// The callout: "> [!tip] Title" then "> lines" becomes a highlighted box.
-md = md.replace(/^> \[!(\w+)\] (.*)\n((?:>.*\n)*)/m, (_, kind, title, body) => {
-  const inner = body.replace(/^> ?/gm, "");
-  return `<aside class="callout ${kind}"><p class="callout-title">${title}</p>\n\n${inner}\n</aside>\n`;
-});
-
-let html = marked.parse(md, { gfm: true });
-
-if (diagrams.length) {
+/** The note's diagrams, drawn in a headless browser; [] when it has none. */
+async function drawDiagrams(sources, prefix) {
+  if (!sources.length) return [];
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();
@@ -61,31 +48,54 @@ if (diagrams.length) {
         flowchart: { curve: "basis", padding: 12 },
       }),
     );
-    for (const [i, src] of diagrams.entries()) {
-      const svg = await page.evaluate(
-        async ([id, text]) => (await globalThis.mermaid.render(id, text)).svg,
-        [`mail-diagram-${i}`, src],
-      );
-      html = html.replace(
-        new RegExp(`<div data-diagram="${i}"></div>`),
-        `<figure class="diagram">${svg.replace(/(\d\.\d)\d+/g, "$1")}</figure>`,
+    const out = [];
+    for (const [i, src] of sources.entries()) {
+      out.push(
+        await page.evaluate(async ([id, text]) => (await globalThis.mermaid.render(id, text)).svg, [`${prefix}-${i}`, src]),
       );
     }
+    return out;
   } finally {
     await browser.close();
   }
 }
 
-const title = md.match(/^# (.*)$/m)?.[1] ?? "Mailing list";
+async function build({ name, tab }) {
+  const src = `${name}.md`;
+  let md = readFileSync(join(ROOT, "docs", "design", src), "utf8");
 
-const page = `<!doctype html>
+  // The diagrams: pull each ```mermaid block out, draw it, put a marker back.
+  const diagrams = [];
+  md = md.replace(/```mermaid\n([\s\S]*?)```/g, (_, text) => {
+    diagrams.push(text);
+    return `\n<div data-diagram="${diagrams.length - 1}"></div>\n`;
+  });
+
+  // The callout: "> [!tip] Title" then "> lines" becomes a highlighted box.
+  md = md.replace(/^> \[!(\w+)\] (.*)\n((?:>.*\n)*)/m, (_, kind, title, body) => {
+    const inner = body.replace(/^> ?/gm, "");
+    return `<aside class="callout ${kind}"><p class="callout-title">${title}</p>\n\n${inner}\n</aside>\n`;
+  });
+
+  let html = marked.parse(md, { gfm: true });
+  // The mailing list's diagrams keep their old ids, so its page rebuilds byte for byte.
+  const prefix = name === "hifth-app-mailing-list" ? "mail-diagram" : `${name}-diagram`;
+  for (const [i, svg] of (await drawDiagrams(diagrams, prefix)).entries()) {
+    html = html.replace(
+      new RegExp(`<div data-diagram="${i}"></div>`),
+      `<figure class="diagram">${svg.replace(/(\d\.\d)\d+/g, "$1")}</figure>`,
+    );
+  }
+
+  const title = md.match(/^# (.*)$/m)?.[1] ?? tab;
+  const page = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hifth notify list</title>
+<title>${tab}</title>
 <meta name="description" content="${title.replace(/"/g, "&quot;")}">
-<!-- Built by scripts/build-hifth-app-mailing-list.mjs from hifth-app-mailing-list.md. Do not edit by hand. -->
+<!-- Built by scripts/build-note-pages.mjs from ${src}. Do not edit by hand. -->
 <style>
 :root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; } }
@@ -115,6 +125,8 @@ ${html.replace(/<table>/g, '<div class="table-wrap"><table>').replace(/<\/table>
 </body>
 </html>
 `;
+  writeFileSync(join(ROOT, "docs", "design", `${name}.html`), page, "utf8");
+  console.log(`  page → docs/design/${name}.html`);
+}
 
-writeFileSync(OUT, page, "utf8");
-console.log("  page → docs/design/hifth-app-mailing-list.html");
+for (const note of NOTES) await build(note);

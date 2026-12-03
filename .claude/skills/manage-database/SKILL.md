@@ -80,7 +80,16 @@ The schema lives in `supabase/migrations/`, one SQL file per change, named by da
    sign-in only: `!` in the prompt cannot run `login`, so the owner signs in from their own
    terminal. `db push --remote` asks to confirm; from `!`, add `--yes`.
 5. Try a migration locally first when it is more than a new table: `supabase start`, then
-   `supabase db reset` (local only, no profile needed).
+   `supabase db reset` (local only, no profile needed). If `supabase start` itself fails with the
+   web interface at 503 ("schema notify_api does not exist"), the copy predates a section the
+   settings now serve: `db reset` fixes it, or, to keep local rows, start once with
+   `[api] enabled = false`, run `supabase --profile ~/.supabase/profiles/hifth.yaml migration up --local`, and put the setting
+   back.
+6. Who can reach what from outside: `make db-tests-before-push` runs the database's own tests and
+   then `scripts/db-front-door.mjs`, which tries the web door with the public key the way a
+   visitor's browser would (only the list's four functions may answer). Commits and pushes that
+   touch `supabase/` run it by themselves; `make db-front-door-live` tries the live project,
+   reading only, and `make qul-store-check` runs it too.
 
 The laptop tools talk to the database through `psql`, each as a narrow login of its own, at the
 session pooler (the direct address is IPv6 only). `scripts/lib/db-logins.mjs` names the four:

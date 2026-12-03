@@ -4254,12 +4254,17 @@
         "file": "docs/design/sign-in.md",
         "item": "⑦"
       },
-      "status": "open",
+      "status": "blocked",
       "severity": "defect",
       "next": true,
       "launch": true,
       "owner": "user",
-      "note": "The notify list's server code calls Supabase's data door with the public key, but the checked-in Supabase settings switch that door off, and the Supabase move page says nothing uses it. Found by researcher A on 2026-11-15 and confirmed in the files by the checker; the live project was not looked at. Either the settings file is out of date or the list does not work. Answer with the store check (prints settings, never a row) against the settings file, then one test sign-up on the notify form. 2026-11-30: now the next thing for hifth.app, because the list's settings went live today and readers can reach the form; until this is answered nobody knows whether a sign-up is kept. Both steps read the hosted list from this laptop, so each waits on the owner's yes in the chat. CONFIRMED 2026-12-01 (owner said continue): the list is installed on the live project (its 4 functions and its own schema, all 5 setup steps applied), but the Data API is off there, as the settings file says, so asking it for a function that does not exist answers 503 (PGRST002) instead of 'no such function'. So the form could not keep a sign-up even once it opens. (Corrected 2026-12-02: today a visitor sees 'not open yet', because no mail sender is chosen, and that is checked before the database is called.) New check: make hifth-app-list-door (reads and writes nothing). The fix needs the owner's choice of how the form reaches the list (decision notify-list-data-door, written on the front-page branch, which on 2026-12-02 took in every option from a second page drawn the same day; recommended: the web door on for the list's own small section only, fallback Cloudflare Hyperdrive), and a change to the live project's settings.",
+      "feature": "hifth-app-site",
+      "useCase": "hear-when-the-mac-app-is-out",
+      "blockedBy": [
+        "the owner pushing the list's database change and the web door setting to the live project"
+      ],
+      "note": "The notify list's server code calls Supabase's data door with the public key, but the checked-in Supabase settings switch that door off, and the Supabase move page says nothing uses it. Found by researcher A on 2026-11-15 and confirmed in the files by the checker. Confirmed 2026-11-28 on a local copy: as checked in, every sign-up, confirm, leave and clean-up would fail, because the door was off and the list's functions sat in the section the store check keeps shut. CONFIRMED live 2026-12-01: the list is installed on the live project (its 4 functions and its own schema), but the Data API is off there, so asking it for a function answers 503 (PGRST002) instead of 'no such function'; make hifth-app-list-door checks this and reads and writes nothing. (Corrected 2026-12-02: today a visitor sees 'not open yet', because no mail sender is chosen, notify-list-sender, and that is checked before the database is called.) Fix A is built and tried locally (docs/issues/notify-list-data-door.md): the functions move to a section of their own that holds no table, the door shows only that section, the store check counts anything extra there, and an offline test reads the real settings and fails if a call the site makes could not land. A edits none of the pushed database files: a new change, 20261202000001_notify_api.sql, moves the four functions and runs after main's two of 2026-12-01 (renamed from 20261201000001 when main was merged in on 2026-12-02, since main had taken that number). It waits on the owner choosing among the options on docs/design/notify-list-data-door.md (A recommended, fallback Cloudflare Hyperdrive); then the owner pushes that one change and the settings, and one test sign-up once a sender is set up (notify-list-not-live). Pull request #663 holds A, ready to merge the moment the owner picks. PICKED 2026-12-02: the owner chose A in a chat question (with C and F beside it; B, D and E were not asked). With it came an outside test, scripts/db-front-door.mjs: the site's public key, through the web door, must see only the four functions, every other section must answer 'not served', every table must refuse, and each function must say 'not allowed' to a wrong list key. It runs on each commit and push that touches supabase/ (local copy) and, read-only, on the live project from make qul-store-check (make db-front-door-live). Left for the owner: supabase db push of the new change, the web door switched on for notify_api only in the live project's API settings, then make qul-store-check; one test sign-up waits on a sender (notify-list-not-live).",
       "site": true
     },
     {
@@ -6276,6 +6281,17 @@
       "note": "Owner's page comment of 2026-11-07 asked whether a tap on a word opens a word drawer stacked on the verse drawer. Today the Verse tool lights the verse and only the Word tool opens the word's drawer, in the same place. Built 2026-11-09 as a setting in the info panel (putting the verse out stays the default): a second tap on a word of the lit verse opens its letters and signs in a drawer on top of the verse's, both stay, and the page lifts the verse clear of the two. Left: the owner tries the setting and says whether it becomes the default. Checked 2026-11-10: going full screen or picking another tool is a tap outside the word's drawer, which closes it, and the keys for both do nothing while it is open. Moving to another verse or page by the address (the back button, a link from another app) left it floating over the next verse; fixed the same day, so it closes when its verse's drawer moves on (browser tests in the word-stack tests)."
     },
     {
+      "id": "word-stack-test-tap-read-as-hold",
+      "source": {
+        "file": "docs/decisions/selection-drawer.md",
+        "item": "①"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "note": "Found as a flaky Firefox check (2026-12-02, 2 to 7 in 50 with no second tries): the test's second tap on the lit verse sometimes opened the press-and-hold menu instead of the word. Measured in the page over 20 taps, four tests at a time: the page saw 20 to 400 ms between press and release while it was busy for at most about 100 ms after the press, and the one tap past the 350 ms hold limit was the one that failed. So the delay is Playwright's click waiting for Firefox to answer the press before sending the release, on a busy laptop; the app read a long press correctly, and a finger has no such round trip. Tried: waiting for the page to go quiet, and sending press and release together (13 and 46 in 170 still failed); skipping a run whose click came late (a third skipped, so the check quietly did not run); a tap built inside the page (ruled out: the drag library's pointer capture throws on a press the browser did not make, so it would not follow a real tap's path). Done: each tap now checks the gap the page measured and fails at once naming it, and this file's tests get three more tries; a quick tap read as a hold has a short gap and fails every try. Still open: with three other sessions busy on the laptop, clicks arrived 0.4 to 5 s late and 4 in 170 failed all four tries (20 more passed on a later try). What would close it: running the Firefox browser checks fewer at a time when the laptop is busy, or on a quieter machine."
+    },
+    {
       "id": "verse-glows-on-drawer-hover",
       "source": {
         "file": "docs/decisions/selection-drawer.md",
@@ -6766,6 +6782,18 @@
       "site": true
     },
     {
+      "id": "notify-form-dead-end-while-closed",
+      "source": {
+        "file": "docs/design/hifth-app-site.md",
+        "item": "⑥"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "feature": "hifth-app-site",
+      "note": "Found 2026-12-02, corrected the same day: the live form answers 'The list isn't open yet. Please try again in a few days.' It says that before it calls the database, because no mail sender is set up yet (notify-list-sender), so it stays true until both the sender and the database door (notify-list-data-door) are chosen and pushed, which may be weeks. The message sends people away with no other way to reach us, so their interest is lost. Stopgap: add 'or write to hello@hifth.app' to the 'not open yet' message, in English and Arabic. Test first: the form's handler, with no sender, answers 'not open yet' with the address. Ships as its own small change off main (the door's own PR is held for the owner's choice), and needs the owner's yes to upload. Not needed if the sender and the door land first."
+    },
+    {
       "id": "carry-leaves-settings-behind",
       "source": {
         "file": "docs/design/hifth-app-site.md",
@@ -7123,6 +7151,34 @@
       "owner": "user",
       "note": "Yours, once the row-security build merges: check and push the database changes, turn on the four tool logins with their own passwords, save each address with make env-set, run make db-logins-check, then reset the owner password and stop saving it, turn on two-step sign-in, and switch off the old public and secret keys. Until then the tools that need the database stop and say which address is missing.",
       "launch": true
+    },
+    {
+      "id": "database-access-tests-run-on-push",
+      "source": {
+        "file": "docs/design/supabase-move.md",
+        "item": "⑥"
+      },
+      "status": "fixed",
+      "closedBy": "scripts/db-tests-before-push.test.mjs",
+      "severity": "risk",
+      "owner": "agent",
+      "launch": true,
+      "note": "Fixed 2026-12-02. The database's own access tests (each key and each tool login reaches only what its job needs; 53 checks) ran only by hand, and that day's first run failed: the local copy had never been given the two newest database changes, so the logins they check did not exist there. Now the push runs them whenever the branch changes anything under supabase/, after bringing the local copy up to date, and refuses with the command to run when the local copy is not up. The database tool prints the live project's id on every run; the check blanks it. make notify-db-test runs the same by hand.",
+      "useCase": "sign-in-so-my-marks-follow-me"
+    },
+    {
+      "id": "live-tool-login-rights-unchecked",
+      "source": {
+        "file": "docs/design/supabase-move.md",
+        "item": "⑧"
+      },
+      "status": "fixed",
+      "severity": "risk",
+      "owner": "agent",
+      "launch": true,
+      "note": "The live check of the database (the posture check) says whether tables are closed to the keys, but not what the four tool logins (library loader, library reader, list counter, list backup) can reach on the live database. The local tests prove it on a copy; a right given on the live database some other way (a hand-typed grant in the web editor) would go unseen. Add a posture line that lists each login's rights on the live database and compares them with the expected list in supabase/tests/logins.test.sql. Matters once the owner turns the logins on (database-tool-logins-owner-steps, step 2). Since 2026-12-02 the live check also tries the public door from outside (make db-front-door-live, run by make qul-store-check); this row is the other half: the logins that skip that door. It is next up for the security work the owner asked for on 2026-12-02 (\"only the right folks can access data, and no one has too much access\"). FIXED 2026-12-02: supabase/login-rights.json holds the expected rights (a test keeps it equal to logins.test.sql), and the store check's posture asks the live database for rights beyond it, rights it gives that are missing, and extra logins that skip row rules. Each proved red on the local copy.",
+      "useCase": "sign-in-so-my-marks-follow-me",
+      "closedBy": ".claude/skills/leverage-qul/scripts/qul-store.test.mjs"
     },
     {
       "id": "hifth-app-dev-sidebar",

@@ -205,13 +205,15 @@ test.describe("Hifth · lifting a page by its corner", () => {
         if (!i) return null;
         return i.complete && i.naturalWidth > 0 ? `img@${r(i)}` : "img-unloaded";
       };
-      const t0 = performance.now();
       const tick = () => {
         const landed = document.querySelector('[data-testid="edge-peel"][data-landed]');
         if (landed) w.__frames.push(`landed 10=${pic("edge-peel-under")} 9=${pic("edge-peel-back")}`);
         else if (w.__frames.length > 0 || ["9", "٩"].includes(document.querySelector("header .numeric")?.textContent ?? ""))
           w.__frames.push(`live 10=${drawn(10)} 9=${drawn(9)}`);
-        if (performance.now() - t0 < 4000) requestAnimationFrame(tick);
+        // Until the test has read the frames, not a fixed 4 s from before the
+        // drag: in a slow Firefox the drag alone outlasted it, and the frames
+        // ended before the leaf was laid down (2 in 204, 2026-12-02).
+        if (!(w as unknown as { __stop?: boolean }).__stop) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
     });
@@ -233,7 +235,11 @@ test.describe("Hifth · lifting a page by its corner", () => {
     await expect(pageSvg(page, 10)).toBeVisible();
     await page.waitForTimeout(300);
 
-    const frames = await page.evaluate(() => (window as unknown as { __frames: string[] }).__frames);
+    const frames = await page.evaluate(() => {
+      const w = window as unknown as { __frames: string[]; __stop?: boolean };
+      w.__stop = true;
+      return w.__frames;
+    });
     expect(frames.some((f) => f.startsWith("landed")), "the leaf was never laid flat").toBe(true);
     const at = (b: number[]) => b.join(",");
     const bad = frames.filter((f) => {
@@ -242,6 +248,59 @@ test.describe("Hifth · lifting a page by its corner", () => {
       return f !== `live 10=svg@${at(leftDrawing)} 9=svg@${at(rightDrawing)}`;
     });
     expect(bad, "a frame after the release showed a blank or misplaced page").toEqual([]);
+  });
+
+  test.describe("when the new page is slow to draw", () => {
+    // A held-back download is only seen with the app's offline helper out of the way.
+    test.use({ serviceWorkers: "block" });
+
+    // Found 2026-12-02 in a slow Firefox: the laid-down leaf gave up after 1.5 s
+    // and lifted off a page whose drawing had not arrived, so the left page went
+    // blank for a moment. Page 10's drawing is held back here well past that.
+    test("the laid-down leaf stays until the page under it is drawn", async ({ page }) => {
+      let release!: () => void;
+      const gate = new Promise<void>((r) => (release = r));
+      await page.route(/\/assets\/pages\/hafs-kfqc\/10\.svg/, async (route) => {
+        // The drawing only; the leaf's own picture of the page loads as usual.
+        if (route.request().resourceType() === "fetch") await gate;
+        await route.continue();
+      });
+      await openAt8(page);
+      await page.evaluate(() => {
+        const w = window as unknown as { __blank: number; __stop?: boolean };
+        w.__blank = 0;
+        const tick = () => {
+          const turned = ["9", "٩"].includes(document.querySelector("header .numeric")?.textContent ?? "");
+          const leaf = document.querySelector('[data-testid="edge-peel"]');
+          const ten = [...document.querySelectorAll('svg[aria-labelledby="page-label-10"]')].some(
+            (e) => e.getBoundingClientRect().width > 0 && e.querySelector("path"),
+          );
+          if (turned && !leaf && !ten) w.__blank += 1;
+          if (!w.__stop) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+
+      const rail = await railBox(page, "left");
+      const y = rail.y + rail.height * 0.15;
+      await page.mouse.move(rail.x + 6, y);
+      await page.mouse.down();
+      for (let i = 1; i <= 5; i += 1) await page.mouse.move(rail.x + 6 + i * 40, y + i * 4);
+      await page.mouse.up();
+      await expect(page.locator(NUM)).toHaveText(pageNumber(9));
+      await page.waitForTimeout(2500);
+      await expect(peel(page), "the leaf lifted off before the page under it was drawn").toHaveCount(1);
+
+      release();
+      await expect(pageSvg(page, 10)).toBeVisible();
+      await expect(peel(page)).toHaveCount(0);
+      const blank = await page.evaluate(() => {
+        const w = window as unknown as { __blank: number; __stop?: boolean };
+        w.__stop = true;
+        return w.__blank;
+      });
+      expect(blank, "frames that showed the left page blank").toBe(0);
+    });
   });
 
   // Owner, 2026-09-28 (Firefox): the lifted corner poked out above the page and
@@ -355,7 +414,9 @@ test.describe("Hifth · lifting a page by its corner", () => {
     // And, as the owner asked of the hand's corner (#198), the leaf never stands
     // above or below the paper on its way over.
     const out = await page.evaluate(() => (window as unknown as { __out: number[] }).__out);
-    expect(out.length, "the flap was never measured").toBeGreaterThan(3);
+    // Every frame drawn is measured; a slow machine draws only two or three in
+    // the 420 ms turn (3 in 204, Firefox, 2026-12-02), and each still counts.
+    expect(out.length, "the flap was never measured").toBeGreaterThan(0);
     const worst = await page.evaluate(() => (window as unknown as { __worst?: string }).__worst ?? "");
     expect(Math.max(...out), `the turning leaf stood outside the paper: ${worst}`).toBeLessThan(1);
   });
@@ -567,7 +628,7 @@ test.describe("Hifth · the folded bookmark corner on the open book", () => {
   // sits in the flap's shadow, darker than the page, as a real dog-ear does.
   test("the page under a folded corner is shaded darker than the page", async ({ page }) => {
     await page.goto("/#/hafs-kfqc/p6?view=one");
-    await expect(page.locator('svg[aria-labelledby="page-label-6"]')).toBeVisible();
+    await expect(page.locator('svg[aria-labelledby="page-label-6"]')).toBeVisible({ timeout: 20_000 });
     await page.getByRole("button", { name: "Drop a bookmark on this page" }).first().click();
     const drawer = page.getByRole("dialog", { name: "Bookmark" });
     await drawer.getByRole("button", { name: "Save name" }).click();

@@ -21,6 +21,9 @@ anywhere else.
   it can only read the difference, never push. It fails if any part is not up to date.
 - An offline test fails if the settings file ever stops keeping sign-ups and the web door off,
   because a push from a file with the defaults in it is exactly what opened them.
+- 2026-11-28: the web door was off for the mailing list too, so the list could not work. It now
+  shows only the list's own section (`notify_api`), and the same test allows that one setting
+  and nothing wider: `docs/issues/notify-list-data-door.md`.
 
 **The rule for next time.** Never run `supabase config push` to preview without piping "n" into
 it (`printf 'n\nn\nn\nn\n' | supabase … config push`). An empty input is a yes. The leverage-qul

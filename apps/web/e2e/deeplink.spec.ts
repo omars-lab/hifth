@@ -48,6 +48,23 @@ test.describe("Hifth · cold deep links", () => {
     await expect(page.locator('svg[aria-labelledby="page-label-7"]:visible')).toHaveCount(0);
     await expect(headerPage(page)).toHaveText(pageNumber(19));
   });
+
+  test("a bare page link never fetches the page the app would boot on", async ({ page }) => {
+    // The stage used to start on page 7 and only move once the verse lookup
+    // loaded, so page 7 was fetched and could land late on the live leaf. On an
+    // iPad held sideways that showed page 7 twice for a frame (ipad.spec,
+    // pre-push 2026-12-02). A page link now opens on its own page from the start.
+    const asked: string[] = [];
+    page.on("request", (r) => {
+      if (/\/pages\/hafs-kfqc\/7\.svg$/.test(new URL(r.url()).pathname)) asked.push(r.url());
+    });
+    await page.goto("/#/hafs-kfqc/p19");
+    await expect(page.locator('svg[aria-labelledby="page-label-19"]:visible')).toBeVisible({
+      timeout: 20_000,
+    });
+    await page.waitForTimeout(1_000);
+    expect(asked, "requests for page 7's drawing").toEqual([]);
+  });
 });
 
 test.describe("Hifth · a verse wider than a phone", () => {

@@ -1341,6 +1341,17 @@ export const PageStage = forwardRef<PageStageHandle, PageStageProps>(function Pa
    * after its wait if a newer one has taken the next.
    */
   const relocateRef = useRef(0);
+  /*
+   * The last size asked of this stage from outside (a press of − or +), and
+   * which relocation number was current when it came. A landing that was asked
+   * for before that press keeps the size instead of resetting to fit: a reader
+   * who pressed + while a cold-opened `p7` was still loading saw 125% and then
+   * 100%, because the address's own landing on 7 came in after the press
+   * (new-layout e2e, "a size pressed before the page has finished loading",
+   * 2026-12-02). A move asked for after the press takes a newer number, so it
+   * still lands at fit.
+   */
+  const pressRef = useRef<{ z: number; ticket: number } | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   /*
    * Which page the error banner is about, when that is not the `page` prop.
@@ -2827,6 +2838,10 @@ export const PageStage = forwardRef<PageStageHandle, PageStageProps>(function Pa
    */
   const arrive = useCallback(
     (next: number, carry = false): void => {
+      // A size pressed after this landing was asked for is the reader's, and
+      // the reset to fit below would throw it away (`pressRef`).
+      const press = pressRef.current;
+      const kept = !carry && press && press.ticket === relocateRef.current ? press.z : 1;
       navigatedRef.current = true;
       cancelTween();
       setCurrentPage(next);
@@ -2836,6 +2851,7 @@ export const PageStage = forwardRef<PageStageHandle, PageStageProps>(function Pa
         openedZRef.current = view.current.z;
         onOpenedRef.current?.(view.current.z);
       }
+      if (kept !== 1) zoomToRef.current(kept);
       if (!carry && (coverTopRef.current !== null || coverSideRef.current !== null)) {
         cancelAnimationFrame(liftRaf.current);
         liftRaf.current = requestAnimationFrame(() => liftRef.current());
@@ -3396,7 +3412,12 @@ export const PageStage = forwardRef<PageStageHandle, PageStageProps>(function Pa
   const zoomToRef = useRef<(z: number, at?: number | null) => number>(() => view.current.z);
   zoomToRef.current = (z: number, at: number | null = null): number => {
     const layer = layerRef.current;
-    if (!layer) return view.current.z;
+    if (!layer) {
+      // Nothing to draw on yet. Before the first page lands, the press is
+      // held here and `arrive` applies it (`pressRef`).
+      if (!navigatedRef.current) view.current = { ...view.current, z: clampZoom(z, MIN_ZOOM, MAX_ZOOM) };
+      return view.current.z;
+    }
     // The same two things a wheel gesture used to do at its first event:
     // stop any tween that is still landing, and re-measure, because the box
     // may have changed since the last gesture (the spread toggle changes it
@@ -3433,7 +3454,9 @@ export const PageStage = forwardRef<PageStageHandle, PageStageProps>(function Pa
     ref,
     (): PageStageHandle => ({
       setZoom(z, at) {
-        return zoomToRef.current(z, at);
+        const applied = zoomToRef.current(z, at);
+        pressRef.current = { z: applied, ticket: relocateRef.current };
+        return applied;
       },
       zoomAnchorFor(z, verse) {
         const layer = layerRef.current;

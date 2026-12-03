@@ -5,6 +5,7 @@ import { VERSE_GESTURES_KEY } from "../src/verse-gestures";
 import { RUN_MARK_KEY } from "../src/run-mark";
 import { RUN_FOLLOW_KEY } from "../src/run-follow";
 import { fakePlayer } from "./player";
+import { quickClick } from "./quick-click";
 import { DESKTOP_QUERY } from "../src/useMediaQuery";
 
 /*
@@ -43,13 +44,17 @@ async function openWith(page: Page, choice: string | null): Promise<void> {
     [COACH_STORAGE_KEY, VERSE_GESTURES_KEY, choice] as const,
   );
   await page.goto("/#/hafs-kfqc/p7");
-  await expect(page.locator("svg[aria-labelledby='page-label-7']:visible")).toBeVisible();
+  // The first page's drawing is fetched on the first load; on a busy laptop
+  // Firefox drew it after the 5 s default (2026-12-02, 1 of 3 at four workers).
+  await expect(page.locator("svg[aria-labelledby='page-label-7']:visible")).toBeVisible({ timeout: 20_000 });
 }
 
 /** A finger (or a mouse button) that lets go at once. */
 async function tap(page: Page, isMobile: boolean, sel: string): Promise<void> {
   const at = await ayahTarget(page, sel);
   if (isMobile) await page.touchscreen.tap(at.x, at.y);
+  // The real mouse, not quickClick: a click sent from inside the page moves no
+  // focus, and the focus-ring test reads where a real click put it.
   else await page.mouse.click(at.x, at.y);
 }
 
@@ -335,7 +340,7 @@ test.describe("Hifth · holding the page's corners", () => {
     await open(page);
     const b = (await corner(page, "surah").boundingBox())!;
     if (isMobile) await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
-    else await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+    else await quickClick(page, { x: b.x + b.width / 2, y: b.y + b.height / 2 });
     await page.waitForTimeout(300);
     await expect(menu(page)).toHaveCount(0);
   });
