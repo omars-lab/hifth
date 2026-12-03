@@ -6785,13 +6785,14 @@
       "id": "notify-form-dead-end-while-closed",
       "source": {
         "file": "docs/design/hifth-app-site.md",
-        "item": "⑥"
+        "item": "㉒"
       },
-      "status": "open",
+      "status": "fixed",
+      "closedBy": "apps/landing/lib/notify.test.mjs",
       "severity": "risk",
       "owner": "agent",
       "feature": "hifth-app-site",
-      "note": "Found 2026-12-02, corrected the same day: the live form answers 'The list isn't open yet. Please try again in a few days.' It says that before it calls the database, because no mail sender is set up yet (notify-list-sender), so it stays true until both the sender and the database door (notify-list-data-door) are chosen and pushed, which may be weeks. The message sends people away with no other way to reach us, so their interest is lost. Stopgap: add 'or write to hello@hifth.app' to the 'not open yet' message, in English and Arabic. Test first: the form's handler, with no sender, answers 'not open yet' with the address. Ships as its own small change off main (the door's own PR is held for the owner's choice), and needs the owner's yes to upload. Not needed if the sender and the door land first."
+      "note": "Fixed 2026-12-03 in code and test: the 'not open yet' answer now ends 'or write to hello@hifth.app', in English and Arabic, on the page and in the form's answer. Readers see it from the next upload, which is the owner's yes. Found 2026-12-02, corrected the same day: the live form answers 'The list isn't open yet. Please try again in a few days.' It says that before it calls the database, because no mail sender is set up yet (notify-list-sender), so it stays true until both the sender and the database door (notify-list-data-door) are chosen and pushed, which may be weeks. The message sends people away with no other way to reach us, so their interest is lost. Stopgap: add 'or write to hello@hifth.app' to the 'not open yet' message, in English and Arabic. Test first: the form's handler, with no sender, answers 'not open yet' with the address. Ships as its own small change off main (the door's own PR is held for the owner's choice), and needs the owner's yes to upload. Not needed if the sender and the door land first."
     },
     {
       "id": "mail-sender-page-picture-first",

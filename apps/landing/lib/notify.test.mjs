@@ -178,6 +178,20 @@ test("with any setting missing, or no way to send the confirm email, it says the
   assert.equal(w.spamChecks.length, 0, "the spam token is not spent on a list that cannot confirm anyone");
 });
 
+// While the list is closed the form must not be a dead end: a reader who wanted to hear from us
+// is given an address to write to, in both languages, on the page and in the form's answer
+// (notify-form-dead-end-while-closed, 2026-12-03).
+test("while the list is closed, the answer gives an address to write to instead", async () => {
+  for (const lang of ["en", "ar"]) {
+    const w = world();
+    const json = await handleNotify(signup({ ...OK_FORM, lang }), ENV, { fetch: w.fetch, send: null });
+    assert.equal(json.status, 503);
+    assert.match((await json.json()).message, /hello@hifth\.app/, `${lang} form answer`);
+    const html = await handleNotify(signup({ ...OK_FORM, lang }, { json: false }), ENV, { fetch: w.fetch, send: null });
+    assert.match(await html.text(), /hello@hifth\.app/, `${lang} page`);
+  }
+});
+
 test("when the list is asleep or out of reach, it asks the reader to try later, and sends nothing", async () => {
   for (const list of ["asleep", "offline"]) {
     const { res, mail } = await signUp(OK_FORM, { w: world({ list }) });
@@ -348,7 +362,8 @@ test("an email is cleaned the same way every time", () => {
 // The Arabic front page sends lang=ar with the form (owner, 2026-11-12, the language bar), so
 // its reader is answered in Arabic, with scripts or without, and so are their links.
 
-const noEnglish = (html) => html.replace(/<[^>]*>/g, "").replace(/Hifth/g, "");
+// The contact address is the same in both languages, so it does not count as English.
+const noEnglish = (html) => html.replace(/<[^>]*>/g, "").replace(/Hifth/g, "").replace(/hello@hifth\.app/g, "");
 
 test("a sign-up from the Arabic page is answered in Arabic, and its confirm link stays Arabic", async () => {
   const { res, w, mail } = await signUp({ ...OK_FORM, lang: "ar" });
@@ -380,7 +395,7 @@ test("every answer has an Arabic copy", async () => {
   ];
   for (const [env, fields, w = world()] of cases) {
     const { res } = await signUp({ ...fields, lang: "ar" }, { env, w });
-    assert.doesNotMatch((await res.json()).message, /[A-Za-z]/, JSON.stringify(fields));
+    assert.doesNotMatch(noEnglish((await res.json()).message), /[A-Za-z]/, JSON.stringify(fields));
   }
   for (const [handle, at] of [[handleConfirm, confirmAt], [handleUnsubscribe, leaveAt]]) {
     for (const method of ["GET", "POST"]) {
