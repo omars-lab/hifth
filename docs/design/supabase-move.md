@@ -269,6 +269,13 @@ two-reader test per table, before the first tester signs in. The owner chose B o
 was built and merged in pull request #672, and what is left for the owner is ⑦. Nothing changes
 on the live database until the owner checks and pushes the database changes (⑦, step 1).
 
+**The tests that prove it now run on every push that touches the database (2026-12-02).** There
+are 53 of them, run against the local copy of the database: each key and each tool login reaches
+only its own tables, and every new table starts closed. Until then they ran only by hand, and the
+first run that day failed, because the local copy had never been given the two newest database
+changes. Now a push that changes anything under the database folder brings the local copy up to
+date, then runs them, and refuses with the command to run if the copy is not started.
+
 ### ⑦ What is left for you to do, so each tool uses its own login and the saved owner password can go? · **open**
 
 The code is built (pull request #672, 2026-12-01): each laptop tool now signs in as a narrow
@@ -300,3 +307,17 @@ can no longer read the list of people waiting for the app.
 
 **Until it is done:** the tools that need the database stop and say which address is missing; the
 website and the app are not affected.
+
+### ⑧ Would we notice if a tool login were given more on the live database than it should have? · **open**
+
+The tests in ⑥ prove each login's rights on the local copy, built from our own database changes.
+The store check reads the live database, but it only asks whether the tables are closed to the
+public keys. It never lists what the four logins can reach there. So a right given on the live
+database some other way, such as a line typed into the dashboard's SQL editor, would go unseen.
+
+**What would answer it:** a line in the store check that lists each login's rights on the live
+database and compares them with the list the local tests expect. It should fail on any difference.
+It matters once the logins are switched on (⑦, step 2).
+
+**What it changes for a hafiz:** nothing they can see. It keeps the list of people waiting for the
+app from being opened up later without anyone noticing.

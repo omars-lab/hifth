@@ -433,6 +433,9 @@ e2e-port-free: ## Is anything already on the ports the browser tests serve the a
 
 .PHONY: pre-push-checks
 pre-push-checks: e2e-port-free commit-labels secrets-history checks-fast ## The checks a push that sends code must pass
+	@# The database's access tests, only when the branch changes supabase/;
+	@# they need the local copy up and refuse, saying so, when it is not.
+	$(MAKE) -s db-tests-before-push
 	$(MAKE) etl-check
 	$(PNPM) audit:corpus
 	$(PNPM) gate:assets
@@ -961,8 +964,12 @@ hifth-app-turnstile: ## Does hifth.app's spam-check widget exist? Prints its pub
 # SUPABASE_WORKDIR (the deploy-site skill says how).
 SUPABASE_WORKDIR ?= .
 .PHONY: notify-db-test
-notify-db-test: ## Check the sign-up list's database rules against the local Supabase copy (supabase start first)
-	@supabase --workdir $(SUPABASE_WORKDIR) test db
+notify-db-test: ## Check who can reach what in the database, on the local Supabase copy (supabase start first); brings the copy up to date first
+	@SUPABASE_WORKDIR=$(SUPABASE_WORKDIR) node scripts/db-tests-before-push.mjs --always
+
+.PHONY: db-tests-before-push
+db-tests-before-push: ## The same database access tests, run by the push when the branch changes anything under supabase/
+	@SUPABASE_WORKDIR=$(SUPABASE_WORKDIR) node scripts/db-tests-before-push.mjs
 
 .PHONY: hifth-app-tidy-try
 hifth-app-tidy-try: ## Run the list's daily tidy once on this laptop, against the local Supabase copy, and say how many it removed; nothing reaches Cloudflare

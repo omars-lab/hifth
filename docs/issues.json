@@ -7136,6 +7136,33 @@
       "launch": true
     },
     {
+      "id": "database-access-tests-run-on-push",
+      "source": {
+        "file": "docs/design/supabase-move.md",
+        "item": "⑥"
+      },
+      "status": "fixed",
+      "closedBy": "scripts/db-tests-before-push.test.mjs",
+      "severity": "risk",
+      "owner": "agent",
+      "launch": true,
+      "note": "Fixed 2026-12-02. The database's own access tests (each key and each tool login reaches only what its job needs; 53 checks) ran only by hand, and that day's first run failed: the local copy had never been given the two newest database changes, so the logins they check did not exist there. Now the push runs them whenever the branch changes anything under supabase/, after bringing the local copy up to date, and refuses with the command to run when the local copy is not up. The database tool prints the live project's id on every run; the check blanks it. make notify-db-test runs the same by hand.",
+      "useCase": "sign-in-so-my-marks-follow-me"
+    },
+    {
+      "id": "live-tool-login-rights-unchecked",
+      "source": {
+        "file": "docs/design/supabase-move.md",
+        "item": "⑧"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "launch": true,
+      "note": "The live check of the database (the posture check) says whether tables are closed to the keys, but not what the four tool logins (library loader, library reader, list counter, list backup) can reach on the live database. The local tests prove it on a copy; a right given on the live database some other way (a hand-typed grant in the web editor) would go unseen. Add a posture line that lists each login's rights on the live database and compares them with the expected list in supabase/tests/logins.test.sql. Matters once the owner turns the logins on (database-tool-logins-owner-steps, step 2).",
+      "useCase": "sign-in-so-my-marks-follow-me"
+    },
+    {
       "id": "hifth-app-dev-sidebar",
       "source": {
         "file": "docs/design/hifth-app-site.md",
