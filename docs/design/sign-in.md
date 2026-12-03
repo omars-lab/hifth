@@ -380,6 +380,8 @@ The notify list's server code calls Supabase's data door with the public key, bu
 
 **Seen live 2026-12-01: it does not work there either.** The list is installed on the live project, but the Data API is off there, as the settings file says. Asking it for a function that does not exist gets 503 instead of "no such function", so the form could not keep a sign-up even once it opens. (Today a visitor sees "not open yet", because no mail sender is chosen; that is checked before the database is called. Corrected 2026-12-02.) `make hifth-app-list-door` checks this without reading or writing anything. It stays blocked on the owner's pick on the list's decision page, which on 2026-12-02 took in this session's two extra ways too: the web door for the whole database, and moving the list into Cloudflare's own database.
 
+**Picked 2026-12-02: A**, the web door on but showing only the list's four functions, tried from outside with the site's public key on every database change and from the store check. It now waits on the owner pushing the change and the door setting to the live project.
+
 ### ⑧ Is the Sign in with Apple key file made and saved on Cloudflare? · **answered**
 
 **Settled 2026-11-18 by the owner: yes.** Step 12. The owner made the key on Apple's site, the file was moved to its own folder outside the repo and made readable by its owner only, and the owner's save sent the key, its ID and the team ID to hifth.app's Cloudflare project as secrets. The check printed "set" for all three. The live site uses them from its first upload; until then sign-in stays off there. It is a different key from the App Store Connect one. Deleting an account needs it to cut the link with Apple, and Apple's review requires deleting an account.

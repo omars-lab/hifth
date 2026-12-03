@@ -117,13 +117,14 @@ off, a local stand-in) and does not drift to other goals while it waits.
 
 ### What comes next, in order
 
-1. **Let the list reach its database** (`notify-list-data-door`, the owner's pick). Checked
+1. **Let the list reach its database** (`notify-list-data-door`; the owner picked A on 2026-12-02). Checked
    2026-11-28: as checked in, every sign-up fails, because the web door into the database is off
    and the list's functions sit where the store check keeps closed; seen live 2026-12-01 (the door
    answers "not available", `make hifth-app-list-door`). Fix A is built and tried on a local copy
    (pull request #663): the door shows only the list's own four functions, moved in a new database
-   change that runs after the two pushed since. It waits on the owner choosing among six options
-   (A recommended); then the owner pushes that change and the settings. The form also needs a mail
+   change that runs after the two pushed since. Since 2026-12-02 an outside test tries that door
+   with the site's public key on every database change, and on the live project from
+   `make qul-store-check`. It waits on the owner pushing that change and the door setting. The form also needs a mail
    sender (`notify-list-sender`): with none set up, it says "not open yet" before it reaches the
    database, so a test sign-up shows it works only once both are in.
 2. **The list goes live** (`notify-list-not-live`, the owner's). One sign-up with a throwaway
@@ -180,9 +181,9 @@ Most work freed first.
    - the list's address, its public key and the site's key: saved and sent 2026-11-30 on the
      owner's yes; live since that day's upload.
 2. How the list reaches its database (decision `notify-list-data-door`, page
-   `docs/design/notify-list-data-door.md`): A, built and recommended (pull request #663), or
-   one of five others. Until it is settled and pushed, and a sender is chosen, no sign-up can be
-   kept, whatever the settings above say.
+   `docs/design/notify-list-data-door.md`): **picked A, 2026-12-02**. Left: the owner pushes the
+   new database change and switches the live web door on for the list's section only, then runs
+   `make qul-store-check`. Until that is pushed, and a sender is chosen, no sign-up can be kept.
 3. The OK to deploy the clean-up job, with its three secrets.
 4. The DMARC record.
 

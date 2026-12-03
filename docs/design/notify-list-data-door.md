@@ -1,7 +1,17 @@
 # How should the notify list reach its database, now that the way it was built cannot work?
 
-**Status: open**, waiting on the owner. Written 2026-11-28. Merged on 2026-12-02 with a second
-page another session drew on the same question, keeping every option from both.
+**Status: decided, A**, by the owner on 2026-12-02. Written 2026-11-28. Merged on 2026-12-02 with
+a second page another session drew on the same question, keeping every option from both.
+
+> [!note] How it was picked
+> The owner answered a three-way question in a chat session, not this page: switch the web door on
+> showing only the list's functions, tested from outside on every commit that touches the database
+> (this page's **A**); keep the door shut and relay through Cloudflare (**C**); or move the list to
+> Cloudflare's own database (**F**). They picked the first. Options **B** (a project of its own),
+> **D** (leave it) and **E** (the whole database) were not put to them in that question. The
+> outside test that came with the pick tries the door with the site's public key, the way a
+> visitor's browser would: only the four functions answer, every other section and every table
+> refuses.
 
 > [!tip] The short version
 > The "tell me when the Mac app is out" form talks to its database through Supabase's web door.

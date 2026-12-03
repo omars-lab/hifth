@@ -1,7 +1,8 @@
 # The notify list could not reach its database
 
-**Found 2026-11-28. Fix built and tried locally; which fix ships is the owner's call
-(decision `notify-list-data-door`, page `docs/design/notify-list-data-door.md`).**
+**Found 2026-11-28. Fix built and tried locally. The owner picked A on 2026-12-02
+(decision `notify-list-data-door`, page `docs/design/notify-list-data-door.md`); it waits on
+their push to the live project.**
 
 ## What was wrong
 
@@ -76,11 +77,34 @@ function checking its own key, not from the door. This was only seen locally and
 on the real project. Either way, such a caller gets only the public role's rights, which anyone
 already has from the key in the page, so it opens nothing new.
 
+## Tested from outside (2026-12-02)
+
+The owner asked for the door to be tried the way an outsider would, with Supabase's own web calls
+and the site's public key, and for that to run whenever the database changes. `scripts/db-front-door.mjs`
+does it: the key must see exactly the four functions in the list's own section, every other
+section (the library's, the list's tables, GraphQL's) must answer "not served", every table must
+refuse a read and a write, and each function must say "not allowed" to a wrong list key. A door
+it cannot reach is a failure. It runs after the database's own tests on each commit and push that
+touches `supabase/`, and read-only on the live project from `make qul-store-check`.
+
+It went red for the right reason three ways on a local copy: a library table granted to the
+public key, a table added to the list's section and granted, and the settings widened to serve
+the library's section too.
+
+A first draft served the whole default section and tested that, before it was noticed that the
+narrow door, A, was already built here. The draft's settings were undone before any commit; only
+the test carried over, rewritten for one section.
+
+**A local copy made before this change will not start** once the settings serve the new section,
+because the copy keeps its old database and the section is not in it yet (the web interface
+answers 503, "schema notify_api does not exist"). Either `supabase db reset` (rebuilds it, losing
+local rows), or keep the rows: set `[api] enabled = false` for one `supabase start`, run
+`supabase migration up --local`, put the setting back, and restart.
+
 ## What is still open
 
-- The owner picks A, B (a project of its own) or C (a direct connection from Cloudflare). If not
-  A, this change is reworked before it merges.
-- If A: the owner pushes the new database change and the door setting to the real project, then
+- The owner pushes the new database change and the door setting to the real project, runs
+  `make qul-store-check` (which now also tries the door from outside, reading only), then
   one real sign-up (`notify-list-not-live`). The site is live, so until then every sign-up fails.
 - A free project pauses after a week with no use, and once paused for 90 days it can no longer be
   woken from the dashboard. Option A's daily clean-up would keep it awake.

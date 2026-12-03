@@ -2179,7 +2179,7 @@
     {
       "id": "notify-list-data-door",
       "question": "How should the notify list reach its database, now that the way it was built cannot work?",
-      "status": "open",
+      "status": "decided",
       "options": [
         {
           "id": "A",
@@ -2215,7 +2215,10 @@
         "qul-store-purpose",
         "hifth-app-site",
         "notify-list-sender"
-      ]
+      ],
+      "decided": "A",
+      "by": "omar",
+      "date": "2026-12-02"
     },
     {
       "id": "notify-list-sender",

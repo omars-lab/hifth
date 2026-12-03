@@ -31,11 +31,23 @@ th { background: var(--code); }
 <body>
 <main>
 <h1>How should the notify list reach its database, now that the way it was built cannot work?</h1>
-<p><strong>Status: open</strong>, waiting on the owner. Written 2026-11-28. Merged on 2026-12-02 with a second
-page another session drew on the same question, keeping every option from both.</p>
-<aside class="callout tip"><p class="callout-title">The short version</p>
+<p><strong>Status: decided, A</strong>, by the owner on 2026-12-02. Written 2026-11-28. Merged on 2026-12-02 with
+a second page another session drew on the same question, keeping every option from both.</p>
+<aside class="callout note"><p class="callout-title">How it was picked</p>
 
-<p>The &quot;tell me when the Mac app is out&quot; form talks to its database through Supabase&#39;s web door.
+<p>The owner answered a three-way question in a chat session, not this page: switch the web door on
+showing only the list&#39;s functions, tested from outside on every commit that touches the database
+(this page&#39;s <strong>A</strong>); keep the door shut and relay through Cloudflare (<strong>C</strong>); or move the list to
+Cloudflare&#39;s own database (<strong>F</strong>). They picked the first. Options <strong>B</strong> (a project of its own),
+<strong>D</strong> (leave it) and <strong>E</strong> (the whole database) were not put to them in that question. The
+outside test that came with the pick tries the door with the site&#39;s public key, the way a
+visitor&#39;s browser would: only the four functions answer, every other section and every table
+refuses.</p>
+</aside>
+
+<blockquote>
+<p>[!tip] The short version
+The &quot;tell me when the Mac app is out&quot; form talks to its database through Supabase&#39;s web door.
 Our settings keep that door shut, to protect the outside library&#39;s copy, which shares the same
 database. So no sign-up can be saved.
 The recommended fix, <strong>A</strong>, opens the door but shows only one small section of the database.
@@ -46,8 +58,7 @@ one was refused.
 with a password of its own. Pick C if Supabase&#39;s hosted project will not show only that one
 section.
 It is your call because it opens a door that you approved keeping shut.</p>
-</aside>
-
+</blockquote>
 <p><strong>What a visitor sees today.</strong> The live form answers &quot;The list isn&#39;t open yet. Please try again in
 a few days.&quot; It says that before it ever calls the database, because no mail sender is set up yet
 (the sender is its own open decision). So the list needs two things to open: a way to reach the
