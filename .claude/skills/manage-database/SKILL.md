@@ -38,6 +38,8 @@ flowchart TD
 |---|---|---|---|
 | `scripts/check-supabase-profile.mjs` | Checks the tool is installed, the profile file is there, the hifth login reaches exactly one project named hifth.app, and no token in the shell overrides it. Says which projects the default login reaches. Prints names and states only. Exit 0 right, 1 wrong or missing login, 2 tool or profile file missing. | Before any database work, and whenever a command answers with the wrong projects | `node .claude/skills/manage-database/scripts/check-supabase-profile.mjs` |
 | `scripts/check-supabase-profile.test.mjs` | Offline tests: only names and states survive the project list, a wrong account is refused, the login line names the profile | Runs in `pnpm test:scripts` | `node --test .claude/skills/manage-database/scripts/check-supabase-profile.test.mjs` |
+| `scripts/db-login-enable.mjs` | Turns a tool's own login on with a new password and saves its address, never shown: only the password's SCRAM check value reaches the database, the address goes to `.env` on stdin and is encrypted. Writes to the live database. | Once per login after the migration is pushed, or to give a login a new password; owner's yes first | `make db-login-enable LOGIN=all` |
+| `scripts/db-login-enable.test.mjs` | Offline tests: the check value reproduces the published SCRAM example (RFC 7677), the statement never holds the password, only the four tool logins are accepted | Runs in `pnpm test:scripts` | `node --test .claude/skills/manage-database/scripts/db-login-enable.test.mjs` |
 
 ## Which account is which
 
@@ -111,7 +113,17 @@ to hold and is never printed. Why: `docs/design/database-row-security.md`.
 
 ## Turn on a tool's login
 
-Owner only, once per login, after the migration is pushed:
+Once per login, after the migration is pushed, with the owner's yes (it writes to the live
+database):
+
+`make db-login-enable LOGIN=all` (or one of `loader`, `reader`, `counter`, `backup`). For each
+login it makes a new random password in memory, sends the live database only its SCRAM check value
+(the salted one-way form Postgres stores), and saves the address to `.env` on the save command's
+stdin, then encrypts it. No password is printed, written to a file or put on a command line.
+Running it again gives that login a new password. Then `make db-logins-check` and
+`make qul-store-check`. Script and tests: `scripts/db-login-enable.mjs` in this skill's folder.
+
+The dashboard route, if that command cannot reach the project:
 
 1. Supabase dashboard → the hifth project → **SQL editor**:
    `alter role qul_reader login password '<a new long password>';` (one line per login).
