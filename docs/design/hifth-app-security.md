@@ -88,6 +88,9 @@ Two rules hold across all of them:
 
 ## Who can read the list, add to it, or delete from it?
 
+Every test that proves this, when each one runs and what is still open, is in
+[access-testing.md](access-testing.md).
+
 - **Read it:** only someone with the database password, which is the owner. The table sits in its
   own corner of the database that the internet-facing door doesn't serve, and every right on it
   is taken away from the public roles. Tried on a local copy on 2026-11-28: asking the door for
