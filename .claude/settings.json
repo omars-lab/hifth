@@ -93,7 +93,20 @@
       "Bash(make cf-tokens)",
       "Bash(make cf-zone)",
       "Bash(make env-keys-status)",
-      "Bash(make env-check-staged)"
+      "Bash(make env-check-staged)",
+      "Bash(make qul-store-check)",
+      "Bash(make db-front-door-live)",
+      "Bash(make db-logins-check)",
+      "Bash(make db-tests-before-push)",
+      "Bash(make notify-db-test)",
+      "Bash(make env-bootstrap)",
+      "Bash(supabase --profile ~/.supabase/profiles/hifth.yaml migration list --remote)",
+      "Bash(supabase --profile ~/.supabase/profiles/hifth.yaml config diff)",
+      "Bash(supabase --profile ~/.supabase/profiles/hifth.yaml db push --remote --dry-run)"
+    ],
+    "ask": [
+      "Bash(supabase --profile ~/.supabase/profiles/hifth.yaml db push --remote --yes:*)",
+      "Bash(supabase --profile ~/.supabase/profiles/hifth.yaml config push:*)"
     ]
   }
 }
