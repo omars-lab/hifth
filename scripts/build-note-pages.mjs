@@ -10,7 +10,7 @@
  *
  * A note's Mermaid diagrams are drawn to inline SVG here, at build time, in a headless browser
  * (the same way scripts/render-diagrams.mjs draws the field guide's), because the site blocks
- * every outside script. The note's first Obsidian callout becomes a plain highlighted box.
+ * every outside script. Each of the note's Obsidian callouts becomes a plain highlighted box.
  *
  * Usage: node scripts/build-note-pages.mjs
  */
@@ -18,6 +18,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { ROOT } from "./code-pointers.mjs";
+import { calloutsToBoxes } from "./note-callouts.mjs";
 
 /** Each note, with the short name its browser tab shows. */
 const NOTES = [
@@ -71,11 +72,8 @@ async function build({ name, tab }) {
     return `\n<div data-diagram="${diagrams.length - 1}"></div>\n`;
   });
 
-  // The callout: "> [!tip] Title" then "> lines" becomes a highlighted box.
-  md = md.replace(/^> \[!(\w+)\] (.*)\n((?:>.*\n)*)/m, (_, kind, title, body) => {
-    const inner = body.replace(/^> ?/gm, "");
-    return `<aside class="callout ${kind}"><p class="callout-title">${title}</p>\n\n${inner}\n</aside>\n`;
-  });
+  // Each callout: "> [!tip] Title" then "> lines" becomes a highlighted box.
+  md = calloutsToBoxes(md);
 
   let html = marked.parse(md, { gfm: true });
   // The mailing list's diagrams keep their old ids, so its page rebuilds byte for byte.
@@ -106,7 +104,7 @@ main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
 h1 { font-size: 1.6rem; line-height: 1.25; }
 h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
 h3 { font-size: 1.05rem; margin-top: 1.6rem; }
-a { color: var(--link); }
+a { color: var(--link); overflow-wrap: anywhere; }
 code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; }
 .callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
 .callout-title { font-weight: 700; margin-bottom: 0; }
@@ -115,7 +113,7 @@ table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
 th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
 th { background: var(--code); }
 .diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
-.diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 520px !important; height: auto; }
+.diagram svg { display: block; margin: 0 auto; height: auto; }
 </style>
 </head>
 <body>

@@ -53,6 +53,9 @@ your head.
   off.
 - **Look at the real thing.** Open the app on the device it is for (and in Firefox, the owner's
   browser) before calling a change done. A picture settles what reading the code only guesses.
+- **Draw it, then cut the words the drawing says.** Where a page explains how things connect,
+  what breaks or how options differ, lead with a simple Mermaid diagram, then delete every
+  sentence the diagram already says. What is left folds under it. (Owner, 2026-12-03.)
 - **Every fault found makes the walk checklist longer**, so the next walk looks for it on
   purpose (the walk-app skill).
 - **Write it down where it lives, the same turn.** A choice goes in the decision index, open
@@ -121,6 +124,13 @@ never opened this repository.** Concretely:
   the order or the branches matter, draw a Mermaid diagram instead of paragraphs describing
   it. (Omar, 2026-09-28: the checks guide was "a huge wall of text"; "a simple guide … where
   we still cover everything but with minimalistic, proper explanation".)
+- **A picture first, and the words it explains go.** It is not enough to add a diagram beside
+  the paragraphs: once a diagram shows how a thing is wired, what broke, or how two options
+  differ, the sentences saying the same thing are deleted, and only what no picture can carry
+  (dates, links, the reasons behind a pick) stays, folded. Before publishing a page, ask of
+  each paragraph: does a diagram above already say this? If so, it goes. (Omar, 2026-12-03, on
+  the notify-list database page: "way to wordy … pictures speak a thousand words, what words
+  can we remove that the picture explains?", then "that should be a tenet".)
 
 - **If the difference is felt, it is built, not drawn.** Some options differ in something a
   still picture cannot carry — a snap when you let go of a control, a printed line that tilts

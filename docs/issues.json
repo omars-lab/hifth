@@ -6794,6 +6794,20 @@
       "note": "Found 2026-12-02, corrected the same day: the live form answers 'The list isn't open yet. Please try again in a few days.' It says that before it calls the database, because no mail sender is set up yet (notify-list-sender), so it stays true until both the sender and the database door (notify-list-data-door) are chosen and pushed, which may be weeks. The message sends people away with no other way to reach us, so their interest is lost. Stopgap: add 'or write to hello@hifth.app' to the 'not open yet' message, in English and Arabic. Test first: the form's handler, with no sender, answers 'not open yet' with the address. Ships as its own small change off main (the door's own PR is held for the owner's choice), and needs the owner's yes to upload. Not needed if the sender and the door land first."
     },
     {
+      "id": "mail-sender-page-picture-first",
+      "source": {
+        "file": "docs/design/hifth-app-mailing-list.md",
+        "item": "⑧"
+      },
+      "status": "fixed",
+      "severity": "defect",
+      "owner": "agent",
+      "feature": "hifth-app-site",
+      "site": true,
+      "closedBy": "scripts/note-callouts.test.mjs",
+      "note": "Found 2026-12-03: the page the owner decides the mail sender on (notify-list-sender, the next call between the list and going live) is about 220 lines of prose, the same fault the owner commented on for the database-door page ('way too wordy … what words can we remove that the picture explains?'). Give it the same shape: the question, one diagram of how a sign-up becomes an email, one small diagram per leading sender, a short table, what is left, and every long section folded. Same builder, so the diagram and link tests already cover it. Fixed 2026-12-03: the page leads with the question, a diagram for A and one for C, a five-row table and the owner's steps, and folds the rest (3,731 words before the first fold, now 461). A test now holds every note page to a diagram before its first fold and at most 600 words there; it failed on the old page."
+    },
+    {
       "id": "carry-leaves-settings-behind",
       "source": {
         "file": "docs/design/hifth-app-site.md",
