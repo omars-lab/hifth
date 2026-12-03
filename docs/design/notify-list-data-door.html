@@ -45,9 +45,9 @@ visitor&#39;s browser would: only the four functions answer, every other section
 refuses.</p>
 </aside>
 
-<blockquote>
-<p>[!tip] The short version
-The &quot;tell me when the Mac app is out&quot; form talks to its database through Supabase&#39;s web door.
+<aside class="callout tip"><p class="callout-title">The short version</p>
+
+<p>The &quot;tell me when the Mac app is out&quot; form talks to its database through Supabase&#39;s web door.
 Our settings keep that door shut, to protect the outside library&#39;s copy, which shares the same
 database. So no sign-up can be saved.
 The recommended fix, <strong>A</strong>, opens the door but shows only one small section of the database.
@@ -58,7 +58,8 @@ one was refused.
 with a password of its own. Pick C if Supabase&#39;s hosted project will not show only that one
 section.
 It is your call because it opens a door that you approved keeping shut.</p>
-</blockquote>
+</aside>
+
 <p><strong>What a visitor sees today.</strong> The live form answers &quot;The list isn&#39;t open yet. Please try again in
 a few days.&quot; It says that before it ever calls the database, because no mail sender is set up yet
 (the sender is its own open decision). So the list needs two things to open: a way to reach the

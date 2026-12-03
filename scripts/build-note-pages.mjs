@@ -10,7 +10,7 @@
  *
  * A note's Mermaid diagrams are drawn to inline SVG here, at build time, in a headless browser
  * (the same way scripts/render-diagrams.mjs draws the field guide's), because the site blocks
- * every outside script. The note's first Obsidian callout becomes a plain highlighted box.
+ * every outside script. Each of the note's Obsidian callouts becomes a plain highlighted box.
  *
  * Usage: node scripts/build-note-pages.mjs
  */
@@ -18,6 +18,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { ROOT } from "./code-pointers.mjs";
+import { calloutsToBoxes } from "./note-callouts.mjs";
 
 /** Each note, with the short name its browser tab shows. */
 const NOTES = [
@@ -71,11 +72,8 @@ async function build({ name, tab }) {
     return `\n<div data-diagram="${diagrams.length - 1}"></div>\n`;
   });
 
-  // The callout: "> [!tip] Title" then "> lines" becomes a highlighted box.
-  md = md.replace(/^> \[!(\w+)\] (.*)\n((?:>.*\n)*)/m, (_, kind, title, body) => {
-    const inner = body.replace(/^> ?/gm, "");
-    return `<aside class="callout ${kind}"><p class="callout-title">${title}</p>\n\n${inner}\n</aside>\n`;
-  });
+  // Each callout: "> [!tip] Title" then "> lines" becomes a highlighted box.
+  md = calloutsToBoxes(md);
 
   let html = marked.parse(md, { gfm: true });
   // The mailing list's diagrams keep their old ids, so its page rebuilds byte for byte.
