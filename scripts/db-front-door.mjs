@@ -108,7 +108,7 @@ export function judgeDoorOpen(status, body) {
   if (body?.code === "PGRST202")
     return "the door serves notify_api but the function is missing: push the database change that adds it (supabase db push)";
   if (body?.code === "PGRST002")
-    return `the web interface is on but cannot read the database's layout (status ${status}, PGRST002): wait a minute and run this again; if it stays, a section it serves is missing or its login cannot use it (check supabase/config.toml [api] schemas and extra_search_path against the live database)`;
+    return `the web interface is on but cannot read the database's layout (status ${status}, PGRST002): wait a minute and run this again; if it stays, read why in the door's own log with make db-door-log (a section it serves may be missing, or it may still be running old settings)`;
   const said = body?.code ? ` (${body.code}: ${body.message ?? "no message"})` : "";
   return `the web interface looks switched off or unreachable (status ${status})${said}: switch it on in the project's settings, serving notify_api only, then run this again`;
 }

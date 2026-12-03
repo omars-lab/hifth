@@ -115,6 +115,7 @@ test("a door that is off or does not serve the list's section stops the run with
   // not be told to "switch it on", which it already is.
   assert.match(judgeDoorOpen(503, { code: "PGRST002", message: "Could not query the database for the schema cache. Retrying." }), /cannot read the database's layout/);
   assert.doesNotMatch(judgeDoorOpen(503, { code: "PGRST002" }), /switched off/);
+  assert.match(judgeDoorOpen(503, { code: "PGRST002" }), /make db-door-log/, "the door's own log says why; the line names the command that reads it");
   // Any other refusal names the code and the door's own words, so the line says what it met.
   assert.match(judgeDoorOpen(500, { code: "PGRST999", message: "something new" }), /PGRST999.*something new/);
 });

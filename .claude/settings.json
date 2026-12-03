@@ -100,6 +100,7 @@
       "Bash(make db-tests-before-push)",
       "Bash(make notify-db-test)",
       "Bash(make env-bootstrap)",
+      "Bash(make db-door-log)",
       "Bash(supabase --profile ~/.supabase/profiles/hifth.yaml migration list --remote)",
       "Bash(supabase --profile ~/.supabase/profiles/hifth.yaml config diff)",
       "Bash(supabase --profile ~/.supabase/profiles/hifth.yaml db push --remote --dry-run)"

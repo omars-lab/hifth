@@ -928,6 +928,10 @@ db-logins-check: ## Does each laptop tool's own database login let it in? One wo
 db-login-enable: ## Turn a tool's database login on with a new password and save its address, never shown: LOGIN=all|loader|reader|counter|backup. Writes to the live database; owner's yes first
 	@node .claude/skills/manage-database/scripts/db-login-enable.mjs $(LOGIN)
 
+.PHONY: db-door-log
+db-door-log: ## Read the live web door's own log, each kind of line once, ids and addresses blanked; reading only: SINCE=2h
+	@node .claude/skills/manage-database/scripts/db-door-log.mjs $(SINCE)
+
 hifth-app-apple-key: ## Are the Sign in with Apple key, its id and the team id saved on hifth.app's Cloudflare project? Prints set or not set only. ARGS="--save <AuthKey_<id>.p8>" (owner, own terminal) sends them
 	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/apple-sign-in-key.mjs $(ARGS)
 
