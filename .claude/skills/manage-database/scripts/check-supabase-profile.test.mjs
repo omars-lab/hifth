@@ -21,6 +21,14 @@ test("only the name and the state are kept from the project list", () => {
   assert.ok(!JSON.stringify(read).includes("made-up"));
 });
 
+// Newer tools (seen 2026-12-03) wrap the list: {"projects": [...], "message": "..."}. The check
+// read that as "not a list" and called a good login broken.
+test("the newer wrapped answer is read the same as a bare list", () => {
+  const read = namesFrom(JSON.stringify({ projects: [row(PROJECT_NAME)], message: "made-up-ref" }));
+  assert.deepEqual(read, { projects: [{ name: PROJECT_NAME, status: "ACTIVE_HEALTHY" }] });
+  assert.ok(!JSON.stringify(read).includes("made-up"));
+});
+
 test("an answer that is not a list is refused, never printed", () => {
   assert.ok(namesFrom("not json").error);
   assert.ok(namesFrom(JSON.stringify({ message: "made-up-ref" })).error);

@@ -36,6 +36,8 @@ export function namesFrom(stdout) {
   } catch {
     return { error: "the project list was not readable" };
   }
+  // Newer tools wrap the list as {"projects": [...], "message": "..."}; older ones send it bare.
+  if (list && !Array.isArray(list) && Array.isArray(list.projects)) list = list.projects;
   if (!Array.isArray(list)) return { error: "the project list was not a list" };
   return {
     projects: list.map((p) => ({
