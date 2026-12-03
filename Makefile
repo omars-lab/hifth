@@ -396,6 +396,9 @@ pre-commit: secrets-staged env-check-staged checks-fast ## Everything checked be
 	@if git diff --cached --name-only | grep -q '^apps/web/public/assets/'; then \
 	  $(PNPM) gate:assets && $(PNPM) gate:pages; \
 	fi
+	@# Who can reach what in the database, when the commit touches supabase/:
+	@# its own tests, then the public door tried from outside. Needs the local copy.
+	@SUPABASE_WORKDIR=$(SUPABASE_WORKDIR) node scripts/db-tests-before-push.mjs --staged
 
 .PHONY: pre-push
 pre-push: ## Everything checked before each push — the pre-push hook runs exactly this
@@ -964,11 +967,11 @@ hifth-app-turnstile: ## Does hifth.app's spam-check widget exist? Prints its pub
 # SUPABASE_WORKDIR (the deploy-site skill says how).
 SUPABASE_WORKDIR ?= .
 .PHONY: notify-db-test
-notify-db-test: ## Check who can reach what in the database, on the local Supabase copy (supabase start first); brings the copy up to date first
+notify-db-test: ## Check who can reach what in the database, on the local Supabase copy (supabase start first): its own tests, then the public door from outside
 	@SUPABASE_WORKDIR=$(SUPABASE_WORKDIR) node scripts/db-tests-before-push.mjs --always
 
 .PHONY: db-tests-before-push
-db-tests-before-push: ## The same database access tests, run by the push when the branch changes anything under supabase/
+db-tests-before-push: ## The same database access tests, run by the commit and the push when they change anything under supabase/
 	@SUPABASE_WORKDIR=$(SUPABASE_WORKDIR) node scripts/db-tests-before-push.mjs
 
 .PHONY: hifth-app-tidy-try

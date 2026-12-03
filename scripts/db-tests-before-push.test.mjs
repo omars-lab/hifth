@@ -36,11 +36,40 @@ test("a branch whose changes cannot be read is not waved through", () => {
   assert.equal(decide({ changed: null, running: true }).action, "run");
 });
 
-test("only files under supabase/ count", () => {
-  assert.deepEqual(databaseFiles("supabase/config.toml\napps/web/x.ts\n\nsupabase/tests/a.sql\n"), [
+test("only files under supabase/, and the outside test itself, count", () => {
+  assert.deepEqual(databaseFiles("supabase/config.toml\napps/web/x.ts\n\nsupabase/tests/a.sql\nscripts/db-front-door.mjs\n"), [
     "supabase/config.toml",
     "supabase/tests/a.sql",
+    "scripts/db-front-door.mjs",
   ]);
+});
+
+test("a commit is judged by what it stages, and says commit, not branch", () => {
+  const skip = decide({ changed: [], running: false, mode: "commit" });
+  assert.equal(skip.action, "skip");
+  assert.match(skip.say, /this commit changes nothing/);
+  const refuse = decide({ changed: ["supabase/config.toml"], running: false, mode: "commit" });
+  assert.match(refuse.say, /this commit changes 1 file/);
+  assert.match(refuse.say, /then commit again/);
+});
+
+test("asked for by hand with the copy down, it says so plainly instead of guessing at changes", () => {
+  const d = decide({ changed: null, running: false, mode: "always" });
+  assert.equal(d.action, "refuse");
+  assert.doesNotMatch(d.say, /could not tell/);
+  assert.doesNotMatch(d.say, /push again/);
+  assert.match(d.say, /supabase start, then run it again/);
+});
+
+test("the run tries the public door from outside after the database's own tests", () => {
+  const src = readFileSync(new URL("./db-tests-before-push.mjs", import.meta.url), "utf8");
+  assert.ok(src.indexOf('"test", "db"') < src.indexOf(`new URL("./db-front-door.mjs"`), "the outside test runs after the database tests");
+});
+
+test("the commit check runs this check on what is staged", () => {
+  const start = makefile.indexOf("\npre-commit:");
+  const body = makefile.slice(start, makefile.indexOf("\n.PHONY", start + 1));
+  assert.match(body, /db-tests-before-push\.mjs --staged|db-tests-at-commit/);
 });
 
 test("the project's id, which the database tool prints, is blanked before anything is shown", () => {

@@ -1,0 +1,79 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import {
+  WRONG_KEY_CALLS,
+  blank,
+  callsMissing,
+  expectedPaths,
+  judgeGraphql,
+  judgeListing,
+  judgeRead,
+  judgeWrite,
+  judgeWrongKey,
+  tablesIn,
+} from "./db-front-door.mjs";
+
+const webCallable = JSON.parse(readFileSync(new URL("../supabase/web-callable.json", import.meta.url), "utf8"));
+const expected = expectedPaths(webCallable);
+
+test("the public key should see the root and exactly the allowed functions", () => {
+  assert.deepEqual(expected, ["/", "/rpc/notify_add", "/rpc/notify_confirm", "/rpc/notify_leave", "/rpc/notify_tidy"]);
+});
+
+test("every allowed function has a wrong-key call written for it", () => {
+  assert.deepEqual(callsMissing(webCallable), []);
+  assert.deepEqual(callsMissing({ anon: { "public.notify_new(text)": "x" } }), ["public.notify_new(text)"]);
+  for (const args of Object.values(WRONG_KEY_CALLS)) assert.equal(args.p_key, "wrong");
+});
+
+test("a table in the listing, or a missing function, fails the listing", () => {
+  const paths = (list) => ({ paths: Object.fromEntries(list.map((p) => [p, {}])) });
+  assert.equal(judgeListing(200, paths(expected), expected), null);
+  assert.match(judgeListing(200, paths([...expected, "/qul_words"]), expected), /can see \/qul_words/);
+  assert.match(judgeListing(200, paths(expected.filter((p) => p !== "/rpc/notify_add")), expected), /cannot see \/rpc\/notify_add/);
+});
+
+test("a listing that did not answer is a failure, not a pass", () => {
+  assert.match(judgeListing(404, null, expected), /did not answer/);
+  assert.match(judgeListing(401, { message: "no" }, expected), /did not answer/);
+});
+
+test("a table read that answers at all, even empty, is an open door", () => {
+  assert.match(judgeRead(200), /can read it/);
+  assert.match(judgeRead(206), /can read it/);
+  for (const shut of [401, 403, 404, 406]) assert.equal(judgeRead(shut), null);
+  assert.match(judgeRead(500), /unexpected/);
+});
+
+test("a write that lands is an open door", () => {
+  assert.match(judgeWrite(201), /could write/);
+  assert.match(judgeWrite(204), /could write/);
+  for (const shut of [401, 403, 404, 405]) assert.equal(judgeWrite(shut), null);
+});
+
+test("an allowed function must be reached and must say not allowed to a wrong key", () => {
+  assert.equal(judgeWrongKey(401, { code: "42501" }), null);
+  assert.equal(judgeWrongKey(403, { code: "42501" }), null);
+  assert.match(judgeWrongKey(204, null), /ran with a wrong list key/);
+  assert.match(judgeWrongKey(404, { code: "PGRST202" }), /cannot be reached/);
+  assert.match(judgeWrongKey(400, { code: "22023" }), /instead of "not allowed"/);
+});
+
+test("GraphQL passes when it is off or shows none of our tables", () => {
+  const tables = ["public.qul_words", "notify.people"];
+  assert.equal(judgeGraphql(200, { errors: [{ message: "pg_graphql extension is not enabled." }] }, tables), null);
+  assert.equal(judgeGraphql(200, { data: { __schema: { types: [{ name: "Query" }] } } }, tables), null);
+  assert.match(judgeGraphql(200, { data: { __schema: { types: [{ name: "qul_words" }] } } }, tables), /shows qul_words/);
+  assert.match(judgeGraphql(200, { data: { __schema: { types: [{ name: "People" }] } } }, tables), /shows people/);
+  assert.match(judgeGraphql(500, { message: "?" }, tables), /does not know/);
+});
+
+test("the tables come from the migrations, so a new one is tried without editing the test", () => {
+  const sql = ["create table notify.people (id int);", "CREATE TABLE IF NOT EXISTS public.qul_words (x int);", "create table public.new_thing ();"];
+  assert.deepEqual(tablesIn(sql), ["notify.people", "public.new_thing", "public.qul_words"]);
+});
+
+test("a 20-letter project id is blanked in anything printed", () => {
+  assert.equal(blank("project abcdefghijklmnopqrst said no"), "project <ref> said no");
+});
