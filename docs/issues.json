@@ -7181,6 +7181,19 @@
       "closedBy": ".claude/skills/leverage-qul/scripts/qul-store.test.mjs"
     },
     {
+      "id": "live-check-not-scheduled",
+      "source": {
+        "file": "docs/design/access-testing.md",
+        "item": "①"
+      },
+      "status": "blocked",
+      "severity": "risk",
+      "owner": "agent",
+      "launch": true,
+      "useCase": "sign-in-so-my-marks-follow-me",
+      "note": "The live check of who can reach the database (make qul-store-check) runs only when someone types it, so a right typed into the Supabase dashboard by hand would be caught on the next run, not the same day. Run it once a day on the laptop, read-only, with the structured log the long-running-script rule asks for, and say loudly when it finds something or could not run. Blocked on the owner's live push (notify-list-data-door): until the live door is on, every run reports the door as off, so a daily run would only repeat a known answer. Next most important for the access work once that push is done (2026-12-03)."
+    },
+    {
       "id": "hifth-app-dev-sidebar",
       "source": {
         "file": "docs/design/hifth-app-site.md",

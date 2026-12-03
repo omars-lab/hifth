@@ -18,7 +18,7 @@ is in [hifth-app-security.md](hifth-app-security.md).*
 >
 > **Each test was proved to fail for the right reason** by breaking access on the local copy on purpose, then putting it back.
 >
-> **For a hafiz: nothing changes on screen.** It means the list of people waiting for the app, and soon their saved marks, cannot quietly become readable by someone who should not have it.
+> **For a hafiz: nothing changes on screen.** It means the list of people waiting for the app cannot quietly become readable by someone who should not have it. A reader's own saved marks are kept elsewhere, on Cloudflare, with tests of their own (below).
 
 ## What do the words on this page mean?
 
@@ -144,19 +144,40 @@ Each was made to fail on purpose on the local copy, and put back afterwards:
 | The list backup's read right taken away | the live check's "rights it lacks" line |
 | The list counter allowed to skip row rules | the live check's "skip row rules" line |
 
-## What is still open?
+## What about readers' own accounts and marks?
 
-1. **The owner pushes the new database change** to the live project, then switches the live web
-   door on, serving only the list's section, then runs `make qul-store-check`. Until then the
-   live check reports the door as off, with the fix in one line.
-2. **The tool logins are not switched on yet on the live database**
-   ([the Supabase move, item ⑦](supabase-move.md)). The live check already compares their
-   rights, so it guards them from the day they can sign in.
-3. **The live check runs only when someone types it.** Nothing runs it on a schedule, so a grant
-   typed into the dashboard is caught the next time it is run, not the same day.
-4. **Reader accounts on Cloudflare** (a reader's own saved marks) are a separate store with their
-   own plan, step 5 of [database-row-security.md](database-row-security.md). Nothing on this page
-   tests them yet; that must land before the first tester signs in.
+Reader accounts on Cloudflare (a reader's sign-in and their own saved marks) are a separate store
+with no row rules of its own, so the rule lives in code. They have their own tests, built
+2026-12-01 as step 5 of [database-row-security.md](database-row-security.md):
+
+- a check over every database statement in the website's server code refuses one that touches a
+  reader's table without picking the rows by that reader
+  (`apps/landing/lib/reader-rows.test.mjs`);
+- every reader table has a test that signs in two made-up readers, acts as one and checks the
+  other's rows are untouched and unseen (`accounts.test.mjs`, `marks-copy.test.mjs` and
+  `sign-in-api.test.mjs`, all in `apps/landing/lib/`).
+
+Both run with the ordinary tests on every push.
+
+## Open questions, and what would answer each
+
+Two of the open steps are the owner's, and each is tracked where it started:
+
+- **Does the live database pass every check, with the web door on?** The owner pushes the new
+  database change, switches the live web door on serving only the list's section, and runs
+  `make qul-store-check`. Until then the live check reports the door as off, with the fix in one
+  line. Backlog rows `notify-list-data-door` and `notify-list-not-live`.
+- **Do the tool logins hold to their list once they can sign in?** The owner switches the four
+  tool logins on (item ⑦ of [the Supabase move](supabase-move.md),
+  `database-tool-logins-owner-steps`). The live check already compares their rights, so it guards
+  them from the day they can sign in.
+
+### ① Would a right typed into the dashboard by hand be caught the same day? · **blocked**
+
+**What would answer it:** the live check running once a day by itself, read-only, saying loudly
+when it finds something or could not run. Today it runs only when someone types it, so such a
+right is caught on the next run. It waits on the owner's live push above, since until the door is
+on every run repeats the same known answer.
 
 ## What is this page not covering?
 
@@ -177,4 +198,5 @@ Each was made to fail on purpose on the local copy, and put back afterwards:
 | Both, on commit and push | `scripts/db-tests-before-push.mjs` | `make db-tests-before-push` |
 | The live check | `.claude/skills/leverage-qul/scripts/qul-store.mjs` | `make qul-store-check` |
 | The outside test, live | `scripts/db-front-door.mjs` | `make db-front-door-live` |
+| Reader rows picked by the reader | `apps/landing/lib/reader-rows.test.mjs` | part of the ordinary tests |
 | How to run all of it | `.claude/skills/manage-database/SKILL.md` | steps 5 and 6 |
