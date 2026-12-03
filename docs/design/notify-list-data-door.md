@@ -1,47 +1,92 @@
 # How should the notify list reach its database, now that the way it was built cannot work?
 
-**Status: decided, A**, by the owner on 2026-12-02. Written 2026-11-28. Merged on 2026-12-02 with
-a second page another session drew on the same question, keeping every option from both.
+> [!note] Decided: A, by the owner, 2026-12-02
+> Open the database's web door, but show only the list's own section. Picked in a chat question
+> between A, C and F; B, D and E were not asked.
 
-> [!note] How it was picked
-> The owner answered a three-way question in a chat session, not this page: switch the web door on
-> showing only the list's functions, tested from outside on every commit that touches the database
-> (this page's **A**); keep the door shut and relay through Cloudflare (**C**); or move the list to
-> Cloudflare's own database (**F**). They picked the first. Options **B** (a project of its own),
-> **D** (leave it) and **E** (the whole database) were not put to them in that question. The
-> outside test that came with the pick tries the door with the site's public key, the way a
-> visitor's browser would: only the four functions answer, every other section and every table
-> refuses.
+## What broke?
 
-> [!tip] The short version
-> The "tell me when the Mac app is out" form talks to its database through Supabase's web door.
-> Our settings keep that door shut, to protect the outside library's copy, which shares the same
-> database. So no sign-up can be saved.
-> The recommended fix, **A**, opens the door but shows only one small section of the database.
-> That section holds the list's four functions (add, confirm, leave, the daily clean-up) and no
-> table. It is built, and it was tried on a local copy: every right call worked, and every wrong
-> one was refused.
-> **The fallback is C**: keep the door shut and let Cloudflare connect to the database directly,
-> with a password of its own. Pick C if Supabase's hosted project will not show only that one
-> section.
-> It is your call because it opens a door that you approved keeping shut.
+```mermaid
+flowchart LR
+  F[Sign-up form] --> S[hifth.app server]
+  S -->|refused| D{{Web door: shut}}
+  D -.- L[(Notify list)]
+  D -.- Q[(Library copy)]
+  class D shut
+  class Q held
+  classDef shut fill:#f6dada,stroke:#b33a3a,color:#5a1414
+  classDef held fill:#ece9f6,stroke:#6a5aa8,color:#2c2450
+```
 
-**What a visitor sees today.** The live form answers "The list isn't open yet. Please try again in
-a few days." It says that before it ever calls the database, because no mail sender is set up yet
-(the sender is its own open decision). So the list needs two things to open: a way to reach the
-database (this page) and a sender. Once a sender is set up, the database door still decides
-whether a sign-up can be saved.
+The list and the outside library's copy share one Supabase database. The door was shut to protect
+the library, so no sign-up can reach the list.
 
-**What you do for A:**
+**For a hafiz:** barely. It only decides whether a reader can join the Mac-app list.
 
-1. Say yes to A.
-2. Push one database change to the live project. It moves the four functions into a section of
-   their own.
-3. Push the setting that turns the door on, showing only that section.
-4. Run the store check. It should pass, and count nothing extra in the list's section.
-5. Once a sender is chosen and built, make one test sign-up.
+## What does each option do?
 
-## A few words used on this page
+**A. Narrow door** (picked, built)
+
+```mermaid
+flowchart LR
+  S[hifth.app server] --> D{{Web door: list's section only}}
+  D --> L[(Notify list)]
+  D -.-x Q[(Library copy)]
+  class D open
+  class Q held
+  classDef open fill:#dff0e0,stroke:#3d8b55,color:#143a1f
+  classDef held fill:#ece9f6,stroke:#6a5aa8,color:#2c2450
+```
+
+**C. Direct line from Cloudflare** (fallback)
+
+```mermaid
+flowchart LR
+  S[hifth.app server] --> H[Cloudflare line<br/>with its own password]
+  H --> L[(Notify list)]
+  D{{Web door: shut}} -.- Q[(Library copy)]
+  class D shut
+  class Q held
+  classDef shut fill:#f6dada,stroke:#b33a3a,color:#5a1414
+  classDef held fill:#ece9f6,stroke:#6a5aa8,color:#2c2450
+```
+
+**F. Move the list to Cloudflare's database**
+
+```mermaid
+flowchart LR
+  S[hifth.app server] --> L[(Notify list<br/>in Cloudflare)]
+  D{{Supabase door: shut}} -.- Q[(Library copy)]
+  class D shut
+  class Q held
+  classDef shut fill:#f6dada,stroke:#b33a3a,color:#5a1414
+  classDef held fill:#ece9f6,stroke:#6a5aa8,color:#2c2450
+```
+
+**B. A second Supabase project** for the list alone, with its own open door. The library's project
+stays shut. **E. Door open to everything**: the library copy is one mistake away from the public.
+**D. Leave it**: the list never opens.
+
+| | New secret | Work left | What could go wrong later |
+|---|---|---|---|
+| **A** | none | push and check | someone adds a table to the list's section |
+| **C** | a password | a lot | a leaked password reaches the list |
+| **F** | none | a lot | reopens the Nov 12 choice |
+| **B** | none | some | two projects to look after |
+| **E** | none | one switch | every new table is exposed |
+
+**Never recommended: E.**
+
+## What is left to do for A?
+
+1. Push one database change to the live project.
+2. Turn the door on, showing only the list's section.
+3. Run the store check.
+4. Once a mail sender is built, make one test sign-up.
+
+## The detail
+
+<details><summary>Words used on this page</summary>
 
 - **The web door**: Supabase's internet-facing way into the database (its "Data API"). A caller
   with the public key can reach whatever sections of the database the settings list.
@@ -55,18 +100,38 @@ whether a sign-up can be saved.
   against. It never ships, and nobody outside should reach it.
 - **The store check**: a command on the laptop that asks the live database what is open and fails
   if anything is wider than it should be. It prints counts and settings, never a row.
-- **Hyperdrive**: a Cloudflare service that lets the site's server code talk to a Postgres
-  database directly, with a password.
+- **Hyperdrive**: the Cloudflare service behind C's direct line, which lets the site's server code
+  talk to a Postgres database with a password.
 - **D1**: Cloudflare's own small database, already used by the site for sign-in accounts.
 - **Pausing**: Supabase's free plan puts a project to sleep after about a week with no use.
 
-## What does it change for a hafiz?
+</details>
 
-**Barely, and not during revision.** It decides whether a reader who wants to hear about the Mac
-app can leave an email at all. Nothing in the app, the pages or the marks changes. Whichever option
-wins, the reader sees the same form, the same spam check and the same one-button confirm page.
+<details><summary>How it was picked</summary>
 
-## What went wrong?
+The owner answered a three-way question in a chat session, not this page: switch the web door on
+showing only the list's functions, tested from outside on every commit that touches the database
+(**A**); keep the door shut and relay through Cloudflare (**C**); or move the list to Cloudflare's
+own database (**F**). They picked the first. The outside test that came with the pick tries the
+door with the site's public key, the way a visitor's browser would: only the four functions
+answer, every other section and every table refuses.
+
+Written 2026-11-28. Merged on 2026-12-02 with a second page another session drew on the same
+question, keeping every option from both. A, B, C and D keep the letters they had before the
+merge; E and F come from the other page, where they were lettered B and D.
+
+</details>
+
+<details><summary>What a visitor sees today</summary>
+
+The live form answers "The list isn't open yet. Please try again in a few days." It says that
+before it ever calls the database, because no mail sender is set up yet (the sender is its own open
+decision). So the list needs two things to open: a way to reach the database (this page) and a
+sender.
+
+</details>
+
+<details><summary>How did it break?</summary>
 
 Two pieces of work were each right on their own and did not fit together.
 
@@ -82,13 +147,15 @@ to every call. The tests did not catch it, because they stand in for Supabase an
 the real settings say. A new test now reads the real settings file and fails if a call the site
 makes could not get through.
 
-## Why is this being asked now?
+</details>
+
+<details><summary>Why was this asked now, and what if nobody decided?</summary>
 
 hifth.app went live on 2026-11-30 with the form on it. The list's tables were pushed to the real
 database on 2026-11-29 as they were, with the functions still in the closed section. The sender
 cannot be tried end to end until a sign-up can reach the list, so this choice comes first.
 
-## What happens if nobody decides?
+If nobody decided:
 
 - The form keeps saying "not open yet". Once a sender is added, it would say "try again later" to
   everyone. Nobody is lost silently: the form never claims a success it did not get.
@@ -98,7 +165,9 @@ cannot be tried end to end until a sign-up can reach the list, so this choice co
   7 days and keeps the free project awake. A free project paused for 90 days can no longer be woken
   from the dashboard.
 
-## What do others do?
+</details>
+
+<details><summary>What do others do?</summary>
 
 - **Supabase's own advice** on hardening the web door is option A: "A dedicated schema adds
   another boundary around your Data API". Callers reach one small section, and "internal tables
@@ -113,7 +182,9 @@ cannot be tried end to end until a sign-up can reach the list, so this choice co
   keeps them in its key-value store
   ([Cloudflare](https://developers.cloudflare.com/email-service/examples/email-sending/signup-flow/)).
 
-## What have we already decided that touches this?
+</details>
+
+<details><summary>What have we already decided that touches this?</summary>
 
 - **`notify-list-store`** (decided A, 2026-11-12): the list lives in Supabase, on the project
   hifth.app already has. B keeps it in Supabase but on another project; F reopens it.
@@ -127,10 +198,9 @@ cannot be tried end to end until a sign-up can reach the list, so this choice co
 - **The site never holds Supabase's secret key**, which gets past every rule in the project. No
   option here changes that.
 
-## What are the options?
+</details>
 
-A, B, C and D keep the letters they had before the merge. E and F come from the other page, where
-they were lettered B and D.
+<details><summary>Every option, in full</summary>
 
 | | A. Narrow door (built) | B. A project of its own | C. Direct connection from Cloudflare | D. Leave it | E. Door on for everything | F. Move the list to Cloudflare's D1 |
 |---|---|---|---|---|---|---|
@@ -142,15 +212,14 @@ they were lettered B and D.
 | Not yet proven | Whether the hosted project accepts a door that shows only this section (proven only on a local copy) | — | Whether Hyperdrive reaches Supabase's free-plan address, which is IPv6 only; Hyperdrive tests this when the setting is made | — | — | — |
 | What could go wrong later | Someone adds a table to the list's section, or a second section to the door. The store check catches either, but only when someone runs it | Two projects to look after | A leaked password reaches the database directly, though only to run the four functions | The list never opens | Every future table in the main section is exposed by default | Reopens the owner's 2026-11-12 choice; undoes the work that moved the form off D1 |
 
-**For a hafiz:** none of these touch revision. They differ only in whether a reader can join the
-Mac-app list, and how much a later mistake could expose.
-
-**Recommended: A.** It is built and tried, it follows Supabase's own advice, it adds no secret, and
-the store check counts anything extra in the list's section. Its cost is that the library's
-project has an open door again, though nothing of the library is behind it.
+**Why A was recommended:** it is built and tried, it follows Supabase's own advice, it adds no
+secret, and the store check counts anything extra in the list's section. Its cost is that the
+library's project has an open door again, though nothing of the library is behind it.
 **Fallback: C**, if the live check after pushing A shows the main section still reachable, or the
 hosted project refuses a door showing only the list's section.
-**Never recommended: E.** It trades the one wall in front of the held text for convenience.
+**Never E:** it trades the one wall in front of the held text for convenience.
+
+</details>
 
 <details><summary>How was A tried?</summary>
 
@@ -213,7 +282,7 @@ not lean on the door's default.
 
 </details>
 
-## What else was considered?
+<details><summary>What else was considered?</summary>
 
 - **Put the list's functions back in the library's section and show only that section.** It
   shows the library's tables through the door, kept shut only by their row rules. That is E with
@@ -225,7 +294,9 @@ not lean on the door's default.
 - **Keep the door off and only change rights.** Does nothing: a door that is off answers 503
   whatever the rights ([Supabase](https://supabase.com/docs/guides/database/data-api)).
 
-## What would change the answer?
+</details>
+
+<details><summary>What would change the answer?</summary>
 
 - The live check after pushing A shows the main section still reachable, or the hosted project
   refuses a door showing only the list's section: **go to C**.
@@ -236,7 +307,9 @@ not lean on the door's default.
   a new decision on where the list lives.
 - The store check starts running on a schedule instead of by hand: A's later risk shrinks further.
 
-## What is this not settling?
+</details>
+
+<details><summary>What is this not settling?</summary>
 
 - **What sends the list's emails** (`notify-list-sender`, still open; Resend recommended). Until
   it is picked and built, the live form keeps saying "not open yet" whatever this page decides.
@@ -248,11 +321,7 @@ not lean on the door's default.
 - **Storing confirm codes as hashes, with a shorter expiry**, as the scanner-safe pattern does
   ([Flavio Copes](https://flaviocopes.com/scanner-safe-double-opt-in/)).
 
-## So what is being decided?
-
-How the notify list reaches its database: through a door that shows only its own section (A), from
-a project of its own (B), by a direct connection from Cloudflare (C), not at all for now (D),
-through a door that shows everything (E), or by moving the list to Cloudflare's D1 (F).
+</details>
 
 The full write-up of what went wrong is `docs/issues/notify-list-data-door.md`. This note's page is
 [notify-list-data-door.html](notify-list-data-door.html), on the site at
