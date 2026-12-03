@@ -6551,6 +6551,7 @@
     },
     {
       "id": "cloudflare-settings-only-in-one-folder",
+      "site": true,
       "source": {
         "file": "docs/design/build-and-test.md",
         "item": "⑦"
@@ -6558,7 +6559,7 @@
       "status": "open",
       "severity": "risk",
       "owner": "user",
-      "note": "Found 2026-11-13: the Cloudflare settings file and its key were made in the walk worktree, so the main folder only has the encrypted copy. Every session started there says it cannot check the tokens. Nothing deploys today, so it waits. Fix, by Omar: in the main folder, pull the key from LastPass and rebuild the settings file (make env-keys-pull, then make env-bootstrap, then make env-check)."
+      "note": "Found 2026-11-13: the Cloudflare settings file and its key were made in the walk worktree, so the main folder only has the encrypted copy. Every session started there says it cannot check the tokens. Fix, by Omar: in the main folder, pull the key from LastPass and rebuild the settings file (make env-keys-pull, then make env-bootstrap, then make env-check). 2026-12-03: no longer waiting quietly. It is now the first step for the hifth.app front page, because every keyed step there waits on it: the DMARC mail record, the daily clean-up job going live, the next upload, and publishing from this laptop. LastPass was signed out when checked on 2026-12-03. Owner: lpass login, then the three make steps above in the front-page worktree too; then Claude runs the rest."
     },
     {
       "id": "comment-bar-covers-bottom-row-on-phone-width",
