@@ -72,7 +72,7 @@ export function pickSender(env, request, log = console.log) {
  */
 const WORDS = {
   en: {
-    closed: ["Not open yet", "The list isn't open yet. Please try again in a few days."],
+    closed: ["Not open yet", "The list isn't open yet. Please try again in a few days, or write to hello@hifth.app."],
     badForm: ["That didn't go through", "That didn't look like the sign-up form. Please try again."],
     badEmail: ["Check the address", "That doesn't look like an email address."],
     noToken: ["One more step", "Please finish the spam check, then press the button again."],
@@ -91,7 +91,7 @@ const WORDS = {
     home: "Back to Hifth",
   },
   ar: {
-    closed: ["لم تفتح بعد", "القائمة لم تفتح بعد. حاول مرة أخرى بعد أيام."],
+    closed: ["لم تفتح بعد", "القائمة لم تفتح بعد. حاول مرة أخرى بعد أيام، أو راسلنا على hello@hifth.app."],
     badForm: ["لم يصل طلبك", "لا يبدو هذا نموذج التسجيل. حاول مرة أخرى."],
     badEmail: ["راجع العنوان", "لا يبدو هذا عنوان بريد إلكتروني."],
     noToken: ["خطوة أخيرة", "أكمل التحقق من أنك لست برنامجا آليا، ثم اضغط الزر مرة أخرى."],

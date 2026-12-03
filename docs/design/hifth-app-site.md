@@ -401,3 +401,13 @@ run, and a browser was seen refusing the script with it.
 
 Live since the upload of 2026-11-30 (main at c5c9cb88): the live check passes on every page, and
 on hifth.app's "no page here" page Chrome refuses Cloudflare's script, so nothing is sent.
+
+### ㉒ While the list is closed, does the form send people away with nowhere to go? · **fixed**
+
+It did (found 2026-12-02). Until a mail sender is set up, the form answers "The list isn't open
+yet. Please try again in a few days." before it reaches the database, and that could last weeks.
+Someone who wanted to hear from us had no other way to reach us, so their interest was lost.
+
+What was done (2026-12-03): the "not open yet" answer now ends "or write to hello@hifth.app",
+in English and Arabic, both on the page and in the form's answer. A test asks for the address in
+each. Readers see it from the next upload.

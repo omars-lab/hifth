@@ -136,23 +136,30 @@ off, a local stand-in) and does not drift to other goals while it waits.
    `make qul-store-check`. It waits on the owner pushing that change and the door setting. The form also needs a mail
    sender (`notify-list-sender`): with none set up, it says "not open yet" before it reaches the
    database, so a test sign-up shows it works only once both are in.
-2. **The list goes live** (`notify-list-not-live`, the owner's). One sign-up with a throwaway
+2. **Choose the mail sender** (decision `notify-list-sender`, the owner's; Resend's free plan
+   recommended, page `docs/design/hifth-app-mailing-list.md`, which lists the owner's four
+   steps). Until it is chosen and set up, the form says "not open yet" before it reaches the
+   database. Frees 4, 7 and the launch email.
+3. **Until then, give the closed form a way through** (`notify-form-dead-end-while-closed`,
+   ours): **done in code and test 2026-12-03**, the "not open yet" message ends "or write to
+   hello@hifth.app" in English and Arabic. Readers see it from the next upload, the owner's yes.
+4. **The list goes live** (`notify-list-not-live`, the owner's). One sign-up with a throwaway
    address, and `make hifth-app-list-count` says 1.
-3. **The daily clean-up job goes live** (`notify-list-keep-awake`, the owner's OK). Push the
+5. **The daily clean-up job goes live** (`notify-list-keep-awake`, the owner's OK). Push the
    database change, set the job's three secrets, deploy, and read its first log line the next
    morning.
-4. **Tell readers at the old address** (`carry-marks-switched-off`, ours once 2 is done). Turn
+6. **Tell readers at the old address** (`carry-marks-switched-off`, ours once 4 is done). Turn
    the card on in a change that merges alone, then carry three marks in Firefox and Chrome and
    see three at hifth.app/read.
-5. **Name the sender on the privacy page** (`privacy-page-names-d1`, ours once the sender is
+7. **Name the sender on the privacy page** (`privacy-page-names-d1`, ours once the sender is
    chosen).
-6. **Publish only from this laptop** (`laptop-publish`, ours, after 4). The design pages get a
+8. **Publish only from this laptop** (`laptop-publish`, ours, after 6). The design pages get a
    site of their own, GitHub's publish job goes off, and the repo can go private.
-7. **Mail records for hifth.app** (`hifth-app-dmarc-spf`, the owner's): a watch-only DMARC record,
+9. **Mail records for hifth.app** (`hifth-app-dmarc-spf`, the owner's): a watch-only DMARC record,
    and the registrar's old mail servers taken out of SPF.
-8. **A record of what each session is for** (`hifth-app-goal-page`, ours): the intent plugin
+10. **A record of what each session is for** (`hifth-app-goal-page`, ours): the intent plugin
    writes `.claude/data/intent/sessions.jsonl`, ids only, as chosen on 2026-11-12.
-9. **Cloudflare's own counting switch** (the owner's, optional): the pages refuse the script
+11. **Cloudflare's own counting switch** (the owner's, optional): the pages refuse the script
    already. To stop Cloudflare adding it at all, add Web Analytics edit to the saved key, then
    `make hifth-app-site ARGS="--account <id> --no-counting"`.
 
@@ -175,6 +182,9 @@ retiring the old address (`retire-old-app-address`), which features cost money
   key (2026-11-29).
 - hifth.app attached to the site project, and the spam check's secret set on it, on the owner's
   yes for the account they named, which the command checks against the saved one (2026-11-29, `make hifth-app-site`).
+- The email list on Supabase: its tables pushed by the owner (2026-11-29), and the list key's
+  hash, the list's address and its public key saved and sent on the owner's yes (2026-11-30,
+  `make list-key-rotate`, `make list-settings-save`).
 - The domain pointed at the site and the first upload made, on the owner's yes (2026-11-30);
   the domain is active. To undo the pointing, the old record was a proxied A record to the
   registrar's parking address, noted in the backlog row.
@@ -183,18 +193,16 @@ retiring the old address (`retire-old-app-address`), which features cost money
 
 Most work freed first.
 
-1. The email list on Supabase (the owner setting it up, 2026-11-29). These free items 1 to 6 above, and the App Store launch's support and
-   citations pages:
-   - push the list's tables to the real database: done 2026-11-29 by the owner (the list and
-     its daily tidy); left, the site key's hash (owner);
-   - the list's address, its public key and the site's key: saved and sent 2026-11-30 on the
-     owner's yes; live since that day's upload.
-2. How the list reaches its database (decision `notify-list-data-door`, page
+1. How the list reaches its database (decision `notify-list-data-door`, page
    `docs/design/notify-list-data-door.md`): **picked A, 2026-12-02**. Left: the owner pushes the
    new database change and switches the live web door on for the list's section only, then runs
    `make qul-store-check`. Until that is pushed, and a sender is chosen, no sign-up can be kept.
+2. The mail sender (decision `notify-list-sender`, Resend recommended): the owner's choice and
+   its four set-up steps.
 3. The OK to deploy the clean-up job, with its three secrets.
 4. The DMARC record.
+5. Optional: the Web Analytics permission on the saved Cloudflare key, so Cloudflare's own
+   counting can be switched off at the root.
 
 # Measuring Success
 
