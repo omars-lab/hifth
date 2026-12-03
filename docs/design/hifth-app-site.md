@@ -134,10 +134,12 @@ address on the screen. On this laptop, `ARGS=--local` counts the local copy.
 
 Until the secrets are set, the live form says the list is not open yet.
 
-### ⑦ Can a reader at the old address bring their marks to hifth.app? · **open**
+### ⑦ Can a reader at the old address bring their marks to hifth.app? · **fixed**
 
-Built, and switched off. It works in tests in Chrome, Firefox and iPhone Safari (2026-11-12). It stays off until hifth.app/read
-is live, and then one switch turns it on (step 5 of the plan).
+Yes, since 2026-12-03. The card is on at the old address. It works in tests in Chrome, Firefox
+and iPhone Safari (since 2026-11-12), and it was tried live once it published: three made-up
+bookmarks carried in Chrome and in Firefox, and hifth.app/read said "3 items came across from the
+old address" both times.
 
 **Why it is needed.** A browser keeps a site's saved things under the site's exact address. A
 reader's bookmarks, notes and look-alike jumps at blog.bytesofpurpose.com stay there; hifth.app

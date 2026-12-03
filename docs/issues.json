@@ -6761,11 +6761,12 @@
         "file": "docs/design/hifth-app-site.md",
         "item": "⑦"
       },
-      "status": "open",
+      "status": "fixed",
+      "closedBy": "apps/web/src/moved.test.ts",
       "severity": "risk",
       "owner": "agent",
       "feature": "hifth-app-site",
-      "note": "The 'Hifth has moved' card and the way to carry marks across are built and tested in Chrome, Firefox and iPhone Safari, but switched off, so readers at the old address are not told yet. Looked at 2026-11-12 at phone and iPad width: the card had covered the page bar and the trail, and is now a row of its own above them, with a test. Next, once hifth.app/read is live and checked: turn the switch on (MOVED_SHEET_ON in apps/web/src/moved.ts) in a change of its own that merges alone, then make three marks at the old address in Firefox and Chrome, carry them, and see three at hifth.app/read. 2026-12-03: checked live: a tab at the old address opened hifth.app/read/#/carry and got its 'ready' back from hifth.app. The switch is on, with the unit test turned round to expect it; it ships with the front-page-live merge (no other app change rides with it). Left: after that merge publishes, carry three marks live in Firefox and Chrome.",
+      "note": "The 'Hifth has moved' card and the way to carry marks across are built and tested in Chrome, Firefox and iPhone Safari, but switched off, so readers at the old address are not told yet. Looked at 2026-11-12 at phone and iPad width: the card had covered the page bar and the trail, and is now a row of its own above them, with a test. Next, once hifth.app/read is live and checked: turn the switch on (MOVED_SHEET_ON in apps/web/src/moved.ts) in a change of its own that merges alone, then make three marks at the old address in Firefox and Chrome, carry them, and see three at hifth.app/read. 2026-12-03: checked live: a tab at the old address opened hifth.app/read/#/carry and got its 'ready' back from hifth.app. The switch is on, with the unit test turned round to expect it; it ships with the front-page-live merge (no other app change rides with it). Left: after that merge publishes, carry three marks live in Firefox and Chrome. Fixed 2026-12-03 in code and test, and seen live after #682 published: at the old address in Chrome and in Firefox, three made-up bookmarks carried, the new tab at hifth.app/read said '3 items came across from the old address', and the old tab then offered 'Open hifth.app'. The unit test holds the switch on; the carry browser tests (13 each in Chrome, Firefox and iPhone Safari) hold the carry itself.",
       "site": true
     },
     {
