@@ -161,7 +161,7 @@ Both run with the ordinary tests on every push.
 
 ## Open questions, and what would answer each
 
-Two of the open steps are the owner's, and each is tracked where it started:
+The open steps, each tracked where it started:
 
 - **Does the live database pass every check, with the web door on?** The database change is
   pushed and the door's settings say "serve only the list's section" (2026-12-03). But the running
@@ -172,11 +172,11 @@ Two of the open steps are the owner's, and each is tracked where it started:
   Supabase's to fix. Why, and how it was found:
   [the web door kept its old settings](../issues/web-door-kept-old-settings.md). Backlog rows
   `notify-list-data-door` and `notify-list-not-live`.
-- **Do the tool logins hold to their list once they can sign in?** Turning them on is one command
-  now, `make db-login-enable LOGIN=all`; its first run was refused by the same Supabase-side fault,
-  and runs again once SQL sent through Supabase stops answering 502 (item ⑦ of [the Supabase move](supabase-move.md),
-  `database-tool-logins-owner-steps`). The live check already compares their rights, so it guards
-  them from the day they can sign in.
+- **Do the tool logins hold to their list once they can sign in?** Yes, as of 2026-12-03: all
+  four were turned on with `make db-login-enable LOGIN=all`, each connects, and the live check finds
+  each holds exactly the rights `supabase/login-rights.json` gives it, no more and no fewer. The
+  owner's own part of [the Supabase move](supabase-move.md) (resetting the owner password,
+  two-step sign-in, retiring the old keys) stays open under `database-tool-logins-owner-steps`.
 
 ### ① Would a right typed into the dashboard by hand be caught the same day? · **blocked**
 
