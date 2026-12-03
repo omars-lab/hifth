@@ -90,6 +90,8 @@ The schema lives in `supabase/migrations/`, one SQL file per change, named by da
    visitor's browser would (only the list's four functions may answer). Commits and pushes that
    touch `supabase/` run it by themselves; `make db-front-door-live` tries the live project,
    reading only, and `make qul-store-check` runs it too.
+   The whole plan of access tests, with what each one catches, is
+   `docs/design/access-testing.md`.
 
 The laptop tools talk to the database through `psql`, each as a narrow login of its own, at the
 session pooler (the direct address is IPv6 only). `scripts/lib/db-logins.mjs` names the four:
