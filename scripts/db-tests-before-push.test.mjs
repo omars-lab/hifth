@@ -31,6 +31,15 @@ test("a branch that changes the database folder is refused when the local copy i
   assert.match(d.say, /^ev=db_tests_refused /);
 });
 
+test("a refusal names the files it counted, so a change to the door test alone does not claim the database folder", () => {
+  const d = decide({ changed: ["scripts/db-front-door.mjs"], running: false, mode: "commit" });
+  assert.equal(d.action, "refuse");
+  assert.doesNotMatch(d.say, /under supabase\//);
+  assert.match(d.say, /scripts\/db-front-door\.mjs/);
+  const many = decide({ changed: ["supabase/a.sql", "supabase/b.sql", "supabase/c.sql", "supabase/d.sql"], running: false });
+  assert.match(many.say, /supabase\/a\.sql, supabase\/b\.sql, supabase\/c\.sql and 1 more/);
+});
+
 test("a branch whose changes cannot be read is not waved through", () => {
   assert.equal(decide({ changed: null, running: false }).action, "refuse");
   assert.equal(decide({ changed: null, running: true }).action, "run");
@@ -49,7 +58,7 @@ test("a commit is judged by what it stages, and says commit, not branch", () => 
   assert.equal(skip.action, "skip");
   assert.match(skip.say, /this commit changes nothing/);
   const refuse = decide({ changed: ["supabase/config.toml"], running: false, mode: "commit" });
-  assert.match(refuse.say, /this commit changes 1 file/);
+  assert.match(refuse.say, /this commit changes supabase\/config\.toml/);
   assert.match(refuse.say, /then commit again/);
 });
 

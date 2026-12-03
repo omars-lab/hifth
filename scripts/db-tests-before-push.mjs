@@ -34,6 +34,12 @@ export function databaseFiles(names) {
   return names.split("\n").map((n) => n.trim()).filter((n) => n.startsWith("supabase/") || n === DOOR_TEST);
 }
 
+/** Up to three of the counted files by name, then how many more. */
+function named(files) {
+  const shown = files.slice(0, 3).join(", ");
+  return files.length > 3 ? `${shown} and ${files.length - 3} more` : shown;
+}
+
 /**
  * What to do, given the changed database files (null when they could not be read, or when asked
  * for by hand), whether the copy is up, and what asked: "push" (a branch), "commit" (what is
@@ -49,7 +55,7 @@ export function decide({ changed, running, mode = "push" }) {
     mode === "always"
       ? "you asked for the database access tests"
       : changed
-        ? `this ${scope} changes ${changed.length} file(s) under supabase/`
+        ? `this ${scope} changes ${named(changed)}, which the database access tests cover`
         : `could not tell what this ${scope} changes`;
   const again = { push: "push again", commit: "commit again", always: "run it again" }[mode];
   return {
