@@ -163,12 +163,16 @@ Both run with the ordinary tests on every push.
 
 Two of the open steps are the owner's, and each is tracked where it started:
 
-- **Does the live database pass every check, with the web door on?** The owner pushes the new
-  database change, switches the live web door on serving only the list's section, and runs
-  `make qul-store-check`. Until then the live check reports the door as off, with the fix in one
-  line. Backlog rows `notify-list-data-door` and `notify-list-not-live`.
-- **Do the tool logins hold to their list once they can sign in?** The owner switches the four
-  tool logins on (item ⑦ of [the Supabase move](supabase-move.md),
+- **Does the live database pass every check, with the web door on?** The database change is
+  pushed and the door's settings say "serve only the list's section" (2026-12-03). But the running
+  door never took those settings: its own log shows it still loading Supabase's "serve nothing"
+  stand-in, so it answers 503. The owner restarts the project in the Supabase dashboard, then
+  `make db-front-door-live` should pass. Why, and how it was found:
+  [the web door kept its old settings](../issues/web-door-kept-old-settings.md). Backlog rows
+  `notify-list-data-door` and `notify-list-not-live`.
+- **Do the tool logins hold to their list once they can sign in?** Turning them on is one command
+  now, `make db-login-enable LOGIN=all`; its first run was refused by the same Supabase-side fault,
+  and runs again after the restart (item ⑦ of [the Supabase move](supabase-move.md),
   `database-tool-logins-owner-steps`). The live check already compares their rights, so it guards
   them from the day they can sign in.
 
@@ -176,8 +180,8 @@ Two of the open steps are the owner's, and each is tracked where it started:
 
 **What would answer it:** the live check running once a day by itself, read-only, saying loudly
 when it finds something or could not run. Today it runs only when someone types it, so such a
-right is caught on the next run. It waits on the owner's live push above, since until the door is
-on every run repeats the same known answer.
+right is caught on the next run. It waits on the door passing (above), since until then every run
+repeats the same known answer.
 
 ## What is this page not covering?
 
