@@ -87,9 +87,20 @@ refuse a read and a write, and each function must say "not allowed" to a wrong l
 it cannot reach is a failure. It runs after the database's own tests on each commit and push that
 touches `supabase/`, and read-only on the live project from `make qul-store-check`.
 
-It went red for the right reason three ways on a local copy: a library table granted to the
-public key, a table added to the list's section and granted, and the settings widened to serve
-the library's section too.
+On a local copy it went red for the right reason each time:
+- with the narrow door, a table added to the list's section and granted to the public key;
+- with the settings widened to serve the library's section too;
+- with the web interface switched off, which stops the run at once with one line naming the fix,
+  rather than twenty lines that share one cause.
+
+(Before the narrow door, a library table granted to the public key also turned it red. With only
+the list's section served, that table answers "not served" whether it is granted or not.)
+
+The hosted project hides the address listing from the public key altogether (Supabase's
+changelog, [breaking change 42949](https://supabase.com/changelog/42949-breaking-change-removing-access-to-openapi-spec-via-the-anon-key),
+in force on existing projects since April 2026). So on the live project that refusal passes, and the
+four wrong-key calls prove the functions can be reached. "Not served" is asked through a made-up
+table address, not the listing, so it reads the same on both.
 
 A first draft served the whole default section and tested that, before it was noticed that the
 narrow door, A, was already built here. The draft's settings were undone before any commit; only

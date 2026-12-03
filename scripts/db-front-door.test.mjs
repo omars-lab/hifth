@@ -6,12 +6,14 @@ import {
   blank,
   callsMissing,
   expectedPaths,
+  judgeDoorOpen,
   judgeGraphql,
   judgeListing,
   judgeRead,
   judgeUnserved,
   judgeWrite,
   judgeWrongKey,
+  listingRefusedToPublic,
   servedSchemas,
   splitSig,
   tablesIn,
@@ -99,4 +101,30 @@ test("the tables come from the migrations, so a new one is tried without editing
 
 test("a 20-letter project id is blanked in anything printed", () => {
   assert.equal(blank("project abcdefghijklmnopqrst said no"), "project <ref> said no");
+});
+
+test("a door that is off or does not serve the list's section stops the run with one line", () => {
+  assert.equal(judgeDoorOpen(401, { code: "42501" }), null);
+  assert.equal(judgeDoorOpen(403, { code: "42501" }), null);
+  assert.equal(judgeDoorOpen(204, null), null, "a function that runs is reached; the wrong-key check reports it");
+  assert.match(judgeDoorOpen(406, { code: "PGRST106" }), /does not serve notify_api/);
+  assert.match(judgeDoorOpen(404, { code: "PGRST202" }), /function is missing/);
+  assert.match(judgeDoorOpen(503, null), /switched off/);
+  assert.match(judgeDoorOpen(404, null), /switched off/);
+});
+
+test("the hosted project's refusal of the listing to the public key is told apart from a door that is off", () => {
+  const refused = { message: "Access to schema is forbidden", hint: "Accessing the schema via the Data API is only allowed using a secret API key." };
+  assert.equal(listingRefusedToPublic(401, refused), true);
+  assert.equal(listingRefusedToPublic(403, refused), true);
+  assert.equal(listingRefusedToPublic(503, null), false);
+  assert.equal(listingRefusedToPublic(406, { code: "PGRST106", message: "Invalid schema: public" }), false);
+  assert.equal(listingRefusedToPublic(200, { paths: {} }), false);
+});
+
+test("a served section is caught by its no-such-table answer, which needs no listing", () => {
+  assert.equal(judgeUnserved(406, { code: "PGRST106" }), null);
+  assert.match(judgeUnserved(404, { code: "PGRST205" }), /serves it/);
+  assert.match(judgeUnserved(200, []), /serves it/);
+  assert.match(judgeUnserved(503, null), /instead of "not served"/);
 });

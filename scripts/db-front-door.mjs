@@ -85,11 +85,39 @@ export function judgeListing(status, body, expected) {
   return null;
 }
 
-/** A section that is not ours to serve must answer "not served" (406, code PGRST106). */
+/**
+ * A section that is not ours to serve must answer "not served" (406, code PGRST106) when asked
+ * for a made-up table in it. A served section answers "no such table" (PGRST205) or a listing.
+ */
 export function judgeUnserved(status, body) {
   if (status === 406 && body?.code === "PGRST106") return null;
-  if (status === 200) return "the web interface serves it; only the sign-up functions' own section should be";
+  if (status === 200 || body?.code === "PGRST205" || body?.code === "42P01")
+    return "the web interface serves it; only the sign-up functions' own section should be";
   return `it answered ${status} (${body?.code ?? "no code"}) instead of "not served"`;
+}
+
+/**
+ * The first allowed function, called with a wrong key, shows whether the door is there at all.
+ * Anything but "reached" stops the run with this one line, rather than twenty that share a cause.
+ */
+export function judgeDoorOpen(status, body) {
+  if (status >= 200 && status < 300) return null; // reached; the wrong-key check says what is wrong
+  if ((status === 401 || status === 403) && body?.code === "42501") return null;
+  if (status === 406 && body?.code === "PGRST106")
+    return "the web interface is on but does not serve notify_api: add it to the exposed sections in the project's settings (supabase/config.toml [api] schemas locally)";
+  if (body?.code === "PGRST202")
+    return "the door serves notify_api but the function is missing: push the database change that adds it (supabase db push)";
+  return `the web interface looks switched off or unreachable (status ${status}): switch it on in the project's settings, serving notify_api only, then run this again`;
+}
+
+/**
+ * Hosted projects refuse the root listing to the public key ("Access to schema is forbidden";
+ * Supabase changelog 42949, April 2026). That hides more, not less, so it is not a problem; the
+ * wrong-key calls then prove the functions are reachable.
+ */
+export function listingRefusedToPublic(status, body) {
+  if (status !== 401 && status !== 403) return false;
+  return /access to schema is forbidden|only allowed using a secret api key/i.test(`${body?.message ?? ""} ${body?.hint ?? ""}`);
 }
 
 /** A table read with the public key must be refused. A 200, even with no rows, means the door is open. */
@@ -191,16 +219,34 @@ export async function main(argv = process.argv.slice(2)) {
   }
 
   try {
-    // Each served section lists exactly its allowed functions and no table.
+    // Is the door there at all? If not, one line that names the fix, and stop.
+    const [firstSig, firstArgs] = Object.entries(WRONG_KEY_CALLS).find(([sig]) => webCallable.anon?.[sig]) ?? [];
+    if (firstSig) {
+      const { schema, name } = splitSig(firstSig);
+      const probe = await call(t, `/rest/v1/rpc/${name}`, { method: "POST", headers: { "Content-Profile": schema }, body: firstArgs });
+      const off = judgeDoorOpen(probe.status, probe.body);
+      if (off) {
+        say("door", off);
+        return 1;
+      }
+    }
+
+    // Each served section lists exactly its allowed functions and no table. A hosted project
+    // may refuse the listing to the public key altogether, which hides more, so it passes.
     for (const schema of servedSchemas(webCallable)) {
       const root = await call(t, "/rest/v1/", { headers: { Accept: "application/openapi+json", "Accept-Profile": schema } });
+      if (listingRefusedToPublic(root.status, root.body)) {
+        console.log(`ev=door where=${where} check=listing:${schema} result=ok msg="the listing is refused to the public key, as Supabase does on hosted projects; the wrong-key calls below prove the functions are reachable"`);
+        continue;
+      }
       failures += say(`listing:${schema}`, judgeListing(root.status, root.body, expectedPaths(webCallable, schema)));
     }
 
-    // Every other section is not served at all.
+    // Every other section is not served at all: a made-up table in it must answer "not served",
+    // which needs no listing, so it reads the same on the local copy and the hosted project.
     for (const schema of unservedSchemas(webCallable, tables)) {
-      const root = await call(t, "/rest/v1/", { headers: { Accept: "application/openapi+json", "Accept-Profile": schema } });
-      failures += say(`not-served:${schema}`, judgeUnserved(root.status, root.body));
+      const probe = await call(t, "/rest/v1/door_test_no_such_table?limit=1", { headers: { "Accept-Profile": schema } });
+      failures += say(`not-served:${schema}`, judgeUnserved(probe.status, probe.body));
     }
 
     for (const table of tables) {
