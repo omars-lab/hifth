@@ -17,24 +17,27 @@ asked for it, and because the App Store launch waits on its first upload: the su
 citations page, the off-switch's file and the file that tells Apple which links open the app all
 go live with that upload (see `app-store-launch.md`, "Blockers, Open", item 5).
 
-### Are we on it? (checked 2026-12-02)
+### Are we on it? (checked 2026-12-03)
 
-hifth.app is live (first upload 2026-11-30). The email form does not keep addresses yet: it waits
-on the owner choosing how the list reaches its database (option A recommended) and which service
-sends its mail (Resend recommended), then one more database push. The clean-up job waits on an OK
-to deploy. A session on this goal works around those blocks (a build behind a switch that is
+hifth.app is live (first upload 2026-11-30). The email form does not keep addresses yet. The
+database side (option A) is on main and pushed live on 2026-12-03, but the running web door kept
+its old settings and needs a project restart, which is the owner's. The mail sender (Resend
+recommended) is still the owner's to set up. The clean-up job, the mail record (DMARC) and the
+next upload all wait on the saved keys in this worktree, which need the owner's LastPass sign-in. A session on this goal works around those blocks (a build behind a switch that is
 off, a local stand-in) and does not drift to other goals while it waits.
 
-### Where the work stands, for the next session (2026-12-02)
+### Where the work stands, for the next session (2026-12-03)
 
-- **Pull request #663** (branch `front-page-next`, worktree `hifth-landing`) holds option A for
-  the database, built and tried on a local copy. It is a draft on purpose: merging it would put
-  A on main before the owner picks. Its last push (2026-12-02) passed every browser test on the
-  first try.
-- **When the owner picks:** if A, mark #663 ready and merge it; the owner pushes the new database
-  change and the settings; once a sender is also set up, one test sign-up with a throwaway
-  address, and `make hifth-app-list-count` says 1. If B to F, the branch is reworked to that
-  option first.
+- **Option A is on main** (carried in under the outside test, #677) **and pushed live.** The live
+  check finds nothing an outsider can read or write. But the running web door never took the new
+  settings (`docs/issues/web-door-kept-old-settings.md`). After the owner restarts the project,
+  run `make db-front-door-live` and `make db-door-log SINCE=10m`, then `make qul-store-check`.
+- **Branch `front-page-live`** (worktree `hifth-design-comments`) holds the sign-in check fix
+  and the new `--dmarc` option of `make hifth-app-site`, both tested, not yet merged; they ride
+  with the next feature's merge.
+- **This worktree has no saved keys.** The guard refuses copying them from another checkout, so
+  the owner signs in to LastPass (`! lpass login`), then `make env-keys-pull` and
+  `make env-bootstrap`. That frees the mail record, the clean-up job and the next upload.
 - **Agreed with the session restructuring the goal pages:** whichever branch merges second fixes,
   by hand, the related-decision lists of `notify-list-store` and `notify-list-sender`. Their
   branch (#675) merged first, on 2026-12-02, and main was merged into #663 by hand the same day,
@@ -121,6 +124,10 @@ off, a local stand-in) and does not drift to other goals while it waits.
   question, a diagram for Resend and one for a newsletter service's second copy, a five-row table
   and the owner's four steps, then folds. 3,731 words before the first fold became 461, and a test
   now holds every note page to a diagram first and at most 600 words before the folds.
+- **2026-12-03:** with the owner's go, the list's database change pushed live and the web door's
+  settings saved for the list's section only; the live check finds nothing an outsider can read
+  or write (the door itself still waits on a restart). The Supabase sign-in check reads the
+  tool's newer project list again. `make hifth-app-site` gains `--dmarc`, tested, ready to run.
 
 ## Open
 
@@ -156,7 +163,8 @@ off, a local stand-in) and does not drift to other goals while it waits.
 8. **Publish only from this laptop** (`laptop-publish`, ours, after 6). The design pages get a
    site of their own, GitHub's publish job goes off, and the repo can go private.
 9. **Mail records for hifth.app** (`hifth-app-dmarc-spf`, the owner's): a watch-only DMARC record,
-   and the registrar's old mail servers taken out of SPF.
+   and the registrar's old mail servers taken out of SPF. The DMARC half is one tested command
+   since 2026-12-03, `make hifth-app-site ARGS="--account <id> --dmarc"`; it waits on the keys.
 10. **A record of what each session is for** (`hifth-app-goal-page`, ours): the intent plugin
    writes `.claude/data/intent/sessions.jsonl`, ids only, as chosen on 2026-11-12.
 11. **Cloudflare's own counting switch** (the owner's, optional): the pages refuse the script
@@ -193,15 +201,16 @@ retiring the old address (`retire-old-app-address`), which features cost money
 
 Most work freed first.
 
-1. How the list reaches its database (decision `notify-list-data-door`, page
-   `docs/design/notify-list-data-door.md`): **picked A, 2026-12-02**. Left: the owner pushes the
-   new database change and switches the live web door on for the list's section only, then runs
-   `make qul-store-check`. Until that is pushed, and a sender is chosen, no sign-up can be kept.
-2. The mail sender (decision `notify-list-sender`, Resend recommended): the owner's choice and
-   its four set-up steps.
-3. The OK to deploy the clean-up job, with its three secrets.
-4. The DMARC record.
-5. Optional: the Web Analytics permission on the saved Cloudflare key, so Cloudflare's own
+1. The saved keys in this worktree: the owner's `! lpass login` (checked 2026-12-03: signed
+   out), then `make env-keys-pull` and `make env-bootstrap`. Frees the DMARC record (the owner
+   names the account id in the command), the clean-up job's secrets and deploy (OK given
+   2026-12-03), and the next upload.
+2. The list's web door (decision `notify-list-data-door`, A): the change is pushed and the
+   settings saved (2026-12-03), but the running door kept the old ones. The owner restarts the
+   project in Supabase's dashboard; the agent's safety check refuses a live restart.
+3. The mail sender (decision `notify-list-sender`, Resend recommended): the owner's account and
+   key, and its four set-up steps.
+4. Optional: the Web Analytics permission on the saved Cloudflare key, so Cloudflare's own
    counting can be switched off at the root.
 
 # Measuring Success
@@ -222,13 +231,13 @@ state, and count the five "done" lines above that hold on the live site.
 
 ### The current numbers
 
-| Measure | 2026-12-02 | 2026-11-30 | 2026-11-28 |
-|---|---|---|---|
-| Front-page rows fixed | 14 | 14 (the counting script fixed; the first-upload row stays open until the list takes a sign-up) | 13 |
-| Open, ours | 4 | 5 | 6 (one waits on nothing but the site being live) |
-| Open, the owner's | 6 (two are choices: the database way and the mail sender) | 5 | 5 |
-| Later, blocked | 9 | 9 | 9 |
-| "Done looks like" lines holding live | 0 of 5 | 0 of 5 (line 1's pages answer; its look in Firefox and Chrome at two widths is not yet done) | 0 of 5 |
+| Measure | 2026-12-03 | 2026-12-02 | 2026-11-30 | 2026-11-28 |
+|---|---|---|---|---|
+| Front-page rows fixed | 15, and 1 answered (34 rows tagged) | 14 | 14 (the counting script fixed; the first-upload row stays open until the list takes a sign-up) | 13 |
+| Open, ours | 5 | 4 | 5 | 6 (one waits on nothing but the site being live) |
+| Open, the owner's | 4 open, 3 blocked (the door's restart, the keys, the sender) | 6 (two are choices: the database way and the mail sender) | 5 | 5 |
+| Later, blocked | 6 | 9 | 9 | 9 |
+| "Done looks like" lines holding live | 0 of 5 | 0 of 5 | 0 of 5 (line 1's pages answer; its look in Firefox and Chrome at two widths is not yet done) | 0 of 5 |
 
 ### The tools that make this repeatable
 
