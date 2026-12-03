@@ -79,10 +79,13 @@ stays shut. **E. Door open to everything**: the library copy is one mistake away
 
 ## What is left to do for A?
 
-1. Push one database change to the live project.
-2. Turn the door on, showing only the list's section.
+1. **You:** push one database change to the live project.
+2. **You:** turn the door on, showing only the list's section.
 3. Run the store check.
 4. Once a mail sender is built, make one test sign-up.
+
+If the live project will not show only that one section, or the check finds the main section
+reachable, **go to C**. That is the one thing about A not yet proven outside a local copy.
 
 ## The detail
 

@@ -104,7 +104,7 @@ main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
 h1 { font-size: 1.6rem; line-height: 1.25; }
 h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
 h3 { font-size: 1.05rem; margin-top: 1.6rem; }
-a { color: var(--link); }
+a { color: var(--link); overflow-wrap: anywhere; }
 code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; }
 .callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
 .callout-title { font-weight: 700; margin-bottom: 0; }

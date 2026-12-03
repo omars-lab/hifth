@@ -33,6 +33,20 @@ test("a plain quote is left alone", () => {
   assert.equal(calloutsToBoxes(md), md);
 });
 
+// Each diagram keeps its own drawn width, so the words in every diagram are one size. A forced
+// width once scaled each diagram differently. A long link must wrap, or a phone scrolls sideways.
+test("built note pages keep diagrams at their drawn size and wrap long links", () => {
+  const dir = join(ROOT, "docs", "design");
+  const built = readdirSync(dir).filter((f) => f.endsWith(".html"))
+    .filter((f) => readFileSync(join(dir, f), "utf8").includes("Built by scripts/build-note-pages.mjs"));
+  for (const f of built) {
+    const html = readFileSync(join(dir, f), "utf8");
+    const rule = html.match(/\.diagram svg \{([^}]*)\}/)?.[1] ?? "";
+    assert.ok(!/width/.test(rule), `${f} forces a width on its diagrams ("${rule.trim()}"); words would differ in size`);
+    assert.ok(/a \{[^}]*overflow-wrap: anywhere/.test(html), `${f} lets a long link push the page wider than a phone`);
+  }
+});
+
 test("no built note page shows a raw callout marker", () => {
   const dir = join(ROOT, "docs", "design");
   const built = readdirSync(dir).filter((f) => f.endsWith(".html"))

@@ -112,6 +112,11 @@ off, a local stand-in) and does not drift to other goals while it waits.
   while a page loads is kept, a lifted page waits for the page under it, a page link opens on its
   own page instead of fetching page 7 first, and the browser tests that needed a second try were
   fixed (each a real fault, each with its test). The push passed 2208 browser tests, none retried.
+- **2026-12-03:** the database-door design page, answering the owner's "too wordy" comment: it
+  now leads with one diagram of what broke and one each for A, C and F, a short table and the
+  steps left, with every long section folded. Every highlighted box on a note page is drawn (a
+  test holds it), diagrams draw at one text size, and CLAUDE.md gains "draw it, then cut the
+  words the drawing says".
 
 ## Open
 
