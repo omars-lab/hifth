@@ -1,0 +1,4 @@
+#!/bin/bash
+# hifth-live-check: the daily read-only check that the live database is still closed, started by launchd.
+# This file exists for its name: macOS shows it in Login Items and its background notice.
+exec node "$(dirname "$0")/live-check.mjs" run "$@"

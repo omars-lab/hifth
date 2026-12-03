@@ -88,7 +88,7 @@ function retireOld({ env, say, steps }) {
 /** The database tool refuses a live write from a helper unless it is told yes up front; running
  *  this command is that yes (the owner's, given before it runs). */
 export function queryArgs(statement) {
-  return ["--profile", join(homedir(), ".supabase", "profiles", "hifth.yaml"), "--workdir", REPO, "db", "query", "--remote", "--yes", statement];
+  return ["--profile", join(homedir(), ".supabase", "profiles", "hifth.yaml"), "--workdir", REPO, "db", "query", "--remote", "--yes", "--output-format", "json", statement];
 }
 
 /** The tool's own reason for refusing: its JSON error's code and message, else its last line. */

@@ -34,16 +34,43 @@ agreed, so it sent nothing and the door kept running the old setting.
 
 ## What fixes it
 
-Something that makes Supabase re-send the door's settings to the server, or restart the server's
-services:
+Something that makes Supabase re-send the door's settings to the server. A plain restart is not
+enough by itself, as the 19:10 checks below show.
 
-1. **Restart the project** from the Supabase dashboard (project settings → General → Restart
-   project). It also clears the 502 on SQL sent through the service, which blocks
-   `make db-login-enable`. This is the owner's step: a restart is a live action the agent's
-   safety check refuses.
+1. **Save the door's settings again from the dashboard** (project settings → Data API, or API):
+   check that the exposed sections list only `notify_api`, then save. If saving is greyed out
+   because nothing changed, turn the Data API off, save, turn it back on, and save. The
+   dashboard writes the setting through its own route, not the command line's, so it re-sends it
+   even when the saved copy already matches. This is the owner's step.
 2. Or change one harmless API setting and push it, then push the original back: for example the
    most rows one call may return, 1000 to 999 and back. The agent tried this from a scratch copy
-   of the settings, and the safety check refused it too.
+   of the settings, and the safety check refused it.
+3. If the door still loads the stand-in after that, it is Supabase's to fix: send their support
+   the log line `make db-door-log` prints, with the facts below.
+
+A restart of the project is still worth doing once for the other fault: SQL sent through the
+service answers 502, which blocks `make db-login-enable`.
+
+### What the 19:10 checks ruled out (2026-12-03)
+
+The owner restarted the project from the dashboard in the evening. At 19:10 the door was still loading the stand-in
+every 30 seconds, and these read-only checks said where the stand-in is *not* coming from:
+
+- **Not a setting saved on the door's database login.** The login the door uses
+  (`authenticator`) carries only time limits and preloaded libraries; no list of sections
+  (`inspect db role-stats`).
+- **Not a missing section.** All eight database changes are live, including the one that adds
+  `notify_api` (`migration list --remote`).
+- **Not Supabase's saved settings.** They match the repo: the Data API is on and serves only
+  `notify_api` (`config diff` shows no difference under `api`).
+
+So the setting Supabase reports and the one the door runs with disagree, and the door had already
+restarted at 17:22 without picking up the right one.
+
+Reading the log, mind its limit: one read returns at most 500 lines, which is only about 25
+minutes while the door is failing every 30 seconds. `make db-door-log` now says how far back it
+really reached and warns when the limit cut it short; before, a read asked for 90 minutes
+silently covered 40, and a restart older than that would not have shown.
 
 Then run `make db-front-door-live`: it should pass, and `make db-door-log SINCE=10m` should show
 no "Failed to load the schema cache" line.
