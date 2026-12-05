@@ -126,6 +126,13 @@ off, a local stand-in) and does not drift to other goals while it waits.
   "Hifth has moved" card is on (#682), and once that published, three made-up bookmarks were
   carried live in Chrome and in Firefox: hifth.app/read said "3 items came across from the old
   address" both times, and the old tab then offered "Open hifth.app".
+- **2026-12-05:** with the keys back (the owner's LastPass sign-in), the front-page session
+  uploaded main (400f0ba9) on the go of 2026-12-03; the live check passed (front, privacy and
+  sources pages and /read/ answer, /read/ carries the commit, no development address serves
+  anything). Readers now see the closed form's "or write to hello@hifth.app" line. The same day
+  the list's daily clean-up job went live (`make hifth-app-tidy-live`, branch `front-page-keys`):
+  its first run is 2026-12-06 at 04:17 UTC; Cloudflare needed the account to have a workers.dev
+  name for the timer, so it now has one, and the job itself has no address on it.
 
 ## Open
 
@@ -148,13 +155,12 @@ off, a local stand-in) and does not drift to other goals while it waits.
    database. Frees 4, 7 and the launch email.
 3. **Until then, give the closed form a way through** (`notify-form-dead-end-while-closed`,
    ours): **done in code and test 2026-12-03**, the "not open yet" message ends "or write to
-   hello@hifth.app" in English and Arabic. Readers see it from the next upload (go given
-   2026-12-03; waits on the keys).
+   hello@hifth.app" in English and Arabic. Live since the upload of 2026-12-05.
 4. **The list goes live** (`notify-list-not-live`, the owner's). One sign-up with a throwaway
    address, and `make hifth-app-list-count` says 1.
-5. **The daily clean-up job goes live** (`notify-list-keep-awake`; the owner's OK given
-   2026-12-03). Set the job's three secrets, deploy, and read its first log line the next
-   morning. Waits on the keys.
+5. **The daily clean-up job goes live** (`notify-list-keep-awake`): **deployed 2026-12-05.**
+   Left: read its first log line after 04:17 UTC on 2026-12-06; it should say
+   `ev=tidy_ok removed=N`. A `tidy_skipped` line names a missing secret.
 6. **Tell readers at the old address** (`carry-marks-switched-off`): **done 2026-12-03**, see
    Done.
 7. **Name the sender on the privacy page** (`privacy-page-names-d1`, ours once the sender is
