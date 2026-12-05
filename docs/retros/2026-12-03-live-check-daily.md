@@ -15,3 +15,7 @@ folded: no
 ## Worth copying
 - Running a new background job by hand under `env -i` with launchd's bare PATH before installing it caught the output-format fault that every in-session run hid.
 - Unsetting `AI_AGENT`, `CLAUDECODE` and `CLAUDE_CODE_ENTRYPOINT` to see a tool the way the owner's terminal does.
+
+## Didn't work
+- `scripts/env/env-sync.sh encrypt` (run by `make db-login-enable`) encrypted a dated backup of the settings file too, and `.gitignore` lets the result be committed; backlog row `env-sync-encrypts-backup-files`.
+- Retrying the live door every minute for hours repeated a known answer that only an owner step can change; after the first hour, one slow watch (every 10 minutes) and then stopping was enough.
