@@ -7123,6 +7123,7 @@
     },
     {
       "id": "supabase-network-allow-list",
+      "useCase": "hear-when-the-mac-app-is-out",
       "source": {
         "file": "docs/design/supabase-move.md",
         "item": "④"
@@ -7146,6 +7147,7 @@
     },
     {
       "id": "database-row-security",
+      "useCase": "hear-when-the-mac-app-is-out",
       "source": {
         "file": "docs/design/supabase-move.md",
         "item": "⑥"
@@ -7159,6 +7161,7 @@
     },
     {
       "id": "database-tool-logins-owner-steps",
+      "useCase": "hear-when-the-mac-app-is-out",
       "source": {
         "file": "docs/design/supabase-move.md",
         "item": "⑦"
