@@ -221,6 +221,7 @@ test("the site's Cloudflare settings name only the accounts database and hold no
   assert.match(configProblems(base + "[[d1_databases]]\ndatabase_name = \"x\"\n").map((p) => p.why).join(" "), /database/);
   assert.match(configProblems(base + '[vars]\nSUPABASE_URL = "https://made-up.supabase.co"\n').map((p) => p.why).join(" "), /secret/);
   assert.match(configProblems(base + '[vars]\nLIST_KEY = "x"\n').map((p) => p.why).join(" "), /secret/);
+  assert.match(configProblems(base + '[vars]\nRESEND_API_KEY = "re_made_up"\n').map((p) => p.why).join(" "), /secret/);
   assert.match(configProblems(null).map((p) => p.why).join(" "), /settings/);
 });
 

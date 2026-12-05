@@ -171,7 +171,7 @@ export function configProblems(text) {
       });
     }
   }
-  if (/supabase\.co|SUPABASE_|LIST_KEY|TURNSTILE_SECRET/i.test(lines)) {
+  if (/supabase\.co|SUPABASE_|LIST_KEY|TURNSTILE_SECRET|RESEND_API_KEY/i.test(lines)) {
     problems.push({ path, why: "holds a Supabase address or one of the form's secret settings; those go in as Pages secrets, never in this file" });
   }
   return problems;

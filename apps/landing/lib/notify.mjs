@@ -48,18 +48,78 @@ function wantsJson(request) {
 
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1"]);
 
-/**
- * How the confirm email goes out, or null when there is no way yet. The mail service is still
- * an open decision (docs/design/hifth-app-mailing-list.md, "Which service sends the mail?"), so
- * the only sender built is the laptop's stand-in: MAIL_SENDER=dev-log, which writes the confirm
- * link (never the address) to the local server's log, and only when the page is served from
- * this laptop. Anywhere else the form says the list is not open yet.
+const RESEND = "https://api.resend.com/emails";
+const MAIL_FROM = "Hifth <list@news.hifth.app>";
+
+/*
+ * The confirm email, in both languages. Arabic carries no vowel marks (see WORDS below). It
+ * names no one and quotes nothing the reader typed except where it is going.
  */
-export function pickSender(env, request, log = console.log) {
-  if (env?.MAIL_SENDER !== "dev-log") return null;
-  if (!LOCAL_HOSTS.has(new URL(request.url).hostname)) return null;
-  return async ({ lang, confirmUrl }) => {
-    log(`ev=notify_confirm_link lang=${lang} url=${confirmUrl}`);
+const MAIL = {
+  en: {
+    subject: "Confirm your place on Hifth's list",
+    lines: [
+      "Someone, we hope you, asked to hear when Hifth's Mac app is out.",
+      "To join the list, open this link and press the button:",
+    ],
+    after: "If it wasn't you, ignore this email. The address is deleted within 7 days if nobody confirms it.",
+    button: "Join the list",
+  },
+  ar: {
+    subject: "أكد مكانك في قائمة حفظ",
+    lines: [
+      "طلب أحد، ونرجو أن تكون أنت، أن نخبره حين يصدر تطبيق حفظ على ماك.",
+      "لتنضم إلى القائمة، افتح هذا الرابط واضغط الزر:",
+    ],
+    after: "إذا لم تكن أنت، تجاهل هذه الرسالة. نحذف العنوان خلال 7 أيام إذا لم يؤكده أحد.",
+    button: "انضم إلى القائمة",
+  },
+};
+
+/** The confirm email's subject, plain text and HTML, in the reader's language. */
+export function confirmMail(lang, confirmUrl) {
+  const m = MAIL[lang === "ar" ? "ar" : "en"];
+  const text = `${m.lines.join("\n")}\n\n${confirmUrl}\n\n${m.after}\n\nHifth · https://hifth.app\n`;
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const html = `<!doctype html><html lang="${lang === "ar" ? "ar" : "en"}"${lang === "ar" ? ' dir="rtl"' : ""}><body style="font-family:-apple-system,system-ui,sans-serif;line-height:1.5;max-width:32rem;margin:2rem auto;padding:0 1rem">
+${m.lines.map((l) => `<p>${esc(l)}</p>`).join("\n")}
+<p><a href="${esc(confirmUrl)}" style="display:inline-block;padding:.6rem 1.2rem;background:#1d4d3a;color:#fff;text-decoration:none;border-radius:.4rem">${esc(m.button)}</a></p>
+<p style="font-size:.9em;color:#555">${esc(confirmUrl)}</p>
+<p style="font-size:.9em;color:#555">${esc(m.after)}</p>
+<p style="font-size:.9em;color:#555">Hifth · <a href="https://hifth.app">hifth.app</a></p>
+</body></html>`;
+  return { subject: m.subject, text, html };
+}
+
+/**
+ * How the confirm email goes out, or null when there is no way yet.
+ * - On this laptop, MAIL_SENDER=dev-log writes the confirm link (never the address) to the local
+ *   server's log, so trying the form sends no real email. It wins over Resend there.
+ * - Anywhere, a saved RESEND_API_KEY sends through Resend from news.hifth.app (decided by the
+ *   owner 2026-12-05, docs/design/hifth-app-mailing-list.md). A refusal throws, so the form
+ *   answers "try again later"; the log carries the status, never the address or the key.
+ * - With neither, the form says the list is not open yet.
+ */
+export function pickSender(env, request, log = console.log, fetch = globalThis.fetch) {
+  if (env?.MAIL_SENDER === "dev-log" && LOCAL_HOSTS.has(new URL(request.url).hostname)) {
+    return async ({ lang, confirmUrl }) => {
+      log(`ev=notify_confirm_link lang=${lang} url=${confirmUrl}`);
+    };
+  }
+  if (!env?.RESEND_API_KEY) return null;
+  const key = env.RESEND_API_KEY;
+  return async ({ to, lang, confirmUrl }) => {
+    const { subject, text, html } = confirmMail(lang, confirmUrl);
+    const res = await fetch(RESEND, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: MAIL_FROM, to: [to], subject, text, html }),
+    });
+    if (!res.ok) {
+      log(`ev=notify_mail_failed status=${res.status} lang=${lang}`);
+      throw new Error(`the mail service answered ${res.status}`);
+    }
+    log(`ev=notify_mail_sent lang=${lang}`);
   };
 }
 
@@ -203,7 +263,7 @@ export async function handleNotify(request, env, { fetch = globalThis.fetch, sen
     form = null;
   }
   const lang = langOf(form?.get("lang"));
-  const sender = send === undefined ? pickSender(env, request) : send;
+  const sender = send === undefined ? pickSender(env, request, console.log, fetch) : send;
   if (!hasListSettings(env) || !env?.TURNSTILE_SECRET || !sender) return answer(request, 503, "closed", lang);
   if (!form) return answer(request, 400, "badForm", lang);
   const email = cleanEmail(form.get("email"));

@@ -258,11 +258,23 @@ and the session asks the owner once:
      RESEND_API_KEY"` reports; `--push` sends, on the owner's yes). Claude never sees the value
      (the `secrets` skill). Whether the key works is proved by the test email in step 3, not by
      a call here: a sending-only key cannot list anything.
-3. **Claude builds the Resend sender** into `pickSender` (`apps/landing/lib/notify.mjs`), test
-   first, behind the saved key; the privacy page names Resend (`privacy-page-names-d1`).
-   One test email to the owner's own inbox checks the leave lines are signed.
-4. **The list goes live** (`notify-list-not-live`): one sign-up with a throwaway address, and
-   `make hifth-app-list-count` says 1.
+3. **The Resend sender is in the form** (built 2026-12-05, test first): with `RESEND_API_KEY`
+   set on the site, `pickSender` (`apps/landing/lib/notify.mjs`) sends the confirm email from
+   `Hifth <list@news.hifth.app>`, in English or Arabic; a refusal answers "try again later" and
+   logs `ev=notify_mail_failed status=N`, never the address or the key. On this laptop the
+   stand-in (`MAIL_SENDER=dev-log`) still wins, so trying the form sends no real email. Both
+   privacy pages name Resend. Then, the owner, in their own terminal:
+
+   ```
+   make hifth-app-site ARGS="--account <id> --send RESEND_API_KEY"   # sends the saved key as a site secret
+   make hifth-app-site ARGS="--account <id>"                         # lists each site setting: set or not set
+   ```
+
+   and the upload (`make hifth-app-publish`, from a clean worktree on main, after the merge).
+4. **The list goes live** (`notify-list-not-live`): the owner signs up on hifth.app with their
+   own address, gets the confirm email (from list@news.hifth.app; check it is not in spam),
+   presses the button, and `make hifth-app-list-count` says 1. Resend → Logs shows the send;
+   the Pages project's logs show `ev=notify_mail_sent` or `ev=notify_mail_failed status=N`.
 
 **The list's daily tidy** (`apps/landing/tidy/`, backlog row `notify-list-keep-awake`). A small
 Cloudflare Worker with no web address runs once a day at 04:17 UTC. It calls one database

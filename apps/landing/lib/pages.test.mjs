@@ -306,3 +306,16 @@ test("the front page's footer links are a list, not a row joined by dots", () =>
     assert.match(footer, /<ul class="footer-links">[\s\S]*<li><a /, `${path}'s footer lists its links`);
   }
 });
+
+/*
+ * Both privacy pages name the service that sends the list's emails, now that it is chosen
+ * (Resend, 2026-12-05). Before, they said it "will be named here before the list opens".
+ */
+test("both privacy pages name Resend as the service that sends the list's emails", () => {
+  for (const path of ["privacy.html", "ar/privacy.html"]) {
+    const text = page(path).replace(/\s+/g, " ");
+    assert.match(text, /Resend/, `${path} names Resend`);
+    assert.match(text, /news\.hifth\.app/, `${path} names the sending address`);
+    assert.doesNotMatch(text, /will be named here|وسنذكر هنا الخدمة/, `${path} no longer promises to name it later`);
+  }
+});

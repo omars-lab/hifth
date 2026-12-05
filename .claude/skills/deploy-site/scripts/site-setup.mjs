@@ -27,7 +27,7 @@ const API = "https://api.cloudflare.com/client/v4";
 const DOMAIN = "hifth.app";
 
 /** The site's settings this may send. Each one is saved in the keys file before it is sent. */
-export const SENDABLE = ["TURNSTILE_SECRET", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "LIST_KEY"];
+export const SENDABLE = ["TURNSTILE_SECRET", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "LIST_KEY", "RESEND_API_KEY"];
 
 const errorsOf = (body) => (body?.errors ?? []).map((e) => `${e.code}: ${e.message}`).join("; ") || "no reason given";
 

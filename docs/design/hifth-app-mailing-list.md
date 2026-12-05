@@ -245,9 +245,9 @@ out of the web interface's reach. Tried end to end on this laptop.
 Done 2026-11-13, for the confirm link too: opening either link shows a page with one button and
 changes nothing.
 
-### ③ The privacy page names Cloudflare's database · **open**
+### ③ The privacy page names Cloudflare's database · **fixed**
 
-Half done 2026-11-13: both pages name Supabase and say what a row holds. The sender is named once
+Done 2026-12-05: both pages also name Resend as the sender, from news.hifth.app, and say what it gets (`apps/landing/lib/pages.test.mjs`). Half done 2026-11-13: both pages name Supabase and say what a row holds. The sender is named once
 it is chosen.
 
 ### ④ No mail-checking record (DMARC), and a leftover include in the sender record · **open**

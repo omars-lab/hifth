@@ -90,6 +90,10 @@ test("refuses a name outside the list, and a name that is not saved, sending not
   assert.ok(!SENDABLE.includes("CLOUDFLARE_API_TOKEN"));
 });
 
+test("the Resend sending key is one the site may be sent, since the form mails through it", () => {
+  assert.ok(SENDABLE.includes("RESEND_API_KEY"));
+});
+
 test("says Cloudflare's reason when it refuses, without the token", async () => {
   const out = said();
   const cf = cloudflare({ refuse: { POST: true } });
