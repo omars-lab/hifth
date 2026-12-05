@@ -2223,7 +2223,7 @@
     {
       "id": "notify-list-sender",
       "question": "What sends the notify list's emails?",
-      "status": "open",
+      "status": "decided",
       "options": [
         {
           "id": "A",
@@ -2254,7 +2254,10 @@
         "hifth-app-site",
         "notify-list-store",
         "notify-list-data-door"
-      ]
+      ],
+      "decided": "A",
+      "by": "omar",
+      "date": "2026-12-05"
     },
     {
       "id": "site-publish-from",

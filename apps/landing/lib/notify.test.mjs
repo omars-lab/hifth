@@ -242,6 +242,67 @@ test("the laptop's mail stand-in works only on this laptop, and logs the link, n
   assert.equal(pickSender({ MAIL_SENDER: "something-else" }, new Request("http://127.0.0.1:7124/api/notify")), null);
 });
 
+// The real sender: Resend, from news.hifth.app (decided 2026-12-05, notify-list-sender).
+
+function resendStub(status = 200) {
+  const calls = [];
+  const fetch = async (url, init) => {
+    calls.push({ url: String(url), init });
+    return new Response(JSON.stringify(status < 300 ? { id: "made-up-id" } : { message: "made-up refusal" }), { status });
+  };
+  return { calls, fetch };
+}
+
+test("with the Resend key saved, the confirm email goes through Resend from news.hifth.app", async () => {
+  const lines = [];
+  const stub = resendStub();
+  const send = pickSender({ RESEND_API_KEY: "re_made_up" }, new Request("https://hifth.app/api/notify"), (l) => lines.push(l), stub.fetch);
+  assert.equal(typeof send, "function", "the live site has a sender once the key is saved");
+  await send({ to: "a@example.com", lang: "en", confirmUrl: `https://hifth.app/api/confirm?c=${CODE}` });
+  assert.equal(stub.calls.length, 1);
+  const { url, init } = stub.calls[0];
+  assert.equal(url, "https://api.resend.com/emails");
+  assert.equal(init.method, "POST");
+  assert.equal(init.headers.Authorization, "Bearer re_made_up");
+  const body = JSON.parse(init.body);
+  assert.match(body.from, /@news\.hifth\.app>?$/);
+  assert.deepEqual(body.to, ["a@example.com"]);
+  assert.ok(body.subject.length > 0);
+  assert.ok(body.text.includes(`https://hifth.app/api/confirm?c=${CODE}`), "the text carries the confirm link");
+  assert.ok(body.html.includes(`https://hifth.app/api/confirm?c=${CODE}`), "the HTML carries the confirm link");
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], /ev=notify_mail_sent/);
+  assert.doesNotMatch(lines.join("\n"), /a@example\.com|re_made_up/, "never the address or the key in a log");
+});
+
+test("the Arabic page's confirm email is in Arabic, right to left, with no vowel marks", async () => {
+  const stub = resendStub();
+  const send = pickSender({ RESEND_API_KEY: "re_made_up" }, new Request("https://hifth.app/api/notify"), () => {}, stub.fetch);
+  await send({ to: "a@example.com", lang: "ar", confirmUrl: `https://hifth.app/api/confirm?c=${CODE}&lang=ar` });
+  const body = JSON.parse(stub.calls[0].init.body);
+  assert.match(body.subject, /[؀-ۿ]/);
+  assert.match(body.html, /dir="rtl"/);
+  assert.doesNotMatch(body.subject + body.text, /[ً-ْ]/, "no vowel marks");
+});
+
+test("when Resend refuses, the sender throws, so the form says try again later; the log says why", async () => {
+  const lines = [];
+  const stub = resendStub(422);
+  const send = pickSender({ RESEND_API_KEY: "re_made_up" }, new Request("https://hifth.app/api/notify"), (l) => lines.push(l), stub.fetch);
+  await assert.rejects(send({ to: "a@example.com", lang: "en", confirmUrl: "https://hifth.app/api/confirm?c=x" }));
+  assert.match(lines.join("\n"), /ev=notify_mail_failed status=422/);
+  assert.doesNotMatch(lines.join("\n"), /a@example\.com/);
+});
+
+test("on this laptop the stand-in still wins over Resend, so trying the form sends no real email", async () => {
+  const lines = [];
+  const send = pickSender({ MAIL_SENDER: "dev-log", RESEND_API_KEY: "re_made_up" }, new Request("http://127.0.0.1:7124/api/notify"), (l) => lines.push(l), () => {
+    throw new Error("no network on this path");
+  });
+  await send({ to: "a@example.com", lang: "en", confirmUrl: "http://127.0.0.1:7124/api/confirm?c=x" });
+  assert.match(lines[0], /ev=notify_confirm_link/);
+});
+
 // Confirming. The email's link opens a page with a button; only pressing it confirms, so a mail
 // program that opens links to scan them confirms nobody.
 

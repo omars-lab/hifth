@@ -120,7 +120,8 @@ export function judgeDoorOpen(status, body) {
  */
 export function listingRefusedToPublic(status, body) {
   if (status !== 401 && status !== 403) return false;
-  return /access to schema is forbidden|only allowed using a secret api key/i.test(`${body?.message ?? ""} ${body?.hint ?? ""}`);
+  // Two wordings seen: April 2026's, and "Secret API key required" (live, 2026-12-05).
+  return /access to schema is forbidden|only allowed using a secret api key|secret api key required|only secret api keys can be used/i.test(`${body?.message ?? ""} ${body?.hint ?? ""}`);
 }
 
 /** A table read with the public key must be refused. A 200, even with no rows, means the door is open. */

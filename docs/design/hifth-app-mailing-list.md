@@ -1,6 +1,6 @@
 # What should send the "tell me when the Mac app is out" emails?
 
-> [!tip] Recommended: A, Resend's free plan, from news.hifth.app
+> [!tip] Decided 2026-12-05 (the owner): A, Resend's free plan, from news.hifth.app
 > The list stays only in Supabase. A short script on the owner's laptop sends one email per person
 > through Resend. Free up to 100 emails a day; a bigger launch day waits a few days or costs $20
 > once. The owner's own Apple mail on hifth.app is not touched.
@@ -49,8 +49,8 @@ says no announcement mail, and Apple's terms forbid scripts and bulk mail.
 
 ## What is left to do for A?
 
-1. **You:** make a Resend account on the free plan, with news.hifth.app as its sending domain.
-2. **You:** add the three records Resend shows, plus one "watch only" mail-checking record at the
+1. **You:** make a Resend account on the free plan, with news.hifth.app as its sending domain. **Done 2026-12-05.**
+2. **You:** add the three records Resend shows (**done 2026-12-05**, with Resend's Cloudflare auto-setup; verified), plus one "watch only" mail-checking record at the
    root, in Cloudflare's DNS (the table in the detail below).
 3. **You:** pick a postal address for the foot of each email (a PO box or a mailbox service).
 4. **You:** save the Resend key (`make env-set`), then send it on (`make push-secrets`).
@@ -245,9 +245,9 @@ out of the web interface's reach. Tried end to end on this laptop.
 Done 2026-11-13, for the confirm link too: opening either link shows a page with one button and
 changes nothing.
 
-### ③ The privacy page names Cloudflare's database · **open**
+### ③ The privacy page names Cloudflare's database · **fixed**
 
-Half done 2026-11-13: both pages name Supabase and say what a row holds. The sender is named once
+Done 2026-12-05: both pages also name Resend as the sender, from news.hifth.app, and say what it gets (`apps/landing/lib/pages.test.mjs`). Half done 2026-11-13: both pages name Supabase and say what a row holds. The sender is named once
 it is chosen.
 
 ### ④ No mail-checking record (DMARC), and a leftover include in the sender record · **open**

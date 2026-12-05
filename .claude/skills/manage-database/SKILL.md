@@ -139,6 +139,24 @@ The dashboard route, if that command cannot reach the project:
 
 To take a login away again: `alter role <login> nologin;`.
 
+## Re-save the web door's settings (the owner, in the dashboard)
+
+When `make hifth-app-list-door` says the door answers 503 (PGRST002), the running door kept old
+settings (`docs/issues/web-door-kept-old-settings.md`). A restart does not fix it; saving again
+from the dashboard does, because the dashboard re-sends the setting.
+
+1. Supabase dashboard → the hifth project → **Integrations** (left bar) → **Data API** →
+   **Settings** tab. (It is not under Project Settings, as of 2026-12-05.)
+2. **Exposed schemas** should say "1 of 4 schemas exposed", with only `notify_api` ticked.
+   Leave `notify`, `public` and `graphql_public` unticked.
+3. Close the list and press **Save** at the bottom of that box. If Save stays greyed out because
+   nothing changed, untick `notify_api`, save, tick it again, and save.
+4. Reload the page and check the list again before leaving: an in-between save (nothing
+   ticked) can leave the door serving `public` instead (seen 2026-12-05).
+5. Claude then runs `make hifth-app-list-door` and `make db-front-door-live`: it should say the door is open ("no such
+   function" for a made-up name), not 503, and the second must report 0 problems. If it still says 503 after a few minutes, send
+   Supabase the ticket text in the issue page above.
+
 ## How a Pages Function writes to it
 
 The owner decided on 2026-11-12 that the notify list lives here, not in Cloudflare's own

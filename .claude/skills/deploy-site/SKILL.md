@@ -193,6 +193,89 @@ the first real check of a note is the live site after the owner's upload.
   not open yet.
 - **To check the database's own rules:** `make notify-db-test` against the local copy.
 
+**Opening the list, in order** (each step checked before the next; backlog rows
+`notify-list-data-door`, `notify-list-sender`, `notify-list-not-live`). `make
+hifth-app-list-ready` checks every piece below that can be checked from here, one line each;
+the same script runs at the start of every session (`.claude/settings.json`, SessionStart) and
+stays silent when all is in place, otherwise it names what is missing and the step that fixes it,
+and the session asks the owner once:
+
+1. **The web door serves `notify_api` only** (done 2026-12-05). The owner's dashboard steps are
+   in the `manage-database` skill, "Re-save the web door's settings". Claude checks with
+   `make hifth-app-list-door` (open) and `make db-front-door-live` (0 problems).
+2. **The mail sender: Resend's free plan, from `news.hifth.app`** (decided by the owner
+   2026-12-05, decision `notify-list-sender`; the reasons and the DNS table are on
+   `docs/design/hifth-app-mailing-list.md`). The owner's parts:
+   - **a. Account and sending address.** Sign up at resend.com on the free plan. Domains → Add
+     domain → `news.hifth.app` (never plain hifth.app, so Apple's mail is untouched); either
+     region. Resend shows three records: add them with its **Auto configure** button for
+     Cloudflare (used 2026-12-05). It opens Cloudflare in the browser and asks you to confirm
+     the records; the browser must be signed in to the Cloudflare account that holds hifth.app,
+     not the other one, and nothing is added until you press the confirm button there. Or add
+     them by hand in Cloudflare → hifth.app → DNS,
+     each **DNS only** (grey cloud): a mail server and a text record at `send.news.hifth.app`,
+     a text record at `resend._domainkey.news.hifth.app`. Then press Verify. Done 2026-12-05:
+     Resend says Verified. With Resend's newer "Forge" sending, `send.news.hifth.app` is one
+     pointer (CNAME) to `send.forge.rmta.net`, which carries the mail server and sender record,
+     so look for that pointer, not three separate records. Claude checks with
+     `dig MX send.news.hifth.app +noall +answer`, `dig TXT send.news.hifth.app +noall +answer`
+     and `dig TXT resend._domainkey.news.hifth.app +noall +answer`. Read the answer lines;
+     a `+short` piped through `head` or `cut` printed nothing on 2026-12-05 and looked like
+     "missing" when all three were there.
+     The root's watch-only DMARC record is already in (2026-12-05) and covers news.hifth.app.
+   - **b. A postal address** for the foot of each email (a PO box or a mailbox service), which
+     marketing-mail law asks for. The owner names it; it goes in the email's footer.
+   - **c. The sending key.** The owner, in Resend: API Keys → Create API key, name
+     `hifth-app-list`, permission **Sending access** (not Full access), domain
+     `news.hifth.app`; copy it (Resend shows it once). Then in the owner's **own terminal**
+     (never with `!` in the chat), in the worktree whose branch will carry the change (the
+     loop's `../hifth-walk`, not the main checkout, so the changed `.env.encrypted` can be
+     committed on a branch):
+
+     ```
+     make env-set NAME=RESEND_API_KEY     # paste at the hidden prompt; re-encrypts .env.encrypted
+     # or, with the key on the clipboard:
+     pbpaste | make env-set NAME=RESEND_API_KEY
+     pbcopy < /dev/null                   # empty the clipboard afterwards
+     ```
+
+     Claude never runs either line for the owner, even from the clipboard: saving a secret is
+     the owner's (the `secrets` skill).
+
+     Claude then checks, names and shapes only:
+
+     ```
+     python3 scripts/env/lib/envfile.py check RESEND_API_KEY .env   # "saved"
+     make env-check                       # .env and .env.encrypted in sync
+     make env-keys-status                 # the key file still matches LastPass (env-set does not change it)
+     make hifth-app-list-ready            # check=resend-key result=ok
+     git diff --stat -- .env.encrypted    # one changed file, to commit on the branch by name
+     ```
+
+     After the commit, the other checkouts take it with `make env-check`, then (if it reports
+     drift) move `.env` aside and `make env-bootstrap`. The key goes on to the site project
+     with the Resend sender, as a Pages secret (`make push-secrets ARGS="--pages hifth-app
+     RESEND_API_KEY"` reports; `--push` sends, on the owner's yes). Claude never sees the value
+     (the `secrets` skill). Whether the key works is proved by the test email in step 3, not by
+     a call here: a sending-only key cannot list anything.
+3. **The Resend sender is in the form** (built 2026-12-05, test first): with `RESEND_API_KEY`
+   set on the site, `pickSender` (`apps/landing/lib/notify.mjs`) sends the confirm email from
+   `Hifth <list@news.hifth.app>`, in English or Arabic; a refusal answers "try again later" and
+   logs `ev=notify_mail_failed status=N`, never the address or the key. On this laptop the
+   stand-in (`MAIL_SENDER=dev-log`) still wins, so trying the form sends no real email. Both
+   privacy pages name Resend. Then, the owner, in their own terminal:
+
+   ```
+   make hifth-app-site ARGS="--account <id> --send RESEND_API_KEY"   # sends the saved key as a site secret
+   make hifth-app-site ARGS="--account <id>"                         # lists each site setting: set or not set
+   ```
+
+   and the upload (`make hifth-app-publish`, from a clean worktree on main, after the merge).
+4. **The list goes live** (`notify-list-not-live`): the owner signs up on hifth.app with their
+   own address, gets the confirm email (from list@news.hifth.app; check it is not in spam),
+   presses the button, and `make hifth-app-list-count` says 1. Resend → Logs shows the send;
+   the Pages project's logs show `ev=notify_mail_sent` or `ev=notify_mail_failed status=N`.
+
 **The list's daily tidy** (`apps/landing/tidy/`, backlog row `notify-list-keep-awake`). A small
 Cloudflare Worker with no web address runs once a day at 04:17 UTC. It calls one database
 function, `notify_tidy`, that deletes addresses left unconfirmed for over 7 days and returns how
@@ -348,6 +431,7 @@ page leaves out. A release missing either copy is refused. To change a source, c
 | `scripts/put-back.mjs` | Asks Cloudflare which upload of the site is live, and points hifth.app at the finished production upload before it (Cloudflare's "rollback"), then looks at the live site for that upload's commit. Previews never count. `list` shows the uploads; `run --dry` names the one it would put back; `run --to <commit>` picks one by the first 7 or more characters of its commit. Refuses unless the saved token and account id are loaded, and prints neither | The release just published is broken, before the fix is ready | `make hifth-app-put-back` (`ARGS=list`, `ARGS="run --dry"`, `ARGS="run --to <commit>"`); tests: `node --test .claude/skills/deploy-site/scripts/put-back.test.mjs` |
 | `scripts/release-hifth-app.mjs verify` | Looks at the live site as a reader's browser does | After a release; when someone asks if hifth.app is live | `make hifth-app-verify` (`ARGS="--url https://x.pages.dev"` for a preview) |
 | `apps/web/e2e/landing-shots.spec.ts` (a Playwright file, not a script here) | Builds the plain public app and photographs it for the front page: the laptop, phone and iPad-with-pen views and one picture per feature, into `apps/landing/shots/` as JPEGs. Each picture checks the screen shows what it is meant to before it is taken. Never from the pitch build | After a change to how the app looks that the front page's pictures show; before a release that changes the front page | `make landing-shots` |
+| `scripts/list-ready.mjs` | Checks everything the sign-up list needs: the watch-only mail record, Resend's sending pointer and signing key (public DNS), the list's saved settings and the Resend key by name (read from `.env.encrypted`, never decrypted), and the database door (one call with the public key). Names and states only; a check that could not run says so. With `--session-start` it is silent when all is in place, and otherwise names what is missing, the fixing step, and tells the session to ask the owner | Before opening the list, after any step of "Opening the list, in order"; it also runs at every session start | `make hifth-app-list-ready`; tests: `node --test .claude/skills/deploy-site/scripts/list-ready.test.mjs` |
 | `scripts/list-door.mjs` | Asks the list's Supabase Data API, with the publishable key, for a function that does not exist, and prints the status only. "No such function" means the form's calls can reach the list; anything else means every sign-up gets "try again later". Reads and writes nothing | After any change to the list project's settings; when the form says try again later | `make hifth-app-list-door` |
 | `scripts/list-count.mjs` | Asks the Supabase database how many people are on the Mac-app list and how many still have to confirm, and prints those two numbers only; an answer holding anything else is refused. The password goes in the environment, never on the command line | When someone asks how many signed up; after a sign-up test on the live site | `make hifth-app-list-count` (`ARGS=--local` for the copy on this laptop) |
 | `scripts/first-upload.mjs` | Says whether hifth.app is ready for its first upload, one ✓ or ✗ line per need, from Cloudflare (with the saved keys) and from origin/main. Prints names and set or not set, never a value, token, account or database address | Before walking the owner through the first upload, and after each step they finish | `make hifth-app-ready`; tests: `node --test .claude/skills/deploy-site/scripts/first-upload.test.mjs` |

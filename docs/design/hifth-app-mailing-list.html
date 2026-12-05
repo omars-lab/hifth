@@ -31,7 +31,7 @@ th { background: var(--code); }
 <body>
 <main>
 <h1>What should send the &quot;tell me when the Mac app is out&quot; emails?</h1>
-<aside class="callout tip"><p class="callout-title">Recommended: A, Resend's free plan, from news.hifth.app</p>
+<aside class="callout tip"><p class="callout-title">Decided 2026-12-05 (the owner): A, Resend's free plan, from news.hifth.app</p>
 
 <p>The list stays only in Supabase. A short script on the owner&#39;s laptop sends one email per person
 through Resend. Free up to 100 emails a day; a bigger launch day waits a few days or costs $20
@@ -95,8 +95,8 @@ says no announcement mail, and Apple&#39;s terms forbid scripts and bulk mail.</
 </tbody></table></div>
 <h2>What is left to do for A?</h2>
 <ol>
-<li><strong>You:</strong> make a Resend account on the free plan, with news.hifth.app as its sending domain.</li>
-<li><strong>You:</strong> add the three records Resend shows, plus one &quot;watch only&quot; mail-checking record at the
+<li><strong>You:</strong> make a Resend account on the free plan, with news.hifth.app as its sending domain. <strong>Done 2026-12-05.</strong></li>
+<li><strong>You:</strong> add the three records Resend shows (<strong>done 2026-12-05</strong>, with Resend&#39;s Cloudflare auto-setup; verified), plus one &quot;watch only&quot; mail-checking record at the
 root, in Cloudflare&#39;s DNS (the table in the detail below).</li>
 <li><strong>You:</strong> pick a postal address for the foot of each email (a PO box or a mailbox service).</li>
 <li><strong>You:</strong> save the Resend key (<code>make env-set</code>), then send it on (<code>make push-secrets</code>).</li>
@@ -397,8 +397,8 @@ out of the web interface&#39;s reach. Tried end to end on this laptop.</p>
 <h3>② The leave link removes someone on a plain visit · <strong>fixed</strong></h3>
 <p>Done 2026-11-13, for the confirm link too: opening either link shows a page with one button and
 changes nothing.</p>
-<h3>③ The privacy page names Cloudflare&#39;s database · <strong>open</strong></h3>
-<p>Half done 2026-11-13: both pages name Supabase and say what a row holds. The sender is named once
+<h3>③ The privacy page names Cloudflare&#39;s database · <strong>fixed</strong></h3>
+<p>Done 2026-12-05: both pages also name Resend as the sender, from news.hifth.app, and say what it gets (<code>apps/landing/lib/pages.test.mjs</code>). Half done 2026-11-13: both pages name Supabase and say what a row holds. The sender is named once
 it is chosen.</p>
 <h3>④ No mail-checking record (DMARC), and a leftover include in the sender record · <strong>open</strong></h3>
 <p>Answered by the owner adding a &quot;watch only&quot; DMARC record at the root and, once the registrar&#39;s
