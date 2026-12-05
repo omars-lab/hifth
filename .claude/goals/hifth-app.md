@@ -195,21 +195,22 @@ retiring the old address (`retire-old-app-address`), which features cost money
 - The domain pointed at the site and the first upload made, on the owner's yes (2026-11-30);
   the domain is active. To undo the pointing, the old record was a proxied A record to the
   registrar's parking address, noted in the backlog row.
+- The saved keys on this laptop (2026-12-05): the owner signed in to LastPass, and the main
+  checkout and the loop's worktree rebuilt their settings from the saved copy (16 keys, in sync;
+  both Cloudflare keys work; the four database tool logins connect). The mail record (the owner
+  names the account in `make hifth-app-site ARGS="--account <id> --dmarc"`), the clean-up job and
+  the next upload no longer wait on keys.
 
 ## Open
 
 Most work freed first.
 
-1. The saved keys in this worktree: the owner's `! lpass login` (checked 2026-12-03: signed
-   out), then `make env-keys-pull` and `make env-bootstrap`. Frees the DMARC record (the owner
-   names the account id in the command), the clean-up job's secrets and deploy (OK given
-   2026-12-03), and the next upload.
-2. The list's web door (decision `notify-list-data-door`, A): the change is pushed and the
+1. The list's web door (decision `notify-list-data-door`, A): the change is pushed and the
    settings saved (2026-12-03), but the running door kept the old ones. The owner restarts the
    project in Supabase's dashboard; the agent's safety check refuses a live restart.
-3. The mail sender (decision `notify-list-sender`, Resend recommended): the owner's account and
+2. The mail sender (decision `notify-list-sender`, Resend recommended): the owner's account and
    key, and its four set-up steps.
-4. Optional: the Web Analytics permission on the saved Cloudflare key, so Cloudflare's own
+3. Optional: the Web Analytics permission on the saved Cloudflare key, so Cloudflare's own
    counting can be switched off at the root.
 
 # Measuring Success
