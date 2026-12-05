@@ -7261,6 +7261,7 @@
         "item": "③"
       },
       "status": "blocked",
+      "next": true,
       "severity": "risk",
       "owner": "user",
       "blockedBy": [
@@ -7276,6 +7277,7 @@
         "item": "④"
       },
       "status": "blocked",
+      "next": true,
       "severity": "risk",
       "owner": "user",
       "blockedBy": [
