@@ -4278,8 +4278,8 @@
       "severity": "risk",
       "next": true,
       "launch": true,
-      "owner": "agent",
-      "note": "The owner asked on 2026-12-01 for developers' keys that sign in to one shared account, dev@hifth.app, without Apple. The server half is built and tested (POST /api/sign-in/dev, the SIGN_IN_DEV_TOKENS setting, make hifth-app-dev-keys), switched off until the owner sets it. 2026-12-02: the box in the app is built and tested (the account section; the store copy shows it only when the launch file names dev-keys; the app keeps the shared account across launches without asking Apple; delete answers that the shared account cannot be deleted). The privacy check passes unchanged: the key is not the reader's data, and it leaves only when the developer presses the button. Left: a by-hand try on a device once the owner has made the keys, set them and uploaded (manual check dev-key-signs-in-on-device). A box on hifth.app's own pages is its own row, launch-dev-key-on-site."
+      "owner": "user",
+      "note": "The owner asked on 2026-12-01 for developers' keys that sign in to one shared account, dev@hifth.app, without Apple. The server half is built and tested (POST /api/sign-in/dev, the SIGN_IN_DEV_TOKENS setting, make hifth-app-dev-keys), switched off until the owner sets it. 2026-12-02: the box in the app is built and tested (the account section; the store copy shows it only when the launch file names dev-keys; the app keeps the shared account across launches without asking Apple; delete answers that the shared account cannot be deleted). The privacy check passes unchanged: the key is not the reader's data, and it leaves only when the developer presses the button. Merged to main in pull request #675 on 2026-12-02. Left, all the owner's: make the keys in their own terminal, set them on hifth.app and upload it (both need their yes), then the by-hand try on a device (manual check dev-key-signs-in-on-device). A box on hifth.app's own pages is its own row, launch-dev-key-on-site."
     },
     {
       "id": "launch-dev-key-on-site",
