@@ -8184,11 +8184,12 @@
         "file": "docs/design/supabase-move.md",
         "item": "⑨"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "defect",
       "owner": "agent",
       "launch": true,
-      "note": "The save step for the settings file encrypts every plain settings file it finds beside .env, including a dated backup copy made before a risky change (.env.before-<date>). On 2026-12-03 make db-login-enable's save step wrote .env.before-2026-12-03.encrypted from the morning's backup, and .gitignore lets any .env.*.encrypted file be committed, so a backup of old secrets could reach the repo by an ordinary add. It was not committed; deleting it from the agent was refused. Fix: the save step encrypts only the pairs it is meant to keep (named, not found by pattern), with a test that a backup file beside .env is left alone; and .gitignore stops matching backup copies. The owner deletes the stray file."
+      "closedBy": "scripts/settings-save.test.mjs",
+      "note": "The save step for the settings file encrypts every plain settings file it finds beside .env, including a dated backup copy made before a risky change (.env.before-<date>). On 2026-12-03 make db-login-enable's save step wrote .env.before-2026-12-03.encrypted from the morning's backup, and .gitignore lets any .env.*.encrypted file be committed, so a backup of old secrets could reach the repo by an ordinary add. It was not committed; deleting it from the agent was refused. Fix: the save step encrypts only the pairs it is meant to keep (named, not found by pattern), with a test that a backup file beside .env is left alone; and .gitignore stops matching backup copies. The owner deletes the stray file. FIXED 2026-12-04, kept found-by-pattern (so a new settings file is still covered the day it is made) but with backup names skipped: .env.before-*, *.backup, *.old and *~ beside the old *.bak and *.orig; a names-only list command; and .gitignore keeps a backup's encrypted copy out. scripts/settings-save.test.mjs failed on the old code for both and passes now. The stray file is now ignored; deleting it stays the owner's."
     }
   ]
 }

@@ -332,7 +332,7 @@ asks the live database three more questions and fails on any answer but 0:
 
 Each one was proved on the local copy by making that change and seeing it fail.
 
-### ⑨ Could a backup copy of old passwords end up in the repository by an ordinary commit? · **open**
+### ⑨ Could a backup copy of old passwords end up in the repository by an ordinary commit? · **fixed**
 
 On 2026-12-03, saving the four tool logins' addresses also encrypted a dated backup of the
 settings file made that morning, and wrote the result beside the real encrypted copy. The rule
@@ -347,3 +347,9 @@ alone; and the ignore rule stops letting backup copies in. Backlog row
 
 **What it changes for a hafiz:** nothing they can see. It keeps old passwords for the database
 that holds the list of people waiting for the app out of a public repository.
+
+**Fixed (2026-12-04):** the save step still finds the settings files by pattern, so a new one is
+covered the day it is made, but now skips backup copies by their names, and can list by name
+only the files it would take. The ignore rules keep a backup's encrypted copy out of the
+repository. A test (`scripts/settings-save.test.mjs`) failed on the old code for both and passes
+now. The stray file is ignored; deleting it is still the owner's.

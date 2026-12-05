@@ -106,3 +106,9 @@ native/shots/*
 # cloudflare-onboarding: plaintext .env and the key stay out; encrypted copies go in
 !.env.encrypted
 !.env.*.encrypted
+# ...but never a backup's encrypted copy (2026-12-03; scripts/settings-save.test.mjs)
+.env.before-*
+.env.backup*
+.env.old*
+.env.*.bak.encrypted
+.env.*.orig.encrypted
