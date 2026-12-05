@@ -14,6 +14,7 @@ import { spawnSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+const LIMIT = 500; // the most lines one read asks for
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
 
 /** Blank what must never reach a chat: the project's id, email addresses, network addresses, keys. */
@@ -42,6 +43,20 @@ export function group(rows) {
   return [...kinds.values()].sort((a, b) => (a.newest < b.newest ? 1 : -1));
 }
 
+/** How far back the lines really reach. The command returns at most `limit` lines, so a busy
+ *  door can fill them long before the window asked for; `cut` says that happened. */
+export function coverage(rows, limit) {
+  const times = rows.map((r) => r.timestamp ?? "").filter(Boolean).sort();
+  return { lines: rows.length, oldest: times[0] ?? "", cut: rows.length >= limit };
+}
+
+/** The first line of the printout: what was asked, what was covered, and a warning when cut short. */
+export function coverHeader(since, c) {
+  const head = `ev=door_log since=${since} lines=${c.lines} oldest=${c.oldest || "none"} cut=${c.cut ? "yes" : "no"}`;
+  if (!c.cut) return head;
+  return `${head}\nWARNING: the line limit was reached, so this only reaches back to ${c.oldest}, not the full ${since}. Something older (a restart, say) would not show. Ask for a shorter window to see it in full.`;
+}
+
 /** The JSON array the logs command prints after its own status lines. */
 export function parseLogs(out) {
   const i = out.indexOf("[");
@@ -53,11 +68,12 @@ function run(since) {
   const env = { ...process.env };
   delete env.SUPABASE_ACCESS_TOKEN; // it would beat the profile's login
   const args = ["--profile", `${process.env.HOME}/.supabase/profiles/hifth.yaml`, "--workdir", REPO, "logs", "--remote",
-    "--service", "postgrest", "--since", since, "--limit", "500", "--output-format", "json"];
+    "--service", "postgrest", "--since", since, "--limit", String(LIMIT), "--output-format", "json"];
   const r = spawnSync("supabase", args, { encoding: "utf8", env });
   if (r.status !== 0) throw new Error(`the logs command failed (exit ${r.status}): ${blank(`${r.stdout}\n${r.stderr}`).slice(0, 300)}`);
-  const kinds = group(parseLogs(r.stdout));
-  console.log(`ev=door_log since=${since} kinds=${kinds.length}`);
+  const rows = parseLogs(r.stdout);
+  const kinds = group(rows);
+  console.log(`${coverHeader(since, coverage(rows, LIMIT))} kinds=${kinds.length}`);
   for (const k of kinds) console.log(`${String(k.count).padStart(4)} x  newest ${k.newest}  ${k.kind}`);
 }
 

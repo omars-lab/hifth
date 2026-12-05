@@ -218,7 +218,15 @@ test("a folder given as ~/... is read from the home folder", async () => {
 // project from an agent unless it says --read-only; the posture check died before asking a thing.
 test("the store's questions to the live project are read-only, so they need no confirmation", () => {
   const args = readQueryArgs("select 1");
-  assert.deepEqual(args, ["db", "query", "--remote", "--read-only", "select 1"]);
+  assert.deepEqual(args, ["db", "query", "--remote", "--read-only", "--output-format", "json", "select 1"]);
+});
+
+// Found 2026-12-03: the command line prints JSON only when it notices an agent is running it
+// (Claude Code sets AI_AGENT); in the owner's own terminal or a background job it printed a text
+// table, and the check failed with "exit unknown". So the format is asked for, never inferred.
+test("the store's questions ask for JSON outright, so the check works outside an agent too", () => {
+  const args = readQueryArgs("select 1");
+  assert.equal(args[args.indexOf("--output-format") + 1], "json");
 });
 
 // The command line's refusal quotes the project's reference, which never reaches a chat or a log.

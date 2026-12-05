@@ -932,6 +932,14 @@ db-login-enable: ## Turn a tool's database login on with a new password and save
 db-door-log: ## Read the live web door's own log, each kind of line once, ids and addresses blanked; reading only: SINCE=2h
 	@node .claude/skills/manage-database/scripts/db-door-log.mjs $(SINCE)
 
+.PHONY: live-check live-check-install live-check-uninstall
+live-check: ## Run the daily live check now: the store check and the door test, logged to ~/Library/Logs/hifth-live-check.log, alert if wrong; reading only
+	@.claude/skills/manage-database/scripts/hifth-live-check
+live-check-install: ## Run the live check every day at 09:00 in the background (from the main checkout only)
+	@node .claude/skills/manage-database/scripts/live-check.mjs install
+live-check-uninstall: ## Stop the daily live check and remove its background task
+	@node .claude/skills/manage-database/scripts/live-check.mjs uninstall
+
 hifth-app-apple-key: ## Are the Sign in with Apple key, its id and the team id saved on hifth.app's Cloudflare project? Prints set or not set only. ARGS="--save <AuthKey_<id>.p8>" (owner, own terminal) sends them
 	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/apple-sign-in-key.mjs $(ARGS)
 
@@ -1116,9 +1124,13 @@ QUL_STORE := node .claude/skills/leverage-qul/scripts/qul-store.mjs
 qul-store-check: ## Is the store still closed? Row rules, no public rights, no sign-ups, SSL, live settings match supabase/config.toml
 	@# Goes through the Supabase command line's own login (the hifth profile), so
 	@# it needs no database password. Prints counts and settings, never a row.
-	@$(QUL_STORE) posture $(if $(PROFILE),--profile $(PROFILE),)
+	@$(MAKE) -s qul-store-posture
 	@# Then the same door tried from outside, as a visitor's browser would.
 	@$(MAKE) -s db-front-door-live
+
+.PHONY: qul-store-posture
+qul-store-posture: ## The first half of qul-store-check alone: rights, row rules, sign-ups, SSL and settings, without the door test
+	@$(QUL_STORE) posture $(if $(PROFILE),--profile $(PROFILE),)
 
 .PHONY: db-front-door-live
 db-front-door-live: ## Try the live database's public door from outside with the site's public key: only the sign-up functions answer, every table refuses. Reads only; prints no key or address
