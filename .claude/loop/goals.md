@@ -154,8 +154,9 @@ Unmerged work the loop must continue, not redo:
 | Worktree | Branch | State when written |
 |---|---|---|
 | `../hifth-walk` | a fresh branch off main | nothing unmerged; **the loop's home**: this page and the pass log are always edited here, whichever worktree the task itself was in, so the stop rules count from one file |
-| `../hifth-auth` | `launch-after-675` | pull request #675 merged 2026-12-02; one local commit (the developer-key row handed to the owner, and a session note), rides on the next push |
-| `../hifth-landing` | `front-page-next` | draft pull request #663, pushed; must not merge before the owner picks |
+| `../hifth-landing` | none (detached at main) | **Keep it.** It holds the only plain settings file with the four new database login addresses, and the key file. The owner copies both into the main checkout (`make env-bootstrap` there needs the key), and deletes the stray encrypted backup file in it; then remove the worktree |
+| `../hifth-design-comments` | `front-page-after-card` | the front-page session's last branch (records and notes only), pushed 2026-12-04 and merging once its checks pass; that session removes the worktree after |
+| `../hifth-auth` | `launch-after-675` | Its 2 commits from 2026-12-02 are taken onto the loop's branch (2026-12-04). **Keep the worktree for now:** six page-comment thread files there each hold one line the main checkout lacks (one is a reply of 2026-11-16 that exists nowhere else). Copy those lines into the main checkout's threads, then remove the worktree and the branch |
 | `../hifth-rings` | `axe-remaining-screens` | 2 commits from 2026-11-20, never merged: the accessibility scan of the remaining screens, apparently built, with one colour left open. Task L2 starts here |
 | none (branch only) | `fold-retros-pass3` | 1 commit from 2026-11-20: session notes folded into the skills. Read it; merge what still applies, on the next feature's branch |
 | none (branch only) | `sign-in-retro` | 2 commits from 2026-11-15: the session note for the sign-in research. Same as above |
@@ -163,7 +164,7 @@ Unmerged work the loop must continue, not redo:
 
 Found 2026-12-02 by listing every branch with commits main does not have
 (`git branch --no-merged origin/main`). Run that again when this table looks stale. A branch
-called `native-shell` (last touched 2026-09-30) is old work main has long passed; leave it.
+called `native-shell` (last touched 2026-09-30) is old work main has long passed (pull request #157). Its worktree `../hifth-native` holds only page-comment files; remove it once those are saved.
 
 Before editing in a worktree, run `ListAgents`. If a session is still working there, send it the
 task instead of editing under it.
@@ -177,6 +178,8 @@ task instead of editing under it.
 | ~~L1~~ | ~~Push `launch-after-668` and build the box for typing a developer key~~ Done 2026-12-02: merged in pull request #675. The rest is the owner's (O11). The box on the website is its own row, waiting on whether developers need it | launch | `launch-dev-key-in-app`, `launch-dev-key-on-site` | Merged, off until the owner sets the keys |
 | P4 | Read the slant of the notes on the pages one turn either side of each of the six passages against the print | pitch | `pitch-commentary-differs-from-print` | Sized 2026-12-01; everything further out stays on the picture rule. Private build only: nothing of the book goes in a commit |
 | H3 | One command that counts the hifth.app goal's numbers | hifth.app | add a row | Counted by hand today |
+
+hifth.app front page, from its session's wind-down (2026-12-04): every step waits on the owner's `lpass login` and the settings steps in a front-page worktree; then the mail-security record (DMARC), the daily clean-up job going live and the next upload are Claude's (the `deploy-site` skill).
 | G1 | **Give every open backlog row a goal, or say why it has none.** `make issues NOGOAL=1` lists them (141 when written). Take them a feature at a time: tag the row for its goal (`"pitch"`, `"launch"` or `"site"`: true), or leave it untagged with a note saying what it waits on. Twenty or so a pass, beside the pass's main task, never as the whole pass | all three | add a row | The hifth.app tag was added 2026-12-02 and its 19 rows tagged; the rest are untouched |
 | G2 | **Read the older plans for work no goal page names.** In the main checkout's `.claude/plans/`: the launch plan, the sign-in build, the hifth.app site, the open-work list from November, the commit labels, the calendar. For each: is everything in it on a goal page or in the backlog? Add what is missing, then say on the plan's first line that it has been folded in | all three | add a row | Not started; only the iPad-walk capture plan (P7) is named here |
 | L2 | **Check and merge the accessibility scan that is already built** on `axe-remaining-screens` (bookmark, note and mistake screens, the computer layout): bring it up to main, run its checks, settle the one colour it left open, merge. Do not rebuild it. Then a rough build of the larger-text options | launch | `a11y-axe-remaining-screens`, `a11y-larger-text` | Scan built 2026-11-20 and never merged; larger text not started |
