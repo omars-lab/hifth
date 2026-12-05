@@ -132,7 +132,9 @@ off, a local stand-in) and does not drift to other goals while it waits.
   anything). Readers now see the closed form's "or write to hello@hifth.app" line. The same day
   the list's daily clean-up job went live (`make hifth-app-tidy-live`, branch `front-page-keys`):
   its first run is 2026-12-06 at 04:17 UTC; Cloudflare needed the account to have a workers.dev
-  name for the timer, so it now has one, and the job itself has no address on it.
+  name for the timer, so it now has one, and the job itself has no address on it. The owner
+  added the watch-only mail record: `_dmarc.hifth.app` says `v=DMARC1; p=none;
+  rua=mailto:hello@hifth.app`, so reports reach hello@hifth.app and no mail is refused.
 
 ## Open
 
@@ -167,9 +169,9 @@ off, a local stand-in) and does not drift to other goals while it waits.
    chosen).
 8. **Publish only from this laptop** (`laptop-publish`, ours, after 6). The design pages get a
    site of their own, GitHub's publish job goes off, and the repo can go private.
-9. **Mail records for hifth.app** (`hifth-app-dmarc-spf`, the owner's): a watch-only DMARC record,
-   and the registrar's old mail servers taken out of SPF. The DMARC half is one tested command
-   since 2026-12-03, `make hifth-app-site ARGS="--account <id> --dmarc"`; it waits on the keys.
+9. **Mail records for hifth.app** (`hifth-app-dmarc-spf`, the owner's): the watch-only DMARC
+   record is **in since 2026-12-05**. Left: take the registrar's old mail servers out of SPF once
+   its forwarding is confirmed off.
 10. **A record of what each session is for** (`hifth-app-goal-page`, ours): the intent plugin
    writes `.claude/data/intent/sessions.jsonl`, ids only, as chosen on 2026-11-12.
 11. **Cloudflare's own counting switch** (the owner's, optional): the pages refuse the script
