@@ -918,6 +918,9 @@ hifth-app-verify: ## Look at live hifth.app: pages answer, the app is this commi
 hifth-app-list-count: ## How many people are on hifth.app's Mac-app list, and how many still to confirm; never shows an address. ARGS=--local counts the copy on this laptop
 	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/list-count.mjs $(ARGS)
 
+hifth-app-list-ready: ## Is everything the sign-up list needs in place? The mail record, Resend's records, the saved settings by name, and the database door; one line each, names and states only (also runs at session start)
+	@node .claude/skills/deploy-site/scripts/list-ready.mjs
+
 hifth-app-list-door: ## Can hifth.app's sign-up form reach its list? Asks the list's Data API for a function that does not exist; reads and writes nothing, prints the status only
 	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/list-door.mjs
 

@@ -49,8 +49,8 @@ says no announcement mail, and Apple's terms forbid scripts and bulk mail.
 
 ## What is left to do for A?
 
-1. **You:** make a Resend account on the free plan, with news.hifth.app as its sending domain.
-2. **You:** add the three records Resend shows, plus one "watch only" mail-checking record at the
+1. **You:** make a Resend account on the free plan, with news.hifth.app as its sending domain. **Done 2026-12-05.**
+2. **You:** add the three records Resend shows (**done 2026-12-05**, with Resend's Cloudflare auto-setup; verified), plus one "watch only" mail-checking record at the
    root, in Cloudflare's DNS (the table in the detail below).
 3. **You:** pick a postal address for the foot of each email (a PO box or a mailbox service).
 4. **You:** save the Resend key (`make env-set`), then send it on (`make push-secrets`).
