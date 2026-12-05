@@ -4278,8 +4278,8 @@
       "severity": "risk",
       "next": true,
       "launch": true,
-      "owner": "agent",
-      "note": "The owner asked on 2026-12-01 for developers' keys that sign in to one shared account, dev@hifth.app, without Apple. The server half is built and tested (POST /api/sign-in/dev, the SIGN_IN_DEV_TOKENS setting, make hifth-app-dev-keys), switched off until the owner sets it. 2026-12-02: the box in the app is built and tested (the account section; the store copy shows it only when the launch file names dev-keys; the app keeps the shared account across launches without asking Apple; delete answers that the shared account cannot be deleted). The privacy check passes unchanged: the key is not the reader's data, and it leaves only when the developer presses the button. Left: a by-hand try on a device once the owner has made the keys, set them and uploaded (manual check dev-key-signs-in-on-device). A box on hifth.app's own pages is its own row, launch-dev-key-on-site."
+      "owner": "user",
+      "note": "The owner asked on 2026-12-01 for developers' keys that sign in to one shared account, dev@hifth.app, without Apple. The server half is built and tested (POST /api/sign-in/dev, the SIGN_IN_DEV_TOKENS setting, make hifth-app-dev-keys), switched off until the owner sets it. 2026-12-02: the box in the app is built and tested (the account section; the store copy shows it only when the launch file names dev-keys; the app keeps the shared account across launches without asking Apple; delete answers that the shared account cannot be deleted). The privacy check passes unchanged: the key is not the reader's data, and it leaves only when the developer presses the button. Merged to main in pull request #675 on 2026-12-02. Left, all the owner's: make the keys in their own terminal, set them on hifth.app and upload it (both need their yes), then the by-hand try on a device (manual check dev-key-signs-in-on-device). A box on hifth.app's own pages is its own row, launch-dev-key-on-site."
     },
     {
       "id": "launch-dev-key-on-site",
@@ -7088,7 +7088,7 @@
       "status": "suspected",
       "severity": "defect",
       "owner": "agent",
-      "note": "Three full push runs on 2026-12-02 each failed on different Firefox laptop checks (a verse tap with the bars away; the record month view; the crease on page 2; the word drawer closing) while other projects held the laptop load at 70 to 110 on 18 cores, on a branch with no app change. Alone, the verse tap passed 69 of 69; the word drawer still failed 2 of 6 under load, with the verse chosen and the word parts never opening, so that one may be a real race. Explained the same day by the sign-in session: under load Firefox's test click arrives more than 350 ms after the press, so the app reads it as a hold and opens the hold menu (the page was busy only about 100 ms); the test's fix is row word-stack-test-tap-read-as-hold, on its own branch. The other three stay suspected. Next: rerun the Firefox laptop project on a quiet laptop; if it passes, make the slow steps load-aware or keep pushes to quiet hours; if the word drawer still fails, fix it with its test."
+      "note": "Three full push runs on 2026-12-02 each failed on different Firefox laptop checks (a verse tap with the bars away; the record month view; the crease on page 2; the word drawer closing) while other projects held the laptop load at 70 to 110 on 18 cores, on a branch with no app change. Alone, the verse tap passed 69 of 69; the word drawer still failed 2 of 6 under load, with the verse chosen and the word parts never opening, so that one may be a real race. Explained the same day by the sign-in session: under load Firefox's test click arrives more than 350 ms after the press, so the app reads it as a hold and opens the hold menu (the page was busy only about 100 ms); the test's fix is row word-stack-test-tap-read-as-hold, on its own branch. The other three stay suspected. Next: rerun the Firefox laptop project on a quiet laptop; if it passes, make the slow steps load-aware or keep pushes to quiet hours; if the word drawer still fails, fix it with its test. 2026-12-04, a cousin fixed: the commit checks' sittings-server test always used port 4187, so with two worktrees checking at once the second test talked to the first one's server and two of its tests failed. It now takes a free port and refuses any server that is not serving its own folder (packages/etl/scripts/serve-sittings.test.mjs)."
     },
     {
       "id": "supabase-move",
@@ -7125,6 +7125,7 @@
     },
     {
       "id": "supabase-network-allow-list",
+      "useCase": "hear-when-the-mac-app-is-out",
       "source": {
         "file": "docs/design/supabase-move.md",
         "item": "④"
@@ -7148,6 +7149,7 @@
     },
     {
       "id": "database-row-security",
+      "useCase": "hear-when-the-mac-app-is-out",
       "source": {
         "file": "docs/design/supabase-move.md",
         "item": "⑥"
@@ -7161,6 +7163,7 @@
     },
     {
       "id": "database-tool-logins-owner-steps",
+      "useCase": "hear-when-the-mac-app-is-out",
       "source": {
         "file": "docs/design/supabase-move.md",
         "item": "⑦"
@@ -7260,6 +7263,7 @@
         "item": "③"
       },
       "status": "blocked",
+      "next": true,
       "severity": "risk",
       "owner": "user",
       "blockedBy": [
@@ -7275,6 +7279,7 @@
         "item": "④"
       },
       "status": "blocked",
+      "next": true,
       "severity": "risk",
       "owner": "user",
       "blockedBy": [
