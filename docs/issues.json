@@ -7210,7 +7210,7 @@
       "owner": "agent",
       "launch": true,
       "useCase": "sign-in-so-my-marks-follow-me",
-      "note": "The live check of who can reach the database (make qul-store-check) runs only when someone types it, so a right typed into the Supabase dashboard by hand would be caught on the next run, not the same day. Run it once a day on the laptop, read-only, with the structured log the long-running-script rule asks for, and say loudly when it finds something or could not run. Blocked on the live web door taking its new settings (notify-list-data-door): until it does, every run reports the door as unable to read the database's layout, so a daily run would only repeat a known answer. Built 2026-12-03 (make live-check runs it now; a named launcher, hifth-live-check, starts it at 09:00 each day; it logs to ~/Library/Logs/hifth-live-check.log and raises a Mac notice that says found or could not run, never alike). Not installed yet: until the door takes its settings every run would report could not run. Once the door passes, run make live-check-install from the main checkout, on main,, which also starts it once; read the log a minute later, since that is the only run through the real background path. What the door still needs is the owner saving the Data API settings again (docs/issues/web-door-kept-old-settings.md)."
+      "note": "The live check of who can reach the database (make qul-store-check) runs only when someone types it, so a right typed into the Supabase dashboard by hand would be caught on the next run, not the same day. Run it once a day on the laptop, read-only, with the structured log the long-running-script rule asks for, and say loudly when it finds something or could not run. Blocked on the live web door taking its new settings (notify-list-data-door): until it does, every run reports the door as unable to read the database's layout, so a daily run would only repeat a known answer. Built 2026-12-03 (make live-check runs it now; a named launcher, hifth-live-check, starts it at 09:00 each day; it logs to ~/Library/Logs/hifth-live-check.log and raises a Mac notice that says found or could not run, never alike). Not installed yet: until the door takes its settings every run would report could not run. Once the door passes, run make live-check-install from the main checkout, on main, which also starts it once; read the log a minute later, since that is the only run through the real background path. What the door still needs is the owner saving the Data API settings again (docs/issues/web-door-kept-old-settings.md). (2026-12-04) Two things now hold the install, not one. The door: still 503 after a night of tries, the same old settings in its own log. And the main checkout: it is on main but behind, and a fast-forward would stop on .claude/settings.json, which another session has changed and not committed there; install only once that session has committed or moved on, never by touching its files. Why not install now, with the door failing: the store half would watch the four tool logins every day, but each day would raise a could-not-run notice for the door, which teaches the owner to ignore the notice; the logins were checked clean on 2026-12-03, and nothing writes to them but the owner."
     },
     {
       "id": "hifth-app-dev-sidebar",
@@ -8179,6 +8179,19 @@
       "severity": "risk",
       "owner": "agent",
       "note": "Owner, 2026-11-16: look at well-used open apps that run on a Mac, an iPhone and the web, keep what we learn as a catalog in docs, and add a skill for carrying the research on. Two researchers read 10 and 15 apps from their source; a checker writes docs/research/influences/catalog.md from both. Still to do: write the catalog's findings into the layout plan (docs/design/app-layout.md), item by item, with a link back."
+    },
+    {
+      "id": "env-sync-encrypts-backup-files",
+      "source": {
+        "file": "docs/design/supabase-move.md",
+        "item": "⑨"
+      },
+      "status": "fixed",
+      "severity": "defect",
+      "owner": "agent",
+      "launch": true,
+      "closedBy": "scripts/settings-save.test.mjs",
+      "note": "The save step for the settings file encrypts every plain settings file it finds beside .env, including a dated backup copy made before a risky change (.env.before-<date>). On 2026-12-03 make db-login-enable's save step wrote .env.before-2026-12-03.encrypted from the morning's backup, and .gitignore lets any .env.*.encrypted file be committed, so a backup of old secrets could reach the repo by an ordinary add. It was not committed; deleting it from the agent was refused. Fix: the save step encrypts only the pairs it is meant to keep (named, not found by pattern), with a test that a backup file beside .env is left alone; and .gitignore stops matching backup copies. The owner deletes the stray file. FIXED 2026-12-04, kept found-by-pattern (so a new settings file is still covered the day it is made) but with backup names skipped: .env.before-*, *.backup, *.old and *~ beside the old *.bak and *.orig; a names-only list command; and .gitignore keeps a backup's encrypted copy out. scripts/settings-save.test.mjs failed on the old code for both and passes now. The stray file is now ignored; deleting it stays the owner's."
     }
   ]
 }

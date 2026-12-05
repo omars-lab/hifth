@@ -48,8 +48,26 @@ enough by itself, as the 19:10 checks below show.
 3. If the door still loads the stand-in after that, it is Supabase's to fix: send their support
    the log line `make db-door-log` prints, with the facts below.
 
-A restart of the project is still worth doing once for the other fault: SQL sent through the
-service answers 502, which blocks `make db-login-enable`.
+The other fault, SQL sent through the service answering 502, cleared by itself later on
+2026-12-03, and `make db-login-enable` then ran.
+
+### Ready to send to Supabase support, if step 1 does not fix it
+
+Still true on 2026-12-04 at 06:54 UTC, after a night of tries every ten minutes: the door's own
+log repeats the same line every 30 seconds. Paste this into a support ticket from the dashboard
+(the ticket form fills in the project itself, so no project id needs typing here):
+
+> Our project's Data API (PostgREST) has not picked up its exposed-schemas setting since we
+> changed it on 2026-12-03. The project's API settings show the Data API on with exposed
+> schemas `notify_api`, but the PostgREST log repeats, every 30 seconds: "Failed to load the
+> schema cache using db-schemas=pg_pgrst_no_exposed_schemas". Every call answers 503 PGRST002.
+> The schema `notify_api` exists (its migration is applied), and the `authenticator` role has no
+> saved setting of its own for it. We have restarted the project and saved the Data API settings
+> again (and turned the Data API off and on). Could you re-send the PostgREST settings for this
+> project, or tell us what keeps the old value?
+
+Before sending, run `make db-door-log SINCE=10m` once more: if the newest line no longer names
+`pg_pgrst_no_exposed_schemas`, the door has picked up its settings and the ticket is not needed.
 
 ### What the 19:10 checks ruled out (2026-12-03)
 

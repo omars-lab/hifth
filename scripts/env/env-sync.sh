@@ -16,6 +16,7 @@
 #   env-sync.sh encrypt     .env -> .env.encrypted   (env-set.sh runs this for you)
 #   env-sync.sh check       do the two hold the same keys and values?
 #   env-sync.sh bootstrap   .env.encrypted -> .env   (a new machine, after env-keys.sh pull)
+#   env-sync.sh list        the plain files encrypt would take (names only; backups skipped)
 #
 # Never prints a value. Key names only.
 set -uo pipefail
@@ -28,12 +29,14 @@ CMD="${1:-}"
 die() { echo "ERROR: $*" >&2; exit 1; }
 
 # Plaintext files and their encrypted copies, found rather than listed, so a new
-# .env.<name> is covered the day it is made.
+# .env.<name> is covered the day it is made. Backup copies are skipped: on 2026-12-03 a
+# dated backup (.env.before-<date>) was encrypted beside the real copy, where it could
+# have been committed. .gitignore also keeps those names out.
 plaintext_files() {
   for f in .env .env.*; do
     [ -e "$f" ] || continue
     case "$f" in
-      *.encrypted|*.example|*.keys|*.keys.*|*.bak|*.orig) continue ;;
+      *.encrypted|*.example|*.keys|*.keys.*|*.bak|*.orig|*.backup|*.old|*~|.env.before-*) continue ;;
     esac
     echo "$f"
   done
@@ -127,6 +130,7 @@ cmd_bootstrap() {
 }
 
 case "$CMD" in
+  list)      plaintext_files ;;   # names only: the plain files encrypt would take
   encrypt)   cmd_encrypt ;;
   check)     cmd_check ;;
   bootstrap) cmd_bootstrap ;;
