@@ -1,6 +1,6 @@
 # What should send the "tell me when the Mac app is out" emails?
 
-> [!tip] Recommended: A, Resend's free plan, from news.hifth.app
+> [!tip] Decided 2026-12-05 (the owner): A, Resend's free plan, from news.hifth.app
 > The list stays only in Supabase. A short script on the owner's laptop sends one email per person
 > through Resend. Free up to 100 emails a day; a bigger launch day waits a few days or costs $20
 > once. The owner's own Apple mail on hifth.app is not touched.

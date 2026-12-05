@@ -193,6 +193,36 @@ the first real check of a note is the live site after the owner's upload.
   not open yet.
 - **To check the database's own rules:** `make notify-db-test` against the local copy.
 
+**Opening the list, in order** (each step checked before the next; backlog rows
+`notify-list-data-door`, `notify-list-sender`, `notify-list-not-live`):
+
+1. **The web door serves `notify_api` only** (done 2026-12-05). The owner's dashboard steps are
+   in the `manage-database` skill, "Re-save the web door's settings". Claude checks with
+   `make hifth-app-list-door` (open) and `make db-front-door-live` (0 problems).
+2. **The mail sender: Resend's free plan, from `news.hifth.app`** (decided by the owner
+   2026-12-05, decision `notify-list-sender`; the reasons and the DNS table are on
+   `docs/design/hifth-app-mailing-list.md`). The owner's parts:
+   - **a. Account and sending address.** Sign up at resend.com on the free plan. Domains → Add
+     domain → `news.hifth.app` (never plain hifth.app, so Apple's mail is untouched); either
+     region. Resend shows three records: add them with its Cloudflare auto-setup (pick the
+     **hifth.app** account, not the other one), or by hand in Cloudflare → hifth.app → DNS,
+     each **DNS only** (grey cloud): a mail server and a text record at `send.news.hifth.app`,
+     a text record at `resend._domainkey.news.hifth.app`. Then press Verify. Claude checks
+     the three are public with `dig +short MX send.news.hifth.app`,
+     `dig +short TXT send.news.hifth.app` and `dig +short TXT resend._domainkey.news.hifth.app`.
+     The root's watch-only DMARC record is already in (2026-12-05) and covers news.hifth.app.
+   - **b. A postal address** for the foot of each email (a PO box or a mailbox service), which
+     marketing-mail law asks for. The owner names it; it goes in the email's footer.
+   - **c. The sending key.** In Resend, API Keys → Create, with "Sending access" only and
+     limited to `news.hifth.app`. Save it in the owner's own terminal with
+     `make env-set NAME=RESEND_API_KEY`; then it is sent on to the site project like the
+     list's other secrets. Claude never sees it (the `secrets` skill).
+3. **Claude builds the Resend sender** into `pickSender` (`apps/landing/lib/notify.mjs`), test
+   first, behind the saved key; the privacy page names Resend (`privacy-page-names-d1`).
+   One test email to the owner's own inbox checks the leave lines are signed.
+4. **The list goes live** (`notify-list-not-live`): one sign-up with a throwaway address, and
+   `make hifth-app-list-count` says 1.
+
 **The list's daily tidy** (`apps/landing/tidy/`, backlog row `notify-list-keep-awake`). A small
 Cloudflare Worker with no web address runs once a day at 04:17 UTC. It calls one database
 function, `notify_tidy`, that deletes addresses left unconfirmed for over 7 days and returns how

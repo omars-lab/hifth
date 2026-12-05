@@ -143,8 +143,8 @@ off, a local stand-in) and does not drift to other goals while it waits.
 1. **Let the list reach its database** (`notify-list-data-door`): **done 2026-12-05.** The owner
    re-saved the Data API settings; the door serves `notify_api` only, and the outsider check
    passes. A test sign-up waits only on the mail sender (2).
-2. **Choose the mail sender** (decision `notify-list-sender`, the owner's; Resend's free plan
-   recommended, page `docs/design/hifth-app-mailing-list.md`, which lists the owner's four
+2. **Set up the mail sender** (decision `notify-list-sender`: Resend's free plan, decided by the
+   owner 2026-12-05; steps in the `deploy-site` skill, "Opening the list, in order"; page `docs/design/hifth-app-mailing-list.md`, which lists the owner's four
    steps). Until it is chosen and set up, the form says "not open yet" before it reaches the
    database. Frees 4, 7 and the launch email.
 3. **Until then, give the closed form a way through** (`notify-form-dead-end-while-closed`,
