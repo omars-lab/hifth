@@ -206,15 +206,14 @@ with no use. Its log line carries only that count (`ev=tidy_ok removed=N`), neve
   `5432x` port as `5832x`, and the inspector port 8083 as 8183), run
   `supabase --profile ~/.supabase/profiles/hifth.yaml --workdir <scratch> start`, and pass `SUPABASE_WORKDIR=<scratch>`. It runs the real
   Worker in Cloudflare's local runner, presses its timer once, and prints the count.
-- **Putting it live, by the owner** (deploying needs the owner's OK; not done yet):
-  1. Push the database change `supabase/migrations/20261119000001_notify_tidy.sql` to the real
-     project, with the list's other changes.
-  2. Set the Worker's three secrets: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `LIST_KEY`,
-     the same values the Pages project holds (`wrangler secret put <name>` in
-     `apps/landing/tidy/`, through dotenvx, on the hifth account).
-  3. `wrangler deploy` in `apps/landing/tidy/`, then the next morning read the first run's line
-     in the Worker's logs: `ev=tidy_ok removed=N`. A `tidy_skipped` line names a missing secret;
-     `tidy_failed status=…` is the database's answer.
+- **Live since 2026-12-05** (owner's OK; its database change was pushed 2026-11-29).
+  `make hifth-app-tidy-live` puts it live again after a change to `worker.mjs`: it uploads the
+  Worker, then sends its three settings (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `LIST_KEY`,
+  the same values the Pages project holds) without printing them. Cloudflare will not schedule a
+  timer until the account has a workers.dev name (error 10063), so the script gave the account
+  one, `hifth-app`, the first time; the tidy itself stays off it. The morning after, read the
+  run's line in the Worker's logs: `ev=tidy_ok removed=N`. A `tidy_skipped` line names a missing
+  secret; `tidy_failed status=…` is the database's answer.
 
 **Backing up what readers gave us** (launch item ㉘). Two stores hold readers' data: the Mac-app
 list in Supabase, and accounts on Cloudflare once sign-in is merged. Supabase's free plan keeps
@@ -345,6 +344,7 @@ page leaves out. A release missing either copy is refused. To change a source, c
 | `scripts/release-hifth-app.mjs publish` | The check, then keeps the live release's app files (`carry-previous.mjs`), then `wrangler pages deploy` from the clean copy with the saved keys, then verify | To release hifth.app | `make hifth-app-publish` (`ARGS=--no-carry` for the very first upload only, when nothing is live yet) |
 | `scripts/carry-previous.mjs` | Reads the list of app files the live site's offline worker holds, and copies into the new release each script or style the new build no longer has, so a page a reader opened before the upload keeps working (launch item ㉔). Only the live release's own list is read, so a file is kept one release, then goes. Refuses the upload if the live site answers but a file cannot be fetched, or comes back as a page | Changing how old files are kept across a release | imported by `publish`; tests: `node --test .claude/skills/deploy-site/scripts/carry-previous.test.mjs` |
 | `scripts/release-source.mjs publish --to <repo>` | Puts the source of one release in the public source repo: one commit holding exactly the released commit's files, on top of the release before it, tagged `release-<first 12 of the commit>`, signed by the project, never carrying this repo's history. A release that is already public is left alone, even an older one, and the branch and tag go up together | Before each release's upload, for the commit that release built, once the repo is private and the public source repo exists (waits on the owner; docs/design/laptop-publish.md). The app links that tag only when `SOURCE_COPY` in `apps/web/src/provenance.ts` is set | `make hifth-app-source TO=<repo> COMMIT=<released commit>`; tests: `node --test .claude/skills/deploy-site/scripts/release-source.test.mjs` |
+| `scripts/tidy-live.mjs` | Puts the list's daily tidy (`apps/landing/tidy/`) live on the hifth account: gives the account a workers.dev name if it has none (Cloudflare's timers need one), uploads the Worker, then sends its three settings on standard input, never printed. Refuses unless the saved token and account id are loaded; masks any id in wrangler's output. First run 2026-12-05 | After a change to the tidy's `worker.mjs` or its settings | `make hifth-app-tidy-live`; tests: `node --test .claude/skills/deploy-site/scripts/tidy-live.test.mjs` |
 | `scripts/put-back.mjs` | Asks Cloudflare which upload of the site is live, and points hifth.app at the finished production upload before it (Cloudflare's "rollback"), then looks at the live site for that upload's commit. Previews never count. `list` shows the uploads; `run --dry` names the one it would put back; `run --to <commit>` picks one by the first 7 or more characters of its commit. Refuses unless the saved token and account id are loaded, and prints neither | The release just published is broken, before the fix is ready | `make hifth-app-put-back` (`ARGS=list`, `ARGS="run --dry"`, `ARGS="run --to <commit>"`); tests: `node --test .claude/skills/deploy-site/scripts/put-back.test.mjs` |
 | `scripts/release-hifth-app.mjs verify` | Looks at the live site as a reader's browser does | After a release; when someone asks if hifth.app is live | `make hifth-app-verify` (`ARGS="--url https://x.pages.dev"` for a preview) |
 | `apps/web/e2e/landing-shots.spec.ts` (a Playwright file, not a script here) | Builds the plain public app and photographs it for the front page: the laptop, phone and iPad-with-pen views and one picture per feature, into `apps/landing/shots/` as JPEGs. Each picture checks the screen shows what it is meant to before it is taken. Never from the pitch build | After a change to how the app looks that the front page's pictures show; before a release that changes the front page | `make landing-shots` |
