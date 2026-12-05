@@ -32,6 +32,15 @@ flowchart TD
 `config push` sends only what differs from the saved settings. Saved and checked-in already
 agreed, so it sent nothing and the door kept running the old setting.
 
+## Fixed 2026-12-05
+
+The owner saved the Data API settings again from the dashboard (Integrations → Data API →
+Settings; not under Project Settings). The door restarted within a minute, but first came back
+serving `public`, the setting from an in-between save. A second save with only `notify_api`
+ticked fixed it: the door now serves `notify_api` alone, and the outsider check passes. So after
+a save, ask the door what it serves (a made-up section name answers "Only the following schemas
+are exposed: …") before calling it done; the dashboard alone does not show what is running.
+
 ## What fixes it
 
 Something that makes Supabase re-send the door's settings to the server. A plain restart is not

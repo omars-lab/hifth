@@ -129,6 +129,13 @@ test("the hosted project's refusal of the listing to the public key is told apar
   assert.equal(listingRefusedToPublic(200, { paths: {} }), false);
 });
 
+test("the listing refused in Supabase's wording of 2026-12-05 counts as refused too", () => {
+  // Seen live on 2026-12-05: a 401 with no code, only this message and hint.
+  const refused = { message: "Secret API key required", hint: "Only secret API keys can be used for this endpoint." };
+  assert.equal(listingRefusedToPublic(401, refused), true);
+  assert.equal(listingRefusedToPublic(401, { message: "Invalid API key" }), false);
+});
+
 test("a served section is caught by its no-such-table answer, which needs no listing", () => {
   assert.equal(judgeUnserved(406, { code: "PGRST106" }), null);
   assert.match(judgeUnserved(404, { code: "PGRST205" }), /serves it/);

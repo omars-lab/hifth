@@ -140,17 +140,9 @@ off, a local stand-in) and does not drift to other goals while it waits.
 
 ### What comes next, in order
 
-1. **Let the list reach its database** (`notify-list-data-door`; the owner picked A on 2026-12-02). Checked
-   2026-11-28: as checked in, every sign-up fails, because the web door into the database is off
-   and the list's functions sit where the store check keeps closed; seen live 2026-12-01 (the door
-   answers "not available", `make hifth-app-list-door`). Fix A is on main (#677) and pushed live
-   on 2026-12-03: the door shows only the list's own four functions. An outside test tries that
-   door with the site's public key on every database change, and on the live project from
-   `make qul-store-check`. It waits on the owner restarting the project, since the running door
-   kept its old settings. Rechecked 2026-12-03: the door check cannot run here until this
-   worktree has its keys. The form also needs a mail
-   sender (`notify-list-sender`): with none set up, it says "not open yet" before it reaches the
-   database, so a test sign-up shows it works only once both are in.
+1. **Let the list reach its database** (`notify-list-data-door`): **done 2026-12-05.** The owner
+   re-saved the Data API settings; the door serves `notify_api` only, and the outsider check
+   passes. A test sign-up waits only on the mail sender (2).
 2. **Choose the mail sender** (decision `notify-list-sender`, the owner's; Resend's free plan
    recommended, page `docs/design/hifth-app-mailing-list.md`, which lists the owner's four
    steps). Until it is chosen and set up, the form says "not open yet" before it reaches the
@@ -208,17 +200,16 @@ retiring the old address (`retire-old-app-address`), which features cost money
   both Cloudflare keys work; the four database tool logins connect). The mail record (the owner
   names the account in `make hifth-app-site ARGS="--account <id> --dmarc"`), the clean-up job and
   the next upload no longer wait on keys.
+- The list's web door (2026-12-05): the owner re-saved the Data API settings in the dashboard;
+  the door serves `notify_api` only and the outsider check passes with 0 problems.
 
 ## Open
 
 Most work freed first.
 
-1. The list's web door (decision `notify-list-data-door`, A): the change is pushed and the
-   settings saved (2026-12-03), but the running door kept the old ones. The owner restarts the
-   project in Supabase's dashboard; the agent's safety check refuses a live restart.
-2. The mail sender (decision `notify-list-sender`, Resend recommended): the owner's account and
+1. The mail sender (decision `notify-list-sender`, Resend recommended): the owner's account and
    key, and its four set-up steps.
-3. Optional: the Web Analytics permission on the saved Cloudflare key, so Cloudflare's own
+2. Optional: the Web Analytics permission on the saved Cloudflare key, so Cloudflare's own
    counting can be switched off at the root.
 
 # Measuring Success
