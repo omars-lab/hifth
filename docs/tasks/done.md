@@ -9,6 +9,17 @@ deleted and forgotten.
 Nothing here is hand-restated from those sources beyond a one-line summary — read the linked
 commit or design-doc item for the actual reasoning.
 
+## 2026-12-04: the hifth.app front page session (plan-mac-landing-page)
+
+**Done:** task numbers are this session's own; match by title.
+- #59: The closed sign-up form gives a way through: while the list is shut it says so and offers
+  hello@hifth.app (branch front-page-live, PR #682).
+- #60: The front-page goal page's update and the session note shipped (PR #682).
+- #61: The Supabase sign-in check reads Supabase CLI 3.4's wrapped project list instead of calling
+  a good login broken; with a test (PR #682, retro note 2026-12-03-owner-steps-run).
+- #62: The "Hifth has moved" card is on at the old address, and the carry worked live in Chrome and
+  Firefox (commit 1400eb8a on front-page-after-card).
+
 ## 2026-12-02: four sessions' task lists folded into the goals loop
 
 The owner asked for one loop prompt holding every session's open work. Open tasks from the four

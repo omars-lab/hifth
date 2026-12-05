@@ -331,3 +331,25 @@ asks the live database three more questions and fails on any answer but 0:
 - does a login skip the row rules when the file does not say it may?
 
 Each one was proved on the local copy by making that change and seeing it fail.
+
+### ⑨ Could a backup copy of old passwords end up in the repository by an ordinary commit? · **fixed**
+
+On 2026-12-03, saving the four tool logins' addresses also encrypted a dated backup of the
+settings file made that morning, and wrote the result beside the real encrypted copy. The rule
+that keeps plain settings files out of the repository lets any encrypted one in, so that backup
+of the old passwords was one ordinary `git add` from being committed. It was not committed, and
+deleting it from the agent's side was refused; it waits for the owner.
+
+**What would answer it:** the save step encrypts only the settings files it is meant to keep,
+named one by one rather than found by pattern, with a test that a backup beside them is left
+alone; and the ignore rule stops letting backup copies in. Backlog row
+`env-sync-encrypts-backup-files`.
+
+**What it changes for a hafiz:** nothing they can see. It keeps old passwords for the database
+that holds the list of people waiting for the app out of a public repository.
+
+**Fixed (2026-12-04):** the save step still finds the settings files by pattern, so a new one is
+covered the day it is made, but now skips backup copies by their names, and can list by name
+only the files it would take. The ignore rules keep a backup's encrypted copy out of the
+repository. A test (`scripts/settings-save.test.mjs`) failed on the old code for both and passes
+now. The stray file is ignored; deleting it is still the owner's.

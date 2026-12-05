@@ -165,3 +165,5 @@
 {"commit": "53e342866616967971b19d1963ef87469a15a9cd", "kind": "task", "name": "sharing-sign-in", "by": "hand", "sure": true, "words": "Session note for the sign-in research"}
 {"commit": "c56af3010f96c6e3f3b46d47e2d9605eeafac98b", "kind": "task", "name": "sharing-sign-in", "by": "hand", "sure": true, "words": "Session note for the sign-in research"}
 {"commit": "fee401c3e8643a42ad5e092d1cbb9ec3c433b9c0", "kind": "task", "name": "database-access-tests-run-on-push", "by": "hand", "sure": true, "words": "One page for how we test who can reach the database"}
+{"commit": "ecec1c055947e267e8361bd9adc79d8656645d33", "kind": "task", "name": "notify-list-data-door", "by": "hand", "sure": true, "words": "A ready-to-send support note for the web door, and what else holds the daily check"}
+{"commit": "70b339b9ed32eb24171a4d5e826c1357ceefdb4d", "kind": "task", "name": "env-sync-encrypts-backup-files", "by": "hand", "sure": true, "words": "The settings save step leaves backup copies alone, and their encrypted copies can't be committed"}

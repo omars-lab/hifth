@@ -122,6 +122,10 @@ off, a local stand-in) and does not drift to other goals while it waits.
   settings saved for the list's section only; the live check finds nothing an outsider can read
   or write (the door itself still waits on a restart). The Supabase sign-in check reads the
   tool's newer project list again. `make hifth-app-site` gains `--dmarc`, tested, ready to run.
+- **2026-12-03:** readers at the old address are told (`carry-marks-switched-off` fixed). The
+  "Hifth has moved" card is on (#682), and once that published, three made-up bookmarks were
+  carried live in Chrome and in Firefox: hifth.app/read said "3 items came across from the old
+  address" both times, and the old tab then offered "Open hifth.app".
 
 ## Open
 
@@ -151,10 +155,8 @@ off, a local stand-in) and does not drift to other goals while it waits.
 5. **The daily clean-up job goes live** (`notify-list-keep-awake`; the owner's OK given
    2026-12-03). Set the job's three secrets, deploy, and read its first log line the next
    morning. Waits on the keys.
-6. **Tell readers at the old address** (`carry-marks-switched-off`, ours, **next**). It needs
-   only hifth.app/read live (since 2026-11-30), not the list. Check the carry against the live
-   site first, then turn the card on in a change that merges alone, carry three marks in Firefox
-   and Chrome, and see three at hifth.app/read.
+6. **Tell readers at the old address** (`carry-marks-switched-off`): **done 2026-12-03**, see
+   Done.
 7. **Name the sender on the privacy page** (`privacy-page-names-d1`, ours once the sender is
    chosen).
 8. **Publish only from this laptop** (`laptop-publish`, ours, after 6). The design pages get a
@@ -230,11 +232,11 @@ state, and count the five "done" lines above that hold on the live site.
 
 | Measure | 2026-12-03 | 2026-12-02 | 2026-11-30 | 2026-11-28 |
 |---|---|---|---|---|
-| Front-page rows fixed | 15, and 1 answered (34 rows tagged) | 14 | 14 (the counting script fixed; the first-upload row stays open until the list takes a sign-up) | 13 |
-| Open, ours | 5 | 4 | 5 | 6 (one waits on nothing but the site being live) |
+| Front-page rows fixed | 16, and 1 answered (34 rows tagged; the card's row closed after its live carry) | 14 | 14 (the counting script fixed; the first-upload row stays open until the list takes a sign-up) | 13 |
+| Open, ours | 4 | 4 | 5 | 6 (one waits on nothing but the site being live) |
 | Open, the owner's | 4 (the first upload's last look, the list going live, the mail records, the clean-up job) | 6 (two are choices: the database way and the mail sender) | 5 | 5 |
 | Later, blocked | 9 (6 ours; 3 the owner's: the domain's transfer lock, the door's restart, paid features) | 9 | 9 | 9 |
-| "Done looks like" lines holding live | 0 of 5 | 0 of 5 | 0 of 5 (line 1's pages answer; its look in Firefox and Chrome at two widths is not yet done) | 0 of 5 |
+| "Done looks like" lines holding live | 1 of 5 (a reader at the old address is told, and three carried arrive as three) | 0 of 5 | 0 of 5 (line 1's pages answer; its look in Firefox and Chrome at two widths is not yet done) | 0 of 5 |
 
 ### The tools that make this repeatable
 
