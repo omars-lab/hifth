@@ -18,6 +18,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { spawn } from "node:child_process";
+import { createServer } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const SCRIPT = new URL("./serve-sittings.mjs", import.meta.url).pathname;
@@ -41,25 +42,41 @@ beforeAll(async () => {
     [AN, OTHER].map((p) => JSON.stringify({ t: "2026-08-14T04:05:24.478Z", kind: "report", payload: p })).join("\n") + "\n",
   );
 
-  // Port 0 is not offered: the script takes a number and prints where it landed, so
-  // a fixed high port is simpler than parsing. Collisions fail loudly rather than
-  // silently talking to somebody else's server, which is the failure worth avoiding.
-  base = "http://127.0.0.1:4187";
-  proc = spawn(process.execPath, [SCRIPT, "--dir", dir, "--host", "127.0.0.1", "--port", "4187", "--log", "answers.jsonl"], {
+  // A port the system says is free right now, not a fixed one. Several worktrees run
+  // these checks at once, and with a fixed port the second copy's server could not
+  // start while its test talked to the first copy's (2026-12-04: two tests failed
+  // that way under load). The probe check below still refuses any other server.
+  const port = await new Promise((done) => {
+    const probe = createServer().listen(0, "127.0.0.1", () => {
+      const { port: free } = probe.address();
+      probe.close(() => done(free));
+    });
+  });
+  base = `http://127.0.0.1:${port}`;
+  proc = spawn(process.execPath, [SCRIPT, "--dir", dir, "--host", "127.0.0.1", "--port", String(port), "--log", "answers.jsonl"], {
     stdio: ["ignore", "pipe", "pipe"],
   });
-  writeFileSync(join(dir, "probe.html"), "<!doctype html><html><head><title>x</title></head><body></body></html>");
+  // The probe page names this folder, so the loop below can tell its own server from
+  // another copy of this suite's, which another worktree's checks may be running.
+  writeFileSync(join(dir, "probe.html"), `<!doctype html><html><head><title>${dir}</title></head><body></body></html>`);
   for (let i = 0; i < 100 && !token; i += 1) {
     await wait(50);
     try {
       // The token is only readable from a page this server served, which is the whole
       // of what it is for.
       const page = await (await fetch(`${base}/probe.html`)).text();
+      if (!page.includes(dir)) throw new Error(`${base} is somebody else's server, not the one serving ${dir}`);
       token = /t=([a-f0-9]+)/.exec(page)?.[1] || null;
     } catch {
       // not up yet
     }
   }
+});
+
+it("talks to the server it started, not another copy on the same port", async () => {
+  const page = await (await fetch(`${base}/probe.html`)).text();
+  expect(token, `no server of this file's answered on ${base}`).toBeTruthy();
+  expect(page.includes(dir), `${base} serves another folder`).toBe(true);
 });
 
 afterAll(() => {
