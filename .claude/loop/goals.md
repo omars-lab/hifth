@@ -154,7 +154,6 @@ Unmerged work the loop must continue, not redo:
 | Worktree | Branch | State when written |
 |---|---|---|
 | `../hifth-walk` | a fresh branch off main | nothing unmerged; **the loop's home**: this page and the pass log are always edited here, whichever worktree the task itself was in, so the stop rules count from one file |
-| `../hifth-landing` | none (detached at main) | Nothing left in it: the main checkout's settings hold all four login addresses and match the saved copy (checked 2026-12-05). Remove the worktree on the owner's OK; that also deletes the stray encrypted backup there |
 | `../hifth-auth` | `launch-after-675` | Its 2 commits from 2026-12-02 are taken onto the loop's branch (2026-12-04). **Keep the worktree for now:** six page-comment thread files there each hold one line the main checkout lacks (one is a reply of 2026-11-16 that exists nowhere else). Copy those lines into the main checkout's threads, then remove the worktree and the branch |
 | `../hifth-rings` | `axe-remaining-screens` | 2 commits from 2026-11-20, never merged: the accessibility scan of the remaining screens, apparently built, with one colour left open. Task L2 starts here |
 | none (branch only) | `fold-retros-pass3` | 1 commit from 2026-11-20: session notes folded into the skills. Read it; merge what still applies, on the next feature's branch |
