@@ -43,6 +43,11 @@ test("saves nothing when the list refuses the hash, so the site never holds a ke
   assert.equal(s.done.sent, null);
 });
 
+test("works with no account typed, using the saved one", async () => {
+  const s = stand();
+  assert.equal(await rotate({ env, say: s.say, steps: s.steps }), true);
+});
+
 test("refuses another account before making anything", async () => {
   const s = stand();
   assert.equal(await rotate({ account: "f".repeat(32), env, say: s.say, steps: s.steps }), false);

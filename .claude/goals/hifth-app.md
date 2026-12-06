@@ -168,7 +168,7 @@ off, a local stand-in) and does not drift to other goals while it waits.
    writes `.claude/data/intent/sessions.jsonl`, ids only, as chosen on 2026-11-12.
 11. **Cloudflare's own counting switch** (the owner's, optional): the pages refuse the script
    already. To stop Cloudflare adding it at all, add Web Analytics edit to the saved key, then
-   `make hifth-app-site ARGS="--account <id> --no-counting"`.
+   `make hifth-app-site ARGS="--no-counting"`.
 
 ### Later (blocked on something else first)
 
@@ -198,7 +198,7 @@ retiring the old address (`retire-old-app-address`), which features cost money
 - The saved keys on this laptop (2026-12-05): the owner signed in to LastPass, and the main
   checkout and the loop's worktree rebuilt their settings from the saved copy (16 keys, in sync;
   both Cloudflare keys work; the four database tool logins connect). The mail record (the owner
-  names the account in `make hifth-app-site ARGS="--account <id> --dmarc"`), the clean-up job and
+  names the account in `make hifth-app-site ARGS="--dmarc"`), the clean-up job and
   the next upload no longer wait on keys.
 - The list's web door (2026-12-05): the owner re-saved the Data API settings in the dashboard;
   the door serves `notify_api` only and the outsider check passes with 0 problems.

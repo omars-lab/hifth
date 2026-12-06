@@ -2,7 +2,7 @@
 /**
  * Save hifth.app's email-list address and its browser key, and send both to the site, unseen.
  *
- *   make list-settings-save ARGS="--account <id>"
+ *   make list-settings-save   (--account <id> is optional; the saved one is used)
  *
  * The sign-up form needs SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY. Both are public by design (the
  * address comes from the project's id; the publishable key is the one made for browsers), but they
@@ -29,7 +29,7 @@ export function pickPublishable(keys) {
 }
 
 export async function saveListSettings({ account, env = process.env, say = console.log, steps }) {
-  if (!account || env.CLOUDFLARE_ACCOUNT_ID !== account) {
+  if (account && env.CLOUDFLARE_ACCOUNT_ID !== account) {
     say(`✗ The saved account id is not the account given with --account. Nothing was saved.`);
     return false;
   }
@@ -53,7 +53,7 @@ export async function saveListSettings({ account, env = process.env, say = conso
   }
   say(`  1. SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY saved in .env and .env.encrypted (commit .env.encrypted)`);
   if (!(await steps.send({ ...env, ...values }, NAMES))) {
-    say(`✗ Cloudflare did not take them. They are saved here; send again with make hifth-app-site ARGS="--account <id> --send ${NAMES.join(",")}".`);
+    say(`✗ Cloudflare did not take them. They are saved here; send again with make hifth-app-site ARGS="--send ${NAMES.join(",")}".`);
     return false;
   }
   say(`  2. both sent to the site; the live site uses them from its next upload`);
