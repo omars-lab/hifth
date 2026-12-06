@@ -50,6 +50,8 @@ const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1"]);
 
 const RESEND = "https://api.resend.com/emails";
 const MAIL_FROM = "Hifth <list@news.hifth.app>";
+// news.hifth.app only sends; a reply goes to the inbox hifth.app has (notify-mail-lands-in-junk).
+const MAIL_REPLY_TO = "hello@hifth.app";
 
 /*
  * The confirm email, in both languages. Arabic carries no vowel marks (see WORDS below). It
@@ -113,7 +115,7 @@ export function pickSender(env, request, log = console.log, fetch = globalThis.f
     const res = await fetch(RESEND, {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: MAIL_FROM, to: [to], subject, text, html }),
+      body: JSON.stringify({ from: MAIL_FROM, reply_to: MAIL_REPLY_TO, to: [to], subject, text, html }),
     });
     if (!res.ok) {
       log(`ev=notify_mail_failed status=${res.status} lang=${lang}`);

@@ -275,6 +275,16 @@ test("with the Resend key saved, the confirm email goes through Resend from news
   assert.doesNotMatch(lines.join("\n"), /a@example\.com|re_made_up/, "never the address or the key in a log");
 });
 
+test("a reply to the confirm email reaches a real inbox, hello@hifth.app, not the sending-only address", async () => {
+  // A sender nobody can answer is one of the things mail providers weigh against an email
+  // (notify-mail-lands-in-junk); news.hifth.app takes no mail, hifth.app's does.
+  const stub = resendStub();
+  const send = pickSender({ RESEND_API_KEY: "re_made_up" }, new Request("https://hifth.app/api/notify"), () => {}, stub.fetch);
+  await send({ to: "a@example.com", lang: "en", confirmUrl: `https://hifth.app/api/confirm?c=${CODE}` });
+  const body = JSON.parse(stub.calls[0].init.body);
+  assert.equal(body.reply_to, "hello@hifth.app");
+});
+
 test("the Arabic page's confirm email is in Arabic, right to left, with no vowel marks", async () => {
   const stub = resendStub();
   const send = pickSender({ RESEND_API_KEY: "re_made_up" }, new Request("https://hifth.app/api/notify"), () => {}, stub.fetch);
