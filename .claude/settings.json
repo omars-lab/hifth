@@ -74,6 +74,11 @@
           {
             "type": "command",
             "command": "cd \"$CLAUDE_PROJECT_DIR\" && node .claude/skills/deploy-site/scripts/list-ready.mjs --session-start"
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/skills/manage-database/scripts/live-check.mjs\" session-start",
+            "timeout": 10
           }
         ]
       }

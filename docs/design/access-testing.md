@@ -178,14 +178,24 @@ The open steps, each tracked where it started:
   owner's own part of [the Supabase move](supabase-move.md) (resetting the owner password,
   two-step sign-in, retiring the old keys) stays open under `database-tool-logins-owner-steps`.
 
-### ① Would a right typed into the dashboard by hand be caught the same day? · **blocked**
+### ① Would a right typed into the dashboard by hand be caught the same day? · **fixed**
 
 **What answers it:** the live check running once a day by itself, read-only, saying loudly
 when it finds something or could not run. It is built (2026-12-03): `make live-check` runs it now,
 and a Mac notice says "found something" and "could not run" in different words, naming any part
-that was clean. It is not switched on yet, because until the door passes (above) every run repeats
-the same known answer. Once it passes: `make live-check-install` from the main checkout, which also starts
-it once; read its log a minute later, since that is the only run through the real background path.
+that was clean. Switched on 2026-12-05, once the door passed. On the owner's call it runs when a Claude session
+opens, never from a scheduled job:
+
+```mermaid
+flowchart LR
+  S[A session opens] --> Q{A check in the last day?}
+  Q -- no --> R[Start one in the background<br/>from the main checkout]
+  Q -- yes --> K{Was it clean?}
+  R --> K
+  K -- yes --> N[Say nothing]
+  K -- found something --> P[Ask the owner: look now or not]
+  K -- could not run --> C[Ask the owner: fix now or not]
+```
 
 ## What is this page not covering?
 
