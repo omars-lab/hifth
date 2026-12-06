@@ -91,9 +91,9 @@ copy of the page, in both languages. The release check still refuses a copy that
 key, so a release without the saved key cannot go up. `make hifth-app-ready` says whether the
 key is saved. What is left: the owner makes the widget.
 
-### ⑥ Does the email form keep an address? · **open**
+### ⑥ Does the email form keep an address? · **fixed**
 
-Built, not live yet. It works on this laptop (2026-11-12). It was tried on Cloudflare's own local server, with the real
+Live since 2026-12-06: the owner signed up on hifth.app, confirmed from the email, and the list counts 1. Before that it worked on this laptop (2026-11-12). It was tried on Cloudflare's own local server, with the real
 spam check in its test setting. From the page at phone width, an address went in and the page
 said "You're on the list". The same address again said "already on the list", and a bad one was
 turned away. The leave link took the address off, and the list was back to zero.

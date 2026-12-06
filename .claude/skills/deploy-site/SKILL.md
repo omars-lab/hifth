@@ -275,6 +275,9 @@ and the session asks the owner once:
    own address, gets the confirm email (from list@news.hifth.app; check it is not in spam),
    presses the button, and `make hifth-app-list-count` says 1. Resend → Logs shows the send;
    the Pages project's logs show `ev=notify_mail_sent` or `ev=notify_mail_failed status=N`.
+   **Done 2026-12-06.** Resend said "delivered" but the email was in the owner's spam folder;
+   "delivered" means the provider took it, so look in spam before suspecting the sender. Getting
+   out of spam is backlog row `notify-mail-lands-in-junk`.
 
 **The list's daily tidy** (`apps/landing/tidy/`, backlog row `notify-list-keep-awake`). A small
 Cloudflare Worker with no web address runs once a day at 04:17 UTC. It calls one database

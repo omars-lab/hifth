@@ -292,6 +292,12 @@ leads with the question, one diagram per real option, a short table and the step
 the rest. A test holds every note page to that shape: a diagram before the first fold, and a short
 part that stays short.
 
+### ⑨ The first confirm email landed in spam · **open**
+
+2026-12-06: Resend said "delivered", and the owner found it in their spam folder. A sign-up that
+never sees its email never joins, so this needs a plan for Gmail, Outlook, iCloud and Yahoo:
+what each one checks for a new sender, what we already have, and what to add, in order.
+
 This note's page is [hifth-app-mailing-list.html](hifth-app-mailing-list.html), on the site at
 <https://blog.bytesofpurpose.com/hifth/docs/design/hifth-app-mailing-list.html>. It is built by
 `scripts/build-note-pages.mjs` from this note.
