@@ -372,11 +372,13 @@ Apple's developer support says yes for apps and websites under one team; one for
 
 Apple's help page does not require it; Apple's set-up page says an existing App Store app is needed. **What would answer it:** set up the website's Apple name and try a sign-in on a hifth.app preview address.
 
-### ⑦ Does the notify list reach Supabase through a door the settings say is closed? · **blocked**
+### ⑦ Does the notify list reach Supabase through a door the settings say is closed? · **fixed**
 
 The notify list's server code calls Supabase's data door with the public key, but the checked-in settings switch that door off, and the Supabase move page says nothing uses it. Either the settings file is out of date or the list does not work. **What would answer it:** the store check, which prints settings and never a row, compared against the settings file; then one test sign-up on the notify form. This matters before anything else is added to that project.
 
 **Answered 2026-11-28: the list does not work as checked in.** The door was off, and the list's functions sat in the section the store check keeps closed, so every call would have failed. A fix is built and tried on a local copy: the door shows only a section of the list's own, holding its four functions and no table. Opening the door at all is the owner's call, so it is an open decision (`notify-list-data-door` in the decision register). See `docs/issues/notify-list-data-door.md`.
+
+**Fixed 2026-12-05, live 2026-12-06.** The owner picked the list's own section (option A); the door now serves only it, the live door check finds 0 problems, and the first real sign-up was confirmed through it.
 
 **Seen live 2026-12-01: it does not work there either.** The list is installed on the live project, but the Data API is off there, as the settings file says. Asking it for a function that does not exist gets 503 instead of "no such function", so the form could not keep a sign-up even once it opens. (Today a visitor sees "not open yet", because no mail sender is chosen; that is checked before the database is called. Corrected 2026-12-02.) `make hifth-app-list-door` checks this without reading or writing anything. It stays blocked on the owner's pick on the list's decision page, which on 2026-12-02 took in this session's two extra ways too: the web door for the whole database, and moving the list into Cloudflare's own database.
 
