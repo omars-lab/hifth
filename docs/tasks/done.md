@@ -9,6 +9,29 @@ deleted and forgotten.
 Nothing here is hand-restated from those sources beyond a one-line summary — read the linked
 commit or design-doc item for the actual reasoning.
 
+## 2026-12-06: the hifth.app front page session winds down (plan-mac-landing-page)
+
+**Done:** task numbers are this session's own; match by title.
+- #54: Owner: push the database change and open the list's door. The door was open when checked
+  on 2026-12-06 (make hifth-app-list-door said open=true).
+- #57: Owner: add the watch-only DMARC record. Added by the hifth-loop session, and found in
+  public DNS on 2026-12-05.
+- #68: Upload main to hifth.app and check it is live. Commit 400f0ba9 went up on 2026-12-05,
+  and the live check passed.
+- #69: Put the daily clean-up job live. Done with make hifth-app-tidy-live (PR #686); its first
+  run was 04:17 UTC 2026-12-06.
+- #70: Send the iPad session one line of results. Sent 2026-12-05.
+- #71: Clean up and hand off to the goals loop. The worktree and branch were removed, and the
+  hifth-loop session took over the hifth.app goal on 2026-12-06.
+- #55: Owner: choose and set up the mail sender. Done by the owner; hifth-loop reported a real
+  sign-up confirmed on 2026-12-06.
+
+**Handed to the goals loop (hifth-loop session, .claude/loop/goals.md), not done here:**
+- #58: Owner (optional): switch off Cloudflare's own visit counting.
+- #65: Owner: answer the two laptop-publish questions.
+- #66: Ours: the privacy page names the mail sender, now that it is chosen.
+- #67: Ours: the front-page goal page outline, once intent plugin 1.9.0 is installed.
+
 ## 2026-12-04: the hifth.app front page session (plan-mac-landing-page)
 
 **Done:** task numbers are this session's own; match by title.
