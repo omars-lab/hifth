@@ -5,8 +5,6 @@
 //   node live-check.mjs run            run both checks now, log, and alert if anything is wrong
 //   node live-check.mjs session-start  the session-start hook: start a check if none ran today, and
 //                                      put the last one's answer to the owner if it was not clean
-//   node live-check.mjs install      write and load the daily background task (from the main checkout)
-//   node live-check.mjs uninstall    stop and remove it
 //
 // Three outcomes per check, never confused:
 //   clean          the check ran and found nothing open that should not be
@@ -26,9 +24,7 @@ import { blank } from "./db-door-log.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, "..", "..", "..", "..");
-export const LABEL = "com.omareid.hifth.live-check";
 const LOG = join(homedir(), "Library", "Logs", "hifth-live-check.log");
-const PLIST = join(homedir(), "Library", "LaunchAgents", `${LABEL}.plist`);
 const TIMEOUT_MS = 5 * 60 * 1000;
 const GRACE_MS = 2000;
 
@@ -93,8 +89,8 @@ function log(ev, fields) {
 /**
  * Run one check in its own process group and stop the whole group at the time limit, or as soon as
  * the check itself ends. A plain time limit stops only the first program: one under it that ignores
- * the stop keeps the output open and the run waits it out (found 2026-12-03), and launchd does not
- * start the next day's run while one is still going.
+ * the stop keeps the output open and the run waits it out (found 2026-12-03), and the next
+ * session's check would wait behind it.
  */
 export function runCheck(cmd, args, { cwd, env, timeoutMs }) {
   return new Promise((done) => {
@@ -138,14 +134,24 @@ export function runCheck(cmd, args, { cwd, env, timeoutMs }) {
   });
 }
 
+/**
+ * The main checkout: it holds the saved logins and the linked project, which a second working copy
+ * may lack. A check run without them reports could-not-run, and every later session would hear it.
+ */
+function mainCheckout() {
+  const common = spawnSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd: REPO, encoding: "utf8" }).stdout.trim();
+  return common ? dirname(common) : REPO;
+}
+
 async function run() {
   const env = { ...process.env };
   delete env.SUPABASE_ACCESS_TOKEN; // it would beat the hifth profile's login
-  log("live_check_start", { repo: REPO });
+  const main = mainCheckout();
+  log("live_check_start", { repo: main });
   const results = [];
   for (const c of CHECKS) {
     log("check_before", { check: c.name });
-    const r = await runCheck("make", ["-s", c.target], { cwd: REPO, env, timeoutMs: TIMEOUT_MS });
+    const r = await runCheck("make", ["-s", c.target], { cwd: main, env, timeoutMs: TIMEOUT_MS });
     if (r.timedOut) log("check_timeout", { check: c.name });
     if (r.error) log("check_spawn_error", { check: c.name, msg: r.error });
     if (r.leftRunning) log("check_left_running", { check: c.name, msg: "a program it started kept its output open after it ended; stopped again and closed" });
@@ -164,7 +170,7 @@ async function run() {
 }
 
 // ── At session start ────────────────────────────────────────────────────────────────────────────
-// The owner's call (2026-12-05): the check belongs to session start, not a 09:00 background task.
+// The owner's call (2026-12-05): the check belongs to session start, never a scheduled job.
 // A new session reads the log, starts a fresh check in the background when none ran in the last
 // day (so the session is not held up), and puts the last check's answer to the owner when it was
 // not clean. Silent when all is well; loud when it cannot read its own log.
@@ -237,10 +243,8 @@ function startInBackground() {
     if (Date.now() - statSync(LOCK).mtimeMs < RUNNING_MS) return null; // another session's check is starting
     writeFileSync(LOCK, String(process.pid));
   }
-  // Always the main checkout's copy: it holds the saved logins, which a second working copy may lack,
-  // and a check run without them would report could-not-run to every later session.
-  const common = spawnSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd: REPO, encoding: "utf8" }).stdout.trim();
-  const main = common ? dirname(common) : REPO;
+  // The main checkout's own copy of this script, so a working copy behind main never runs an old check.
+  const main = mainCheckout();
   const script = join(main, ".claude", "skills", "manage-database", "scripts", "live-check.mjs");
   if (!existsSync(script)) return `the main checkout ${main} has no ${script}; move it forward to main`;
   const env = { ...process.env, PATH: `${dirname(node)}:${process.env.PATH ?? "/usr/bin:/bin"}` };
@@ -266,67 +270,12 @@ function sessionStartHook() {
   if (say) console.log(run && !notStarted ? `${say} A fresh check has started in the background; its answer shows at the next session start.` : say);
 }
 
-/** The launchd file, built with this Mac's paths at install time rather than checked in. */
-export function plist({ launcher, repo, path, log }) {
-  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-  <key>Label</key><string>${LABEL}</string>
-  <key>ProgramArguments</key><array><string>${esc(launcher)}</string></array>
-  <key>WorkingDirectory</key><string>${esc(repo)}</string>
-  <key>EnvironmentVariables</key><dict><key>PATH</key><string>${esc(path)}</string></dict>
-  <key>StartCalendarInterval</key><dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>0</integer></dict>
-  <key>ProcessType</key><string>Background</string>
-  <key>StandardOutPath</key><string>/dev/null</string>
-  <key>StandardErrorPath</key><string>${esc(log)}</string>
-</dict>
-</plist>
-`;
-}
-
-function install() {
-  const branch = spawnSync("git", ["branch", "--show-current"], { cwd: REPO, encoding: "utf8" }).stdout.trim();
-  if (branch !== "main") {
-    throw new Error(`install from the main checkout, which stays on main and moves forward with it; this checkout is on "${branch || "no branch"}". Run make live-check-install there.`);
-  }
-  const which = (tool) => {
-    const r = spawnSync("/usr/bin/which", [tool], { encoding: "utf8" });
-    if (r.status !== 0) throw new Error(`cannot find ${tool} on this PATH; the daily task needs it. Put it on PATH and run install again.`);
-    return dirname(r.stdout.trim());
-  };
-  const dirs = [dirname(process.execPath), which("dotenvx"), which("supabase"), join(homedir(), ".local", "bin"), "/usr/bin", "/bin", "/usr/sbin", "/sbin"];
-  const path = [...new Set(dirs)].join(":");
-  const uid = process.getuid();
-  spawnSync("launchctl", ["bootout", `gui/${uid}/${LABEL}`]);
-  for (let i = 0; i < 40 && spawnSync("launchctl", ["print", `gui/${uid}/${LABEL}`]).status === 0; i++) spawnSync("sleep", ["0.25"]);
-  writeFileSync(PLIST, plist({ launcher: join(HERE, "hifth-live-check"), repo: REPO, path, log: LOG }));
-  const r = spawnSync("launchctl", ["bootstrap", `gui/${uid}`, PLIST], { encoding: "utf8" });
-  if (r.status !== 0) throw new Error(`launchctl could not load it: ${r.stderr.trim()}`);
-  log("live_check_installed", { label: LABEL, hour: 9 });
-  // One run now, through the real background path, which no test from a terminal can stand in for.
-  const k = spawnSync("launchctl", ["kickstart", `gui/${uid}/${LABEL}`], { encoding: "utf8" });
-  if (k.status !== 0) throw new Error(`installed, but launchctl could not start the first run: ${k.stderr.trim()}`);
-  console.log(`installed: ${LABEL} runs every day at 09:00 (or at the next wake), and has started once now.`);
-  console.log(`In a minute, read the last lines of ${LOG}: a live_check_done line means the background path works.`);
-}
-
-function uninstall() {
-  spawnSync("launchctl", ["bootout", `gui/${process.getuid()}/${LABEL}`]);
-  if (existsSync(PLIST)) unlinkSync(PLIST);
-  log("live_check_uninstalled", { label: LABEL });
-  console.log(`removed: ${LABEL}`);
-}
-
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   const command = process.argv[2];
   try {
     if (command === "run") await run();
     else if (command === "session-start") sessionStartHook();
-    else if (command === "install") install();
-    else if (command === "uninstall") uninstall();
-    else throw new Error("usage: live-check.mjs run | session-start | install | uninstall");
+    else throw new Error("usage: live-check.mjs run | session-start");
   } catch (e) {
     console.error(`ev=live_check result=could_not_run msg="${blank(e.message)}"`);
     process.exitCode = 2;

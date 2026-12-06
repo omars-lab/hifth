@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CHECKS, alertText, classify, logLine, pickNode, plist, runCheck, sessionStart } from "./live-check.mjs";
+import { CHECKS, alertText, classify, logLine, pickNode, runCheck, sessionStart } from "./live-check.mjs";
 
 // A session start reads the check's log. Times are made up; the log lines are in the shape run() writes.
 const H = 3600 * 1000;
@@ -84,7 +84,7 @@ test("each check runs once: the store half alone, then the door test", () => {
 });
 
 // Found 2026-12-03: a plain time limit stopped make but not a program under it that ignored the
-// stop, and the run waited out that program instead; launchd would never start the next day's.
+// stop, and the run waited out that program instead; the next session's check would wait behind it.
 test("the time limit stops everything the check started, even a program that ignores the stop", async () => {
   const t = Date.now();
   const r = await runCheck("sh", ["-c", "trap '' TERM INT; sh -c 'trap \"\" TERM INT; sleep 30'"], { timeoutMs: 300 });
@@ -119,12 +119,4 @@ test("found and could-not-run alerts never read alike; all clean raises none", (
 test("log lines are in the ev= shape and never carry the project's id or a key", () => {
   const line = logLine("2026-12-03T09:00:00Z", 42, "check_after", { check: "door", outcome: "found", msg: 'host abcdefghijabcdefghij key sb_secret_Ab9 said "no"' });
   assert.equal(line, "2026-12-03T09:00:00Z pid=42 ev=check_after check=door outcome=found msg=\"host <ref> key <key> said 'no'\"");
-});
-
-test("the background task starts the named launcher, never a bare interpreter, once a day", () => {
-  const xml = plist({ launcher: "/r/.claude/skills/manage-database/scripts/hifth-live-check", repo: "/r", path: "/n/bin:/usr/bin", log: "/l.log" });
-  assert.match(xml, /<key>ProgramArguments<\/key><array><string>[^<]*\/hifth-live-check<\/string><\/array>/);
-  assert.match(xml, /<key>Hour<\/key><integer>9<\/integer>/);
-  assert.match(xml, /<key>PATH<\/key><string>\/n\/bin:\/usr\/bin<\/string>/);
-  assert.doesNotMatch(xml, /SUPABASE_ACCESS_TOKEN|KeepAlive/);
 });

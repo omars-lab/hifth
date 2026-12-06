@@ -935,13 +935,9 @@ db-login-enable: ## Turn a tool's database login on with a new password and save
 db-door-log: ## Read the live web door's own log, each kind of line once, ids and addresses blanked; reading only: SINCE=2h
 	@node .claude/skills/manage-database/scripts/db-door-log.mjs $(SINCE)
 
-.PHONY: live-check live-check-install live-check-uninstall
+.PHONY: live-check
 live-check: ## Run the daily live check now: the store check and the door test, logged to ~/Library/Logs/hifth-live-check.log, alert if wrong; reading only
-	@.claude/skills/manage-database/scripts/hifth-live-check
-live-check-install: ## Run the live check every day at 09:00 in the background (from the main checkout only)
-	@node .claude/skills/manage-database/scripts/live-check.mjs install
-live-check-uninstall: ## Stop the daily live check and remove its background task
-	@node .claude/skills/manage-database/scripts/live-check.mjs uninstall
+	@node .claude/skills/manage-database/scripts/live-check.mjs run
 
 hifth-app-apple-key: ## Are the Sign in with Apple key, its id and the team id saved on hifth.app's Cloudflare project? Prints set or not set only. ARGS="--save <AuthKey_<id>.p8>" (owner, own terminal) sends them
 	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/apple-sign-in-key.mjs $(ARGS)

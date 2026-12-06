@@ -184,7 +184,7 @@ The open steps, each tracked where it started:
 when it finds something or could not run. It is built (2026-12-03): `make live-check` runs it now,
 and a Mac notice says "found something" and "could not run" in different words, naming any part
 that was clean. Switched on 2026-12-05, once the door passed. On the owner's call it runs when a Claude session
-opens, not from a 09:00 background task:
+opens, never from a scheduled job:
 
 ```mermaid
 flowchart LR
@@ -196,9 +196,6 @@ flowchart LR
   K -- found something --> P[Ask the owner: look now or not]
   K -- could not run --> C[Ask the owner: fix now or not]
 ```
-
-The background task (`make live-check-install`) still works for a Mac where no session opens on a
-given day.
 
 ## What is this page not covering?
 
