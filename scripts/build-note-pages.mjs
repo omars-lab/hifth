@@ -24,6 +24,7 @@ import { calloutsToBoxes } from "./note-callouts.mjs";
 const NOTES = [
   { name: "hifth-app-mailing-list", tab: "Hifth notify list" },
   { name: "notify-list-data-door", tab: "Notify list database door" },
+  { name: "security-posture", tab: "Hifth key safety" },
 ];
 
 // marked comes with Mermaid; Playwright lives with the app's tests.
