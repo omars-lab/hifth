@@ -27,6 +27,7 @@ because some steps belong to the owner alone.
 | check the Cloudflare tokens work, and when they end | Claude or owner | `make cf-tokens` |
 | check the key here matches the LastPass copy | Claude or owner | `make env-keys-status` |
 | save or change one value | owner, own terminal | `make env-set NAME=<name>` |
+| save a new value copied from a website (it is shown once, e.g. a new API key) | owner, own terminal | `pbpaste \| make env-set NAME=<name>`, then `pbcopy < /dev/null` to empty the clipboard. The clipboard is only for this moment; sending a saved value on to the site (`make hifth-app-site ARGS="--send <name>"`) reads the saved copy and needs nothing copied |
 | set up a new laptop | owner, own terminal | `lpass login <email>` → `make env-keys-pull` → `make env-bootstrap` → `make env-check` |
 | fix a worktree whose keys are refused while main's work | Claude or owner | `make env-check`; if it says the committed copy differs, move `.env` aside, then `make env-bootstrap` → `make cf-tokens`. Never `make env-encrypt` there: an old worktree's `.env` is a stale copy, and re-encrypting it writes dead keys over the good ones (2026-11-28) |
 | replace a leaked value | owner, at the source | the entry's "Replace it" column below, then `make env-set` |
