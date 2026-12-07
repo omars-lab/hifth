@@ -263,7 +263,9 @@ The English and Arabic pages now say one email to confirm, then one when the app
 
 The form always says "check your inbox", with a test that a repeat gets the same answer as a new one.
 
-### ⑦ Nothing keeps the free database awake, or deletes unconfirmed addresses on time · **open**
+### ⑦ Nothing keeps the free database awake, or deletes unconfirmed addresses on time · **fixed**
+
+Live since 2026-12-05; its runs of 6 and 7 December finished (`make hifth-app-tidy-runs`).
 
 Built 2026-11-19 and tried on this laptop; not live yet. A small separate Cloudflare Worker runs
 once a day, calls a "tidy" function that deletes addresses unconfirmed for more than 7 days, and
@@ -291,6 +293,14 @@ Done 2026-12-03, after the owner called the database-door page "way too wordy": 
 leads with the question, one diagram per real option, a short table and the steps left, and folds
 the rest. A test holds every note page to that shape: a diagram before the first fold, and a short
 part that stays short.
+
+### ⑨ The first confirm email landed in spam · **open**
+
+2026-12-06: Resend said "delivered", and the owner found it in their spam folder. A sign-up that
+never sees its email never joins, so this needs a plan for Gmail, Outlook, iCloud and Yahoo:
+what each one checks for a new sender, what we already have, and what to add, in order.
+
+2026-12-07: the plan is [How does the list's confirm email reach the inbox instead of spam?](confirm-mail-inbox.md). A reply to the email now reaches hello@hifth.app; the rest is a track record, earned step by step.
 
 This note's page is [hifth-app-mailing-list.html](hifth-app-mailing-list.html), on the site at
 <https://blog.bytesofpurpose.com/hifth/docs/design/hifth-app-mailing-list.html>. It is built by

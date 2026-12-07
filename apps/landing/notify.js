@@ -8,14 +8,14 @@ const WORDS = {
   en: {
     badEmail: "That doesn't look like an email address.",
     sending: "Sending…",
-    inbox: "Check your inbox for one email to confirm.",
+    inbox: "Check your inbox for one email to confirm. Not there? Look in spam, and move it to your inbox.",
     failed: "That didn't go through. Please try again.",
     offline: "That didn't go through. Check your connection and try again.",
   },
   ar: {
     badEmail: "لا يبدو هذا عنوان بريد إلكتروني.",
     sending: "جار الإرسال…",
-    inbox: "راجع بريدك، فيه رسالة واحدة للتأكيد.",
+    inbox: "راجع بريدك، فيه رسالة واحدة للتأكيد. لم تصلك؟ ابحث في البريد المزعج، وانقلها إلى البريد الوارد.",
     failed: "لم يصل طلبك. حاول مرة أخرى.",
     offline: "لم يصل طلبك. تأكد من اتصالك ثم حاول مرة أخرى.",
   },

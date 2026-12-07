@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hifth confirm email inbox</title>
+<meta name="description" content="How does the list's confirm email reach the inbox instead of spam?">
+<!-- Built by scripts/build-note-pages.mjs from confirm-mail-inbox.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.6rem; }
+a { color: var(--link); overflow-wrap: anywhere; }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; height: auto; }
+</style>
+</head>
+<body>
+<main>
+<h1>How does the list&#39;s confirm email reach the inbox instead of spam?</h1>
+<p><em>Written 2026-12-07 for backlog row <code>notify-mail-lands-in-junk</code>. The first real sign-up&#39;s confirm
+email (2026-12-06) was accepted by the reader&#39;s mail service and put in spam.</em></p>
+<h2>What does a mail service weigh before it picks the inbox?</h2>
+<figure class="diagram"><svg id="confirm-mail-inbox-diagram-0" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 834.6px;" viewBox="4 4 834.6 152" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#confirm-mail-inbox-diagram-0{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#confirm-mail-inbox-diagram-0 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#confirm-mail-inbox-diagram-0 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#confirm-mail-inbox-diagram-0 .error-icon{fill:#552222;}#confirm-mail-inbox-diagram-0 .error-text{fill:#552222;stroke:#552222;}#confirm-mail-inbox-diagram-0 .edge-thickness-normal{stroke-width:1px;}#confirm-mail-inbox-diagram-0 .edge-thickness-thick{stroke-width:3.5px;}#confirm-mail-inbox-diagram-0 .edge-pattern-solid{stroke-dasharray:0;}#confirm-mail-inbox-diagram-0 .edge-thickness-invisible{stroke-width:0;fill:none;}#confirm-mail-inbox-diagram-0 .edge-pattern-dashed{stroke-dasharray:3;}#confirm-mail-inbox-diagram-0 .edge-pattern-dotted{stroke-dasharray:2;}#confirm-mail-inbox-diagram-0 .marker{fill:#666;stroke:#666;}#confirm-mail-inbox-diagram-0 .marker.cross{stroke:#666;}#confirm-mail-inbox-diagram-0 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#confirm-mail-inbox-diagram-0 p{margin:0;}#confirm-mail-inbox-diagram-0 .label{font-family:ui-sans-serif,system-ui,sans-serif;color:#000000;}#confirm-mail-inbox-diagram-0 .cluster-label text{fill:#333;}#confirm-mail-inbox-diagram-0 .cluster-label span{color:#333;}#confirm-mail-inbox-diagram-0 .cluster-label span p{background-color:transparent;}#confirm-mail-inbox-diagram-0 .label text,#confirm-mail-inbox-diagram-0 span{fill:#000000;color:#000000;}#confirm-mail-inbox-diagram-0 .node rect,#confirm-mail-inbox-diagram-0 .node circle,#confirm-mail-inbox-diagram-0 .node ellipse,#confirm-mail-inbox-diagram-0 .node polygon,#confirm-mail-inbox-diagram-0 .node path{fill:#eee;stroke:#999;stroke-width:1px;}#confirm-mail-inbox-diagram-0 .rough-node .label text,#confirm-mail-inbox-diagram-0 .node .label text,#confirm-mail-inbox-diagram-0 .image-shape .label,#confirm-mail-inbox-diagram-0 .icon-shape .label{text-anchor:middle;}#confirm-mail-inbox-diagram-0 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#confirm-mail-inbox-diagram-0 .rough-node .label,#confirm-mail-inbox-diagram-0 .node .label,#confirm-mail-inbox-diagram-0 .image-shape .label,#confirm-mail-inbox-diagram-0 .icon-shape .label{text-align:center;}#confirm-mail-inbox-diagram-0 .node.clickable{cursor:pointer;}#confirm-mail-inbox-diagram-0 .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}#confirm-mail-inbox-diagram-0 .arrowheadPath{fill:#333333;}#confirm-mail-inbox-diagram-0 .edgePaths .path{stroke:#666;stroke-width:1px;}#confirm-mail-inbox-diagram-0 .flowchart-link{stroke:#666;fill:none;}#confirm-mail-inbox-diagram-0 .edgeLabel{background-color:white;text-align:center;}#confirm-mail-inbox-diagram-0 .edgeLabel p{background-color:white;}#confirm-mail-inbox-diagram-0 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#confirm-mail-inbox-diagram-0 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#confirm-mail-inbox-diagram-0 .cluster rect{fill:hsl(0, 0%, 98.9%);stroke:#707070;stroke-width:1px;}#confirm-mail-inbox-diagram-0 .cluster text{fill:#333;}#confirm-mail-inbox-diagram-0 .cluster span{color:#333;}#confirm-mail-inbox-diagram-0 .node .collapsed-indicator{fill:#707070;stroke:none;opacity:0.6;}#confirm-mail-inbox-diagram-0 .node .collapsed-separator{stroke:#707070;stroke-width:0.7px;}#confirm-mail-inbox-diagram-0 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#confirm-mail-inbox-diagram-0 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#confirm-mail-inbox-diagram-0 rect.text{fill:none;stroke-width:0;}#confirm-mail-inbox-diagram-0 .icon-shape,#confirm-mail-inbox-diagram-0 .image-shape{background-color:white;text-align:center;}#confirm-mail-inbox-diagram-0 .icon-shape p,#confirm-mail-inbox-diagram-0 .image-shape p{background-color:white;padding:2px;}#confirm-mail-inbox-diagram-0 .icon-shape .label rect,#confirm-mail-inbox-diagram-0 .image-shape .label rect{opacity:0.5;background-color:white;fill:white;}#confirm-mail-inbox-diagram-0 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.1em;}#confirm-mail-inbox-diagram-0 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#confirm-mail-inbox-diagram-0 .node .neo-node{stroke:#999;}#confirm-mail-inbox-diagram-0 [data-look="neo"].node rect,#confirm-mail-inbox-diagram-0 [data-look="neo"].cluster rect,#confirm-mail-inbox-diagram-0 [data-look="neo"].node polygon{stroke:url(#confirm-mail-inbox-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#confirm-mail-inbox-diagram-0 [data-look="neo"].swimlane.cluster rect{filter:none;}#confirm-mail-inbox-diagram-0 [data-look="neo"].node path{stroke:url(#confirm-mail-inbox-diagram-0-gradient);stroke-width:1px;}#confirm-mail-inbox-diagram-0 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#confirm-mail-inbox-diagram-0 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#confirm-mail-inbox-diagram-0 [data-look="neo"].node circle{stroke:url(#confirm-mail-inbox-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#confirm-mail-inbox-diagram-0 [data-look="neo"].node circle .state-start{fill:#000000;}#confirm-mail-inbox-diagram-0 [data-look="neo"].icon-shape .icon{fill:url(#confirm-mail-inbox-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#confirm-mail-inbox-diagram-0 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#confirm-mail-inbox-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#confirm-mail-inbox-diagram-0 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}</style><g><marker id="confirm-mail-inbox-diagram-0_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="confirm-mail-inbox-diagram-0_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="confirm-mail-inbox-diagram-0_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="confirm-mail-inbox-diagram-0_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="confirm-mail-inbox-diagram-0_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="confirm-mail-inbox-diagram-0_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="confirm-mail-inbox-diagram-0_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.2" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="confirm-mail-inbox-diagram-0_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="confirm-mail-inbox-diagram-0_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="confirm-mail-inbox-diagram-0_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="confirm-mail-inbox-diagram-0_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="confirm-mail-inbox-diagram-0_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M164,80L200,80" id="confirm-mail-inbox-diagram-0-L_A_C_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_A_C_0" data-points="W3sieCI6MTY0LCJ5Ijo4MH0seyJ4IjoyMDQsInkiOjgwfV0=" data-look="neo" marker-end="url(#confirm-mail-inbox-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M356,80L392,80" id="confirm-mail-inbox-diagram-0-L_C_R_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_C_R_0" data-points="W3sieCI6MzU2LCJ5Ijo4MH0seyJ4IjozOTYsInkiOjgwfV0=" data-look="neo" marker-end="url(#confirm-mail-inbox-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M548,71.3L560.9,71.3Q568,71.3 568,64.2L568,43.0Q568,36 575.0,36L674.6,36" id="confirm-mail-inbox-diagram-0-L_R_S_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 152.6 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_R_S_0" data-points="W3sieCI6NTQ4LCJ5Ijo3MS4zMzMzMzMzMzMzMzMzM30seyJ4Ijo1NjgsInkiOjcxLjMzMzMzMzMzMzMzMzMzfSx7IngiOjU2OCwieSI6MzZ9LHsieCI6Njc4LjY1NjI1LCJ5IjozNn1d" data-look="neo" marker-end="url(#confirm-mail-inbox-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M548,88.6L560.9,88.6Q568,88.6 568,95.7L568,116.9Q568,124 575.0,124L674.6,124" id="confirm-mail-inbox-diagram-0-L_R_I_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 152.6 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_R_I_0" data-points="W3sieCI6NTQ4LCJ5Ijo4OC42NjY2NjY2NjY2NjY2Nn0seyJ4Ijo1NjgsInkiOjg4LjY2NjY2NjY2NjY2NjY2fSx7IngiOjU2OCwieSI6MTI0fSx7IngiOjY3OC42NTYyNSwieSI6MTI0fV0=" data-look="neo" marker-end="url(#confirm-mail-inbox-diagram-0_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(613.3, 35.5)"><g class="label" data-id="L_R_S_0" transform="translate(-25.1, -12)"><foreignObject width="50.2" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>not yet</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(613.3, 123.5)"><g class="label" data-id="L_R_I_0" transform="translate(-25.3, -12)"><foreignObject width="50.6" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>earned</p></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default" id="confirm-mail-inbox-diagram-0-flowchart-A-0" data-look="neo" transform="translate(88, 80)"><rect class="basic label-container" style="" x="-76" y="-36" width="152" height="72"></rect><g class="label" style="" transform="translate(-60, -24)"><rect></rect><foreignObject width="120" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel"><p>Really from<br>hifth.app? yes</p></span></div></foreignObject></g></g><g class="node default" id="confirm-mail-inbox-diagram-0-flowchart-C-1" data-look="neo" transform="translate(280, 80)"><rect class="basic label-container" style="" x="-76" y="-48" width="152" height="96"></rect><g class="label" style="" transform="translate(-60, -36)"><rect></rect><foreignObject width="120" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel"><p>Looks<br>trustworthy? yes</p></span></div></foreignObject></g></g><g class="node default" id="confirm-mail-inbox-diagram-0-flowchart-R-3" data-look="neo" transform="translate(472, 80)"><rect class="basic label-container" style="" x="-76" y="-36" width="152" height="72"></rect><g class="label" style="" transform="translate(-60, -24)"><rect></rect><foreignObject width="120" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel"><p>A track<br>record?</p></span></div></foreignObject></g></g><g class="node default" id="confirm-mail-inbox-diagram-0-flowchart-S-5" data-look="neo" transform="translate(754.6, 36)"><rect class="basic label-container" style="" x="-76" y="-24" width="152" height="48"></rect><g class="label" style="" transform="translate(-60, -12)"><rect></rect><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel"><p>Spam</p></span></div></foreignObject></g></g><g class="node default" id="confirm-mail-inbox-diagram-0-flowchart-I-7" data-look="neo" transform="translate(754.6, 124)"><rect class="basic label-container" style="" x="-76" y="-24" width="152" height="48"></rect><g class="label" style="" transform="translate(-60, -12)"><rect></rect><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel"><p>Inbox</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="confirm-mail-inbox-diagram-0-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="confirm-mail-inbox-diagram-0-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="confirm-mail-inbox-diagram-0-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<p><strong>Where we are:</strong> the &quot;is it really from us&quot; part is done. What is missing is a track record:
+<code>news.hifth.app</code> sent its first email ever on 2026-12-06. A new sender earns one by sending a
+little, to people who asked for it, and by those people opening it and moving it out of spam.</p>
+<h2>What do we do, in order?</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Whose</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>A reply to the confirm email reaches a real inbox (<a href="mailto:hello@hifth.app">hello@hifth.app</a>)</td>
+<td>ours</td>
+<td><strong>done</strong> 2026-12-06, live from the next upload</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Tell each new sign-up, on the page after the form: &quot;check spam if it does not arrive, and mark it not spam&quot;</td>
+<td>ours</td>
+<td>to build, in English and Arabic</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Sign up hifth.app with Google Postmaster Tools, to see how Gmail rates us</td>
+<td>owner (a Google sign-in and one DNS line)</td>
+<td>waiting</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Send three test sign-ups, to fresh Gmail, Outlook and iCloud addresses, and note where each lands</td>
+<td>owner&#39;s addresses; we read the results</td>
+<td>waiting on step 1&#39;s upload</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Remove the leftover line in hifth.app&#39;s sender list (the old registrar forwarding)</td>
+<td>owner, in Cloudflare&#39;s DNS</td>
+<td>waiting</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Once a month of DMARC reports (sent to <a href="mailto:hello@hifth.app">hello@hifth.app</a>) shows only our own mail, move DMARC from watch-only to quarantine</td>
+<td>owner&#39;s yes; we read the reports</td>
+<td>after 2026-01-06</td>
+</tr>
+</tbody></table></div>
+<details><summary>What was checked, 2026-12-07</summary>
+
+<p>Read from a public resolver:</p>
+<ul>
+<li><strong>Signing (DKIM):</strong> <code>resend._domainkey.news.hifth.app</code> holds Resend&#39;s key, so every email is
+signed by <code>news.hifth.app</code>, which DMARC counts as hifth.app.</li>
+<li><strong>Allowed sender (SPF):</strong> the bounce address <code>send.news.hifth.app</code> lists only Resend&#39;s
+servers. hifth.app&#39;s own list still names the registrar&#39;s old mail forwarding next to iCloud;
+it plays no part in the list&#39;s email, so step 5 is tidying.</li>
+<li><strong>DMARC:</strong> <code>p=none</code>, reports to <a href="mailto:hello@hifth.app">hello@hifth.app</a>. Watch-only is what Gmail, Yahoo and Microsoft
+ask for at our size.</li>
+<li><strong>The email itself</strong> (<code>apps/landing/lib/notify.mjs</code>): a plain-text part beside the HTML, one
+link (the confirm link on hifth.app), no tracking, no images, a fixed subject.</details></li>
+</ul>
+<details><summary>What the big mail services ask, and where we stand</summary>
+
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Gmail and Yahoo</th>
+<th>Microsoft</th>
+<th>Us</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Signed and allowed (SPF and DKIM)</td>
+<td>every sender</td>
+<td>every sender</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>DMARC, at least watch-only</td>
+<td>over 5,000 a day</td>
+<td>over 5,000 a day</td>
+<td>yes, anyway</td>
+</tr>
+<tr>
+<td>Complaints under 0.3% (aim under 0.1%)</td>
+<td>yes</td>
+<td>—</td>
+<td>one email so far</td>
+</tr>
+<tr>
+<td>One-press unsubscribe</td>
+<td>marketing email over 5,000 a day</td>
+<td>recommended</td>
+<td>the launch email has it (<code>List-Unsubscribe-Post</code>); the confirm email is not marketing</td>
+</tr>
+</tbody></table></div>
+<p>A confirm email is the mail a reader asked for, so the unsubscribe rule does not apply to it.
+Resend says a new domain usually reaches the inbox within about a week of sending a little,
+regularly, to people who expect it.</p>
+<p>Sources, read 2026-12-07 as search summaries, not opened page by page:
+<a href="https://resend.com/guides/email/new-domain-emails-going-to-spam">Resend: new domain emails going to spam</a>,
+<a href="https://resend.com/guides/email/deliverability/why-emails-go-to-spam">Resend: why emails go to spam</a>,
+<a href="https://resend.com/docs/dashboard/emails/deliverability-insights">Resend: deliverability insights</a>,
+<a href="https://bird.com/docs/knowledge-base/deliverability/gmail-yahoo-requirements">Bird: Gmail and Yahoo sender requirements</a>,
+<a href="https://easydmarc.com/blog/google-yahoo-microsoft-icloud/">EasyDMARC: Google, Yahoo, Microsoft and iCloud rules</a>.</p>
+</details>
+
+<details><summary>What this does not settle</summary>
+
+<ul>
+<li><strong>A warm-up schedule for the launch email.</strong> One email to the whole list on launch day is the
+biggest single send we will make. Before then, the list&#39;s size and the step 4 results decide
+whether to send it in batches over a few days.</li>
+<li><strong>A paid deliverability service.</strong> Not needed at our size; revisit if step 4 still lands in
+spam after a month.</details></li>
+</ul>
+
+</main>
+</body>
+</html>

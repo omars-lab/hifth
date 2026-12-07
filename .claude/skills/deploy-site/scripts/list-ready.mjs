@@ -21,7 +21,7 @@ const STEPS = "the deploy-site skill, \"Opening the list, in order\"";
 const NAMES = ["SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "LIST_KEY", "TURNSTILE_SECRET"];
 
 export const CHECKS = [
-  { id: "dmarc", what: "the watch-only mail record at _dmarc.hifth.app", fix: "make hifth-app-site ARGS=\"--account <id> --dmarc\" (the owner, in their own terminal)" },
+  { id: "dmarc", what: "the watch-only mail record at _dmarc.hifth.app", fix: "make hifth-app-site ARGS=\"--dmarc\" (the owner, in their own terminal)" },
   { id: "resend-sending", what: "Resend's sending pointer at send.news.hifth.app", fix: "Resend → Domains → news.hifth.app → Auto configure (Cloudflare), then Verify" },
   { id: "resend-signing", what: "Resend's signing key at resend._domainkey.news.hifth.app", fix: "Resend → Domains → news.hifth.app → Auto configure (Cloudflare), then Verify" },
   { id: "list-settings", what: `the list's saved settings (${NAMES.join(", ")})`, fix: "the secrets skill; each is saved with make env-set NAME=<name>" },

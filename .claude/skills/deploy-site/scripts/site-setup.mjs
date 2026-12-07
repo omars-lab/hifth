@@ -2,8 +2,10 @@
 /**
  * Set up hifth.app's Cloudflare project before its first upload, with the saved keys.
  *
- *   --account <id>        required: the account the owner named. The saved account id must be
- *                         this one, or nothing is called (and the saved id is not printed)
+ *   --account <id>        optional: the saved account id (CLOUDFLARE_ACCOUNT_ID) is used anyway.
+ *                         Given, it must match the saved one, or nothing is called (and the saved
+ *                         id is not printed). Not needed: the saved token only reaches hifth.app's
+ *                         account, and every call names the hifth-app project or hifth.app's zone.
  *   --attach              attach hifth.app to the project, unless it already is
  *   --point               point hifth.app's own address at the project (a proxied CNAME in place of
  *                         its old A/AAAA/CNAME records; mail and other names untouched)
@@ -216,8 +218,8 @@ export async function siteSetup({
     say(`✗ ${missing.join(" and ")} not loaded. Run this through make hifth-app-site, which loads the saved keys.`);
     return false;
   }
-  if (!account || env.CLOUDFLARE_ACCOUNT_ID !== account) {
-    say(`✗ The saved account id is not the account given with --account (${account ?? "none given"}). Nothing was changed. Check which account holds hifth.app before going on.`);
+  if (account && env.CLOUDFLARE_ACCOUNT_ID !== account) {
+    say(`✗ The saved account id is not the account given with --account (${account}). Nothing was changed. Check which account holds hifth.app before going on.`);
     return false;
   }
   for (const name of send) {

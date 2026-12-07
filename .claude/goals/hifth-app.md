@@ -56,6 +56,9 @@ off, a local stand-in) and does not drift to other goals while it waits.
 
 ## Done
 
+- **2026-12-06:** the Mac-app list is live. Resend sends the confirm email from
+  `news.hifth.app`, the owner signed up and confirmed, and the list counts 1. The first email
+  landed in spam (`notify-mail-lands-in-junk`).
 - **2026-11-11:** a Cloudflare account of hifth.app's own, with the domain on it and the keys
   saved encrypted on this laptop (`hifth-app-domain`). The site project is made.
 - **2026-11-11 to 13:** the front page and the privacy page, in English and Arabic, with a real
@@ -143,22 +146,22 @@ off, a local stand-in) and does not drift to other goals while it waits.
 1. **Let the list reach its database** (`notify-list-data-door`): **done 2026-12-05.** The owner
    re-saved the Data API settings; the door serves `notify_api` only, and the outsider check
    passes. A test sign-up waits only on the mail sender (2).
-2. **Set up the mail sender** (decision `notify-list-sender`: Resend's free plan, decided by the
-   owner 2026-12-05; steps in the `deploy-site` skill, "Opening the list, in order"; page `docs/design/hifth-app-mailing-list.md`, which lists the owner's four
-   steps). Until it is chosen and set up, the form says "not open yet" before it reaches the
-   database. Frees 4, 7 and the launch email.
+2. **Set up the mail sender** (decision `notify-list-sender`: Resend's free plan): **done
+   2026-12-06.** The key is on the site and the confirm email arrives, from `list@news.hifth.app`.
 3. **Until then, give the closed form a way through** (`notify-form-dead-end-while-closed`,
    ours): **done in code and test 2026-12-03**, the "not open yet" message ends "or write to
    hello@hifth.app" in English and Arabic. Live since the upload of 2026-12-05.
-4. **The list goes live** (`notify-list-not-live`, the owner's). One sign-up with a throwaway
-   address, and `make hifth-app-list-count` says 1.
+4. **The list goes live** (`notify-list-not-live`): **done 2026-12-06.** The owner signed up,
+   confirmed, and `make hifth-app-list-count` says 1 on the list, 0 waiting.
+4a. **Get the confirm email out of Junk** (`notify-mail-lands-in-junk`, ours): the first one
+   landed in the owner's spam folder. Plan written 2026-12-07 (`docs/design/confirm-mail-inbox.md`);
+   a reply address and a "look in spam" line after the form are built, live from the next upload.
 5. **The daily clean-up job goes live** (`notify-list-keep-awake`): **deployed 2026-12-05.**
-   Left: read its first log line after 04:17 UTC on 2026-12-06; it should say
-   `ev=tidy_ok removed=N`. A `tidy_skipped` line names a missing secret.
+   **Done 2026-12-07:** the runs of 6 and 7 December finished (`make hifth-app-tidy-runs`).
 6. **Tell readers at the old address** (`carry-marks-switched-off`): **done 2026-12-03**, see
    Done.
-7. **Name the sender on the privacy page** (`privacy-page-names-d1`, ours once the sender is
-   chosen).
+7. **Name the sender on the privacy page** (`privacy-page-names-d1`): **done 2026-12-05**, live
+   since the 2026-12-06 upload.
 8. **Publish only from this laptop** (`laptop-publish`, ours, after 6). The design pages get a
    site of their own, GitHub's publish job goes off, and the repo can go private.
 9. **Mail records for hifth.app** (`hifth-app-dmarc-spf`, the owner's): the watch-only DMARC
@@ -168,7 +171,7 @@ off, a local stand-in) and does not drift to other goals while it waits.
    writes `.claude/data/intent/sessions.jsonl`, ids only, as chosen on 2026-11-12.
 11. **Cloudflare's own counting switch** (the owner's, optional): the pages refuse the script
    already. To stop Cloudflare adding it at all, add Web Analytics edit to the saved key, then
-   `make hifth-app-site ARGS="--account <id> --no-counting"`.
+   `make hifth-app-site ARGS="--no-counting"`.
 
 ### Later (blocked on something else first)
 
@@ -198,7 +201,7 @@ retiring the old address (`retire-old-app-address`), which features cost money
 - The saved keys on this laptop (2026-12-05): the owner signed in to LastPass, and the main
   checkout and the loop's worktree rebuilt their settings from the saved copy (16 keys, in sync;
   both Cloudflare keys work; the four database tool logins connect). The mail record (the owner
-  names the account in `make hifth-app-site ARGS="--account <id> --dmarc"`), the clean-up job and
+  names the account in `make hifth-app-site ARGS="--dmarc"`), the clean-up job and
   the next upload no longer wait on keys.
 - The list's web door (2026-12-05): the owner re-saved the Data API settings in the dashboard;
   the door serves `notify_api` only and the outsider check passes with 0 problems.
@@ -207,9 +210,7 @@ retiring the old address (`retire-old-app-address`), which features cost money
 
 Most work freed first.
 
-1. The mail sender (decision `notify-list-sender`, Resend recommended): the owner's account and
-   key, and its four set-up steps.
-2. Optional: the Web Analytics permission on the saved Cloudflare key, so Cloudflare's own
+1. Optional: the Web Analytics permission on the saved Cloudflare key, so Cloudflare's own
    counting can be switched off at the root.
 
 # Measuring Success
@@ -218,8 +219,9 @@ Most work freed first.
 
 - hifth.app and hifth.app/read answer, from a release made on this laptop, and look right in
   Firefox and Chrome at 1280 and 390 px.
-- One throwaway sign-up is counted, confirmed, and leaves again.
-- The clean-up job has logged a good run on a real morning.
+- One throwaway sign-up is counted, confirmed, and leaves again. (2026-12-06: counted and
+  confirmed; leaving not tried yet.)
+- The clean-up job has logged a good run on a real morning. (Met 2026-12-07: 6 and 7 December.)
 - A reader at the old address is told, and three marks carried arrive as three.
 - The privacy page names every place an address goes.
 
@@ -248,6 +250,7 @@ state, and count the five "done" lines above that hold on the live site.
 | Run hifth.app on this laptop, with page comments | `make hifth-app-serve` |
 | Make the real spam-check widget | `make hifth-app-turnstile ARGS="--make --signed-in"` |
 | Try the list's daily clean-up here | `make hifth-app-tidy-try` |
+| Did the live clean-up run and finish? | `make hifth-app-tidy-runs` |
 | Keys and secrets, never printed | `secrets` skill |
 | The list's database | `manage-database` skill, `make hifth-app-list-count` |
 | A first-time Cloudflare setup | `cloudflare-onboarding` skill |

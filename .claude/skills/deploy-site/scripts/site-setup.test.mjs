@@ -51,6 +51,15 @@ test("refuses an account other than the one the owner named, before any call", a
   assert.doesNotMatch(out.text(), new RegExp(ACCOUNT));
 });
 
+test("uses the saved account when none is typed, so the owner never has to type it", async () => {
+  const out = said();
+  const cf = cloudflare();
+  const env = { ...base, TURNSTILE_SECRET: "made-up-secret" };
+  assert.equal(await siteSetup({ env, fetch: cf.fetch, say: out.say, send: ["TURNSTILE_SECRET"] }), true);
+  assert.ok(cf.calls.length > 0);
+  assert.doesNotMatch(out.text(), new RegExp(ACCOUNT));
+});
+
 test("attaches hifth.app when it is not attached, and says it is pending", async () => {
   const out = said();
   const cf = cloudflare();

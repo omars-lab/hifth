@@ -275,6 +275,16 @@ test("with the Resend key saved, the confirm email goes through Resend from news
   assert.doesNotMatch(lines.join("\n"), /a@example\.com|re_made_up/, "never the address or the key in a log");
 });
 
+test("a reply to the confirm email reaches a real inbox, hello@hifth.app, not the sending-only address", async () => {
+  // A sender nobody can answer is one of the things mail providers weigh against an email
+  // (notify-mail-lands-in-junk); news.hifth.app takes no mail, hifth.app's does.
+  const stub = resendStub();
+  const send = pickSender({ RESEND_API_KEY: "re_made_up" }, new Request("https://hifth.app/api/notify"), () => {}, stub.fetch);
+  await send({ to: "a@example.com", lang: "en", confirmUrl: `https://hifth.app/api/confirm?c=${CODE}` });
+  const body = JSON.parse(stub.calls[0].init.body);
+  assert.equal(body.reply_to, "hello@hifth.app");
+});
+
 test("the Arabic page's confirm email is in Arabic, right to left, with no vowel marks", async () => {
   const stub = resendStub();
   const send = pickSender({ RESEND_API_KEY: "re_made_up" }, new Request("https://hifth.app/api/notify"), () => {}, stub.fetch);
@@ -468,6 +478,17 @@ test("every answer has an Arabic copy", async () => {
       if (method === "GET") assert.match(html, /action="\/api\/[a-z]+\?[ct]=[0-9a-f]+&amp;lang=ar"/, "the button keeps the language");
     }
   }
+});
+
+test("after signing up, the reader is told to look in spam and move the email out of it", async () => {
+  // A new sender's first emails land in spam (notify-mail-lands-in-junk); each reader who moves
+  // one out teaches their mail service that hifth.app is wanted.
+  const en = (await (await signUp()).res.json()).message;
+  assert.match(en, /spam/i);
+  assert.match(en, /inbox/i);
+  const ar = (await (await signUp({ ...OK_FORM, lang: "ar" })).res.json()).message;
+  assert.match(ar, /المزعج/);
+  assert.doesNotMatch(ar, /[ً-ْ]/, "no vowel marks");
 });
 
 test("any other language, or none, is answered in English", async () => {

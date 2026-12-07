@@ -50,6 +50,8 @@ const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1"]);
 
 const RESEND = "https://api.resend.com/emails";
 const MAIL_FROM = "Hifth <list@news.hifth.app>";
+// news.hifth.app only sends; a reply goes to the inbox hifth.app has (notify-mail-lands-in-junk).
+const MAIL_REPLY_TO = "hello@hifth.app";
 
 /*
  * The confirm email, in both languages. Arabic carries no vowel marks (see WORDS below). It
@@ -113,7 +115,7 @@ export function pickSender(env, request, log = console.log, fetch = globalThis.f
     const res = await fetch(RESEND, {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: MAIL_FROM, to: [to], subject, text, html }),
+      body: JSON.stringify({ from: MAIL_FROM, reply_to: MAIL_REPLY_TO, to: [to], subject, text, html }),
     });
     if (!res.ok) {
       log(`ev=notify_mail_failed status=${res.status} lang=${lang}`);
@@ -139,7 +141,7 @@ const WORDS = {
     unreachable: ["That didn't go through", "The spam check couldn't be reached. Please try again in a minute."],
     failed: ["That didn't go through", "The spam check didn't pass. Please try again."],
     later: ["That didn't go through", "The list couldn't be reached just now. Please try again later."],
-    inbox: ["Almost there", "Check your inbox. We've sent one email with a button to confirm. Once you press it, we'll write once more, when the Mac app is out."],
+    inbox: ["Almost there", "Check your inbox. We've sent one email with a button to confirm. Once you press it, we'll write once more, when the Mac app is out. Not there in a few minutes? Look in spam, and move it to your inbox."],
     confirmAsk: ["One more step", "Press the button to join the list. We'll write once, when the Mac app is out."],
     confirmButton: "Join the list",
     confirmed: ["You're on the list", "We'll write once, when the Mac app is out. Nothing else."],
@@ -158,7 +160,7 @@ const WORDS = {
     unreachable: ["لم يصل طلبك", "تعذر الوصول إلى التحقق. حاول مرة أخرى بعد دقيقة."],
     failed: ["لم يصل طلبك", "لم ينجح التحقق. حاول مرة أخرى."],
     later: ["لم يصل طلبك", "تعذر الوصول إلى القائمة الآن. حاول مرة أخرى لاحقا."],
-    inbox: ["بقيت خطوة", "راجع بريدك. أرسلنا رسالة واحدة فيها زر للتأكيد. إذا ضغطته، سنكتب إليك مرة أخرى حين يصدر تطبيق ماك."],
+    inbox: ["بقيت خطوة", "راجع بريدك. أرسلنا رسالة واحدة فيها زر للتأكيد. إذا ضغطته، سنكتب إليك مرة أخرى حين يصدر تطبيق ماك. لم تصلك بعد دقائق؟ ابحث في مجلد البريد المزعج، وانقلها إلى البريد الوارد."],
     confirmAsk: ["خطوة أخيرة", "اضغط الزر لتنضم إلى القائمة. سنكتب إليك مرة واحدة، حين يصدر تطبيق ماك."],
     confirmButton: "انضم إلى القائمة",
     confirmed: ["أنت في القائمة", "سنكتب إليك مرة واحدة، حين يصدر تطبيق ماك. لا شيء غير ذلك."],

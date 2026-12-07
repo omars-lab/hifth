@@ -942,16 +942,16 @@ live-check: ## Run the daily live check now: the store check and the door test, 
 hifth-app-apple-key: ## Are the Sign in with Apple key, its id and the team id saved on hifth.app's Cloudflare project? Prints set or not set only. ARGS="--save <AuthKey_<id>.p8>" (owner, own terminal) sends them
 	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/apple-sign-in-key.mjs $(ARGS)
 
-hifth-app-site: ## hifth.app's project before the first upload: ARGS="--account <id> [--attach] [--point] [--dmarc] [--no-counting] [--send TURNSTILE_SECRET,…]"; names and set or not set only, refuses any other account
+hifth-app-site: ## hifth.app's project before the first upload: ARGS="[--attach] [--point] [--dmarc] [--no-counting] [--send TURNSTILE_SECRET,…]"; names and set or not set only; the account is the saved one
 	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/site-setup.mjs $(ARGS)
 
 hifth-app-ready: ## Is hifth.app ready for its first upload? One line per thing it needs (project, domain, each site setting, spam-check widget, main's front page), names and yes or no only
 	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/first-upload.mjs
 
-list-key-rotate: ## New key for hifth.app's email list: its hash to the live list, the key to .env(.encrypted) and the site, never shown. ARGS="--account <id>"; after the next upload ARGS="--account <id> --retire" drops older keys
+list-key-rotate: ## New key for hifth.app's email list: its hash to the live list, the key to .env(.encrypted) and the site, never shown.; after the next upload ARGS="--retire" drops older keys
 	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/list-key-rotate.mjs $(ARGS)
 
-list-settings-save: ## The email list's address and browser key (SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY): read from the linked Supabase project, saved to .env(.encrypted) and sent to the site, never shown. ARGS="--account <id>"
+list-settings-save: ## The email list's address and browser key (SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY): read from the linked Supabase project, saved to .env(.encrypted) and sent to the site, never shown.
 	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/list-settings-save.mjs $(ARGS)
 
 hifth-app-invites: ## Makes invite codes for sign-in's tester stage and the line for the SIGN_IN_INVITES setting. The owner runs it; the codes are shown once. ARGS="--count 12"
@@ -992,6 +992,10 @@ db-tests-before-push: ## The same database access tests, run by the commit and t
 .PHONY: hifth-app-tidy-live
 hifth-app-tidy-live: ## Put the list's daily tidy live on hifth.app's Cloudflare account: upload the Worker, then send its three settings as secrets, never printed
 	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/tidy-live.mjs
+
+.PHONY: hifth-app-tidy-runs
+hifth-app-tidy-runs: ## Did the list's daily tidy run and finish? One read-only question to Cloudflare per day of the last week (ARGS="--days 14"); prints dates and results only
+	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/tidy-runs.mjs $(ARGS)
 
 .PHONY: hifth-app-tidy-try
 hifth-app-tidy-try: ## Run the list's daily tidy once on this laptop, against the local Supabase copy, and say how many it removed; nothing reaches Cloudflare

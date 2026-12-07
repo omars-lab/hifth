@@ -2,8 +2,8 @@
 /**
  * Make a new key for hifth.app's email list, and put it everywhere it goes, without anyone seeing it.
  *
- *   make list-key-rotate ARGS="--account <id>"            new key: database, keys file, site
- *   make list-key-rotate ARGS="--account <id> --retire"   after the next upload: remove every
+ *   make list-key-rotate                    new key: database, keys file, site
+ *   make list-key-rotate ARGS="--retire"   after the next upload: remove every
  *                                                         hifth.app key but the saved one
  *
  * The site's sign-up form proves itself to the list with LIST_KEY; the list keeps only its SHA-256
@@ -38,7 +38,7 @@ export const makeKey = () => {
 
 /** The whole job, with every outside step handed in, so it can be tested without a database. */
 export async function rotate({ account, retire = false, env = process.env, say = console.log, steps }) {
-  if (!account || env.CLOUDFLARE_ACCOUNT_ID !== account) {
+  if (account && env.CLOUDFLARE_ACCOUNT_ID !== account) {
     say(`✗ The saved account id is not the account given with --account. Nothing was made.`);
     return false;
   }
@@ -61,12 +61,12 @@ export async function rotate({ account, retire = false, env = process.env, say =
 
   const sent = await steps.send({ ...env, LIST_KEY: key });
   if (!sent) {
-    say(`✗ Cloudflare did not take LIST_KEY. It is saved here; send it again with make hifth-app-site ARGS="--account <id> --send LIST_KEY".`);
+    say(`✗ Cloudflare did not take LIST_KEY. It is saved here; send it again with make hifth-app-site ARGS="--send LIST_KEY".`);
     return false;
   }
   say(`  3. LIST_KEY sent to the site; the live site uses it from its next upload`);
 
-  say(`  Older keys still work until the next upload. After it: make list-key-rotate ARGS="--account <id> --retire"`);
+  say(`  Older keys still work until the next upload. After it: make list-key-rotate ARGS="--retire"`);
   return true;
 }
 

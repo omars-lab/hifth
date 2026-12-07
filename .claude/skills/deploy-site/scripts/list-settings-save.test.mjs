@@ -48,6 +48,11 @@ test("refuses another account, and a project with no publishable key, before sav
   assert.deepEqual(none.done.saved, {});
 });
 
+test("works with no account typed, using the saved one", async () => {
+  const s = stand();
+  assert.equal(await saveListSettings({ env, say: s.say, steps: s.steps }), true);
+});
+
 test("refuses when no project is linked here", async () => {
   const s = stand({ ref: null });
   assert.equal(await saveListSettings({ account: ACCOUNT, env, say: s.say, steps: s.steps }), false);
