@@ -407,7 +407,8 @@ forwarding is confirmed off, removing its include.</p>
 <p>The English and Arabic pages now say one email to confirm, then one when the app ships.</p>
 <h3>⑥ A repeat sign-up shows the address is already on the list · <strong>fixed</strong></h3>
 <p>The form always says &quot;check your inbox&quot;, with a test that a repeat gets the same answer as a new one.</p>
-<h3>⑦ Nothing keeps the free database awake, or deletes unconfirmed addresses on time · <strong>open</strong></h3>
+<h3>⑦ Nothing keeps the free database awake, or deletes unconfirmed addresses on time · <strong>fixed</strong></h3>
+<p>Live since 2026-12-05; its runs of 6 and 7 December finished (<code>make hifth-app-tidy-runs</code>).</p>
 <p>Built 2026-11-19 and tried on this laptop; not live yet. A small separate Cloudflare Worker runs
 once a day, calls a &quot;tidy&quot; function that deletes addresses unconfirmed for more than 7 days, and
 by calling at all keeps the free project awake. Putting it live needs the owner&#39;s OK.</p>

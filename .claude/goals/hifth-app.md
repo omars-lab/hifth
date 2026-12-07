@@ -154,10 +154,10 @@ off, a local stand-in) and does not drift to other goals while it waits.
 4. **The list goes live** (`notify-list-not-live`): **done 2026-12-06.** The owner signed up,
    confirmed, and `make hifth-app-list-count` says 1 on the list, 0 waiting.
 4a. **Get the confirm email out of Junk** (`notify-mail-lands-in-junk`, ours): the first one
-   landed in the owner's spam folder. Work out a plan for the big mail providers.
+   landed in the owner's spam folder. Plan written 2026-12-07 (`docs/design/confirm-mail-inbox.md`);
+   a reply address and a "look in spam" line after the form are built, live from the next upload.
 5. **The daily clean-up job goes live** (`notify-list-keep-awake`): **deployed 2026-12-05.**
-   Left: read its first log line after 04:17 UTC on 2026-12-06; it should say
-   `ev=tidy_ok removed=N`. A `tidy_skipped` line names a missing secret.
+   **Done 2026-12-07:** the runs of 6 and 7 December finished (`make hifth-app-tidy-runs`).
 6. **Tell readers at the old address** (`carry-marks-switched-off`): **done 2026-12-03**, see
    Done.
 7. **Name the sender on the privacy page** (`privacy-page-names-d1`): **done 2026-12-05**, live
@@ -221,7 +221,7 @@ Most work freed first.
   Firefox and Chrome at 1280 and 390 px.
 - One throwaway sign-up is counted, confirmed, and leaves again. (2026-12-06: counted and
   confirmed; leaving not tried yet.)
-- The clean-up job has logged a good run on a real morning.
+- The clean-up job has logged a good run on a real morning. (Met 2026-12-07: 6 and 7 December.)
 - A reader at the old address is told, and three marks carried arrive as three.
 - The privacy page names every place an address goes.
 
@@ -250,6 +250,7 @@ state, and count the five "done" lines above that hold on the live site.
 | Run hifth.app on this laptop, with page comments | `make hifth-app-serve` |
 | Make the real spam-check widget | `make hifth-app-turnstile ARGS="--make --signed-in"` |
 | Try the list's daily clean-up here | `make hifth-app-tidy-try` |
+| Did the live clean-up run and finish? | `make hifth-app-tidy-runs` |
 | Keys and secrets, never printed | `secrets` skill |
 | The list's database | `manage-database` skill, `make hifth-app-list-count` |
 | A first-time Cloudflare setup | `cloudflare-onboarding` skill |

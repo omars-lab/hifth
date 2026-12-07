@@ -997,6 +997,10 @@ db-tests-before-push: ## The same database access tests, run by the commit and t
 hifth-app-tidy-live: ## Put the list's daily tidy live on hifth.app's Cloudflare account: upload the Worker, then send its three settings as secrets, never printed
 	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/tidy-live.mjs
 
+.PHONY: hifth-app-tidy-runs
+hifth-app-tidy-runs: ## Did the list's daily tidy run and finish? One read-only question to Cloudflare per day of the last week (ARGS="--days 14"); prints dates and results only
+	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/tidy-runs.mjs $(ARGS)
+
 .PHONY: hifth-app-tidy-try
 hifth-app-tidy-try: ## Run the list's daily tidy once on this laptop, against the local Supabase copy, and say how many it removed; nothing reaches Cloudflare
 	@SUPABASE_WORKDIR=$(SUPABASE_WORKDIR) node .claude/skills/deploy-site/scripts/try-tidy.mjs $(ARGS)

@@ -263,7 +263,9 @@ The English and Arabic pages now say one email to confirm, then one when the app
 
 The form always says "check your inbox", with a test that a repeat gets the same answer as a new one.
 
-### ⑦ Nothing keeps the free database awake, or deletes unconfirmed addresses on time · **open**
+### ⑦ Nothing keeps the free database awake, or deletes unconfirmed addresses on time · **fixed**
+
+Live since 2026-12-05; its runs of 6 and 7 December finished (`make hifth-app-tidy-runs`).
 
 Built 2026-11-19 and tried on this laptop; not live yet. A small separate Cloudflare Worker runs
 once a day, calls a "tidy" function that deletes addresses unconfirmed for more than 7 days, and

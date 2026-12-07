@@ -7084,13 +7084,14 @@
         "file": "docs/design/hifth-app-mailing-list.md",
         "item": "⑦"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "risk",
       "owner": "agent",
       "feature": "hifth-app-site",
       "useCase": "hear-when-the-mac-app-is-out",
-      "note": "Supabase's free plan puts the list's project to sleep after 7 quiet days, after which the form can only answer try again later until the owner wakes it by hand; and an unconfirmed address is only deleted when someone else signs up, so the privacy page's deleted-after-7-days is not yet kept on a quiet week. Build the daily timer from the design note: a small separate Cloudflare Worker that calls the database once a day and deletes unconfirmed rows in the same run, tested for what it asks, then checked after its first real run. Putting it live needs the owner's OK; it goes once the list is live (notify-list-not-live). 2026-11-19: built and checked on this laptop, not live. A new database function deletes addresses unconfirmed for over 7 days and answers only the count; the Worker in apps/landing/tidy/ calls it at 04:17 UTC daily and has no web address. What is left is the owner's, once the list is live: push the database change to the real project, set the Worker's three secrets (the same as the site's form), OK the deploy, and read the first run's line the next morning. The steps are in the deploy-site skill. 2026-12-05: deployed live by the front-page session (make hifth-app-tidy-live, branch front-page-keys); first run 2026-12-06 04:17 UTC. Left: read that run's line (ev=tidy_ok removed=N), then close.",
-      "site": true
+      "note": "Supabase's free plan puts the list's project to sleep after 7 quiet days, after which the form can only answer try again later until the owner wakes it by hand; and an unconfirmed address is only deleted when someone else signs up, so the privacy page's deleted-after-7-days is not yet kept on a quiet week. Build the daily timer from the design note: a small separate Cloudflare Worker that calls the database once a day and deletes unconfirmed rows in the same run, tested for what it asks, then checked after its first real run. Putting it live needs the owner's OK; it goes once the list is live (notify-list-not-live). 2026-11-19: built and checked on this laptop, not live. A new database function deletes addresses unconfirmed for over 7 days and answers only the count; the Worker in apps/landing/tidy/ calls it at 04:17 UTC daily and has no web address. What is left is the owner's, once the list is live: push the database change to the real project, set the Worker's three secrets (the same as the site's form), OK the deploy, and read the first run's line the next morning. The steps are in the deploy-site skill. 2026-12-05: deployed live by the front-page session (make hifth-app-tidy-live, branch front-page-keys); first run 2026-12-06 04:17 UTC. Left: read that run's line (ev=tidy_ok removed=N), then close. 2026-12-07: the runs of 6 and 7 December both finished (make hifth-app-tidy-runs, a new read-only command: the Worker keeps no log, but Cloudflare counts each run and whether it threw, and a failed tidy throws). Closed.",
+      "site": true,
+      "closedBy": ".claude/skills/deploy-site/scripts/tidy-runs.test.mjs"
     },
     {
       "id": "firefox-checks-fail-under-load",
