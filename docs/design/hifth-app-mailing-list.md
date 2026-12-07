@@ -298,6 +298,8 @@ part that stays short.
 never sees its email never joins, so this needs a plan for Gmail, Outlook, iCloud and Yahoo:
 what each one checks for a new sender, what we already have, and what to add, in order.
 
+2026-12-07: the plan is [How does the list's confirm email reach the inbox instead of spam?](confirm-mail-inbox.md). A reply to the email now reaches hello@hifth.app; the rest is a track record, earned step by step.
+
 This note's page is [hifth-app-mailing-list.html](hifth-app-mailing-list.html), on the site at
 <https://blog.bytesofpurpose.com/hifth/docs/design/hifth-app-mailing-list.html>. It is built by
 `scripts/build-note-pages.mjs` from this note.

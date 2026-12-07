@@ -25,6 +25,7 @@ const NOTES = [
   { name: "hifth-app-mailing-list", tab: "Hifth notify list" },
   { name: "notify-list-data-door", tab: "Notify list database door" },
   { name: "security-posture", tab: "Hifth key safety" },
+  { name: "confirm-mail-inbox", tab: "Hifth confirm email inbox" },
 ];
 
 // marked comes with Mermaid; Playwright lives with the app's tests.
