@@ -26,7 +26,9 @@ its own fix-in-a-hurry page (`understanding-processes/fix-in-a-hurry.md`).
 Run them with Node 22 on the path (`export PATH="$HOME/.nvm/versions/node/v22.22.3/bin:$PATH"`).
 Release after the merge, from a worktree switched to origin/main with nothing uncommitted. The
 main checkout usually holds other sessions' work, so the check would refuse it. The check refuses
-anything but a clean tree whose commit is on origin/main.
+anything but a clean tree whose commit is on origin/main. A new worktree has no packages: run
+`pnpm install --frozen-lockfile` in it first, or the upload stops on "Cannot find package" and
+commits there fail their hooks without saying so (2026-12-05).
 
 ```mermaid
 flowchart LR
