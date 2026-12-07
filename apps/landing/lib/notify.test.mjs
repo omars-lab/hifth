@@ -480,6 +480,17 @@ test("every answer has an Arabic copy", async () => {
   }
 });
 
+test("after signing up, the reader is told to look in spam and move the email out of it", async () => {
+  // A new sender's first emails land in spam (notify-mail-lands-in-junk); each reader who moves
+  // one out teaches their mail service that hifth.app is wanted.
+  const en = (await (await signUp()).res.json()).message;
+  assert.match(en, /spam/i);
+  assert.match(en, /inbox/i);
+  const ar = (await (await signUp({ ...OK_FORM, lang: "ar" })).res.json()).message;
+  assert.match(ar, /المزعج/);
+  assert.doesNotMatch(ar, /[ً-ْ]/, "no vowel marks");
+});
+
 test("any other language, or none, is answered in English", async () => {
   for (const lang of ["fr", "", undefined]) {
     const fields = { ...OK_FORM, ...(lang === undefined ? {} : { lang }) };
