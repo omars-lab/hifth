@@ -225,3 +225,12 @@ test("a tool's complaint is shown without account ids or addresses", async () =>
   assert.doesNotMatch(said, /03f7dcbba023620f64128db856645f1b|a@b\.co/);
   assert.match(said, /request to/);
 });
+
+test("the accounts copy uses wrangler's own sign-in, not a saved Cloudflare key", async () => {
+  const { d1Env } = await import("./backup-reader-data.mjs");
+  const env = d1Env({ PATH: "/bin", HOME: "/h", CLOUDFLARE_API_TOKEN: "k1", CLOUDFLARE_READ_TOKEN: "k2", CLOUDFLARE_ACCOUNT_ID: "a" });
+  assert.equal(env.CLOUDFLARE_API_TOKEN, undefined);
+  assert.equal(env.CLOUDFLARE_READ_TOKEN, undefined);
+  assert.equal(env.PATH, "/bin");
+  assert.equal(env.CI, "1");
+});

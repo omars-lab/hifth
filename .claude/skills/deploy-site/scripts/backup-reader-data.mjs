@@ -281,11 +281,23 @@ export function whyFailed(t) {
   return line.replace(/[0-9a-f]{8}-[0-9a-f-]{27,}/gi, "<id>").replace(/\b[0-9a-f]{32}\b/gi, "<account>").replace(/\S+@\S+/g, "<address>").slice(0, 200);
 }
 
+/**
+ * wrangler prefers a Cloudflare key in the environment over its own sign-in. The saved keys cannot
+ * read D1 (2026-12-08, "Authentication error [code: 10000]"); the hifth sign-in, tied to the site's
+ * folder, can. So the copy runs with no saved key in sight and wrangler uses the sign-in.
+ */
+export function d1Env(env) {
+  const rest = { ...env, CI: "1" };
+  delete rest.CLOUDFLARE_API_TOKEN;
+  delete rest.CLOUDFLARE_READ_TOKEN;
+  return rest;
+}
+
 function d1Copy({ name, where, config, file }) {
   const base = ["d1"];
   const at = where === "local" ? ["--local"] : ["--remote"];
   const cfg = config ? ["--config", config] : [];
-  const opts = { cwd: config ? dirname(config) : LANDING, encoding: "utf8", env: { ...process.env, CI: "1" } };
+  const opts = { cwd: config ? dirname(config) : LANDING, encoding: "utf8", env: d1Env(process.env) };
   if (!hasTool("wrangler")) return { error: "wrangler is not on the PATH (use the repo's Node, from .nvmrc)" };
   const t = spawnSync("wrangler", [...base, "execute", name, ...at, ...cfg, "--json", "--command", "select name from sqlite_master where type = 'table'"], opts);
   if (t.status !== 0) return { error: `the accounts database did not say which tables it has: ${whyFailed(t)}` };

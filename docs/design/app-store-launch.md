@@ -453,10 +453,13 @@ Every table in each store is named as copied or left out, with the reason, and a
 a table that is on neither list. A practice with a made-up extra table was refused by name. The
 steps for putting a real copy back are in the deploy-site skill.
 
+*First real copies, 2026-12-08:* both stores copied and checked (the list's rows and the accounts
+tables), with the owner's go ("fine if we push to small dbs if our script auto backs up"). The
+accounts copy uses wrangler's own hifth sign-in, since the saved Cloudflare keys cannot read D1.
+Every live database push (`make db-push`, `make db-config-push`) now takes a fresh copy of the list
+first and refuses if the practised restore is over a month old.
+
 Left, and waiting on the owner:
-- the first real copy, which needs the database password in the saved keys (the session address
-  on port 5432, not the pooler on 6543). It is also the first run of the real path, so it runs
-  with the owner watching;
 - where copies live (this laptop only, or also a second place), and how long they are kept,
   because a reader who leaves the list stays in older copies until those are pruned;
 - whether copies are locked with a password;
