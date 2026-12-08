@@ -125,6 +125,9 @@ pitch-e2e: core ## Playwright check of the PRIVATE pitch commentary (local only 
 	  echo ""; \
 	  exit 1; \
 	}
+	@# Notes built before the extractor or the hand-made fixes changed fail far from the cause
+	@# (2026-12-08: an italics count, 16 for more than 17), so say "rebuild" before the browsers start.
+	@node scripts/pitch-data-fresh.mjs $(PITCH_DATA) packages/etl/tools/pitch "$(NOTE_FIXES)"
 	HIFTH_PITCH=1 $(WEB) exec playwright test --project=pitch --project=pitch-firefox; s=$$?; node scripts/second-tries.mjs; exit $$s
 
 .PHONY: second-tries
