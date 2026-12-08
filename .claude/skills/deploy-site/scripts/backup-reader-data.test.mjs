@@ -210,3 +210,18 @@ test("the accounts database is found only in a d1 block bound as ACCOUNTS", () =
   assert.equal(d1DatabaseName('name = "x"\n'), null);
   assert.equal(d1DatabaseName(toml.replace("ACCOUNTS", "OTHER")), null);
 });
+
+test("--only copies just the named stores, and an unknown name stops the run", async () => {
+  const { pickTargets } = await import("./backup-reader-data.mjs");
+  const all = { list: { a: 1 }, accounts: { b: 2 } };
+  assert.deepEqual(Object.keys(pickTargets(all, "list")), ["list"]);
+  assert.deepEqual(Object.keys(pickTargets(all, null)), ["list", "accounts"]);
+  assert.throws(() => pickTargets(all, "lsit"), /no store named lsit/);
+});
+
+test("a tool's complaint is shown without account ids or addresses", async () => {
+  const { whyFailed } = await import("./backup-reader-data.mjs");
+  const said = whyFailed({ status: 1, stdout: JSON.stringify({ error: { text: "A request to /accounts/03f7dcbba023620f64128db856645f1b/d1 failed for a@b.co" } }) });
+  assert.doesNotMatch(said, /03f7dcbba023620f64128db856645f1b|a@b\.co/);
+  assert.match(said, /request to/);
+});
