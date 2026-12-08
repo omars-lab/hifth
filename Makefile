@@ -973,6 +973,31 @@ hifth-app-backup-drill: ## Practise the whole copy and restore on made-up rows, 
 hifth-app-backup-status: ## How old the last copy of readers' data and the last practised restore are; fails past ARGS="--max-days 2"
 	@$(BACKUP) status $(ARGS)
 
+# The live database is pushed only through these two, each after a fresh, checked copy of readers'
+# data and with a practised restore no older than a month (owner, 2026-12-08: pushes are fine "if
+# our script auto backs up / we can easily restore"). They are the only pushes the settings allow.
+HIFTH_SUPA := supabase --profile ~/.supabase/profiles/hifth.yaml
+.PHONY: permissions-check
+permissions-check: ## Every permission rule in .claude/settings*.json has a reason in .claude/permissions.md, and every reason a rule
+	@python3 ~/Workspace/git/oeid-claude-plugin-marketplace/plugins/config-manager/skills/claude-permissions/scripts/permissions.py check --dir .claude
+
+.PHONY: db-push db-config-push db-backup-before-push
+# wrangler, which copies the sign-in database, refuses the laptop's default Node (v18), so the copy
+# runs on the version .nvmrc names, whatever node the shell has.
+NVMRC_BIN := $(lastword $(sort $(wildcard $(HOME)/.nvm/versions/node/v$(shell cat .nvmrc).*/bin)))
+db-backup-before-push:
+	@test -n "$(NVMRC_BIN)" || { echo "ev=node_missing fix='nvm install the version in .nvmrc'"; exit 1; }
+	@PATH="$(NVMRC_BIN):$$PATH" dotenvx run --quiet -- $(BACKUP) run --only list
+	@PATH="$(NVMRC_BIN):$$PATH" $(BACKUP) status --max-days 30
+
+db-push: db-backup-before-push ## Push new migrations to the live database, after a fresh checked copy of readers' data; previews first
+	@$(HIFTH_SUPA) db push --remote --dry-run
+	@$(HIFTH_SUPA) db push --remote --yes
+
+db-config-push: db-backup-before-push ## Push supabase/config.toml settings to the live project, after a fresh checked copy; prints the change first
+	@echo n | $(HIFTH_SUPA) config push || true
+	@$(HIFTH_SUPA) config push --yes
+
 hifth-app-turnstile: ## Does hifth.app's spam-check widget exist? Prints its public site key. ARGS=--make makes it and saves its secret; never prints the secret or the token
 	@python3 .claude/skills/deploy-site/scripts/turnstile-widget.py $(ARGS)
 

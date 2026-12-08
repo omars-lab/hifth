@@ -79,7 +79,12 @@ The schema lives in `supabase/migrations/`, one SQL file per change, named by da
    checked-in file or a chat:
    `supabase --profile ~/.supabase/profiles/hifth.yaml link --project-ref "$HIFTH_SUPABASE_REF"`
 3. See what would change: `supabase --profile ~/.supabase/profiles/hifth.yaml migration list --remote`
-4. Apply: `supabase --profile ~/.supabase/profiles/hifth.yaml db push --remote`
+4. Apply: `make db-push` (migrations) or `make db-config-push` (supabase/config.toml settings).
+   Each first copies readers' data off the live list and checks the copy against the live counts,
+   refuses if that fails or the practised restore (`make hifth-app-backup-drill`) is over a month
+   old, previews, then pushes. These are the only pushes the settings allow without asking (owner,
+   2026-12-08); a raw `supabase … db push --remote --yes` always asks, because it skips the copy.
+   The raw command, for reference: `supabase --profile ~/.supabase/profiles/hifth.yaml db push --remote`
    Since version 3 of the command line (2026-11-29), `db push`, `db query` and `migration list`
    act on the local copy unless given `--remote`; without it, a push quietly leaves the live
    project behind. A test checks every page here says it. Version 3 also has a real-terminal

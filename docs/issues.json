@@ -8212,6 +8212,18 @@
       "launch": true,
       "closedBy": "scripts/settings-save.test.mjs",
       "note": "The save step for the settings file encrypts every plain settings file it finds beside .env, including a dated backup copy made before a risky change (.env.before-<date>). On 2026-12-03 make db-login-enable's save step wrote .env.before-2026-12-03.encrypted from the morning's backup, and .gitignore lets any .env.*.encrypted file be committed, so a backup of old secrets could reach the repo by an ordinary add. It was not committed; deleting it from the agent was refused. Fix: the save step encrypts only the pairs it is meant to keep (named, not found by pattern), with a test that a backup file beside .env is left alone; and .gitignore stops matching backup copies. The owner deletes the stray file. FIXED 2026-12-04, kept found-by-pattern (so a new settings file is still covered the day it is made) but with backup names skipped: .env.before-*, *.backup, *.old and *~ beside the old *.bak and *.orig; a names-only list command; and .gitignore keeps a backup's encrypted copy out. scripts/settings-save.test.mjs failed on the old code for both and passes now. The stray file is now ignored; deleting it stays the owner's."
+    },
+    {
+      "id": "accounts-backup-token-cannot-read-d1",
+      "source": {
+        "file": "docs/design/app-store-launch.md",
+        "item": "㉘"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "user",
+      "launch": true,
+      "note": "Found 2026-12-08 on the first real run of make hifth-app-backup: the list copied fine, but the sign-in database's copy failed with Cloudflare 'Authentication error [code: 10000]'. The saved Cloudflare key cannot read D1, and wrangler picks that key up from the repo's settings file even when it is taken out of the environment, so the hifth sign-in profile is not used. Meanwhile make db-push copies only the list (--only list), the one store a Supabase push can change, so pushes are unaffected. The fix is the owner's: give the saved key 'Account: D1: Read' in the Cloudflare dashboard (or make a separate read-only D1 key), then run make hifth-app-backup and see store_ok for accounts. Until then readers' sign-ins have no copy off Cloudflare."
     }
   ]
 }

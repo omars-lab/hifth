@@ -268,6 +268,19 @@ function pgCopy(address, file) {
   return counts ? { counts } : { error: "the list's count held something other than counts" };
 }
 
+/** The last line of a tool's own complaint, with anything shaped like an id or address blanked. */
+export function whyFailed(t) {
+  let said = null;
+  try {
+    const j = JSON.parse(t.stdout || "");
+    said = j?.error?.text || j?.error?.notes?.[0]?.text || null;
+  } catch {
+    said = null; // not JSON: fall back to the last line the tool printed
+  }
+  const line = said || `${t.stderr || ""}\n${t.stdout || ""}`.split("\n").map((l) => l.trim()).filter(Boolean).pop() || `exit ${t.status}`;
+  return line.replace(/[0-9a-f]{8}-[0-9a-f-]{27,}/gi, "<id>").replace(/\b[0-9a-f]{32}\b/gi, "<account>").replace(/\S+@\S+/g, "<address>").slice(0, 200);
+}
+
 function d1Copy({ name, where, config, file }) {
   const base = ["d1"];
   const at = where === "local" ? ["--local"] : ["--remote"];
@@ -275,7 +288,7 @@ function d1Copy({ name, where, config, file }) {
   const opts = { cwd: config ? dirname(config) : LANDING, encoding: "utf8", env: { ...process.env, CI: "1" } };
   if (!hasTool("wrangler")) return { error: "wrangler is not on the PATH (use the repo's Node, from .nvmrc)" };
   const t = spawnSync("wrangler", [...base, "execute", name, ...at, ...cfg, "--json", "--command", "select name from sqlite_master where type = 'table'"], opts);
-  if (t.status !== 0) return { error: "the accounts database did not say which tables it has" };
+  if (t.status !== 0) return { error: `the accounts database did not say which tables it has: ${whyFailed(t)}` };
   let names;
   try {
     names = JSON.parse(t.stdout)[0].results.map((r) => r.name);
@@ -558,13 +571,24 @@ function realTargets() {
   return targets;
 }
 
+/** Just the stores named by --only (comma-separated), so a push copies the store it is about to change. */
+export function pickTargets(targets, only) {
+  if (!only) return targets;
+  const picked = {};
+  for (const name of only.split(",")) {
+    if (!(name in targets)) throw new Error(`no store named ${name}; the stores are ${Object.keys(targets).join(", ")}`);
+    picked[name] = targets[name];
+  }
+  return picked;
+}
+
 function main(argv) {
   const cmd = argv[0];
   if (cmd === "drill") return drill({ accountsMigrations: valueOf(argv, "--accounts-migrations") });
   if (cmd === "status") return status(argv);
   if (cmd === "run") {
     const out = valueOf(argv, "--out") || COPIES;
-    const targets = realTargets();
+    const targets = pickTargets(realTargets(), valueOf(argv, "--only"));
     if (!Object.keys(targets).length) return false;
     return backup({ out: resolve(out), targets, keep: Number(valueOf(argv, "--keep") || 30) });
   }

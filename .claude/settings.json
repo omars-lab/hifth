@@ -112,7 +112,9 @@
       "Bash(make db-door-log)",
       "Bash(supabase --profile ~/.supabase/profiles/hifth.yaml migration list --remote)",
       "Bash(supabase --profile ~/.supabase/profiles/hifth.yaml config diff)",
-      "Bash(supabase --profile ~/.supabase/profiles/hifth.yaml db push --remote --dry-run)"
+      "Bash(supabase --profile ~/.supabase/profiles/hifth.yaml db push --remote --dry-run)",
+      "Bash(make db-push)",
+      "Bash(make db-config-push)"
     ],
     "ask": [
       "Bash(supabase --profile ~/.supabase/profiles/hifth.yaml db push --remote --yes:*)",
