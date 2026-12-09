@@ -1,0 +1,107 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { setupDesignSite, verifyDesignSite, DESIGN_HOST, DESIGN_PROJECT } from "./design-site.mjs";
+
+// The design pages get a Cloudflare site of their own on hifth's account (owner, 2026-12-09).
+// Setting it up makes the project, attaches its address and points the address at it, each only
+// if missing. Everything here is made up; nothing prints a value.
+const ACCOUNT = "0123456789abcdef0123456789abcdef";
+const base = { CLOUDFLARE_API_TOKEN: "made-up-token", CLOUDFLARE_ACCOUNT_ID: ACCOUNT };
+
+function cloudflare({ project = false, domains = [], records = [] } = {}) {
+  const calls = [];
+  const state = { project, domains, records };
+  const fetch = async (url, init = {}) => {
+    const method = init.method ?? "GET";
+    const body = init.body ? JSON.parse(init.body) : null;
+    calls.push({ url, method, body });
+    const reply = (status, json) => ({ ok: status < 300, status, json: async () => json });
+    const ok = (result) => reply(200, { success: true, result });
+    if (url.includes("/zones?name=")) return ok([{ id: "zone1", name: "hifth.app" }]);
+    if (url.includes("/dns_records")) {
+      if (method === "POST") {
+        state.records.push(body);
+        return ok(body);
+      }
+      return ok(state.records);
+    }
+    if (url.endsWith(`/pages/projects`) && method === "POST") {
+      state.project = true;
+      return ok({ name: body.name });
+    }
+    if (url.endsWith(`/pages/projects/${DESIGN_PROJECT}/domains`)) {
+      if (method === "POST") {
+        state.domains.push({ name: body.name, status: "pending" });
+        return ok(state.domains.at(-1));
+      }
+      return ok(state.domains);
+    }
+    if (url.endsWith(`/pages/projects/${DESIGN_PROJECT}`))
+      return state.project ? ok({ name: DESIGN_PROJECT }) : reply(404, { success: false, errors: [{ code: 8000007, message: "Project not found" }] });
+    return reply(500, { success: false, errors: [{ code: 1, message: `unexpected ${method} ${url}` }] });
+  };
+  return { fetch, calls, state };
+}
+
+const said = () => {
+  const lines = [];
+  return { say: (l) => lines.push(l), text: () => lines.join("\n") };
+};
+
+test("refuses to run without the saved keys loaded, before any call", async () => {
+  const out = said();
+  const cf = cloudflare();
+  assert.equal(await setupDesignSite({ env: {}, fetch: cf.fetch, say: out.say, make: true }), false);
+  assert.equal(cf.calls.length, 0);
+  assert.match(out.text(), /not loaded/);
+});
+
+test("without --make it only says what is missing and changes nothing", async () => {
+  const out = said();
+  const cf = cloudflare();
+  assert.equal(await setupDesignSite({ env: base, fetch: cf.fetch, say: out.say }), false);
+  assert.deepEqual(cf.calls.filter((c) => c.method !== "GET"), []);
+  assert.match(out.text(), /no project/);
+});
+
+test("with --make it makes the project, attaches the address and points it, then says so", async () => {
+  const out = said();
+  const cf = cloudflare();
+  assert.equal(await setupDesignSite({ env: base, fetch: cf.fetch, say: out.say, make: true }), true);
+  assert.equal(cf.state.project, true);
+  assert.deepEqual(cf.state.domains.map((d) => d.name), [DESIGN_HOST]);
+  assert.deepEqual(cf.state.records.map((r) => [r.type, r.name, r.content, r.proxied]), [["CNAME", DESIGN_HOST, `${DESIGN_PROJECT}.pages.dev`, true]]);
+  assert.doesNotMatch(out.text(), new RegExp(ACCOUNT));
+  assert.doesNotMatch(out.text(), /made-up-token/);
+});
+
+test("a second run changes nothing", async () => {
+  const out = said();
+  const cf = cloudflare({
+    project: true,
+    domains: [{ name: DESIGN_HOST, status: "active" }],
+    records: [{ type: "CNAME", name: DESIGN_HOST, content: `${DESIGN_PROJECT}.pages.dev`, proxied: true }],
+  });
+  assert.equal(await setupDesignSite({ env: base, fetch: cf.fetch, say: out.say, make: true }), true);
+  assert.deepEqual(cf.calls.filter((c) => c.method !== "GET"), []);
+});
+
+test("never replaces another record already on the address", async () => {
+  const out = said();
+  const cf = cloudflare({ project: true, domains: [{ name: DESIGN_HOST, status: "pending" }], records: [{ type: "A", name: DESIGN_HOST, content: "192.0.2.1" }] });
+  assert.equal(await setupDesignSite({ env: base, fetch: cf.fetch, say: out.say, make: true }), false);
+  assert.deepEqual(cf.calls.filter((c) => c.method !== "GET"), []);
+  assert.match(out.text(), /already has/);
+});
+
+test("the live check passes only when every page answers", async () => {
+  const pages = ["docs/", "docs/design/a.html", "docs/design/b.html"];
+  const fetchAll = async () => ({ ok: true, status: 200, text: async () => "<title>x</title>" });
+  const out = said();
+  assert.equal(await verifyDesignSite({ pages, fetch: fetchAll, say: out.say }), true);
+
+  const fetchSome = async (url) => (url.endsWith("b.html") ? { ok: false, status: 404, text: async () => "" } : fetchAll(url));
+  const out2 = said();
+  assert.equal(await verifyDesignSite({ pages, fetch: fetchSome, say: out2.say }), false);
+  assert.match(out2.text(), /b\.html.*404/);
+});

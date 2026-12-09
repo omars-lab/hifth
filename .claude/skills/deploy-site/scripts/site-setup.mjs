@@ -35,9 +35,9 @@ const DOMAIN = "hifth.app";
 /** The site's settings this may send. Each one is saved in the keys file before it is sent. */
 export const SENDABLE = ["TURNSTILE_SECRET", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "LIST_KEY", "RESEND_API_KEY"];
 
-const errorsOf = (body) => (body?.errors ?? []).map((e) => `${e.code}: ${e.message}`).join("; ") || "no reason given";
+export const errorsOf = (body) => (body?.errors ?? []).map((e) => `${e.code}: ${e.message}`).join("; ") || "no reason given";
 
-async function ask(fetch, env, path, method = "GET", body) {
+export async function ask(fetch, env, path, method = "GET", body) {
   const r = await fetch(`${API}/accounts/${env.CLOUDFLARE_ACCOUNT_ID}${path}`, {
     method,
     headers: { Authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN}`, "Content-Type": "application/json" },
@@ -53,7 +53,7 @@ async function ask(fetch, env, path, method = "GET", body) {
 }
 
 /** A call on the hifth.app zone (DNS lives under the zone, not the account). */
-async function askZone(fetch, env, path, method = "GET", body) {
+export async function askZone(fetch, env, path, method = "GET", body) {
   const r = await fetch(`${API}${path}`, {
     method,
     headers: { Authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN}`, "Content-Type": "application/json" },

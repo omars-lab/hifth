@@ -6981,6 +6981,7 @@
       "severity": "question",
       "owner": "agent",
       "feature": "hifth-app-site",
+      "useCase": "refuse-a-doc-that-points-at-nothing",
       "note": "Move the design pages from the old address to hifth.app; every decision link and the decision check's site address change with them. 2026-12-09: no longer blocked (hifth.app's first release is done). The owner chose a site of their own on the hifth account, not a path inside hifth.app, since the release leaves design pages out on purpose. Work: a Cloudflare site sent from the laptop, its address kept in one place, and the decision check's site address and every decision link changed in the same step.",
       "site": true
     },

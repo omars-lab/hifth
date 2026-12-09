@@ -132,6 +132,8 @@
     .hl{background-image:linear-gradient(100deg,rgba(250,204,21,0) 0%,rgba(250,204,21,.34) 1.2%,rgba(250,204,21,.26) 50%,rgba(250,204,21,.36) 98.8%,rgba(250,204,21,0) 100%)}
   }
 </style>
+<link rel="preload" as="image" data-page="7" href="../../apps/web/public/assets/pages/hafs-kfqc/7.svg">
+<link rel="preload" as="image" data-page="6" href="../../apps/web/public/assets/pages/hafs-kfqc/6.svg">
 </head>
 <body>
 <main class="wrap">
@@ -264,7 +266,7 @@
 <script>
 (function(){
   var LIVE = {"total":604,"examples":{"crease":{"from":1,"to":2},"gap":{"from":7,"to":6},"hole":{"from":7,"to":9},"none":{"from":19,"to":7}},"spreads":{"crease":[{"right":1,"left":2},{"right":1,"left":2}]},"real":{"current":7,"turned":6},"durMs":{"fast":120,"med":240,"hop":460}};
-  var REAL = LIVE.real, DUR = LIVE.durMs, SVG = function(p){ return "../../apps/web/public/assets/pages/hafs-kfqc/0.svg".replace("/0.svg","/"+p+".svg"); };
+  var REAL = LIVE.real, DUR = LIVE.durMs, SVG = function(p){ return document.querySelector('link[data-page="'+p+'"]').getAttribute('href'); };
 
   var book=document.getElementById('book');
   if(!book) return;

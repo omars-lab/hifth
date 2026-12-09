@@ -44,6 +44,11 @@
  * with the app installed would be handed the app shell in place of the page.
  *
  *   node scripts/stage-docs.mjs          stage (the build calls this)
+ *   node scripts/stage-docs.mjs --out DIR --standalone
+ *                                        the design site of its own (design-site.mjs): the
+ *                                        pages, plus every app file they link to copied into
+ *                                        DIR at the path the rewritten link names, and the
+ *                                        front door's way back pointing at the app on hifth.app
  */
 import {
   copyFileSync,
@@ -64,11 +69,18 @@ import {
 } from "./decisions.mjs";
 import { publicUrl, sourceRepo } from "./site.mjs";
 
-const DIST = join(ROOT, "apps", "web", "dist");
+const argv = process.argv.slice(2);
+const outAt = argv.indexOf("--out");
+const STANDALONE = argv.includes("--standalone");
+const DIST = outAt === -1 ? join(ROOT, "apps", "web", "dist") : argv[outAt + 1];
+/** Where the front door's "back to the app" goes: beside it on the app's site, or to hifth.app. */
+const APP_HOME = STANDALONE ? "https://hifth.app/read/" : "../";
+/** App files the pages link to, copied beside them only on the design site of its own. */
+const assets = new Set();
 const DOCS = "docs";
 const PUBLIC = "apps/web/public/";
 
-if (!existsSync(join(DIST, "index.html"))) {
+if (outAt === -1 && !existsSync(join(DIST, "index.html"))) {
   console.error(
     "stage-docs — apps/web/dist has no index.html; build the app first (this runs at the end of that build)",
   );
@@ -105,8 +117,12 @@ function rewrite(html, page) {
     const suffix = cut === -1 ? "" : url.slice(cut);
     const target = posix.normalize(posix.join(dir, path));
     let out;
-    if (target.startsWith(PUBLIC))
+    if (target.startsWith(PUBLIC)) {
       out = posix.relative(dir, target.slice(PUBLIC.length));
+      if (!existsSync(join(ROOT, target)))
+        problems.push(`${page}: "${url}" points at ${target}, which does not exist`);
+      else assets.add(target);
+    }
     else if (target.endsWith(".md")) out = `${repo}/blob/main/${target}`;
     else if (staged.has(target)) return whole;
     else if (
@@ -135,6 +151,12 @@ for (const page of staged) {
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, rewrite(html, page));
 }
+if (STANDALONE)
+  for (const file of assets) {
+    const to = join(DIST, file.slice(PUBLIC.length));
+    mkdirSync(dirname(to), { recursive: true });
+    copyFileSync(join(ROOT, file), to);
+  }
 for (const file of copies) {
   mkdirSync(dirname(join(DIST, file)), { recursive: true });
   copyFileSync(join(ROOT, file), join(DIST, file));
@@ -231,7 +253,7 @@ code { font: .85em ui-monospace, Menlo, monospace; }
 </head>
 <body>
 <main>
-<p class="back"><a href="../">← back to the app</a></p>
+<p class="back"><a href="${APP_HOME}">← back to the app</a></p>
 <h1>Hifth designs and decisions</h1>
 <p class="lede">Every page this project has drawn to decide something, served from the app's own site so that anybody can open it. A page here is the same file that is checked into the repository at the same path; it is public because it was merged, and for no other reason.</p>
 
@@ -261,5 +283,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `stage-docs — ${staged.size} pages under docs/ staged to apps/web/dist/docs, ${rewritten} link(s) rewritten for the site, ${copies.size} linked file(s) copied beside them; front door at ${publicUrl("docs/")}`,
+  `stage-docs — ${staged.size} pages under docs/ staged to ${DIST.startsWith(ROOT) ? posix.relative(ROOT, DIST) : DIST}/docs, ${STANDALONE ? `${assets.size} app file(s) copied, ` : ""}${rewritten} link(s) rewritten for the site, ${copies.size} linked file(s) copied beside them; front door at ${publicUrl("docs/")}`,
 );

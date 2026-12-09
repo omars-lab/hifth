@@ -908,6 +908,17 @@ hifth-app-check: ## Build hifth.app's release folder and refuse it if anything b
 hifth-app-publish: ## Check, keep the live release's app files, upload to hifth.app with the saved keys, then look at the live site; ARGS=--no-carry for the very first upload only
 	@dotenvx run --quiet -- $(RELEASE) publish $(ARGS)
 
+DESIGN_SITE := node .claude/skills/deploy-site/scripts/design-site.mjs
+.PHONY: design-site-setup design-site-publish design-site-verify
+design-site-setup: ## The design pages' own site (design.hifth.app): say what is in place; ARGS=--make adds what is missing (project, address, record), never replacing a record
+	@dotenvx run --quiet -- $(DESIGN_SITE) setup $(ARGS)
+
+design-site-publish: ## Upload the design pages from a clean copy of origin/main (COMMIT=<sha> to try a committed change first) to design.hifth.app with the saved keys, then check every page answers
+	@dotenvx run --quiet -- $(DESIGN_SITE) publish $(if $(COMMIT),--commit $(COMMIT))
+
+design-site-verify: ## Check every design page answers on design.hifth.app
+	@$(DESIGN_SITE) verify
+
 hifth-app-put-back: ## Put the previous hifth.app release back, then look at the live site; ARGS=list shows the releases, ARGS="run --dry" or ARGS="run --to <commit>"
 	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/put-back.mjs $(or $(ARGS),run)
 

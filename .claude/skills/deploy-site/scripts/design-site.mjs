@@ -1,0 +1,201 @@
+#!/usr/bin/env node
+/**
+ * The design pages' own site, on hifth's Cloudflare account (owner, 2026-12-09: "own site on
+ * hifth's account"). hifth.app leaves design pages out on purpose, so they go up here instead,
+ * from this laptop, at the same paths they have in the repository: docs/design/x.html in the
+ * tree is https://design.hifth.app/docs/design/x.html. The address lives in scripts/site.mjs
+ * (DESIGN_SITE), and is repeated here only as the host to set up.
+ *
+ *   setup [--make]   say whether the project, its address and the address record are in place;
+ *                    with --make, add whichever is missing (never replaces another record)
+ *   publish [--commit SHA]
+ *                    clean copy of origin/main's tip (or a committed SHA, to check a change
+ *                    live before it merges) → the pages plus the app files they link to
+ *                    (stage-docs --standalone) → upload → the live check
+ *   verify           every page answers on the live site
+ *
+ * Run through make (design-site-setup, design-site-publish, design-site-verify), which loads the
+ * saved keys; without them wrangler would use its own login, a different Cloudflare account.
+ * Nothing here prints a value. Log lines carry ev=… so a run can be followed.
+ */
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readdirSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, posix, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { ask, askZone, errorsOf } from "./site-setup.mjs";
+import { cleanCopy } from "./release-hifth-app.mjs";
+
+export const DESIGN_HOST = "design.hifth.app";
+export const DESIGN_PROJECT = process.env.HIFTH_DESIGN_PAGES_PROJECT || "hifth-design";
+const ZONE = "hifth.app";
+const HERE = dirname(fileURLToPath(import.meta.url));
+const REPO = resolve(HERE, "..", "..", "..", "..");
+
+const log = (ev, fields = "") => console.error(`${new Date().toISOString()} pid=${process.pid} ev=${ev}${fields ? ` ${fields}` : ""}`);
+
+/** The project, its address and the address record: each checked, each added only with make. */
+export async function setupDesignSite({ env = process.env, fetch = globalThis.fetch, say = console.log, make = false } = {}) {
+  const missing = ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"].filter((k) => !env[k]);
+  if (missing.length) {
+    say(`✗ ${missing.join(" and ")} not loaded. Run this through make design-site-setup, which loads the saved keys.`);
+    return false;
+  }
+  const base = `/pages/projects/${DESIGN_PROJECT}`;
+  let complete = true;
+
+  const project = await ask(fetch, env, base);
+  if (project.ok) say(`  project "${DESIGN_PROJECT}": there`);
+  else if (project.status !== 404) {
+    say(`✗ Could not look for the project "${DESIGN_PROJECT}" (${project.status}, ${errorsOf(project.body)}).`);
+    return false;
+  } else if (!make) {
+    say(`  project "${DESIGN_PROJECT}": no project yet (run again with --make)`);
+    complete = false;
+  } else {
+    const made = await ask(fetch, env, "/pages/projects", "POST", { name: DESIGN_PROJECT, production_branch: "main" });
+    if (!made.ok) {
+      say(`✗ Cloudflare would not make the project "${DESIGN_PROJECT}" (${made.status}, ${errorsOf(made.body)}). The saved key may not be allowed to; that is the owner's to widen or do by hand.`);
+      return false;
+    }
+    say(`  project "${DESIGN_PROJECT}": made`);
+  }
+  if (!complete) {
+    say(`  ${DESIGN_HOST}: waits on the project`);
+    return false;
+  }
+
+  const domains = await ask(fetch, env, `${base}/domains`);
+  if (!domains.ok) {
+    say(`✗ Could not look at the project's addresses (${domains.status}, ${errorsOf(domains.body)}).`);
+    return false;
+  }
+  const mine = (domains.body.result ?? []).find((d) => d.name === DESIGN_HOST);
+  if (mine) say(`  ${DESIGN_HOST}: attached, ${mine.status}`);
+  else if (!make) {
+    say(`  ${DESIGN_HOST}: not attached (run again with --make)`);
+    complete = false;
+  } else {
+    const made = await ask(fetch, env, `${base}/domains`, "POST", { name: DESIGN_HOST });
+    if (!made.ok) {
+      say(`✗ Cloudflare would not attach ${DESIGN_HOST} (${made.status}, ${errorsOf(made.body)}).`);
+      return false;
+    }
+    say(`  ${DESIGN_HOST}: attached, ${made.body.result?.status ?? "status unknown"} (active once Cloudflare has checked it)`);
+  }
+
+  const zones = await askZone(fetch, env, `/zones?name=${ZONE}&account.id=${env.CLOUDFLARE_ACCOUNT_ID}`);
+  const zone = zones.ok ? zones.body.result?.[0] : null;
+  if (!zone) {
+    say(`✗ Could not find ${ZONE}'s zone on this account (${zones.status}, ${errorsOf(zones.body)}).`);
+    return false;
+  }
+  const recs = await askZone(fetch, env, `/zones/${zone.id}/dns_records?name=${DESIGN_HOST}`);
+  if (!recs.ok) {
+    say(`✗ Could not read ${DESIGN_HOST}'s records (${recs.status}, ${errorsOf(recs.body)}).`);
+    return false;
+  }
+  const target = `${DESIGN_PROJECT}.pages.dev`;
+  const address = (recs.body.result ?? []).filter((r) => r.name === DESIGN_HOST && ["A", "AAAA", "CNAME"].includes(r.type));
+  if (address.some((r) => r.type === "CNAME" && r.content === target)) say(`  ${DESIGN_HOST} points at ${target}`);
+  else if (address.length) {
+    for (const r of address) say(`✗ ${DESIGN_HOST} already has ${r.type} → ${r.content}; left alone. Remove it by hand if it is not wanted, then run again.`);
+    return false;
+  } else if (!make) {
+    say(`  ${DESIGN_HOST}: no address record (run again with --make)`);
+    complete = false;
+  } else {
+    const made = await askZone(fetch, env, `/zones/${zone.id}/dns_records`, "POST", {
+      type: "CNAME", name: DESIGN_HOST, content: target, proxied: true, comment: "Hifth design pages (Pages)",
+    });
+    if (!made.ok) {
+      say(`✗ Cloudflare would not add CNAME ${DESIGN_HOST} → ${target} (${made.status}, ${errorsOf(made.body)}).`);
+      return false;
+    }
+    say(`  ${DESIGN_HOST} now points at ${target} (proxied)`);
+  }
+  return complete;
+}
+
+/** Every page of the site, as paths from its root: docs/ and each .html file under it. */
+export function sitePages(folder) {
+  const out = ["docs/"];
+  const walk = (rel) => {
+    for (const name of readdirSync(join(folder, rel)).sort()) {
+      const r = posix.join(rel, name);
+      if (statSync(join(folder, r)).isDirectory()) walk(r);
+      else if (name.endsWith(".html") && r !== "docs/index.html") out.push(r);
+    }
+  };
+  walk("docs");
+  return out;
+}
+
+/** Every page answers on the live site. */
+export async function verifyDesignSite({ pages, site = `https://${DESIGN_HOST}`, fetch = globalThis.fetch, say = console.log } = {}) {
+  const bad = [];
+  for (const p of pages) {
+    const r = await fetch(`${site}/${p}`, { redirect: "follow" });
+    if (!r.ok) bad.push(`${p} (${r.status})`);
+  }
+  if (bad.length) {
+    say(`✗ ${bad.length} of ${pages.length} page(s) do not answer on ${site}:`);
+    for (const b of bad) say(`    ${b}`);
+    return false;
+  }
+  say(`✓ all ${pages.length} design pages answer on ${site}`);
+  return true;
+}
+
+function git(...args) {
+  const r = spawnSync("git", ["-C", REPO, ...args], { encoding: "utf8" });
+  if (r.status !== 0) throw new Error(`git ${args.join(" ")}: ${(r.stderr || "").trim()}`);
+  return r.stdout.trim();
+}
+
+/** Build from a clean copy of a commit (origin/main's tip by default), so nothing uncommitted or ignored rides along. */
+function assemble(given) {
+  if (!given) git("fetch", "--quiet", "origin", "main");
+  const commit = git("rev-parse", "--verify", `${given || "origin/main"}^{commit}`);
+  log("design_site_copy_start", `commit=${commit.slice(0, 12)}`);
+  const copy = cleanCopy({ commit, into: mkdtempSync(join(tmpdir(), "hifth-design-copy-")) });
+  const out = join(copy, "design-site");
+  const r = spawnSync(process.execPath, ["scripts/stage-docs.mjs", "--out", out, "--standalone"], { cwd: copy, stdio: "inherit" });
+  log("design_site_staged", `status=${r.status}`);
+  if (r.status !== 0) throw new Error("staging the design pages failed; see the lines above");
+  return { out, commit };
+}
+
+async function publish(given) {
+  const missing = ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"].filter((k) => !process.env[k]);
+  if (missing.length) {
+    console.log(`✗ ${missing.join(" and ")} not loaded. Run this through make design-site-publish, which loads the saved keys.`);
+    return false;
+  }
+  const { out, commit } = assemble(given);
+  log("design_site_upload_start", `project=${DESIGN_PROJECT}`);
+  const r = spawnSync("wrangler", ["pages", "deploy", out, "--project-name", DESIGN_PROJECT, "--branch", "main", "--commit-hash", commit, "--commit-dirty=false"], { stdio: "inherit" });
+  log("design_site_upload_done", `status=${r.status}`);
+  if (r.status !== 0) {
+    console.log("✗ the upload failed; the live design site is unchanged.");
+    return false;
+  }
+  return verifyDesignSite({ pages: sitePages(out) });
+}
+
+async function main(argv) {
+  const [cmd, ...rest] = argv;
+  if (cmd === "setup") return setupDesignSite({ make: rest.includes("--make") });
+  const at = rest.indexOf("--commit");
+  if (cmd === "publish") return publish(at === -1 ? undefined : rest[at + 1]);
+  if (cmd === "verify") {
+    const { out } = assemble();
+    return verifyDesignSite({ pages: sitePages(out) });
+  }
+  console.log("usage: design-site.mjs setup [--make] | publish | verify");
+  return false;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  process.exit((await main(process.argv.slice(2))) ? 0 : 1);
+}

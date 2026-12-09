@@ -228,6 +228,7 @@ const html = `<!doctype html>
     .hl{background-image:linear-gradient(100deg,rgba(250,204,21,0) 0%,rgba(250,204,21,.34) 1.2%,rgba(250,204,21,.26) 50%,rgba(250,204,21,.36) 98.8%,rgba(250,204,21,0) 100%)}
   }
 </style>
+${[REAL.current, REAL.turned].map((p) => `<link rel="preload" as="image" data-page="${p}" href="${svgHref(p)}">`).join("\n")}
 </head>
 <body>
 <main class="wrap">
@@ -360,7 +361,7 @@ const html = `<!doctype html>
 <script>
 (function(){
   var LIVE = ${JSON.stringify(LIVE)};
-  var REAL = LIVE.real, DUR = LIVE.durMs, SVG = function(p){ return "${svgHref(0)}".replace("/0.svg","/"+p+".svg"); };
+  var REAL = LIVE.real, DUR = LIVE.durMs, SVG = function(p){ return document.querySelector('link[data-page="'+p+'"]').getAttribute('href'); };
 
   var book=document.getElementById('book');
   if(!book) return;
