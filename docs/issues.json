@@ -6732,10 +6732,24 @@
       "note": "2026-12-09, from the grammar-data research (two researchers and a checker, docs/research/2026-12-09-morphology-licence.md): the \"same root\" panel is the only shipped feature built from the Quranic Arabic Corpus, whose GPL terms keep the source public. No ready replacement exists (every dataset with a root per word is copied from the corpus, or not licensed for an app), and who holds its rights now is not established. Recommended: the App Store, TestFlight and hifth.app builds leave the panel out behind a build switch (the panel already has a \"not available yet\" state); the owner's own pitch build keeps it. Meanwhile one note to the Quran.com team, who maintain the corpus site, asking who holds the rights now. Waiting on the owner's yes; then ours: the switch, its test, and the colophon credit following it."
     },
     {
-      "id": "own-root-table",
+      "id": "own-root-table-coverage",
       "source": {
         "file": "docs/design/own-root-table.md",
         "item": "①"
+      },
+      "status": "answered",
+      "severity": "question",
+      "owner": "agent",
+      "feature": "root-lens",
+      "useCase": "find-ayahs-sharing-a-root",
+      "site": true,
+      "note": "How many words do open sources (MASAQ v5, Camel Morph MSA v1.0) settle on their own? Answered 2026-12-09 by measurement: 399 of 47,887 content words get no candidate root, 31,882 exactly one, and 5,652 (1,559 distinct spellings) still have several after three checks. The corpus was never read."
+    },
+    {
+      "id": "own-root-table",
+      "source": {
+        "file": "docs/design/own-root-table.md",
+        "item": "③"
       },
       "status": "open",
       "severity": "risk",
@@ -6744,7 +6758,7 @@
       "useCase": "find-ayahs-sharing-a-root",
       "site": true,
       "launch": true,
-      "note": "Owner, 2026-12-09: build our own root for every word of the Qur'an from openly licensed sources, so the \"same root\" panel can stay in every build once the GPL corpus is gone, with a root validator published as its own public repository. Plan: docs/design/own-root-table.md. Sources: MASAQ v5 (CC BY 4.0) to split words, Camel Morph MSA (CC BY 4.0) to propose roots, a person to settle the rest. Never reads the corpus, today's root shards or QUL's word roots (QUL's are the corpus's: the same 1,642 roots, and its code says so; its licence reads \"Not yet confirmed\"). Step 1: measure how many words the open sources settle on their own."
+      "note": "Owner, 2026-12-09: build our own root for every word of the Qur'an from openly licensed sources, so the \"same root\" panel can stay in every build once the GPL corpus is gone, with a root validator published as its own public repository. Plan: docs/design/own-root-table.md. Sources: MASAQ v5 (CC BY 4.0) to split words, Camel Morph MSA (CC BY 4.0) to propose roots, a person to settle the rest. Never reads the corpus, today's root shards or QUL's word roots (QUL's are the corpus's: the same 1,642 roots, and its code says so; its licence reads \"Not yet confirmed\"). Step 1: measure how many words the open sources settle on their own. 2026-12-09, step 1 measured (MASAQ v5 + Camel Morph MSA v1.0, 35 s a run, corpus never read): of 47,887 content words, 399 get no candidate root, 31,882 exactly one, and after three checks (letters in order, word class, vowels) 5,652 words in 1,559 distinct spellings still have several. So the work is choosing between candidates for about 1,559 spellings, plus about 300 old words the modern dictionary lacks. Next: start the public validator repository from the measuring script."
     },
     {
       "id": "root-validator-corpus-totals",

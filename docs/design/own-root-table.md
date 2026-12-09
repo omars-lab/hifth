@@ -98,12 +98,31 @@ trust the table.
 
 ## Open questions, and what would answer each
 
-### ① How many words do the open sources settle on their own? · **open**
+### ① How many words do the open sources settle on their own? · **answered**
 
-What answers it: step 1's measurement. Backlog row `own-root-table`.
+**Measured 2026-12-09** (MASAQ v5 with Camel Morph MSA v1.0, database SHA-256
+`110e03ba…0b8f60`; 35 seconds a run; nothing from the corpus read):
+
+| Content words (verbs, nouns, adjectives) | Words | Distinct spellings |
+|---|---|---|
+| all | 47,887 | 14,119 |
+| no candidate root | 399 | 260 |
+| exactly one candidate | 31,882 | 9,965 |
+| two or more, after three checks (letters in order, word class, vowels) | **5,652** | **1,559** |
+
+So open sources leave almost no gaps; the work is **choosing between candidates** for about
+1,559 spellings, plus about 300 old words the modern dictionary lacks. Particles and pronouns get
+no root, by their tag. 42 single answers fail the letters-in-order check, which is the
+validator's first catch. Each count is a candidate count: no allowed answer key exists, so a
+person still checks. Backlog row `own-root-table`.
 
 ### ② May the validator compare totals with the GPL corpus? · **open**
 
 Our reading is that comparing counts copies nothing, but a person fixing the table from a
 word-by-word comparison would be copying by another route. What answers it: the licence
 reader, question 7 in the brief.
+
+### ③ Does every word have a root a person has checked, with the validator passing? · **open**
+
+What answers it: steps 2 to 5 done, the validator passing on the whole table, and a scholar's
+look before it reaches readers. Backlog row `own-root-table`.
