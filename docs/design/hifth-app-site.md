@@ -271,7 +271,7 @@ The page says "Mac app — coming soon" (the hifth-app-site decision). Apple's b
 point at a live listing. Waits on the licence reading that decides whether Hifth can be sold on
 the App Store, and then on the listing going live.
 
-### ⑫ Could Cloudflare publish hifth.app by itself on each merge? · **blocked**
+### ⑫ Could Cloudflare publish hifth.app by itself on each merge? · **open**
 
 Today the release tool publishes from this laptop, which costs no GitHub minutes. Cloudflare can
 build from the repository on each merge instead, but it would need the private pitch folder kept

@@ -211,10 +211,9 @@ licenceEn: Free to use, with the source named
   with its copyright block intact and deriving the shards at build time.
   **Attribution is mandatory:** the app credits "Quranic Arabic Corpus" and links
   to http://corpus.quran.com on the root-lens surface.
-- **Who holds the rights now (checked 2026-12-09, unconfirmed):** two community sources say
-  Kais Dukes died in April 2024; no university notice was found. The corpus site says the
-  Quran.com team maintains it. Who now holds his rights (his heirs, or the University of
-  Leeds) is unknown, so a request for written permission goes to the Quran.com team first.
+- **Who to ask for permission (checked 2026-12-09):** the corpus site says the Quran.com team
+  maintains it. Who holds the rights now is not established, so a request for written
+  permission goes to the Quran.com team first.
   Details: `docs/research/2026-12-09-morphology-licence.md`.
 - **Second notice inside the same file:** Tanzil Quran Text (Uthmani 1.0.2),
   © 2008-2009 Tanzil.info, **CC BY-ND 3.0 Unported**, attribution + link to

@@ -138,8 +138,8 @@ Backlog row `ci-when-others-join`.
 ### ③ Should the public builds leave out the "same root" panel, so the source can go private? · **open**
 
 It is the only shipped feature built from the Quranic Arabic Corpus grammar data, whose GPL
-terms are what keep the source public. No ready replacement exists, and the corpus's author
-is reported to have died in 2024. The research checker recommends: the App Store, TestFlight
+terms are what keep the source public. No ready replacement exists, and who holds the rights
+now is not established. The research checker recommends: the App Store, TestFlight
 and hifth.app builds leave the panel out (it already has a "not available yet" state); the
 owner's own pitch build keeps it, since a pitch on the owner's device hands no copy to anyone
 (our reading). Meanwhile a note goes to the Quran.com team, who maintain the corpus site,

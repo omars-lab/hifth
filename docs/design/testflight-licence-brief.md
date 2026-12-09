@@ -95,6 +95,13 @@ The full terms of every source, quoted from the source itself, are in the
 - **No to selling it later:** the paid extras planned in [the design page](../design.md) stay
   on our own devices, or the grammar data is replaced first.
 
+**Update 2026-12-09: replacing the grammar data.** Research ([the checked page](../research/2026-12-09-morphology-licence.md))
+found no ready replacement; every dataset with a root per word, QUL's included, is copied from
+the corpus or not licensed for an app. It also found the grammar data now feeds only the "same
+root" feature. The owner chose to build our own root table from openly licensed sources (CC BY
+4.0), checked by a validator published as its own public repository. That makes question 3
+below matter for the root table too, and adds question 7.
+
 ## The questions for you
 
 1. **Is a free TestFlight test to two to five named people, plus one Apple reviewer, a
@@ -116,8 +123,10 @@ The full terms of every source, quoted from the source itself, are in the
    compatibility, bug and security testing. Is that a distribution of the GPL data, or of The
    Study Quran's text? If not, this step could start before any outside tester. Our research
    is in [the TestFlight research note](../research/2026-11-09-testflight-own-devices.md). We
-   did not read Apple's separate TestFlight terms or the App Store Connect terms; please check
-   those too.
+. **If we build our own root table, using an open grammar (CC BY 4.0) to split words and
+   an open analyser (CC BY 4.0) to propose roots, with a person checking each one, is the
+   table ours to license as we choose?** And may a separate public checker compare its totals
+   with the GPL corpus, without the comparison making our table a copy of it?
 
 ## What is this not asking?
 

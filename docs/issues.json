@@ -6725,11 +6725,40 @@
       "status": "open",
       "severity": "risk",
       "owner": "user",
-      "feature": "hifth-app-site",
-      "useCase": "prove-the-source-offer-before-publishing",
+      "feature": "root-lens",
+      "useCase": "find-ayahs-sharing-a-root",
       "site": true,
       "launch": true,
-      "note": "2026-12-09, from the grammar-data research (two researchers and a checker, docs/research/2026-12-09-morphology-licence.md): the \"same root\" panel is the only shipped feature built from the Quranic Arabic Corpus, whose GPL terms keep the source public. No ready replacement exists (every dataset with a root per word is copied from the corpus, or not licensed for an app), and its author is reported to have died in 2024. Recommended: the App Store, TestFlight and hifth.app builds leave the panel out behind a build switch (the panel already has a \"not available yet\" state); the owner's own pitch build keeps it. Meanwhile one note to the Quran.com team, who maintain the corpus site, asking who holds the rights now. Waiting on the owner's yes; then ours: the switch, its test, and the colophon credit following it."
+      "note": "2026-12-09, from the grammar-data research (two researchers and a checker, docs/research/2026-12-09-morphology-licence.md): the \"same root\" panel is the only shipped feature built from the Quranic Arabic Corpus, whose GPL terms keep the source public. No ready replacement exists (every dataset with a root per word is copied from the corpus, or not licensed for an app), and who holds its rights now is not established. Recommended: the App Store, TestFlight and hifth.app builds leave the panel out behind a build switch (the panel already has a \"not available yet\" state); the owner's own pitch build keeps it. Meanwhile one note to the Quran.com team, who maintain the corpus site, asking who holds the rights now. Waiting on the owner's yes; then ours: the switch, its test, and the colophon credit following it."
+    },
+    {
+      "id": "own-root-table",
+      "source": {
+        "file": "docs/design/own-root-table.md",
+        "item": "①"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "feature": "root-lens",
+      "useCase": "find-ayahs-sharing-a-root",
+      "site": true,
+      "launch": true,
+      "note": "Owner, 2026-12-09: build our own root for every word of the Qur'an from openly licensed sources, so the \"same root\" panel can stay in every build once the GPL corpus is gone, with a root validator published as its own public repository. Plan: docs/design/own-root-table.md. Sources: MASAQ v5 (CC BY 4.0) to split words, Camel Morph MSA (CC BY 4.0) to propose roots, a person to settle the rest. Never reads the corpus, today's root shards or QUL's word roots (QUL's are the corpus's: the same 1,642 roots, and its code says so; its licence reads \"Not yet confirmed\"). Step 1: measure how many words the open sources settle on their own."
+    },
+    {
+      "id": "root-validator-corpus-totals",
+      "source": {
+        "file": "docs/design/own-root-table.md",
+        "item": "②"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "feature": "root-lens",
+      "useCase": "find-ayahs-sharing-a-root",
+      "site": true,
+      "note": "2026-12-09: may the public root validator compare our root table's totals with the GPL corpus's? Our reading is that comparing counts copies nothing, but fixing the table from a word-by-word comparison would be copying by another route. Until the licence reader answers (question 7 in docs/design/testflight-licence-brief.md), the validator does not read the corpus at all."
     },
     {
       "id": "letter-lines-licence-ruling",
@@ -6921,14 +6950,11 @@
         "file": "docs/design/hifth-app-site.md",
         "item": "⑫"
       },
-      "status": "blocked",
+      "status": "open",
       "severity": "question",
       "owner": "agent",
       "feature": "hifth-app-site",
-      "blockedBy": [
-        "hifth-app-first-release"
-      ],
-      "note": "Let Cloudflare build and publish hifth.app on each merge instead of from the laptop, keeping the private pitch folder out and running the same checks.",
+      "note": "Let Cloudflare build and publish hifth.app on each merge instead of from the laptop, keeping the private pitch folder out and running the same checks. 2026-12-09: no longer blocked; hifth.app's first release is done.",
       "site": true
     },
     {
