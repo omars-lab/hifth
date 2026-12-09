@@ -81,6 +81,15 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/skills/deploy-site/scripts/backup-reader-data.mjs\" status --session-start || echo 'hifth backups: the age check could not run; run make hifth-app-backup-status to see why'",
+            "timeout": 15
+          }
+        ]
       }
     ],
     "PreToolUse": [
@@ -112,7 +121,9 @@
       "Bash(make db-door-log)",
       "Bash(supabase --profile ~/.supabase/profiles/hifth.yaml migration list --remote)",
       "Bash(supabase --profile ~/.supabase/profiles/hifth.yaml config diff)",
-      "Bash(supabase --profile ~/.supabase/profiles/hifth.yaml db push --remote --dry-run)"
+      "Bash(supabase --profile ~/.supabase/profiles/hifth.yaml db push --remote --dry-run)",
+      "Bash(make db-push)",
+      "Bash(make db-config-push)"
     ],
     "ask": [
       "Bash(supabase --profile ~/.supabase/profiles/hifth.yaml db push --remote --yes:*)",

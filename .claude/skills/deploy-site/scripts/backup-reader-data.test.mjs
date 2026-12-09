@@ -17,7 +17,6 @@ import {
   poolerProblem,
   LIST_TABLES_QUERY,
   runName,
-  runsToPrune,
   statusLines,
   tablesToCopy,
   unlistedTables,
@@ -164,10 +163,7 @@ test("copies are refused inside any git checkout, and made owner-only outside on
   }
 });
 
-test("pruning keeps the newest runs and touches nothing that is not a run folder", () => {
-  const names = ["2026-11-01T00-00-00Z", "notes", "2026-11-03T00-00-00Z", "2026-11-02T00-00-00Z", "last-drill.json"];
-  assert.deepEqual(runsToPrune(names, 2), ["2026-11-01T00-00-00Z"]);
-  assert.deepEqual(runsToPrune(names, 30), []);
+test("a run folder is named by its time, to the second", () => {
   assert.equal(runName(new Date("2026-11-19T07:08:09.5Z")), "2026-11-19T07-08-09Z");
 });
 
@@ -209,4 +205,122 @@ test("the accounts database is found only in a d1 block bound as ACCOUNTS", () =
   assert.equal(d1DatabaseName(toml), "made-up-accounts");
   assert.equal(d1DatabaseName('name = "x"\n'), null);
   assert.equal(d1DatabaseName(toml.replace("ACCOUNTS", "OTHER")), null);
+});
+
+test("--only copies just the named stores, and an unknown name stops the run", async () => {
+  const { pickTargets } = await import("./backup-reader-data.mjs");
+  const all = { list: { a: 1 }, accounts: { b: 2 } };
+  assert.deepEqual(Object.keys(pickTargets(all, "list")), ["list"]);
+  assert.deepEqual(Object.keys(pickTargets(all, null)), ["list", "accounts"]);
+  assert.throws(() => pickTargets(all, "lsit"), /no store named lsit/);
+});
+
+test("a tool's complaint is shown without account ids or addresses", async () => {
+  const { whyFailed } = await import("./backup-reader-data.mjs");
+  const said = whyFailed({ status: 1, stdout: JSON.stringify({ error: { text: "A request to /accounts/03f7dcbba023620f64128db856645f1b/d1 failed for a@b.co" } }) });
+  assert.doesNotMatch(said, /03f7dcbba023620f64128db856645f1b|a@b\.co/);
+  assert.match(said, /request to/);
+});
+
+test("the accounts copy uses wrangler's own sign-in, not a saved Cloudflare key", async () => {
+  const { d1Env } = await import("./backup-reader-data.mjs");
+  const env = d1Env({ PATH: "/bin", HOME: "/h", CLOUDFLARE_API_TOKEN: "k1", CLOUDFLARE_READ_TOKEN: "k2", CLOUDFLARE_ACCOUNT_ID: "a" });
+  assert.equal(env.CLOUDFLARE_API_TOKEN, undefined);
+  assert.equal(env.CLOUDFLARE_READ_TOKEN, undefined);
+  assert.equal(env.PATH, "/bin");
+  assert.equal(env.CI, "1");
+});
+
+// ---------------------------------------------------------------------------------------------
+// Locked copies, a second place, and keeping 30 days (owner, 2026-12-08).
+
+/** A throwaway key pair with no passphrase, made the way make hifth-app-backup-key makes the real one. */
+function throwawayKeys(dir) {
+  const { makeKeys } = backupModule;
+  return makeKeys(dir, { passphrase: false });
+}
+const backupModule = await import("./backup-reader-data.mjs");
+
+test("a locked copy reads as nothing without the key, and comes back byte for byte with it", () => {
+  const { lockFile, unlockFile } = backupModule;
+  const root = mkdtempSync(join(tmpdir(), "backup-test-"));
+  try {
+    const keys = throwawayKeys(root);
+    const file = join(root, "list.sql");
+    writeFileSync(file, PG);
+    assert.equal(lockFile(file, keys.lock).error, undefined);
+    assert.equal(existsSync(file), false, "the plain copy is gone once locked");
+    const locked = readFileSync(file + ".cms");
+    assert.equal(locked.includes("one@example.test"), false);
+    const back = join(root, "back.sql");
+    assert.equal(unlockFile(file + ".cms", keys.unlock, back).error, undefined);
+    assert.equal(readFileSync(back, "utf8"), PG);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("locking a run folder locks every plain copy in it and leaves the manifest readable", () => {
+  const { lockRun } = backupModule;
+  const root = mkdtempSync(join(tmpdir(), "backup-test-"));
+  try {
+    const keys = throwawayKeys(root);
+    const run = join(root, "2026-12-01T00-00-00Z");
+    mkdirSync(run);
+    writeFileSync(join(run, "list.sql"), PG);
+    writeFileSync(join(run, "accounts.sql"), D1);
+    writeFileSync(join(run, "manifest.json"), "{}");
+    assert.equal(lockRun(run, keys.lock).error, undefined);
+    assert.deepEqual(readdirSync(run).sort(), ["accounts.sql.cms", "list.sql.cms", "manifest.json"]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("copies older than 30 days go, but the newest complete copy always stays", () => {
+  const { runsOlderThan } = backupModule;
+  const now = Date.parse("2026-12-31T12:00:00Z");
+  const runs = [
+    { run: "2026-11-01T00-00-00Z", ok: true },
+    { run: "2026-11-20T00-00-00Z", ok: true },
+    { run: "2026-12-30T00-00-00Z", ok: true },
+  ];
+  assert.deepEqual(runsOlderThan(runs, 30, now), ["2026-11-01T00-00-00Z", "2026-11-20T00-00-00Z"]);
+  // A month of failed runs: the last complete one is kept, however old.
+  const failing = [{ run: "2026-10-01T00-00-00Z", ok: true }, { run: "2026-12-30T00-00-00Z", ok: false }];
+  assert.deepEqual(runsOlderThan(failing, 30, now), []);
+  assert.deepEqual(runsOlderThan([{ run: "notes", ok: true }], 30, now), []);
+});
+
+test("the second place gets only locked copies and the manifest, and is pruned the same way", () => {
+  const { mirrorRun } = backupModule;
+  const root = mkdtempSync(join(tmpdir(), "backup-test-"));
+  try {
+    const run = join(root, "copies", "2026-12-01T00-00-00Z");
+    mkdirSync(run, { recursive: true });
+    writeFileSync(join(run, "list.sql.cms"), "locked");
+    writeFileSync(join(run, "list.sql"), PG);
+    writeFileSync(join(run, "manifest.json"), "{}");
+    const mirror = join(root, "icloud");
+    assert.equal(mirrorRun(run, mirror).error, undefined);
+    assert.deepEqual(readdirSync(join(mirror, "2026-12-01T00-00-00Z")).sort(), ["list.sql.cms", "manifest.json"]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("the status names the last time a real copy was unlocked", () => {
+  const now = Date.parse("2026-11-19T12:00:00Z");
+  const s = statusLines({ manifest: { run: "r", at: "2026-11-19T01:00:00Z", ok: true }, drillAt: null, unlockAt: "2026-11-12T12:00:00Z", now });
+  assert.match(s.lines.join("\n"), /unlocked and checked: 7 days ago/);
+  assert.match(statusLines({ manifest: null, drillAt: null, now }).lines.join("\n"), /never been unlocked/);
+});
+
+test("at session start the age check is silent when copies are fresh, and asks the owner when not", () => {
+  const { sessionNote } = backupModule;
+  assert.equal(sessionNote({ stale: false, lines: ["Last backup: r, 0 days ago, complete."] }), "");
+  const note = sessionNote({ stale: true, lines: ["Last backup: r, 4 days ago, complete."] });
+  assert.match(note, /4 days ago/);
+  assert.match(note, /AskUserQuestion/);
+  assert.match(note, /daily\.log/);
 });

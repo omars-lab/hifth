@@ -24,10 +24,10 @@
  * waits on the owner (where copies live, how long, whether they are locked, the schedule).
  */
 import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, cpSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync, cpSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { homedir, tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { pgEnvFrom } from "./list-count.mjs";
 import { loginAddress } from "../../../../scripts/lib/db-logins.mjs";
@@ -37,6 +37,14 @@ const LANDING = join(REPO, "apps/landing");
 /** Where copies and the drill stamp live: outside every repo, owner-only. Tests point it elsewhere. */
 export const BACKUP_HOME = process.env.HIFTH_BACKUP_HOME || join(homedir(), "Library/Application Support/hifth-backups");
 const COPIES = join(BACKUP_HOME, "copies");
+/** The lock half of the key: the daily job can lock copies with it, never open them. */
+export const LOCK = join(BACKUP_HOME, "lock.pem");
+/** The unlock half, itself locked with the owner's passphrase; its other copy is in LastPass. */
+export const UNLOCK = join(BACKUP_HOME, "unlock-key.pem");
+/** The second place copies go: the owner's private iCloud folder (owner, 2026-12-08). */
+export const MIRROR = process.env.HIFTH_BACKUP_MIRROR || join(homedir(), "Library/Mobile Documents/com~apple~CloudDocs/Private/hifth/backups");
+/** How long copies are kept, in both places (owner, 2026-12-08: a reader who leaves is gone from every copy within a month). */
+export const KEEP_DAYS = 30;
 
 /**
  * What each store holds: the tables copied, and every other table, named with why it stays out.
@@ -169,10 +177,115 @@ export function insideGitCheckout(dir) {
 export const runName = (date) => date.toISOString().replace(/\.\d+Z$/, "Z").replace(/:/g, "-");
 const RUN = /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z$/;
 
-/** Run folders past the newest `keep`, oldest first; nothing that is not a run folder. */
-export function runsToPrune(names, keep) {
-  const runs = names.filter((n) => RUN.test(n)).sort();
-  return runs.slice(0, Math.max(0, runs.length - keep));
+/** The run folder's time, from its name. */
+const runTime = (run) => Date.parse(run.replace(/T(\d\d)-(\d\d)-(\d\d)Z$/, "T$1:$2:$3Z"));
+
+/** Runs ({ run, ok }) older than `days`, except the newest complete one, which stays however old,
+ *  so a month of failed runs never leaves nothing to restore from. Nothing that is not a run folder. */
+export function runsOlderThan(runs, days, now = Date.now()) {
+  const named = runs.filter((r) => RUN.test(r.run));
+  const newestOk = named.filter((r) => r.ok).map((r) => r.run).sort().pop();
+  return named
+    .filter((r) => r.run !== newestOk && now - runTime(r.run) > days * 86400000)
+    .map((r) => r.run)
+    .sort();
+}
+
+/** Each run folder under `out`, with whether its manifest says it completed. */
+function runsIn(out) {
+  if (!existsSync(out)) return [];
+  return readdirSync(out)
+    .filter((n) => RUN.test(n))
+    .map((run) => {
+      try {
+        return { run, ok: JSON.parse(readFileSync(join(out, run, "manifest.json"), "utf8")).ok === true };
+      } catch {
+        return { run, ok: false }; // no manifest: a run that stopped part way
+      }
+    });
+}
+
+/** Delete the runs under `out` older than `days`, keeping the newest complete one. */
+export function pruneOld(out, days = KEEP_DAYS, now = Date.now()) {
+  for (const old of runsOlderThan(runsIn(out), days, now)) {
+    rmSync(join(out, old), { recursive: true, force: true });
+    say("pruned", { run: old });
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Locking: the openssl that Homebrew installs, encrypting to a certificate (CMS), so the daily
+// job holds only the half that locks. Pinned by path: a background job's PATH finds macOS's own.
+
+const OPENSSL = ["/opt/homebrew/bin/openssl", "/usr/local/bin/openssl"].find((p) => existsSync(p));
+
+function openssl(args, opts = {}) {
+  if (!OPENSSL) return { error: "openssl is not installed (brew install openssl)" };
+  const r = spawnSync(OPENSSL, args, { encoding: "utf8", ...opts });
+  if (r.status !== 0) return { error: `openssl ${args[0]} failed: ${(r.stderr || "").split("\n").find((l) => l.trim()) || "no message"}` };
+  return {};
+}
+
+/** Make a key pair in `dir`: lock.pem (shareable) and unlock-key.pem (owner-only). With a
+ *  passphrase, openssl asks for it on the terminal, so only the person typing ever sees it. */
+export function makeKeys(dir, { passphrase = true } = {}) {
+  const lock = join(dir, "lock.pem");
+  const unlock = join(dir, "unlock-key.pem");
+  const args = ["req", "-x509", "-newkey", "rsa:4096", "-keyout", unlock, "-out", lock, "-days", "36500", "-subj", "/CN=hifth-backups"];
+  if (!passphrase) args.push("-noenc");
+  const r = openssl(args, { stdio: passphrase ? "inherit" : "pipe" });
+  if (r.error) return r;
+  chmodSync(unlock, 0o600);
+  return { lock, unlock };
+}
+
+/** Lock `file` to `lock`, write file.cms, and remove the plain copy. */
+export function lockFile(file, lock) {
+  const r = openssl(["cms", "-encrypt", "-binary", "-aes256", "-outform", "DER", "-in", file, "-out", `${file}.cms`, lock]);
+  if (r.error) return r;
+  if (!existsSync(`${file}.cms`) || statSync(`${file}.cms`).size === 0) return { error: "the locked copy is empty" };
+  chmodSync(`${file}.cms`, 0o600);
+  rmSync(file);
+  return {};
+}
+
+/** Unlock `cms` with `unlock` into `out`. openssl asks for the passphrase on the terminal. */
+export function unlockFile(cms, unlock, out) {
+  return openssl(["cms", "-decrypt", "-binary", "-inform", "DER", "-in", cms, "-inkey", unlock, "-out", out], { stdio: ["inherit", "pipe", "pipe"] });
+}
+
+/** Lock every plain copy in a run folder; the manifest holds counts only and stays readable. */
+export function lockRun(dir, lock) {
+  for (const n of readdirSync(dir).filter((f) => f.endsWith(".sql"))) {
+    const r = lockFile(join(dir, n), lock);
+    if (r.error) return r;
+  }
+  return {};
+}
+
+/** Unlock each locked copy in run folder `dir` into `into`, and check each against the sha256 the
+ *  manifest recorded before it was locked. Answers the stores that matched, or an error. */
+export function openRun(dir, unlock, into) {
+  const manifest = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
+  const opened = [];
+  for (const [store, m] of Object.entries(manifest.stores)) {
+    const file = join(into, `${store}.sql`);
+    const r = unlockFile(join(dir, `${store}.sql.cms`), unlock, file);
+    if (r.error) return r;
+    const sha = createHash("sha256").update(readFileSync(file)).digest("hex");
+    if (sha !== m.sha256) return { error: `the unlocked ${store} copy differs from the one that was checked` };
+    opened.push(store);
+  }
+  return { opened };
+}
+
+/** Copy a run's locked copies and manifest to the second place, never a plain copy. */
+export function mirrorRun(dir, mirror) {
+  if (insideGitCheckout(mirror)) return { error: "the second place is inside a git checkout" };
+  const to = join(mirror, basename(dir));
+  mkdirSync(to, { recursive: true, mode: 0o700 });
+  for (const n of readdirSync(dir).filter((f) => f.endsWith(".cms") || f === "manifest.json")) cpSync(join(dir, n), join(to, n));
+  return {};
 }
 
 /** The newest run folder's manifest, or null. */
@@ -268,14 +381,39 @@ function pgCopy(address, file) {
   return counts ? { counts } : { error: "the list's count held something other than counts" };
 }
 
+/** The last line of a tool's own complaint, with anything shaped like an id or address blanked. */
+export function whyFailed(t) {
+  let said = null;
+  try {
+    const j = JSON.parse(t.stdout || "");
+    said = j?.error?.text || j?.error?.notes?.[0]?.text || null;
+  } catch {
+    said = null; // not JSON: fall back to the last line the tool printed
+  }
+  const line = said || `${t.stderr || ""}\n${t.stdout || ""}`.split("\n").map((l) => l.trim()).filter(Boolean).pop() || `exit ${t.status}`;
+  return line.replace(/[0-9a-f]{8}-[0-9a-f-]{27,}/gi, "<id>").replace(/\b[0-9a-f]{32}\b/gi, "<account>").replace(/\S+@\S+/g, "<address>").slice(0, 200);
+}
+
+/**
+ * wrangler prefers a Cloudflare key in the environment over its own sign-in. The saved keys cannot
+ * read D1 (2026-12-08, "Authentication error [code: 10000]"); the hifth sign-in, tied to the site's
+ * folder, can. So the copy runs with no saved key in sight and wrangler uses the sign-in.
+ */
+export function d1Env(env) {
+  const rest = { ...env, CI: "1" };
+  delete rest.CLOUDFLARE_API_TOKEN;
+  delete rest.CLOUDFLARE_READ_TOKEN;
+  return rest;
+}
+
 function d1Copy({ name, where, config, file }) {
   const base = ["d1"];
   const at = where === "local" ? ["--local"] : ["--remote"];
   const cfg = config ? ["--config", config] : [];
-  const opts = { cwd: config ? dirname(config) : LANDING, encoding: "utf8", env: { ...process.env, CI: "1" } };
+  const opts = { cwd: config ? dirname(config) : LANDING, encoding: "utf8", env: d1Env(process.env) };
   if (!hasTool("wrangler")) return { error: "wrangler is not on the PATH (use the repo's Node, from .nvmrc)" };
   const t = spawnSync("wrangler", [...base, "execute", name, ...at, ...cfg, "--json", "--command", "select name from sqlite_master where type = 'table'"], opts);
-  if (t.status !== 0) return { error: "the accounts database did not say which tables it has" };
+  if (t.status !== 0) return { error: `the accounts database did not say which tables it has: ${whyFailed(t)}` };
   let names;
   try {
     names = JSON.parse(t.stdout)[0].results.map((r) => r.name);
@@ -335,8 +473,10 @@ export function makeRunFolder(out, date = new Date()) {
   return { dir };
 }
 
-/** One backup run over `targets` ({ store: target }). Answers true when every store copied. */
-export function backup({ out, targets, keep = 30, date = new Date() }) {
+/** One backup run over `targets` ({ store: target }). Answers true when every store copied.
+ *  With `lock`, each copy is locked once its rows are checked, and the plain file removed; with
+ *  `mirror`, a complete run's locked copies also go there. Both places keep `days` of copies. */
+export function backup({ out, targets, lock = null, mirror = null, days = KEEP_DAYS, date = new Date() }) {
   const made = makeRunFolder(out, date);
   if (made.error) {
     say("backup_refused", { msg: made.error });
@@ -353,15 +493,37 @@ export function backup({ out, targets, keep = 30, date = new Date() }) {
       say("store_failed", { store, msg: r.error });
       continue;
     }
+    if (lock) {
+      const l = lockFile(join(made.dir, `${store}.sql`), lock);
+      if (l.error) {
+        ok = false;
+        rmSync(join(made.dir, `${store}.sql`), { force: true });
+        say("store_failed", { store, msg: l.error });
+        continue;
+      }
+      r.locked = true;
+    }
     manifest.stores[store] = r;
     say("store_ok", { store, bytes: r.bytes, ...Object.fromEntries(Object.entries(r.counts).map(([t, n]) => [`rows.${t}`, n])) });
   }
   manifest.ok = ok;
   writeFileSync(join(made.dir, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n", { mode: 0o600 });
-  if (ok) {
-    for (const old of runsToPrune(readdirSync(out), keep)) {
-      rmSync(join(out, old), { recursive: true, force: true });
-      say("pruned", { run: old });
+  if (lock) {
+    // Copies made before locking began are locked too, so no plain copy outlives this run.
+    for (const { run } of runsIn(out)) {
+      const l = lockRun(join(out, run), lock);
+      if (l.error) say("lock_old_failed", { run, msg: l.error });
+    }
+  }
+  if (ok) pruneOld(out, days, date.getTime());
+  if (ok && mirror) {
+    const m = mirrorRun(made.dir, mirror);
+    if (m.error) {
+      ok = false;
+      say("mirror_failed", { msg: m.error });
+    } else {
+      pruneOld(mirror, days, date.getTime());
+      say("mirror_ok", { run: runName(date) });
     }
   }
   say(ok ? "backup_ok" : "backup_failed", { run: runName(date) });
@@ -419,9 +581,14 @@ function drillList(work) {
     if (!sql("drill_source", "-c", MADE_UP_PEOPLE)) return { error: "could not add the made-up rows" };
     const address = `postgresql://postgres:drill@127.0.0.1:${port}/drill_source`;
     const out = join(work, "copies");
-    if (!backup({ out, targets: { list: { address } }, keep: 30 })) return { error: "the copy failed" };
+    const keys = makeKeys(work, { passphrase: false });
+    if (keys.error) return keys;
+    if (!backup({ out, targets: { list: { address } }, lock: keys.lock })) return { error: "the copy failed" };
     const runDir = join(out, readdirSync(out).filter((n) => RUN.test(n)).sort().pop());
-    if (!sql("drill_restore", "-f", join(runDir, "list.sql"))) return { error: "the copy did not load into the empty database" };
+    if (existsSync(join(runDir, "list.sql"))) return { error: "a plain copy was left beside the locked one" };
+    const opened = openRun(runDir, keys.unlock, work);
+    if (opened.error) return opened;
+    if (!sql("drill_restore", "-f", join(work, "list.sql"))) return { error: "the copy did not load into the empty database" };
     const c = spawnSync(psql, ["-X", "-A", "-t", "-d", "drill_restore", "-c", "select json_build_object('notify.people', (select count(*) from notify.people), 'notify.server_keys', (select count(*) from notify.server_keys))"], { env, encoding: "utf8" });
     const restored = JSON.parse(c.stdout.trim());
     const copied = JSON.parse(readFileSync(join(runDir, "manifest.json"), "utf8")).stores.list.counts;
@@ -455,11 +622,15 @@ function drillAccounts(work, given) {
   if (!run("wrangler", ["d1", "migrations", "apply", "drill-accounts", "--local", "--config", config], opts)) return { error: "the accounts migrations did not apply" };
   if (!run("wrangler", ["d1", "execute", "drill-accounts", "--local", "--config", config, "--command", MADE_UP_ACCOUNTS], opts)) return { error: "could not add the made-up rows" };
   const out = join(work, "copies-accounts");
-  if (!backup({ out, targets: { accounts: { name: "drill-accounts", where: "local", config } }, keep: 30 })) return { error: "the copy failed" };
+  const keys = makeKeys(here, { passphrase: false });
+  if (keys.error) return keys;
+  if (!backup({ out, targets: { accounts: { name: "drill-accounts", where: "local", config } }, lock: keys.lock })) return { error: "the copy failed" };
   const runDir = join(out, readdirSync(out).filter((n) => RUN.test(n)).sort().pop());
+  const opened = openRun(runDir, keys.unlock, here);
+  if (opened.error) return opened;
   const db = join(work, "restored.db");
   const files = readdirSync(migrations).filter((n) => n.endsWith(".sql")).sort();
-  const reads = [...files.map((f) => `.read ${join(migrations, f)}`), `.read ${join(runDir, "accounts.sql")}`];
+  const reads = [...files.map((f) => `.read ${join(migrations, f)}`), `.read ${join(here, "accounts.sql")}`];
   if (!run("sqlite3", ["-bail", db, ...reads])) return { error: "the copy did not load into the empty database" };
   const c = spawnSync("sqlite3", [db, "select json_object('accounts', (select count(*) from accounts), 'apple_tickets', (select count(*) from apple_tickets), 'marks_copies', (select count(*) from marks_copies), 'copy_number', (select number from marks_copies where account_id = 'drill-2'), 'sessions', (select count(*) from sessions))"], { encoding: "utf8" });
   const restored = JSON.parse(c.stdout.trim());
@@ -503,7 +674,7 @@ export function drill({ accountsMigrations: given } = {}) {
 const daysSince = (iso, now) => Math.floor((now - Date.parse(iso)) / 86400000);
 
 /** Plain lines about the last copy and drill, and whether either is older than `maxDays`. */
-export function statusLines({ manifest, drillAt, drillStores, now = Date.now(), maxDays = 2 }) {
+export function statusLines({ manifest, drillAt, drillStores, unlockAt = null, now = Date.now(), maxDays = 2 }) {
   const lines = [];
   let stale = false;
   if (!manifest) {
@@ -520,7 +691,25 @@ export function statusLines({ manifest, drillAt, drillStores, now = Date.now(), 
     const which = drillStores && drillStores.length ? `, for ${drillStores.join(" and ")}` : "";
     lines.push(`Last practised restore (made-up rows${which}): ${d} day${d === 1 ? "" : "s"} ago.`);
   }
+  if (!unlockAt) lines.push("A real copy has never been unlocked with the passphrase (make hifth-app-backup-open).");
+  else {
+    const d = daysSince(unlockAt, now);
+    lines.push(`Last real copy unlocked and checked: ${d} day${d === 1 ? "" : "s"} ago.`);
+  }
   return { lines, stale };
+}
+
+/** What a SessionStart hook prints: nothing when the copies are fresh, else the status and a
+ *  request to ask the owner, since the daily job runs unseen and only this says it stopped. */
+export function sessionNote({ stale, lines }) {
+  if (!stale) return "";
+  return [
+    "hifth backups need a look:",
+    ...lines.map((l) => `  - ${l}`),
+    "Ask the owner with AskUserQuestion at the start of this session: look into it now (read the ev= lines in",
+    "~/Library/Application Support/hifth-backups/daily.log, then make hifth-app-backup-daily), or later,",
+    "in which case readers' data has no copy newer than the one above.",
+  ].join("\n");
 }
 
 function status(argv) {
@@ -534,7 +723,21 @@ function status(argv) {
   } catch {
     drillAt = null; // no practice yet, or the file is unreadable: the status says "never"
   }
-  const { lines, stale } = statusLines({ manifest: lastManifest(out), drillAt, drillStores, maxDays });
+  let unlockAt = null;
+  try {
+    ({ at: unlockAt } = JSON.parse(readFileSync(join(BACKUP_HOME, "last-unlock.json"), "utf8")));
+  } catch {
+    unlockAt = null; // never unlocked: the status says so
+  }
+  const { lines, stale } = statusLines({ manifest: lastManifest(out), drillAt, drillStores, unlockAt, maxDays });
+  if (argv.includes("--session-start")) {
+    // Only on the laptop that keeps the copies; elsewhere there is nothing to be stale.
+    if (existsSync(BACKUP_HOME)) {
+      const note = sessionNote({ stale, lines });
+      if (note) console.log(note);
+    }
+    return true;
+  }
   for (const l of lines) console.log(l);
   return !stale;
 }
@@ -558,17 +761,80 @@ function realTargets() {
   return targets;
 }
 
+/** Just the stores named by --only (comma-separated), so a push copies the store it is about to change. */
+export function pickTargets(targets, only) {
+  if (!only) return targets;
+  const picked = {};
+  for (const name of only.split(",")) {
+    if (!(name in targets)) throw new Error(`no store named ${name}; the stores are ${Object.keys(targets).join(", ")}`);
+    picked[name] = targets[name];
+  }
+  return picked;
+}
+
+/** The owner's one-time step: make the key pair, typing a passphrase, and put the locked unlock
+ *  half in LastPass. Never overwrites a pair that exists: copies locked to it would be lost. */
+function key() {
+  if (existsSync(LOCK) || existsSync(UNLOCK)) {
+    say("key_exists", { msg: "a key pair is already there; copies locked to it need it, so it is never replaced here" });
+    return false;
+  }
+  mkdirSync(BACKUP_HOME, { recursive: true, mode: 0o700 });
+  console.log("openssl now asks for a passphrase twice. Save the same passphrase in LastPass as 'hifth backup passphrase'.");
+  const keys = makeKeys(BACKUP_HOME, { passphrase: true });
+  if (keys.error) {
+    say("key_failed", { msg: keys.error });
+    return false;
+  }
+  const lp = spawnSync("lpass", ["add", "--non-interactive", "--notes", "hifth backup unlock key"], { input: readFileSync(UNLOCK, "utf8"), encoding: "utf8" });
+  if (lp.status !== 0) say("key_lastpass_failed", { msg: "sign in with lpass login, then put unlock-key.pem in LastPass as 'hifth backup unlock key' by hand" });
+  else say("key_ok", { msg: "lock and unlock halves made; the unlock half is in LastPass, locked with your passphrase" });
+  return true;
+}
+
+/** The owner's check that a real copy opens: unlock the newest complete run into a folder that is
+ *  deleted straight after, compare each copy with what was checked, and stamp the date. */
+function openNewest(argv) {
+  const out = valueOf(argv, "--out") || COPIES;
+  const unlock = valueOf(argv, "--key") || UNLOCK;
+  const newest = runsIn(out).filter((r) => r.ok).map((r) => r.run).sort().pop();
+  if (!newest) {
+    say("open_failed", { msg: "no complete copy to open" });
+    return false;
+  }
+  const into = mkdtempSync(join(tmpdir(), "hifth-backup-open-"));
+  try {
+    const r = openRun(join(out, newest), unlock, into);
+    if (r.error) {
+      say("open_failed", { run: newest, msg: r.error });
+      return false;
+    }
+    writeFileSync(join(BACKUP_HOME, "last-unlock.json"), JSON.stringify({ at: new Date().toISOString(), run: newest }) + "\n", { mode: 0o600 });
+    say("open_ok", { run: newest, stores: r.opened.join("+") });
+    return true;
+  } finally {
+    rmSync(into, { recursive: true, force: true });
+  }
+}
+
 function main(argv) {
   const cmd = argv[0];
+  if (cmd === "key") return key();
+  if (cmd === "open") return openNewest(argv);
   if (cmd === "drill") return drill({ accountsMigrations: valueOf(argv, "--accounts-migrations") });
   if (cmd === "status") return status(argv);
   if (cmd === "run") {
     const out = valueOf(argv, "--out") || COPIES;
-    const targets = realTargets();
+    const targets = pickTargets(realTargets(), valueOf(argv, "--only"));
     if (!Object.keys(targets).length) return false;
-    return backup({ out: resolve(out), targets, keep: Number(valueOf(argv, "--keep") || 30) });
+    if (!existsSync(LOCK)) {
+      say("backup_refused", { msg: "no lock key yet; copies are kept locked (owner, 2026-12-08). Make the key once with make hifth-app-backup-key" });
+      return false;
+    }
+    const mirror = argv.includes("--mirror") ? MIRROR : null;
+    return backup({ out: resolve(out), targets, lock: LOCK, mirror });
   }
-  console.log("usage: backup-reader-data.mjs run [--out <folder>] [--keep 30] | drill [--accounts-migrations <folder>] | status [--out <folder>] [--max-days 2]");
+  console.log("usage: backup-reader-data.mjs run [--out <folder>] [--only list,accounts] [--mirror] | key | open [--key <file>] | drill [--accounts-migrations <folder>] | status [--out <folder>] [--max-days 2]");
   return false;
 }
 
