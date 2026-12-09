@@ -7821,11 +7821,11 @@
         "file": "docs/design/app-store-launch.md",
         "item": "㉘"
       },
-      "status": "open",
+      "status": "done",
       "severity": "risk",
       "owner": "agent",
       "launch": true,
-      "note": "A backup on a schedule kept off the database's own host, a message when one fails, and one restore into a scratch database with its rows counted. Built 2026-11-19: the copy, its checks and a practised restore on made-up rows (make hifth-app-backup-drill). First real copies 2026-12-08. The owner chose daily, locked, kept 30 days, on the laptop and in iCloud (2026-12-08), built the same day. Open until the owner makes the key (make hifth-app-backup-key), the daily job is switched on and its first run checked, and one real copy is unlocked (make hifth-app-backup-open); no passphrase (owner, 2026-12-09)."
+      "note": "A backup on a schedule kept off the database's own host, a message when one fails, and one restore into a scratch database with its rows counted. Built 2026-11-19: the copy, its checks and a practised restore on made-up rows (make hifth-app-backup-drill). First real copies 2026-12-08. The owner chose daily, locked, kept 30 days, on the laptop and in iCloud (2026-12-08), built the same day. Done 2026-12-09: the owner made the key (no passphrase, the owner's call that day); the daily job's first run made a locked copy of both stores on the laptop and in iCloud, and that copy unlocked and matched its checksums (make hifth-app-backup-open). A copy over two days old is asked about at session start."
     },
     {
       "id": "launch-app-privacy-policy",

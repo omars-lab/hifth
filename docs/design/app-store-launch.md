@@ -437,7 +437,7 @@ Apple requires it for any app with accounts, and the deletion must also cancel t
 stored with it, cancels the Apple sign-in, and says when it is done; and a place to see what is
 stored. Waits on ㉖.
 
-### ㉘ Nothing that holds reader data is backed up, and no restore has been tried · **open**
+### ㉘ Nothing that holds reader data is backed up, and no restore has been tried · **done**
 
 *What would answer it:* a backup on a schedule, kept off the database's own host, a message when
 one fails, and a restore into a scratch database with its rows counted.
@@ -469,10 +469,8 @@ are removed once locked, and only locked ones reach iCloud. The practice restore
 unlocks too, and checks each unlocked copy against the fingerprint taken before locking. A
 session-start check asks when the last copy is over two days old.
 
-Left, and waiting on the owner:
-- making the key pair once (`make hifth-app-backup-key`, in their own terminal);
-- then the job is switched on (`make hifth-app-backup-install`) and its first run checked;
-- unlocking one real copy (`make hifth-app-backup-open`).
+Finished 2026-12-09: the owner made the key; the daily job's first run put a locked copy of both
+stores on the laptop and in iCloud; and that real copy unlocked and matched its checksums.
 
 ### ㉙ The apps have no privacy policy of their own · **fixed**
 
