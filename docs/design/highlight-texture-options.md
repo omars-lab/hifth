@@ -10,7 +10,7 @@ back to the sources behind every claim a recommendation rests on, reproduced the
 findings in Chromium and WebKit, re-measured every option with one method, and confirmed the
 one app-today defect in the real app. The two researcher pages are the independent passes this
 was built from; they stay as the record. The one page to open is on the site at
-<https://blog.bytesofpurpose.com/hifth/docs/design/highlight-texture-options.html> and checked in
+<https://design.hifth.app/docs/design/highlight-texture-options.html> and checked in
 beside this file; the decision itself is written up in
 [the decision record](../decisions/highlight-texture.md).*
 

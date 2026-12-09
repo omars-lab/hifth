@@ -2,7 +2,7 @@
 
 *Asked 2026-11-20 by the launch loop, for the owner. The pictures are the real app on a computer, with a few lines of style laid over it for each way; nothing in the app has changed yet.*
 
-*This note is the record. Its page is [tajweed-mark-contrast-options.html](tajweed-mark-contrast-options.html), on the site at <https://blog.bytesofpurpose.com/hifth/docs/design/tajweed-mark-contrast-options.html>, rebuilt from this note by `scripts/build-design-note.mjs`. The pictures are remade by `tajweed-mark-contrast-options/shoot.mjs`.*
+*This note is the record. Its page is [tajweed-mark-contrast-options.html](tajweed-mark-contrast-options.html), on the site at <https://design.hifth.app/docs/design/tajweed-mark-contrast-options.html>, rebuilt from this note by `scripts/build-design-note.mjs`. The pictures are remade by `tajweed-mark-contrast-options/shoot.mjs`.*
 
 > [!tip] Short version
 > **What differs:** each tajweed-rule button in the mistake picker starts with a small letter in that rule's colour. Four of the seven letters are too faint to read comfortably on the button's paper colour. The ways differ in whether the page's tajweed colours change too.

@@ -9,7 +9,7 @@ force it. The losing options B and C stay drawn below, because they are the reas
 was a choice, and the reopening test is what would bring them back.*
 
 **The picture — and a thing you can compare:**
-<https://blog.bytesofpurpose.com/hifth/docs/design/graduation-losers-options.html> —
+<https://design.hifth.app/docs/design/graduation-losers-options.html> —
 [`graduation-losers-options.html`](../design/graduation-losers-options.html), checked in and
 rebuilt by `scripts/build-graduation-options.mjs`. The address is the page's own on the app's
 site, so it is public the day the page is merged. It draws each policy as the shape it would

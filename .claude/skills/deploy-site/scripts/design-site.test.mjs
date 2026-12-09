@@ -105,3 +105,10 @@ test("the live check passes only when every page answers", async () => {
   assert.equal(await verifyDesignSite({ pages, fetch: fetchSome, say: out2.say }), false);
   assert.match(out2.text(), /b\.html.*404/);
 });
+
+test("the live check fails a page Cloudflare rewrote to add its counting script", async () => {
+  const fetchBeacon = async () => ({ ok: true, status: 200, text: async () => '<script src="https://static.cloudflareinsights.com/beacon.min.js"></script>' });
+  const out = said();
+  assert.equal(await verifyDesignSite({ pages: ["docs/"], fetch: fetchBeacon, say: out.say }), false);
+  assert.match(out.text(), /counting script/);
+});

@@ -55,6 +55,9 @@ test("the design site, staged on its own, carries every file its pages link to",
     walk(".");
     assert.deepEqual(missing.slice(0, 20), [], `${missing.length} link(s) lead nowhere on the design site`);
     assert.match(readFileSync(join(out, "docs/index.html"), "utf8"), /href="https:\/\/hifth\.app\/read\/"/, "the front door's way back leads to the app");
+    // Without no-transform Cloudflare rewrites each page to add its visitor-counting script,
+    // which hifth's privacy page promises we do not run (seen live on 2026-12-09).
+    assert.match(readFileSync(join(out, "_headers"), "utf8"), /^\/\*\n(?: {2}.*\n)* {2}Cache-Control: [^\n]*no-transform/m);
   } finally {
     rmSync(out, { recursive: true, force: true });
   }

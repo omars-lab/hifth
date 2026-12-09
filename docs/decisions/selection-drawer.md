@@ -25,7 +25,7 @@ quick tap opens a drawer for the word; a press-and-hold on the same word opens a
 verse; both are the same sheet rising from the bottom of the screen, on a phone and on a desktop
 alike. You decide it by doing it — the drawers are built live on the page.*
 
-**The picture:** <https://blog.bytesofpurpose.com/hifth/docs/design/selection-drawer.html> —
+**The picture:** <https://design.hifth.app/docs/design/selection-drawer.html> —
 `selection-drawer.html`, checked in and rebuilt by `scripts/build-selection-drawer.mjs` from page 7
 of the vendored print, its shipped word boxes, the shaped outlines of verse 2:38, and the app's
 design tokens. The address is the page's own on the app's site, so it is public the day the page is

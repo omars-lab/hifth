@@ -93,7 +93,7 @@ its 6 lines on the smallest phone (375 points tall), and the walk's picture show
 6.3-inch one. That was already so before this change. Those bars now step aside while the note
 stands beside the page (⑪ below, the backlog row `phone-side-foot-bars-cover-verse`). The two choices are the open decisions `phone-note-lead`
 and `phone-note-sideways`, drawn on
-[the options page](https://blog.bytesofpurpose.com/hifth/docs/design/phone-note-options.html)
+[the options page](https://design.hifth.app/docs/design/phone-note-options.html)
 and argued in [the decision record](../decisions/phone-note.md).
 
 ### ④ Install it on the owner's own iPhone with the paid team · **blocked**

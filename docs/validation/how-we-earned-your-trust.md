@@ -2,7 +2,7 @@
 
 The reader-facing page is [`how-we-earned-your-trust.html`](./how-we-earned-your-trust.html),
 served on the site at
-`https://blog.bytesofpurpose.com/hifth/docs/validation/how-we-earned-your-trust.html`.
+`https://design.hifth.app/docs/validation/how-we-earned-your-trust.html`.
 That page carries no file names, no item numbers, and no internal vocabulary — it is written
 for a hafiz who has never opened this repository. This record is the other half: where the
 numbers on that page come from, which register owns each one, and the mermaid source for the

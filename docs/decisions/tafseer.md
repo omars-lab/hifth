@@ -9,7 +9,7 @@ every verse** beside it — starting there, and importing our own texts only if 
 necessary. The options and reasoning below stand as they were when the choice was made; the
 decision and its specifics are gathered at the end.*
 
-**The picture:** <https://blog.bytesofpurpose.com/hifth/docs/design/tafseer-options.html> —
+**The picture:** <https://design.hifth.app/docs/design/tafseer-options.html> —
 `tafseer-options.html`, checked in and rebuilt by `scripts/build-tafseer-options.mjs` from
 pages 7 and 8 of the vendored print, the hop data for surah 2, the sheet's own stylesheet
 and the app's design tokens. The address is the page's own on the app's site, so it is

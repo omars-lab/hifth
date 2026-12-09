@@ -157,6 +157,13 @@ if (STANDALONE)
     mkdirSync(dirname(to), { recursive: true });
     copyFileSync(join(ROOT, file), to);
   }
+if (STANDALONE)
+  // The design site's own header rules. no-transform keeps Cloudflare from rewriting each page
+  // to add its visitor-counting script, which hifth's privacy page promises we do not run.
+  writeFileSync(
+    join(DIST, "_headers"),
+    "/*\n  Cache-Control: no-cache, no-transform\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: SAMEORIGIN\n  Referrer-Policy: strict-origin-when-cross-origin\n",
+  );
 for (const file of copies) {
   mkdirSync(dirname(join(DIST, file)), { recursive: true });
   copyFileSync(join(ROOT, file), join(DIST, file));

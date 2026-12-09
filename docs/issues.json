@@ -6977,12 +6977,12 @@
         "file": "docs/design/hifth-app-site.md",
         "item": "⑬"
       },
-      "status": "open",
+      "status": "done",
       "severity": "question",
       "owner": "agent",
       "feature": "hifth-app-site",
       "useCase": "refuse-a-doc-that-points-at-nothing",
-      "note": "Move the design pages from the old address to hifth.app; every decision link and the decision check's site address change with them. 2026-12-09: no longer blocked (hifth.app's first release is done). The owner chose a site of their own on the hifth account, not a path inside hifth.app, since the release leaves design pages out on purpose. Work: a Cloudflare site sent from the laptop, its address kept in one place, and the decision check's site address and every decision link changed in the same step.",
+      "note": "Move the design pages from the old address to hifth.app; every decision link and the decision check's site address change with them. 2026-12-09: no longer blocked (hifth.app's first release is done). The owner chose a site of their own on the hifth account, not a path inside hifth.app, since the release leaves design pages out on purpose. Work: a Cloudflare site sent from the laptop, its address kept in one place, and the decision check's site address and every decision link changed in the same step. Done 2026-12-09: https://design.hifth.app/docs/ (Cloudflare project hifth-design; make design-site-setup, make design-site-publish), all 56 pages answer and none carries Cloudflare's counting script; 81 files' links and the decision check's address changed. The name design.hifth.app was ours to pick. Left for laptop-publish: links to Markdown records still open on GitHub.",
       "site": true
     },
     {

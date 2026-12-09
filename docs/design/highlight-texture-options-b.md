@@ -2,7 +2,7 @@
 
 *A decision record, open, from researcher B. The drawn page, with every shape, texture and
 stacking rule on the same real page of the print at phone width and three of them live, is on
-the site at <https://blog.bytesofpurpose.com/hifth/docs/design/highlight-texture-options-b.html>
+the site at <https://design.hifth.app/docs/design/highlight-texture-options-b.html>
 and checked in beside this file. The sources, and which ones I actually read, are in
 [the research notes](highlight-texture-research-b.md). Look at the page first, on a phone if you
 can.*

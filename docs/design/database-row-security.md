@@ -9,7 +9,7 @@ the live database.*
 > `row-security`; the owner's own part (step 4) is on the waiting list.
 
 *This note is the record. Its page is [database-row-security.html](database-row-security.html), on
-the site at <https://blog.bytesofpurpose.com/hifth/docs/design/database-row-security.html>, and it is
+the site at <https://design.hifth.app/docs/design/database-row-security.html>, and it is
 rebuilt from this note by `scripts/build-design-note.mjs`. It answers item ⑥ of
 [the Supabase move](supabase-move.md).*
 

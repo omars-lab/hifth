@@ -126,7 +126,7 @@ export function notePage(markdown, title, { mermaid = false } = {}) {
 function indexPage(list) {
   const row = (d) =>
     `<li><a href="${escape(d.href)}">${escape(d.title)}</a> <small>${d.kind === "note" ? "written note" : "page"} · ${new Date(d.mtime).toISOString().slice(0, 10)}</small></li>`;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Design pages</title><style>${NOTE_STYLE} li{margin:.3rem 0} small{opacity:.65}</style></head><body><main><h1>Design pages</h1><p>Every options page and written note, newest first. Served on this laptop only; the public copies are at blog.bytesofpurpose.com/hifth/docs/.</p><p><a href="/docs/">The design front door</a></p><ul>${list.map(row).join("")}</ul></main></body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Design pages</title><style>${NOTE_STYLE} li{margin:.3rem 0} small{opacity:.65}</style></head><body><main><h1>Design pages</h1><p>Every options page and written note, newest first. Served on this laptop only; the public copies are at design.hifth.app/docs/.</p><p><a href="/docs/">The design front door</a></p><ul>${list.map(row).join("")}</ul></main></body></html>`;
 }
 
 function mermaidFile() {

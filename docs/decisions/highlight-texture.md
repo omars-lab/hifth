@@ -18,7 +18,7 @@ differed and which side the evidence took is laid out claim by claim in
 It is drawn on a real page of the print — page 42, the Throne Verse inside the passage around
 it — at the size a phone shows it, with the differences that only show in motion mounted live:
 
-- **The picture, on the site:** <https://blog.bytesofpurpose.com/hifth/docs/design/highlight-texture-options.html>
+- **The picture, on the site:** <https://design.hifth.app/docs/design/highlight-texture-options.html>
 - **The same page, checked in:** [`docs/design/highlight-texture-options.html`](../design/highlight-texture-options.html), rebuilt by [`scripts/build-highlight-texture-options.mjs`](../../scripts/build-highlight-texture-options.mjs) from page 42's shipped verse and word boxes, its outlined print, the app's own pen and its colours; the pictures the record embeds are cut from it by [`scripts/shoot-highlight-texture-options.mjs`](../../scripts/shoot-highlight-texture-options.mjs).
 
 ## A few words, defined once

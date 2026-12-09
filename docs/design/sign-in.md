@@ -342,7 +342,7 @@ The checker re-opened the sources behind every claim that would change the recom
 
 ## Open questions, and what would answer each
 
-These are tracked in the issue register, one row each, the way the sharing page's questions are. ①, ② and ③ are also rows in the decision register, and ② and ③ are drawn, one picture per option, on the options page ([sign-in-options.md](sign-in-options.md), served as [sign-in-options.html](sign-in-options.html), and on the site at <https://blog.bytesofpurpose.com/hifth/docs/design/sign-in-options.html>).
+These are tracked in the issue register, one row each, the way the sharing page's questions are. ①, ② and ③ are also rows in the decision register, and ② and ③ are drawn, one picture per option, on the options page ([sign-in-options.md](sign-in-options.md), served as [sign-in-options.html](sign-in-options.html), and on the site at <https://design.hifth.app/docs/design/sign-in-options.html>).
 
 ### ① What should sign-in unlock first? · **answered**
 

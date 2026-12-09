@@ -6,7 +6,7 @@ is sign-in: the reader's map then lives in their own cloud file, following the
 [storage model](storage-model.md) the bookmarks and the notes also take. The options and
 reasoning below stand as drawn; the decision is gathered at the end.*
 
-**The picture:** <https://blog.bytesofpurpose.com/hifth/docs/design/confusion-map-export.html> (an earlier copy on another host: <https://claude.ai/code/artifact/1d9c4cff-f0a5-4aa3-a70b-2717f0814b1a>) — the three
+**The picture:** <https://design.hifth.app/docs/design/confusion-map-export.html> (an earlier copy on another host: <https://claude.ai/code/artifact/1d9c4cff-f0a5-4aa3-a70b-2717f0814b1a>) — the three
 options drawn at phone size, on a sample map that carries verse references only and no scripture.
 Checked in as `confusion-map-export.html`, rebuilt by `scripts/build-confusion-export-options.mjs`
 from the committed data beside it.

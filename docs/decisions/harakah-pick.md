@@ -35,7 +35,7 @@ itself, checked by eye ([letter-parts](letter-parts.md)).
 behind one shared shape (`packages/core/src/decision-options/harakah-pick.ts`, `OptionA` to
 `OptionC`), and the page runs that very code.*
 
-**The picture:** <https://blog.bytesofpurpose.com/hifth/docs/design/harakah-pick-options.html> —
+**The picture:** <https://design.hifth.app/docs/design/harakah-pick-options.html> —
 `harakah-pick-options.html`, checked in and rebuilt by `scripts/build-harakah-pick-options.mjs`
 from page 7 of the vendored print, its shipped word boxes, the per-mark ink positions, and the
 app's design tokens. The address is the page's own on the app's site, so it is public the day

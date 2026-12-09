@@ -6,7 +6,7 @@ bar does not fit a phone. Three ways of fitting it were built into the app and m
 the decision page, and the owner chose by holding each. C is what the app shows; A and B stay
 on the page, still tryable, as the rule on losing options asks.*
 
-**The page:** <https://blog.bytesofpurpose.com/hifth/docs/design/phone-toolbar-options.html> —
+**The page:** <https://design.hifth.app/docs/design/phone-toolbar-options.html> —
 `phone-toolbar-options.html`, checked in and rebuilt by `scripts/build-phone-toolbar-options.mjs`.
 It draws nothing: it mounts the real app three times at phone size, one layout each, picked by
 `?phonebar=a|b|c` in the app's address. It carries no Qur'an text.

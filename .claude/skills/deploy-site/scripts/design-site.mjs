@@ -137,9 +137,11 @@ export async function verifyDesignSite({ pages, site = `https://${DESIGN_HOST}`,
   for (const p of pages) {
     const r = await fetch(`${site}/${p}`, { redirect: "follow" });
     if (!r.ok) bad.push(`${p} (${r.status})`);
+    // Cloudflare adds its counting script unless the page says no-transform (_headers).
+    else if ((await r.text()).includes("cloudflareinsights")) bad.push(`${p} (carries Cloudflare's counting script)`);
   }
   if (bad.length) {
-    say(`✗ ${bad.length} of ${pages.length} page(s) do not answer on ${site}:`);
+    say(`✗ ${bad.length} of ${pages.length} page(s) do not answer cleanly on ${site}:`);
     for (const b of bad) say(`    ${b}`);
     return false;
   }
@@ -174,7 +176,7 @@ async function publish(given) {
   }
   const { out, commit } = assemble(given);
   log("design_site_upload_start", `project=${DESIGN_PROJECT}`);
-  const r = spawnSync("wrangler", ["pages", "deploy", out, "--project-name", DESIGN_PROJECT, "--branch", "main", "--commit-hash", commit, "--commit-dirty=false"], { stdio: "inherit" });
+  const r = spawnSync("wrangler", ["pages", "deploy", out, "--project-name", DESIGN_PROJECT, "--branch", "main", "--commit-hash", commit, "--commit-dirty=false"], { cwd: dirname(out), stdio: "inherit" });
   log("design_site_upload_done", `status=${r.status}`);
   if (r.status !== 0) {
     console.log("✗ the upload failed; the live design site is unchanged.");

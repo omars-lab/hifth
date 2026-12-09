@@ -8,7 +8,7 @@ page now moves the verse up clear of the tray, the way it does for the commentar
 browser test holds it there. C is what the app shows; A and B stay on the decision page, still
 tryable by their address, as the rule on losing options asks.*
 
-**The page:** <https://blog.bytesofpurpose.com/hifth/docs/design/share-sheet-options.html> —
+**The page:** <https://design.hifth.app/docs/design/share-sheet-options.html> —
 `share-sheet-options.html`, checked in and rebuilt by `scripts/build-share-sheet-options.mjs`.
 It draws nothing: it mounts the real app three times at phone size, one shape each, picked by
 `?share=a|b|c` in the app's address. It carries no Qur'an text.

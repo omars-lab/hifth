@@ -167,7 +167,7 @@ ${gallery}
     cost — the full reasoning is on the decision page:
     <a href="similar-ayah-enrichment.html">similar-ayah-enrichment.html</a>.</p>
     <p>This page's address on the site:
-    <a href="https://blog.bytesofpurpose.com/hifth/docs/design/verse-twins.html">blog.bytesofpurpose.com/hifth/docs/design/verse-twins.html</a></p>
+    <a href="https://design.hifth.app/docs/design/verse-twins.html">design.hifth.app/docs/design/verse-twins.html</a></p>
   </footer>
 </main>
 </body>

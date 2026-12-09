@@ -78,7 +78,10 @@ it is the owner's other site. That is the owner's call.
 
 **Decided 2026-12-09 (owner): a site of their own on the hifth account.** Old links to design
 pages will break, so the decision check's site address and every decision link change in the
-same step. Backlog row `design-pages-to-hifth-app`.
+same step. Backlog row `design-pages-to-hifth-app`. **Done 2026-12-09:** the pages are at
+https://design.hifth.app/docs/, sent with `make design-site-publish`. Left for this plan: the
+pages' links to Markdown records open on GitHub, so before the repo goes private those records
+need rendering onto the design site too.
 
 ## Where does each release's source go?
 

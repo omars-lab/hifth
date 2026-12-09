@@ -217,11 +217,13 @@ project, and a gate that failed for having one would be switched off inside a we
 ## Every design is public
 
 The second tenet, and the reason the first one can be held to. A page drawn to decide
-something is served from the app's own site, at the same path it has in this repository, from
-the moment it is merged: `docs/design/page-bar-options.html` in the tree is
-`https://blog.bytesofpurpose.com/hifth/docs/design/page-bar-options.html` on the web, and the
-front door to all of them is `https://blog.bytesofpurpose.com/hifth/docs/`. The build stages
-them and the app's colophon links them. Publishing a design is a merge to main and nothing else.
+something is served from the design pages' own site, at the same path it has in this
+repository: `docs/design/page-bar-options.html` in the tree is
+`https://design.hifth.app/docs/design/page-bar-options.html` on the web, and the
+front door to all of them is `https://design.hifth.app/docs/`. Publishing a design is merging
+it, then `make design-site-publish` from main, which uploads every page and checks each one
+answers. (Until 2026-12-09 the pages rode along with the app on blog.bytesofpurpose.com/hifth,
+which keeps a copy until GitHub's publish job is switched off.)
 
 So **a page that only exists as a link on some other host is not published; it is lost
 slowly.** A copy put elsewhere for a conversation is fine, and `docs/artifacts.json` lists

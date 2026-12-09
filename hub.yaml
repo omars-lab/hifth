@@ -45,7 +45,7 @@ hubs:
     fallback: local
     local: { runner: hifth-preview, path: /docs/ }   # the build stages docs/; the dev server on 7122 does not
     published:
-      url: https://blog.bytesofpurpose.com/hifth/docs/
+      url: https://design.hifth.app/docs/
       host: github-pages
   - id: hifth-intent
     name: What the work in Hifth is for

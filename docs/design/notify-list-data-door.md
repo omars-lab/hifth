@@ -328,5 +328,5 @@ not lean on the door's default.
 
 The full write-up of what went wrong is `docs/issues/notify-list-data-door.md`. This note's page is
 [notify-list-data-door.html](notify-list-data-door.html), on the site at
-<https://blog.bytesofpurpose.com/hifth/docs/design/notify-list-data-door.html>. It is built by
+<https://design.hifth.app/docs/design/notify-list-data-door.html>. It is built by
 `scripts/build-note-pages.mjs` from this note.

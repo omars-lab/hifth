@@ -2,7 +2,7 @@
 
 *Drawn 2026-11-17 for the owner, from the sign-in page ([sign-in.md](sign-in.md)), which holds the research, the sources and the full tables. This page draws the two choices that were still open, so they could be compared by eye; both were settled on 2026-11-18. Nothing here was built.*
 
-*This note is the record. Its page is [sign-in-options.html](sign-in-options.html), on the site at <https://blog.bytesofpurpose.com/hifth/docs/design/sign-in-options.html>, and it is rebuilt from this note by `scripts/build-design-note.mjs`.*
+*This note is the record. Its page is [sign-in-options.html](sign-in-options.html), on the site at <https://design.hifth.app/docs/design/sign-in-options.html>, and it is rebuilt from this note by `scripts/build-design-note.mjs`.*
 
 > [!tip] Short version
 > **Already settled (2026-11-17):** the first thing sign-in unlocks is one button, "Keep a copy of my marks on hifth.app", so a reader's marks follow them from the iPad to Firefox and a phone.

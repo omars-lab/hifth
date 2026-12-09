@@ -17,7 +17,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { makeFixture, dropFixture, runGate, fixtureEnv } from "./gate-fixture.mjs";
 
-const SITE = "https://blog.bytesofpurpose.com/hifth";
+const SITE = "https://design.hifth.app";
 const PAGE = "docs/design/page-bar-options.html";
 const BUILDER = "scripts/build-page-bar-options.mjs";
 const RECORD = "docs/decisions/page-bar.md";

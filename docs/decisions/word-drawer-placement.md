@@ -6,7 +6,7 @@ Chosen over the recommendation (C): keeping the tapped word and its full-size co
 more than the lines at the top it hides. A stays as the drawer's usual place; C's short row was never
 built into the app, so there is nothing of it to delete.
 
-Asked 2026-09-26. The live page: [where the word drawer stands](https://blog.bytesofpurpose.com/hifth/docs/design/word-drawer-placement-options.html)
+Asked 2026-09-26. The live page: [where the word drawer stands](https://design.hifth.app/docs/design/word-drawer-placement-options.html)
 ([checked-in copy](../design/word-drawer-placement-options.html), rebuilt by `node scripts/build-word-drawer-placement.mjs`).
 
 ## What is being decided?

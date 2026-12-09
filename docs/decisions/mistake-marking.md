@@ -10,7 +10,7 @@ added** to the comment, the correction and the note to the developers. The optio
 below stand as drawn; the decision, the structural axis the options did not draw, and the new
 kind are gathered at the end.*
 
-**The picture:** <https://blog.bytesofpurpose.com/hifth/docs/design/mistake-marking-options.html> —
+**The picture:** <https://design.hifth.app/docs/design/mistake-marking-options.html> —
 `mistake-marking-options.html`, checked in and rebuilt by
 `scripts/build-mistake-marking-options.mjs` from page 7 of the vendored print, its shipped
 word and pause-mark boxes, the stage's zoom ladder and the app's design tokens. The address

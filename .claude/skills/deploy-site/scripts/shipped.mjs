@@ -58,8 +58,8 @@ const NEVER = [
   [/\.map$/, "a debug copy of the source code, which only a developer needs"],
   [/^shots\/[^/]*pitch/, "a picture from a pitch build, which can show The Study Quran's text and never goes on the public site"],
   [/(^|\/)pitch\//, "part of a pitch build, which holds The Study Quran's text and never goes on the public site"],
-  [/^read\/docs\//, "a design page; those stay at blog.bytesofpurpose.com/hifth/docs/"],
-  [/^docs\//, "a design page, added on this laptop only for the developer side bar; those stay at blog.bytesofpurpose.com/hifth/docs/"],
+  [/^read\/docs\//, "a design page; those stay at design.hifth.app/docs/"],
+  [/^docs\//, "a design page, added on this laptop only for the developer side bar; those stay at design.hifth.app/docs/"],
   [/^dev-hub\//, "the features page, copied in on this laptop only for the developer side bar"],
   [/^(functions|lib)\//, "the server's own code, which would be readable as a plain file"],
 ];

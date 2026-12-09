@@ -14,7 +14,7 @@ below stand as drawn; the decision is gathered at the end.*
 It is drawn on real ayahs of a real page, at the size a reader reads them, so the argument is
 about a picture anyone can open:
 
-- **The picture, on the site:** <https://blog.bytesofpurpose.com/hifth/docs/design/highlight-style-options.html>
+- **The picture, on the site:** <https://design.hifth.app/docs/design/highlight-style-options.html>
 - **The same page, checked in:** [`docs/design/highlight-style-options.html`](../design/highlight-style-options.html), rebuilt by [`scripts/build-highlight-style-options.mjs`](../../scripts/build-highlight-style-options.mjs) from page 7's shipped word boxes, its outlined print, and the app's own mark colours.
 
 ## A few words, defined once
