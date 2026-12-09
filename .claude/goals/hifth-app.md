@@ -155,7 +155,10 @@ off, a local stand-in) and does not drift to other goals while it waits.
    confirmed, and `make hifth-app-list-count` says 1 on the list, 0 waiting.
 4a. **Get the confirm email out of Junk** (`notify-mail-lands-in-junk`, ours): the first one
    landed in the owner's spam folder. Plan written 2026-12-07 (`docs/design/confirm-mail-inbox.md`);
-   a reply address and a "look in spam" line after the form are built, live from the next upload.
+   a reply address and a "look in spam" line after the form are live since the upload of
+   2026-12-08, and the old forwarding is out of SPF. Left: three test sign-ups and Google
+   Postmaster Tools (owner; adding Google's line is one step on our side), then a stricter DMARC
+   after 2027-01-06.
 5. **The daily clean-up job goes live** (`notify-list-keep-awake`): **deployed 2026-12-05.**
    **Done 2026-12-07:** the runs of 6 and 7 December finished (`make hifth-app-tidy-runs`).
 6. **Tell readers at the old address** (`carry-marks-switched-off`): **done 2026-12-03**, see
@@ -168,7 +171,8 @@ off, a local stand-in) and does not drift to other goals while it waits.
    record is **in since 2026-12-05**; the registrar's old mail servers came out of SPF on
    2026-12-08. **Done.**
 10. **A record of what each session is for** (`hifth-app-goal-page`, ours): the intent plugin
-   writes `.claude/data/intent/sessions.jsonl`, ids only, as chosen on 2026-11-12.
+   writes `.claude/data/intent/sessions.jsonl`, ids only, as chosen on 2026-11-12. **Done
+   2026-12-09:** the installed command wrote this session's line.
 11. **Cloudflare's own counting switch** (the owner's, optional): the pages refuse the script
    already. To stop Cloudflare adding it at all, add Web Analytics edit to the saved key, then
    `make hifth-app-site ARGS="--no-counting"`.
