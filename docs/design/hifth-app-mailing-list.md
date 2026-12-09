@@ -250,10 +250,11 @@ changes nothing.
 Done 2026-12-05: both pages also name Resend as the sender, from news.hifth.app, and say what it gets (`apps/landing/lib/pages.test.mjs`). Half done 2026-11-13: both pages name Supabase and say what a row holds. The sender is named once
 it is chosen.
 
-### ④ No mail-checking record (DMARC), and a leftover include in the sender record · **open**
+### ④ No mail-checking record (DMARC), and a leftover include in the sender record · **fixed**
 
-Answered by the owner adding a "watch only" DMARC record at the root and, once the registrar's
-forwarding is confirmed off, removing its include.
+The watch-only DMARC record went in on 2026-12-05. On 2026-12-08 the registrar's old forwarding
+came out of the sender record, which now lists only iCloud (hifth.app's mail is at Apple, so the
+forwarder sent nothing for us).
 
 ### ⑤ The form promises "Nothing else" · **fixed**
 

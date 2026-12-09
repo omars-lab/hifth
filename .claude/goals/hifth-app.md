@@ -165,8 +165,8 @@ off, a local stand-in) and does not drift to other goals while it waits.
 8. **Publish only from this laptop** (`laptop-publish`, ours, after 6). The design pages get a
    site of their own, GitHub's publish job goes off, and the repo can go private.
 9. **Mail records for hifth.app** (`hifth-app-dmarc-spf`, the owner's): the watch-only DMARC
-   record is **in since 2026-12-05**. Left: take the registrar's old mail servers out of SPF once
-   its forwarding is confirmed off.
+   record is **in since 2026-12-05**; the registrar's old mail servers came out of SPF on
+   2026-12-08. **Done.**
 10. **A record of what each session is for** (`hifth-app-goal-page`, ours): the intent plugin
    writes `.claude/data/intent/sessions.jsonl`, ids only, as chosen on 2026-11-12.
 11. **Cloudflare's own counting switch** (the owner's, optional): the pages refuse the script

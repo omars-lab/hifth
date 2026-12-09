@@ -13,6 +13,8 @@
  *                         hifth.app's pages (the automatic install is turned off, nothing deleted)
  *   --dmarc               add the watch-only mail record at _dmarc.hifth.app (p=none, reports to
  *                         hello@hifth.app); never a second one, and SPF and MX are left alone
+ *   --spf-tidy            take the old registrar's forwarding out of hifth.app's sender list (SPF),
+ *                         keeping the rest; one record edited in place, never a second
  *   --send NAME[,NAME…]   send these saved settings to the project as secrets (only the names in
  *                         SENDABLE, and only ones saved in the keys file)
  *
@@ -153,6 +155,50 @@ async function addDmarc({ env, fetch, say }) {
   return true;
 }
 
+/** The old registrar's mail forwarding. hifth.app's mail is iCloud, so it sends nothing for us. */
+export const SPF_LEFTOVER = "include:spf.efwd.registrar-servers.com";
+
+/**
+ * Take the old registrar's forwarding out of hifth.app's sender list (its SPF record), keeping
+ * every other part. The one record is edited in place; none is added or removed. No sender list,
+ * or two (receivers then ignore both), is shown and nothing is changed.
+ */
+async function tidySpf({ env, fetch, say }) {
+  const zones = await askZone(fetch, env, `/zones?name=${DOMAIN}&account.id=${env.CLOUDFLARE_ACCOUNT_ID}`);
+  const zone = zones.ok ? zones.body.result?.[0] : null;
+  if (!zone) {
+    say(`✗ Could not find ${DOMAIN}'s zone on this account (${zones.status}, ${errorsOf(zones.body)}). Nothing was changed.`);
+    return false;
+  }
+  const recs = await askZone(fetch, env, `/zones/${zone.id}/dns_records?type=TXT&name=${DOMAIN}`);
+  if (!recs.ok) {
+    say(`✗ Could not read ${DOMAIN}'s text records (${recs.status}, ${errorsOf(recs.body)}). Nothing was changed.`);
+    return false;
+  }
+  const unquote = (s) => String(s ?? "").trim().replace(/^"(.*)"$/s, "$1").trim();
+  const spf = (recs.body.result ?? []).filter((r) => r.name === DOMAIN && /^v=spf1(\s|$)/i.test(unquote(r.content)));
+  if (spf.length !== 1) {
+    for (const r of spf) say(`  ${DOMAIN} sender list: ${unquote(r.content)}`);
+    say(`✗ ${DOMAIN} has ${spf.length} sender lists (SPF), not one. Nothing was changed; fix it by hand in Cloudflare first.`);
+    return false;
+  }
+  const was = unquote(spf[0].content);
+  const parts = was.split(/\s+/);
+  if (!parts.includes(SPF_LEFTOVER)) {
+    say(`  ${DOMAIN} sender list: the old forwarding is already gone (${was})`);
+    return true;
+  }
+  const now = parts.filter((p) => p !== SPF_LEFTOVER).join(" ");
+  const put = await askZone(fetch, env, `/zones/${zone.id}/dns_records/${spf[0].id}`, "PATCH", { content: now });
+  if (!put.ok) {
+    say(`✗ Cloudflare would not change ${DOMAIN}'s sender list (${put.status}, ${errorsOf(put.body)}). Nothing was changed.`);
+    return false;
+  }
+  say(`  ${DOMAIN} sender list (SPF) was: ${was}`);
+  say(`  ${DOMAIN} sender list (SPF) now: ${now}`);
+  return true;
+}
+
 /**
  * Stop Cloudflare adding its visitor-counting script (Web Analytics) to hifth.app's pages. The
  * site's script rule blocks it anyway, so it only ever logged an error; and the privacy page
@@ -211,6 +257,7 @@ export async function siteSetup({
   point = false,
   noCounting = false,
   dmarc = false,
+  spfTidy = false,
   send = [],
 } = {}) {
   const missing = ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"].filter((k) => !env[k]);
@@ -263,6 +310,7 @@ export async function siteSetup({
   if (point) ok = (await pointDomain({ env, project, fetch, say })) && ok;
   if (noCounting) ok = (await stopCounting({ env, fetch, say })) && ok;
   if (dmarc) ok = (await addDmarc({ env, fetch, say })) && ok;
+  if (spfTidy) ok = (await tidySpf({ env, fetch, say })) && ok;
 
   if (send.length) {
     const env_vars = Object.fromEntries(send.map((n) => [n, { type: "secret_text", value: env[n] }]));
@@ -297,6 +345,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(dirname(proces
     point: args.includes("--point"),
     noCounting: args.includes("--no-counting"),
     dmarc: args.includes("--dmarc"),
+    spfTidy: args.includes("--spf-tidy"),
     send: sendList ? sendList.split(",").filter(Boolean) : [],
   });
   process.exit(ok ? 0 : 1);

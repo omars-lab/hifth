@@ -60,7 +60,7 @@ little, to people who asked for it, and by those people opening it and moving it
 <td>2</td>
 <td>Tell each new sign-up, on the page after the form: &quot;check spam if it does not arrive, and mark it not spam&quot;</td>
 <td>ours</td>
-<td>to build, in English and Arabic</td>
+<td><strong>done</strong> 2026-12-07, in English and Arabic, live from the next upload</td>
 </tr>
 <tr>
 <td>3</td>
@@ -70,15 +70,15 @@ little, to people who asked for it, and by those people opening it and moving it
 </tr>
 <tr>
 <td>4</td>
-<td>Send three test sign-ups, to fresh Gmail, Outlook and iCloud addresses, and note where each lands</td>
+<td>Send three test sign-ups, to a Gmail &quot;+&quot; address, an Outlook address and an iCloud Hide My Email address, and note where each lands; then press each email&#39;s leave link</td>
 <td>owner&#39;s addresses; we read the results</td>
-<td>waiting on step 1&#39;s upload</td>
+<td>waiting on the owner (uploaded 2026-12-08)</td>
 </tr>
 <tr>
 <td>5</td>
 <td>Remove the leftover line in hifth.app&#39;s sender list (the old registrar forwarding)</td>
-<td>owner, in Cloudflare&#39;s DNS</td>
-<td>waiting</td>
+<td>ours, on the owner&#39;s yes</td>
+<td><strong>done</strong> 2026-12-08</td>
 </tr>
 <tr>
 <td>6</td>
@@ -148,6 +148,23 @@ regularly, to people who expect it.</p>
 <a href="https://easydmarc.com/blog/google-yahoo-microsoft-icloud/">EasyDMARC: Google, Yahoo, Microsoft and iCloud rules</a>.</p>
 </details>
 
+<details><summary>Why not test with a forwarding subdomain on Cloudflare?</summary>
+
+<p>Asked 2026-12-08: set up a test subdomain with Cloudflare&#39;s free mail forwarding and sign up with it.</p>
+<ul>
+<li><strong>It cannot show where the big mail services put our email.</strong> Cloudflare takes the mail first,
+then re-sends it, so Gmail judges Cloudflare&#39;s forwarding, not our sending.</li>
+<li><strong>It risks hifth.app&#39;s own mail.</strong> Subdomains are added from the main domain&#39;s forwarding
+settings. Turning that on refuses while another provider&#39;s mail records exist (error 2008), and
+Cloudflare&#39;s way past it is &quot;move to Email Routing from another provider&quot;. hifth.app&#39;s mail is
+iCloud, which carries <a href="mailto:hello@hifth.app">hello@hifth.app</a>. Neither page says a subdomain can skip this (read 2026-12-08:
+<a href="https://developers.cloudflare.com/email-routing/setup/subdomains/">subdomains</a>,
+<a href="https://developers.cloudflare.com/email-routing/get-started/enable-email-routing/">turning it on</a>).</li>
+<li><strong>Catch-all rules work only on the main domain</strong>, so each test address would be set up by hand.</li>
+<li><strong>The ordinary way does both jobs.</strong> Gmail delivers <code>name+anything@gmail.com</code> to <code>name@gmail.com</code>,
+and iCloud&#39;s Hide My Email makes fresh addresses that land in iCloud. Each is a new address to
+our list, and each lands straight in a real provider, so step 4 shows real placement.</details></li>
+</ul>
 <details><summary>What this does not settle</summary>
 
 <ul>
