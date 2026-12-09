@@ -275,6 +275,42 @@ test("--spf-tidy refuses when there is no sender list, or two, and changes nothi
   }
 });
 
+// --google-verify adds the line Google Postmaster Tools hands out (google-site-verification=…) to
+// hifth.app's text records, so Google can see we own the domain and show the sender's standing.
+// It adds a record and never edits or removes one; the token is made up here.
+const GOOGLE_TOKEN = "Abc123_made-up-token-XYZ987abcdefghij";
+
+test("--google-verify adds Google's line to hifth.app and leaves the sender list alone", async () => {
+  const out = said();
+  const cf = zoneWith([{ type: "TXT", content: "v=spf1 include:icloud.com ~all" }]);
+  assert.equal(await siteSetup({ env: base, fetch: cf.fetch, say: out.say, googleVerify: `google-site-verification=${GOOGLE_TOKEN}`, account: ACCOUNT }), true);
+  const added = cf.recs.filter((r) => r.type === "TXT" && /google-site-verification/.test(r.content));
+  assert.equal(added.length, 1);
+  assert.equal(added[0].name, "hifth.app");
+  assert.equal(added[0].content, `google-site-verification=${GOOGLE_TOKEN}`);
+  assert.ok(cf.recs.some((r) => r.content === "v=spf1 include:icloud.com ~all"));
+  assert.equal(cf.calls.filter((c) => c.method === "DELETE" || c.method === "PATCH").length, 0);
+  assert.match(out.text(), /added/);
+});
+
+test("--google-verify takes the bare token too, and does nothing when the line is already there", async () => {
+  const out = said();
+  const cf = zoneWith([{ type: "TXT", content: `"google-site-verification=${GOOGLE_TOKEN}"` }]);
+  assert.equal(await siteSetup({ env: base, fetch: cf.fetch, say: out.say, googleVerify: GOOGLE_TOKEN, account: ACCOUNT }), true);
+  assert.equal(cf.calls.filter((c) => c.method !== "GET").length, 0);
+  assert.match(out.text(), /already there/);
+});
+
+test("--google-verify refuses a line that is not Google's shape, before any call to the zone", async () => {
+  for (const bad of ["", "v=spf1 -all", "google-site-verification=has spaces", "google-site-verification=a\"b"]) {
+    const out = said();
+    const cf = zoneWith([]);
+    assert.equal(await siteSetup({ env: base, fetch: cf.fetch, say: out.say, googleVerify: bad, account: ACCOUNT }), false);
+    assert.equal(cf.calls.filter((c) => c.url.includes("/zones")).length, 0);
+    assert.match(out.text(), /Nothing was changed/);
+  }
+});
+
 /** A stand-in for Cloudflare's visitor counting (Web Analytics): its list of sites, and updates. */
 function counting(sites) {
   const cf = cloudflare({ domains: [{ name: "hifth.app", status: "active" }] });
