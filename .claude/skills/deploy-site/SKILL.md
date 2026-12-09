@@ -324,7 +324,8 @@ laptop. Short version:
   the plain file, send the locked copy and the manifest to `Private/hifth/backups` in iCloud, and
   delete copies over 30 days old in both places, keeping the newest complete one whatever its age.
   It holds only the lock half, so it can make copies but never open one. Its log is
-  `~/Library/Application Support/hifth-backups/daily.log`.
+  `~/Library/Application Support/hifth-backups/daily.log`; a failed run also shows a Mac notice
+  ("hifth backup failed") the same day.
 - **A copy needs** `SUPABASE_LIST_BACKUP_URL` (the `list_backup` login) in the saved keys, and for
   accounts, the site's `wrangler.toml` naming the database.
 - **How old is the last copy?** `make hifth-app-backup-status`, which fails past two days. A

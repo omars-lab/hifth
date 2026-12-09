@@ -338,3 +338,21 @@ test("at session start the age check is silent when copies are fresh, and asks t
   assert.match(note, /AskUserQuestion/);
   assert.match(note, /daily\.log/);
 });
+
+test("the daily launcher shows a notice when the run fails, and stays quiet when it works", () => {
+  const launcher = new URL("./hifth-daily-backup", import.meta.url).pathname;
+  for (const [run, noticed] of [["false", true], ["true", false]]) {
+    const home = mkdtempSync(join(tmpdir(), "backup-test-"));
+    try {
+      const flag = join(home, "noticed");
+      const r = spawnSync("/bin/bash", [launcher], {
+        env: { ...process.env, HIFTH_BACKUP_HOME: home, HIFTH_BACKUP_RUN: run, HIFTH_BACKUP_NOTIFY: `touch ${flag}` },
+      });
+      assert.equal(r.status === 0, !noticed, "the launcher passes the run's own exit on");
+      assert.equal(existsSync(flag), noticed);
+      assert.equal(readFileSync(join(home, "daily.log"), "utf8").includes("ev=backup_notice_sent"), noticed);
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
+  }
+});
