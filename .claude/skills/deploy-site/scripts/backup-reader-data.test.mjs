@@ -234,10 +234,10 @@ test("the accounts copy uses wrangler's own sign-in, not a saved Cloudflare key"
 // ---------------------------------------------------------------------------------------------
 // Locked copies, a second place, and keeping 30 days (owner, 2026-12-08).
 
-/** A throwaway key pair with no passphrase, made the way make hifth-app-backup-key makes the real one. */
+/** A throwaway key pair, made the way make hifth-app-backup-key makes the real one. */
 function throwawayKeys(dir) {
   const { makeKeys } = backupModule;
-  return makeKeys(dir, { passphrase: false });
+  return makeKeys(dir);
 }
 const backupModule = await import("./backup-reader-data.mjs");
 
@@ -255,6 +255,20 @@ test("a locked copy reads as nothing without the key, and comes back byte for by
     const back = join(root, "back.sql");
     assert.equal(unlockFile(file + ".cms", keys.unlock, back).error, undefined);
     assert.equal(readFileSync(back, "utf8"), PG);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a key run that stops part way leaves no half pair to block the next try", () => {
+  const { makeKeys } = backupModule;
+  const root = mkdtempSync(join(tmpdir(), "backup-test-"));
+  try {
+    // A folder where the lock half should go makes openssl stop after writing the unlock half.
+    mkdirSync(join(root, "lock.pem"));
+    assert.ok(makeKeys(root).error);
+    assert.equal(existsSync(join(root, "unlock-key.pem")), false, "the half it made is gone");
+    assert.ok(existsSync(join(root, "lock.pem")), "what was there before is left alone");
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -323,4 +337,22 @@ test("at session start the age check is silent when copies are fresh, and asks t
   assert.match(note, /4 days ago/);
   assert.match(note, /AskUserQuestion/);
   assert.match(note, /daily\.log/);
+});
+
+test("the daily launcher shows a notice when the run fails, and stays quiet when it works", () => {
+  const launcher = new URL("./hifth-daily-backup", import.meta.url).pathname;
+  for (const [run, noticed] of [["false", true], ["true", false]]) {
+    const home = mkdtempSync(join(tmpdir(), "backup-test-"));
+    try {
+      const flag = join(home, "noticed");
+      const r = spawnSync("/bin/bash", [launcher], {
+        env: { ...process.env, HIFTH_BACKUP_HOME: home, HIFTH_BACKUP_RUN: run, HIFTH_BACKUP_NOTIFY: `touch ${flag}` },
+      });
+      assert.equal(r.status === 0, !noticed, "the launcher passes the run's own exit on");
+      assert.equal(existsSync(flag), noticed);
+      assert.equal(readFileSync(join(home, "daily.log"), "utf8").includes("ev=backup_notice_sent"), noticed);
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
+  }
 });

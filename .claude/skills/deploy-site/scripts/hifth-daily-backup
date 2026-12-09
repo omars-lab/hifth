@@ -6,6 +6,15 @@
 # wrangler's hifth sign-in is tied to. Its log is in the backup folder, ev= lines only.
 cd "$(dirname "$0")/../../../.." || exit 1
 export PATH="/opt/homebrew/bin:/opt/homebrew/opt/libpq/bin:$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
-LOG="$HOME/Library/Application Support/hifth-backups/daily.log"
+# A failed run shows a Mac notice the same day, so a failure is seen even when no Claude
+# session starts (the session-start check only speaks after two days). The two overrides are
+# for the launcher's own test: where the log goes, and what stands in for the run and notice.
+LOG="${HIFTH_BACKUP_HOME:-$HOME/Library/Application Support/hifth-backups}/daily.log"
 mkdir -p "$(dirname "$LOG")"
-exec make -s hifth-app-backup-daily >>"$LOG" 2>&1
+${HIFTH_BACKUP_RUN:-make -s hifth-app-backup-daily} >>"$LOG" 2>&1
+status=$?
+if [ "$status" -ne 0 ]; then
+  echo "$(date -u +%Y-%m-%dT%H:%M:%S.000Z) pid=$$ ev=backup_notice_sent status=$status" >>"$LOG"
+  ${HIFTH_BACKUP_NOTIFY:-osascript -e 'display notification "Readers data was not backed up today. See daily.log in hifth-backups." with title "hifth backup failed" sound name "Basso"'}
+fi
+exit "$status"

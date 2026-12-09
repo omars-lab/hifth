@@ -979,10 +979,10 @@ hifth-app-backup-status: ## How old the last copy of readers' data and the last 
 # Copies are locked, kept 30 days, and also go to the private iCloud folder, once a day
 # (owner, 2026-12-08). The daily job holds only the half of the key that locks.
 .PHONY: hifth-app-backup-key hifth-app-backup-open hifth-app-backup-daily hifth-app-backup-install
-hifth-app-backup-key: ## The owner, once, in their own terminal: make the key pair copies are locked with; asks for a passphrase and puts the unlock half in LastPass
+hifth-app-backup-key: ## The owner, once, in their own terminal: make the key pair copies are locked with, and put the unlock half in LastPass
 	@$(BACKUP) key
 
-hifth-app-backup-open: ## The owner: unlock the newest real copy with the passphrase, check it matches what was copied, then delete the opened files
+hifth-app-backup-open: ## The owner: unlock the newest real copy, check it matches what was copied, then delete the opened files
 	@$(BACKUP) open $(ARGS)
 
 hifth-app-backup-daily: ## What the daily job runs: copy, check, lock, and send the locked copies to iCloud

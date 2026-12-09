@@ -39,7 +39,7 @@ export const BACKUP_HOME = process.env.HIFTH_BACKUP_HOME || join(homedir(), "Lib
 const COPIES = join(BACKUP_HOME, "copies");
 /** The lock half of the key: the daily job can lock copies with it, never open them. */
 export const LOCK = join(BACKUP_HOME, "lock.pem");
-/** The unlock half, itself locked with the owner's passphrase; its other copy is in LastPass. */
+/** The unlock half, owner-only on this laptop (never in iCloud); its other copy is in LastPass. */
 export const UNLOCK = join(BACKUP_HOME, "unlock-key.pem");
 /** The second place copies go: the owner's private iCloud folder (owner, 2026-12-08). */
 export const MIRROR = process.env.HIFTH_BACKUP_MIRROR || join(homedir(), "Library/Mobile Documents/com~apple~CloudDocs/Private/hifth/backups");
@@ -226,15 +226,23 @@ function openssl(args, opts = {}) {
   return {};
 }
 
-/** Make a key pair in `dir`: lock.pem (shareable) and unlock-key.pem (owner-only). With a
- *  passphrase, openssl asks for it on the terminal, so only the person typing ever sees it. */
-export function makeKeys(dir, { passphrase = true } = {}) {
+/** Make a key pair in `dir`: lock.pem (shareable) and unlock-key.pem (owner-only). No
+ *  passphrase (owner, 2026-12-09: "isn't key enough"): the laptop already holds the database
+ *  passwords, so a passphrase there adds little; the lock guards the copies that leave it. */
+export function makeKeys(dir) {
   const lock = join(dir, "lock.pem");
   const unlock = join(dir, "unlock-key.pem");
   const args = ["req", "-x509", "-newkey", "rsa:4096", "-keyout", unlock, "-out", lock, "-days", "36500", "-subj", "/CN=hifth-backups"];
-  if (!passphrase) args.push("-noenc");
-  const r = openssl(args, { stdio: passphrase ? "inherit" : "pipe" });
-  if (r.error) return r;
+  args.push("-noenc");
+  const had = [lock, unlock].filter((f) => existsSync(f));
+  const r = openssl(args, { stdio: "pipe" });
+  if (r.error) {
+    // openssl writes the unlock half before the lock half, so a stop part way (2026-12-09: an
+    // empty passphrase, back when there was one) leaves a half pair that blocks the next try.
+    // Nothing can be locked to a half pair, so what this call made goes.
+    for (const f of [lock, unlock]) if (!had.includes(f) && existsSync(f) && statSync(f).isFile()) rmSync(f);
+    return r;
+  }
   chmodSync(unlock, 0o600);
   return { lock, unlock };
 }
@@ -249,9 +257,9 @@ export function lockFile(file, lock) {
   return {};
 }
 
-/** Unlock `cms` with `unlock` into `out`. openssl asks for the passphrase on the terminal. */
+/** Unlock `cms` with `unlock` into `out`. */
 export function unlockFile(cms, unlock, out) {
-  return openssl(["cms", "-decrypt", "-binary", "-inform", "DER", "-in", cms, "-inkey", unlock, "-out", out], { stdio: ["inherit", "pipe", "pipe"] });
+  return openssl(["cms", "-decrypt", "-binary", "-inform", "DER", "-in", cms, "-inkey", unlock, "-out", out]);
 }
 
 /** Lock every plain copy in a run folder; the manifest holds counts only and stays readable. */
@@ -581,7 +589,7 @@ function drillList(work) {
     if (!sql("drill_source", "-c", MADE_UP_PEOPLE)) return { error: "could not add the made-up rows" };
     const address = `postgresql://postgres:drill@127.0.0.1:${port}/drill_source`;
     const out = join(work, "copies");
-    const keys = makeKeys(work, { passphrase: false });
+    const keys = makeKeys(work);
     if (keys.error) return keys;
     if (!backup({ out, targets: { list: { address } }, lock: keys.lock })) return { error: "the copy failed" };
     const runDir = join(out, readdirSync(out).filter((n) => RUN.test(n)).sort().pop());
@@ -622,7 +630,7 @@ function drillAccounts(work, given) {
   if (!run("wrangler", ["d1", "migrations", "apply", "drill-accounts", "--local", "--config", config], opts)) return { error: "the accounts migrations did not apply" };
   if (!run("wrangler", ["d1", "execute", "drill-accounts", "--local", "--config", config, "--command", MADE_UP_ACCOUNTS], opts)) return { error: "could not add the made-up rows" };
   const out = join(work, "copies-accounts");
-  const keys = makeKeys(here, { passphrase: false });
+  const keys = makeKeys(here);
   if (keys.error) return keys;
   if (!backup({ out, targets: { accounts: { name: "drill-accounts", where: "local", config } }, lock: keys.lock })) return { error: "the copy failed" };
   const runDir = join(out, readdirSync(out).filter((n) => RUN.test(n)).sort().pop());
@@ -691,7 +699,7 @@ export function statusLines({ manifest, drillAt, drillStores, unlockAt = null, n
     const which = drillStores && drillStores.length ? `, for ${drillStores.join(" and ")}` : "";
     lines.push(`Last practised restore (made-up rows${which}): ${d} day${d === 1 ? "" : "s"} ago.`);
   }
-  if (!unlockAt) lines.push("A real copy has never been unlocked with the passphrase (make hifth-app-backup-open).");
+  if (!unlockAt) lines.push("A real copy has never been unlocked with the real key (make hifth-app-backup-open).");
   else {
     const d = daysSince(unlockAt, now);
     lines.push(`Last real copy unlocked and checked: ${d} day${d === 1 ? "" : "s"} ago.`);
@@ -772,7 +780,7 @@ export function pickTargets(targets, only) {
   return picked;
 }
 
-/** The owner's one-time step: make the key pair, typing a passphrase, and put the locked unlock
+/** The owner's one-time step: make the key pair and put the unlock
  *  half in LastPass. Never overwrites a pair that exists: copies locked to it would be lost. */
 function key() {
   if (existsSync(LOCK) || existsSync(UNLOCK)) {
@@ -780,15 +788,14 @@ function key() {
     return false;
   }
   mkdirSync(BACKUP_HOME, { recursive: true, mode: 0o700 });
-  console.log("openssl now asks for a passphrase twice. Save the same passphrase in LastPass as 'hifth backup passphrase'.");
-  const keys = makeKeys(BACKUP_HOME, { passphrase: true });
+  const keys = makeKeys(BACKUP_HOME);
   if (keys.error) {
     say("key_failed", { msg: keys.error });
     return false;
   }
   const lp = spawnSync("lpass", ["add", "--non-interactive", "--notes", "hifth backup unlock key"], { input: readFileSync(UNLOCK, "utf8"), encoding: "utf8" });
   if (lp.status !== 0) say("key_lastpass_failed", { msg: "sign in with lpass login, then put unlock-key.pem in LastPass as 'hifth backup unlock key' by hand" });
-  else say("key_ok", { msg: "lock and unlock halves made; the unlock half is in LastPass, locked with your passphrase" });
+  else say("key_ok", { msg: "lock and unlock halves made; the unlock half is in LastPass as 'hifth backup unlock key'" });
   return true;
 }
 
