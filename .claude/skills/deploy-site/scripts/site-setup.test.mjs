@@ -137,6 +137,11 @@ function zoneWith(records) {
       recs.splice(recs.findIndex((r) => r.id === id), 1);
       return reply(200, { success: true, result: { id } });
     }
+    if (url.includes("/dns_records/") && method === "PATCH") {
+      const rec = recs.find((r) => r.id === url.split("/").pop());
+      Object.assign(rec, body);
+      return reply(200, { success: true, result: rec });
+    }
     if (url.includes("/dns_records") && method === "POST") {
       // Cloudflare refuses a CNAME beside address records on the same name; other types may sit together.
       const clash = body.type === "CNAME" && recs.some((r) => r.name === body.name && ["A", "AAAA"].includes(r.type));
@@ -232,6 +237,42 @@ test("does not touch mail records without --dmarc", async () => {
   const cf = zoneWith(mailRecords());
   await siteSetup({ env: base, fetch: cf.fetch, say: out.say, account: ACCOUNT });
   assert.equal(cf.calls.filter((c) => c.url.includes("/zones")).length, 0);
+});
+
+// --spf-tidy takes the old registrar's forwarding out of hifth.app's sender list (SPF). hifth.app's
+// mail moved to iCloud, so that forwarder sends nothing for us; listing it only widens who may send
+// as hifth.app. It edits the one record in place, keeps every other part, and never adds a second.
+const OLD_SPF = "v=spf1 include:spf.efwd.registrar-servers.com include:icloud.com ~all";
+
+test("--spf-tidy drops the registrar's forwarding from the sender list and keeps the rest", async () => {
+  const out = said();
+  const cf = zoneWith([{ type: "MX", content: "mx01.mail.example" }, { type: "TXT", content: `"${OLD_SPF}"` }, { type: "TXT", content: "apple-domain=example" }]);
+  assert.equal(await siteSetup({ env: base, fetch: cf.fetch, say: out.say, spfTidy: true, account: ACCOUNT }), true);
+  const spf = cf.recs.filter((r) => r.type === "TXT" && /v=spf1/.test(r.content));
+  assert.equal(spf.length, 1);
+  assert.equal(spf[0].content.replace(/^"|"$/g, ""), "v=spf1 include:icloud.com ~all");
+  assert.equal(cf.calls.filter((c) => c.method === "DELETE" || c.method === "POST").length, 0);
+  assert.ok(cf.recs.some((r) => r.content === "apple-domain=example"));
+  assert.match(out.text(), /was: v=spf1 include:spf\.efwd/);
+  assert.match(out.text(), /now: v=spf1 include:icloud\.com ~all/);
+});
+
+test("--spf-tidy changes nothing when the forwarding is already gone", async () => {
+  const out = said();
+  const cf = zoneWith([{ type: "TXT", content: "v=spf1 include:icloud.com ~all" }]);
+  assert.equal(await siteSetup({ env: base, fetch: cf.fetch, say: out.say, spfTidy: true, account: ACCOUNT }), true);
+  assert.equal(cf.calls.filter((c) => c.method !== "GET").length, 0);
+  assert.match(out.text(), /already/);
+});
+
+test("--spf-tidy refuses when there is no sender list, or two, and changes nothing", async () => {
+  for (const recs of [[], [{ type: "TXT", content: OLD_SPF }, { type: "TXT", content: "v=spf1 -all" }]]) {
+    const out = said();
+    const cf = zoneWith(recs);
+    assert.equal(await siteSetup({ env: base, fetch: cf.fetch, say: out.say, spfTidy: true, account: ACCOUNT }), false);
+    assert.equal(cf.calls.filter((c) => c.method !== "GET").length, 0);
+    assert.match(out.text(), /Nothing was changed/);
+  }
 });
 
 /** A stand-in for Cloudflare's visitor counting (Web Analytics): its list of sites, and updates. */

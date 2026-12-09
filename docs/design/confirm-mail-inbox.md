@@ -24,8 +24,8 @@ little, to people who asked for it, and by those people opening it and moving it
 | 1 | A reply to the confirm email reaches a real inbox (hello@hifth.app) | ours | **done** 2026-12-06, live from the next upload |
 | 2 | Tell each new sign-up, on the page after the form: "check spam if it does not arrive, and mark it not spam" | ours | **done** 2026-12-07, in English and Arabic, live from the next upload |
 | 3 | Sign up hifth.app with Google Postmaster Tools, to see how Gmail rates us | owner (a Google sign-in and one DNS line) | waiting |
-| 4 | Send three test sign-ups, to a Gmail "+" address, an Outlook address and an iCloud Hide My Email address, and note where each lands; then press each email's leave link | owner's addresses; we read the results | waiting on step 1's upload |
-| 5 | Remove the leftover line in hifth.app's sender list (the old registrar forwarding) | owner, in Cloudflare's DNS | waiting |
+| 4 | Send three test sign-ups, to a Gmail "+" address, an Outlook address and an iCloud Hide My Email address, and note where each lands; then press each email's leave link | owner's addresses; we read the results | waiting on the owner (uploaded 2026-12-08) |
+| 5 | Remove the leftover line in hifth.app's sender list (the old registrar forwarding) | ours, on the owner's yes | **done** 2026-12-08 |
 | 6 | Once a month of DMARC reports (sent to hello@hifth.app) shows only our own mail, move DMARC from watch-only to quarantine | owner's yes; we read the reports | after 2026-01-06 |
 
 <details><summary>What was checked, 2026-12-07</summary>
