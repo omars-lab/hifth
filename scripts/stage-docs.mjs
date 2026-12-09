@@ -262,7 +262,7 @@ code { font: .85em ui-monospace, Menlo, monospace; }
 <main>
 <p class="back"><a href="${APP_HOME}">← back to the app</a></p>
 <h1>Hifth designs and decisions</h1>
-<p class="lede">Every page this project has drawn to decide something, served from the app's own site so that anybody can open it. A page here is the same file that is checked into the repository at the same path; it is public because it was merged, and for no other reason.</p>
+<p class="lede">Every page this project has drawn to decide something, served publicly so that anybody can open it. A page here is the same file that is checked into the repository at the same path; it is public because it was merged, and for no other reason.</p>
 
 <h2>What is being decided</h2>
 <p class="lede">Each page draws its options on real pages of the mus'haf, at the size they would be used. The record beside it holds the reasons.</p>

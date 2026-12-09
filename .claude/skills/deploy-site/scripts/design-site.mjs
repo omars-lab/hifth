@@ -176,7 +176,7 @@ async function publish(given) {
   }
   const { out, commit } = assemble(given);
   log("design_site_upload_start", `project=${DESIGN_PROJECT}`);
-  const r = spawnSync("wrangler", ["pages", "deploy", out, "--project-name", DESIGN_PROJECT, "--branch", "main", "--commit-hash", commit, "--commit-dirty=false"], { cwd: dirname(out), stdio: "inherit" });
+  const r = spawnSync("wrangler", ["pages", "deploy", out, "--project-name", DESIGN_PROJECT, "--branch", "main", "--commit-hash", commit, "--commit-dirty=false"], { cwd: tmpdir(), stdio: "inherit" });
   log("design_site_upload_done", `status=${r.status}`);
   if (r.status !== 0) {
     console.log("✗ the upload failed; the live design site is unchanged.");
