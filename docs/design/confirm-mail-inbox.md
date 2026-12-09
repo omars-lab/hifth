@@ -22,10 +22,10 @@ little, to people who asked for it, and by those people opening it and moving it
 | # | Step | Whose | State |
 | --- | --- | --- | --- |
 | 1 | A reply to the confirm email reaches a real inbox (hello@hifth.app) | ours | **done** 2026-12-06, live from the next upload |
-| 2 | Tell each new sign-up, on the page after the form: "check spam if it does not arrive, and mark it not spam" | ours | to build, in English and Arabic |
+| 2 | Tell each new sign-up, on the page after the form: "check spam if it does not arrive, and mark it not spam" | ours | **done** 2026-12-07, in English and Arabic, live from the next upload |
 | 3 | Sign up hifth.app with Google Postmaster Tools, to see how Gmail rates us | owner (a Google sign-in and one DNS line) | waiting |
-| 4 | Send three test sign-ups, to fresh Gmail, Outlook and iCloud addresses, and note where each lands | owner's addresses; we read the results | waiting on step 1's upload |
-| 5 | Remove the leftover line in hifth.app's sender list (the old registrar forwarding) | owner, in Cloudflare's DNS | waiting |
+| 4 | Send three test sign-ups, to a Gmail "+" address, an Outlook address and an iCloud Hide My Email address, and note where each lands; then press each email's leave link | owner's addresses; we read the results | waiting on the owner (uploaded 2026-12-08) |
+| 5 | Remove the leftover line in hifth.app's sender list (the old registrar forwarding) | ours, on the owner's yes | **done** 2026-12-08 |
 | 6 | Once a month of DMARC reports (sent to hello@hifth.app) shows only our own mail, move DMARC from watch-only to quarantine | owner's yes; we read the reports | after 2026-01-06 |
 
 <details><summary>What was checked, 2026-12-07</summary>
@@ -62,6 +62,24 @@ Sources, read 2026-12-07 as search summaries, not opened page by page:
 [Resend: deliverability insights](https://resend.com/docs/dashboard/emails/deliverability-insights),
 [Bird: Gmail and Yahoo sender requirements](https://bird.com/docs/knowledge-base/deliverability/gmail-yahoo-requirements),
 [EasyDMARC: Google, Yahoo, Microsoft and iCloud rules](https://easydmarc.com/blog/google-yahoo-microsoft-icloud/).
+</details>
+
+<details><summary>Why not test with a forwarding subdomain on Cloudflare?</summary>
+
+Asked 2026-12-08: set up a test subdomain with Cloudflare's free mail forwarding and sign up with it.
+
+- **It cannot show where the big mail services put our email.** Cloudflare takes the mail first,
+  then re-sends it, so Gmail judges Cloudflare's forwarding, not our sending.
+- **It risks hifth.app's own mail.** Subdomains are added from the main domain's forwarding
+  settings. Turning that on refuses while another provider's mail records exist (error 2008), and
+  Cloudflare's way past it is "move to Email Routing from another provider". hifth.app's mail is
+  iCloud, which carries hello@hifth.app. Neither page says a subdomain can skip this (read 2026-12-08:
+  [subdomains](https://developers.cloudflare.com/email-routing/setup/subdomains/),
+  [turning it on](https://developers.cloudflare.com/email-routing/get-started/enable-email-routing/)).
+- **Catch-all rules work only on the main domain**, so each test address would be set up by hand.
+- **The ordinary way does both jobs.** Gmail delivers `name+anything@gmail.com` to `name@gmail.com`,
+  and iCloud's Hide My Email makes fresh addresses that land in iCloud. Each is a new address to
+  our list, and each lands straight in a real provider, so step 4 shows real placement.
 </details>
 
 <details><summary>What this does not settle</summary>
