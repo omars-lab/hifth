@@ -156,6 +156,12 @@ cut, and `LICENSES.md` calls them ours. Before the repo goes private, either rec
 stands (our reading: they borrow a letter sequence, not the corpus's analysis), or take the
 letter count from another spelling. Backlog row `letter-lines-licence-ruling`.
 
+**Measured 2026-12-09:** the build takes the word alignment from the corpus as well as the
+spelling. The open MASAQ spells about 1 word in 10 differently, so swapping would change or
+drop the cuts on about 7,400 words. That leaves it the owner's call: keep calling the lines
+ours, rebuild them from MASAQ and accept the lost cuts, or leave the letter tool out of public
+builds along with the "same root" panel.
+
 ## Where things stand
 
 - Backlog row `laptop-publish` holds the work; `ci-when-others-join` holds the plan for moving
