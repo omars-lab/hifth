@@ -316,7 +316,9 @@ laptop. Short version:
   tables: `ARGS="--accounts-migrations ../hifth-auth/apps/landing/migrations"`.
 - **Copies are locked, daily, kept 30 days, and also go to iCloud** (owner, 2026-12-08).
   `make hifth-app-backup-key` is the owner's one-time step in their own terminal: it makes the key
-  pair with a passphrase they type, and puts the unlock half (still passphrase-locked) in LastPass.
+  pair and puts the unlock half in LastPass. No passphrase (owner, 2026-12-09): the laptop already
+  holds the database passwords, so the lock is for the copies that leave it, and the key never goes
+  to iCloud.
   Without it a copy is refused. The daily job (`make hifth-app-backup-install`, from the main
   checkout) runs `make hifth-app-backup-daily` at 11:00, or on waking: copy, check, lock, remove
   the plain file, send the locked copy and the manifest to `Private/hifth/backups` in iCloud, and
@@ -327,7 +329,7 @@ laptop. Short version:
   accounts, the site's `wrangler.toml` naming the database.
 - **How old is the last copy?** `make hifth-app-backup-status`, which fails past two days. A
   session-start hook says the same, and asks, when copies are over two days old.
-- **Does a real copy open?** `make hifth-app-backup-open` (the owner, with the passphrase) unlocks
+- **Does a real copy open?** `make hifth-app-backup-open` (the owner) unlocks
   the newest copy into a folder deleted straight after, checks each against the fingerprint taken
   before locking, and stamps the date the status shows.
 
@@ -357,7 +359,7 @@ more before it counts as a failure. The list's saved address must be the direct 
 1. Pick the run folder under `copies/` (or the iCloud copy, if the laptop is gone) and check its
    `manifest.json` says `ok: true`. Unlock each `<store>.sql.cms` with
    `openssl cms -decrypt -binary -inform DER -in <store>.sql.cms -inkey unlock-key.pem -out <store>.sql`
-   (the unlock half from LastPass, the passphrase from LastPass), into a folder outside any repo.
+   (the unlock half from LastPass if the laptop is gone), into a folder outside any repo.
 2. **The list:** make the empty table first by applying the list's migration to the new database
    (`supabase/migrations/*_notify_list.sql`), then load `list.sql` with `psql -f`. Count
    `notify.people` and compare with the manifest. The site's key is not in the copy, so make a new

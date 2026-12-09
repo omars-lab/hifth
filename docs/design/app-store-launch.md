@@ -461,8 +461,10 @@ first and refuses if the practised restore is over a month old.
 
 *The owner's choices, 2026-12-08:* daily; on this laptop and in the private iCloud folder; kept
 30 days in both places, so a reader who leaves is gone from every copy within a month; and locked.
-Built the same day: each copy is locked with openssl to a key whose unlock half is behind a
-passphrase and kept in LastPass, so the daily job can make copies but never open one. Plain copies
+Built the same day: each copy is locked with openssl to a key whose unlock half stays on this
+laptop and in LastPass, never in iCloud, so the daily job can make copies but never open one. The
+owner dropped the passphrase on 2026-12-09 ("isn't key enough"): the laptop already holds the
+database passwords, so it guarded little. Plain copies
 are removed once locked, and only locked ones reach iCloud. The practice restore now locks and
 unlocks too, and checks each unlocked copy against the fingerprint taken before locking. A
 session-start check asks when the last copy is over two days old.
@@ -470,7 +472,7 @@ session-start check asks when the last copy is over two days old.
 Left, and waiting on the owner:
 - making the key pair once (`make hifth-app-backup-key`, in their own terminal);
 - then the job is switched on (`make hifth-app-backup-install`) and its first run checked;
-- unlocking one real copy with the passphrase (`make hifth-app-backup-open`).
+- unlocking one real copy (`make hifth-app-backup-open`).
 
 ### ㉙ The apps have no privacy policy of their own · **fixed**
 

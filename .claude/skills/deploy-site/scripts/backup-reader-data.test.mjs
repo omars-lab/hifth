@@ -234,10 +234,10 @@ test("the accounts copy uses wrangler's own sign-in, not a saved Cloudflare key"
 // ---------------------------------------------------------------------------------------------
 // Locked copies, a second place, and keeping 30 days (owner, 2026-12-08).
 
-/** A throwaway key pair with no passphrase, made the way make hifth-app-backup-key makes the real one. */
+/** A throwaway key pair, made the way make hifth-app-backup-key makes the real one. */
 function throwawayKeys(dir) {
   const { makeKeys } = backupModule;
-  return makeKeys(dir, { passphrase: false });
+  return makeKeys(dir);
 }
 const backupModule = await import("./backup-reader-data.mjs");
 
@@ -255,6 +255,20 @@ test("a locked copy reads as nothing without the key, and comes back byte for by
     const back = join(root, "back.sql");
     assert.equal(unlockFile(file + ".cms", keys.unlock, back).error, undefined);
     assert.equal(readFileSync(back, "utf8"), PG);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a key run that stops part way leaves no half pair to block the next try", () => {
+  const { makeKeys } = backupModule;
+  const root = mkdtempSync(join(tmpdir(), "backup-test-"));
+  try {
+    // A folder where the lock half should go makes openssl stop after writing the unlock half.
+    mkdirSync(join(root, "lock.pem"));
+    assert.ok(makeKeys(root).error);
+    assert.equal(existsSync(join(root, "unlock-key.pem")), false, "the half it made is gone");
+    assert.ok(existsSync(join(root, "lock.pem")), "what was there before is left alone");
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
