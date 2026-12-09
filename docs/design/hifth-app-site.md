@@ -277,10 +277,12 @@ Today the release tool publishes from this laptop, which costs no GitHub minutes
 build from the repository on each merge instead, but it would need the private pitch folder kept
 out and the same checks run there. Waits on the first hand-run upload working (④).
 
-### ⑬ Should the design pages move to hifth.app too? · **blocked**
+### ⑬ Should the design pages move to hifth.app too? · **open**
 
 They stay at the old address, and every decision links them there. Moving them means every link
-and the decision check's site address change at once. Waits on hifth.app being live (④).
+and the decision check's site address change at once. hifth.app is live (④), so this is no
+longer blocked. **Decided 2026-12-09 (owner):** a site of their own on the hifth account, not a
+path inside hifth.app, since the release leaves design pages out on purpose.
 
 ### ⑭ When does the old address stop serving the app? · **blocked**
 

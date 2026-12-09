@@ -6713,7 +6713,7 @@
       "owner": "agent",
       "feature": "hifth-app-site",
       "useCase": "prove-the-source-offer-before-publishing",
-      "note": "Owner, 2026-11-17: the site publishes from this laptop, and the repo goes private once nothing would break. Steps: the release builds from a clean copy of the released commit, so the private pitch folder can never ride along; each release's source goes to a public copy with no history, and the app links to it by release; the design pages get a Cloudflare site of their own; the links to the repo on the front page, its privacy pages and the trust page move; GitHub's publish job is switched off; the rule that every design is public names the new address. Then, only after hifth.app/read is live and readers have had time to carry their marks from the old address (carry-marks-switched-off), the repo goes private. Waiting on the owner: hifth.app's first upload, a yes to a public source repo (their pick was a download on the site, but the release is about 107 MB and Cloudflare takes files of at most 25 MiB), and whether the design pages keep the old address. 2026-12-06: the first upload happened on 2026-11-30, so the two questions are what is left.",
+      "note": "Owner, 2026-11-17: the site publishes from this laptop, and the repo goes private once nothing would break. Steps: the release builds from a clean copy of the released commit, so the private pitch folder can never ride along; each release's source goes to a public copy with no history, and the app links to it by release; the design pages get a Cloudflare site of their own; the links to the repo on the front page, its privacy pages and the trust page move; GitHub's publish job is switched off; the rule that every design is public names the new address. Then, only after hifth.app/read is live and readers have had time to carry their marks from the old address (carry-marks-switched-off), the repo goes private. Waiting on the owner: hifth.app's first upload, a yes to a public source repo (their pick was a download on the site, but the release is about 107 MB and Cloudflare takes files of at most 25 MiB), and whether the design pages keep the old address. 2026-12-06: the first upload happened on 2026-11-30, so the two questions are what is left. 2026-12-09: the owner chose a site of their own on the hifth account for the design pages (old links break; design-pages-to-hifth-app does the move). On where the source goes, the owner asked whether public source can be avoided altogether by replacing the Quranic Arabic Corpus grammar data, the one input whose licence forces it; two researchers and a checker are on it (docs/research/2026-12-09-morphology-licence*.md). Which folders stay out of a public copy waits on that answer.",
       "site": true
     },
     {
@@ -6908,14 +6908,11 @@
         "file": "docs/design/hifth-app-site.md",
         "item": "⑬"
       },
-      "status": "blocked",
+      "status": "open",
       "severity": "question",
       "owner": "agent",
       "feature": "hifth-app-site",
-      "blockedBy": [
-        "hifth-app-first-release"
-      ],
-      "note": "Move the design pages from the old address to hifth.app; every decision link and the decision check's site address change with them.",
+      "note": "Move the design pages from the old address to hifth.app; every decision link and the decision check's site address change with them. 2026-12-09: no longer blocked (hifth.app's first release is done). The owner chose a site of their own on the hifth account, not a path inside hifth.app, since the release leaves design pages out on purpose. Work: a Cloudflare site sent from the laptop, its address kept in one place, and the decision check's site address and every decision link changed in the same step.",
       "site": true
     },
     {

@@ -76,6 +76,10 @@ instead would need a rule on bytesofpurpose.com, which is in a Cloudflare accoun
 does not sign in to (its name servers differ from both accounts here; checked 2026-11-17), and
 it is the owner's other site. That is the owner's call.
 
+**Decided 2026-12-09 (owner): a site of their own on the hifth account.** Old links to design
+pages will break, so the decision check's site address and every decision link change in the
+same step. Backlog row `design-pages-to-hifth-app`.
+
 ## Where does each release's source go?
 
 **A public repo that holds only the files of each release, with no history.** The owner's pick
@@ -135,5 +139,9 @@ Backlog row `ci-when-others-join`.
 
 - Backlog row `laptop-publish` holds the work; `ci-when-others-join` holds the plan for moving
   checks and publishing back to GitHub when other developers join.
-- Waiting on the owner: hifth.app's first upload (its own row, `hifth-app-first-release`); a
-  yes to the source repo; whether to keep the old address for the design pages.
+- Done: hifth.app's first upload (2026-11-30). Decided: the design pages get their own site on
+  the hifth account (owner, 2026-12-09).
+- Open: where each release's source goes. The owner asked on 2026-12-09 whether public source
+  can be avoided altogether, by replacing the one input whose licence forces it (the Quranic
+  Arabic Corpus grammar data). Two researchers and a checker are working it out
+  (`docs/research/2026-12-09-morphology-licence*.md`); the source question waits on that.
