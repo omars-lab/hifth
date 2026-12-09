@@ -6717,6 +6717,35 @@
       "site": true
     },
     {
+      "id": "root-panel-off-in-public-builds",
+      "source": {
+        "file": "docs/design/laptop-publish.md",
+        "item": "③"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "user",
+      "feature": "hifth-app-site",
+      "useCase": "prove-the-source-offer-before-publishing",
+      "site": true,
+      "launch": true,
+      "note": "2026-12-09, from the grammar-data research (two researchers and a checker, docs/research/2026-12-09-morphology-licence.md): the \"same root\" panel is the only shipped feature built from the Quranic Arabic Corpus, whose GPL terms keep the source public. No ready replacement exists (every dataset with a root per word is copied from the corpus, or not licensed for an app), and its author is reported to have died in 2024. Recommended: the App Store, TestFlight and hifth.app builds leave the panel out behind a build switch (the panel already has a \"not available yet\" state); the owner's own pitch build keeps it. Meanwhile one note to the Quran.com team, who maintain the corpus site, asking who holds the rights now. Waiting on the owner's yes; then ours: the switch, its test, and the colophon credit following it."
+    },
+    {
+      "id": "letter-lines-licence-ruling",
+      "source": {
+        "file": "docs/design/laptop-publish.md",
+        "item": "④"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "feature": "hifth-app-site",
+      "useCase": "prove-the-source-offer-before-publishing",
+      "site": true,
+      "note": "2026-12-09, from the grammar-data research: the letter dividing lines ship as lines only, but the build reads the corpus's spelling to know how many letters to cut, and LICENSES.md calls them ours, while the same file once called spans computed this way a GPL derivative. Before the repo goes private, either write down why 'ours' stands or take the letter count from a spelling that is not the corpus's. The print's own word data reaches the build as numbers, not spellings, so 'use the print's spelling' is not yet shown to work."
+    },
+    {
       "id": "ci-when-others-join",
       "source": {
         "file": "docs/design/laptop-publish.md",
