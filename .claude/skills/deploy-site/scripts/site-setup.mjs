@@ -15,6 +15,8 @@
  *                         hello@hifth.app); never a second one, and SPF and MX are left alone
  *   --spf-tidy            take the old registrar's forwarding out of hifth.app's sender list (SPF),
  *                         keeping the rest; one record edited in place, never a second
+ *   --google-verify LINE  add Google Postmaster Tools' site-check line (google-site-verification=…,
+ *                         or just the token) to hifth.app; only adds, never a second copy
  *   --send NAME[,NAME…]   send these saved settings to the project as secrets (only the names in
  *                         SENDABLE, and only ones saved in the keys file)
  *
@@ -199,6 +201,48 @@ async function tidySpf({ env, fetch, say }) {
   return true;
 }
 
+/** Google's site-check line, as Postmaster Tools hands it out. The token is letters, digits, - and _. */
+const GOOGLE_LINE = /^google-site-verification=[A-Za-z0-9_-]{20,}$/;
+
+/**
+ * Add the line Google Postmaster Tools gives out to hifth.app's text records, so Google can see we
+ * own the domain and show how our mail is treated. It only adds; a record already the same is left
+ * alone, and nothing is edited or removed. A line not in Google's shape is refused before any call.
+ */
+async function addGoogleVerify({ env, fetch, say, given }) {
+  const raw = String(given ?? "").trim().replace(/^"(.*)"$/s, "$1").trim();
+  const line = raw.startsWith("google-site-verification=") ? raw : `google-site-verification=${raw}`;
+  if (!GOOGLE_LINE.test(line)) {
+    say(`✗ That is not the line Google gives out (google-site-verification= then letters, digits, - or _). Nothing was changed.`);
+    return false;
+  }
+  const zones = await askZone(fetch, env, `/zones?name=${DOMAIN}&account.id=${env.CLOUDFLARE_ACCOUNT_ID}`);
+  const zone = zones.ok ? zones.body.result?.[0] : null;
+  if (!zone) {
+    say(`✗ Could not find ${DOMAIN}'s zone on this account (${zones.status}, ${errorsOf(zones.body)}). Nothing was changed.`);
+    return false;
+  }
+  const recs = await askZone(fetch, env, `/zones/${zone.id}/dns_records?type=TXT&name=${DOMAIN}`);
+  if (!recs.ok) {
+    say(`✗ Could not read ${DOMAIN}'s text records (${recs.status}, ${errorsOf(recs.body)}). Nothing was changed.`);
+    return false;
+  }
+  const unquote = (s) => String(s ?? "").trim().replace(/^"(.*)"$/s, "$1").trim();
+  if ((recs.body.result ?? []).some((r) => r.name === DOMAIN && unquote(r.content) === line)) {
+    say(`  ${DOMAIN}: Google's site-check line is already there; press Verify in Postmaster Tools`);
+    return true;
+  }
+  const made = await askZone(fetch, env, `/zones/${zone.id}/dns_records`, "POST", {
+    type: "TXT", name: DOMAIN, content: line, comment: "Google Postmaster Tools: proves we own hifth.app",
+  });
+  if (!made.ok) {
+    say(`✗ Cloudflare would not add Google's line (${made.status}, ${errorsOf(made.body)}).`);
+    return false;
+  }
+  say(`  ${DOMAIN}: added Google's site-check line. Press Verify in Postmaster Tools (it can take a few minutes to be seen).`);
+  return true;
+}
+
 /**
  * Stop Cloudflare adding its visitor-counting script (Web Analytics) to hifth.app's pages. The
  * site's script rule blocks it anyway, so it only ever logged an error; and the privacy page
@@ -258,6 +302,7 @@ export async function siteSetup({
   noCounting = false,
   dmarc = false,
   spfTidy = false,
+  googleVerify,
   send = [],
 } = {}) {
   const missing = ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"].filter((k) => !env[k]);
@@ -311,6 +356,7 @@ export async function siteSetup({
   if (noCounting) ok = (await stopCounting({ env, fetch, say })) && ok;
   if (dmarc) ok = (await addDmarc({ env, fetch, say })) && ok;
   if (spfTidy) ok = (await tidySpf({ env, fetch, say })) && ok;
+  if (googleVerify !== undefined) ok = (await addGoogleVerify({ env, fetch, say, given: googleVerify })) && ok;
 
   if (send.length) {
     const env_vars = Object.fromEntries(send.map((n) => [n, { type: "secret_text", value: env[n] }]));
@@ -346,6 +392,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(dirname(proces
     noCounting: args.includes("--no-counting"),
     dmarc: args.includes("--dmarc"),
     spfTidy: args.includes("--spf-tidy"),
+    googleVerify: value("--google-verify"),
     send: sendList ? sendList.split(",").filter(Boolean) : [],
   });
   process.exit(ok ? 0 : 1);

@@ -386,6 +386,17 @@ neighbour tree can drop the morphology corpus, which is a separate open question
 now be opened, with the tree-by-tree feature-loss numbers the audit already holds as its
 options.
 
+**Update 2026-12-09.** The neighbour lever was pulled: since 2026-09-26 the neighbour spans come
+from the print's own words, so the morphology corpus now feeds only the root lens. Two research
+passes and a checker ([the research](../research/2026-12-09-morphology-licence.md)) found no
+ready replacement: every dataset with a root per word is copied from the corpus or not licensed
+for an app. That includes QUL's word roots, which have exactly the corpus's 1,642 roots, whose
+own code says they are "primarily based on the Quranic Arabic Corpus", and whose licence reads
+"Not yet confirmed". So a store build without the corpus costs the root lens and nothing else.
+The owner's direction the same day: build our own root table from open sources, checked by a
+root validator published as its own public repository. Backlog rows
+`root-panel-off-in-public-builds` and `own-root-table`.
+
 ### ④ Twelve verses of scripture go out through the site door · **fixed**
 
 Described above. Forty-eight fragments, 1,414 vowelled characters, in the shipped build,

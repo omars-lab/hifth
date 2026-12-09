@@ -1,0 +1,134 @@
+# How do we give every word of the Qur'an a root without the GPL grammar data?
+
+*Written 2026-12-09, on the owner's direction that day: "what would it take to build a
+replacement ourselves … and build a root validator … the validator is public source, separate
+repo". It follows [the research](../research/2026-12-09-morphology-licence.md), which found no
+ready replacement.*
+
+## The short version
+
+- **What we are building:** our own table that gives each word of the Qur'an its root (the
+  three or four letters a family of words is built on), so the "same root" panel can stay in
+  every build and the source can go private.
+- **Where its roots come from:** openly licensed sources only. An open grammar of the Qur'an
+  splits each word into its pieces, an open analyser proposes roots, and a person who knows
+  Arabic roots settles what the two cannot.
+- **How we know it is right:** a root validator, published as its own public repository, runs
+  checks that need no outside answer key.
+- **What it never reads:** the Quranic Arabic Corpus, our current root shards, or QUL's word
+  roots. QUL's roots are the corpus's own (the same 1,642 roots, and QUL's code says so), so
+  reading them would bring the corpus back in.
+- **How long:** the first step is a measurement, which takes a day: how many words the open
+  sources settle on their own. Everything after it is sized from that number.
+
+```mermaid
+flowchart LR
+  M[Open grammar<br/>MASAQ v5, CC BY 4.0<br/>splits each word] --> P[Propose roots<br/>Camel Morph MSA, CC BY 4.0]
+  P -->|one root| T[Our root table<br/>word position → root]
+  P -->|none or several| H[A person settles it]
+  H --> T
+  T --> V[Public root validator<br/>own repository]
+  V -->|flags| H
+  T --> S[Root shards in the app<br/>replace today's]
+```
+
+## What does a word need, and what does the panel use?
+
+The panel needs one thing per word: its root, keyed by the word's position (chapter, verse,
+word). The lemma (the word's dictionary form) is a nice extra for sub-headings and is not
+needed at first. Part of speech and grammar are not needed. The table holds positions and
+root letters only, never the words themselves, so it carries no Qur'an text.
+
+## How big is the job?
+
+Two counts so far, made two different ways:
+
+| Count | What it counts | How it was got |
+|---|---|---|
+| about 7,400 distinct bare stems, 100 with more than one root, about 2,700 places | the work if splitting is solved | counted from the corpus's own splitting and answers (researcher B), so it only shows the shape of the job |
+| about 19,000 distinct word forms | the forms to settle | QuranMorph's count (researcher A) |
+
+The number that sizes the job is still missing: **how many words get exactly one root from the
+open sources alone.** That is step 1, below.
+
+## What does the validator check?
+
+Each check needs only the table, the open grammar's word pieces and rules about Arabic; none
+needs an answer key.
+
+1. **The root's letters are in the word, in order**, allowing for the known changes: a weak
+   letter (alif, waw, ya) swapped or dropped, the forms of hamza, a doubled letter written
+   once, and the letter changes some verb patterns make.
+2. **The same stem gets the same root everywhere.** A stem with two roots is flagged, so a
+   person can confirm the word really does differ.
+3. **The open analyser agrees**: the root is one of its candidates for that word.
+4. **The root is a known root**, from an open list of Arabic roots.
+5. **Totals** (roots, words with a root) are printed for a person to compare. Comparing them
+   with the corpus's totals is a question for the licence reader (question 7 in
+   [the licence brief](testflight-licence-brief.md)); until that is answered, the validator
+   does not read the corpus at all.
+
+A test in the validator fails if any of its code opens the corpus file, our current root
+shards, or QUL's roots, the way the notices check guards the look-alike builder.
+
+## Why is the validator a public repository of its own?
+
+The owner's call. It is a tool anyone building a Qur'an app could use, it holds no Qur'an
+text (it downloads the open grammar when run, and its tests use made-up words), and keeping it
+outside the private repository means its checks can be read by the scholars who are asked to
+trust the table.
+
+## The steps, in order
+
+1. **Measure** (a day): run the open grammar's word forms through the open analyser, and count
+   the words that get no root, one root, or several. Backlog row `own-root-table`.
+2. **Start the validator repository** with checks 1 to 4 and their tests on made-up words.
+   **Done 2026-12-09:** https://github.com/omars-lab/quran-root-validator (MIT), eight checks,
+   inputs pinned by hash, a test that fails if any file names the GPL data or holds an Arabic
+   phrase.
+3. **Build the first table** from the words the open sources settle, and run the validator.
+   **First draft 2026-12-09:** 31,840 words get a root (1,407 roots); the validator flags 16,047
+   content words still without one, and 115 places where one spelling got two roots. About a
+   minute a run.
+4. **A person settles the rest**, with the validator's flags as the work list.
+5. **Swap the app's root shards** to the new table behind the switch planned in
+   `root-panel-off-in-public-builds`, and show it to a scholar before it reaches readers.
+
+## What is this not deciding?
+
+- Whether the table itself is published. It carries no Qur'an text, so it could be; that is
+  the owner's call once it exists.
+- The licence question for open (CC BY 4.0) data inside an App Store app: it is question 3 in
+  [the licence brief](testflight-licence-brief.md), and it applies to the tajweed colours
+  already.
+
+## Open questions, and what would answer each
+
+### ① How many words do the open sources settle on their own? · **answered**
+
+**Measured 2026-12-09** (MASAQ v5 with Camel Morph MSA v1.0, database SHA-256
+`110e03ba…0b8f60`; 35 seconds a run; nothing from the corpus read):
+
+| Content words (verbs, nouns, adjectives) | Words | Distinct spellings |
+|---|---|---|
+| all | 47,887 | 14,119 |
+| no candidate root | 399 | 260 |
+| exactly one candidate | 31,882 | 9,965 |
+| two or more, after three checks (letters in order, word class, vowels) | **5,652** | **1,559** |
+
+So open sources leave almost no gaps; the work is **choosing between candidates** for about
+1,559 spellings, plus about 300 old words the modern dictionary lacks. Particles and pronouns get
+no root, by their tag. 42 single answers fail the letters-in-order check, which is the
+validator's first catch. Each count is a candidate count: no allowed answer key exists, so a
+person still checks. Backlog row `own-root-table`.
+
+### ② May the validator compare totals with the GPL corpus? · **open**
+
+Our reading is that comparing counts copies nothing, but a person fixing the table from a
+word-by-word comparison would be copying by another route. What answers it: the licence
+reader, question 7 in the brief.
+
+### ③ Does every word have a root a person has checked, with the validator passing? · **open**
+
+What answers it: steps 2 to 5 done, the validator passing on the whole table, and a scholar's
+look before it reaches readers. Backlog row `own-root-table`.

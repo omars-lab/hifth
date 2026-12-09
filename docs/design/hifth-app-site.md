@@ -22,7 +22,9 @@ where the keys live, and what is still open) is in [the site's security page](hi
 
 ## Open questions, and what would answer each
 
-### ① Is hifth.app live, with the app at /read and the email form working? · **open**
+### ① Is hifth.app live, with the app at /read and the email form working? · **done**
+
+**Done 2026-12-09:** yes. The front page, the app at /read and the form are live; the first sign-up came on 2026-12-06.
 
 Not yet. The front page and the privacy page are drawn and checked on a laptop and a phone-width
 screen. The release tool is built and tested (④). The email form's server part is built (⑥).
@@ -50,7 +52,9 @@ Done 2026-11-14: the owner picked hello@hifth.app. Both privacy pages, English a
 to it, and a test holds both to it. The address has to exist in the owner's iCloud+ mail for
 hifth.app before the site goes live.
 
-### ④ Has the release tool ever put hifth.app up? · **open**
+### ④ Has the release tool ever put hifth.app up? · **done**
+
+**Done 2026-12-09:** yes, first on 2026-11-30 and again since (latest 2026-12-08), each passing its live check.
 
 Not yet. `make hifth-app-check` is proven on a real build: it refused exactly the four real
 problems and nothing else. The last look at the live site is proven against Cloudflare's own
@@ -267,16 +271,18 @@ The page says "Mac app — coming soon" (the hifth-app-site decision). Apple's b
 point at a live listing. Waits on the licence reading that decides whether Hifth can be sold on
 the App Store, and then on the listing going live.
 
-### ⑫ Could Cloudflare publish hifth.app by itself on each merge? · **blocked**
+### ⑫ Could Cloudflare publish hifth.app by itself on each merge? · **open**
 
 Today the release tool publishes from this laptop, which costs no GitHub minutes. Cloudflare can
 build from the repository on each merge instead, but it would need the private pitch folder kept
 out and the same checks run there. Waits on the first hand-run upload working (④).
 
-### ⑬ Should the design pages move to hifth.app too? · **blocked**
+### ⑬ Should the design pages move to hifth.app too? · **open**
 
 They stay at the old address, and every decision links them there. Moving them means every link
-and the decision check's site address change at once. Waits on hifth.app being live (④).
+and the decision check's site address change at once. hifth.app is live (④), so this is no
+longer blocked. **Decided 2026-12-09 (owner):** a site of their own on the hifth account, not a
+path inside hifth.app, since the release leaves design pages out on purpose.
 
 ### ⑭ When does the old address stop serving the app? · **blocked**
 
@@ -358,7 +364,9 @@ and what happened), and links the privacy page; with the same safety headers as 
 a place in the release check's list of pages that must be there, and a test. The plan for the
 App Store launch (a separate session, 2026-11-15) may take this over.
 
-### ⑳ Does the front-page work have a goal page of its own? · **open**
+### ⑳ Does the front-page work have a goal page of its own? · **done**
+
+**Done 2026-12-09:** the goal page exists, and the installed intent command records what each session is for.
 
 No. The two goal pages are the Study Quran pitch and the App Store launch. The launch page names
 hifth.app's first upload as a step it waits on, but the rest of the front page (the sign-up form, the

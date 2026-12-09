@@ -96,7 +96,9 @@ record where Same roots stands on every frame, from the end of the slide up, and
 400 out of 400 with the slide off, and the four keep-still tests 160 out of 160 with it on.
 The whole story is in [the issue write-up](../issues/drawer-tools-jumped-after-rising.md).
 
-### ⑦ Can a session started in the main folder check the Cloudflare tokens? · **open**
+### ⑦ Can a session started in the main folder check the Cloudflare tokens? · **done**
+
+**Done 2026-12-09:** the main folder has its key now; `make cf-tokens` there shows both keys working and `make env-check` passes.
 
 Not yet. The tokens were saved while working in a second copy of the repo (the walk worktree),
 so the settings file and its key exist only there. The main folder has just the encrypted copy,

@@ -211,6 +211,10 @@ licenceEn: Free to use, with the source named
   with its copyright block intact and deriving the shards at build time.
   **Attribution is mandatory:** the app credits "Quranic Arabic Corpus" and links
   to http://corpus.quran.com on the root-lens surface.
+- **Who to ask for permission (checked 2026-12-09):** the corpus site says the Quran.com team
+  maintains it. Who holds the rights now is not established, so a request for written
+  permission goes to the Quran.com team first.
+  Details: `docs/research/2026-12-09-morphology-licence.md`.
 - **Second notice inside the same file:** Tanzil Quran Text (Uthmani 1.0.2),
   © 2008-2009 Tanzil.info, **CC BY-ND 3.0 Unported**, attribution + link to
   http://tanzil.info. Our shards carry no Quran text from this file — only roots,
@@ -566,9 +570,14 @@ review is tracked from the start; no bytes are vendored until the noted loop.
     NOT a dependency and not a match to aim at — a phrase catalogue records mechanical
     word-runs, where the hop hand-picks the verses a hafiz confuses, so the two diverge by
     design. Login-gated; no licence stated.
-- **MASAQ (Morphologically Annotated Sequential Arabic of the Qur'an)** — a published,
+- **MASAQ (Morphologically-Analyzed and Syntactically-Annotated Quran)** — a published,
   openly-licensed grammatical analysis of the whole Qur'an (Mendeley Data `9yvrzxktmr`,
-  **CC BY 4.0**), built on the Tanzil text and tokenised on its own terms. Used 2026-09-05
+  **CC BY 4.0 as published in versions 1–5**; version 6, of 2024-12-09, relabels the same
+  files CC BY-NC 3.0, which bars commercial use. Our copy is the version 5 file, SHA-256
+  `777d0cc8f24f4c17d07ad83a522056fe7ebd5c83dbbae86161f1fdc95aaca900`, which is byte-identical
+  to version 6's, so our reading is that version 5's licence holds for it; checked
+  2026-12-09, `docs/research/2026-12-09-morphology-licence.md`. It has no root or lemma
+  column), built on the Tanzil text and tokenised on its own terms. Used 2026-09-05
   as a build-time **witness** for the segmentation split — read once from a gitignored
   cache by `packages/etl/scripts/probe-segmentation-witness.mjs`, which ships nothing; the
   finding is `docs/design/segmentation-witness.data.json` and the reasoning is

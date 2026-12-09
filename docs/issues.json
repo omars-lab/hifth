@@ -6553,10 +6553,10 @@
         "file": "docs/design/build-and-test.md",
         "item": "⑦"
       },
-      "status": "open",
+      "status": "done",
       "severity": "risk",
       "owner": "user",
-      "note": "Found 2026-11-13: the Cloudflare settings file and its key were made in the walk worktree, so the main folder only has the encrypted copy. Every session started there says it cannot check the tokens. Fix, by Omar: in the main folder, pull the key from LastPass and rebuild the settings file (make env-keys-pull, then make env-bootstrap, then make env-check). 2026-12-03: no longer waiting quietly. It is now the first step for the hifth.app front page, because every keyed step there waits on it: the DMARC mail record, the daily clean-up job going live, the next upload, and publishing from this laptop. LastPass was signed out when checked on 2026-12-03. Owner: lpass login, then the three make steps above in the front-page worktree too; then Claude runs the rest."
+      "note": "Found 2026-11-13: the Cloudflare settings file and its key were made in the walk worktree, so the main folder only has the encrypted copy. Every session started there says it cannot check the tokens. Fix, by Omar: in the main folder, pull the key from LastPass and rebuild the settings file (make env-keys-pull, then make env-bootstrap, then make env-check). 2026-12-03: no longer waiting quietly. It is now the first step for the hifth.app front page, because every keyed step there waits on it: the DMARC mail record, the daily clean-up job going live, the next upload, and publishing from this laptop. LastPass was signed out when checked on 2026-12-03. Owner: lpass login, then the three make steps above in the front-page worktree too; then Claude runs the rest. 2026-12-09: done. The main folder has its key file now; make cf-tokens there shows both Cloudflare keys working (to 2027-11-12) and make env-check passes."
     },
     {
       "id": "comment-bar-covers-bottom-row-on-phone-width",
@@ -6655,11 +6655,11 @@
         "file": "docs/design/hifth-app-site.md",
         "item": "①"
       },
-      "status": "open",
+      "status": "done",
       "severity": "risk",
       "owner": "agent",
       "feature": "hifth-app-site",
-      "note": "hifth.app has no front page yet, and the web app still lives only at the blog address. The front page and privacy page are drawn; the email form's server part, the app under /read, a tested way to publish and the 'Hifth has moved' sheet are still to build. Plan: .claude/plans/hifth-app-site.md. 2026-11-11: the release tool is built and tested; the first upload waits on the owner's keys (hifth-app-first-release). 2026-11-12: the email form's server part is built and tried on Cloudflare's local server (sign up, repeat, bad address, leave); going live waits on making the database and the spam-check secret (hifth-app-first-release). Later that day: the app runs under /read (its offline helper covers /read/ only), and carrying marks from the old address is built and tested in Chrome, Firefox and iPhone Safari, switched off until hifth.app is live (design item ⑦).",
+      "note": "hifth.app has no front page yet, and the web app still lives only at the blog address. The front page and privacy page are drawn; the email form's server part, the app under /read, a tested way to publish and the 'Hifth has moved' sheet are still to build. Plan: .claude/plans/hifth-app-site.md. 2026-11-11: the release tool is built and tested; the first upload waits on the owner's keys (hifth-app-first-release). 2026-11-12: the email form's server part is built and tried on Cloudflare's local server (sign up, repeat, bad address, leave); going live waits on making the database and the spam-check secret (hifth-app-first-release). Later that day: the app runs under /read (its offline helper covers /read/ only), and carrying marks from the old address is built and tested in Chrome, Firefox and iPhone Safari, switched off until hifth.app is live (design item ⑦). 2026-12-09: done. Every part named here is live on hifth.app: the front page and privacy page, the email form and its server part (first sign-up 2026-12-06), the app under /read, the tested publish step, and the moved notice at the old address (apps/web/src/moved.test.ts). What is left for the front page is tracked in its own rows: notify-mail-lands-in-junk and laptop-publish.",
       "site": true
     },
     {
@@ -6694,12 +6694,12 @@
         "file": "docs/design/hifth-app-site.md",
         "item": "④"
       },
-      "status": "open",
+      "status": "done",
       "severity": "risk",
       "owner": "user",
       "feature": "hifth-app-site",
       "useCase": "find-hifth-and-open-it",
-      "note": "The release tool's check and its last look are proven (one on a real build, one on Cloudflare's local server), but the upload has never run. Done 2026-11-12: the keys work on this laptop, and the site project (hifth-app) is made on the new account. Still needed: hifth.app attached to that project after the first upload, the email list's database, the contact address and the real spam-check key. The app-setup skill and make deploy-cloudflare still point at the old address and the other Cloudflare account; point them at hifth.app, or retire them, after the first upload. Also: make the email list's database (wrangler d1 create hifth-notify, then its table from apps/landing/schema.sql) and put its id in apps/landing/wrangler.toml; the check refuses the stand-in id. 2026-11-12: this is the top item for the front page; it waits on three things from the owner: the email list's database, the contact address the privacy page names, and the real spam-check key. 2026-11-12: the email list moves to Supabase (owner's choice), so the Cloudflare database step above no longer applies; see notify-function-on-d1. 2026-11-13: still the next thing for the front page once the calendar's dots look was added. Readers cannot reach hifth.app at all until this first upload runs, and the upload waits only on the owner: pushing the email list's table to Supabase, the four site keys, the contact address and the real spam-check key. 2026-11-13: the release check counted the page-comment files as uncommitted work and so refused every release; it now leaves them aside, with a test. 2026-11-14: still the most important thing for the front page, after the local side bar shipped; nothing an agent can do moves it, so it now shows as waiting on the owner. 2026-11-14: the contact address is done (hello@hifth.app, the owner's pick); left: the email list's table, the four site keys and the real spam-check key. 2026-11-29: on the owner's yes for the right account, hifth.app is attached to the project (pending Cloudflare's check of the domain) and the spam check's secret is set on it (make hifth-app-site); the real spam-check key is saved. Left: the email list on Supabase (the owner is setting it up), then its three settings saved and sent. 2026-11-29 later: the domain will not turn active by itself; Cloudflare says the address record is not set. hifth.app still points at an old address through Cloudflare (visitors get error 522, the server behind it not answering), and replacing that with a record pointing at the project changes what the live domain shows, so it waits on the owner's yes, best done with the first upload. 2026-11-30: on the owner's yes, the first upload ran (make hifth-app-publish ARGS=--no-carry; 2851 files) and hifth.app now points at the project (make hifth-app-site --point; one proxied CNAME to hifth-app.pages.dev). To undo, the old record was a proxied A record to 192.64.119.21; mail was left alone. The upload's own last look failed only because the address had not moved yet. 2026-12-05: main (400f0ba9) uploaded again and the live check passed. Still open until the list takes a sign-up.",
+      "note": "The release tool's check and its last look are proven (one on a real build, one on Cloudflare's local server), but the upload has never run. Done 2026-11-12: the keys work on this laptop, and the site project (hifth-app) is made on the new account. Still needed: hifth.app attached to that project after the first upload, the email list's database, the contact address and the real spam-check key. The app-setup skill and make deploy-cloudflare still point at the old address and the other Cloudflare account; point them at hifth.app, or retire them, after the first upload. Also: make the email list's database (wrangler d1 create hifth-notify, then its table from apps/landing/schema.sql) and put its id in apps/landing/wrangler.toml; the check refuses the stand-in id. 2026-11-12: this is the top item for the front page; it waits on three things from the owner: the email list's database, the contact address the privacy page names, and the real spam-check key. 2026-11-12: the email list moves to Supabase (owner's choice), so the Cloudflare database step above no longer applies; see notify-function-on-d1. 2026-11-13: still the next thing for the front page once the calendar's dots look was added. Readers cannot reach hifth.app at all until this first upload runs, and the upload waits only on the owner: pushing the email list's table to Supabase, the four site keys, the contact address and the real spam-check key. 2026-11-13: the release check counted the page-comment files as uncommitted work and so refused every release; it now leaves them aside, with a test. 2026-11-14: still the most important thing for the front page, after the local side bar shipped; nothing an agent can do moves it, so it now shows as waiting on the owner. 2026-11-14: the contact address is done (hello@hifth.app, the owner's pick); left: the email list's table, the four site keys and the real spam-check key. 2026-11-29: on the owner's yes for the right account, hifth.app is attached to the project (pending Cloudflare's check of the domain) and the spam check's secret is set on it (make hifth-app-site); the real spam-check key is saved. Left: the email list on Supabase (the owner is setting it up), then its three settings saved and sent. 2026-11-29 later: the domain will not turn active by itself; Cloudflare says the address record is not set. hifth.app still points at an old address through Cloudflare (visitors get error 522, the server behind it not answering), and replacing that with a record pointing at the project changes what the live domain shows, so it waits on the owner's yes, best done with the first upload. 2026-11-30: on the owner's yes, the first upload ran (make hifth-app-publish ARGS=--no-carry; 2851 files) and hifth.app now points at the project (make hifth-app-site --point; one proxied CNAME to hifth-app.pages.dev). To undo, the old record was a proxied A record to 192.64.119.21; mail was left alone. The upload's own last look failed only because the address had not moved yet. 2026-12-05: main (400f0ba9) uploaded again and the live check passed. Still open until the list takes a sign-up. 2026-12-09: done. The list took its first sign-up on 2026-12-06 (make hifth-app-list-count: 1 on the list), and uploads since (latest ce03dbbf, 2026-12-08) passed their live check.",
       "site": true
     },
     {
@@ -6713,8 +6713,80 @@
       "owner": "agent",
       "feature": "hifth-app-site",
       "useCase": "prove-the-source-offer-before-publishing",
-      "note": "Owner, 2026-11-17: the site publishes from this laptop, and the repo goes private once nothing would break. Steps: the release builds from a clean copy of the released commit, so the private pitch folder can never ride along; each release's source goes to a public copy with no history, and the app links to it by release; the design pages get a Cloudflare site of their own; the links to the repo on the front page, its privacy pages and the trust page move; GitHub's publish job is switched off; the rule that every design is public names the new address. Then, only after hifth.app/read is live and readers have had time to carry their marks from the old address (carry-marks-switched-off), the repo goes private. Waiting on the owner: hifth.app's first upload, a yes to a public source repo (their pick was a download on the site, but the release is about 107 MB and Cloudflare takes files of at most 25 MiB), and whether the design pages keep the old address. 2026-12-06: the first upload happened on 2026-11-30, so the two questions are what is left.",
+      "note": "Owner, 2026-11-17: the site publishes from this laptop, and the repo goes private once nothing would break. Steps: the release builds from a clean copy of the released commit, so the private pitch folder can never ride along; each release's source goes to a public copy with no history, and the app links to it by release; the design pages get a Cloudflare site of their own; the links to the repo on the front page, its privacy pages and the trust page move; GitHub's publish job is switched off; the rule that every design is public names the new address. Then, only after hifth.app/read is live and readers have had time to carry their marks from the old address (carry-marks-switched-off), the repo goes private. Waiting on the owner: hifth.app's first upload, a yes to a public source repo (their pick was a download on the site, but the release is about 107 MB and Cloudflare takes files of at most 25 MiB), and whether the design pages keep the old address. 2026-12-06: the first upload happened on 2026-11-30, so the two questions are what is left. 2026-12-09: the owner chose a site of their own on the hifth account for the design pages (old links break; design-pages-to-hifth-app does the move). On where the source goes, the owner asked whether public source can be avoided altogether by replacing the Quranic Arabic Corpus grammar data, the one input whose licence forces it; two researchers and a checker are on it (docs/research/2026-12-09-morphology-licence*.md). Which folders stay out of a public copy waits on that answer.",
       "site": true
+    },
+    {
+      "id": "root-panel-off-in-public-builds",
+      "source": {
+        "file": "docs/design/laptop-publish.md",
+        "item": "③"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "user",
+      "feature": "root-lens",
+      "useCase": "find-ayahs-sharing-a-root",
+      "site": true,
+      "launch": true,
+      "note": "2026-12-09, from the grammar-data research (two researchers and a checker, docs/research/2026-12-09-morphology-licence.md): the \"same root\" panel is the only shipped feature built from the Quranic Arabic Corpus, whose GPL terms keep the source public. No ready replacement exists (every dataset with a root per word is copied from the corpus, or not licensed for an app), and who holds its rights now is not established. Recommended: the App Store, TestFlight and hifth.app builds leave the panel out behind a build switch (the panel already has a \"not available yet\" state); the owner's own pitch build keeps it. Meanwhile one note to the Quran.com team, who maintain the corpus site, asking who holds the rights now. Waiting on the owner's yes; then ours: the switch, its test, and the colophon credit following it."
+    },
+    {
+      "id": "own-root-table-coverage",
+      "source": {
+        "file": "docs/design/own-root-table.md",
+        "item": "①"
+      },
+      "status": "answered",
+      "severity": "question",
+      "owner": "agent",
+      "feature": "root-lens",
+      "useCase": "find-ayahs-sharing-a-root",
+      "site": true,
+      "note": "How many words do open sources (MASAQ v5, Camel Morph MSA v1.0) settle on their own? Answered 2026-12-09 by measurement: 399 of 47,887 content words get no candidate root, 31,882 exactly one, and 5,652 (1,559 distinct spellings) still have several after three checks. The corpus was never read."
+    },
+    {
+      "id": "own-root-table",
+      "source": {
+        "file": "docs/design/own-root-table.md",
+        "item": "③"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "feature": "root-lens",
+      "useCase": "find-ayahs-sharing-a-root",
+      "site": true,
+      "launch": true,
+      "note": "Owner, 2026-12-09: build our own root for every word of the Qur'an from openly licensed sources, so the \"same root\" panel can stay in every build once the GPL corpus is gone, with a root validator published as its own public repository. Plan: docs/design/own-root-table.md. Sources: MASAQ v5 (CC BY 4.0) to split words, Camel Morph MSA (CC BY 4.0) to propose roots, a person to settle the rest. Never reads the corpus, today's root shards or QUL's word roots (QUL's are the corpus's: the same 1,642 roots, and its code says so; its licence reads \"Not yet confirmed\"). Step 1: measure how many words the open sources settle on their own. 2026-12-09, step 1 measured (MASAQ v5 + Camel Morph MSA v1.0, 35 s a run, corpus never read): of 47,887 content words, 399 get no candidate root, 31,882 exactly one, and after three checks (letters in order, word class, vowels) 5,652 words in 1,559 distinct spellings still have several. So the work is choosing between candidates for about 1,559 spellings, plus about 300 old words the modern dictionary lacks. Next: start the public validator repository from the measuring script. 2026-12-09 later: the validator is public at https://github.com/omars-lab/quran-root-validator (MIT; eight checks; MASAQ v5 and Camel Morph pinned by hash; a test refuses any mention of the GPL data and any Arabic phrase). A first draft table roots 31,840 words with 1,407 roots; the validator flags 16,047 content words still without a root and 115 places where one spelling got two. Next: settle the 115, then the several-candidate words, which a person must review."
+    },
+    {
+      "id": "root-validator-corpus-totals",
+      "source": {
+        "file": "docs/design/own-root-table.md",
+        "item": "②"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "feature": "root-lens",
+      "useCase": "find-ayahs-sharing-a-root",
+      "site": true,
+      "note": "2026-12-09: may the public root validator compare our root table's totals with the GPL corpus's? Our reading is that comparing counts copies nothing, but fixing the table from a word-by-word comparison would be copying by another route. Until the licence reader answers (question 7 in docs/design/testflight-licence-brief.md), the validator does not read the corpus at all."
+    },
+    {
+      "id": "letter-lines-licence-ruling",
+      "source": {
+        "file": "docs/design/laptop-publish.md",
+        "item": "④"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "feature": "hifth-app-site",
+      "useCase": "prove-the-source-offer-before-publishing",
+      "site": true,
+      "note": "2026-12-09, from the grammar-data research: the letter dividing lines ship as lines only, but the build reads the corpus's spelling to know how many letters to cut, and LICENSES.md calls them ours, while the same file once called spans computed this way a GPL derivative. Before the repo goes private, either write down why 'ours' stands or take the letter count from a spelling that is not the corpus's. The print's own word data reaches the build as numbers, not spellings, so 'use the print's spelling' is not yet shown to work."
     },
     {
       "id": "ci-when-others-join",
@@ -6792,7 +6864,7 @@
       "severity": "risk",
       "owner": "agent",
       "feature": "hifth-app-site",
-      "note": "The first confirm email (2026-12-06, from list@news.hifth.app through Resend) was delivered but landed in the owner's spam folder. Someone who never sees it never joins. Work out a plan for the big providers (Gmail, Outlook, iCloud, Yahoo): what each checks for a new sender and what we have. Already in place: Resend's signing record (DKIM) and its sending record on send.news.hifth.app, and a watch-only DMARC record. Things to weigh: whether the confirm link's address (hifth.app) and the sender's (news.hifth.app) should match; an unsubscribe header; the plain-text part; a reply-to people can answer; the leftover SPF include (hifth-app-dmarc-spf); moving DMARC from watch-only once its reports are clean; and signing up to Google Postmaster Tools and Microsoft's sender data to see the sender's standing. Test each change by sending to a fresh Gmail, Outlook and iCloud address and noting where it lands. Write it up as a page, then do the parts that are ours. 2026-12-06, first step done in code and test: the confirm email now carries a reply-to of hello@hifth.app (an iCloud inbox), since news.hifth.app takes no mail. It reaches readers from the next upload. Already in place before: a plain-text part beside the HTML. 2026-12-07: the plan is docs/design/confirm-mail-inbox.md. The records check out (signed, allowed, DMARC watching); what is missing is a track record, since news.hifth.app sent its first email on 2026-12-06. Ours next: tell each new sign-up to check spam and mark it not spam, on the page after the form. The owner's: Google Postmaster Tools, three test sign-ups at fresh Gmail, Outlook and iCloud addresses after the next upload, removing the old registrar forwarding from hifth.app's sender list, and a yes to a stricter DMARC after a month of clean reports. 2026-12-08: the spam line is done too, but hifth.app still serves the old sign-up script (checked: no spam line live), so the next step is the owner's upload (make hifth-app-publish); then three test sign-ups, a Gmail \"+\" address, an Outlook address and an iCloud Hide My Email address, each ended with its leave link. A Cloudflare forwarding subdomain was weighed and turned down (plan page, folded section). 2026-12-08 later, on the owner's yes: uploaded (ce03dbbf; the reply-to and spam line are live) and the old forwarding is out of the sender list (make hifth-app-site ARGS=--spf-tidy). Left: the three test sign-ups and Google Postmaster Tools (owner), and a stricter DMARC after 2026-01-06.",
+      "note": "The first confirm email (2026-12-06, from list@news.hifth.app through Resend) was delivered but landed in the owner's spam folder. Someone who never sees it never joins. Work out a plan for the big providers (Gmail, Outlook, iCloud, Yahoo): what each checks for a new sender and what we have. Already in place: Resend's signing record (DKIM) and its sending record on send.news.hifth.app, and a watch-only DMARC record. Things to weigh: whether the confirm link's address (hifth.app) and the sender's (news.hifth.app) should match; an unsubscribe header; the plain-text part; a reply-to people can answer; the leftover SPF include (hifth-app-dmarc-spf); moving DMARC from watch-only once its reports are clean; and signing up to Google Postmaster Tools and Microsoft's sender data to see the sender's standing. Test each change by sending to a fresh Gmail, Outlook and iCloud address and noting where it lands. Write it up as a page, then do the parts that are ours. 2026-12-06, first step done in code and test: the confirm email now carries a reply-to of hello@hifth.app (an iCloud inbox), since news.hifth.app takes no mail. It reaches readers from the next upload. Already in place before: a plain-text part beside the HTML. 2026-12-07: the plan is docs/design/confirm-mail-inbox.md. The records check out (signed, allowed, DMARC watching); what is missing is a track record, since news.hifth.app sent its first email on 2026-12-06. Ours next: tell each new sign-up to check spam and mark it not spam, on the page after the form. The owner's: Google Postmaster Tools, three test sign-ups at fresh Gmail, Outlook and iCloud addresses after the next upload, removing the old registrar forwarding from hifth.app's sender list, and a yes to a stricter DMARC after a month of clean reports. 2026-12-08: the spam line is done too, but hifth.app still serves the old sign-up script (checked: no spam line live), so the next step is the owner's upload (make hifth-app-publish); then three test sign-ups, a Gmail \"+\" address, an Outlook address and an iCloud Hide My Email address, each ended with its leave link. A Cloudflare forwarding subdomain was weighed and turned down (plan page, folded section). 2026-12-08 later, on the owner's yes: uploaded (ce03dbbf; the reply-to and spam line are live) and the old forwarding is out of the sender list (make hifth-app-site ARGS=--spf-tidy). Left: the three test sign-ups and Google Postmaster Tools (owner), and a stricter DMARC after 2027-01-06 (a month after DMARC went in). 2026-12-09: public DNS shows the new sender list; Google Postmaster's line is now one step on our side (make hifth-app-site ARGS=\"--google-verify <line>\"), waiting on the owner to sign in and paste it.",
       "site": true,
       "next": true,
       "useCase": "hear-when-the-mac-app-is-out"
@@ -6892,14 +6964,11 @@
         "file": "docs/design/hifth-app-site.md",
         "item": "⑫"
       },
-      "status": "blocked",
+      "status": "open",
       "severity": "question",
       "owner": "agent",
       "feature": "hifth-app-site",
-      "blockedBy": [
-        "hifth-app-first-release"
-      ],
-      "note": "Let Cloudflare build and publish hifth.app on each merge instead of from the laptop, keeping the private pitch folder out and running the same checks.",
+      "note": "Let Cloudflare build and publish hifth.app on each merge instead of from the laptop, keeping the private pitch folder out and running the same checks. 2026-12-09: no longer blocked; hifth.app's first release is done.",
       "site": true
     },
     {
@@ -6908,14 +6977,11 @@
         "file": "docs/design/hifth-app-site.md",
         "item": "⑬"
       },
-      "status": "blocked",
+      "status": "open",
       "severity": "question",
       "owner": "agent",
       "feature": "hifth-app-site",
-      "blockedBy": [
-        "hifth-app-first-release"
-      ],
-      "note": "Move the design pages from the old address to hifth.app; every decision link and the decision check's site address change with them.",
+      "note": "Move the design pages from the old address to hifth.app; every decision link and the decision check's site address change with them. 2026-12-09: no longer blocked (hifth.app's first release is done). The owner chose a site of their own on the hifth account, not a path inside hifth.app, since the release leaves design pages out on purpose. Work: a Cloudflare site sent from the laptop, its address kept in one place, and the decision check's site address and every decision link changed in the same step.",
       "site": true
     },
     {
@@ -8171,11 +8237,11 @@
         "file": "docs/design/hifth-app-site.md",
         "item": "⑳"
       },
-      "status": "open",
+      "status": "done",
       "severity": "risk",
       "owner": "agent",
       "feature": "hifth-app-site",
-      "note": "The front-page work has no goal page, and nothing records which session is working on it, so a session can drift off it or overlap another without knowing (the owner asked on 2026-11-28 whether this session's goal was tracked; it was not). Write .claude/goals/hifth-app.md with a row in the goals list, after the other session's reorder of the goal pages (branch next-after-sign-in) merges, in that outline: a question title, the tasks done and open, how we know it is met, checked by make goals. The first upload's rows live there; the launch page points at it. Then the record of what each session is for, chosen 2026-11-12 for .claude/data/intent/sessions.jsonl, which the intent plugin does not write yet. Goal page done 2026-11-28 (.claude/goals/hifth-app.md, listed in the goals README, the launch page's item 4 under Blockers, Open points at it, make goals passes; reshaped to the plugin's goal outline 2026-11-29). Left: the session record. Handed to the restructure-goal-pages session on 2026-11-29 by the front-page session. Found already built in the intent plugin on 2026-11-12 (intent focus, one line per session in .claude/data/intent/sessions.jsonl, ids only; a session-start question when nothing is recorded, switchable off per repo) but never landed; landing it as intent-manager 1.9.0. Then in Hifth: a goal kind in .intent/config.json (the goal pages, leaving out the README), a .gitattributes line so two branches' session lines merge, the installed plugin updated, and one real intent focus call that writes a line. Done 2026-11-29: intent-manager 1.9.0 is on the plugin repo's main; the goal kind and the merge line are in; intent focus app-store-launch wrote this session's line, and intent focus README is refused. Left: the laptop's installed intent is still 1.8.2, because the plugin repo's main copy, which plugins install from, sits on another session's branch (watch-beside-the-work, one commit not yet pushed); once that copy is back on main, update the plugin and run intent focus with the installed command.",
+      "note": "The front-page work has no goal page, and nothing records which session is working on it, so a session can drift off it or overlap another without knowing (the owner asked on 2026-11-28 whether this session's goal was tracked; it was not). Write .claude/goals/hifth-app.md with a row in the goals list, after the other session's reorder of the goal pages (branch next-after-sign-in) merges, in that outline: a question title, the tasks done and open, how we know it is met, checked by make goals. The first upload's rows live there; the launch page points at it. Then the record of what each session is for, chosen 2026-11-12 for .claude/data/intent/sessions.jsonl, which the intent plugin does not write yet. Goal page done 2026-11-28 (.claude/goals/hifth-app.md, listed in the goals README, the launch page's item 4 under Blockers, Open points at it, make goals passes; reshaped to the plugin's goal outline 2026-11-29). Left: the session record. Handed to the restructure-goal-pages session on 2026-11-29 by the front-page session. Found already built in the intent plugin on 2026-11-12 (intent focus, one line per session in .claude/data/intent/sessions.jsonl, ids only; a session-start question when nothing is recorded, switchable off per repo) but never landed; landing it as intent-manager 1.9.0. Then in Hifth: a goal kind in .intent/config.json (the goal pages, leaving out the README), a .gitattributes line so two branches' session lines merge, the installed plugin updated, and one real intent focus call that writes a line. Done 2026-11-29: intent-manager 1.9.0 is on the plugin repo's main; the goal kind and the merge line are in; intent focus app-store-launch wrote this session's line, and intent focus README is refused. Left: the laptop's installed intent is still 1.8.2, because the plugin repo's main copy, which plugins install from, sits on another session's branch (watch-beside-the-work, one commit not yet pushed); once that copy is back on main, update the plugin and run intent focus with the installed command. 2026-12-09: done. The installed intent command now records a session (intent focus hifth-app wrote this session's line to .claude/data/intent/sessions.jsonl), so nothing is left.",
       "site": true
     },
     {
