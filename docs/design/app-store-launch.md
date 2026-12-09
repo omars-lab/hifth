@@ -459,11 +459,18 @@ accounts copy uses wrangler's own hifth sign-in, since the saved Cloudflare keys
 Every live database push (`make db-push`, `make db-config-push`) now takes a fresh copy of the list
 first and refuses if the practised restore is over a month old.
 
+*The owner's choices, 2026-12-08:* daily; on this laptop and in the private iCloud folder; kept
+30 days in both places, so a reader who leaves is gone from every copy within a month; and locked.
+Built the same day: each copy is locked with openssl to a key whose unlock half is behind a
+passphrase and kept in LastPass, so the daily job can make copies but never open one. Plain copies
+are removed once locked, and only locked ones reach iCloud. The practice restore now locks and
+unlocks too, and checks each unlocked copy against the fingerprint taken before locking. A
+session-start check asks when the last copy is over two days old.
+
 Left, and waiting on the owner:
-- where copies live (this laptop only, or also a second place), and how long they are kept,
-  because a reader who leaves the list stays in older copies until those are pruned;
-- whether copies are locked with a password;
-- switching the schedule on, which will also add the "too old" warning at session start.
+- making the key pair once (`make hifth-app-backup-key`, in their own terminal);
+- then the job is switched on (`make hifth-app-backup-install`) and its first run checked;
+- unlocking one real copy with the passphrase (`make hifth-app-backup-open`).
 
 ### ㉙ The apps have no privacy policy of their own · **fixed**
 

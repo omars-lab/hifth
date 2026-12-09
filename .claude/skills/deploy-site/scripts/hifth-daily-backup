@@ -1,0 +1,11 @@
+#!/bin/bash
+# hifth-daily-backup: the daily locked copy of readers' data, started by launchd.
+# This file exists for its name: macOS shows it in Login Items and its background notice.
+# launchd's PATH is bare, so Homebrew (openssl, dotenvx, pg_dump), ~/.local/bin and the
+# repo's Node (from .nvmrc, for wrangler) go first. It runs from the main checkout, the folder
+# wrangler's hifth sign-in is tied to. Its log is in the backup folder, ev= lines only.
+cd "$(dirname "$0")/../../../.." || exit 1
+export PATH="/opt/homebrew/bin:/opt/homebrew/opt/libpq/bin:$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+LOG="$HOME/Library/Application Support/hifth-backups/daily.log"
+mkdir -p "$(dirname "$LOG")"
+exec make -s hifth-app-backup-daily >>"$LOG" 2>&1

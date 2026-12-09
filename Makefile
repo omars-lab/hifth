@@ -976,6 +976,21 @@ hifth-app-backup-drill: ## Practise the whole copy and restore on made-up rows, 
 hifth-app-backup-status: ## How old the last copy of readers' data and the last practised restore are; fails past ARGS="--max-days 2"
 	@$(BACKUP) status $(ARGS)
 
+# Copies are locked, kept 30 days, and also go to the private iCloud folder, once a day
+# (owner, 2026-12-08). The daily job holds only the half of the key that locks.
+.PHONY: hifth-app-backup-key hifth-app-backup-open hifth-app-backup-daily hifth-app-backup-install
+hifth-app-backup-key: ## The owner, once, in their own terminal: make the key pair copies are locked with; asks for a passphrase and puts the unlock half in LastPass
+	@$(BACKUP) key
+
+hifth-app-backup-open: ## The owner: unlock the newest real copy with the passphrase, check it matches what was copied, then delete the opened files
+	@$(BACKUP) open $(ARGS)
+
+hifth-app-backup-daily: ## What the daily job runs: copy, check, lock, and send the locked copies to iCloud
+	@PATH="$(NVMRC_BIN):$$PATH" dotenvx run --quiet -- $(BACKUP) run --mirror
+
+hifth-app-backup-install: ## Install the daily job (from the main checkout); ARGS=--remove takes it out
+	@python3 .claude/skills/deploy-site/scripts/install-daily-backup.py $(ARGS)
+
 # The live database is pushed only through these two, each after a fresh, checked copy of readers'
 # data and with a practised restore no older than a month (owner, 2026-12-08: pushes are fine "if
 # our script auto backs up / we can easily restore"). They are the only pushes the settings allow.

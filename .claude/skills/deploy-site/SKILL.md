@@ -314,10 +314,22 @@ laptop. Short version:
   puts the copy into an empty database and counts them. For accounts it does the same with
   wrangler's local database and sqlite. Before sign-in is merged, point it at the sign-in branch's
   tables: `ARGS="--accounts-migrations ../hifth-auth/apps/landing/migrations"`.
-- **A real copy waits on the owner's yes**, and so does running it on a schedule.
-  `make hifth-app-backup` needs `SUPABASE_LIST_BACKUP_URL` (the `list_backup` login) in the saved keys, and for accounts, the site's
-  `wrangler.toml` naming the database.
-- **How old is the last copy?** `make hifth-app-backup-status`, which fails past two days.
+- **Copies are locked, daily, kept 30 days, and also go to iCloud** (owner, 2026-12-08).
+  `make hifth-app-backup-key` is the owner's one-time step in their own terminal: it makes the key
+  pair with a passphrase they type, and puts the unlock half (still passphrase-locked) in LastPass.
+  Without it a copy is refused. The daily job (`make hifth-app-backup-install`, from the main
+  checkout) runs `make hifth-app-backup-daily` at 11:00, or on waking: copy, check, lock, remove
+  the plain file, send the locked copy and the manifest to `Private/hifth/backups` in iCloud, and
+  delete copies over 30 days old in both places, keeping the newest complete one whatever its age.
+  It holds only the lock half, so it can make copies but never open one. Its log is
+  `~/Library/Application Support/hifth-backups/daily.log`.
+- **A copy needs** `SUPABASE_LIST_BACKUP_URL` (the `list_backup` login) in the saved keys, and for
+  accounts, the site's `wrangler.toml` naming the database.
+- **How old is the last copy?** `make hifth-app-backup-status`, which fails past two days. A
+  session-start hook says the same, and asks, when copies are over two days old.
+- **Does a real copy open?** `make hifth-app-backup-open` (the owner, with the passphrase) unlocks
+  the newest copy into a folder deleted straight after, checks each against the fingerprint taken
+  before locking, and stamps the date the status shows.
 
 What is copied and what is not: only `notify.people` from the list (the site's key stays out),
 and `accounts`, `apple_tickets` and `marks_copies` from accounts (sign-in sessions and one-time
@@ -327,8 +339,8 @@ reach the real database only on the owner's yes (sign-in ㉑); until then a copy
 must end with its "dump complete" line, an accounts copy must be whole statements, and each
 table's rows must match a count asked of the store itself. Copies go to
 `~/Library/Application Support/hifth-backups/copies/` (or `--out`), one folder per run, owner-only,
-and never inside a git checkout; the newest 30 runs are kept. Only counts reach the screen or the
-log, never a row.
+and never inside a git checkout; copies over 30 days old are deleted. Only counts reach the screen
+or the log, never a row. The practice locks and unlocks too, with a throwaway key.
 
 **Every table is decided.** Each store's tables are listed in the script as copied or left out,
 with the reason. Before each copy the script asks the store which tables it has, and stops if one
@@ -342,7 +354,10 @@ more before it counts as a failure. The list's saved address must be the direct 
 
 **Putting a real copy back** (with the owner, never alone; only counts on screen):
 
-1. Pick the run folder under `copies/` and check its `manifest.json` says `ok: true`.
+1. Pick the run folder under `copies/` (or the iCloud copy, if the laptop is gone) and check its
+   `manifest.json` says `ok: true`. Unlock each `<store>.sql.cms` with
+   `openssl cms -decrypt -binary -inform DER -in <store>.sql.cms -inkey unlock-key.pem -out <store>.sql`
+   (the unlock half from LastPass, the passphrase from LastPass), into a folder outside any repo.
 2. **The list:** make the empty table first by applying the list's migration to the new database
    (`supabase/migrations/*_notify_list.sql`), then load `list.sql` with `psql -f`. Count
    `notify.people` and compare with the manifest. The site's key is not in the copy, so make a new
@@ -449,7 +464,9 @@ page leaves out. A release missing either copy is refused. To change a source, c
 | `scripts/turnstile-widget.py` | Looks for the spam check's widget for hifth.app on the new Cloudflare account and prints its public site key. With `--make` it makes the widget if there is none, then saves its secret as `TURNSTILE_SECRET` and its public site key as `HIFTH_APP_TURNSTILE_SITEKEY` through `scripts/env/env-set.sh`. The repo's front page keeps Cloudflare's test key so the form works on this laptop; the release puts the saved site key into its own copy of the page, in both languages, and refuses a copy that kept the test key. The token, account ID and secret are never printed. The token needs the Account, Turnstile, Edit permission; without it Cloudflare answers "Authentication error" (seen 2026-11-14). On 2026-11-18 the saved token could list widgets (there were none yet). `--signed-in` uses the wrangler sign-in "hifth" instead of the saved token, captured and never printed; that sign-in can make widgets, and made hifth.app's on 2026-11-29 | Once, before the first release; to read the site key again | `make hifth-app-turnstile` (`ARGS="--make --signed-in"` to make it) |
 | `scripts/apple-sign-in-key.mjs` | With no word, asks Cloudflare whether the three Sign in with Apple settings are saved on the project and prints "set" or "not set" for each, never a value. With `--save <AuthKey_<id>.p8>` (the owner, in their own terminal) it first checks the file is named the way Apple names it, is a P-256 private key, is readable by its owner only and sits outside the repo, then sends the key, its id (from the file name) and the team id (`scripts/lib/signing-team.mjs`) as secrets, and checks. Refuses unless the saved token and account id are loaded. The first check, 2026-11-18, said not set three times | Once, when the owner has made the key (app-setup step ⑥); after any key change; when sign-in's account deletion says it cannot reach Apple | `make hifth-app-apple-key` (`ARGS="--save <file>"`, owner only); tests: `node --test .claude/skills/deploy-site/scripts/apple-sign-in-key.test.mjs` |
 | `scripts/try-tidy.mjs` | Runs the list's daily tidy Worker once in Cloudflare's local runner, against the local Supabase copy only, presses its timer, reads its `ev=tidy_` line and says how many unconfirmed addresses it removed. Refuses when no local copy with a web interface is running | After changing the tidy Worker or its database function, before it is put live | `make hifth-app-tidy-try` (`SUPABASE_WORKDIR=<scratch copy>`, `ARGS="--port <n>"`); tests: `node --test .claude/skills/deploy-site/scripts/try-tidy.test.mjs` |
-| `scripts/backup-reader-data.mjs` | Copies readers' data (the list, and accounts once sign-in is merged) to this laptop, checks each copy is whole and its rows match the store's own count, keeps the newest 30 runs owner-only outside any repo, and writes a manifest of counts. `drill` does the whole copy and put-back on made-up rows in throwaway databases; `status` says how old the last copy and practice are. Prints counts only | Before the first real copy, and after any change to the list's or accounts' tables (drill); to copy for real once the owner says yes; to see if copies are current | `make hifth-app-backup-drill` (`ARGS="--accounts-migrations <folder>"`), `make hifth-app-backup`, `make hifth-app-backup-status`; tests: `node --test .claude/skills/deploy-site/scripts/backup-reader-data.test.mjs` |
+| `scripts/backup-reader-data.mjs` | Copies readers' data (the list, and accounts) to this laptop, checks each copy is whole and its rows match the store's own count, locks it with openssl, sends the locked copy to iCloud with `--mirror`, keeps 30 days owner-only outside any repo, and writes a manifest of counts. `key` makes the key pair (owner); `open` unlocks the newest copy and checks it (owner); `drill` does copy, lock, unlock and put-back on made-up rows in throwaway databases; `status` says how old the last copy, practice and unlock are (`--session-start` for the hook). Prints counts only | After any change to the list's or accounts' tables (drill); to see if copies are current; the owner's key and open steps | `make hifth-app-backup-key`, `make hifth-app-backup-daily`, `make hifth-app-backup-open`, `make hifth-app-backup-drill` (`ARGS="--accounts-migrations <folder>"`), `make hifth-app-backup-status`; tests: `node --test .claude/skills/deploy-site/scripts/backup-reader-data.test.mjs` |
+| `scripts/hifth-daily-backup` | The launcher the daily job starts (named so macOS shows what it is); sets the PATH launchd lacks and runs `make hifth-app-backup-daily` from the main checkout, logging to `daily.log` | Started by launchd only | `launchctl kickstart gui/$(id -u)/com.omars-lab.hifth.daily-backup` to run it now |
+| `scripts/install-daily-backup.py` | Builds and loads the daily job's launchd file with this Mac's paths; refuses from a worktree | Once, after the owner makes the key; `--remove` takes it out | `make hifth-app-backup-install` (`ARGS=--remove`) |
 | `supabase/tests/notify_list.test.sql` (database checks, not a script here) | Proves the public key alone cannot read the list or the keys, the site key is needed, a repeat sign-up answers the same, only the latest confirm code works, and leaving removes the row | After changing the list's database part | `make notify-db-test` (`supabase start` first) |
 | `scripts/shipped.mjs` | The lists of what may and may not go up, and the folder check | Changing what the site may hold | imported; tests: `node --test .claude/skills/deploy-site/scripts/shipped.test.mjs` |
 | `scripts/app-links.mjs` | Writes and checks the file at `/.well-known/apple-app-site-association` that tells Apple which hifth.app links open the iPad and iPhone app (launch item ⑨). The release fills in the Apple team's id from this laptop's signing setup (`scripts/lib/signing-team.mjs`, shared with the store build check), so the id is never in the repo, and no message ever prints it. Once published, though, the id is public: it is in this file for anyone to read, which Apple requires and every app that opens links does. It is not a secret, but the first upload is the first time it appears in public, so the owner hears that before the upload (the launch goal's waiting list, item 1). It claims only the reader's addresses with a mus'haf place, the same ones the app takes (`Route.swift`). With no signing team, a release is refused and `check --no-build` leaves the file out with one line. `_headers` serves it as JSON, never cached; `verify` checks it answers with no redirect, since Apple follows none | Changing which links open the app, or adding a mus'haf the app ships | imported by `check`, `publish` and `verify`; tests: `node --test .claude/skills/deploy-site/scripts/app-links.test.mjs` |
