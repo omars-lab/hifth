@@ -83,7 +83,13 @@ trust the table.
 1. **Measure** (a day): run the open grammar's word forms through the open analyser, and count
    the words that get no root, one root, or several. Backlog row `own-root-table`.
 2. **Start the validator repository** with checks 1 to 4 and their tests on made-up words.
+   **Done 2026-12-09:** https://github.com/omars-lab/quran-root-validator (MIT), eight checks,
+   inputs pinned by hash, a test that fails if any file names the GPL data or holds an Arabic
+   phrase.
 3. **Build the first table** from the words the open sources settle, and run the validator.
+   **First draft 2026-12-09:** 31,840 words get a root (1,407 roots); the validator flags 16,047
+   content words still without one, and 115 places where one spelling got two roots. About a
+   minute a run.
 4. **A person settles the rest**, with the validator's flags as the work list.
 5. **Swap the app's root shards** to the new table behind the switch planned in
    `root-panel-off-in-public-builds`, and show it to a scholar before it reaches readers.
