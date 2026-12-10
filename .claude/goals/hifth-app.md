@@ -56,6 +56,9 @@ off, a local stand-in) and does not drift to other goals while it waits.
 
 ## Done
 
+- **2026-12-10:** the letter dividing lines no longer read the Quranic Arabic Corpus. They
+  are cut from the print's own spelling: the same lines on 81,080 of 81,082 words, 694 more words
+  cut (`letter-lines-licence-ruling`). The "same root" panel is now the only part that reads it.
 - **2026-12-10:** a forgotten upload of the design pages is caught: each upload leaves its
   commit on the site, and each session starts by counting the page changes merged since
   (`make design-site-behind`). Cloudflare building on each merge waits on the owner

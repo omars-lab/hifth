@@ -205,19 +205,19 @@ courtesy the word row's is, not a condition.
 `apps/web/public/assets/letters/**` says, for each word, where one letter ends and the next
 begins: a few dividing lines across the word, found in the ink of the same KFGQPC hafs
 ligature print the mark rectangles were measured from. To know how many letters to look for,
-the build reads the word's spelling from the Quranic Arabic Corpus; that spelling is used and
-dropped, and **no letter of it ships**, nor any byte of the print. What ships is lines on our
-page frame. So the tree carries the same terms as the marks: ours, with the Complex credited
-as a courtesy.
+the build reads the word's spelling from that same print (its own word text, under the
+MushafDatabase grant: use, modify and derive, commercial use included); that spelling is used
+and dropped, and **no letter of it ships**, nor any byte of the print. What ships is lines on
+our page frame. So the tree carries the same terms as the marks: ours, with the Complex
+credited as a courtesy.
 
-**Still open (2026-12-09).** The same file calls spans computed from the corpus a derivative
-(above), and these lines are computed with two things from it: each word's spelling, and the
-alignment between the print's words and the corpus's word numbers, which is built from the
-corpus. Rather than rule on it, the plan is to rebuild them from an open source (step 6 of
-`docs/design/own-root-table.md`). A swap
-to MASAQ v5 (CC BY 4.0) was measured: it numbers words the same way in 6,217 of 6,236 verses but
-spells about 1 word in 10 differently, so about 7,400 words would lose or change their cuts.
-Backlog row `letter-lines-licence-ruling`.
+**Settled 2026-12-10: the corpus is no longer read.** Until then the build took each word's
+spelling from the Quranic Arabic Corpus, through the map between the corpus's word numbers and
+the print's, which left open whether the lines were a derivative of the corpus. They are now
+built from the print's own spelling, word for word, with no map. Measured over the whole print:
+the same lines on 81,080 of 81,082 words (one changed, one lone one-letter word left whole), and
+694 more words cut, among them the verses the map could never line up. Step 6 of
+`docs/design/own-root-table.md`; backlog row `letter-lines-licence-ruling`.
 
 ## The manifest's one open question
 

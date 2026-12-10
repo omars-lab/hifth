@@ -741,6 +741,16 @@
           "note": "Draws one page of the letter cut for the eye: each letter coloured by the region its dividing lines give it (what ships, not the cutter's own labels), the lines in red, words left uncut boxed in orange. Writes a picture and a JSON report to a scratch directory; ships nothing, and both carry the print's ink so they stay out of docs/."
         },
         {
+          "file": "packages/etl/scripts/probe-letter-spelling.mjs",
+          "symbol": "compareShards",
+          "note": "Counts how many letter lines change between two builds of the letter shards (same, changed, cut before and whole after, whole before and cut after); --list adds where, by page, verse and print word number only. Used to move the cut from the corpus's spelling to the print's own on 2026-12-10."
+        },
+        {
+          "file": "packages/etl/scripts/lib/letter-spelling.mjs",
+          "symbol": "printSpellingsForPage",
+          "note": "Each word's letters for the cut, from the print's own text (data-hafs on the cached ligature pages), word for word with its ink, so the cut needs neither the corpus nor the word map. Used at build time only; no letter ships."
+        },
+        {
           "file": "packages/etl/scripts/build-letters.mjs",
           "symbol": "buildPage",
           "note": "Writes assets/letters/<edition>/<page>.json: for each word the cut could be trusted on, the dividing lines between its letters and nothing else — no spelling ships. A word with a line that had to cross a letter's ink is left out, and the word tool shows it whole. Runs a page per process, several at once."

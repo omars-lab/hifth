@@ -14,17 +14,23 @@
  * value is its dividing lines, right to left (see `encodeLines` for how a line
  * is written). A word with n letters has n−1 lines; a word the cut could not
  * be trusted on is absent, and the word tool shows its signs and the whole word
- * as before. **No spelling ships**: the corpus spells each word at build time
- * so the cut knows how many letters to find, and only the lines leave.
+ * as before. **No spelling ships**: the print spells each word at build time
+ * (its own `data-hafs`, lib/letter-spelling.mjs) so the cut knows how many
+ * letters to find, and only the lines leave. Until 2026-12-10 the corpus spelled
+ * them, through the word map; the print's own spelling gives the same lines on
+ * 81,080 of 81,082 words and cuts 694 more (own-root-table step 6), and
+ * `--spelling corpus` still builds the old way, for comparison.
  *
  *   node packages/etl/scripts/build-letters.mjs                 every page
  *   node packages/etl/scripts/build-letters.mjs --pages 1-50    some pages
  *   node packages/etl/scripts/build-letters.mjs --jobs 8        how many at once
+ *   node packages/etl/scripts/build-letters.mjs --spelling corpus --out <dir>
+ *                                                               the old way, into a scratch folder
  *
  * About 10 s a page, so the whole print is run a page per process, several at
- * once. Reads only committed files (the page drawings, word and sign shards,
- * the word alignment and the vendored corpus), so it gives the same bytes
- * wherever it runs.
+ * once. Reads the committed page drawings, word and sign shards, and the local
+ * cache of the print's ligature pages (pnpm align --rebuild --fetch downloads
+ * it once), so it gives the same bytes wherever that cache is the pinned one.
  */
 import { fork } from "node:child_process";
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
@@ -35,17 +41,20 @@ import { cutPage, dividers, encodeLines } from "./lib/letter-cuts.mjs";
 import { EDITION, WORDS_DIR } from "./lib/segmentation.mjs";
 
 const RES = 12;
-const OUT = join(WORDS_DIR, "..", "letters", EDITION);
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(name);
   return i === -1 ? fallback : process.argv[i + 1];
 };
+// Where each word's letters come from: the print's own text, or (the old way) the corpus.
+const SPELLING = arg("--spelling", "print");
+if (!["print", "corpus"].includes(SPELLING)) throw new Error(`--spelling is print or corpus, not "${SPELLING}"`);
+const OUT = arg("--out", join(WORDS_DIR, "..", "letters", EDITION));
 
 /** Cut one page and write its shard; returns the counts for the summary line. */
 function buildPage(page) {
   const words = JSON.parse(readFileSync(join(WORDS_DIR, EDITION, `${page}.json`), "utf8")).words;
-  const { results } = cutPage(page, { res: RES });
+  const { results } = cutPage(page, { res: RES, spelling: SPELLING });
   const out = {};
   const count = { words: results.length, cut: 0, uncut: 0 };
   for (const r of results) {
@@ -80,7 +89,7 @@ if (process.argv.includes("--one")) {
       const step = () => {
         if (next >= pages.length) return resolve();
         const page = pages[next++];
-        const child = fork(self, ["--one", String(page)], { stdio: ["ignore", "inherit", "inherit", "ipc"] });
+        const child = fork(self, ["--one", String(page), "--spelling", SPELLING, "--out", OUT], { stdio: ["ignore", "inherit", "inherit", "ipc"] });
         child.on("message", (m) => {
           for (const k of Object.keys(total)) total[k] += m[k];
           console.log(`ev=page page=${m.page} words=${m.words} cut=${m.cut} uncut=${m.uncut}`);
