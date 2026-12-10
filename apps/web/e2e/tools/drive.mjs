@@ -198,16 +198,22 @@ async function swipe(page, from, to) {
   if (!cdpSessions.has(page)) cdpSessions.set(page, await page.context().newCDPSession(page));
   const cdp = cdpSessions.get(page);
   log("touch_down", `kind=swipe x=${from[0]} y=${from[1]}`);
+  const downAt = Date.now();
   await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: from[0], y: from[1], id: 1 }] });
   const steps = 12;
+  let firstMoveMs = 0;
   for (let i = 1; i <= steps; i += 1) {
     const x = from[0] + ((to[0] - from[0]) * i) / steps;
     const y = from[1] + ((to[1] - from[1]) * i) / steps;
-    await page.waitForTimeout(20);
+    // A finger starts moving at once. Waiting before the first move let a busy laptop
+    // stretch the still press past the app's hold time, and the swipe selected verses
+    // instead of turning the page (push of 2026-12-10, both tries).
+    if (i > 1) await page.waitForTimeout(20);
     await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y, id: 1 }] });
+    if (i === 1) firstMoveMs = Date.now() - downAt;
   }
   await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  log("touch_up", `kind=swipe x=${to[0]} y=${to[1]}`);
+  log("touch_up", `kind=swipe x=${to[0]} y=${to[1]} first_move_ms=${firstMoveMs} total_ms=${Date.now() - downAt}`);
 }
 
 /** Put a real finger down on `target`, keep it there `ms`, lift it. */
