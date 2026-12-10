@@ -60,6 +60,11 @@ your head.
   purpose (the walk-app skill).
 - **Write it down where it lives, the same turn.** A choice goes in the decision index, open
   work in the backlog. Nothing lives only in a chat.
+- **Keep the RAID log current.** `docs/raid.md` lists everything waiting on the owner (a
+  decision, a step only they can take, a risk), one row each, pointing at where the detail
+  lives. Add a row the moment an ask would outlive the turn; when they answer, record it with
+  `raid.py decide` (outcome and why) and update the place the row points at, the same turn.
+  `make raid` lists what waits. (Owner, 2026-12-10.)
 - **Do not hand checks to the owner.** What only a person can check is parked on the
   manual-testing list, and each answer becomes a test.
 - **No warning the reader cannot act on.** It goes to the backlog, not onto the screen.
@@ -262,6 +267,7 @@ Same rule in each: they index, they do not restate.
 | `docs/decisions.json` | what did we decide, and why? | `make decisions` · the `decide` skill |
 | `docs/validation/ledger.json` | what can only a human check? | `make validate` |
 | `docs/artifacts.json` | what have we published, and can anyone still see it? | `pnpm artifacts` |
+| `docs/raid.md` | what waits on the owner, and what did they decide? | `make raid` · the task-management plugin's `raid-log` skill |
 | the `Intent-` lines at the end of each commit message | which task, use case, feature and plan was this change for? | `intent start` · `make commit-labels` |
 | `.intent/asks.jsonl` (no words in it; what was typed stays on the laptop) | what did the owner ask for, at what level, and what did it turn into? | `make intent` · the plugin's `sort-asks` skill |
 

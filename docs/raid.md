@@ -1,0 +1,15 @@
+# Waiting on a person (RAID log)
+
+One row per decision, action, risk, assumption or issue. A row is an index: `where` points at
+the backlog line, page thread, PR or plan section that holds the detail. Edit it with
+`raid.py` (task-management-manager, raid-log skill) or by hand; `raid.py check` keeps the shape.
+Open rows waiting on Omar are counted on the status line.
+
+| id | kind | status | who | asked | times | question | recommend | where | until | outcome |
+|---|---|---|---|---|---|---|---|---|---|---|
+| D1 | decision | decided | omar | 2026-12-10 | 1 | Should Cloudflare build and publish hifth.app and the design pages by itself on each merge? | No: keep uploading from the laptop, now that a forgotten upload is caught at session start | backlog hifth-app-builds-itself; docs/design/hifth-app-site.md ⑫ |  | 2026-12-10: Hold: keep uploading from the laptop; Cloudflare does not build on each merge; why: Owner, 2026-12-10: agreed with the recommendation. A forgotten upload is now caught at session start, and building on Cloudflare would mean two new sites, both addresses moved, and connecting the repository in Cloudflare's dashboard. |
+| T1 | action | open | omar | 2026-12-10 | 1 | Find someone who knows Arabic morphology to go through the root review sheet (1,601 words, each decided once) |  | backlog own-root-table; docs/design/own-root-table.md step 4 |  |  |
+| D2 | decision | open | omar | 2026-12-10 | 1 | May each release's source go to a public source repo, until the root panel stops reading the corpus? | Yes, until the review sheet is done | backlog laptop-publish; docs/design/laptop-publish.md |  |  |
+| T2 | action | open | omar | 2026-12-10 | 1 | Sign in to Google Postmaster Tools for hifth.app and paste its verification line |  | backlog notify-mail-lands-in-junk |  |  |
+| T3 | action | open | omar | 2026-12-10 | 1 | Three test sign-ups to the hifth.app list (Gmail +, Outlook, iCloud Hide My Email), each ended with its leave link |  | backlog notify-mail-lands-in-junk |  |  |
+| D3 | decision | open | omar | 2026-12-10 | 1 | Move hifth.app's DMARC from watch-only to quarantine after a month of clean reports? | Yes, if the reports are clean | backlog notify-mail-lands-in-junk | 2027-01-06 |  |
