@@ -9,7 +9,7 @@
  * build ships — not from the cutter's own pixel labels — so what the eye passes
  * is what a reader gets.
  *
- *   node packages/etl/scripts/probe-letter-cuts.mjs --page 7 --out <dir> [--word 2:38#1]
+ *   node packages/etl/scripts/probe-letter-cuts.mjs --page 7 --out <dir> [--word 2:38#1] [--spelling print|corpus]
  *
  * Writes <dir>/letter-cuts-<page>.png (each word's letters coloured by the
  * region its dividing lines give them, the lines in red, signs pale, words left
@@ -32,7 +32,7 @@ const RES = Number(arg("--res", "12"));
 const WORD = arg("--word", null);
 
 // --word-line: every body cuts on the word's one writing line (the old way), for comparison.
-const { vb, shapes, results, unshared } = cutPage(PAGE, { res: RES, word: WORD, perBody: !process.argv.includes("--word-line") });
+const { vb, shapes, results, unshared } = cutPage(PAGE, { res: RES, word: WORD, perBody: !process.argv.includes("--word-line"), spelling: arg("--spelling", "print") });
 
 const CW = Math.ceil(vb[2] * RES), CH = Math.ceil(vb[3] * RES);
 const img = new Uint8Array(CW * CH * 3).fill(255);

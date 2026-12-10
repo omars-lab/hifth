@@ -111,9 +111,14 @@ export function fold(buckwalter) {
 
 /** A print word's text, reduced to the same folded skeleton QAC words reduce to. */
 export function skeleton(arabic) {
+  return fold(buckwalter(arabic));
+}
+
+/** A print word's letters in the corpus's alphabet; anything that is not a letter is dropped. */
+export function buckwalter(arabic) {
   let bw = "";
   for (const ch of arabic) bw += AR2BW[ch] ?? "";
-  return fold(bw);
+  return bw;
 }
 
 /** `"surah:ayah"` → the ayah's QAC words as folded skeletons, in order. */

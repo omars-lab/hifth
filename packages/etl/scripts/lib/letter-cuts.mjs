@@ -35,6 +35,7 @@ import { join } from "node:path";
 import { readPageInk, rasterise } from "./ink.mjs";
 import { openAlignment, EDITION, WORDS_DIR } from "./segmentation.mjs";
 import { wordsByAyah } from "../morphology.mjs";
+import { printSpellingsForPage } from "./letter-spelling.mjs";
 
 // ------------------------------------------------------------ the letters --
 
@@ -230,9 +231,11 @@ function corpus() {
  * `{ paths, line, band }` per body). Other statuses are "mismatch" (bodies and
  * runs disagree in number) and "skip" with a `why`.
  */
-export function cutPage(page, { res = 12, word = null, perBody = true } = {}) {
+export function cutPage(page, { res = 12, word = null, perBody = true, spelling = "corpus" } = {}) {
   const RES = res;
-  const { align, qac } = corpus();
+  const fromPrint = spelling === "print";
+  const { align, qac } = fromPrint ? { align: null, qac: null } : corpus();
+  const printSpelled = fromPrint ? printSpellingsForPage(page) : null;
   const ASSETS = join(WORDS_DIR, "..");
   const svg = readFileSync(join(ASSETS, "pages", EDITION, `${page}.svg`), "utf8");
   const words = JSON.parse(readFileSync(join(WORDS_DIR, EDITION, `${page}.json`), "utf8")).words;
@@ -245,8 +248,15 @@ export function cutPage(page, { res = 12, word = null, perBody = true } = {}) {
   const unshared = [];
 
   for (const [key, entry] of Object.entries(words)) {
-    const map = align.mapOf(key);
-    const spelled = qac.get(key);
+    // From the print, each print word is its own spelling: one row per word, no sharing out.
+    const ownWords = fromPrint ? printSpelled.get(key) : null;
+    const map = fromPrint
+      ? ownWords && entry.boxes.map((_, i) => ({ print: entry.from + i, qac: entry.from + i, qacSpan: 1 }))
+      : align.mapOf(key);
+    const spelled = fromPrint
+      ? ownWords && entry.boxes.map((_, i) => ownWords.get(entry.from + i)?.join("") ?? "")
+      : qac.get(key);
+    if (fromPrint && spelled) for (const row of map) row.qac = row.print - entry.from + 1;
     if (!map || !spelled) {
       for (let i = 0; i < entry.boxes.length; i += 1) results.push({ tag: `${key}#${entry.from + i}`, key, print: entry.from + i, status: "skip", why: "no alignment" });
       continue;
@@ -324,6 +334,7 @@ export function cutPage(page, { res = 12, word = null, perBody = true } = {}) {
       if (row.qacSpan !== 1) { results.push({ ...base, status: "skip", why: "one print word holds two corpus words" }); continue; }
       const letters = lettersOf.get(row.print);
       if (!letters) { results.push({ ...base, status: "skip", why: "no way to share a word's letters between its pieces" }); continue; }
+      if (!letters.length) { results.push({ ...base, status: "skip", why: "no letters in the word's spelling" }); continue; }
       const { x0, y0, cols, rows, pieces, kept, bodies, dots } = analyse(row.print);
       const runs = runsOf(letters);
       const grid = { x0, y0, cols, rows, pieces };

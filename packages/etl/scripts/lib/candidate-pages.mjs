@@ -25,6 +25,9 @@ const CACHE = join(DATA, ".cache", "words");
 export const pin = JSON.parse(readFileSync(join(DATA, "ligature-svg.probe.json"), "utf8"));
 
 const pad3 = (n) => String(n).padStart(3, "0");
+
+/** Where one page sits in the local cache; it may not be there (candidatePage fetches it). */
+export const cachedPagePath = (page) => join(CACHE, `${pad3(page)}.svg`);
 const sha = (buf) => createHash("sha256").update(buf).digest("hex");
 
 /**

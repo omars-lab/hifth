@@ -154,7 +154,7 @@ asking who holds the rights now. What answers it: the owner's yes or no. Backlog
 is public the corpus's terms are met. Leaving the panel out is only a fallback, for the one case
 where the repo must go private, or a store build must go out, before the table is ready.
 
-### ④ Are the letter dividing lines ours, or built from the corpus? · **blocked**
+### ④ Are the letter dividing lines ours, or built from the corpus? · **done**
 
 They ship as lines only, but the build reads the corpus's spelling to know how many letters to
 cut, and `LICENSES.md` calls them ours. Before the repo goes private, either record why that
@@ -169,6 +169,12 @@ builds along with the "same root" panel.
 
 **Not asked, 2026-12-09:** this is folded into the own-root-table plan (its step 6): once our
 table exists, the letter cuts are rebuilt from the same open source, so no ruling is needed.
+
+**Answered 2026-12-10: ours, and the corpus is out of them.** A better source than MASAQ turned
+up: the print spells its own words, in the same files the page drawings come from, under a
+grant that allows derived work. Built from that, the lines match the old ones on 81,080 of
+81,082 words and cut 694 more, with no word map. The corpus now sits behind the "same root"
+panel alone, so that panel is the one thing left holding the public-source duty.
 
 ## Where things stand
 

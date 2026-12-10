@@ -109,11 +109,15 @@ trust the table.
    through it.
 5. **Swap the app's root shards** to the new table, and show it to a scholar before it reaches
    readers.
-6. **Rebuild the letter dividing lines from the same open source**, so nothing shipped reads the
+6. **Rebuild the letter dividing lines from an open source**, so nothing shipped reads the
    corpus. They take each word's spelling and the print-to-corpus word alignment from it today.
    MASAQ numbers words the same way in 6,217 of 6,236 verses but spells about 1 word in 10
    differently (measured 2026-12-09), so this step lines MASAQ up with the print and measures
    how many cuts change before swapping. Backlog row `letter-lines-licence-ruling`.
+   **Done 2026-12-10, without waiting on the table:** the print spells its own words (the
+   same ligature files the page drawings come from, a grant that allows derived work), so the
+   cut needs neither the corpus's spelling nor the word map. Whole print: the same lines on
+   81,080 of 81,082 words, one changed, one one-letter word left whole, 694 more cut.
 
 ## What is this not deciding?
 
