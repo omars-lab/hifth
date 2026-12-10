@@ -165,3 +165,14 @@ test("the upload stamp is the full commit id on one line", () => {
   assert.equal(stampText(SENT), `${SENT}\n`);
   assert.throws(() => stampText("abc"), /commit/);
 });
+
+test("the behind check watches every file the staging script reads", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { SITE_INPUTS } = await import("./design-site.mjs");
+  const src = readFileSync(new URL("../../../../scripts/stage-docs.mjs", import.meta.url), "utf8");
+  const local = [...src.matchAll(/from "\.\/([^"]+)"/g)].map((m) => `scripts/${m[1]}`);
+  assert.ok(local.length >= 4, "found the staging script's own imports");
+  for (const f of local) assert.ok(SITE_INPUTS.includes(f), `${f} is read by the staging script but not watched`);
+  // The pages link app pictures, which the staging script copies from here.
+  assert.ok(SITE_INPUTS.includes("apps/web/public/assets"), "the app pictures the pages link to are watched");
+});

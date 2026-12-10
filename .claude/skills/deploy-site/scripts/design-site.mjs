@@ -150,10 +150,19 @@ export async function verifyDesignSite({ pages, site = `https://${DESIGN_HOST}`,
 }
 
 /**
- * What the site is built from: a change to any of these on main changes design.hifth.app. The
- * staging script and the two it imports draw every page; docs/ holds the pages themselves.
+ * What the site is built from: a change to any of these on main changes design.hifth.app. docs/
+ * holds the pages, the staging script and its own imports draw them, and the app pictures the
+ * pages link to are copied from apps/web/public/assets. A test holds this list to the imports.
  */
-export const SITE_INPUTS = ["docs", "scripts/stage-docs.mjs", "scripts/screen-icon.mjs", "scripts/site.mjs"];
+export const SITE_INPUTS = [
+  "docs",
+  "scripts/stage-docs.mjs",
+  "scripts/screen-icon.mjs",
+  "scripts/code-pointers.mjs",
+  "scripts/decisions.mjs",
+  "scripts/site.mjs",
+  "apps/web/public/assets",
+];
 export const STAMP_PATH = "docs/published.txt";
 
 /** The file each upload leaves on the site: the commit it was built from. */
