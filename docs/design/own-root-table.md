@@ -102,9 +102,11 @@ trust the table.
    places and the 12 spellings without vowels that now carry two roots (two different words,
    or a slip).
 4. **A person settles the rest**, with the validator's flags as the work list: about 1,600
-   words, each decided once for all its places. Next on our side: a review sheet listing each
-   word's places and candidate roots by position only, so the person reads the words in their
-   own copy and the sheet carries no text.
+   words, each decided once for all its places. **The review sheet is built (2026-12-10,
+   validator d993805):** `make review` writes one row per word left without a root, 1,601 words
+   over 7,279 places, each with its places and candidate roots by position only, so the person
+   reads the words in their own copy and the sheet carries no text. **Waits on a person** to go
+   through it.
 5. **Swap the app's root shards** to the new table, and show it to a scholar before it reaches
    readers.
 6. **Rebuild the letter dividing lines from the same open source**, so nothing shipped reads the
