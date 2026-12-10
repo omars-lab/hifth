@@ -44,6 +44,7 @@
  *   node scripts/gate-decisions.mjs --id <id>       one decision in full
  *   node scripts/gate-decisions.mjs --files a b c   the pre-commit scope
  */
+import { screenProblem } from "./screen-icon.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT } from "./code-pointers.mjs";
@@ -197,6 +198,9 @@ for (const d of decisions) {
     else if (!exists(d.page)) fail.push(`${at}: page ${d.page} does not exist`);
     if (!d.builtBy) fail.push(`${at}: page ${d.page} has no builtBy — nobody could rebuild it`);
     else if (!exists(d.builtBy)) fail.push(`${at}: builtBy ${d.builtBy} does not exist`);
+    // The front door draws a small phone with the part this changes filled in.
+    const screen = screenProblem(d.screen);
+    if (screen) fail.push(`${at}: ${screen}`);
   }
 
   // The record has to reach both of them, or its argument is unreachable from

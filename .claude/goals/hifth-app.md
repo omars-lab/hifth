@@ -56,6 +56,8 @@ off, a local stand-in) and does not drift to other goals while it waits.
 
 ## Done
 
+- **2026-12-10:** each design on https://design.hifth.app/docs/ opens with a small drawn phone,
+  the part of the screen it changes filled in and said in words (`design-front-door-phones`).
 - **2026-12-06:** the Mac-app list is live. Resend sends the confirm email from
   `news.hifth.app`, the owner signed up and confirmed, and the list counts 1. The first email
   landed in spam (`notify-mail-lands-in-junk`).
