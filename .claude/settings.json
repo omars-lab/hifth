@@ -79,6 +79,11 @@
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/skills/manage-database/scripts/live-check.mjs\" session-start",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/skills/deploy-site/scripts/design-site.mjs\" behind --session-start || echo 'design.hifth.app: the behind check could not run; run make design-site-behind to see why'",
+            "timeout": 20
           }
         ]
       },

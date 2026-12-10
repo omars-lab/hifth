@@ -56,6 +56,10 @@ off, a local stand-in) and does not drift to other goals while it waits.
 
 ## Done
 
+- **2026-12-10:** a forgotten upload of the design pages is caught: each upload leaves its
+  commit on the site, and each session starts by counting the page changes merged since
+  (`make design-site-behind`). Cloudflare building on each merge waits on the owner
+  (`hifth-app-builds-itself`).
 - **2026-12-10:** each design on https://design.hifth.app/docs/ opens with a small drawn phone,
   the part of the screen it changes filled in and said in words (`design-front-door-phones`).
 - **2026-12-06:** the Mac-app list is live. Resend sends the confirm email from
@@ -190,7 +194,7 @@ off, a local stand-in) and does not drift to other goals while it waits.
 
 The tapped-link file (`hifth-app-link-file`), the launch email (`hifth-app-launch-email`), the
 App Store name and badge (`hifth-app-store-wording`), Cloudflare building on each merge
-(`hifth-app-builds-itself`),
+(`hifth-app-builds-itself`, the owner's: it needs new sites and the addresses moved),
 retiring the old address (`retire-old-app-address`), which features cost money
 (`hifth-paid-features`), and moving the domain's registration after about 2027-01-09
 (`hifth-app-domain`).

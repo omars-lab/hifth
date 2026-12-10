@@ -271,11 +271,29 @@ The page says "Mac app — coming soon" (the hifth-app-site decision). Apple's b
 point at a live listing. Waits on the licence reading that decides whether Hifth can be sold on
 the App Store, and then on the listing going live.
 
-### ⑫ Could Cloudflare publish hifth.app by itself on each merge? · **open**
+### ⑫ Could Cloudflare publish hifth.app by itself on each merge? · **blocked**
 
-Today the release tool publishes from this laptop, which costs no GitHub minutes. Cloudflare can
-build from the repository on each merge instead, but it would need the private pitch folder kept
-out and the same checks run there. Waits on the first hand-run upload working (④).
+Today both sites go up from this laptop, as the owner chose on 2026-11-17 (laptop-publish). What
+was checked on 2026-12-10:
+
+- **Cloudflare cannot take over the sites we have.** Its docs: "If you choose Direct Upload, you
+  cannot switch to Git integration later." Building on each merge means two new Cloudflare
+  sites, both addresses moved onto them, and Cloudflare given read access to the repository,
+  which the owner grants in Cloudflare's dashboard.
+- **Only part of the checks could run there.** A build there times out after 20 minutes, and the
+  browser tests alone take about that long. The release check could run; the browser tests
+  would stay on the laptop.
+- **The private pitch folder is not in the repository** (it is ignored), so keeping it out costs
+  nothing.
+
+**What was built meanwhile, for the design pages:** each upload now leaves the commit it was built
+from on the site, and every session starts by counting the page changes merged since then. A
+forgotten upload is said out loud at the start of the next session, with the command
+(`make design-site-behind` asks the same any time). hifth.app itself still goes up only as a
+deliberate release.
+
+**Waits on the owner:** whether to move either site to building on each merge, given the address
+moves and the checks that would not run there.
 
 ### ⑬ Should the design pages move to hifth.app too? · **done**
 
