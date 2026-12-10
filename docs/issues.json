@@ -6992,6 +6992,20 @@
       "site": true
     },
     {
+      "id": "design-front-door-phones",
+      "source": {
+        "file": "docs/design/hifth-app-site.md",
+        "item": "㉓"
+      },
+      "status": "done",
+      "severity": "question",
+      "owner": "agent",
+      "feature": "hifth-app-site",
+      "useCase": "refuse-a-doc-that-points-at-nothing",
+      "site": true,
+      "note": "The owner asked (2026-12-10) for a small phone before each design on https://design.hifth.app/docs/, the kind a design file draws beside a mobile screen, with the part the design changes shown. Done 2026-12-10: each decision row with a page carries one tag (which device, which part of the screen, from a short fixed list), one drawing script makes the phone from it with that part filled in, and a plain label says the same in words. The decision check refuses a page with no tag or an unknown one. Drawn, not screenshotted: at that size a screenshot is unreadable, and some pages show text kept out of public builds. A captured picture per page stays a later choice (a browser at build time)."
+    },
+    {
       "id": "retire-old-app-address",
       "source": {
         "file": "docs/design/hifth-app-site.md",

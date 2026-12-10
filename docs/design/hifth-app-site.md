@@ -427,3 +427,11 @@ Someone who wanted to hear from us had no other way to reach us, so their intere
 What was done (2026-12-03): the "not open yet" answer now ends "or write to hello@hifth.app",
 in English and Arabic, both on the page and in the form's answer. A test asks for the address in
 each. Readers see it from the next upload.
+
+### ㉓ Can a reader see at a glance which part of the app each design changes? · **done**
+
+The owner asked (2026-12-10) for a small phone before each design on the design site's front
+door, the kind a design file draws beside a mobile screen. Done 2026-12-10: each decision with a
+page names a device and a part of the screen from a short list, and the front door draws that
+phone with the part filled in and says it in words. The decision check refuses a page without
+one. Backlog row `design-front-door-phones`.

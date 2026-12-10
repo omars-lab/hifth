@@ -55,6 +55,13 @@ test("the design site, staged on its own, carries every file its pages link to",
     walk(".");
     assert.deepEqual(missing.slice(0, 20), [], `${missing.length} link(s) lead nowhere on the design site`);
     assert.match(readFileSync(join(out, "docs/index.html"), "utf8"), /href="https:\/\/hifth\.app\/read\/"/, "the front door's way back leads to the app");
+    // Each decision opens with a small drawn phone, the part it changes filled in, and the
+    // same words spoken for a reader who cannot see it (owner, 2026-12-10).
+    const door = readFileSync(join(out, "docs/index.html"), "utf8");
+    const rows = door.split('<ul class="decisions">').slice(1).map((ul) => ul.split("</ul>")[0]).join("").split(/<li[ >]/).slice(1);
+    assert.ok(rows.length >= 40, `${rows.length} decision rows`);
+    const bare = rows.filter((r) => !/<svg class="screen"[^>]*role="img" aria-label="[^"]+"/.test(r));
+    assert.deepEqual(bare.map((r) => r.slice(0, 120)), [], "a decision row with no drawing of the screen");
     // Without no-transform Cloudflare rewrites each page to add its visitor-counting script,
     // which hifth's privacy page promises we do not run (seen live on 2026-12-09).
     assert.match(readFileSync(join(out, "_headers"), "utf8"), /^\/\*\n(?: {2}.*\n)* {2}Cache-Control: [^\n]*no-transform/m);

@@ -253,10 +253,13 @@ A decision that is not in the register does not exist — nothing counts it as o
 nothing notices when it goes stale.
 
 ```
-  add a row to docs/decisions.json     question, status, options, artifact, page, builtBy, doc, related
+  add a row to docs/decisions.json     question, status, options, artifact, page, builtBy, screen, doc, related
   make decisions-doc                   re-render docs/decisions/README.md
   pnpm gate:decisions                  the check
 ```
+
+`screen` is `{ device, zone }` from the short list in `scripts/screen-icon.mjs`: the front door draws
+that phone with the part this decision changes filled in, and the check refuses a page without it.
 
 The row stores **one sentence of its own**: the plain-language question. Everything else it
 points at. Do not summarise the decision into the register — the record owns the answer, and a

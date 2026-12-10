@@ -34,6 +34,7 @@ const open = () => ({
   artifact: `${SITE}/${PAGE}`,
   page: PAGE,
   builtBy: BUILDER,
+  screen: { device: "phone", zone: "bottom" },
   doc: RECORD,
   related: ["colours"],
 });
@@ -190,4 +191,23 @@ test("gate:decisions refuses a register with no index page at all", () => {
     assert.equal(r.status, 1, r.out);
     assert.match(r.out, /README\.md is missing or unstamped/);
   }, { stamp: false });
+});
+
+test("gate:decisions refuses a page with no drawing of the screen it changes", () => {
+  const row = open();
+  delete row.screen;
+  withRegister([row, settled()], (root) => {
+    const r = runGate("decisions", root);
+    assert.equal(r.status, 1, r.out);
+    assert.match(r.out, /page-bar\]: a decision with a page says which part of the screen it changes/);
+  });
+});
+
+test("gate:decisions refuses a part of the screen it has no drawing for", () => {
+  const row = { ...open(), screen: { device: "phone", zone: "elbow" } };
+  withRegister([row, settled()], (root) => {
+    const r = runGate("decisions", root);
+    assert.equal(r.status, 1, r.out);
+    assert.match(r.out, /page-bar\]: no drawing for phone "elbow"/);
+  });
 });

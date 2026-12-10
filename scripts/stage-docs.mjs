@@ -50,6 +50,7 @@
  *                                        DIR at the path the rewritten link names, and the
  *                                        front door's way back pointing at the app on hifth.app
  */
+import { screenIcon, screenLabel } from "./screen-icon.mjs";
 import {
   copyFileSync,
   existsSync,
@@ -201,9 +202,10 @@ const decisionRows = STATUS_ORDER.map((s) => {
 <ul class="decisions">
 ${rows
   .map(
-    (d) => `  <li>
-    <a class="q" href="${esc(fromIndex(d.page))}">${esc(d.question)}</a>
-    <span class="meta">${esc(titleOf(splitDoc(d.doc).file) ?? "")}${d.decided ? ` · chose ${esc(d.decided)}` : ""} · <a href="${esc(recordUrl(d.doc))}">the record</a></span>
+    (d) => `  <li class="framed">
+    ${d.screen ? `<span class="frame">${screenIcon(d.screen)}</span>` : `<span class="frame"></span>`}
+    <span><a class="q" href="${esc(fromIndex(d.page))}">${esc(d.question)}</a>
+    <span class="meta">${d.screen ? `${esc(screenLabel(d.screen))} · ` : ""}${esc(titleOf(splitDoc(d.doc).file) ?? "")}${d.decided ? ` · chose ${esc(d.decided)}` : ""} · <a href="${esc(recordUrl(d.doc))}">the record</a></span></span>
   </li>`,
   )
   .join("\n")}
@@ -220,7 +222,13 @@ const pageRows = [...folders]
   .map(
     ([folder, list]) => `<h3><code>${esc(folder)}/</code></h3>
 <ul class="pages">
-${list.map((p) => `  <li><a href="${esc(fromIndex(p))}">${esc(titles.get(p))}</a> <span class="path">${esc(posix.basename(p))}</span></li>`).join("\n")}
+${list
+  .map((p) => {
+    // A page some decision points at carries that decision's drawing; any other page has none.
+    const screen = withPage.find((d) => d.page === p && d.screen)?.screen;
+    return `  <li class="framed"><span class="frame">${screen ? screenIcon(screen) : ""}</span><span><a href="${esc(fromIndex(p))}">${esc(titles.get(p))}</a> <span class="path">${esc(posix.basename(p))}</span></span></li>`;
+  })
+  .join("\n")}
 </ul>`,
   )
   .join("\n");
@@ -256,6 +264,9 @@ a:hover { text-decoration: underline; }
 .meta, .path { display: block; font-size: .85rem; color: var(--soft); }
 code { font: .85em ui-monospace, Menlo, monospace; }
 .back { font-size: .9rem; }
+li.framed { display: grid; grid-template-columns: 3.2rem 1fr; gap: .9rem; align-items: center; }
+.frame { display: flex; justify-content: center; }
+svg.screen { width: auto; height: auto; max-width: 3.2rem; max-height: 4.2rem; display: block; }
 </style>
 </head>
 <body>
