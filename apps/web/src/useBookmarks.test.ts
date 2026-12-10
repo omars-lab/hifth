@@ -50,7 +50,9 @@ describe("useBookmarks", () => {
     act(() => result.current.commit([mark("b", 4)], "added"));
     await waitFor(() => expect(said).toEqual(["added"]));
     expect((await readBookmarks()).map((b) => b.id).sort()).toEqual(["a", "b"]);
-    expect(result.current.bookmarks.map((b) => b.id).sort()).toEqual(["a", "b"]);
+    // The screen's list follows on the next redraw, which a busy laptop can hold back past
+    // the save (seen 2026-12-09 during a commit check: ["b"] for a moment, then both).
+    await waitFor(() => expect(result.current.bookmarks.map((b) => b.id).sort()).toEqual(["a", "b"]));
   });
 });
 

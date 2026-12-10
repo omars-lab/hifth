@@ -17,13 +17,19 @@ import { fileURLToPath } from "node:url";
 
 const SCRIPT = fileURLToPath(new URL("e2e-port-free.mjs", import.meta.url));
 
-/** A server on a port the system picks, on the given address. */
-const hold = (host) =>
-  new Promise((done, fail) => {
+/**
+ * A server on the given address, on a port whose partner 1000 up exists. The system's own pick
+ * (port 0) sits near the top of the range, where 1000 up does not exist, and the script then
+ * crashed on the partner instead of naming the holder (2026-12-09, port 64624).
+ */
+const hold = async (host) => {
+  const port = await freePort();
+  return new Promise((done, fail) => {
     const s = createServer();
     s.once("error", fail);
-    s.listen(0, host, () => done(s));
+    s.listen(port, host, () => done(s));
   });
+};
 
 /** A server on one named port, or null when something else already holds it. */
 const holdPort = (port) =>
@@ -82,6 +88,14 @@ const run = (port, env = {}) =>
     child.stderr.on("data", (d) => (out += d));
     child.on("exit", (status) => done({ status, out }));
   });
+
+test("a port whose partner 1000 up cannot exist is refused by name, not with a crash", async () => {
+  const { status, out } = await run(64624);
+  assert.equal(status, 1, out);
+  assert.match(out, /HIFTH_E2E_PORT=64624/);
+  assert.match(out, /64535/);
+  assert.doesNotMatch(out, /RangeError/);
+});
 
 test("with nothing on either port it passes and says nothing", async () => {
   const port = await freePort();

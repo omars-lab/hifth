@@ -105,8 +105,13 @@ trust the table.
    words, each decided once for all its places. Next on our side: a review sheet listing each
    word's places and candidate roots by position only, so the person reads the words in their
    own copy and the sheet carries no text.
-5. **Swap the app's root shards** to the new table behind the switch planned in
-   `root-panel-off-in-public-builds`, and show it to a scholar before it reaches readers.
+5. **Swap the app's root shards** to the new table, and show it to a scholar before it reaches
+   readers.
+6. **Rebuild the letter dividing lines from the same open source**, so nothing shipped reads the
+   corpus. They take each word's spelling and the print-to-corpus word alignment from it today.
+   MASAQ numbers words the same way in 6,217 of 6,236 verses but spells about 1 word in 10
+   differently (measured 2026-12-09), so this step lines MASAQ up with the print and measures
+   how many cuts change before swapping. Backlog row `letter-lines-licence-ruling`.
 
 ## What is this not deciding?
 

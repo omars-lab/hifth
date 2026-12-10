@@ -14,7 +14,14 @@ import { join } from "node:path";
 
 export function e2ePorts({ root, env = process.env }) {
   const asked = Number(env.HIFTH_E2E_PORT);
-  if (asked > 0) return { app: asked, pitch: asked + 1000 };
+  if (asked > 0) {
+    // The pitch build serves 1000 up, and no port is above 65535.
+    if (asked > 64535)
+      throw new Error(
+        `HIFTH_E2E_PORT=${asked} leaves no room for the pitch build's port 1000 above it; pick a port of at most 64535.`,
+      );
+    return { app: asked, pitch: asked + 1000 };
+  }
   let primary = true;
   try {
     primary = statSync(join(root, ".git")).isDirectory();

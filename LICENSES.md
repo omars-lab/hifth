@@ -213,7 +213,8 @@ as a courtesy.
 **Still open (2026-12-09).** The same file calls spans computed from the corpus a derivative
 (above), and these lines are computed with two things from it: each word's spelling, and the
 alignment between the print's words and the corpus's word numbers, which is built from the
-corpus. Whether that makes the lines a derivative is the owner's call, not settled here. A swap
+corpus. Rather than rule on it, the plan is to rebuild them from an open source (step 6 of
+`docs/design/own-root-table.md`). A swap
 to MASAQ v5 (CC BY 4.0) was measured: it numbers words the same way in 6,217 of 6,236 verses but
 spells about 1 word in 10 differently, so about 7,400 words would lose or change their cuts.
 Backlog row `letter-lines-licence-ruling`.

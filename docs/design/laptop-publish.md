@@ -138,7 +138,7 @@ require them before a merge, and put the publish job's push trigger back, sendin
 Cloudflare with a saved key. What answers it: a second developer being given write access.
 Backlog row `ci-when-others-join`.
 
-### ③ Should the public builds leave out the "same root" panel, so the source can go private? · **open**
+### ③ Should the public builds leave out the "same root" panel, so the source can go private? · **blocked**
 
 It is the only shipped feature built from the Quranic Arabic Corpus grammar data, whose GPL
 terms are what keep the source public. No ready replacement exists, and who holds the rights
@@ -149,7 +149,12 @@ owner's own pitch build keeps it, since a pitch on the owner's device hands no c
 asking who holds the rights now. What answers it: the owner's yes or no. Backlog row
 `root-panel-off-in-public-builds`; the research is `docs/research/2026-12-09-morphology-licence.md`.
 
-### ④ Are the letter dividing lines ours, or built from the corpus? · **open**
+**Not asked, 2026-12-09:** the owner chose to build our own root table instead
+(`own-root-table`), so the panel stays and moves to that table when it is ready. While the repo
+is public the corpus's terms are met. Leaving the panel out is only a fallback, for the one case
+where the repo must go private, or a store build must go out, before the table is ready.
+
+### ④ Are the letter dividing lines ours, or built from the corpus? · **blocked**
 
 They ship as lines only, but the build reads the corpus's spelling to know how many letters to
 cut, and `LICENSES.md` calls them ours. Before the repo goes private, either record why that
@@ -161,6 +166,9 @@ spelling. The open MASAQ spells about 1 word in 10 differently, so swapping woul
 drop the cuts on about 7,400 words. That leaves it the owner's call: keep calling the lines
 ours, rebuild them from MASAQ and accept the lost cuts, or leave the letter tool out of public
 builds along with the "same root" panel.
+
+**Not asked, 2026-12-09:** this is folded into the own-root-table plan (its step 6): once our
+table exists, the letter cuts are rebuilt from the same open source, so no ruling is needed.
 
 ## Where things stand
 
