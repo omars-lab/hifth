@@ -23,7 +23,7 @@ the unit tests. In the code: the word list is `packages/etl/data/pages/print-wor
 `packages/etl/scripts/build-adjacency.mjs`; the test is
 `packages/etl/scripts/lib/print-words.test.mjs`.
 
-**Picture:** <https://blog.bytesofpurpose.com/hifth/docs/design/adjacency-span-source.html> — the
+**Picture:** <https://design.hifth.app/docs/design/adjacency-span-source.html> — the
 two ways of finding the shared runs, each drawn on the real pages where they differ: the runs
 both ways agree on, the ones only the printed page finds, and the ones only the word-by-word
 reference finds and the printed page loses. Checked in as

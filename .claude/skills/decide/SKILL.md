@@ -229,9 +229,9 @@ Two addresses, and the gate refuses one without the other:
 
 - **the checked-in page**, under `docs/`, a full HTML document — a fragment renders in quirks
   mode from `file://`, which is where it is read from in a clone
-- **the public copy**, the same file on the app's own site at the same path,
-  `https://blog.bytesofpurpose.com/hifth/docs/…` — the build stages every page under `docs/`
-  there, so merging the page publishes it and nothing else has to happen
+- **the public copy**, the same file on the design pages' own site at the same path,
+  `https://design.hifth.app/docs/…` — after the merge, `make design-site-publish` from main
+  uploads every page under `docs/` there and checks each one answers
 
 Reference the vendored artwork relatively, as `../../apps/web/public/assets/…` from
 `docs/design/`, so the page opens from a clone; the staging step rewrites those references to

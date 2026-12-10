@@ -90,9 +90,28 @@ trust the table.
    **First draft 2026-12-09:** 31,840 words get a root (1,407 roots); the validator flags 16,047
    content words still without one, and 115 places where one spelling got two roots. About a
    minute a run.
-4. **A person settles the rest**, with the validator's flags as the work list.
-5. **Swap the app's root shards** to the new table behind the switch planned in
-   `root-panel-off-in-public-builds`, and show it to a scholar before it reaches readers.
+   **Second draft 2026-12-09:** a word is now its vowelled stem and its word class, and each
+   word gets the one root all of its places allow, everywhere it occurs. 40,608 words get a root
+   (1,416 roots); no word has two roots; 7,279 content words are still without one, about 1,600
+   distinct words: 1,368 where the analyser offers several roots, 216 where it offers none, 17
+   whose places disagree. `make setup`, `make draft`, `make report` in the validator.
+   How each root was reached: the analyser offered it alone at that place for 31,697 places;
+   it offered several and the word's other places narrowed them to one for 8,906; it offered
+   nothing there for 5. The check's "no word has two roots" uses the same idea of a word as the
+   draft, so it cannot fail on the draft; what a person should sample is the 8,906 narrowed
+   places and the 12 spellings without vowels that now carry two roots (two different words,
+   or a slip).
+4. **A person settles the rest**, with the validator's flags as the work list: about 1,600
+   words, each decided once for all its places. Next on our side: a review sheet listing each
+   word's places and candidate roots by position only, so the person reads the words in their
+   own copy and the sheet carries no text.
+5. **Swap the app's root shards** to the new table, and show it to a scholar before it reaches
+   readers.
+6. **Rebuild the letter dividing lines from the same open source**, so nothing shipped reads the
+   corpus. They take each word's spelling and the print-to-corpus word alignment from it today.
+   MASAQ numbers words the same way in 6,217 of 6,236 verses but spells about 1 word in 10
+   differently (measured 2026-12-09), so this step lines MASAQ up with the print and measures
+   how many cuts change before swapping. Backlog row `letter-lines-licence-ruling`.
 
 ## What is this not deciding?
 

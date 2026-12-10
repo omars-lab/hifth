@@ -12,7 +12,7 @@ aiming blind, and marks without slowing race past; together, the strip shows wha
 is doing. B and C are not built on their own. The speeds and heights start at Apple's and can
 be tuned by hand on a real phone.
 
-**Try it:** <https://blog.bytesofpurpose.com/hifth/docs/design/page-bar-phone-scrub-options.html>
+**Try it:** <https://design.hifth.app/docs/design/page-bar-phone-scrub-options.html>
 — `page-bar-phone-scrub-options.html`, checked in and rebuilt by
 `scripts/build-page-bar-phone-scrub-options.mjs`. Each option is a phone-sized bar over all 604
 pages with the real thirty juz openings, and each gives you a page to aim for and tells you how

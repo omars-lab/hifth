@@ -3,7 +3,7 @@
 *Researcher A's options page, 2026-09-30. The page itself, with every shape, texture and overlap
 drawn on the same real printed page at the width a phone gives it, and two of them mounted live,
 is `highlight-texture-options-a.html` beside this file. On the site it is at
-<https://blog.bytesofpurpose.com/hifth/docs/design/highlight-texture-options-a.html>. The sources
+<https://design.hifth.app/docs/design/highlight-texture-options-a.html>. The sources
 behind it are in [the research notes](highlight-texture-research-a.md). A second researcher is
 answering the same question separately, and a third will compare the two. This page is one of two
 inputs, not the decision.*

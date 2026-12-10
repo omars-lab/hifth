@@ -45,6 +45,7 @@
  *   node scripts/build-highlight-options.mjs
  *   node scripts/shoot-highlight-options.mjs        the PNGs the record embeds
  */
+import { cssToken } from "./css-token.mjs";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT } from "./code-pointers.mjs";
@@ -59,7 +60,7 @@ const TOKENS_CSS = join(ROOT, "apps/web/src/styles/tokens.css");
 const INK = join(ROOT, "packages/core/dist/ink.js");
 const SKINS = join(ROOT, "packages/core/dist/skins.js");
 const OUT = join(ROOT, "docs/design/highlight-options.html");
-const SITE = "https://blog.bytesofpurpose.com/hifth/docs/design/highlight-options.html";
+const SITE = "https://design.hifth.app/docs/design/highlight-options.html";
 
 const die = (msg) => { console.error(`build-highlight-options: ${msg}`); process.exit(1); };
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -131,7 +132,13 @@ const PLACEMENTS = (() => {
 
 // ── The app's own colours ─────────────────────────────────────────────────────
 const tokensCss = readFileSync(TOKENS_CSS, "utf8");
-const token = (name) => tokensCss.match(new RegExp(`--${name}:\\s*([^;]+);`))?.[1]?.trim() ?? die(`token --${name}`);
+const token = (name) => {
+  try {
+    return cssToken(tokensCss, name);
+  } catch (e) {
+    return die(e.message);
+  }
+};
 const px = (v) => (v.endsWith("rem") ? Number(v.slice(0, -3)) * 16 : v.endsWith("px") ? Number(v.slice(0, -2)) : die(`unit ${v}`));
 const T = {
   space2: px(token("space-2")), space3: px(token("space-3")), space4: px(token("space-4")),

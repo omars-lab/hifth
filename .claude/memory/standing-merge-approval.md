@@ -25,6 +25,9 @@ iPhone-only hop test and the 150 KB size check) because "green" was assumed, not
 check is the local pre-push hook (every gate, vitest, all six Playwright projects, the public
 build), which must have passed on the push. After the merge, watch the "Deploy" run on main —
 that is the only remote check, and it must succeed for the merge commit.
+In hifth, when the merge touched any page under `docs/`, run `make design-site-publish` from
+main straight after (since 2026-12-09 the design pages have their own site, design.hifth.app,
+and nothing sends them up on its own).
 
 **How to apply:** still stop, and say why in plain words, when tests fail, a golden re-baseline
 would be needed, or the PR needs the owner's call (a one-way door, held text, spend). Those are

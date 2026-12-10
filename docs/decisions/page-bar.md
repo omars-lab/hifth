@@ -2,7 +2,7 @@
 
 *Status: both decided — option C in each, chosen by the owner on 2 September 2026. This record states the questions, draws every option, and records the choice. The losing options stay drawn, because they are the reason each choice was a choice, and the reopening test below is what would bring them back.*
 
-**The picture — and now a thing you can try:** <https://blog.bytesofpurpose.com/hifth/docs/design/page-bar-options.html> — `page-bar-options.html`, checked in and rebuilt by
+**The picture — and now a thing you can try:** <https://design.hifth.app/docs/design/page-bar-options.html> — `page-bar-options.html`, checked in and rebuilt by
 `scripts/build-page-bar-options.mjs` from the vendored print's page-of-every-verse table, the
 juz table and the bar's own stylesheet. The address is the page's own on the app's site, so it
 is public the day the page is merged.

@@ -21,7 +21,7 @@ end.*
 It is drawn on a real page, at the size a phone would show it, so the argument is about a
 picture anyone can open:
 
-- **The picture, on the site:** <https://blog.bytesofpurpose.com/hifth/docs/design/bookmark-fold-options.html>
+- **The picture, on the site:** <https://design.hifth.app/docs/design/bookmark-fold-options.html>
 - **The same page, checked in:** [`docs/design/bookmark-fold-options.html`](../design/bookmark-fold-options.html), rebuilt by [`scripts/build-bookmark-fold-options.mjs`](../../scripts/build-bookmark-fold-options.mjs) from page 7's shipped outline and the app's design tokens.
 
 ## A few words, defined once

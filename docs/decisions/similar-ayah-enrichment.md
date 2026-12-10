@@ -7,7 +7,7 @@ was first written to weigh — reopening that boundary to take the ruler's pairs
 be unnecessary; see "What else could be considered" and the pivot note in
 `docs/issues/verbatim-twins-found-in-house.md`.
 
-**Picture:** <https://blog.bytesofpurpose.com/hifth/docs/design/similar-ayah-enrichment.html> — the
+**Picture:** <https://design.hifth.app/docs/design/similar-ayah-enrichment.html> — the
 twins drawn on the real printed pages, at the size the app shows them, with the counts computed
 from the checked-in measurement. Checked in as `similar-ayah-enrichment.html`, rebuilt by
 `node scripts/build-similar-ayah-gap.mjs`.

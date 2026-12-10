@@ -6722,14 +6722,17 @@
         "file": "docs/design/laptop-publish.md",
         "item": "③"
       },
-      "status": "open",
+      "status": "blocked",
+      "blockedBy": [
+        "own-root-table"
+      ],
       "severity": "risk",
-      "owner": "user",
+      "owner": "agent",
       "feature": "root-lens",
       "useCase": "find-ayahs-sharing-a-root",
       "site": true,
       "launch": true,
-      "note": "2026-12-09, from the grammar-data research (two researchers and a checker, docs/research/2026-12-09-morphology-licence.md): the \"same root\" panel is the only shipped feature built from the Quranic Arabic Corpus, whose GPL terms keep the source public. No ready replacement exists (every dataset with a root per word is copied from the corpus, or not licensed for an app), and who holds its rights now is not established. Recommended: the App Store, TestFlight and hifth.app builds leave the panel out behind a build switch (the panel already has a \"not available yet\" state); the owner's own pitch build keeps it. Meanwhile one note to the Quran.com team, who maintain the corpus site, asking who holds the rights now. Waiting on the owner's yes; then ours: the switch, its test, and the colophon credit following it."
+      "note": "2026-12-09, from the grammar-data research (two researchers and a checker, docs/research/2026-12-09-morphology-licence.md): the \"same root\" panel is the only shipped feature built from the Quranic Arabic Corpus, whose GPL terms keep the source public. No ready replacement exists (every dataset with a root per word is copied from the corpus, or not licensed for an app), and who holds its rights now is not established. Recommended: the App Store, TestFlight and hifth.app builds leave the panel out behind a build switch (the panel already has a \"not available yet\" state); the owner's own pitch build keeps it. Meanwhile one note to the Quran.com team, who maintain the corpus site, asking who holds the rights now. Waiting on the owner's yes; then ours: the switch, its test, and the colophon credit following it. 2026-12-09 later, not asked: the owner chose to build our own table (own-root-table), so the panel stays and moves to it. While the repo is public the corpus's terms are met. This is only a fallback for the case where the repo must go private, or a store build go out, before the table is ready."
     },
     {
       "id": "own-root-table-coverage",
@@ -6758,7 +6761,7 @@
       "useCase": "find-ayahs-sharing-a-root",
       "site": true,
       "launch": true,
-      "note": "Owner, 2026-12-09: build our own root for every word of the Qur'an from openly licensed sources, so the \"same root\" panel can stay in every build once the GPL corpus is gone, with a root validator published as its own public repository. Plan: docs/design/own-root-table.md. Sources: MASAQ v5 (CC BY 4.0) to split words, Camel Morph MSA (CC BY 4.0) to propose roots, a person to settle the rest. Never reads the corpus, today's root shards or QUL's word roots (QUL's are the corpus's: the same 1,642 roots, and its code says so; its licence reads \"Not yet confirmed\"). Step 1: measure how many words the open sources settle on their own. 2026-12-09, step 1 measured (MASAQ v5 + Camel Morph MSA v1.0, 35 s a run, corpus never read): of 47,887 content words, 399 get no candidate root, 31,882 exactly one, and after three checks (letters in order, word class, vowels) 5,652 words in 1,559 distinct spellings still have several. So the work is choosing between candidates for about 1,559 spellings, plus about 300 old words the modern dictionary lacks. Next: start the public validator repository from the measuring script. 2026-12-09 later: the validator is public at https://github.com/omars-lab/quran-root-validator (MIT; eight checks; MASAQ v5 and Camel Morph pinned by hash; a test refuses any mention of the GPL data and any Arabic phrase). A first draft table roots 31,840 words with 1,407 roots; the validator flags 16,047 content words still without a root and 115 places where one spelling got two. Next: settle the 115, then the several-candidate words, which a person must review."
+      "note": "Owner, 2026-12-09: build our own root for every word of the Qur'an from openly licensed sources, so the \"same root\" panel can stay in every build once the GPL corpus is gone, with a root validator published as its own public repository. Plan: docs/design/own-root-table.md. Sources: MASAQ v5 (CC BY 4.0) to split words, Camel Morph MSA (CC BY 4.0) to propose roots, a person to settle the rest. Never reads the corpus, today's root shards or QUL's word roots (QUL's are the corpus's: the same 1,642 roots, and its code says so; its licence reads \"Not yet confirmed\"). Step 1: measure how many words the open sources settle on their own. 2026-12-09, step 1 measured (MASAQ v5 + Camel Morph MSA v1.0, 35 s a run, corpus never read): of 47,887 content words, 399 get no candidate root, 31,882 exactly one, and after three checks (letters in order, word class, vowels) 5,652 words in 1,559 distinct spellings still have several. So the work is choosing between candidates for about 1,559 spellings, plus about 300 old words the modern dictionary lacks. Next: start the public validator repository from the measuring script. 2026-12-09 later: the validator is public at https://github.com/omars-lab/quran-root-validator (MIT; eight checks; MASAQ v5 and Camel Morph pinned by hash; a test refuses any mention of the GPL data and any Arabic phrase). A first draft table roots 31,840 words with 1,407 roots; the validator flags 16,047 content words still without a root and 115 places where one spelling got two. Next: settle the 115, then the several-candidate words, which a person must review. 2026-12-09 later: the 115 are settled (validator 7d59ac0): a word is now its vowelled stem and word class, and gets the one root all its places allow. 40,608 words now have a root and none has two; about 1,600 distinct words are left for a person (1,368 with several candidates, 216 with none, 17 whose places disagree). How: 31,697 places offered one root, 8,906 narrowed by the word's other places, 5 with no offer there; 12 spellings without vowels carry two roots. The check cannot fail on the draft by construction, so a person samples the 8,906 and the 12. Next: a review sheet that lists each word's places and candidates by position only, then the person's pass."
     },
     {
       "id": "root-validator-corpus-totals",
@@ -6780,13 +6783,16 @@
         "file": "docs/design/laptop-publish.md",
         "item": "④"
       },
-      "status": "open",
+      "status": "blocked",
+      "blockedBy": [
+        "own-root-table"
+      ],
       "severity": "risk",
       "owner": "agent",
       "feature": "hifth-app-site",
       "useCase": "prove-the-source-offer-before-publishing",
       "site": true,
-      "note": "2026-12-09, from the grammar-data research: the letter dividing lines ship as lines only, but the build reads the corpus's spelling to know how many letters to cut, and LICENSES.md calls them ours, while the same file once called spans computed this way a GPL derivative. Before the repo goes private, either write down why 'ours' stands or take the letter count from a spelling that is not the corpus's. The print's own word data reaches the build as numbers, not spellings, so 'use the print's spelling' is not yet shown to work."
+      "note": "2026-12-09, from the grammar-data research: the letter dividing lines ship as lines only, but the build reads the corpus's spelling to know how many letters to cut, and LICENSES.md calls them ours, while the same file once called spans computed this way a GPL derivative. Before the repo goes private, either write down why 'ours' stands or take the letter count from a spelling that is not the corpus's. The print's own word data reaches the build as numbers, not spellings, so 'use the print's spelling' is not yet shown to work. 2026-12-09 measured (counts only): the build takes two things from the corpus, not one: each word's spelling (to know where letters join) and the word alignment between the print and the corpus's word numbers (built from the corpus). MASAQ v5 (CC BY 4.0) numbers words the same way in 6,217 of 6,236 verses, but spells about 1 word in 10 differently (69,088 of 77,015 match; 69,597 give the same letter count and joins), so a swap would change or drop the cuts on about 7,400 words and still needs its own alignment. Not swapped. Folded into own-root-table as its step 6: rebuild the letter cuts from the open source once our table exists, measuring how many cuts change; no ruling needed."
     },
     {
       "id": "ci-when-others-join",
@@ -6968,7 +6974,7 @@
       "severity": "question",
       "owner": "agent",
       "feature": "hifth-app-site",
-      "note": "Let Cloudflare build and publish hifth.app on each merge instead of from the laptop, keeping the private pitch folder out and running the same checks. 2026-12-09: no longer blocked; hifth.app's first release is done.",
+      "note": "Let Cloudflare build and publish hifth.app on each merge instead of from the laptop, keeping the private pitch folder out and running the same checks. 2026-12-09: no longer blocked; hifth.app's first release is done. 2026-12-09 later: the design pages now have their own site too (design.hifth.app), sent by make design-site-publish after a merge. Until this is built, that upload is a step a person can forget, and a merged page without it is a decision link that answers with an old copy or nothing; the merge routine runs it.",
       "site": true
     },
     {
@@ -6977,11 +6983,12 @@
         "file": "docs/design/hifth-app-site.md",
         "item": "⑬"
       },
-      "status": "open",
+      "status": "done",
       "severity": "question",
       "owner": "agent",
       "feature": "hifth-app-site",
-      "note": "Move the design pages from the old address to hifth.app; every decision link and the decision check's site address change with them. 2026-12-09: no longer blocked (hifth.app's first release is done). The owner chose a site of their own on the hifth account, not a path inside hifth.app, since the release leaves design pages out on purpose. Work: a Cloudflare site sent from the laptop, its address kept in one place, and the decision check's site address and every decision link changed in the same step.",
+      "useCase": "refuse-a-doc-that-points-at-nothing",
+      "note": "Move the design pages from the old address to hifth.app; every decision link and the decision check's site address change with them. 2026-12-09: no longer blocked (hifth.app's first release is done). The owner chose a site of their own on the hifth account, not a path inside hifth.app, since the release leaves design pages out on purpose. Work: a Cloudflare site sent from the laptop, its address kept in one place, and the decision check's site address and every decision link changed in the same step. Done 2026-12-09: https://design.hifth.app/docs/ (Cloudflare project hifth-design; make design-site-setup, make design-site-publish), all 56 pages answer and none carries Cloudflare's counting script; 81 files' links and the decision check's address changed. The name design.hifth.app was ours to pick. Left for laptop-publish: links to Markdown records still open on GitHub.",
       "site": true
     },
     {

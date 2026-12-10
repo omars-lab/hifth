@@ -20,7 +20,7 @@ flowchart LR
     keys[Saved keys<br/>.env.encrypted + dotenvx]
   end
   subgraph gh[GitHub]
-    ghp[GitHub Pages<br/>blog.bytesofpurpose.com/hifth<br/>app + design pages]
+    ghp[GitHub Pages<br/>blog.bytesofpurpose.com/hifth<br/>old app address + old design copy]
   end
   subgraph cf[Cloudflare: Hifth's own account]
     pages[hifth.app on Pages<br/>front page + app at /read]
@@ -49,7 +49,8 @@ flowchart LR
 |---|---|---|---|---|
 | Web app (`apps/web`) | the browser; built on this laptop | none | `make dev`, `make build` | `docs/map.json` |
 | iPad and Mac app (`native/`) | the devices; wraps the web app | Apple developer team | `make app-web`, `make app-run-mac`, `make app-release-ipad`, `make app-devices` | the `native-shell` feature in `docs/map.json`; the `app-setup` and `native-shell` skills |
-| Public site, design pages | GitHub Pages at blog.bytesofpurpose.com/hifth/ | GitHub | merges to main publish it (`.github/workflows/deploy.yml`) | the "Every design is public" tenet in `CLAUDE.md` |
+| Design pages | Cloudflare Pages, project `hifth-design`, at design.hifth.app | Hifth's own Cloudflare account | `make design-site-setup`, `make design-site-publish`, `make design-site-verify` | the "Every design is public" tenet in `CLAUDE.md` |
+| Old app address, old copy of the design pages | GitHub Pages at blog.bytesofpurpose.com/hifth/ | GitHub | merges to main publish it (`.github/workflows/deploy.yml`) until `laptop-publish` turns it off | `docs/design/laptop-publish.md` |
 | hifth.app front page and app at /read | Cloudflare Pages, project `hifth-app` | Hifth's own Cloudflare account | `make hifth-app-check`, `make hifth-app-publish`, `make hifth-app-verify`, `make hifth-app-serve` (local) | `docs/design/hifth-app-site.md`, decision `hifth-app-site`, the `deploy-site` skill |
 | Notify form and unsubscribe | Pages Functions in `apps/landing/functions/api/` | Hifth's own Cloudflare account | `make hifth-app-list-count` (count only) | `docs/design/hifth-app-site.md` |
 | The old Cloudflare copy | Cloudflare Pages, project `hifth` | the **EarlBear** account | `make deploy-cloudflare`, only on a day GitHub is down | the `deploy-site` skill |

@@ -7,7 +7,7 @@ to A after using it: once the owner has lived with the app on their own devices,
 question comes back as a move to A, and the licence reading named under "What would change
 the answer?" is still owed before that upload.*
 
-**The picture:** <https://blog.bytesofpurpose.com/hifth/docs/design/native-testflight-options.html> —
+**The picture:** <https://design.hifth.app/docs/design/native-testflight-options.html> —
 `native-testflight-options.html`, checked in and rebuilt by
 `scripts/build-native-testflight-options.mjs`. It draws each option as the path the build
 takes from this laptop to a tester's iPad, with what is on board at each stop. The address

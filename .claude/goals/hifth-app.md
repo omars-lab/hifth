@@ -139,6 +139,12 @@ off, a local stand-in) and does not drift to other goals while it waits.
   added the watch-only mail record: `_dmarc.hifth.app` says `v=DMARC1; p=none;
   rua=mailto:hello@hifth.app`, so reports reach hello@hifth.app and no mail is refused.
 
+- **2026-12-09:** the design pages moved to a site of their own, https://design.hifth.app/docs/
+  (`design-pages-to-hifth-app`). `make design-site-publish` builds from a clean copy of main,
+  uploads and checks every page; all 56 answered, none with Cloudflare's counting script. Every
+  decision link and the decision check point there; the front page's "How it was designed" link
+  follows at the next hifth.app upload.
+
 ## Open
 
 ### What comes next, in order
@@ -165,8 +171,9 @@ off, a local stand-in) and does not drift to other goals while it waits.
    Done.
 7. **Name the sender on the privacy page** (`privacy-page-names-d1`): **done 2026-12-05**, live
    since the 2026-12-06 upload.
-8. **Publish only from this laptop** (`laptop-publish`, ours, after 6). The design pages get a
-   site of their own, GitHub's publish job goes off, and the repo can go private.
+8. **Publish only from this laptop** (`laptop-publish`, ours, after 6). The design pages have
+   a site of their own since 2026-12-09 (design.hifth.app, `design-pages-to-hifth-app` done);
+   left: where each release's source goes, GitHub's publish job off, then the repo can go private.
 9. **Mail records for hifth.app** (`hifth-app-dmarc-spf`, the owner's): the watch-only DMARC
    record is **in since 2026-12-05**; the registrar's old mail servers came out of SPF on
    2026-12-08. **Done.**
@@ -181,7 +188,7 @@ off, a local stand-in) and does not drift to other goals while it waits.
 
 The tapped-link file (`hifth-app-link-file`), the launch email (`hifth-app-launch-email`), the
 App Store name and badge (`hifth-app-store-wording`), Cloudflare building on each merge
-(`hifth-app-builds-itself`), the design pages on hifth.app (`design-pages-to-hifth-app`),
+(`hifth-app-builds-itself`),
 retiring the old address (`retire-old-app-address`), which features cost money
 (`hifth-paid-features`), and moving the domain's registration after about 2027-01-09
 (`hifth-app-domain`).

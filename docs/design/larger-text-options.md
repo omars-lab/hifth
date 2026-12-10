@@ -2,7 +2,7 @@
 
 *Asked 2026-11-20 by the launch loop, for the owner. Three ways are built in a separate build of the app, so they can be tried by hand on a phone; the ordinary app has none of it yet. The pictures are the iPhone SE simulator, in English, with verse 2:48 chosen.*
 
-*This note is the record. Its page is [larger-text-options.html](larger-text-options.html), on the site at <https://blog.bytesofpurpose.com/hifth/docs/design/larger-text-options.html>, rebuilt from this note by `scripts/build-design-note.mjs`. The pictures are remade by `larger-text-options/shoot.sh`.*
+*This note is the record. Its page is [larger-text-options.html](larger-text-options.html), on the site at <https://design.hifth.app/docs/design/larger-text-options.html>, rebuilt from this note by `scripts/build-design-note.mjs`. The pictures are remade by `larger-text-options/shoot.sh`.*
 
 > [!tip] Short version
 > **What differs:** today the mus'haf page has its own size control, but the bars, buttons and panels around it never grow, even when the phone's text is set to its largest. The three ways differ in what grows and who sets the size.

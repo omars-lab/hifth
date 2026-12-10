@@ -1,7 +1,10 @@
 /**
- * Where the app is served — and therefore where every page under docs/ is
- * public, because the build stages them onto the site at the same path they
- * have in this repository (see stage-docs.mjs).
+ * Where every page under docs/ is public: the design pages' own site, at the
+ * same path each page has in this repository (stage-docs.mjs --standalone,
+ * sent up by make design-site-publish). Since 2026-12-09 (owner: "own site on
+ * hifth's account"); before that the pages rode along with the app on
+ * blog.bytesofpurpose.com/hifth, which still carries a copy until GitHub's
+ * publish job goes off (laptop-publish).
  *
  * One constant, imported rather than retyped. The decision gate derives each
  * open decision's public address from it and refuses a row that says anything
@@ -15,12 +18,12 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT } from "./code-pointers.mjs";
 
-/** The site, with no trailing slash. GitHub Pages behind a custom domain. */
-export const SITE = "https://blog.bytesofpurpose.com/hifth";
+/** The design pages' site, with no trailing slash. Cloudflare Pages project hifth-design. */
+export const DESIGN_SITE = "https://design.hifth.app";
 
 /** The public address of a repository path — `docs/design/x.html` and the like. */
 export function publicUrl(repoPath) {
-  return `${SITE}/${repoPath.replace(/^\/+/, "")}`;
+  return `${DESIGN_SITE}/${repoPath.replace(/^\/+/, "")}`;
 }
 
 /** `SOURCE_REPO` as provenance.ts declares it — read, never retyped. */

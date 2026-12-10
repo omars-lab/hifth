@@ -3,7 +3,7 @@
 *A decision record, settled 2026-09-30 (see "What was decided?" below). Its options page — every stroke and every behaviour drawn on the same
 real page of the print, at the width a phone gives it, three of them mounted live — is
 `highlight-options.html` beside this file, and on the site at
-<https://blog.bytesofpurpose.com/hifth/docs/design/highlight-options.html>. This record is the
+<https://design.hifth.app/docs/design/highlight-options.html>. This record is the
 reasoning; the page is the evidence. Look at the page first, on a phone if you can.*
 
 When you press a verse, the app lights it so you can see where you are. Today that light is a

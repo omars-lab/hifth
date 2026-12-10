@@ -9,17 +9,17 @@ metadata:
 ---
 
 The owner wants every design and decision page public-facing, for transparency, and made it a
-tenet of the repo (CLAUDE.md "Every design is public"). The web build stages `docs/**/*.html`
-onto the site at the same path, so `docs/design/x.html` is
-`https://blog.bytesofpurpose.com/hifth/docs/design/x.html`, with a front door at `/docs/` linked
-from the colophon. A decision's `artifact` is derived from its `page` and the gate refuses any
+tenet of the repo (CLAUDE.md "Every design is public"). Since 2026-12-09 the pages have their
+own site on hifth's Cloudflare account (owner's pick), sent by `make design-site-publish` after
+a merge; same path as in the repo, so `docs/design/x.html` is
+`https://design.hifth.app/docs/design/x.html`, with a front door at `/docs/`. A decision's `artifact` is derived from its `page` and the gate refuses any
 other address.
 
 **Why:** "i want all the designs to be public facing for transparency" / "this should be a tenant
 for our repo". Earlier, nine pages went to claude.ai and the tree named five; a link on another
 host dies with the host.
 
-**How to apply:** publishing a design = merging it. Do not publish pages to claude.ai as the
+**How to apply:** publishing a design = merging it, then `make design-site-publish` from main. Do not publish pages to claude.ai as the
 decision's address; a conversational copy is allowed but goes in `docs/artifacts.json` as a copy.
 Pages reference vendored art as `../../apps/web/public/assets/…` and the staging step rewrites
 it; any other dangling relative link fails the build. See [[hifth-app-identity]] and

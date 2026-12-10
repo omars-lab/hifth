@@ -119,7 +119,7 @@
           "label": "A marker is a button; the drag is unchanged"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/page-bar-options.html",
+      "artifact": "https://design.hifth.app/docs/design/page-bar-options.html",
       "page": "docs/design/page-bar-options.html",
       "builtBy": "scripts/build-page-bar-options.mjs",
       "doc": "docs/decisions/page-bar.md#when-a-reader-lets-go-near-a-marker-should-the-bar-pull-the-page-onto-it",
@@ -153,7 +153,7 @@
           "label": "Loupe: a magnifier panel floats over the pointer"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/page-bar-numberline-options.html",
+      "artifact": "https://design.hifth.app/docs/design/page-bar-numberline-options.html",
       "page": "docs/design/page-bar-numberline-options.html",
       "builtBy": "scripts/build-page-bar-numberline-options.mjs",
       "doc": "docs/decisions/page-bar-numberline.md#what-is-being-decided",
@@ -222,7 +222,7 @@
           "label": "Both: slow down, and the strip zooms in"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/page-bar-phone-scrub-options.html",
+      "artifact": "https://design.hifth.app/docs/design/page-bar-phone-scrub-options.html",
       "page": "docs/design/page-bar-phone-scrub-options.html",
       "builtBy": "scripts/build-page-bar-phone-scrub-options.mjs",
       "doc": "docs/decisions/page-bar-phone-scrub.md#so-what-was-decided",
@@ -258,7 +258,7 @@
           "label": "The tafseer takes the facing leaf"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/tafseer-options.html",
+      "artifact": "https://design.hifth.app/docs/design/tafseer-options.html",
       "page": "docs/design/tafseer-options.html",
       "builtBy": "scripts/build-tafseer-options.mjs",
       "doc": "docs/decisions/tafseer.md#where-would-a-tafseer-sit-if-anywhere",
@@ -291,7 +291,7 @@
           "label": "Look each verse up live, from the Quran Foundation's service"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/tafseer-options.html",
+      "artifact": "https://design.hifth.app/docs/design/tafseer-options.html",
       "page": "docs/design/tafseer-options.html",
       "builtBy": "scripts/build-tafseer-options.mjs",
       "doc": "docs/decisions/tafseer.md#which-text-and-how-would-a-reader-know-what-they-are-reading",
@@ -331,7 +331,7 @@
           "label": "Both, on those four pages"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/page-bar-options.html",
+      "artifact": "https://design.hifth.app/docs/design/page-bar-options.html",
       "page": "docs/design/page-bar-options.html",
       "builtBy": "scripts/build-page-bar-options.mjs",
       "doc": "docs/decisions/page-bar.md#when-a-juz-begins-partway-down-a-page-which-juz-is-that-page-in",
@@ -362,7 +362,7 @@
           "label": "Keep them tryable, but wall them off from the app"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/graduation-losers-options.html",
+      "artifact": "https://design.hifth.app/docs/design/graduation-losers-options.html",
       "page": "docs/design/graduation-losers-options.html",
       "builtBy": "scripts/build-graduation-options.mjs",
       "doc": "docs/decisions/graduation-losers.md#what-is-being-decided",
@@ -397,7 +397,7 @@
           "label": "A cloud-sync switch the reader controls"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/confusion-map-export.html",
+      "artifact": "https://design.hifth.app/docs/design/confusion-map-export.html",
       "page": "docs/design/confusion-map-export.html",
       "builtBy": "scripts/build-confusion-export-options.mjs",
       "doc": "docs/decisions/confusion-map-export.md",
@@ -446,7 +446,7 @@
           "label": "Prepare the ground, colour nothing yet"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/mark-granularity.html",
+      "artifact": "https://design.hifth.app/docs/design/mark-granularity.html",
       "page": "docs/design/mark-granularity.html",
       "builtBy": "scripts/build-mark-options.mjs",
       "doc": "docs/decisions/mark-granularity.md",
@@ -493,7 +493,7 @@
           "label": "Put each mark where its own ink is, and line the rest up"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/mark-placement.html",
+      "artifact": "https://design.hifth.app/docs/design/mark-placement.html",
       "page": "docs/design/mark-placement.html",
       "builtBy": "scripts/build-placement-options.mjs",
       "doc": "docs/design/mark-registration.md",
@@ -527,7 +527,7 @@
           "label": "Publish each sitting as a page, and let it bank each answer to a hosted table"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/sitting-hosting.html",
+      "artifact": "https://design.hifth.app/docs/design/sitting-hosting.html",
       "page": "docs/design/sitting-hosting.html",
       "builtBy": "scripts/build-sitting-hosting-options.mjs",
       "doc": "docs/decisions/sitting-hosting.md",
@@ -568,7 +568,7 @@
           "label": "Fade the neighbours, mark the shared words green and the differing words yellow"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/comparison-crop.html",
+      "artifact": "https://design.hifth.app/docs/design/comparison-crop.html",
       "page": "docs/design/comparison-crop.html",
       "builtBy": "scripts/build-crop-options.mjs",
       "doc": "docs/decisions/comparison-crop.md",
@@ -638,7 +638,7 @@
           "label": "Offer a few ready-made schemes, no picker"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/tajweed-colours.html",
+      "artifact": "https://design.hifth.app/docs/design/tajweed-colours.html",
       "page": "docs/design/tajweed-colours.html",
       "builtBy": "scripts/build-palette-options.mjs",
       "doc": "docs/decisions/tajweed-colours.md",
@@ -873,7 +873,7 @@
           "label": "A note on a letter, a vowel mark, or a pause sign"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/mistake-marking-options.html",
+      "artifact": "https://design.hifth.app/docs/design/mistake-marking-options.html",
       "page": "docs/design/mistake-marking-options.html",
       "builtBy": "scripts/build-mistake-marking-options.mjs",
       "doc": "docs/decisions/mistake-marking.md#what-can-a-reader-pin-their-own-note-to",
@@ -907,7 +907,7 @@
           "label": "Every note is a report that syncs"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/mistake-marking-options.html",
+      "artifact": "https://design.hifth.app/docs/design/mistake-marking-options.html",
       "page": "docs/design/mistake-marking-options.html",
       "builtBy": "scripts/build-mistake-marking-options.mjs",
       "doc": "docs/decisions/mistake-marking.md#what-kinds-of-note-are-there-and-does-any-leave-the-phone",
@@ -943,7 +943,7 @@
           "label": "Automatic cloud sync"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/notes-export-options.html",
+      "artifact": "https://design.hifth.app/docs/design/notes-export-options.html",
       "page": "docs/design/notes-export-options.html",
       "builtBy": "scripts/build-notes-export-options.mjs",
       "doc": "docs/decisions/notes-export.md#how-does-a-batch-of-a-readers-notes-leave-the-phone",
@@ -977,7 +977,7 @@
           "label": "A portable annotation file"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/notes-export-options.html",
+      "artifact": "https://design.hifth.app/docs/design/notes-export-options.html",
       "page": "docs/design/notes-export-options.html",
       "builtBy": "scripts/build-notes-export-options.mjs",
       "doc": "docs/decisions/notes-export.md#what-does-an-exported-batch-contain-so-it-is-legible-without-the-quran",
@@ -1009,7 +1009,7 @@
           "label": "Both: one that follows you, several you pin"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/bookmark-fold-options.html",
+      "artifact": "https://design.hifth.app/docs/design/bookmark-fold-options.html",
       "page": "docs/design/bookmark-fold-options.html",
       "builtBy": "scripts/build-bookmark-fold-options.mjs",
       "doc": "docs/decisions/bookmark-fold.md#is-a-bookmark-one-ribbon-that-moves-or-many-the-reader-drops-and-lifts",
@@ -1040,7 +1040,7 @@
           "label": "In a store that can be carried off the phone"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/bookmark-fold-options.html",
+      "artifact": "https://design.hifth.app/docs/design/bookmark-fold-options.html",
       "page": "docs/design/bookmark-fold-options.html",
       "builtBy": "scripts/build-bookmark-fold-options.mjs",
       "doc": "docs/decisions/bookmark-fold.md#where-is-a-bookmark-kept-so-tapping-the-fold-still-means-something-next-week",
@@ -1101,7 +1101,7 @@
           "label": "A choice of three: swipe, fill, or outline"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/highlight-style-options.html",
+      "artifact": "https://design.hifth.app/docs/design/highlight-style-options.html",
       "page": "docs/design/highlight-style-options.html",
       "builtBy": "scripts/build-highlight-style-options.mjs",
       "doc": "docs/decisions/highlight-style.md#does-a-reader-choose-the-highlights-shape-and-among-which",
@@ -1133,7 +1133,7 @@
           "label": "A few named steps"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/highlight-style-options.html",
+      "artifact": "https://design.hifth.app/docs/design/highlight-style-options.html",
       "page": "docs/design/highlight-style-options.html",
       "builtBy": "scripts/build-highlight-style-options.mjs",
       "doc": "docs/decisions/highlight-style.md#does-a-reader-tune-the-marks-strength-or-is-it-fixed",
@@ -1169,7 +1169,7 @@
           "label": "Find the twins in the app's own word data; use the outside library only to check the set is complete"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/similar-ayah-enrichment.html",
+      "artifact": "https://design.hifth.app/docs/design/similar-ayah-enrichment.html",
       "page": "docs/design/similar-ayah-enrichment.html",
       "builtBy": "scripts/build-similar-ayah-gap.mjs",
       "doc": "docs/decisions/similar-ayah-enrichment.md",
@@ -1261,7 +1261,7 @@
           "label": "Count in the page's words, with each lone \"and\" glued back on"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/adjacency-span-source.html",
+      "artifact": "https://design.hifth.app/docs/design/adjacency-span-source.html",
       "page": "docs/design/adjacency-span-source.html",
       "builtBy": "scripts/build-adjacency-span-source.mjs",
       "doc": "docs/decisions/adjacency-span-source.md",
@@ -1301,7 +1301,7 @@
       "decided": "ABD",
       "by": "omar",
       "date": "2026-09-26",
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/page-turn-curl-options.html",
+      "artifact": "https://design.hifth.app/docs/design/page-turn-curl-options.html",
       "page": "docs/design/page-turn-curl-options.html",
       "builtBy": "scripts/build-page-turn-curl-options.mjs",
       "doc": "docs/decisions/page-turn-curl.md#when-you-turn-a-page-should-the-leaf-curl-the-way-a-paper-book-does",
@@ -1327,7 +1327,7 @@
           "label": "Build the fine check as a held count an automated guard watches forever"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/qul-page-source-and-diff.html",
+      "artifact": "https://design.hifth.app/docs/design/qul-page-source-and-diff.html",
       "page": "docs/design/qul-page-source-and-diff.html",
       "builtBy": "scripts/build-qul-page-source-and-diff.mjs",
       "doc": "docs/decisions/qul-page-cross-check.md",
@@ -1352,7 +1352,7 @@
           "label": "Let a development build draw from it, with the public build kept clear by a new rule and a new check"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/qul-page-source-and-diff.html",
+      "artifact": "https://design.hifth.app/docs/design/qul-page-source-and-diff.html",
       "page": "docs/design/qul-page-source-and-diff.html",
       "builtBy": "scripts/build-qul-page-source-and-diff.mjs",
       "doc": "docs/decisions/qul-dev-draw-toggle.md",
@@ -1386,7 +1386,7 @@
           "label": "Two tools: a sign tool whose magnifier follows the pointer, and a word tool that opens the word into its parts"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/harakah-pick-options.html",
+      "artifact": "https://design.hifth.app/docs/design/harakah-pick-options.html",
       "page": "docs/design/harakah-pick-options.html",
       "builtBy": "scripts/build-harakah-pick-options.mjs",
       "doc": "docs/decisions/harakah-pick.md#so-what-was-decided",
@@ -1456,7 +1456,7 @@
           "label": "A tool bar of modes (read, word, verse, slip), each with its own cursor, decides what a tap does"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/selection-drawer.html",
+      "artifact": "https://design.hifth.app/docs/design/selection-drawer.html",
       "page": "docs/design/selection-drawer.html",
       "builtBy": "scripts/build-selection-drawer.mjs",
       "doc": "docs/decisions/selection-drawer.md",
@@ -1542,7 +1542,7 @@
           "label": "A Tools button in the bottom row that slides a tray up"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/phone-toolbar-options.html",
+      "artifact": "https://design.hifth.app/docs/design/phone-toolbar-options.html",
       "page": "docs/design/phone-toolbar-options.html",
       "builtBy": "scripts/build-phone-toolbar-options.mjs",
       "doc": "docs/decisions/phone-toolbar.md",
@@ -1579,7 +1579,7 @@
           "label": "Ink letters with a short bar in the rule's colour"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/tajweed-mark-contrast-options.html",
+      "artifact": "https://design.hifth.app/docs/design/tajweed-mark-contrast-options.html",
       "page": "docs/design/tajweed-mark-contrast-options.html",
       "builtBy": "scripts/build-design-note.mjs",
       "doc": "docs/design/tajweed-mark-contrast-options.md",
@@ -1609,7 +1609,7 @@
           "label": "Nothing grows, as today"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/larger-text-options.html",
+      "artifact": "https://design.hifth.app/docs/design/larger-text-options.html",
       "page": "docs/design/larger-text-options.html",
       "builtBy": "scripts/build-design-note.mjs",
       "doc": "docs/design/larger-text-options.md",
@@ -1635,7 +1635,7 @@
           "label": "The note opens grown to the full height, over the verse"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/phone-note-options.html",
+      "artifact": "https://design.hifth.app/docs/design/phone-note-options.html",
       "page": "docs/design/phone-note-options.html",
       "builtBy": "scripts/build-phone-note-options.mjs",
       "doc": "docs/decisions/phone-note.md#what-should-the-note-lead-with-held-upright",
@@ -1660,7 +1660,7 @@
           "label": "Lying across the foot of the screen, as it was"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/phone-note-options.html",
+      "artifact": "https://design.hifth.app/docs/design/phone-note-options.html",
       "page": "docs/design/phone-note-options.html",
       "builtBy": "scripts/build-phone-note-options.mjs",
       "doc": "docs/decisions/phone-note.md#where-should-the-note-stand-with-the-phone-on-its-side",
@@ -1692,7 +1692,7 @@
       "decided": "B",
       "by": "omar",
       "date": "2026-09-26",
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/word-drawer-placement-options.html",
+      "artifact": "https://design.hifth.app/docs/design/word-drawer-placement-options.html",
       "page": "docs/design/word-drawer-placement-options.html",
       "builtBy": "scripts/build-word-drawer-placement.mjs",
       "doc": "docs/decisions/word-drawer-placement.md",
@@ -1748,7 +1748,7 @@
       "doc": "docs/decisions/native-testflight-licence.md",
       "page": "docs/design/native-testflight-options.html",
       "builtBy": "scripts/build-native-testflight-options.mjs",
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/native-testflight-options.html",
+      "artifact": "https://design.hifth.app/docs/design/native-testflight-options.html",
       "decided": "C",
       "by": "omar",
       "date": "2026-10-11",
@@ -1772,7 +1772,7 @@
           "label": "The same tray, with one question first: open the verse as it is, its look-alikes, or its roots"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/share-sheet-options.html",
+      "artifact": "https://design.hifth.app/docs/design/share-sheet-options.html",
       "page": "docs/design/share-sheet-options.html",
       "builtBy": "scripts/build-share-sheet-options.mjs",
       "doc": "docs/decisions/share-sheet-builder.md",
@@ -1838,7 +1838,7 @@
       "doc": "docs/design/highlight-options.md",
       "page": "docs/design/highlight-options.html",
       "builtBy": "scripts/build-highlight-options.mjs",
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/highlight-options.html",
+      "artifact": "https://design.hifth.app/docs/design/highlight-options.html",
       "decided": "I",
       "by": "omar",
       "date": "2026-09-30",
@@ -1894,7 +1894,7 @@
       "doc": "docs/decisions/highlight-texture.md",
       "page": "docs/design/highlight-texture-options.html",
       "builtBy": "scripts/build-highlight-texture-options.mjs",
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/highlight-texture-options.html",
+      "artifact": "https://design.hifth.app/docs/design/highlight-texture-options.html",
       "related": [
         "highlight-shape",
         "highlight-strength",
@@ -2206,7 +2206,7 @@
           "label": "Move the list out of Supabase into Cloudflare's own database, beside the site"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/notify-list-data-door.html",
+      "artifact": "https://design.hifth.app/docs/design/notify-list-data-door.html",
       "page": "docs/design/notify-list-data-door.html",
       "builtBy": "scripts/build-note-pages.mjs",
       "doc": "docs/design/notify-list-data-door.md",
@@ -2246,7 +2246,7 @@
           "label": "The owner's own Apple mail on hifth.app"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/hifth-app-mailing-list.html",
+      "artifact": "https://design.hifth.app/docs/design/hifth-app-mailing-list.html",
       "page": "docs/design/hifth-app-mailing-list.html",
       "builtBy": "scripts/build-note-pages.mjs",
       "doc": "docs/design/hifth-app-mailing-list.md#what-sends-the-launch-email",
@@ -2327,7 +2327,7 @@
           "label": "Nothing yet"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/sign-in-options.html",
+      "artifact": "https://design.hifth.app/docs/design/sign-in-options.html",
       "page": "docs/design/sign-in-options.html",
       "builtBy": "scripts/build-design-note.mjs",
       "doc": "docs/design/sign-in.md",
@@ -2366,7 +2366,7 @@
           "label": "No accounts: each reader's own Apple storage only"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/sign-in-options.html",
+      "artifact": "https://design.hifth.app/docs/design/sign-in-options.html",
       "page": "docs/design/sign-in-options.html",
       "builtBy": "scripts/build-design-note.mjs",
       "doc": "docs/design/sign-in-options.md",
@@ -2394,7 +2394,7 @@
           "label": "Locked: sealed on the device with a recovery code the reader saves once"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/sign-in-options.html",
+      "artifact": "https://design.hifth.app/docs/design/sign-in-options.html",
       "page": "docs/design/sign-in-options.html",
       "builtBy": "scripts/build-design-note.mjs",
       "doc": "docs/design/sign-in-options.md",
@@ -2425,7 +2425,7 @@
           "label": "Also replace the tools' passwords with short-lived sign-ins from the owner's account, once that leaves preview"
         }
       ],
-      "artifact": "https://blog.bytesofpurpose.com/hifth/docs/design/database-row-security.html",
+      "artifact": "https://design.hifth.app/docs/design/database-row-security.html",
       "page": "docs/design/database-row-security.html",
       "builtBy": "scripts/build-design-note.mjs",
       "doc": "docs/design/database-row-security.md",

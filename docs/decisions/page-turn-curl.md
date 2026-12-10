@@ -5,7 +5,7 @@
 - **Turn each option by hand:** the live board is at
   [`docs/design/page-turn-curl-options.html`](../design/page-turn-curl-options.html),
   published at
-  <https://blog.bytesofpurpose.com/hifth/docs/design/page-turn-curl-options.html>.
+  <https://design.hifth.app/docs/design/page-turn-curl-options.html>.
 - **Rebuilt by:** `scripts/build-page-turn-curl-options.mjs` (reads the app's own
   tokens and `@hifth/core`'s `foldBetween`, so every colour, width and the four
   named states on the page are the ones that ship).

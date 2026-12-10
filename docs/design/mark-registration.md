@@ -20,7 +20,7 @@ the correction is worth making before anything is drawn for a reader.
 
 > **Decided (2026-09-03): option H** — put each mark where its own ink is, and line the rest
 > up. On the drawn page ([`mark-placement.html`](mark-placement.html), also at
-> <https://blog.bytesofpurpose.com/hifth/docs/design/mark-placement.html>), the owner chose
+> <https://design.hifth.app/docs/design/mark-placement.html>), the owner chose
 > the per-mark option over the line-by-line grains of §⑦ below. Those grains stay written up
 > here — H falls back to one of them (option F) wherever it cannot place a mark from ink, so
 > every word about them is still load-bearing. What changes is that §⑦ is no longer choosing
@@ -761,7 +761,7 @@ unit is a number here and a picture there, and only one of those settles anythin
 [`mark-placement.html`](mark-placement.html), rebuilt by
 [`scripts/build-placement-options.mjs`](../../scripts/build-placement-options.mjs), and published
 for a reader with no repository at
-<https://blog.bytesofpurpose.com/hifth/docs/design/mark-placement.html> (an earlier copy on another host: <https://claude.ai/code/artifact/7652b2f5-61a1-4072-bfab-ef3b649e55f5>). C and D are not drawn
+<https://design.hifth.app/docs/design/mark-placement.html> (an earlier copy on another host: <https://claude.ai/code/artifact/7652b2f5-61a1-4072-bfab-ef3b649e55f5>). C and D are not drawn
 because there is nothing in them to look at: one is a stretch too small to see and the other puts
 these same rectangles on the page and forbids using them. E appears in the drawn page's table of
 numbers but has no picture of its own, because F is E with one thing added and drawing both would

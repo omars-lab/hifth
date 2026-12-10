@@ -157,7 +157,7 @@ the owner as its own decision, not slipped in. A second option to try alongside 
 same page ticks from step 1 in a strip above the finger while dragging.
 
 *Built for choosing, 25 September:* four versions you can drag, today's, the slow-down, the
-strip, and both together, are on [the phone decision's page](https://blog.bytesofpurpose.com/hifth/docs/design/page-bar-phone-scrub-options.html),
+strip, and both together, are on [the phone decision's page](https://design.hifth.app/docs/design/page-bar-phone-scrub-options.html),
 with the reasons in [the decision record](../decisions/page-bar-phone-scrub.md). None is in the
 app until the owner picks one. The owner picked D, both together.
 

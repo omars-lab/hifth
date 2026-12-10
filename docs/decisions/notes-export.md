@@ -19,7 +19,7 @@ end.*
 It is drawn on real anchors from a real page, so the argument is about a picture anyone can
 open:
 
-- **The picture, on the site:** <https://blog.bytesofpurpose.com/hifth/docs/design/notes-export-options.html>
+- **The picture, on the site:** <https://design.hifth.app/docs/design/notes-export-options.html>
 - **The same page, checked in:** [`docs/design/notes-export-options.html`](../design/notes-export-options.html), rebuilt by [`scripts/build-notes-export-options.mjs`](../../scripts/build-notes-export-options.mjs) from page 7's shipped word boxes and the app's design tokens.
 
 This is the export-and-persistence sibling of the confusion map's own export decision. It

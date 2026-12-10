@@ -4,7 +4,7 @@
 report a person runs and reads, not a guard that watches forever. See [The decision](#the-decision).
 
 **Picture:**
-<https://blog.bytesofpurpose.com/hifth/docs/design/qul-page-source-and-diff.html> — the whole
+<https://design.hifth.app/docs/design/qul-page-source-and-diff.html> — the whole
 map of what stands between us and both halves of this idea: drawing a page from the other
 library, and checking ours against it. This record is the checking half. Checked in as
 [`docs/design/qul-page-source-and-diff.html`](../design/qul-page-source-and-diff.html), rebuilt

@@ -23,7 +23,13 @@ if (process.env.HIFTH_BASE_URL) process.exit(0);
 if (process.env.HIFTH_REUSE_SERVER === "1" && !process.env.CI) process.exit(0);
 
 const root = fileURLToPath(new URL("..", import.meta.url)).replace(/\/$/, "");
-const ports = e2ePorts({ root });
+let ports;
+try {
+  ports = e2ePorts({ root });
+} catch (e) {
+  console.error(`The browser tests cannot start: ${e.message}`);
+  process.exit(1);
+}
 
 /** Does anything answer on this port at this address? */
 const answers = (port, host) =>

@@ -2,7 +2,7 @@
 
 *Written 2026-11-18 for the owner. This is choice ② on the options page ([sign-in-options.md](sign-in-options.md)), between its options A and B, looked at closely. Both keep accounts on hifth.app's Cloudflare account with its free database; the only question is whose code does the signing in. The sources are in the check of the two research passes ([library-check.md](../research/sign-in/library-check.md)), made today. Nothing here was built.*
 
-*This note is the record. Its page is [sign-in-library.html](sign-in-library.html), on the site at <https://blog.bytesofpurpose.com/hifth/docs/design/sign-in-library.html>, and it is rebuilt from this note by `scripts/build-design-note.mjs`.*
+*This note is the record. Its page is [sign-in-library.html](sign-in-library.html), on the site at <https://design.hifth.app/docs/design/sign-in-library.html>, and it is rebuilt from this note by `scripts/build-design-note.mjs`.*
 
 > [!tip] Short version
 > **Two real choices are left.** Write it ourselves with two small, free pieces (a signature checker and a sample sessions file), or use Better Auth, the one full library still growing. The other libraries we looked at are closed, or in maintenance only, or stalled.

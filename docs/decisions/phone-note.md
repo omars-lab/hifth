@@ -2,7 +2,7 @@
 
 **Two questions, both open.** The app shows the first option of each by default, and the others are settings in
 the info panel of the private pitch build. The picture is
-[the options page](https://blog.bytesofpurpose.com/hifth/docs/design/phone-note-options.html)
+[the options page](https://design.hifth.app/docs/design/phone-note-options.html)
 ([checked-in copy](../design/phone-note-options.html), rebuilt by `scripts/build-phone-note-options.mjs`).
 
 | Word | What it means here |
