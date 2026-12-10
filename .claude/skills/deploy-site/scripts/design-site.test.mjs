@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { setupDesignSite, verifyDesignSite, DESIGN_HOST, DESIGN_PROJECT } from "./design-site.mjs";
+import { setupDesignSite, verifyDesignSite, designSiteBehind, stampText, DESIGN_HOST, DESIGN_PROJECT } from "./design-site.mjs";
 
 // The design pages get a Cloudflare site of their own on hifth's account (owner, 2026-12-09).
 // Setting it up makes the project, attaches its address and points the address at it, each only
@@ -111,4 +111,57 @@ test("the live check fails a page Cloudflare rewrote to add its counting script"
   const out = said();
   assert.equal(await verifyDesignSite({ pages: ["docs/"], fetch: fetchBeacon, say: out.say }), false);
   assert.match(out.text(), /counting script/);
+});
+
+// A merge that changes a design page is only on design.hifth.app once someone runs the upload.
+// Each upload leaves the commit it was built from at docs/published.txt; the behind check reads it
+// and counts the changes to the site's inputs on main since, so a forgotten upload is said out loud.
+const SENT = "a".repeat(40);
+const page = (status, text = "") => async () => ({ ok: status < 300, status, text: async () => text });
+const gitStub = (counts) => (args) => {
+  if (args[0] === "cat-file") return counts.known === false ? null : "commit";
+  if (args[0] === "rev-list") return String(counts.behind);
+  if (args[0] === "rev-parse") return "b".repeat(40);
+  return "";
+};
+
+test("the behind check is quiet when the live site was built from main's latest page change", async () => {
+  const said = [];
+  const r = await designSiteBehind({ fetch: page(200, `${SENT}\n`), git: gitStub({ behind: 0 }), say: (l) => said.push(l) });
+  assert.equal(r.behind, 0);
+  assert.deepEqual(said, []);
+});
+
+test("the behind check names the count and the command when pages changed since the last upload", async () => {
+  const said = [];
+  const r = await designSiteBehind({ fetch: page(200, SENT), git: gitStub({ behind: 3 }), say: (l) => said.push(l) });
+  assert.equal(r.behind, 3);
+  assert.match(said.join("\n"), /3 change/);
+  assert.match(said.join("\n"), /make design-site-publish/);
+});
+
+test("the behind check says so when the live site carries no commit yet", async () => {
+  const said = [];
+  const r = await designSiteBehind({ fetch: page(404), git: gitStub({ behind: 0 }), say: (l) => said.push(l) });
+  assert.equal(r.behind, null);
+  assert.match(said.join("\n"), /make design-site-publish/);
+});
+
+test("the behind check says it could not tell, rather than guess, when the commit is unknown here", async () => {
+  const said = [];
+  const r = await designSiteBehind({ fetch: page(200, SENT), git: gitStub({ known: false }), say: (l) => said.push(l) });
+  assert.equal(r.behind, null);
+  assert.match(said.join("\n"), /git fetch/);
+});
+
+test("the behind check refuses a stamp that is not a commit id", async () => {
+  const said = [];
+  const r = await designSiteBehind({ fetch: page(200, "<html>not found</html>"), git: gitStub({ behind: 0 }), say: (l) => said.push(l) });
+  assert.equal(r.behind, null);
+  assert.match(said.join("\n"), /make design-site-publish/);
+});
+
+test("the upload stamp is the full commit id on one line", () => {
+  assert.equal(stampText(SENT), `${SENT}\n`);
+  assert.throws(() => stampText("abc"), /commit/);
 });

@@ -19,7 +19,7 @@
  * Nothing here prints a value. Log lines carry ev=… so a run can be followed.
  */
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readdirSync, statSync } from "node:fs";
+import { mkdtempSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -149,6 +149,57 @@ export async function verifyDesignSite({ pages, site = `https://${DESIGN_HOST}`,
   return true;
 }
 
+/**
+ * What the site is built from: a change to any of these on main changes design.hifth.app. The
+ * staging script and the two it imports draw every page; docs/ holds the pages themselves.
+ */
+export const SITE_INPUTS = ["docs", "scripts/stage-docs.mjs", "scripts/screen-icon.mjs", "scripts/site.mjs"];
+export const STAMP_PATH = "docs/published.txt";
+
+/** The file each upload leaves on the site: the commit it was built from. */
+export function stampText(commit) {
+  if (!/^[0-9a-f]{40}$/.test(commit)) throw new Error(`the upload stamp needs a full commit id, not "${commit}"`);
+  return `${commit}\n`;
+}
+
+/**
+ * Is the live site behind main? Reads the commit the last upload left at docs/published.txt and
+ * counts commits on origin/main since then that touch the site's inputs. Says nothing when it is
+ * current; otherwise one line with the count and the command. Never guesses: a missing stamp or a
+ * commit this copy does not know is said as such.
+ */
+export async function designSiteBehind({ site = `https://${DESIGN_HOST}`, fetch = globalThis.fetch, git: run = gitOrNull, say = console.log } = {}) {
+  const publish = "make design-site-publish";
+  let stamp = "";
+  try {
+    const r = await fetch(`${site}/${STAMP_PATH}`, { redirect: "follow", signal: AbortSignal.timeout(5000) });
+    if (r.ok) stamp = (await r.text()).trim();
+  } catch (e) {
+    say(`design.hifth.app: could not read which commit is live (${e.name}); nothing checked.`);
+    return { behind: null };
+  }
+  if (!/^[0-9a-f]{40}$/.test(stamp)) {
+    say(`design.hifth.app does not say which commit it was built from yet; ${publish} from main adds it.`);
+    return { behind: null };
+  }
+  if (run(["cat-file", "-t", stamp]) !== "commit") {
+    say(`design.hifth.app was built from ${stamp.slice(0, 12)}, which this copy does not have; git fetch, then ask again.`);
+    return { behind: null };
+  }
+  const behind = Number(run(["rev-list", "--count", `${stamp}..origin/main`, "--", ...SITE_INPUTS]) ?? NaN);
+  if (!Number.isFinite(behind)) {
+    say("design.hifth.app: could not count the changes on main since the last upload; nothing checked.");
+    return { behind: null };
+  }
+  if (behind > 0) say(`design.hifth.app is ${behind} change(s) behind main (last upload ${stamp.slice(0, 12)}). The standing rule after a merge that touches docs/: run ${publish}.`);
+  return { behind };
+}
+
+function gitOrNull(args) {
+  const r = spawnSync("git", ["-C", REPO, ...args], { encoding: "utf8", timeout: 10000 });
+  return r.status === 0 ? r.stdout.trim() : null;
+}
+
 function git(...args) {
   const r = spawnSync("git", ["-C", REPO, ...args], { encoding: "utf8" });
   if (r.status !== 0) throw new Error(`git ${args.join(" ")}: ${(r.stderr || "").trim()}`);
@@ -165,6 +216,7 @@ function assemble(given) {
   const r = spawnSync(process.execPath, ["scripts/stage-docs.mjs", "--out", out, "--standalone"], { cwd: copy, stdio: "inherit" });
   log("design_site_staged", `status=${r.status}`);
   if (r.status !== 0) throw new Error("staging the design pages failed; see the lines above");
+  writeFileSync(join(out, STAMP_PATH), stampText(commit));
   return { out, commit };
 }
 
@@ -194,7 +246,15 @@ async function main(argv) {
     const { out } = assemble();
     return verifyDesignSite({ pages: sitePages(out) });
   }
-  console.log("usage: design-site.mjs setup [--make] | publish | verify");
+  if (cmd === "behind") {
+    // At session start: catch up with GitHub first (a merge made there is not here yet), never
+    // fail the session, and stay silent when the site is current.
+    gitOrNull(["fetch", "--quiet", "origin", "main"]);
+    const { behind } = await designSiteBehind({});
+    if (!rest.includes("--session-start") && behind === 0) console.log("✓ design.hifth.app is built from main's latest page change");
+    return rest.includes("--session-start") || behind === 0;
+  }
+  console.log("usage: design-site.mjs setup [--make] | publish | verify | behind [--session-start]");
   return false;
 }
 

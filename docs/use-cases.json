@@ -2128,6 +2128,29 @@
         }
       ],
       "gap": "The server side is built and tested: the check of Apple's note, accounts and sessions, and the three web addresses the app calls (switched off until the real database exists). Apple's sheet in the apps and marks following the reader are still to come (docs/design/sign-in.md, steps 6 to 21)."
+    },
+    {
+      "id": "see-a-merged-design-page-live",
+      "actor": "maintainer",
+      "goal": "Open a decision's link after its page is merged and see that page, not an older copy, because a forgotten upload is caught at the start of the next session.",
+      "feature": "hifth-app-site",
+      "code": [
+        {
+          "file": ".claude/skills/deploy-site/scripts/design-site.mjs",
+          "symbol": "designSiteBehind"
+        },
+        {
+          "file": ".claude/skills/deploy-site/scripts/design-site.mjs",
+          "symbol": "stampText"
+        }
+      ],
+      "proof": [
+        {
+          "file": ".claude/skills/deploy-site/scripts/design-site.test.mjs",
+          "test": "the behind check names the count and the command when pages changed since the last upload"
+        }
+      ],
+      "gap": "The upload is still run by hand from the laptop; the check only says it is owed. Building on each merge waits on the owner (hifth-app-builds-itself)."
     }
   ]
 }
