@@ -309,9 +309,11 @@ test("when no card gets a capture, the run says plainly that the app never answe
   assert.equal(r.status, 1, r.out);
   assert.match(r.out, /ev=no_answer_at_all .*msg="no card got a capture: the app never answered a link\./);
   assert.match(r.out, /screenshot/);
-  // One card silent is an ordinary miss, not this line.
+  // One card silent is an ordinary miss, not this line. The answering card needs room to
+  // answer on a busy laptop: with 2 s it came back empty during a full commit check
+  // (2026-12-10) and the run read as "never answered". An answer ends the wait early.
   const dir2 = mkdtempSync(join(tmpdir(), "hifth-feature-check-"));
-  const r2 = await run(["--simulator", UDID, "--only", "place-page,place-verse", "--wait", "2", "--out", join(dir2, "out.json")], {
+  const r2 = await run(["--simulator", UDID, "--only", "place-page,place-verse", "--wait", "8", "--out", join(dir2, "out.json")], {
     HIFTH_SIMCTL: fakeApp(dir2, { silent: ["place-page"] }),
   });
   assert.doesNotMatch(r2.out, /ev=no_answer_at_all/);
