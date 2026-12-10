@@ -381,6 +381,14 @@ checks-fast: core ## Lint, types, unit tests and every quick gate (shared by bot
 	$(PNPM) test
 	$(PNPM) gates:fast
 
+RAID := python3 -c 'import json,os,runpy,sys; rec=json.load(open(os.path.expanduser("~/.claude/plugins/installed_plugins.json")))["plugins"]; p=(rec.get("task-management-manager@oeid-claude-plugins") or [{}])[0].get("installPath"); sys.exit("the task-management-manager plugin is not installed; the RAID log needs its raid.py") if not p else None; sys.argv=["raid.py"]+sys.argv[1:]; runpy.run_path(p+"/skills/raid-log/scripts/raid.py", run_name="__main__")'
+.PHONY: raid raid-check
+raid: ## What waits on the owner (docs/raid.md, open rows, oldest first)
+	@$(RAID) list --open
+
+raid-check: ## Check docs/raid.md's shape
+	@$(RAID) check
+
 .PHONY: etl-check
 etl-check: core ## Rebuild the shipped data and fail if it differs from what is committed
 	@# Reads the working tree, so an uncommitted edit under public/assets fails

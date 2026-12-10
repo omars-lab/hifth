@@ -271,7 +271,7 @@ The page says "Mac app — coming soon" (the hifth-app-site decision). Apple's b
 point at a live listing. Waits on the licence reading that decides whether Hifth can be sold on
 the App Store, and then on the listing going live.
 
-### ⑫ Could Cloudflare publish hifth.app by itself on each merge? · **blocked**
+### ⑫ Could Cloudflare publish hifth.app by itself on each merge? · **done**
 
 Today both sites go up from this laptop, as the owner chose on 2026-11-17 (laptop-publish). What
 was checked on 2026-12-10:
@@ -292,8 +292,9 @@ forgotten upload is said out loud at the start of the next session, with the com
 (`make design-site-behind` asks the same any time). hifth.app itself still goes up only as a
 deliberate release.
 
-**Waits on the owner:** whether to move either site to building on each merge, given the address
-moves and the checks that would not run there.
+**Decided 2026-12-10 (owner): no.** Both sites keep going up from the laptop, as chosen on
+2026-11-17; the session-start check is what stops a forgotten upload. Recorded in
+[the RAID log](../raid.md) as D1, and on the laptop-publish page.
 
 ### ⑬ Should the design pages move to hifth.app too? · **done**
 

@@ -6967,15 +6967,12 @@
         "file": "docs/design/hifth-app-site.md",
         "item": "⑫"
       },
-      "status": "blocked",
+      "status": "done",
       "severity": "question",
-      "owner": "user",
+      "owner": "agent",
       "feature": "hifth-app-site",
-      "note": "Let Cloudflare build and publish hifth.app on each merge instead of from the laptop, keeping the private pitch folder out and running the same checks. 2026-12-09: no longer blocked; hifth.app's first release is done. 2026-12-09 later: the design pages now have their own site too (design.hifth.app), sent by make design-site-publish after a merge. Until this is built, that upload is a step a person can forget, and a merged page without it is a decision link that answers with an old copy or nothing; the merge routine runs it. 2026-12-10: checked. Cloudflare cannot turn a site sent from the laptop into one that builds from the repo (its docs say so); it needs a new site, the address moved, and the owner connecting the repo in Cloudflare's dashboard. Its builds stop at 20 minutes, so the browser tests would stay on the laptop. The pitch folder is not in the repo. Built meanwhile: each design-site upload leaves its commit at docs/published.txt, and a session-start check (make design-site-behind) counts the page changes merged since, so a forgotten upload is caught. hifth.app stays a deliberate release.",
+      "note": "Let Cloudflare build and publish hifth.app on each merge instead of from the laptop, keeping the private pitch folder out and running the same checks. 2026-12-09: no longer blocked; hifth.app's first release is done. 2026-12-09 later: the design pages now have their own site too (design.hifth.app), sent by make design-site-publish after a merge. Until this is built, that upload is a step a person can forget, and a merged page without it is a decision link that answers with an old copy or nothing; the merge routine runs it. 2026-12-10: checked. Cloudflare cannot turn a site sent from the laptop into one that builds from the repo (its docs say so); it needs a new site, the address moved, and the owner connecting the repo in Cloudflare's dashboard. Its builds stop at 20 minutes, so the browser tests would stay on the laptop. The pitch folder is not in the repo. Built meanwhile: each design-site upload leaves its commit at docs/published.txt, and a session-start check (make design-site-behind) counts the page changes merged since, so a forgotten upload is caught. hifth.app stays a deliberate release. 2026-12-10 decided (owner): no; keep uploading from the laptop, now that a forgotten upload is caught at session start. RAID D1 (docs/raid.md).",
       "site": true,
-      "blockedBy": [
-        "the owner: move a site to building on each merge, which needs a new Cloudflare site, its address moved and the repository connected"
-      ],
       "useCase": "see-a-merged-design-page-live"
     },
     {

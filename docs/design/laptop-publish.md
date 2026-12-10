@@ -28,6 +28,12 @@ publishing on each merge.
 - **B, the laptop publishes.** GitHub runs nothing. A publish needs the laptop on, and a merge
   stays unpublished until someone runs the command.
 
+**Confirmed 2026-12-10 (owner), against a third way: Cloudflare building on each merge.**
+Cloudflare cannot take over the sites we have, so it would mean two new sites, both addresses
+moved, and the repository connected in Cloudflare's dashboard, with the browser tests still on
+the laptop. A forgotten upload of the design pages is now caught at the start of each session
+instead (`make design-site-behind`). RAID D1.
+
 After the choice, we found that the repo was public. GitHub does not charge for jobs on public
 repos run on its standard machines (its billing page, "About billing for GitHub Actions"). So
 A was costing nothing. The owner was told and kept B, then chose to make the repo private,
