@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { PITCH } from "./pitch/pitch";
 
 /**
  * Which root files the "same root" panel reads (docs/design/own-root-table.md,
@@ -17,6 +18,13 @@ import { useEffect, useState } from "react";
  * Its own module, free of React components and CSS, so tests import the key.
  */
 export type RootSource = "today" | "draft";
+
+/**
+ * Whether this build may look for the draft at all: the dev server and the
+ * pitch build. A literal in a public build, so everything behind it, the
+ * choice's words included, is dropped from what readers download.
+ */
+export const DRAFT_ROOTS_POSSIBLE: boolean = PITCH || import.meta.env.DEV;
 
 /** In settings order. */
 export const ROOT_SOURCES: readonly RootSource[] = ["today", "draft"];

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import type { Edge, LeafSide, RootFamily, RootHop } from "@hifth/core";
 import { useT } from "../i18n";
 import styles from "./RootLens.module.css";
+import { DRAFT_ROOTS_POSSIBLE } from "../root-source";
+import { DraftRootsCredit } from "./DraftRoots";
 import { leafStyle, useOverLeaf } from "./over-leaf";
 import { useShortBand, useSideCover, type CardSpan } from "./short-band";
 
@@ -337,12 +339,9 @@ export function RootLens({
           </ul>
         )}
 
-        {draft ? (
+        {DRAFT_ROOTS_POSSIBLE && draft ? (
           <footer className={styles.credit}>
-            {t.rootsDraftCredit}{" "}
-            <a href="https://github.com/omars-lab/quran-root-validator" target="_blank" rel="noreferrer">
-              quran-root-validator
-            </a>
+            <DraftRootsCredit />
           </footer>
         ) : (
         <footer className={styles.credit}>

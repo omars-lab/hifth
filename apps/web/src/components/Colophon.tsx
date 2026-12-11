@@ -40,7 +40,8 @@ import { TURN_LANDINGS, rememberTurnLanding, useTurnLanding } from "../turn-land
 import { OPEN_SIZES, rememberOpenSize, useOpenSize } from "../open-size";
 import { UPRIGHT_AGAINS, rememberUprightAgain, useUprightAgain } from "../upright-again";
 import { RIBBON_LENGTHS, rememberRibbonLength, useRibbonLength } from "../ribbon-length";
-import { ROOT_SOURCES, rememberRootSource, useRootSource } from "../root-source";
+import { DRAFT_ROOTS_POSSIBLE } from "../root-source";
+import { RootSourceChoice } from "./DraftRoots";
 import { LEFT_OFF_LOOKS, rememberLeftOffLook, useLeftOffLook } from "../left-off-look";
 import { BOOKMARK_HANDS, rememberBookmarkHand, useBookmarkHand } from "../bookmark-hand";
 import { LOOKALIKE_PREVIEWS, rememberLookalikePreview, useLookalikePreview } from "../lookalike-preview";
@@ -530,7 +531,6 @@ export function Colophon({
   const openSize = useOpenSize();
   const uprightAgain = useUprightAgain();
   const ribbonLength = useRibbonLength();
-  const rootSource = useRootSource();
   const leftOffLook = useLeftOffLook();
   const bookmarkHand = useBookmarkHand();
   const runFollow = useRunFollow();
@@ -945,9 +945,7 @@ export function Colophon({
         {/* Which root files the "same root" panel reads (own-root-table step 5):
             today's by default; our own table's draft only where its files are
             on this copy, which public builds never are. */}
-        {draftRoots && (
-          <Choice id="root-source" title={t.rootSourceTitle} note={t.rootSourceNote} value={rootSource} options={ROOT_SOURCES} label={(choice) => choice === "today" ? t.rootSourceToday : t.rootSourceDraft} data="root-source" onPick={rememberRootSource} />
-        )}
+        {DRAFT_ROOTS_POSSIBLE && draftRoots && <RootSourceChoice />}
 
         {/* How long a bookmark's ribbon hangs (docs/PLAN.md, item 49): short,
             above the first line, is the default; the long one stays. */}

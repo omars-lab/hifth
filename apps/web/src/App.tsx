@@ -289,7 +289,7 @@ import { rememberBeatenOffer, savedBeatenOffer, type BeatenOffer } from "./beate
 import { canRest, rememberDrawerGlow, savedDrawerGlow, type DrawerGlow } from "./drawer-glow";
 import { rememberToolHelp, savedToolHelp, type ToolHelp } from "./tool-help";
 import { rememberSettingsAt, savedSettingsAt, type SettingsAt } from "./settings-at";
-import { useRootSource, type RootSource } from "./root-source";
+import { DRAFT_ROOTS_POSSIBLE, useRootSource, type RootSource } from "./root-source";
 import { rememberDrawerMarks, savedDrawerMarks, type DrawerMarks } from "./drawer-marks";
 import { SettingsDrawer } from "./components/SettingsDrawer";
 import { PageRow } from "./components/PageRow";
@@ -1240,7 +1240,7 @@ export function App(): JSX.Element {
   const requestedRootBuckets = useRef(new Set<number>());
 
   useEffect(() => {
-    if (!manifest || !(PITCH || import.meta.env.DEV)) return;
+    if (!manifest || !DRAFT_ROOTS_POSSIBLE) return;
     void draftRootsHere(manifest.edition).then(setDraftRoots);
   }, [manifest]);
 

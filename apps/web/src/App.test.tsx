@@ -6,6 +6,7 @@ import { render, screen, waitFor, act, within } from "@testing-library/preact";
 import { App } from "./App";
 import { LangProvider } from "./i18n";
 import { forgetRecord, readRecord } from "./revision-store";
+import { ROOT_SOURCE_KEY, rememberRootSource } from "./root-source";
 
 const MANIFEST = {
   edition: "hafs-kfqc",
@@ -51,6 +52,18 @@ const PAGE_SVG =
   '<polygon id="verse-2" class="ayahPolygon" points="0,20 10,20 10,30 0,30"/>' +
   "</svg>";
 
+// Root files for the root-source case only (made-up roots, no text): today's
+// carry one root on 2:41, our own table's draft carries two.
+let rootFiles = false;
+let draftHere = true;
+const TODAY_ROOTS = { "41": [{ r: "a b c", b: 0, n: 1, w: [1] }] };
+const DRAFT_ROOTS = {
+  "41": [
+    { r: "d e f", b: 1, n: 1, w: [1] },
+    { r: "g h i", b: 2, n: 1, w: [2] },
+  ],
+};
+
 // beforeAll/afterAll, deliberately, and not beforeEach/afterEach — and at file
 // scope, so the second describe below runs against the same network.
 //
@@ -81,6 +94,15 @@ beforeAll(() => {
       }
       if (url.includes("/adj/")) {
         return Promise.resolve(new Response(JSON.stringify(ADJ_SHARD)));
+      }
+      if (rootFiles && draftHere && url.endsWith("/private/own-roots/hafs-kfqc/report.json")) {
+        return Promise.resolve(new Response("{}"));
+      }
+      if (rootFiles && url.endsWith("/private/own-roots/hafs-kfqc/ayah/2.json")) {
+        return Promise.resolve(new Response(JSON.stringify(DRAFT_ROOTS)));
+      }
+      if (rootFiles && url.endsWith("/assets/roots/hafs-kfqc/ayah/2.json")) {
+        return Promise.resolve(new Response(JSON.stringify(TODAY_ROOTS)));
       }
       return Promise.resolve(
         new Response(PAGE_SVG, { headers: { "content-type": "image/svg+xml" } }),
@@ -320,3 +342,49 @@ describe("the revision record — which taps become a look", () => {
     expect(events).toHaveLength(0);
   });
 });
+
+describe("which root files the same-root panel reads", () => {
+  afterEach(() => {
+    rootFiles = false;
+    draftHere = true;
+    localStorage.removeItem(ROOT_SOURCE_KEY);
+  });
+
+  const selectFirstVerse = async (container: Element) => {
+    const poly = await waitFor(() => {
+      const p = container.querySelector<SVGElement>("#verse-1");
+      expect(p).not.toBeNull();
+      return p!;
+    });
+    act(() => {
+      poly.dispatchEvent(new Event("pointerup", { bubbles: true }));
+    });
+  };
+  const rootCount = () =>
+    screen.queryByRole("button", { name: /^الجذور نفسها، (\S+)$/ })?.getAttribute("aria-label");
+
+  it("reads the draft where it is on this copy and the device picked it, and starts afresh on a switch back", async () => {
+    rootFiles = true;
+    localStorage.setItem(ROOT_SOURCE_KEY, "draft");
+    const { container } = render(<App />);
+    await selectFirstVerse(container);
+    await waitFor(() => expect(rootCount()).toMatch(/٢|2/));
+    act(() => rememberRootSource("today"));
+    await waitFor(() => expect(rootCount()).toMatch(/١|1/));
+  });
+
+  it("reads today's files when the draft is not on this copy, whatever the device picked", async () => {
+    localStorage.setItem(ROOT_SOURCE_KEY, "draft");
+    rootFiles = true;
+    draftHere = false;
+    const fetched = vi.mocked(fetch);
+    fetched.mockClear();
+    const { container } = render(<App />);
+    await selectFirstVerse(container);
+    await waitFor(() => expect(rootCount()).toMatch(/١|1/));
+    expect(fetched.mock.calls.some(([u]) => String(u).includes("/private/own-roots/hafs-kfqc/ayah/"))).toBe(
+      false,
+    );
+  });
+});
+

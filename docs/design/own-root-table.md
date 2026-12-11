@@ -118,7 +118,9 @@ trust the table.
    shows each family without the sub-headings. **The setting for the scholar's look is built
    (2026-12-11):** `make own-roots-try` puts the files in the private folder public builds drop,
    and where they answer (the laptop, the pitch build) the info panel offers today's roots or
-   our own table (draft); the draft panel credits the open sources. What is left: step 4, the
+   our own table (draft); the draft panel credits the open sources. The scholar looks at the
+   draft alone: they do not flip between the two on a verse, and nothing is changed in the
+   table because today's roots say otherwise (question ② below). What is left: step 4, the
    scholar's look with that switch, then making the draft the only one. The files are never compared
    with today's (question ② below).
 6. **Rebuild the letter dividing lines from an open source**, so nothing shipped reads the
@@ -163,7 +165,9 @@ person still checks. Backlog row `own-root-table`.
 
 Our reading is that comparing counts copies nothing, but a person fixing the table from a
 word-by-word comparison would be copying by another route. What answers it: the licence
-reader, question 7 in the brief.
+reader, question 7 in the brief. The same holds for a person: since 2026-12-11 the app can
+show either set of roots on a verse (step 5), and the scholar's look is at the draft alone,
+with every fix coming from their own reading and the review sheet, never from today's panel.
 
 ### ③ Does every word have a root a person has checked, with the validator passing? · **open**
 

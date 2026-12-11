@@ -1125,6 +1125,20 @@ test.describe("Hifth · one page or two, and how big", () => {
   const readout = (page: Page): Locator =>
     page.getByRole("group", { name: "التكبير" }).locator("span");
 
+  test("the public build reads today's roots and never asks for our own table's draft, even when the device once picked it", async ({ page }) => {
+    // own-root-table step 5: the draft lives in the private folder that public
+    // builds drop, and only the dev server and the pitch build look for it. A
+    // device that picked the draft elsewhere still gets today's roots here.
+    await page.addInitScript(() => localStorage.setItem("hifth.roots.source.v1", "draft"));
+    const asked: string[] = [];
+    page.on("request", (r) => asked.push(new URL(r.url()).pathname));
+    await page.goto("/#/hafs-kfqc/2:255?open=roots");
+    await expect(page.getByRole("dialog")).toBeVisible({ timeout: 20_000 });
+    await expect.poll(() => asked.some((p) => /\/assets\/roots\/[^/]+\/root\//.test(p))).toBe(true);
+    expect(asked.filter((p) => p.includes("/assets/private/")), "no request into the private folder").toEqual([]);
+    await expect(page.getByRole("link", { name: "Quranic Arabic Corpus" })).toBeVisible();
+  });
+
   test("a list in the corner beside one page keeps its height, and leaves the page bright", async ({ page }) => {
     // 2026-10-09: the lists were made short wherever they are not beside a
     // spread, for the iPad held upright, where they lie across the page. Closed
