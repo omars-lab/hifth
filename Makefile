@@ -394,6 +394,10 @@ ROOT_VALIDATOR ?= ../quran-root-validator
 own-roots: ## Root shards from our own root table, into packages/etl/out/own-roots (not shipped; TABLE=, MASAQ= to override)
 	node packages/etl/scripts/build-own-roots.mjs --table $(or $(TABLE),$(ROOT_VALIDATOR)/out/draft.csv) --masaq $(or $(MASAQ),$(ROOT_VALIDATOR)/data/MASAQ.csv)
 
+.PHONY: own-roots-try
+own-roots-try: ## Root shards from our own table into the private assets folder, so the dev and pitch builds offer them in the info panel (public builds drop it)
+	node packages/etl/scripts/build-own-roots.mjs --table $(or $(TABLE),$(ROOT_VALIDATOR)/out/draft.csv) --masaq $(or $(MASAQ),$(ROOT_VALIDATOR)/data/MASAQ.csv) --out apps/web/public/assets/private/own-roots/$$(node -p 'require("./apps/web/public/assets/manifest.json").edition')
+
 .PHONY: etl-check
 etl-check: core ## Rebuild the shipped data and fail if it differs from what is committed
 	@# Reads the working tree, so an uncommitted edit under public/assets fails

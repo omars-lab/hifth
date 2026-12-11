@@ -60,6 +60,9 @@ off, a local stand-in) and does not drift to other goals while it waits.
   (`make own-roots`), with no corpus read: 1,416 roots over 40,608 words, every root placed on
   the print. They go to a folder that is not shipped; the app switches once a person has
   settled the rest of the table and a scholar has looked (`own-root-table` step 5).
+- **2026-12-11:** a scholar can look at our own root table inside the app: `make own-roots-try`,
+  then the info panel's "Where the same-root panel's roots come from" switches the panel to the
+  draft. Only on the laptop and in the private pitch build; public builds never offer it.
 - **2026-12-10:** a RAID log (`docs/raid.md`) lists what waits on the owner; the first decision
   in it, Cloudflare building on each merge, is decided no.
 - **2026-12-10:** the letter dividing lines no longer read the Quranic Arabic Corpus. They

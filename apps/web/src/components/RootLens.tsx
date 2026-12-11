@@ -2,6 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import type { Edge, LeafSide, RootFamily, RootHop } from "@hifth/core";
 import { useT } from "../i18n";
 import styles from "./RootLens.module.css";
+import { DRAFT_ROOTS_POSSIBLE } from "../root-source";
+import { DraftRootsCredit } from "./DraftRoots";
 import { leafStyle, useOverLeaf } from "./over-leaf";
 import { useShortBand, useSideCover, type CardSpan } from "./short-band";
 
@@ -10,6 +12,9 @@ import { useShortBand, useSideCover, type CardSpan } from "./short-band";
 export { RootLensTrigger } from "./RootLensTrigger";
 
 interface RootLensProps {
+  /** The families come from our own root table's draft (root-source.ts), so
+   *  the credit names its open sources, not the corpus. */
+  draft?: boolean;
   /** The selection's root families (nearest page first), or null when closed. */
   families: readonly RootFamily[] | null;
   /** True while the root shards for the selection are still in flight. */
@@ -81,6 +86,7 @@ function focusables(root: HTMLElement): HTMLElement[] {
  */
 export function RootLens({
   families,
+  draft = false,
   loading = false,
   curated = [],
   canHop,
@@ -333,6 +339,11 @@ export function RootLens({
           </ul>
         )}
 
+        {DRAFT_ROOTS_POSSIBLE && draft ? (
+          <footer className={styles.credit}>
+            <DraftRootsCredit />
+          </footer>
+        ) : (
         <footer className={styles.credit}>
           {t.rootsCredit}{" "}
           <a href="http://corpus.quran.com" target="_blank" rel="noreferrer">
@@ -344,6 +355,7 @@ export function RootLens({
               The full block ships at assets/roots/<edition>/NOTICE.txt. */}
           <span className={styles.copyright}>{"©\uFE0E"} 2011 Kais Dukes · GNU GPL</span>
         </footer>
+        )}
       </div>
     </>
   );
