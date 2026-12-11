@@ -56,6 +56,12 @@ off, a local stand-in) and does not drift to other goals while it waits.
 
 ## Done
 
+- **2026-12-10:** the "same root" panel's files can be built from our own root table
+  (`make own-roots`), with no corpus read: 1,416 roots over 40,608 words, every root placed on
+  the print. They go to a folder that is not shipped; the app switches once a person has
+  settled the rest of the table and a scholar has looked (`own-root-table` step 5).
+- **2026-12-10:** a RAID log (`docs/raid.md`) lists what waits on the owner; the first decision
+  in it, Cloudflare building on each merge, is decided no.
 - **2026-12-10:** the letter dividing lines no longer read the Quranic Arabic Corpus. They
   are cut from the print's own spelling: the same lines on 81,080 of 81,082 words, 694 more words
   cut (`letter-lines-licence-ruling`). The "same root" panel is now the only part that reads it.
@@ -196,9 +202,7 @@ off, a local stand-in) and does not drift to other goals while it waits.
 ### Later (blocked on something else first)
 
 The tapped-link file (`hifth-app-link-file`), the launch email (`hifth-app-launch-email`), the
-App Store name and badge (`hifth-app-store-wording`), Cloudflare building on each merge
-(`hifth-app-builds-itself`, the owner's: it needs new sites and the addresses moved),
-retiring the old address (`retire-old-app-address`), which features cost money
+App Store name and badge (`hifth-app-store-wording`), retiring the old address (`retire-old-app-address`), which features cost money
 (`hifth-paid-features`), and moving the domain's registration after about 2027-01-09
 (`hifth-app-domain`).
 
