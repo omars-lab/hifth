@@ -108,7 +108,16 @@ trust the table.
    reads the words in their own copy and the sheet carries no text. **Waits on a person** to go
    through it.
 5. **Swap the app's root shards** to the new table, and show it to a scholar before it reaches
-   readers.
+   readers. **The builder is ready (2026-12-10), the swap is not done:** `make own-roots` turns
+   the table into the app's two kinds of root file, in a folder git ignores, so nothing shipped
+   changes. The table numbers words as MASAQ does, the app as the print does (the print writes
+   a joined "and" as a word of its own, and spells about 1 word in 10 differently), so each
+   verse's letters are lined up and a root sits on the print words its stem matched. On the
+   second draft: 1,416 roots over 40,608 words on 6,145 verses, every root placed on the page,
+   18 print words claimed by two grammar words. MASAQ has no dictionary forms, so the panel
+   shows each family without the sub-headings. What is left: point the app at these files once
+   step 4 is done, behind a setting first for the scholar's look. The files are never compared
+   with today's (question ② below).
 6. **Rebuild the letter dividing lines from an open source**, so nothing shipped reads the
    corpus. They take each word's spelling and the print-to-corpus word alignment from it today.
    MASAQ numbers words the same way in 6,217 of 6,236 verses but spells about 1 word in 10
