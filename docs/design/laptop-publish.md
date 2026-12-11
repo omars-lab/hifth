@@ -188,7 +188,10 @@ panel alone, so that panel is the one thing left holding the public-source duty.
   checks and publishing back to GitHub when other developers join.
 - Done: hifth.app's first upload (2026-11-30). Decided: the design pages get their own site on
   the hifth account (owner, 2026-12-09).
-- Open: where each release's source goes. The owner asked on 2026-12-09 whether public source
-  can be avoided altogether, by replacing the one input whose licence forces it (the Quranic
-  Arabic Corpus grammar data). Two researchers and a checker are working it out
-  (`docs/research/2026-12-09-morphology-licence*.md`); the source question waits on that.
+- Decided: the design pages publish from this laptop too, not by Cloudflare on each merge
+  (owner, 2026-12-10; RAID D1).
+- Open: where each release's source goes (RAID D2). The research
+  (`docs/research/2026-12-09-morphology-licence*.md`) found the "same root" panel is the one
+  shipped feature whose data's licence forces public source; the owner chose to build our own
+  root table (`own-root-table`). Until that table replaces the corpus, the source stays public,
+  so the question is only how: the public source repo described above.

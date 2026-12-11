@@ -213,6 +213,16 @@
           "note": "Two shard families: per-ayah refs and per-root buckets. The split is what keeps a 44k-pair index inside the byte budget on a phone."
         },
         {
+          "file": "packages/etl/scripts/build-own-roots.mjs",
+          "symbol": "build-own-roots",
+          "note": "The same two shard families from OUR root table (own-root-table step 5), never the corpus: MASAQ v5's word numbers are lined up with the print's tokens letter by letter, and each root sits on the tokens its stem matched. Writes to packages/etl/out/own-roots/ (ignored); the app still reads today's shards until a person has settled the rest of the table and a scholar has looked. No lemmas (MASAQ has none), which the lens already handles. `make own-roots`."
+        },
+        {
+          "file": "packages/etl/scripts/lib/own-roots.mjs",
+          "symbol": "alignVerse",
+          "note": "One verse: grammar words → the print tokens each stem sits on, by the fewest letter changes. The print writes a joined wa or fa as its own token and spells about 1 word in 10 differently, so word numbers cannot be copied across. A test reads this file and the builder to hold that neither opens the corpus, the word map or today's root shards."
+        },
+        {
           "file": "packages/core/src/roots.ts",
           "symbol": "orderByPageDistance",
           "note": "Ranking for someone holding a mushaf: near pages first, because that is how the memory is organised."
