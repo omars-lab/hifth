@@ -25,6 +25,7 @@ import type {
 import { expandManifest, isCompactManifest, parseTajweedVocabulary } from "@hifth/core";
 import { TAJWEED } from "./tajweed-in-build";
 import { packedResponse } from "./packs.js";
+import { rootFolder, type RootSource } from "./root-source";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -160,16 +161,26 @@ async function json<T>(url: string): Promise<T | null> {
 export function loadRootAyahShard(
   edition: string,
   surah: number,
+  source: RootSource = "today",
 ): Promise<AyahRootsShard | null> {
-  return json<AyahRootsShard>(`${BASE}assets/roots/${edition}/ayah/${surah}.json`);
+  return json<AyahRootsShard>(`${BASE}assets/${rootFolder(source)}/${edition}/ayah/${surah}.json`);
 }
 
 /** Fetch one root→ayahs bucket (ids come from `Roots.bucketsForKey`). */
 export function loadRootBucket(
   edition: string,
   bucket: number,
+  source: RootSource = "today",
 ): Promise<RootIndexShard | null> {
-  return json<RootIndexShard>(`${BASE}assets/roots/${edition}/root/${bucket}.json`);
+  return json<RootIndexShard>(`${BASE}assets/${rootFolder(source)}/${edition}/root/${bucket}.json`);
+}
+
+/**
+ * Whether our own root table's draft files are on this copy (root-source.ts).
+ * Public builds drop the private folder, so there this is a quiet no.
+ */
+export async function draftRootsHere(edition: string): Promise<boolean> {
+  return (await json<unknown>(`${BASE}assets/${rootFolder("draft")}/${edition}/report.json`)) !== null;
 }
 
 /**

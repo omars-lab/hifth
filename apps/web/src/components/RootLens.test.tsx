@@ -204,6 +204,17 @@ describe("RootLens", () => {
     );
   });
 
+  it("credits the open sources instead when it shows our own draft roots", () => {
+    render(<RootLens families={FAMILIES} draft canHop={always} onHop={noop} onClose={noop} />);
+    expect(screen.queryByRole("link", { name: "Quranic Arabic Corpus" })).toBeNull();
+    expect(screen.queryByText(/Kais Dukes/)).toBeNull();
+    expect(screen.getByText(/MASAQ/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "quran-root-validator" })).toHaveAttribute(
+      "href",
+      "https://github.com/omars-lab/quran-root-validator",
+    );
+  });
+
   it("says so when the ayah has no known roots, and waits quietly while loading", () => {
     const { rerender } = render(
       <RootLens families={[]} loading canHop={always} onHop={noop} onClose={noop} />,

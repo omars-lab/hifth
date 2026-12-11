@@ -1110,6 +1110,11 @@ export interface Strings {
   ribbonLengthShort: string;
   ribbonLengthLong: string;
   ribbonLengthNote: string;
+  rootSourceTitle: string;
+  rootsDraftCredit: string;
+  rootSourceToday: string;
+  rootSourceDraft: string;
+  rootSourceNote: string;
   bookmarkHandTitle: string;
   bookmarkHandBoth: string;
   bookmarkHandPull: string;

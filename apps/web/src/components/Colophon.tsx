@@ -40,6 +40,7 @@ import { TURN_LANDINGS, rememberTurnLanding, useTurnLanding } from "../turn-land
 import { OPEN_SIZES, rememberOpenSize, useOpenSize } from "../open-size";
 import { UPRIGHT_AGAINS, rememberUprightAgain, useUprightAgain } from "../upright-again";
 import { RIBBON_LENGTHS, rememberRibbonLength, useRibbonLength } from "../ribbon-length";
+import { ROOT_SOURCES, rememberRootSource, useRootSource } from "../root-source";
 import { LEFT_OFF_LOOKS, rememberLeftOffLook, useLeftOffLook } from "../left-off-look";
 import { BOOKMARK_HANDS, rememberBookmarkHand, useBookmarkHand } from "../bookmark-hand";
 import { LOOKALIKE_PREVIEWS, rememberLookalikePreview, useLookalikePreview } from "../lookalike-preview";
@@ -75,6 +76,9 @@ interface ColophonProps {
   fisheye: boolean;
   /** Flip the spread on or off; the choice is remembered on this device. */
   onToggleFisheye: () => void;
+  /** Our own root table's draft files are on this copy, so the "same root"
+   *  panel may read them instead of today's (root-source.ts). */
+  draftRoots?: boolean;
   /** How a page turn looks — the reader's pick of three; remembered on this device. */
   turnStyle?: TurnStyle;
   onTurnStyle?: (style: TurnStyle) => void;
@@ -446,6 +450,7 @@ export function Colophon({
   onClose,
   fisheye,
   onToggleFisheye,
+  draftRoots,
   turnStyle,
   onTurnStyle,
   verseGestures,
@@ -525,6 +530,7 @@ export function Colophon({
   const openSize = useOpenSize();
   const uprightAgain = useUprightAgain();
   const ribbonLength = useRibbonLength();
+  const rootSource = useRootSource();
   const leftOffLook = useLeftOffLook();
   const bookmarkHand = useBookmarkHand();
   const runFollow = useRunFollow();
@@ -935,6 +941,13 @@ export function Colophon({
         {/* How big the page is when the iPad comes back upright (docs/PLAN.md,
             item 99): the size it opened at is the default; whole is the other way. */}
         <Choice id="upright-again" title={t.uprightAgainTitle} note={t.uprightAgainNote} value={uprightAgain} options={UPRIGHT_AGAINS} label={(choice) => choice === "opening" ? t.uprightAgainOpening : t.uprightAgainWhole} data="upright-again" onPick={rememberUprightAgain} />
+
+        {/* Which root files the "same root" panel reads (own-root-table step 5):
+            today's by default; our own table's draft only where its files are
+            on this copy, which public builds never are. */}
+        {draftRoots && (
+          <Choice id="root-source" title={t.rootSourceTitle} note={t.rootSourceNote} value={rootSource} options={ROOT_SOURCES} label={(choice) => choice === "today" ? t.rootSourceToday : t.rootSourceDraft} data="root-source" onPick={rememberRootSource} />
+        )}
 
         {/* How long a bookmark's ribbon hangs (docs/PLAN.md, item 49): short,
             above the first line, is the default; the long one stays. */}

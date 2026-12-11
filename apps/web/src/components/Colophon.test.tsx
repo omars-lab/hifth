@@ -13,6 +13,7 @@ import { OPEN_SIZE_KEY } from "../open-size";
 import { UPRIGHT_AGAIN_KEY } from "../upright-again";
 import { ZOOM_ACROSS_KEY } from "../zoom-across";
 import { RIBBON_LENGTH_KEY } from "../ribbon-length";
+import { ROOT_SOURCE_KEY } from "../root-source";
 import { RUN_FOLLOW_KEY } from "../run-follow";
 import { RUN_AHEAD_KEY } from "../run-ahead";
 import { LOOKALIKE_PREVIEW_KEY } from "../lookalike-preview";
@@ -237,6 +238,25 @@ describe("what a look-alike list does with a passage and a verse inside it, in s
     expect(way("group")).toHaveAttribute("aria-checked", "false");
     expect(localStorage.getItem(PASSAGE_ROWS_KEY)).toBe("both");
     localStorage.removeItem(PASSAGE_ROWS_KEY);
+  });
+});
+
+describe("which root files the same-root panel reads, in settings", () => {
+  it("stays hidden where the draft files are not on this copy", () => {
+    const { container } = render(<Colophon open onClose={() => {}} fisheye onToggleFisheye={() => {}} />);
+    expect(container.querySelector("[data-root-source]")).toBeNull();
+  });
+
+  it("offers today's and the draft where the draft is here, today's checked, and keeps the one picked", () => {
+    localStorage.removeItem(ROOT_SOURCE_KEY);
+    const { container } = render(<Colophon open onClose={() => {}} fisheye onToggleFisheye={() => {}} draftRoots />);
+    const way = (c: string) => container.querySelector(`[data-root-source="${c}"]`)!;
+    expect(way("today")).toHaveAttribute("aria-checked", "true");
+    expect(way("draft")).toHaveAttribute("aria-checked", "false");
+    fireEvent.click(way("draft"));
+    expect(way("draft")).toHaveAttribute("aria-checked", "true");
+    expect(localStorage.getItem(ROOT_SOURCE_KEY)).toBe("draft");
+    localStorage.removeItem(ROOT_SOURCE_KEY);
   });
 });
 

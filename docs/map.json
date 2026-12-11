@@ -223,6 +223,11 @@
           "note": "One verse: grammar words → the print tokens each stem sits on, by the fewest letter changes. The print writes a joined wa or fa as its own token and spells about 1 word in 10 differently, so word numbers cannot be copied across. A test reads this file and the builder to hold that neither opens the corpus, the word map or today's root shards."
         },
         {
+          "file": "apps/web/src/root-source.ts",
+          "symbol": "useRootSource",
+          "note": "Which root files the panel reads: today's (default) or our own table's draft, for a scholar's look. The draft sits in the private assets folder (`make own-roots-try`), so only the dev server and the pitch build look for it and offer the choice in the info panel; a public build never asks."
+        },
+        {
           "file": "packages/core/src/roots.ts",
           "symbol": "orderByPageDistance",
           "note": "Ranking for someone holding a mushaf: near pages first, because that is how the memory is organised."

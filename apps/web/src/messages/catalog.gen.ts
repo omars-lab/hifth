@@ -628,8 +628,13 @@ export interface Catalog {
   readonly ribbonLengthNote: string;
   readonly ribbonLengthShort: string;
   readonly ribbonLengthTitle: string;
+  readonly rootSourceDraft: string;
+  readonly rootSourceNote: string;
+  readonly rootSourceTitle: string;
+  readonly rootSourceToday: string;
   readonly rootsAria: (d: { readonly countText: string | number }) => string;
   readonly rootsCredit: string;
+  readonly rootsDraftCredit: string;
   readonly rootsEmpty: string;
   readonly rootsHapax: string;
   readonly rootsOccurrences: (d: { readonly countText: string | number; readonly count: number }) => string;

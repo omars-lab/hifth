@@ -116,6 +116,7 @@ import {
 import {
   loadManifest,
   pageUrl,
+  draftRootsHere,
   loadRootAyahShard,
   loadRootBucket,
   loadShard,
@@ -288,6 +289,7 @@ import { rememberBeatenOffer, savedBeatenOffer, type BeatenOffer } from "./beate
 import { canRest, rememberDrawerGlow, savedDrawerGlow, type DrawerGlow } from "./drawer-glow";
 import { rememberToolHelp, savedToolHelp, type ToolHelp } from "./tool-help";
 import { rememberSettingsAt, savedSettingsAt, type SettingsAt } from "./settings-at";
+import { useRootSource, type RootSource } from "./root-source";
 import { rememberDrawerMarks, savedDrawerMarks, type DrawerMarks } from "./drawer-marks";
 import { SettingsDrawer } from "./components/SettingsDrawer";
 import { PageRow } from "./components/PageRow";
@@ -522,6 +524,13 @@ export function App(): JSX.Element {
     new Map(),
   );
   const [rootsOpen, setRootsOpen] = useState(false);
+  // Which root files the lens reads (root-source.ts): today's, or our own
+  // table's draft for a scholar's look. The draft is only looked for on the
+  // laptop's dev server and in the private pitch build; a public build never
+  // asks, so its readers pay no extra request and always get today's files.
+  const pickedRootSource = useRootSource();
+  const [draftRoots, setDraftRoots] = useState(false);
+  const rootSource: RootSource = draftRoots ? pickedRootSource : "today";
   // The share links, when the drawer holds the verse's tools (a setting):
   // one section shows at a time, so opening one folds the other.
   const [shareInDrawer, setShareInDrawer] = useState(false);
@@ -1230,6 +1239,23 @@ export function App(): JSX.Element {
   const requestedRootShards = useRef(new Set<number>());
   const requestedRootBuckets = useRef(new Set<number>());
 
+  useEffect(() => {
+    if (!manifest || !(PITCH || import.meta.env.DEV)) return;
+    void draftRootsHere(manifest.edition).then(setDraftRoots);
+  }, [manifest]);
+
+  // A new choice of root files starts the lens afresh: nothing loaded from
+  // the other folder may mix in.
+  const shownRootSource = useRef(rootSource);
+  useEffect(() => {
+    if (shownRootSource.current === rootSource) return;
+    shownRootSource.current = rootSource;
+    requestedRootShards.current.clear();
+    requestedRootBuckets.current.clear();
+    setRootAyahShards(new Map());
+    setRootBuckets(new Map());
+  }, [rootSource]);
+
   // Wave 1 — the selection's surah shard. Cheap and always worth having: it is
   // what tells the ⬡ trigger whether this ayah has any roots at all.
   useEffect(() => {
@@ -1237,10 +1263,13 @@ export function App(): JSX.Element {
     const surah = parseAyahKey(selectedKey)?.surah;
     if (!surah || requestedRootShards.current.has(surah)) return;
     requestedRootShards.current.add(surah);
-    void loadRootAyahShard(manifest.edition, surah).then((shard) => {
-      if (shard) setRootAyahShards((m) => new Map(m).set(surah, shard));
+    const source = rootSource;
+    void loadRootAyahShard(manifest.edition, surah, source).then((shard) => {
+      if (shard && shownRootSource.current === source) {
+        setRootAyahShards((m) => new Map(m).set(surah, shard));
+      }
     });
-  }, [manifest, selectedKey]);
+  }, [manifest, selectedKey, rootSource]);
 
   // Wave 2 — the buckets, only once the sheet is actually open. A bucket is
   // tens of KB and holds every ayah of every root in it; fetching those for a
@@ -1250,11 +1279,14 @@ export function App(): JSX.Element {
     for (const bucket of roots.bucketsForKey(selectedKey)) {
       if (requestedRootBuckets.current.has(bucket)) continue;
       requestedRootBuckets.current.add(bucket);
-      void loadRootBucket(manifest.edition, bucket).then((shard) => {
-        if (shard) setRootBuckets((m) => new Map(m).set(bucket, shard));
+      const source = rootSource;
+      void loadRootBucket(manifest.edition, bucket, source).then((shard) => {
+        if (shard && shownRootSource.current === source) {
+          setRootBuckets((m) => new Map(m).set(bucket, shard));
+        }
       });
     }
-  }, [manifest, roots, rootsOpen, selectedKey]);
+  }, [manifest, roots, rootsOpen, selectedKey, rootSource]);
 
   // Distinct roots on the selection — the ⬡ trigger's count (0 hides it).
   const rootCount = useMemo(() => {
@@ -4581,6 +4613,7 @@ export function App(): JSX.Element {
     ) : tab === "roots" && rootFamilies !== null ? (
       <Later>
         <RootLens
+          draft={rootSource === "draft"}
           inline
           families={rootFamilies}
           loading={rootsLoading}
@@ -5122,6 +5155,7 @@ export function App(): JSX.Element {
             {rootsMounted && !toolsInDrawer && (
               <Later>
                 <RootLens
+                  draft={rootSource === "draft"}
                   families={rootFamilies}
                   loading={rootsLoading}
                   side={sheetSide}
@@ -5266,6 +5300,7 @@ export function App(): JSX.Element {
             onAppPages={chooseAppPages}
             fisheye={fisheye}
             onToggleFisheye={toggleFisheye}
+            draftRoots={draftRoots}
             turnStyle={turnStyle}
             onTurnStyle={chooseTurnStyle}
             verseGestures={verseGestures}
@@ -5518,6 +5553,7 @@ export function App(): JSX.Element {
           ) : toolsInDrawer && rootFamilies !== null ? (
             <Later>
               <RootLens
+                draft={rootSource === "draft"}
                 inline
                 families={rootFamilies}
                 loading={rootsLoading}

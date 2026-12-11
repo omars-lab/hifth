@@ -115,8 +115,11 @@ trust the table.
    verse's letters are lined up and a root sits on the print words its stem matched. On the
    second draft: 1,416 roots over 40,608 words on 6,145 verses, every root placed on the page,
    18 print words claimed by two grammar words. MASAQ has no dictionary forms, so the panel
-   shows each family without the sub-headings. What is left: point the app at these files once
-   step 4 is done, behind a setting first for the scholar's look. The files are never compared
+   shows each family without the sub-headings. **The setting for the scholar's look is built
+   (2026-12-11):** `make own-roots-try` puts the files in the private folder public builds drop,
+   and where they answer (the laptop, the pitch build) the info panel offers today's roots or
+   our own table (draft); the draft panel credits the open sources. What is left: step 4, the
+   scholar's look with that switch, then making the draft the only one. The files are never compared
    with today's (question ② below).
 6. **Rebuild the letter dividing lines from an open source**, so nothing shipped reads the
    corpus. They take each word's spelling and the print-to-corpus word alignment from it today.
