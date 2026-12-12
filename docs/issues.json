@@ -6947,9 +6947,9 @@
       "owner": "agent",
       "feature": "hifth-app-site",
       "blockedBy": [
-        "hifth.app's first upload, which the owner runs"
+        "a store build (TestFlight or team-signed) on the iPad, from the App Store launch goal"
       ],
-      "note": "The small file at hifth.app/.well-known/apple-app-site-association that lets a tapped link open the app. Built 2026-11-17 (launch-ios-entitlements): the release writes it from this laptop's signing team, so the team's id is never in the repo (.claude/skills/deploy-site/scripts/app-links.mjs, app-links.test.mjs); a release without it is refused (shipped.test.mjs, release-hifth-app.test.mjs); the site serves it as JSON, never cached (apps/landing/_headers, apps/landing/lib/pages.test.mjs; seen 200 and application/json from Cloudflare's local server); the live look checks it answers with no redirect and the right words (live.test.mjs). It claims only the reader's addresses with a mus'haf place, the ones the app takes. Waits on the first upload; then the manual-testing check that a link opens the app on an iPad.",
+      "note": "The small file at hifth.app/.well-known/apple-app-site-association that lets a tapped link open the app. Built 2026-11-17 (launch-ios-entitlements): the release writes it from this laptop's signing team, so the team's id is never in the repo (.claude/skills/deploy-site/scripts/app-links.mjs, app-links.test.mjs); a release without it is refused (shipped.test.mjs, release-hifth-app.test.mjs); the site serves it as JSON, never cached (apps/landing/_headers, apps/landing/lib/pages.test.mjs; seen 200 and application/json from Cloudflare's local server); the live look checks it answers with no redirect and the right words (live.test.mjs). It claims only the reader's addresses with a mus'haf place, the ones the app takes. Waits on the first upload; then the manual-testing check that a link opens the app on an iPad. 2026-12-12: the first upload is done (2026-11-30), so that wait is over. Checked live: hifth.app/.well-known/apple-app-site-association answers 200 as JSON with no redirect and claims only the reader's mus'haf addresses, and Apple's own copy (app-site-association.cdn-apple.com) already holds the same file. Left: manual-testing item 26, a link tapped on an iPad running a store build.",
       "site": true
     },
     {
