@@ -303,6 +303,15 @@ what each one checks for a new sender, what we already have, and what to add, in
 
 2026-12-07: the plan is [How does the list's confirm email reach the inbox instead of spam?](confirm-mail-inbox.md). A reply to the email now reaches hello@hifth.app; the rest is a track record, earned step by step.
 
+### ⑩ Is the "verify you are human" box cut off on a phone? · **suspected**
+
+2026-12-12, checking the live front page: in Chrome's phone mode at 390 wide, the text inside
+Cloudflare's box grows and its second line is cut off at the box's foot. At the same width without
+phone mode, and in Firefox, the box is whole. Chrome's phone mode enlarges text in pages that
+do not set their own size, and the box is Cloudflare's own sealed page, so a real Android phone
+may or may not do the same. What answers it: a look on a real Android phone. If it is cut there,
+Cloudflare's narrower box (its "compact" or "flexible" size) is the fix on our side.
+
 This note's page is [hifth-app-mailing-list.html](hifth-app-mailing-list.html), on the site at
 <https://design.hifth.app/docs/design/hifth-app-mailing-list.html>. It is built by
 `scripts/build-note-pages.mjs` from this note.
