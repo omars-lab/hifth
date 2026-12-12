@@ -1517,6 +1517,49 @@
       }
     },
     {
+      "id": "notify-check-box-whole-on-android",
+      "title": "On a real Android phone, the \"verify you are human\" box under hifth.app's sign-up form shows whole",
+      "why": "In Chrome's phone mode on the laptop the text inside Cloudflare's box grows and its second line is cut off; without phone mode and in Firefox it is whole. The box is Cloudflare's own sealed page, so only a real phone shows what a reader sees.",
+      "how": "Open hifth.app on an Android phone in Chrome and scroll to the sign-up form.",
+      "owner": "user",
+      "status": "pending",
+      "blocks": [
+        "notify-check-box-cut-on-phone"
+      ],
+      "tunes": [
+        "apps/landing/index.html and apps/landing/ar/index.html (the sign-up form): if the box is cut, ask Cloudflare for its compact or flexible size",
+        "docs/design/hifth-app-mailing-list.md question 10: the question this answers"
+      ],
+      "brief": {
+        "label": "The sign-up's verify box on an Android phone",
+        "ask": "On a real Android phone, does the \"verify you are human\" box under hifth.app's sign-up form show whole?",
+        "what": "In Chrome's phone mode on the laptop its words grow and its foot is cut off; a real phone may differ.",
+        "need": "An Android phone with Chrome.",
+        "time": "1 minute",
+        "done": "The box's tick box and words show whole, or a picture of where it is cut.",
+        "unlocks": "Closing or fixing the cut-off box row"
+      },
+      "runbook": {
+        "needs": [
+          "An Android phone with Chrome.",
+          "One minute."
+        ],
+        "steps": [
+          {
+            "id": "box-whole",
+            "do": "Open hifth.app in Chrome on the phone and scroll down to \"Hear when the Mac and iPhone apps are out\".",
+            "expect": "Under the email box, Cloudflare's box shows its tick box and its words whole, nothing cut off at its foot.",
+            "why": "A reader who cannot read or reach the tick box cannot sign up.",
+            "short": "The verify box under the form shows whole.",
+            "noLink": {
+              "why": "This is the front page, not the reader, so the reader's links do not reach it.",
+              "add": "None is needed: open hifth.app."
+            }
+          }
+        ]
+      }
+    },
+    {
       "id": "dev-key-signs-in-on-device",
       "title": "A developer key typed into the app signs a real device in to the shared developer account, and it stays signed in after the app reopens",
       "why": "Since 2026-12-02 the account section can show a box for a developer key. The tests play hifth.app with a made-up server and made-up keys. What no test here can do is send a real key to the real site: that needs the keys made and set on hifth.app, which only the owner does.",

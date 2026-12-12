@@ -239,6 +239,12 @@ Two ways to open the app: this laptop, `make pitch` then `http://localhost:7122/
     not a machine: only the real site with real keys set proves it end to end, and only you
     make and set the keys (sign-in question 23). Steps in the ledger:
     `dev-key-signs-in-on-device`.
+32. **The sign-up's verify box on an Android phone.** Open hifth.app in Chrome on an Android
+    phone and scroll to the sign-up form. Right: Cloudflare's "verify you are human" box under
+    the email box shows its tick box and words whole. Why not a machine: in Chrome's phone mode
+    on the laptop its words grow and its foot is cut off, and the box is Cloudflare's sealed
+    page, so only a real phone shows what a reader sees (1 minute). Steps in the ledger:
+    `notify-check-box-whole-on-android`.
 
 ## Done
 

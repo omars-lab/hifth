@@ -951,6 +951,15 @@
       "owner": "user"
     },
     {
+      "id": "check-notify-check-box-whole-on-android",
+      "source": {
+        "ledger": "notify-check-box-whole-on-android"
+      },
+      "severity": "defect",
+      "owner": "user",
+      "site": true
+    },
+    {
       "id": "check-kfgqpc-terms",
       "source": {
         "ledger": "kfgqpc-terms-primary-source"
@@ -6858,6 +6867,20 @@
       "closedBy": "apps/landing/lib/notify.test.mjs"
     },
     {
+      "id": "notify-check-box-cut-on-phone",
+      "source": {
+        "file": "docs/design/hifth-app-mailing-list.md",
+        "item": "⑩"
+      },
+      "status": "suspected",
+      "severity": "defect",
+      "owner": "agent",
+      "feature": "hifth-app-site",
+      "site": true,
+      "useCase": "hear-when-the-mac-app-is-out",
+      "note": "2026-12-12, checking the live front page: in Chrome's phone mode at 390 wide, the text inside Cloudflare's \"verify you are human\" box under the sign-up form grows and its second line is cut off. Without phone mode at the same width, and in Firefox, the box is whole. Chrome's phone mode enlarges text in pages that set no size of their own, and the box is Cloudflare's sealed page, so a real Android phone may or may not show it. Next: look on a real Android phone (parked on the manual-testing list); if cut, use Cloudflare's compact or flexible size."
+    },
+    {
       "id": "notify-mail-lands-in-junk",
       "source": {
         "file": "docs/design/hifth-app-mailing-list.md",
@@ -7189,7 +7212,7 @@
       "status": "suspected",
       "severity": "defect",
       "owner": "agent",
-      "note": "Three full push runs on 2026-12-02 each failed on different Firefox laptop checks (a verse tap with the bars away; the record month view; the crease on page 2; the word drawer closing) while other projects held the laptop load at 70 to 110 on 18 cores, on a branch with no app change. Alone, the verse tap passed 69 of 69; the word drawer still failed 2 of 6 under load, with the verse chosen and the word parts never opening, so that one may be a real race. Explained the same day by the sign-in session: under load Firefox's test click arrives more than 350 ms after the press, so the app reads it as a hold and opens the hold menu (the page was busy only about 100 ms); the test's fix is row word-stack-test-tap-read-as-hold, on its own branch. The other three stay suspected. Next: rerun the Firefox laptop project on a quiet laptop; if it passes, make the slow steps load-aware or keep pushes to quiet hours; if the word drawer still fails, fix it with its test. 2026-12-04, a cousin fixed: the commit checks' sittings-server test always used port 4187, so with two worktrees checking at once the second test talked to the first one's server and two of its tests failed. It now takes a free port and refuses any server that is not serving its own folder (packages/etl/scripts/serve-sittings.test.mjs)."
+      "note": "Three full push runs on 2026-12-02 each failed on different Firefox laptop checks (a verse tap with the bars away; the record month view; the crease on page 2; the word drawer closing) while other projects held the laptop load at 70 to 110 on 18 cores, on a branch with no app change. Alone, the verse tap passed 69 of 69; the word drawer still failed 2 of 6 under load, with the verse chosen and the word parts never opening, so that one may be a real race. Explained the same day by the sign-in session: under load Firefox's test click arrives more than 350 ms after the press, so the app reads it as a hold and opens the hold menu (the page was busy only about 100 ms); the test's fix is row word-stack-test-tap-read-as-hold, on its own branch. The other three stay suspected. Next: rerun the Firefox laptop project on a quiet laptop; if it passes, make the slow steps load-aware or keep pushes to quiet hours; if the word drawer still fails, fix it with its test. 2026-12-04, a cousin fixed: the commit checks' sittings-server test always used port 4187, so with two worktrees checking at once the second test talked to the first one's server and two of its tests failed. It now takes a free port and refuses any server that is not serving its own folder (packages/etl/scripts/serve-sittings.test.mjs). 2026-12-11: seen again on the loop-pass-11 push: the pitch Firefox test \"what is picked from the menu lies over the facing page: Similar verses in later surahs\" passed only on its second try, the list never opening after the menu item's click (1 of the last 20 runs)."
     },
     {
       "id": "supabase-move",

@@ -259,13 +259,13 @@ state, and count the five "done" lines above that hold on the live site.
 
 ### The current numbers
 
-| Measure | 2026-12-03 | 2026-12-02 | 2026-11-30 | 2026-11-28 |
-|---|---|---|---|---|
-| Front-page rows fixed | 16, and 1 answered (34 rows tagged; the card's row closed after its live carry) | 14 | 14 (the counting script fixed; the first-upload row stays open until the list takes a sign-up) | 13 |
-| Open, ours | 4 | 4 | 5 | 6 (one waits on nothing but the site being live) |
-| Open, the owner's | 4 (the first upload's last look, the list going live, the mail records, the clean-up job) | 6 (two are choices: the database way and the mail sender) | 5 | 5 |
-| Later, blocked | 9 (6 ours; 3 the owner's: the domain's transfer lock, the door's restart, paid features) | 9 | 9 | 9 |
-| "Done looks like" lines holding live | 1 of 5 (a reader at the old address is told, and three carried arrive as three) | 0 of 5 | 0 of 5 (line 1's pages answer; its look in Firefox and Chrome at two widths is not yet done) | 0 of 5 |
+| Measure | 2026-12-12 | 2026-12-03 | 2026-12-02 | 2026-11-30 | 2026-11-28 |
+|---|---|---|---|---|---|
+| Front-page rows fixed | 29 fixed or done, 2 answered (42 rows tagged, the root table's rows joined) | 16, and 1 answered (34 rows tagged; the card's row closed after its live carry) | 14 | 14 (the counting script fixed; the first-upload row stays open until the list takes a sign-up) | 13 |
+| Open, ours | 3, each now waiting on an owner step (root review sheet, public source repo, test sign-ups) | 4 | 4 | 5 | 6 (one waits on nothing but the site being live) |
+| Open, the owner's | 1 (may the validator compare root totals; waits on the licence reader) | 4 (the first upload's last look, the list going live, the mail records, the clean-up job) | 6 (two are choices: the database way and the mail sender) | 5 | 5 |
+| Later, blocked | 7 (5 ours; 2 the owner's: the domain's transfer lock, paid features) | 9 (6 ours; 3 the owner's: the domain's transfer lock, the door's restart, paid features) | 9 | 9 | 9 |
+| "Done looks like" lines holding live | 4 of 5: checked live 2026-12-12 in Chrome and Firefox at 1280 and 390 (front page, reader, privacy page), the clean-up runs, the old address, the privacy page naming Supabase, Resend and Cloudflare. Left: a sign-up that leaves again (the owner's test sign-ups) | 1 of 5 (a reader at the old address is told, and three carried arrive as three) | 0 of 5 | 0 of 5 (line 1's pages answer; its look in Firefox and Chrome at two widths is not yet done) | 0 of 5 |
 
 ### The tools that make this repeatable
 
