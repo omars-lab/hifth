@@ -9,6 +9,44 @@ deleted and forgotten.
 Nothing here is hand-restated from those sources beyond a one-line summary — read the linked
 commit or design-doc item for the actual reasoning.
 
+## 2026-12-12: the hifth-loop session, goal hifth-app (loop passes 2 to 11)
+
+**Done:** task numbers are this session's own; match by title.
+- #61: Write the inbox plan page (notify-mail-lands-in-junk). docs/design/confirm-mail-inbox.md,
+  commit 56081755 (PR #691).
+- #62: Check the mail records as they stand (SPF leftover, DMARC, DKIM). Read 2026-12-07 and
+  written into the inbox plan page, commit 56081755.
+- #63: Read the clean-up job's first run and close notify-list-keep-awake. make
+  hifth-app-tidy-runs, commit d343ac86.
+- #65: Carry the other hifth sessions' open work into the loop list. Commit 9c45c527.
+- #66: Tell new sign-ups to check spam and mark it not spam. Commit 1e1a6265.
+- #67: Push loop-pass-2, open its pull request, merge when green. PR #691.
+- #68: Upload hifth.app (make hifth-app-publish). Uploaded and checked live during loop pass 2.
+- #70: Remove the registrar forwarding from hifth.app's SPF record. make hifth-app-site
+  ARGS=--spf-tidy, commit 598f41d6.
+- #72: Grammar-data licence research: two researchers, then a checker. PR #697.
+- #73: Records: QUL answer, licence pages, SOURCES wording, stale blocker. Commit d3b70b2b.
+- #74: Plan our own root table and a public root validator (separate repo). Commit c6388d13.
+- #75: Measure how many words get exactly one root from open sources alone. Commit 1d6afc85.
+- #76: Land the research PR and loop-pass-4, remove the research worktree. PRs #697 and #698.
+- #77: Start the public root validator repo. Commit 4eaaa3e2; github.com/omars-lab/quran-root-validator.
+- #78: Move the design pages to their own Cloudflare site. Commits 2ffdd312 and bd21a957.
+- #79: Settle the 115 same-spelling-two-roots places in the root table. Commit bb9c2c51
+  (validator 7d59ac0).
+- #80: Write down the letter-lines licence ruling. Commit df30244c.
+- #81: Phone icon showing the affected screen area beside each design on the front door. Commit
+  a1d69e12.
+- #82: Design pages publish themselves after a merge (hifth-app-builds-itself). Decided no
+  (RAID D1, commit 898cc4ec); a forgotten upload is caught at session start instead, commit a49227de.
+- #83: Letter lines from the print's own spelling (own-root-table step 6). Commit fb4204d3.
+- #84: Root shards from our own table, behind a switch that stays off. PR #704.
+- #85: Switch in the info panel: root panel reads our own draft root files. PR #705.
+
+**Still open, steps only the owner can take (RAID T2, T3, D3):**
+- #64: Three test sign-ups (Gmail +, Outlook, iCloud Hide My Email).
+- #69: Google Postmaster Tools for hifth.app.
+- #71: Move DMARC from watch-only to quarantine (after 2027-01-06).
+
 ## 2026-12-06: the hifth.app front page session winds down (plan-mac-landing-page)
 
 **Done:** task numbers are this session's own; match by title.
