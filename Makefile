@@ -394,6 +394,10 @@ ROOT_VALIDATOR ?= ../quran-root-validator
 own-roots: ## Root shards from our own root table, into packages/etl/out/own-roots (not shipped; TABLE=, MASAQ= to override)
 	node packages/etl/scripts/build-own-roots.mjs --table $(or $(TABLE),$(ROOT_VALIDATOR)/out/draft.csv) --masaq $(or $(MASAQ),$(ROOT_VALIDATOR)/data/MASAQ.csv)
 
+.PHONY: own-roots-review
+own-roots-review: ## The root review sheet as a page: each place links to the reader at its printed word (packages/etl/out/own-roots/review-links.html)
+	node packages/etl/scripts/build-own-roots.mjs --table $(or $(TABLE),$(ROOT_VALIDATOR)/out/draft.csv) --masaq $(or $(MASAQ),$(ROOT_VALIDATOR)/data/MASAQ.csv) --review $(or $(REVIEW),$(ROOT_VALIDATOR)/out/review.csv)
+
 .PHONY: own-roots-try
 own-roots-try: ## Root shards from our own table into the private assets folder, so the dev and pitch builds offer them in the info panel (public builds drop it)
 	node packages/etl/scripts/build-own-roots.mjs --table $(or $(TABLE),$(ROOT_VALIDATOR)/out/draft.csv) --masaq $(or $(MASAQ),$(ROOT_VALIDATOR)/data/MASAQ.csv) --out apps/web/public/assets/private/own-roots/$$(node -p 'require("./apps/web/public/assets/manifest.json").edition')

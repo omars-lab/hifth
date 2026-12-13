@@ -147,10 +147,15 @@ test.describe("Hifth · a link that opens a panel", () => {
       await expect(page.getByRole("dialog")).toBeVisible({ timeout: 20_000 });
       await expect.poll(() => asked, { timeout: 10_000 }).toBeGreaterThan(1);
       await expect.poll(() => landed === asked, { timeout: 10_000 }).toBe(true);
+      // Wait for the open root rather than a fixed pause: on a busy laptop the list
+      // can open its root later than 300 ms after the last file lands (seen on the
+      // Android run, 2026-12-13, with Docker running beside the checks).
+      const openRoots = () => page.evaluate(() => (window as unknown as { __openRoots: string[] }).__openRoots);
+      await expect
+        .poll(async () => (await openRoots()).length, { message: "a root was opened for the reader", timeout: 10_000 })
+        .toBeGreaterThan(0);
       await page.waitForTimeout(300);
-      const opened = await page.evaluate(() => (window as unknown as { __openRoots: string[] }).__openRoots);
-      expect(opened.length, "a root was opened for the reader").toBeGreaterThan(0);
-      expect(opened, "the open root never changed by itself").toHaveLength(1);
+      expect(await openRoots(), "the open root never changed by itself").toHaveLength(1);
       await context.close();
     });
   }

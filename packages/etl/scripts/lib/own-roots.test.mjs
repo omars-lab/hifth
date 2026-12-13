@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { Roots } from "@hifth/core";
-import { alignVerse, buildOwnShards, readTable, byLine } from "./own-roots.mjs";
+import { alignVerse, buildOwnShards, readTable, byLine, readReview, placeLink, reviewPage } from "./own-roots.mjs";
 
 const word = (n, pieces) => ({
   word: n,
@@ -103,5 +103,39 @@ describe("what the builder reads", () => {
       const src = readFileSync(file, "utf8").replace(/^\s*(\/\/|\*|\/\*).*$/gm, "");
       expect(src, file).not.toMatch(/quranic-corpus|MORPHOLOGY|wordsByAyah|openAlignment|word-alignment|copyrightBlock|assets\/roots|"roots"/);
     }
+  });
+});
+
+describe("review links: each place on the review sheet opens the reader at its printed word", () => {
+  const BASE = "https://hifth.app/read/#/ed";
+  // grammar word 2 of 1:1 sits on print word 3; grammar word 1 of 1:2 on print words 1 and 2.
+  const placesOf = (s, a) =>
+    s === 1 && a === 1 ? new Map([[2, [3]]]) : s === 1 && a === 2 ? new Map([[1, [1, 2]]]) : null;
+
+  it("reads the sheet's rows, places and candidates", () => {
+    const rows = readReview("word,places,count,candidates,why,root\n7,1:1:2 1:2:1,2,a.b.c d.e.f,several,\n");
+    expect(rows).toEqual([
+      { word: "7", places: ["1:1:2", "1:2:1"], count: 2, candidates: ["a.b.c", "d.e.f"], why: "several", root: "" },
+    ]);
+  });
+
+  it("links a place to its verse with the printed words its stem sits on", () => {
+    expect(placeLink("1:1:2", placesOf, BASE)).toBe("https://hifth.app/read/#/ed/1:1?w=3");
+    expect(placeLink("1:2:1", placesOf, BASE)).toBe("https://hifth.app/read/#/ed/1:2?w=1-2");
+  });
+
+  it("links the verse alone when the word could not be placed, and nothing for a place it cannot read", () => {
+    expect(placeLink("1:1:9", placesOf, BASE)).toBe("https://hifth.app/read/#/ed/1:1");
+    expect(placeLink("2:5:1", placesOf, BASE)).toBe("https://hifth.app/read/#/ed/2:5");
+    expect(placeLink("x", placesOf, BASE)).toBeNull();
+  });
+
+  it("draws a page of rows with a link per place, and carries no word of the text", () => {
+    const rows = readReview("word,places,count,candidates,why,root\n7,1:1:2 1:2:1,2,a.b.c d.e.f,several,\n");
+    const html = reviewPage(rows, placesOf, BASE);
+    expect(html).toContain('href="https://hifth.app/read/#/ed/1:1?w=3"');
+    expect(html).toContain('href="https://hifth.app/read/#/ed/1:2?w=1-2"');
+    expect(html).toContain("a.b.c");
+    expect(html).toContain("several");
   });
 });
