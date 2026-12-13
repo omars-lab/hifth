@@ -14,6 +14,11 @@
  *   node packages/etl/scripts/build-own-roots.mjs --table <draft.csv> --masaq <MASAQ.csv> [--out <dir>]
  *
  * Output: <out>/ayah/<surah>.json, <out>/root/<bucket>.json, NOTICE.txt, report.json (counts).
+ *
+ * With --review <review.csv> (the validator's `make review` sheet) it writes, instead, a page
+ * linking each place on the sheet to the reader at its printed word, so the person reviewing
+ * reads the word on the page they know (default packages/etl/out/own-roots/review-links.html,
+ * --review-out to change). Positions only, no text. `make own-roots-review`.
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
@@ -21,7 +26,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { TOTAL_AYAHS } from "@hifth/core";
 import { printLetters, printSpellingsForPage } from "./lib/letter-spelling.mjs";
-import { alignVerse, buildOwnShards, byLine, readMasaq, readTable } from "./lib/own-roots.mjs";
+import { alignVerse, buildOwnShards, byLine, readMasaq, readReview, readTable, reviewPage } from "./lib/own-roots.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, "..", "..", "..");
@@ -66,6 +71,21 @@ const places = new Map();
 for (const [key, tokens] of print) {
   const words = masaq.get(key);
   places.set(key, words ? alignVerse(words, tokens) : null);
+}
+
+// --review <review.csv>: also write a page linking each place on the validator's review sheet
+// to the reader at its printed word (own-root-table step 4), then stop.
+const reviewPath = process.argv.includes("--review") ? resolve(arg("review")) : null;
+if (reviewPath) {
+  const reviewOut = resolve(arg("review-out", join(REPO, "packages", "etl", "out", "own-roots", "review-links.html")));
+  const reviewRows = readReview(readFileSync(reviewPath, "utf8"));
+  mkdirSync(dirname(reviewOut), { recursive: true });
+  writeFileSync(
+    reviewOut,
+    reviewPage(reviewRows, (s, a) => places.get(`${s}:${a}`) ?? null, `https://hifth.app/read/#/${edition}`),
+  );
+  log("own_roots_review_done", `rows=${reviewRows.length} places=${reviewRows.reduce((n, r) => n + r.places.length, 0)} out=${reviewOut}`);
+  process.exit(0);
 }
 
 const built = buildOwnShards({

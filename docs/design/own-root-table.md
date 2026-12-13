@@ -106,7 +106,13 @@ trust the table.
    validator d993805):** `make review` writes one row per word left without a root, 1,601 words
    over 7,279 places, each with its places and candidate roots by position only, so the person
    reads the words in their own copy and the sheet carries no text. **Waits on a person** to go
-   through it.
+   through it. **2026-12-12: each place is now a link.** `make own-roots-review` writes a page
+   (in a folder git ignores) with one row per word on the sheet and a numbered link per place,
+   which opens hifth.app's reader at that verse with the word marked. The sheet numbers words
+   as the grammar source does and the page as the print does, so the links go through the same
+   lining-up as step 5: all 7,279 places land on a printed word. Checked by eye on the first
+   one: the print skips a number for a pause mark, and the link still marks the word the sheet
+   means. The reviewer reads each word where they know it, instead of counting along a verse.
 5. **Swap the app's root shards** to the new table, and show it to a scholar before it reaches
    readers. **The builder is ready (2026-12-10), the swap is not done:** `make own-roots` turns
    the table into the app's two kinds of root file, in a folder git ignores, so nothing shipped

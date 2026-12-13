@@ -198,3 +198,70 @@ export function byLine(entries) {
   if (entries.length === 0) return "{}\n";
   return `{\n${entries.map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(",\n")}\n}\n`;
 }
+
+/*
+ * Review links (own-root-table step 4). The validator's review sheet names each place as
+ * chapter:verse:word in the grammar source's own word numbers, which differ from the print's
+ * in about 1 word in 10. These turn each place into a link that opens the reader at its verse
+ * with the printed words marked, so the person reviewing reads the word on the page they know.
+ * The links carry positions only, never a word of the text.
+ */
+
+/** The validator's review sheet (word,places,count,candidates,why,root) → rows. */
+export function readReview(text) {
+  const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter((l) => l.trim());
+  const head = lines.shift()?.split(",");
+  const want = ["word", "places", "count", "candidates", "why", "root"];
+  if (!head || want.some((name, i) => head[i] !== name)) {
+    throw new Error(`ev=review_bad_header got=${head?.join(",")} want=${want.join(",")}: is this the validator's review sheet (make review)?`);
+  }
+  return lines.map((line) => {
+    const [word, places, count, candidates, why, root = ""] = line.split(",");
+    const list = (s) => (s ?? "").split(" ").filter(Boolean);
+    return { word, places: list(places), count: Number(count), candidates: list(candidates), why, root };
+  });
+}
+
+/** One place "s:a:w" → a reader link with its printed words marked; the verse alone if unplaced; null if unreadable. */
+export function placeLink(place, placesOf, base) {
+  const m = /^(\d+):(\d+):(\d+)$/.exec(place);
+  if (!m) return null;
+  const [s, a, w] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const verse = `${base}/${s}:${a}`;
+  const at = placesOf(s, a)?.get(w);
+  if (!at?.length) return verse;
+  const from = at[0];
+  const to = at[at.length - 1];
+  return `${verse}?w=${from === to ? from : `${from}-${to}`}`;
+}
+
+const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+/** A plain page: one row per word on the sheet, its candidates and why, and a numbered link per place. */
+export function reviewPage(rows, placesOf, base) {
+  const body = rows
+    .map((r) => {
+      const links = r.places
+        .map((p, i) => {
+          const href = placeLink(p, placesOf, base);
+          return href ? `<a href="${escapeHtml(href)}" target="hifth" title="${escapeHtml(p)}">${i + 1}</a>` : escapeHtml(p);
+        })
+        .join(" ");
+      return `<tr><td>${escapeHtml(r.word)}</td><td>${escapeHtml(r.why)}</td><td>${r.count}</td><td class="c">${escapeHtml(r.candidates.join("  "))}</td><td class="p">${links}</td></tr>`;
+    })
+    .join("\n");
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Root review: places to look at</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:24px;max-width:1100px}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:6px 8px;vertical-align:top;text-align:left}
+td.c{font-size:18px;white-space:nowrap}td.p a{display:inline-block;min-width:1.6em;text-align:center}
+</style></head><body>
+<h1>Root review: places to look at</h1>
+<p>One row per word from the review sheet, numbered as on the sheet. Each number under "places" opens that place in the reader, with the word marked; they all open in the same tab. Write the root you choose in the sheet's root column, as before.</p>
+<table><thead><tr><th>Word</th><th>Why it waits</th><th>Places</th><th>Candidate roots</th><th>Open each place</th></tr></thead>
+<tbody>
+${body}
+</tbody></table></body></html>
+`;
+}
