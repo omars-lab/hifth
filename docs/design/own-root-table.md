@@ -121,6 +121,13 @@ trust the table.
    validator folds the answers into `out/table.csv`, which `make own-roots` reads when it exists.
    `make review` leaves the answered words out. These answers are a first pass, and the
    scholar's look in step 5 still stands.
+   **2026-12-14: a blind check of the draft.** The draft gave 40,608 places a root with no
+   person. `make own-roots-sample` opens the same page on port 4181 with 88 words: the 28 words
+   behind the 12 spellings that got two roots, and 60 words, the same each run, from those the
+   draft narrowed from several offered roots. The draft's own root shows only after you answer,
+   and the page counts how often you differ. If none of the 60 differ, an error rate above
+   about 5% would most likely have shown; if several differ, the narrowing rule needs another
+   look before the swap in step 5. Answers go in the same file and win over the draft.
 5. **Swap the app's root shards** to the new table, and show it to a scholar before it reaches
    readers. **The builder is ready (2026-12-10), the swap is not done:** `make own-roots` turns
    the table into the app's two kinds of root file, in a folder git ignores, so nothing shipped
