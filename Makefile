@@ -390,17 +390,23 @@ raid-check: ## Check docs/raid.md's shape
 	@$(RAID) check
 
 ROOT_VALIDATOR ?= ../quran-root-validator
+# The validator's table with the reviewer's answers in it (its `make table`), else its first draft.
+ROOT_TABLE = $(or $(TABLE),$(wildcard $(ROOT_VALIDATOR)/out/table.csv),$(ROOT_VALIDATOR)/out/draft.csv)
 .PHONY: own-roots
 own-roots: ## Root shards from our own root table, into packages/etl/out/own-roots (not shipped; TABLE=, MASAQ= to override)
-	node packages/etl/scripts/build-own-roots.mjs --table $(or $(TABLE),$(ROOT_VALIDATOR)/out/draft.csv) --masaq $(or $(MASAQ),$(ROOT_VALIDATOR)/data/MASAQ.csv)
+	node packages/etl/scripts/build-own-roots.mjs --table $(ROOT_TABLE) --masaq $(or $(MASAQ),$(ROOT_VALIDATOR)/data/MASAQ.csv)
 
 .PHONY: own-roots-review
 own-roots-review: ## The root review sheet as a page: each place links to the reader at its printed word (packages/etl/out/own-roots/review-links.html)
-	node packages/etl/scripts/build-own-roots.mjs --table $(or $(TABLE),$(ROOT_VALIDATOR)/out/draft.csv) --masaq $(or $(MASAQ),$(ROOT_VALIDATOR)/data/MASAQ.csv) --review $(or $(REVIEW),$(ROOT_VALIDATOR)/out/review.csv)
+	node packages/etl/scripts/build-own-roots.mjs --table $(ROOT_TABLE) --masaq $(or $(MASAQ),$(ROOT_VALIDATOR)/data/MASAQ.csv) --review $(or $(REVIEW),$(ROOT_VALIDATOR)/out/review.csv)
+
+.PHONY: own-roots-hub
+own-roots-hub: own-roots-review ## Go through the root review sheet one word at a time at http://127.0.0.1:4180/, each place a link into the reader; answers saved in the validator's out/answers.csv
+	$(MAKE) -C $(ROOT_VALIDATOR) hub LINKS=$(CURDIR)/packages/etl/out/own-roots/review-links.json
 
 .PHONY: own-roots-try
 own-roots-try: ## Root shards from our own table into the private assets folder, so the dev and pitch builds offer them in the info panel (public builds drop it)
-	node packages/etl/scripts/build-own-roots.mjs --table $(or $(TABLE),$(ROOT_VALIDATOR)/out/draft.csv) --masaq $(or $(MASAQ),$(ROOT_VALIDATOR)/data/MASAQ.csv) --out apps/web/public/assets/private/own-roots/$$(node -p 'require("./apps/web/public/assets/manifest.json").edition')
+	node packages/etl/scripts/build-own-roots.mjs --table $(ROOT_TABLE) --masaq $(or $(MASAQ),$(ROOT_VALIDATOR)/data/MASAQ.csv) --out apps/web/public/assets/private/own-roots/$$(node -p 'require("./apps/web/public/assets/manifest.json").edition')
 
 .PHONY: etl-check
 etl-check: core ## Rebuild the shipped data and fail if it differs from what is committed

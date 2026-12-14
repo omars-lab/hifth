@@ -63,6 +63,9 @@ off, a local stand-in) and does not drift to other goals while it waits.
 - **2026-12-11:** a scholar can look at our own root table inside the app: `make own-roots-try`,
   then the info panel's "Where the same-root panel's roots come from" switches the panel to the
   draft. Only on the laptop and in the private pitch build; public builds never offer it.
+- **2026-12-14:** the owner can go through the root review sheet themselves: `make own-roots-hub`
+  opens a page with one word at a time, a link per place into the reader, and the roots offered.
+  Each answer is saved at once and folds into the table (`make table` in the validator).
 - **2026-12-10:** a RAID log (`docs/raid.md`) lists what waits on the owner; the first decision
   in it, Cloudflare building on each merge, is decided no.
 - **2026-12-10:** the letter dividing lines no longer read the Quranic Arabic Corpus. They
