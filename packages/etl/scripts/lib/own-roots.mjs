@@ -238,6 +238,18 @@ export function placeLink(place, placesOf, base) {
 const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 /** A plain page: one row per word on the sheet, its candidates and why, and a numbered link per place. */
+/** Each place on the sheet mapped to its reader link, for the validator's review hub
+ * (`make hub LINKS=…`). A place it cannot read is left out. Positions and addresses only. */
+export function reviewLinks(rows, placesOf, base) {
+  const out = {};
+  for (const r of rows)
+    for (const p of r.places) {
+      const href = placeLink(p, placesOf, base);
+      if (href) out[p] = href;
+    }
+  return out;
+}
+
 export function reviewPage(rows, placesOf, base) {
   const body = rows
     .map((r) => {

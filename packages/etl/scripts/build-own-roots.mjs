@@ -18,7 +18,8 @@
  * With --review <review.csv> (the validator's `make review` sheet) it writes, instead, a page
  * linking each place on the sheet to the reader at its printed word, so the person reviewing
  * reads the word on the page they know (default packages/etl/out/own-roots/review-links.html,
- * --review-out to change). Positions only, no text. `make own-roots-review`.
+ * --review-out to change), and the same links as a JSON file beside it (review-links.json) for
+ * the validator's review hub. Positions only, no text. `make own-roots-review`.
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
@@ -26,7 +27,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { TOTAL_AYAHS } from "@hifth/core";
 import { printLetters, printSpellingsForPage } from "./lib/letter-spelling.mjs";
-import { alignVerse, buildOwnShards, byLine, readMasaq, readReview, readTable, reviewPage } from "./lib/own-roots.mjs";
+import { alignVerse, buildOwnShards, byLine, readMasaq, readReview, readTable, reviewLinks, reviewPage } from "./lib/own-roots.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, "..", "..", "..");
@@ -80,11 +81,14 @@ if (reviewPath) {
   const reviewOut = resolve(arg("review-out", join(REPO, "packages", "etl", "out", "own-roots", "review-links.html")));
   const reviewRows = readReview(readFileSync(reviewPath, "utf8"));
   mkdirSync(dirname(reviewOut), { recursive: true });
-  writeFileSync(
-    reviewOut,
-    reviewPage(reviewRows, (s, a) => places.get(`${s}:${a}`) ?? null, `https://hifth.app/read/#/${edition}`),
-  );
-  log("own_roots_review_done", `rows=${reviewRows.length} places=${reviewRows.reduce((n, r) => n + r.places.length, 0)} out=${reviewOut}`);
+  const placesOf = (s, a) => places.get(`${s}:${a}`) ?? null;
+  const base = `https://hifth.app/read/#/${edition}`;
+  writeFileSync(reviewOut, reviewPage(reviewRows, placesOf, base));
+  // The same links as a file the validator's review hub reads (make hub LINKS=…).
+  const linksOut = reviewOut.replace(/\.html$/, "") + ".json";
+  const links = reviewLinks(reviewRows, placesOf, base);
+  writeFileSync(linksOut, JSON.stringify(links));
+  log("own_roots_review_done", `rows=${reviewRows.length} places=${reviewRows.reduce((n, r) => n + r.places.length, 0)} linked=${Object.keys(links).length} out=${reviewOut} links=${linksOut}`);
   process.exit(0);
 }
 

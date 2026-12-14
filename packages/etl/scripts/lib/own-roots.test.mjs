@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { Roots } from "@hifth/core";
-import { alignVerse, buildOwnShards, readTable, byLine, readReview, placeLink, reviewPage } from "./own-roots.mjs";
+import { alignVerse, buildOwnShards, readTable, byLine, readReview, placeLink, reviewLinks, reviewPage } from "./own-roots.mjs";
 
 const word = (n, pieces) => ({
   word: n,
@@ -137,5 +137,13 @@ describe("review links: each place on the review sheet opens the reader at its p
     expect(html).toContain('href="https://hifth.app/read/#/ed/1:2?w=1-2"');
     expect(html).toContain("a.b.c");
     expect(html).toContain("several");
+  });
+
+  it("lists each place's link for the review hub, leaving out a place it cannot read", () => {
+    const rows = readReview("word,places,count,candidates,why,root\n7,1:1:2 1:2:1 x,3,a.b.c,several,\n");
+    expect(reviewLinks(rows, placesOf, BASE)).toEqual({
+      "1:1:2": "https://hifth.app/read/#/ed/1:1?w=3",
+      "1:2:1": "https://hifth.app/read/#/ed/1:2?w=1-2",
+    });
   });
 });

@@ -113,6 +113,14 @@ trust the table.
    lining-up as step 5: all 7,279 places land on a printed word. Checked by eye on the first
    one: the print skips a number for a pause mark, and the link still marks the word the sheet
    means. The reviewer reads each word where they know it, instead of counting along a verse.
+   **2026-12-14: a page to answer on.** `make own-roots-hub` opens a page on the laptop (the
+   validator's `make hub`, on this computer only). It shows one word at a time, with its links,
+   the roots offered and why the word was left. Pick one, type another, or say the word has
+   none. Each answer is saved at once, per place, in the validator's `out/answers.csv`, apart
+   from the sheet. A word whose places are two words can take two roots. `make table` in the
+   validator folds the answers into `out/table.csv`, which `make own-roots` reads when it exists.
+   `make review` leaves the answered words out. These answers are a first pass, and the
+   scholar's look in step 5 still stands.
 5. **Swap the app's root shards** to the new table, and show it to a scholar before it reaches
    readers. **The builder is ready (2026-12-10), the swap is not done:** `make own-roots` turns
    the table into the app's two kinds of root file, in a folder git ignores, so nothing shipped
