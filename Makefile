@@ -404,6 +404,12 @@ own-roots-review: ## The root review sheet as a page: each place links to the re
 own-roots-hub: own-roots-review ## Go through the root review sheet one word at a time at http://127.0.0.1:4180/, each place a link into the reader; answers saved in the validator's out/answers.csv
 	$(MAKE) -C $(ROOT_VALIDATOR) hub LINKS=$(CURDIR)/packages/etl/out/own-roots/review-links.json
 
+.PHONY: own-roots-sample
+own-roots-sample: ## Check the root table's draft blind: its 12 spellings with two roots and 60 words it narrowed on its own, one at a time at http://127.0.0.1:4181/, answers in the same file as the review
+	$(MAKE) -C $(ROOT_VALIDATOR) sample
+	node packages/etl/scripts/build-own-roots.mjs --table $(ROOT_TABLE) --masaq $(or $(MASAQ),$(ROOT_VALIDATOR)/data/MASAQ.csv) --review $(ROOT_VALIDATOR)/out/sample.csv --review-out $(CURDIR)/packages/etl/out/own-roots/sample-links.html
+	$(MAKE) -C $(ROOT_VALIDATOR) hub SHEET=out/sample.csv PORT=4181 LINKS=$(CURDIR)/packages/etl/out/own-roots/sample-links.json
+
 .PHONY: own-roots-try
 own-roots-try: ## Root shards from our own table into the private assets folder, so the dev and pitch builds offer them in the info panel (public builds drop it)
 	node packages/etl/scripts/build-own-roots.mjs --table $(ROOT_TABLE) --masaq $(or $(MASAQ),$(ROOT_VALIDATOR)/data/MASAQ.csv) --out apps/web/public/assets/private/own-roots/$$(node -p 'require("./apps/web/public/assets/manifest.json").edition')

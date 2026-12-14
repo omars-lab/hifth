@@ -211,9 +211,10 @@ export function byLine(entries) {
 export function readReview(text) {
   const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter((l) => l.trim());
   const head = lines.shift()?.split(",");
-  const want = ["word", "places", "count", "candidates", "why", "root"];
-  if (!head || want.some((name, i) => head[i] !== name)) {
-    throw new Error(`ev=review_bad_header got=${head?.join(",")} want=${want.join(",")}: is this the validator's review sheet (make review)?`);
+  // The sample sheet (make sample) has the draft's own root last ("drafted"); it reads into `root`.
+  const want = ["word", "places", "count", "candidates", "why"];
+  if (!head || want.some((name, i) => head[i] !== name) || !["root", "drafted"].includes(head[5])) {
+    throw new Error(`ev=review_bad_header got=${head?.join(",")} want=${want.join(",")},root|drafted: is this the validator's review or sample sheet (make review, make sample)?`);
   }
   return lines.map((line) => {
     const [word, places, count, candidates, why, root = ""] = line.split(",");

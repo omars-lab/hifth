@@ -119,6 +119,14 @@ describe("review links: each place on the review sheet opens the reader at its p
     ]);
   });
 
+  it("reads the validator's sample sheet too, whose last column is the draft's own root", () => {
+    const rows = readReview("word,places,count,candidates,why,drafted\n1,1:1:2,1,a.b.c d.e.f,narrowed,a.b.c\n");
+    expect(rows).toEqual([
+      { word: "1", places: ["1:1:2"], count: 1, candidates: ["a.b.c", "d.e.f"], why: "narrowed", root: "a.b.c" },
+    ]);
+    expect(() => readReview("word,places,count,candidates,why,other\n")).toThrow(/review_bad_header/);
+  });
+
   it("links a place to its verse with the printed words its stem sits on", () => {
     expect(placeLink("1:1:2", placesOf, BASE)).toBe("https://hifth.app/read/#/ed/1:1?w=3");
     expect(placeLink("1:2:1", placesOf, BASE)).toBe("https://hifth.app/read/#/ed/1:2?w=1-2");

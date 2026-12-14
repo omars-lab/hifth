@@ -63,6 +63,9 @@ off, a local stand-in) and does not drift to other goals while it waits.
 - **2026-12-11:** a scholar can look at our own root table inside the app: `make own-roots-try`,
   then the info panel's "Where the same-root panel's roots come from" switches the panel to the
   draft. Only on the laptop and in the private pitch build; public builds never offer it.
+- **2026-12-14:** a blind check of the draft root table: `make own-roots-sample` asks 88 words the
+  draft settled alone (its 12 two-root spellings and 60 narrowed words) and counts how often the
+  owner's answer differs from the draft's.
 - **2026-12-14:** the owner can go through the root review sheet themselves: `make own-roots-hub`
   opens a page with one word at a time, a link per place into the reader, and the roots offered.
   Each answer is saved at once and folds into the table (`make table` in the validator).
