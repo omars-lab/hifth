@@ -35,7 +35,9 @@ flowchart TD
 ## The prompt
 
 > Continue the walk-and-fix loop for Hifth, following `.claude/loop-prompts/walk-and-fix.md`.
-> Each pass: pick the top open item by what it is worth to a hafiz and to the pitch (the issue
+> Each pass: groom the tasks first, as `.claude/loop/goals.md`
+> "Keeping the task list on the goal" says (a low-urgency task becomes a backlog row and
+> leaves the session's task list and this page's lists); then pick the top open item by what it is worth to a hafiz and to the pitch (the issue
 > register worst first, the plan's open items, and what the advisor said last), and stay on what
 > the room will hit. Walk it on every kind of screen with the walk-app skill and its checklist.
 > When you find a fault, write the test first and watch it fail for the real reason, then fix

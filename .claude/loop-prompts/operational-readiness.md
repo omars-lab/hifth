@@ -131,7 +131,9 @@ flowchart TD
 
 > Continue the operational-readiness loop for Hifth, following
 > `.claude/loop-prompts/operational-readiness.md` (its "Starting in a new session" first, if this
-> session has not done it). Each pass: re-count every measure on
+> session has not done it). Each pass: groom the tasks first, as `.claude/loop/goals.md`
+> "Keeping the task list on the goal" says (a low-urgency task becomes a backlog row and
+> leaves the session's task list and this page's lists); then re-count every measure on
 > `.claude/goals/app-store-launch.md` and update its numbers table with today's date; run
 > `node .claude/skills/issues/scripts/goal-names-every-row.mjs` and give every open launch row
 > it lists a place on that page. Start from
