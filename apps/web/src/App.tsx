@@ -1230,7 +1230,7 @@ export function App(): JSX.Element {
   // The root lens over whatever root shards have landed (same rebuild-on-set
   // pattern as `adjacency`; a missing shard just means fewer families).
   const roots = useMemo(() => {
-    if (!manifest) return null;
+    if (!ROOTS || !manifest) return null;
     const lens = new Roots(manifest.edition);
     for (const [surah, shard] of rootAyahShards) lens.addAyahShard(surah, shard);
     for (const [bucket, shard] of rootBuckets) lens.addRootShard(bucket, shard);
