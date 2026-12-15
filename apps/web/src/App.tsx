@@ -259,6 +259,7 @@ import {
 } from "./pitch/pitch";
 import { RECITATION } from "./recitation";
 import { TAJWEED } from "./tajweed-in-build";
+import { ROOTS } from "./roots-in-build";
 // The one commentary drawer and its sources (decision `tafsir-provider`): the
 // pitch's book is one source, a live public service another, and the drawer
 // draws whichever is on without knowing which.
@@ -1229,7 +1230,7 @@ export function App(): JSX.Element {
   // The root lens over whatever root shards have landed (same rebuild-on-set
   // pattern as `adjacency`; a missing shard just means fewer families).
   const roots = useMemo(() => {
-    if (!manifest) return null;
+    if (!ROOTS || !manifest) return null;
     const lens = new Roots(manifest.edition);
     for (const [surah, shard] of rootAyahShards) lens.addAyahShard(surah, shard);
     for (const [bucket, shard] of rootBuckets) lens.addRootShard(bucket, shard);
@@ -1240,7 +1241,7 @@ export function App(): JSX.Element {
   const requestedRootBuckets = useRef(new Set<number>());
 
   useEffect(() => {
-    if (!manifest || !DRAFT_ROOTS_POSSIBLE) return;
+    if (!ROOTS || !manifest || !DRAFT_ROOTS_POSSIBLE) return;
     void draftRootsHere(manifest.edition).then(setDraftRoots);
   }, [manifest]);
 
@@ -1258,8 +1259,9 @@ export function App(): JSX.Element {
 
   // Wave 1 — the selection's surah shard. Cheap and always worth having: it is
   // what tells the ⬡ trigger whether this ayah has any roots at all.
+  // A build without the panel (roots-in-build.ts) asks for no root file at all.
   useEffect(() => {
-    if (!manifest || !selectedKey) return;
+    if (!ROOTS || !manifest || !selectedKey) return;
     const surah = parseAyahKey(selectedKey)?.surah;
     if (!surah || requestedRootShards.current.has(surah)) return;
     requestedRootShards.current.add(surah);
@@ -1275,7 +1277,7 @@ export function App(): JSX.Element {
   // tens of KB and holds every ayah of every root in it; fetching those for a
   // lens nobody opened would be the loop's biggest wasted byte.
   useEffect(() => {
-    if (!manifest || !roots || !rootsOpen || !selectedKey) return;
+    if (!ROOTS || !manifest || !roots || !rootsOpen || !selectedKey) return;
     for (const bucket of roots.bucketsForKey(selectedKey)) {
       if (requestedRootBuckets.current.has(bucket)) continue;
       requestedRootBuckets.current.add(bucket);
@@ -1297,7 +1299,7 @@ export function App(): JSX.Element {
   // The open lens's families, nearest page first. Null = closed. Families whose
   // bucket is still in flight are simply absent, hence the loading flag.
   const rootFamilies = useMemo(
-    () => (roots && rootsOpen && selectedKey ? roots.familiesForKey(selectedKey) : null),
+    () => (ROOTS && roots && rootsOpen && selectedKey ? roots.familiesForKey(selectedKey) : null),
     [roots, rootsOpen, selectedKey],
   );
   const rootsLoading = rootFamilies !== null && rootFamilies.length < rootCount;
@@ -1497,6 +1499,9 @@ export function App(): JSX.Element {
     // leaves the request waiting, harmlessly, until the reader moves.
     const surah = parseAyahKey(selectedKey)?.surah ?? 0;
     if (pendingSheet.panel === "roots") {
+      // Without the panel in this build, the link has already done all it
+      // can: its verse is open.
+      if (!ROOTS) return setPendingSheet(null);
       if (!rootAyahShards.has(surah)) return;
       setRootsOpen(true);
     } else {
@@ -1512,7 +1517,7 @@ export function App(): JSX.Element {
     setPendingSheet(null);
   }, [pendingSheet, selectedKey, rootAyahShards, settledShards, settledPitch, railChips, toolsInDrawer, showLooksInDrawer]);
   const curatedRoots = useMemo(
-    () => chips.find((c) => c.direction === "root")?.edges ?? [],
+    () => (ROOTS ? (chips.find((c) => c.direction === "root")?.edges ?? []) : []),
     [chips],
   );
 
@@ -5631,18 +5636,20 @@ export function App(): JSX.Element {
             caption={t.vdCommentary}
           />
         )}
-        <RootLensTrigger
-          count={rootCount}
-          curated={curatedRoots.length}
-          open={rootsOpen}
-          onToggle={() => {
-            if (tabsInDrawer) return pressToolTab("roots");
-            setShareInDrawer(false);
-            setListenInDrawer(false);
-            setRootsOpen((o) => !o);
-          }}
-          caption={t.vdRoots}
-        />
+        {ROOTS && (
+          <RootLensTrigger
+            count={rootCount}
+            curated={curatedRoots.length}
+            open={rootsOpen}
+            onToggle={() => {
+              if (tabsInDrawer) return pressToolTab("roots");
+              setShareInDrawer(false);
+              setListenInDrawer(false);
+              setRootsOpen((o) => !o);
+            }}
+            caption={t.vdRoots}
+          />
+        )}
         <ShareSheet
           state={selectedKey ? currentState : null}
           hasTrail={trail.length > 0}

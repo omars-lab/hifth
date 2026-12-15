@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { COACH_STORAGE_KEY } from "../src/coach";
+import { ROOTS } from "./roots-in-build";
 
 /*
  * A button that shows a word says that word when it is named aloud. A reader
@@ -59,7 +60,8 @@ for (const locale of ["en-US", "ar"] as const) {
       const shown = tools.locator("button:has([data-caption]), a:has([data-caption])");
       await expect
         .poll(() => shown.evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().width > 0).length))
-        .toBeGreaterThan(2);
+        // Two or more besides Same roots, which a build may leave out (src/roots-in-build.ts).
+        .toBeGreaterThan(ROOTS ? 2 : 1);
       const pairs = await tools.locator("button:has([data-caption]), a:has([data-caption])").evaluateAll((els) =>
         els
           .filter((e) => e.getBoundingClientRect().width > 0)
@@ -68,7 +70,7 @@ for (const locale of ["en-US", "ar"] as const) {
             name: e.getAttribute("aria-label") ?? e.textContent ?? "",
           })),
       );
-      expect(pairs.length, "the verse's tools show their words").toBeGreaterThan(2);
+      expect(pairs.length, "the verse's tools show their words").toBeGreaterThan(ROOTS ? 2 : 1);
       const missing = pairs.filter((p) => !words(p.name).includes(words(p.shown)));
       expect(
         missing.map((p) => `"${p.shown}" is named "${p.name}"`),
@@ -103,7 +105,8 @@ for (const locale of ["en-US", "ar"] as const) {
         });
       await expect
         .poll(async () => (await collect()).length, { message: "the screen shows named buttons with words" })
-        .toBeGreaterThan(5);
+        // One fewer without Same roots (src/roots-in-build.ts).
+        .toBeGreaterThan(ROOTS ? 5 : 4);
       const pairs = await collect();
       const missing = pairs.filter((p) => !words(p.name).includes(words(p.shown)));
       expect(

@@ -1,4 +1,6 @@
-import { Component, lazy, Suspense, useState, type ComponentType, type ReactNode } from "react";
+import { Component, lazy, Suspense, useState, type ComponentProps, type ComponentType, type ReactNode } from "react";
+import { ROOTS } from "../roots-in-build";
+import type { RootLens as RootLensImpl } from "./RootLens";
 
 /*
  * Tools that load the first time one is opened, not with the first page.
@@ -43,7 +45,17 @@ export const RevisionMap = later(() => tools().then((m) => m.RevisionMap));
 export const BookmarkShelf = later(() => tools().then((m) => m.BookmarkShelf));
 export const NoteShelf = later(() => tools().then((m) => m.NoteShelf));
 export const EditionPicker = later(() => tools().then((m) => m.EditionPicker));
-export const RootLens = later(() => tools().then((m) => m.RootLens));
+/*
+ * The "same root" panel has a file of its own, not a place in the shared one:
+ * a build without the panel (roots-in-build.ts, off since 2026-12-15) then
+ * leaves the import out and its code is not shipped at all. When it comes back
+ * on, consider moving it back into ./rarely-used.ts, where it compresses better.
+ */
+type RootLensProps = ComponentProps<typeof RootLensImpl>;
+const NoPanel: ComponentType<RootLensProps> = () => null;
+export const RootLens: ComponentType<RootLensProps> = ROOTS
+  ? later(() => import("./RootLens").then((m) => m.RootLens))
+  : NoPanel;
 export const VerseNotes = later(() => tools().then((m) => m.VerseNotes));
 export const JumpList = later(() => tools().then((m) => m.JumpList));
 export const JumpShelf = later(() => tools().then((m) => m.JumpShelf));

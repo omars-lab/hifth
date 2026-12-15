@@ -6731,7 +6731,23 @@
         "file": "docs/design/laptop-publish.md",
         "item": "③"
       },
-      "status": "blocked",
+      "status": "fixed",
+      "severity": "risk",
+      "owner": "agent",
+      "feature": "root-lens",
+      "useCase": "find-ayahs-sharing-a-root",
+      "site": true,
+      "launch": true,
+      "note": "2026-12-09, from the grammar-data research (two researchers and a checker, docs/research/2026-12-09-morphology-licence.md): the \"same root\" panel is the only shipped feature built from the Quranic Arabic Corpus, whose GPL terms keep the source public. No ready replacement exists (every dataset with a root per word is copied from the corpus, or not licensed for an app), and who holds its rights now is not established. Recommended: the App Store, TestFlight and hifth.app builds leave the panel out behind a build switch (the panel already has a \"not available yet\" state); the owner's own pitch build keeps it. Meanwhile one note to the Quran.com team, who maintain the corpus site, asking who holds the rights now. Waiting on the owner's yes; then ours: the switch, its test, and the colophon credit following it. 2026-12-09 later, not asked: the owner chose to build our own table (own-root-table), so the panel stays and moves to it. While the repo is public the corpus's terms are met. This is only a fallback for the case where the repo must go private, or a store build go out, before the table is ready. 2026-12-15, the owner: \"remove root based functionality for now and add plan to get the root review done, etc to re-enable the feature\". Done wider than this row first asked: the panel is off in every build, the pitch build too, behind one build setting (VITE_ROOTS=1, ROOTS=1 for the apps). Off leaves out the button, the verse-menu line, the root files (2.8 MB) and their download, and the today-or-draft choice; a ?open=roots link opens its verse only. With the panel off no corpus bytes ship; the corpus credit and the source offer stay for now, because the word-for-word look-alikes are still found with the corpus at build time (only verse numbers ship), and whether that owes a credit is the licence reader's question. Bringing it back is the row roots-panel-back-on.",
+      "closedBy": "apps/web/src/no-roots.test.tsx"
+    },
+    {
+      "id": "roots-panel-back-on",
+      "source": {
+        "file": "docs/design/own-root-table.md",
+        "item": "③"
+      },
+      "status": "open",
       "blockedBy": [
         "own-root-table"
       ],
@@ -6741,7 +6757,8 @@
       "useCase": "find-ayahs-sharing-a-root",
       "site": true,
       "launch": true,
-      "note": "2026-12-09, from the grammar-data research (two researchers and a checker, docs/research/2026-12-09-morphology-licence.md): the \"same root\" panel is the only shipped feature built from the Quranic Arabic Corpus, whose GPL terms keep the source public. No ready replacement exists (every dataset with a root per word is copied from the corpus, or not licensed for an app), and who holds its rights now is not established. Recommended: the App Store, TestFlight and hifth.app builds leave the panel out behind a build switch (the panel already has a \"not available yet\" state); the owner's own pitch build keeps it. Meanwhile one note to the Quran.com team, who maintain the corpus site, asking who holds the rights now. Waiting on the owner's yes; then ours: the switch, its test, and the colophon credit following it. 2026-12-09 later, not asked: the owner chose to build our own table (own-root-table), so the panel stays and moves to it. While the repo is public the corpus's terms are met. This is only a fallback for the case where the repo must go private, or a store build go out, before the table is ready."
+      "pitch": true,
+      "note": "Switch the \"same root\" panel back on, once our own root table is checked and swapped in (owner, 2026-12-15). The steps, each with whose it is and what shows it is done, are in docs/design/own-root-table.md (\"The panel is off for now: how does it come back?\"): the owner answers the 88-word blind check, then the 1,601-word review; Claude folds the answers in; the owner merges the validator's two pull requests; a scholar looks at the draft in a build made with VITE_ROOTS=1; Claude swaps the app's root files to our table, then makes the switch default to on and the root tests run again."
     },
     {
       "id": "own-root-table-coverage",

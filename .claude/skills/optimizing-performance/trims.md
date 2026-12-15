@@ -13,6 +13,7 @@ first candidates are not rediscovered from scratch.
 | English **and** Arabic interface text | ~10 KB | load only the reader's language | the language switch must fetch the other one, and offline must still have both | **done** 2026-09-29, #148: start-up script −11 KB; each reader downloads 3.9–5.1 KB less |
 | shared logic (`packages/core`) | ~15 KB | little: it is what the first page needs | none | — |
 | gesture library | ~9 KB | none worth the risk | none | — |
+| the "same root" panel, off since 2026-12-15 (`roots-in-build.ts`) | ~2.5 KB | its own file, fetched only by a build that has it; the roots index not built when off | turning it back on puts it in a file of its own, which compresses a little worse than inside the shared one | **done** 2026-12-15: total 220.9 → 218.5 KB, start-up download 158.8 → 158.0 KB, the shared tools file −1.1 KB |
 
 **What slowed start-up, found 2026-11-11.** Not work at start-up: size. Start-up time goes up
 one step of about 150 ms at a time as the start-up download grows (main script, English words,

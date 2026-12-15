@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { ayahTarget } from "./ayah";
 import { threeButtons } from "./three-buttons";
 import { DRAWER_TOOLS_KEY } from "../src/drawer-tools";
+import { ROOTS } from "./roots-in-build";
 
 /*
  * Axe over the screens share-a11y.spec.ts does not reach (backlog row
@@ -81,10 +82,16 @@ test.describe("Hifth · axe on the remaining screens", () => {
     const drawer = page.getByRole("region", { name: /^Tools for / });
     await expect(drawer).toBeVisible({ timeout: 20_000 });
     expect(await seriousViolations(page), "the drawer").toEqual([]);
-    await drawer.getByRole("button", { name: /^Same roots · / }).click();
-    const list = drawer.getByRole("region", { name: /^Roots · / });
-    await expect(list.getByRole("button", { name: /^Hop to / }).first()).toBeVisible({ timeout: 10_000 });
-    expect(await seriousViolations(page), "the drawer with Same roots open").toEqual([]);
+    // Same roots when the build has it, Share otherwise (src/roots-in-build.ts).
+    if (ROOTS) {
+      await drawer.getByRole("button", { name: /^Same roots · / }).click();
+      const list = drawer.getByRole("region", { name: /^Roots · / });
+      await expect(list.getByRole("button", { name: /^Hop to / }).first()).toBeVisible({ timeout: 10_000 });
+    } else {
+      await drawer.getByRole("button", { name: "Share this ayah as a link" }).click();
+      await expect(drawer.getByRole("region", { name: "Share this ayah as a link" })).toBeVisible();
+    }
+    expect(await seriousViolations(page), `the drawer with ${ROOTS ? "Same roots" : "Share"} open`).toEqual([]);
   });
 
   for (const state of ["signed-out", "signed-in"] as const) {

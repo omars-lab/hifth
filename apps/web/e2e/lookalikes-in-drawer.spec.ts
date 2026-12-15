@@ -1,5 +1,6 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { DRAWER_TOOLS_KEY } from "../src/drawer-tools";
+import { ROOTS } from "./roots-in-build";
 
 /*
  * A verse's look-alikes inside its drawer, in three sections (the owner's
@@ -48,11 +49,12 @@ for (const size of [
       await page.addInitScript((key) => localStorage.setItem(key, "drawer"), DRAWER_TOOLS_KEY);
       await page.goto("/#/hafs-kfqc/2:48");
       await expect(looks(page)).toBeVisible({ timeout: 20_000 });
-      const roots = drawer(page).getByRole("button", { name: /^Same roots · / });
-      await roots.click();
-      await expect(drawer(page).getByRole("region", { name: /^Roots · / })).toBeVisible();
+      // Same roots when the build has it, Share otherwise (src/roots-in-build.ts).
+      const tool = drawer(page).getByRole("button", { name: ROOTS ? /^Same roots · / : "Share this ayah as a link" });
+      await tool.click();
+      await expect(drawer(page).getByRole("region", { name: ROOTS ? /^Roots · / : "Share this ayah as a link" })).toBeVisible();
       await expect(looks(page)).toHaveCount(0);
-      await roots.click();
+      await tool.click();
       await expect(looks(page)).toBeVisible();
     });
   });

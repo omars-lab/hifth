@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { ROOTS } from "./roots-in-build";
 
 /**
  * The share sheet's link builder (decision share-sheet-builder). Three shapes
@@ -132,9 +133,14 @@ test.describe("Hifth · the share sheet builds a link", () => {
     const preview = sheet.locator("[data-share-preview]");
     await expect(preview).toContainText("Al-Baqarah · 2:48");
     await expect(preview).toContainText("The ayah as it is");
-    await sheet.getByRole("radio", { name: "Its roots" }).check();
-    await expect(preview).toContainText("Its roots");
-    await expect(preview).toContainText("open=roots");
+    if (ROOTS) {
+      await sheet.getByRole("radio", { name: "Its roots" }).check();
+      await expect(preview).toContainText("Its roots");
+      await expect(preview).toContainText("open=roots");
+    } else {
+      // Without the same-root panel, a link cannot offer to open it.
+      await expect(sheet.getByRole("radio", { name: "Its roots" })).toHaveCount(0);
+    }
     await page.keyboard.press("Escape");
     await expect(sheet).toBeHidden();
 

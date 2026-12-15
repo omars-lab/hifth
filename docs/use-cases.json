@@ -704,7 +704,7 @@
         },
         {
           "file": "apps/web/e2e/drawer-tools.spec.ts",
-          "test": "with the setting on, Same roots opens inside the drawer, not as its own card, and the verse stays in sight"
+          "test": "with the setting on, a tool opens inside the drawer, not as its own card, and the verse stays in sight"
         },
         {
           "file": "apps/web/e2e/word-stack.spec.ts",

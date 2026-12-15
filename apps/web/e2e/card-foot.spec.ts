@@ -1,4 +1,5 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
+import { ROOTS } from "./roots-in-build";
 
 // On a wide screen the note, the lists and the small sheets stand as cards
 // clear of the screen's foot, so the room a sheet keeps for an iPad's home bar
@@ -41,7 +42,8 @@ const CARDS: Record<string, string> = {
   "about the app": "/#/hafs-kfqc/p19?open=about",
   "the choice of mus'haf": "/#/hafs-kfqc/p19?open=editions",
   "a verse's look-alike list": "/#/hafs-kfqc/10:15?open=lookalikes",
-  "a verse's roots list": "/#/hafs-kfqc/2:255?open=roots",
+  // Only in a build with the same-root panel (roots-in-build.ts).
+  ...(ROOTS ? { "a verse's roots list": "/#/hafs-kfqc/2:255?open=roots" } : {}),
 };
 
 test.describe("Hifth · a card standing clear of the screen's foot", () => {

@@ -1,5 +1,6 @@
 import { test, expect, type Browser, type Locator, type Page } from "@playwright/test";
 import { DRAWER_TOOLS_KEY } from "../src/drawer-tools";
+import { ROOTS, ROOTS_OFF } from "./roots-in-build";
 
 /*
  * A verse's tool opening inside its drawer, not as another card (decision
@@ -16,6 +17,17 @@ import { DRAWER_TOOLS_KEY } from "../src/drawer-tools";
  */
 
 test.use({ locale: "en-US" });
+
+/*
+ * The tool these tests open inside the drawer. Same roots when the build has
+ * it; Share otherwise, since the roots panel is off unless the build is made
+ * with VITE_ROOTS=1 (src/roots-in-build.ts). What is checked about the drawer
+ * (it holds the tool, the verse stays clear of it, the tool keeps still) is the
+ * same either way; only the roots list's own parts are checked for roots alone.
+ */
+const TOOL = ROOTS
+  ? { name: "Same roots", button: /^Same roots · /, label: "Same roots", region: /^Roots · / }
+  : { name: "Share", button: /^Share this ayah as a link$/, label: "Share this ayah as a link", region: /^Share this ayah as a link$/ };
 
 type Box = { x: number; y: number; width: number; height: number };
 
@@ -57,38 +69,38 @@ for (const size of [
   test.describe(size.name, () => {
     test.use({ viewport: { width: size.width, height: size.height } });
 
-    test("with the setting on, Same roots opens inside the drawer, not as its own card, and the verse stays in sight", async ({ page }) => {
+    test("with the setting on, a tool opens inside the drawer, not as its own card, and the verse stays in sight", async ({ page }) => {
       await opensInTheDrawer(page, "2:45");
     });
 
     // The page lifts the verse above the drawer, even the last verse on its
     // page (2026-11-13).
-    test("the last verse on its page stays in sight too, with Same roots open in the drawer", async ({ page }) => {
+    test(`the last verse on its page stays in sight too, with ${TOOL.name} open in the drawer`, async ({ page }) => {
       await opensInTheDrawer(page, "2:48");
     });
 
     // A verse nine lines long is too tall for the room a full-height list
     // leaves, however high the page lifts it: the list is cut to the verse's
     // height, measured once as it opens (2026-11-13).
-    test("a long verse stays in sight too: the roots list is cut to leave it room", async ({ page }) => {
+    test(`a long verse stays in sight too: the ${TOOL.name} section is cut to leave it room`, async ({ page }) => {
       await opensInTheDrawer(page, "2:102");
     });
   });
 }
 
-/** Opens `verse`'s drawer, then Same roots inside it; the verse must stay clear of the drawer. */
+/** Opens `verse`'s drawer, then the tool inside it; the verse must stay clear of the drawer. */
 async function opensInTheDrawer(page: Page, verse: string): Promise<void> {
   await page.addInitScript((key) => localStorage.setItem(key, "drawer"), DRAWER_TOOLS_KEY);
   await page.goto(`/#/hafs-kfqc/${verse}`);
   await expect(drawer(page)).toBeVisible({ timeout: 20_000 });
-  await drawer(page).getByRole("button", { name: /^Same roots · / }).click();
+  await drawer(page).getByRole("button", { name: TOOL.button }).click();
 
   // The list is a part of the drawer, and no card opened beside it.
-  const list = drawer(page).getByRole("region", { name: /^Roots · / });
+  const list = drawer(page).getByRole("region", { name: TOOL.region });
   await expect(list).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   // The nearest root opens by itself, its verses ready to go to.
-  await expect(list.getByRole("button", { name: /^Hop to / }).first()).toBeVisible({ timeout: 10_000 });
+  if (ROOTS) await expect(list.getByRole("button", { name: /^Hop to / }).first()).toBeVisible({ timeout: 10_000 });
 
   // The drawer grew, and no line of the lit verse is under it.
   await settle(drawer(page));
@@ -104,8 +116,8 @@ async function opensInTheDrawer(page: Page, verse: string): Promise<void> {
     )
     .toBe(0);
 
-  // Pressing Same roots again folds the list away and leaves the drawer.
-  await drawer(page).getByRole("button", { name: /^Same roots · / }).click();
+  // Pressing the tool again folds it away and leaves the drawer.
+  await drawer(page).getByRole("button", { name: TOOL.button }).click();
   await expect(list).toBeHidden();
   await expect(drawer(page)).toBeVisible();
 }
@@ -147,8 +159,8 @@ test.describe("the tools in the drawer keep still once they have risen", () => {
         await route.continue().catch(() => undefined);
       });
     }
-    await page.addInitScript((key) => {
-      localStorage.setItem(key, "drawer");
+    await page.addInitScript(([key, label]) => {
+      localStorage.setItem(key!, "drawer");
       // Where Same roots stands, every frame it moves: a check from the test
       // itself polls too slowly to see a jump between two of its looks. Each
       // look also notes whether the drawer is still sliding up, and how long
@@ -159,7 +171,7 @@ test.describe("the tools in the drawer keep still once they have risen", () => {
       let last = performance.now();
       const look = () => {
         const now = performance.now();
-        const b = document.querySelector('[data-verse-drawer] button[aria-label^="Same roots"]');
+        const b = document.querySelector(`[data-verse-drawer] button[aria-label^="${label}"]`);
         if (b) {
           const y = Math.round(b.getBoundingClientRect().y);
           const d = b.closest("[data-verse-drawer]");
@@ -170,7 +182,7 @@ test.describe("the tools in the drawer keep still once they have risen", () => {
         requestAnimationFrame(look);
       };
       requestAnimationFrame(look);
-    }, DRAWER_TOOLS_KEY);
+    }, [DRAWER_TOOLS_KEY, TOOL.label]);
     return page;
   }
 
@@ -186,7 +198,7 @@ test.describe("the tools in the drawer keep still once they have risen", () => {
     // it sits in grew by 28 px, moving the tools up under a press.
     { name: "with the shared words' picture held back", hold: none, picture: later },
   ]) {
-    test(`${when.name}, Same roots does not move after it first comes to rest, and a press there opens it`, async ({ browser }) => {
+    test(`${when.name}, ${TOOL.name} does not move after it first comes to rest, and a press there opens it`, async ({ browser }) => {
       const page = await watched(browser, when.hold(), when.picture());
       await page.goto("/#/hafs-kfqc/2:45");
       await expect(drawer(page).getByRole("region", { name: /^Look-alikes/ })).toBeVisible({ timeout: 20_000 });
@@ -202,10 +214,10 @@ test.describe("the tools in the drawer keep still once they have risen", () => {
       const rest = seen.findIndex((at) => !at.sliding);
       expect(rest, `the drawer stopped sliding ${record}`).toBeGreaterThanOrEqual(0);
       const restY = seen[rest]!.y;
-      expect(seen.slice(rest).map((at) => at.y), `where Same roots stood after it first came to rest ${record}`).toEqual([restY]);
-      const box = (await drawer(page).getByRole("button", { name: /^Same roots · / }).boundingBox())!;
+      expect(seen.slice(rest).map((at) => at.y), `where ${TOOL.name} stood after it first came to rest ${record}`).toEqual([restY]);
+      const box = (await drawer(page).getByRole("button", { name: TOOL.button }).boundingBox())!;
       await page.mouse.click(box.x + box.width / 2, restY + box.height / 2);
-      await expect(drawer(page).getByRole("region", { name: /^Roots · / })).toBeVisible();
+      await expect(drawer(page).getByRole("region", { name: TOOL.region })).toBeVisible();
       await page.context().close();
     });
   }
@@ -213,12 +225,14 @@ test.describe("the tools in the drawer keep still once they have risen", () => {
   test("a look-alikes list that never comes back still lets the drawer rise", async ({ browser }) => {
     const page = await watched(browser, new Promise(() => undefined), null);
     await page.goto("/#/hafs-kfqc/2:45");
-    await expect(drawer(page).getByRole("button", { name: /^Same roots · / })).toBeVisible({ timeout: 20_000 });
+    await expect(drawer(page).getByRole("button", { name: TOOL.button })).toBeVisible({ timeout: 20_000 });
     await page.context().close();
   });
 });
 
 test("with the setting on, Escape folds the roots list away first, and a second Escape puts the drawer away", async ({ page }) => {
+  // Off, "Listen inside the drawer" below holds the same for the play options.
+  test.skip(!ROOTS, ROOTS_OFF);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.addInitScript((key) => localStorage.setItem(key, "drawer"), DRAWER_TOOLS_KEY);
   await page.goto("/#/hafs-kfqc/2:45");
@@ -286,6 +300,8 @@ test.describe("Share inside the drawer", () => {
   });
 
   test("only one tool is open inside the drawer: Share folds the roots list, and Escape folds Share before the drawer", async ({ page }) => {
+    // Off, "one tool at a time" under Listen below holds the same with the play options.
+    test.skip(!ROOTS, ROOTS_OFF);
     await page.addInitScript((key) => localStorage.setItem(key, "drawer"), DRAWER_TOOLS_KEY);
     await page.goto("/#/hafs-kfqc/2:45");
     await expect(drawer(page)).toBeVisible({ timeout: 20_000 });
@@ -463,33 +479,46 @@ test.describe("the verse's tools as tabs in its drawer", () => {
 
   const tabs = (page: Page): Locator => drawer(page).getByRole("tablist", { name: "Tools open in this drawer" });
   const rootsButton = (page: Page): Locator => drawer(page).getByRole("button", { name: /^Same roots · / });
+  const listenButton = (page: Page): Locator => drawer(page).getByRole("button", { name: /^(Listen to|Pause) .*2:45/ });
+  // The tool that is not Share. Same roots when the build has it; Listen
+  // otherwise (src/roots-in-build.ts). Listen's own button only ever opens its
+  // tab (a press also plays), so the test of a button closing its own tab uses
+  // Share as the tool and Listen as the other one.
+  const other = ROOTS
+    ? { button: rootsButton, tab: "Same roots" }
+    : { button: listenButton, tab: "Listen" };
   const shareButton = (page: Page): Locator => drawer(page).getByRole("button", { name: "Share this ayah as a link" });
 
   test("each tool opened stays as a tab, and its tab brings it back as it was left", async ({ page }) => {
     // The look-alikes are open from the start, as with the drawer choice.
     await expect(tabs(page).getByRole("tab", { name: "Look-alikes" })).toBeVisible();
-    await rootsButton(page).click();
-    const rootsTab = tabs(page).getByRole("tab", { name: "Same roots" });
-    await expect(rootsTab).toHaveAttribute("aria-selected", "true");
-    const roots = drawer(page).getByRole("tabpanel", { name: "Same roots" });
-    await expect(roots.getByRole("button", { name: /^Hop to / }).first()).toBeVisible({ timeout: 10_000 });
+    await other.button(page).click();
+    const otherTab = tabs(page).getByRole("tab", { name: other.tab });
+    await expect(otherTab).toHaveAttribute("aria-selected", "true");
+    const panel = drawer(page).getByRole("tabpanel", { name: other.tab });
+    if (ROOTS) await expect(panel.getByRole("button", { name: /^Hop to / }).first()).toBeVisible({ timeout: 10_000 });
+    else await expect(panel).toBeVisible();
     await expect(page.getByRole("dialog")).toHaveCount(0);
 
-    // Scrolled down the roots list, then over to Share and back.
-    const scrolled = await roots.evaluate((el) => {
-      el.scrollTop = 80;
-      return el.scrollTop;
-    });
-    expect(scrolled, "the roots list is long enough to scroll").toBeGreaterThan(40);
+    // Scrolled down the roots list, then over to Share and back. The play
+    // options are too short to scroll, so with Listen only the coming back is checked.
+    let scrolled = 0;
+    if (ROOTS) {
+      scrolled = await panel.evaluate((el) => {
+        el.scrollTop = 80;
+        return el.scrollTop;
+      });
+      expect(scrolled, "the roots list is long enough to scroll").toBeGreaterThan(40);
+    }
     await shareButton(page).click();
     await expect(tabs(page).getByRole("tab", { name: "Share" })).toHaveAttribute("aria-selected", "true");
     await expect(drawer(page).getByRole("region", { name: "Share this ayah as a link" })).toBeVisible();
-    await expect(roots).toBeHidden();
-    await expect(tabs(page).getByRole("tab")).toHaveText(["Look-alikes", "Same roots", "Share"]);
+    await expect(panel).toBeHidden();
+    await expect(tabs(page).getByRole("tab")).toHaveText(ROOTS ? ["Look-alikes", "Same roots", "Share"] : ["Look-alikes", "Listen", "Share"]);
 
-    await rootsTab.click();
-    await expect(roots).toBeVisible();
-    expect(await roots.evaluate((el) => el.scrollTop), "the roots list where it was left").toBe(scrolled);
+    await otherTab.click();
+    await expect(panel).toBeVisible();
+    if (ROOTS) expect(await panel.evaluate((el) => el.scrollTop), "the roots list where it was left").toBe(scrolled);
 
     // No line of the lit verse is under the grown drawer.
     await settle(drawer(page));
@@ -502,30 +531,36 @@ test.describe("the verse's tools as tabs in its drawer", () => {
   });
 
   test("a tool's button brings its tab forward, and pressed on the tab in front closes it", async ({ page }) => {
-    await rootsButton(page).click();
-    await shareButton(page).click();
-    // Same roots is open behind Share: its button brings it forward, not shut.
-    await rootsButton(page).click();
-    await expect(tabs(page).getByRole("tab", { name: "Same roots" })).toHaveAttribute("aria-selected", "true");
-    await expect(rootsButton(page)).toHaveAttribute("aria-expanded", "true");
+    // With roots: Same roots is the tool, Share the other. Without: Share is the
+    // tool, Listen the other (Listen's button never closes its own tab).
+    const tool = ROOTS ? { button: rootsButton, tab: "Same roots" } : { button: shareButton, tab: "Share" };
+    const second = ROOTS ? { button: shareButton, tab: "Share" } : { button: listenButton, tab: "Listen" };
+    await tool.button(page).click();
+    await second.button(page).click();
+    // The tool is open behind the other: its button brings it forward, not shut.
+    await tool.button(page).click();
+    await expect(tabs(page).getByRole("tab", { name: tool.tab })).toHaveAttribute("aria-selected", "true");
+    await expect(tool.button(page)).toHaveAttribute("aria-expanded", "true");
     // In front, it closes, and the last tab still open comes forward.
-    await rootsButton(page).click();
-    await expect(tabs(page).getByRole("tab", { name: "Same roots" })).toHaveCount(0);
-    await expect(tabs(page).getByRole("tab", { name: "Share" })).toHaveAttribute("aria-selected", "true");
+    await tool.button(page).click();
+    await expect(tabs(page).getByRole("tab", { name: tool.tab })).toHaveCount(0);
+    await expect(tabs(page).getByRole("tab", { name: second.tab })).toHaveAttribute("aria-selected", "true");
   });
 
   test("a tab's × closes that tool alone, and Escape closes the tab in front, one at a time, then the drawer", async ({ page }) => {
     await drawer(page).getByRole("button", { name: /^Listen to .*2:45/ }).click();
     await expect(drawer(page).getByRole("region", { name: /^Play options/ })).toBeVisible();
-    await rootsButton(page).click();
+    if (ROOTS) await rootsButton(page).click();
     await shareButton(page).click();
-    await tabs(page).getByRole("button", { name: "Close Same roots" }).click();
-    await expect(tabs(page).getByRole("tab")).toHaveText(["Look-alikes", "Listen", "Share"]);
+    // With roots, Same roots' × closes it alone; without, Listen's.
+    await tabs(page).getByRole("button", { name: ROOTS ? "Close Same roots" : "Close Listen" }).click();
+    const left = ROOTS ? ["Look-alikes", "Listen", "Share"] : ["Look-alikes", "Share"];
+    await expect(tabs(page).getByRole("tab")).toHaveText(left);
     await expect(tabs(page).getByRole("tab", { name: "Share" })).toHaveAttribute("aria-selected", "true");
 
     await page.keyboard.press("Escape");
-    await expect(tabs(page).getByRole("tab")).toHaveText(["Look-alikes", "Listen"]);
-    await page.keyboard.press("Escape");
+    await expect(tabs(page).getByRole("tab")).toHaveText(left.slice(0, -1));
+    for (let i = 1; i < left.length - 1; i++) await page.keyboard.press("Escape");
     await page.keyboard.press("Escape");
     await expect(tabs(page)).toHaveCount(0);
     await expect(drawer(page)).toBeVisible();
@@ -534,11 +569,11 @@ test.describe("the verse's tools as tabs in its drawer", () => {
   });
 
   test("lighting another verse closes the tools opened for the last", async ({ page }) => {
-    await rootsButton(page).click();
+    await other.button(page).click();
     await shareButton(page).click();
     await page.evaluate(() => { location.hash = "#/hafs-kfqc/2:46"; });
     await expect(drawer(page)).toHaveAccessibleName(/2:46/);
-    await expect(tabs(page).getByRole("tab", { name: "Same roots" })).toHaveCount(0);
+    await expect(tabs(page).getByRole("tab", { name: other.tab })).toHaveCount(0);
     await expect(tabs(page).getByRole("tab", { name: "Share" })).toHaveCount(0);
   });
 

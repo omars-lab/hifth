@@ -61,6 +61,11 @@ Four facts shape the order:
 
 Built so far, with dates where they were written down:
 
+- **2026-12-15:** the "same root" panel and its root files are out of every build, the store
+  builds included, until our own root table is ready (owner's call; `roots-panel-back-on`). The
+  store build then ships no corpus bytes; whether the word-root corpus email still holds up the
+  upload is for the licence reader.
+
 - a store build can never be the private build;
 - the privacy file;
 - the version command;

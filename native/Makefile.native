@@ -83,6 +83,10 @@ FLAVOUR      ?= pitch
 # if their data's permission does not come (app-store-launch ㊲). Unset, the
 # colours stay in, with the reader's own switch, as the owner chose 2026-11-20.
 NO_TAJWEED   ?=
+# ROOTS=1 puts the "same root" panel and its root files back. Unset, every build
+# leaves them out until our own root table is checked (owner, 2026-12-15;
+# apps/web/src/roots-in-build.ts).
+ROOTS        ?=
 # The simulator the iPad targets use. Any name from `xcrun simctl list devices`.
 IPAD         ?= iPad Pro 13-inch (M5)
 IPAD_UDID     = $(shell $(NATIVE)/scripts/simulator-udid.sh "$(IPAD)")
@@ -167,12 +171,12 @@ ifeq ($(FLAVOUR),pitch)
 	@test -e apps/web/public/assets/private/study-quran/1.json || { \
 	  echo ""; echo "  No private pitch data at apps/web/public/assets/private/study-quran/"; \
 	  echo "  Build it first (node packages/etl/tools/pitch/extract.mjs) or use FLAVOUR=public"; echo ""; exit 1; }
-	VITE_PITCH=1 $(WEB) exec vite build --outDir dist-native --emptyOutDir
+	VITE_PITCH=1 $(if $(ROOTS),VITE_ROOTS=1) $(WEB) exec vite build --outDir dist-native --emptyOutDir
 else
 	@# The store build leaves the recitation out (app-store-launch ⑥).
-	VITE_NO_RECITATION=1 $(if $(NO_TAJWEED),VITE_NO_TAJWEED=1) $(WEB) exec vite build --outDir dist-native --emptyOutDir
+	VITE_NO_RECITATION=1 $(if $(NO_TAJWEED),VITE_NO_TAJWEED=1) $(if $(ROOTS),VITE_ROOTS=1) $(WEB) exec vite build --outDir dist-native --emptyOutDir
 endif
-	@$(MAKE) --no-print-directory app-web-copy FLAVOUR=$(FLAVOUR) NO_TAJWEED=$(NO_TAJWEED)
+	@$(MAKE) --no-print-directory app-web-copy FLAVOUR=$(FLAVOUR) NO_TAJWEED=$(NO_TAJWEED) ROOTS=$(ROOTS)
 
 .PHONY: app-web-copy
 # The copy alone, so a test can drive it without a web build. A folder the copy
@@ -198,6 +202,12 @@ endif
 	@! grep -rlF --exclude='*.map' 'verses.quran.com' $(WEB_BUNDLE) >/dev/null || { \
 	  echo "the public shell bundle still streams the recitation (verses.quran.com):"; \
 	  grep -rlF --exclude='*.map' 'verses.quran.com' $(WEB_BUNDLE); exit 1; }
+endif
+ifeq ($(ROOTS),)
+	@# Without the same-root panel, in either flavour, its files must not have
+	@# come along (the web build drops them; this checks what was copied).
+	@test ! -e $(WEB_BUNDLE)/assets/roots -a ! -e $(WEB_BUNDLE)/assets/private/own-roots || { \
+	  echo "root files reached a build made without the same-root panel (ROOTS=1 keeps them)"; exit 1; }
 endif
 	@echo "$(FLAVOUR)" > $(WEB_BUNDLE)/.hifth-web-flavour
 	@# The commit, for a walk capture to say which build it came from; its own
