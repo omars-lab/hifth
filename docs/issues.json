@@ -6742,6 +6742,22 @@
       "closedBy": "apps/web/src/no-roots.test.tsx"
     },
     {
+      "id": "root-sample-blind-check",
+      "source": {
+        "file": "docs/design/own-root-table.md",
+        "item": "③"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "feature": "root-lens",
+      "useCase": "find-ayahs-sharing-a-root",
+      "site": true,
+      "launch": true,
+      "pitch": true,
+      "note": "The owner's step, and step 1 of bringing the \"same root\" panel back (roots-panel-back-on): answer the 88-word blind check of the draft root table. Run make own-roots-sample, or open http://127.0.0.1:4181/ while it runs. It shows one word at a time with a link to each place in the reader and the roots offered; the draft's own root shows only after you answer, and the page counts how often you differ. 28 of the words are the 12 spellings that got two roots, and 60 were picked, the same each run, from the words the draft narrowed from several offered roots. If none or one of the 60 differ, the review of the 1,601 words left goes next (RAID T1); if several differ, Claude fixes the draft's narrowing rule and the check runs again. Answers are saved at once in the validator's out/answers.csv and win over the draft. Moved here from the session's task list on 2026-12-15, at the owner's ask."
+    },
+    {
       "id": "roots-panel-back-on",
       "source": {
         "file": "docs/design/own-root-table.md",

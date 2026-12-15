@@ -16,6 +16,9 @@ and `.claude/loop-prompts/walk-and-fix.md` (walking the app and fixing what the 
 
 ## The short version
 
+0. **Groom the tasks** (below, "Keeping the task list on the goal"): the session's task list
+   and this page's task tables hold only what moves the goal now. Anything of low urgency
+   becomes a backlog row and leaves both.
 1. **Count**, cheaply: the quick counts every pass, the slow ones only when due (below). Never
    copy a number from this page.
 2. **Pick** the free task that moves a goal's main number most for the effort, the pitch first.
@@ -28,6 +31,7 @@ and `.claude/loop-prompts/walk-and-fix.md` (walking the app and fixing what the 
 
 ```mermaid
 flowchart TD
+  groom["Groom: low-urgency tasks<br/>go to the backlog, off the lists"] --> count
   count["Count each goal's numbers<br/>with its commands"] --> pick["Pick the free task that moves<br/>a main number most for the effort"]
   pick --> free{"Anything free<br/>to build?"}
   free -- "no, all waits on the owner or a device" --> check["Run the cheap check on each block:<br/>is it really still blocked?"]
@@ -142,6 +146,36 @@ There is no single command that counts this goal. Building one is task H3 below.
 
 </details>
 
+## Keeping the task list on the goal
+
+*Asked by the owner on 2026-12-15: "groom our tasks, keep our tasks focused on the goal, and if
+low urgency stuff is added either to it or our task list, we move low urgency stuff to the
+backlog.md and remove from task list".*
+
+Two lists drive a pass: the session's task list (TaskList) and this page's task tables ("Free
+to build now", "Waiting on the owner or a device"). Both stay short and on the goal. The
+backlog (`docs/issues.json`, shown as `docs/backlog.md`) holds everything else.
+
+```mermaid
+flowchart LR
+  new["A task is added<br/>to either list"] --> q{"Does it move this goal's<br/>main number now, or unblock<br/>something that does?"}
+  q -- "yes" --> keep["Keep it on the list"]
+  q -- "no: low urgency" --> row["Write or update its backlog row<br/>(make backlog)"]
+  row --> off["Take it off the task list<br/>and off this page's tables"]
+```
+
+- **When:** at the start of every pass, and the moment a task is added to either list.
+- **Low urgency** means it moves no goal's main number now: polish, a someday idea, a check
+  that is not due, a step waiting weeks on something else, or work for a goal this session is
+  not on.
+- **Moving it:** first the backlog row (its id, what it is, why it waits, and the goal tag
+  `pitch`, `launch` or `site` if any), then `make issues-doc backlog roadmap`, then delete the
+  task (TaskUpdate `deleted`, with the row's id in its subject so the deletion guard finds it),
+  then strike or remove its line here. The row comes first, so nothing is lost.
+- **The owner's own steps** stay on "Waiting on the owner" only while they block the goal now;
+  otherwise their backlog row (owner `user`) is enough.
+- **Finished tasks** follow the archive-tasks skill (done.md and the goal page), not this rule.
+
 ## The open tasks (accepted 2026-12-02 from four sessions)
 
 This list is where the loop starts, not a second backlog. Each task names its backlog row; the
@@ -209,6 +243,7 @@ tool signed in, did the owner already answer). Ordered by how much work each one
 | O12 | Install Tailscale on the iPad | pitch | `walk-the-ipad-together` | Walking the iPad together |
 | O13 | Answer the open settings on the pitch path | pitch | `make issues PITCH=1` | The pitch rows that wait on a choice |
 | O14 | The rest of the launch page's "Blockers, Open" (14 items when written) | launch | on the goal page | Named there, most work freed first |
+| O15 | Answer the 88-word blind check of the draft root table: `make own-roots-sample`, or http://127.0.0.1:4181/ while it runs (added 2026-12-15) | hifth.app, launch, pitch | `root-sample-blind-check` | Step 1 of bringing the "same root" panel back (`roots-panel-back-on`): says whether the draft's 40,608 unchecked places can be trusted, and so whether the 1,601-word review (RAID T1) goes next or the draft is fixed first |
 
 ## When to stop
 
@@ -283,7 +318,10 @@ account ids and addresses stay out of files and chat.
 ## The prompt
 
 > Continue Hifth's goals loop, following `.claude/loop/goals.md` (its "Starting in a new
-> session" first, if this session has not done it). Each pass: run the quick counts in "How to
+> session" first, if this session has not done it). Each pass: first groom the tasks as its
+> "Keeping the task list on the goal" says, so the session's task list and the page's task
+> tables hold only what moves the goal now, and every low-urgency task becomes a backlog row
+> (`make backlog`) and leaves both lists; then run the quick counts in "How to
 > count", plus the commands for the goal the last pass touched, and write them, with today's
 > date, into that goal page's numbers table; run a slow count only when what it measures
 > changed or its last reading is too old. Edit this page and the pass log only in the
