@@ -1,5 +1,6 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { ayahTarget } from "./ayah";
+import { ROOTS, ROOTS_OFF } from "./roots-in-build";
 
 /*
  * The pitch demo, one test per step, in the words of what the scholar sees.
@@ -113,7 +114,7 @@ test.describe("The pitch demo, step by step", () => {
     await page.goto("/#/hafs-kfqc/2:255?open=commentary");
     await expect(card(page)).toContainText("Related verses", { timeout: 20_000 });
     const cards = card(page).getByRole("button", { name: /^Hop to / });
-    await expect(cards).toHaveCount(6);
+    await expect(cards).toHaveCount(8);
     await expect(card(page).getByRole("button", { name: /^Show \d+ more related verses?$/ })).toBeVisible();
     const target = (await cards.first().getAttribute("aria-label"))?.match(/\d+:\d+/)?.[0] ?? "";
     expect(target).not.toBe("");
@@ -123,6 +124,7 @@ test.describe("The pitch demo, step by step", () => {
   });
 
   test("6 · 2:255's roots list opens clear of the verse", async ({ page }) => {
+    test.skip(!ROOTS, ROOTS_OFF);
     await page.goto("/#/hafs-kfqc/2:255?open=roots");
     await expect(page.getByRole("dialog", { name: /root/i })).toBeVisible({ timeout: 20_000 });
     await verseClearOfCard(page);

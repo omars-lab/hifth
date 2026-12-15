@@ -210,6 +210,12 @@ export const STEPS = [
     route: "/hafs-kfqc/2:255?open=roots",
     run: async (h) => {
       const card = await h.until(() => h.dialog(/root/i), 20000);
+      // Off in every build since 2026-12-15 until our own root table is ready
+      // (apps/web/src/roots-in-build.ts). A build without it has no "Same roots"
+      // button anywhere, so the step says so instead of failing; a build with it
+      // always has the button, so a broken panel still fails here.
+      const hasPanel = [...document.querySelectorAll("button")].some((b) => /^(Same roots|الجذور نفسها)/.test(b.getAttribute("aria-label") ?? ""));
+      if (!card && !hasPanel) return void h.check("not in this build: the roots panel is off (VITE_ROOTS=1 brings it back)", true, "skipped");
       if (!h.check("the roots list opens", card, h.dialogs().length)) return;
       await h.verseClear(card);
     },

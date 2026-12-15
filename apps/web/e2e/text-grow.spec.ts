@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { ROOTS, ROOTS_OFF } from "./roots-in-build";
 
 // Larger text, rough build (backlog row a11y-larger-text). A reader's chosen
 // way makes the bars and panels grow; the mus'haf page keeps its own size, and
@@ -122,6 +123,7 @@ for (const banner of [false, true]) for (const way of ["off", "own"]) test(`the 
 // largest (body text 53 px, against 17 by default) is given to the app's probe.
 for (const way of ["panels", "phone"]) test(`the Same roots count stays beside its icon when the drawer grows (${way})`, async ({ page }) => {
   test.skip(!grown, "needs the larger-text build: make text-grow-e2e");
+  test.skip(!ROOTS, ROOTS_OFF);
   await page.addInitScript(() => {
     const real = window.getComputedStyle.bind(window);
     window.getComputedStyle = ((el: Element, pseudo?: string | null) => {

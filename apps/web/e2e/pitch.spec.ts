@@ -4,6 +4,7 @@ import { NOTE_SIDEWAYS_KEY } from "../src/phone-note";
 import { ZOOM_ANCHOR_KEY } from "../src/zoom-anchor";
 import { ayahTarget } from "./ayah";
 import { fakePlayer } from "./player";
+import { ROOTS, ROOTS_OFF } from "./roots-in-build";
 
 /*
  * The pitch build's held commentary — the one screen no public test can touch.
@@ -756,10 +757,14 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
     await sheet(page).getByRole("button", { name: "Close" }).click();
     const tools = page.getByRole("region", { name: "Tools for Fatir · 35:44" });
     await expect(tools).toBeVisible();
-    await tools.getByRole("button", { name: /^Same roots/ }).click();
-    await expect(sheet(page)).toHaveCount(1);
-    await settle(sheet(page));
-    await across("the roots list");
+    if (ROOTS) {
+      await tools.getByRole("button", { name: /^Same roots/ }).click();
+      await expect(sheet(page)).toHaveCount(1);
+      await settle(sheet(page));
+      await across("the roots list");
+    } else {
+      await expect(tools.getByRole("button", { name: /^Same roots/ })).toHaveCount(0);
+    }
     await context.close();
   });
 
@@ -790,6 +795,7 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
   });
 
   test("with one page grown wider than the room the roots list leaves, the verse's first word comes out from under the list", async ({ page }) => {
+    test.skip(!ROOTS, ROOTS_OFF);
     // Here the verse is in sight top to bottom once the list opens, so only
     // a check across the page moves it: without one, 2:45's first word stood
     // under the list's left edge (look-alike rows ⑩). The public build cannot
@@ -2686,7 +2692,8 @@ test.describe("Hifth · the pitch commentary on a phone", () => {
   });
 
   for (const pick of [
-    { key: "2:255", page: 42, item: /^Same roots/ },
+    // Only in a build with the same-root panel (roots-in-build.ts).
+    ...(ROOTS ? [{ key: "2:255", page: 42, item: /^Same roots/ }] : []),
     { key: "36:31", page: 442, item: /^Similar verses in later surahs/ },
   ]) {
     test(`a list picked from the number keeps its verse in sight, as the note does: ${pick.item.source}`, async ({
@@ -2727,7 +2734,8 @@ test.describe("Hifth · the pitch commentary on a phone", () => {
   }
 
   for (const pick of [
-    { key: "2:255", page: 42, item: /^Same roots/ },
+    // Only in a build with the same-root panel (roots-in-build.ts).
+    ...(ROOTS ? [{ key: "2:255", page: 42, item: /^Same roots/ }] : []),
     // 35:40's look-alike in a later surah, 46:4, names the words they share, so
     // its row opens to the two verses side by side and the list grows to scroll.
     { key: "35:40", page: 439, item: /^Similar verses in later surahs/ },
@@ -3148,7 +3156,7 @@ test.describe("Hifth · the pitch commentary on a phone held sideways", () => {
       await context.addInitScript(() => localStorage.setItem("hifth.coach.v1", "1"));
     });
 
-    for (const open of ["roots", "look-alikes"] as const) {
+    for (const open of (ROOTS ? ["roots", "look-alikes"] : ["look-alikes"]) as readonly ("roots" | "look-alikes")[]) {
       test(`turned sideways, a list opened on a verse keeps every line of the verse above it: ${open}`, async ({
         page,
       }) => {
@@ -3298,7 +3306,7 @@ test.describe("Hifth · the pitch commentary on a phone on its side, the note st
       await context.addInitScript(() => localStorage.setItem("hifth.coach.v1", "1"));
     });
 
-    for (const open of ["roots", "look-alikes"] as const) {
+    for (const open of (ROOTS ? ["roots", "look-alikes"] : ["look-alikes"]) as readonly ("roots" | "look-alikes")[]) {
       test(`turned on its side, the note closed and a list opened, no line of the verse is under the list: ${open}`, async ({
         page,
       }) => {
@@ -3336,7 +3344,7 @@ test.describe("Hifth · the pitch commentary on a phone on its side, the note st
 test.describe("Hifth · the pitch commentary on an iPad held upright", () => {
   test.use({ viewport: { width: 1024, height: 1366 }, hasTouch: true });
 
-  for (const link of ["2:48?open=lookalikes", "2:255?open=roots"]) {
+  for (const link of ["2:48?open=lookalikes", ...(ROOTS ? ["2:255?open=roots"] : [])]) {
     test(`a list at the foot of the page leaves its verse bright, as the note does: ${link}`, async ({ page }) => {
       // Walking the iPad app upright (2026-10-09): the look-alike list slid its
       // verse clear above it, but dimmed the whole page and the toolbar behind
@@ -4070,14 +4078,14 @@ test.describe("Hifth · a verse's number opens a menu of what to read on it", ()
     // 36:12 reads like no other verse, so there is no similar-verses line:
     // the book's cross-references are in its note, not dressed as look-alikes.
     await expect(item(/^Similar verses/)).toHaveCount(0);
-    await expect(item(/^Same roots/)).toHaveCount(1);
+    await expect(item(/^Same roots/)).toHaveCount(ROOTS ? 1 : 0);
     await expect(item(/^Listen/)).toHaveCount(1);
     await expect(item(/^Surah introduction/)).toHaveCount(1);
     // Owner, 2026-10-04: every line leads with its icon, the one the app
     // already uses for the same thing in the verse's tools and its rail.
     const icon = (name: RegExp) => item(name).locator("[data-glyph]");
     await expect(icon(/^Commentary/)).toHaveText("✎");
-    await expect(icon(/^Same roots/)).toHaveText("⬡");
+    if (ROOTS) await expect(icon(/^Same roots/)).toHaveText("⬡");
     await expect(icon(/^Listen/)).toHaveText("▶\uFE0E");
     await expect(items.locator("[data-glyph]").filter({ hasText: "▶" })).toHaveCount(1);
     await expect(icon(/^Surah introduction/)).toHaveText("ⓘ");
@@ -4193,7 +4201,8 @@ test.describe("Hifth · a verse's number opens a menu of what to read on it", ()
 
   for (const [line, dialog] of [
     [/^Similar verses in later surahs/, /later/i],
-    [/^Same roots/, /^Roots/],
+    // Only in a build with the same-root panel (roots-in-build.ts).
+    ...(ROOTS ? ([[/^Same roots/, /^Roots/]] as const) : []),
   ] as const) {
     test(`what is picked from the menu lies over the facing page: ${line.source}`, async ({ page }) => {
       // The note lies over the facing page, fitted to the book. The roots and
@@ -4282,7 +4291,7 @@ test.describe("Hifth · a verse's number opens a menu of what to read on it", ()
     // The menu fills in as the verse's lists arrive. Wait for the last of them:
     // in Safari's engine the roots line sometimes came in just after Down, and
     // the line the keyboard had moved to was rightly kept but was now third.
-    await expect(menu(page).getByRole("menuitem", { name: /Same roots/ })).toBeVisible();
+    await expect(menu(page).getByRole("menuitem", { name: /Same roots/ })).toHaveCount(ROOTS ? 1 : 0);
     await page.keyboard.press("ArrowDown");
     await expect(menu(page).getByRole("menuitem").nth(1)).toBeFocused();
     await page.keyboard.press("Escape");

@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ayahLabelAt, digits } from "../format";
 import { useT } from "../i18n";
+import { ROOTS } from "../roots-in-build";
 import { type SharePanel, type ShareShape } from "../share-links";
 import { savedShareLook, shortAddress } from "../share-look";
 import { SHARE_SHAPE, useShare, type Share, type ShareSheetProps } from "./ShareSheet";
@@ -58,7 +59,8 @@ export function ShareBody({
   const panels: { id: SharePanel; label: string }[] = [
     { id: "", label: t.shareAsIs },
     { id: "lookalikes", label: t.shareLookalikes },
-    { id: "roots", label: t.shareRoots },
+    // No link to a panel the build leaves out (roots-in-build.ts).
+    ...(ROOTS ? [{ id: "roots" as const, label: t.shareRoots }] : []),
     ...(pitch ? [{ id: "commentary" as const, label: t.shareCommentary }] : []),
   ];
   const sel = state?.select;

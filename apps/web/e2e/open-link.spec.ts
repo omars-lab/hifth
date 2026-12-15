@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { test, expect, type Locator, type Page } from "@playwright/test";
+import { ROOTS, ROOTS_OFF } from "./roots-in-build";
 
 // A link can open a panel on arrival (`?open=`), so a test, a checks-guide
 // step or a teacher can land in the revision record or the go-to sheet without
@@ -96,7 +97,8 @@ test.describe("Hifth · a link that opens a panel", () => {
     ...Object.entries(PANELS)
       .filter(([n]) => n !== "tips" && n !== "jump")
       .map(([n, p]) => [n, "p19", p] as const),
-    ["roots", "2:48", (p: Page) => p.getByRole("dialog", { name: /^الجذور، / })] as const,
+    // Only in a build with the same-root panel (roots-in-build.ts).
+    ...(ROOTS ? [["roots", "2:48", (p: Page) => p.getByRole("dialog", { name: /^الجذور، / })] as const] : []),
   ]) {
     test(`?open=${name} draws no focus ring, and holds focus inside`, async ({ page }) => {
       await page.goto(`/#/hafs-kfqc/${at}?open=${name}`);
@@ -112,12 +114,14 @@ test.describe("Hifth · a link that opens a panel", () => {
   }
 
   test("?open=roots opens the verse's roots", async ({ page }) => {
+    test.skip(!ROOTS, ROOTS_OFF);
     await page.goto("/#/hafs-kfqc/2:48?open=roots");
     await expect(page.getByRole("dialog", { name: /^الجذور، / })).toBeVisible({ timeout: 20_000 });
   });
 
   for (const order of ["first asked lands last", "last asked lands last"] as const) {
     test(`the open root stays open while the others are still arriving: ${order}`, async ({ browser }) => {
+      test.skip(!ROOTS, ROOTS_OFF);
       // A full run of the checks (2026-10-10): the list opens the nearest root
       // it has so far, and each root's data arrives on its own. A nearer root
       // landing late shut the open one and opened itself, so the row under a
@@ -160,6 +164,22 @@ test.describe("Hifth · a link that opens a panel", () => {
     });
   }
 
+  // A build without the same-root panel (owner, 2026-12-15): a link asking for
+  // it opens its verse and nothing more, and asks for no root file.
+  test("?open=roots, in a build without the panel, opens the verse alone and fetches no root file", async ({ page }) => {
+    test.skip(ROOTS, "this build has the same-root panel");
+    const asked: string[] = [];
+    page.on("request", (r) => {
+      if (r.url().includes("/roots/")) asked.push(r.url());
+    });
+    await page.goto("/#/hafs-kfqc/2:255?open=roots");
+    await expect(page.locator('svg[aria-labelledby^="page-label-"]:visible').first()).toBeVisible({ timeout: 20_000 });
+    await page.waitForTimeout(500);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /^(الجذور نفسها|Same roots)/ })).toHaveCount(0);
+    expect(asked, "no root file was asked for").toEqual([]);
+  });
+
   test("a verse sheet on a link with no verse opens nothing", async ({ page }) => {
     await page.goto("/#/hafs-kfqc/p19?open=lookalikes");
     await expect(page.locator('svg[aria-labelledby="page-label-19"]:visible')).toBeVisible({
@@ -186,7 +206,7 @@ test.describe("Hifth · a link that opens a panel", () => {
     // Commentary and context are drawn only in the private pitch build.
     const PITCH_ONLY = new Set(["commentary", "context"]);
     const VERSE_PANELS = new Set(["lookalikes", "roots"]);
-    for (const name of names.filter((n) => !PITCH_ONLY.has(n))) {
+    for (const name of names.filter((n) => !PITCH_ONLY.has(n) && (ROOTS || n !== "roots"))) {
       test(`?open=${name} is marked ${name}, and nothing else is`, async ({ page }) => {
         await page.goto(`/#/hafs-kfqc/${VERSE_PANELS.has(name) ? "2:48" : "p19"}?open=${name}`);
         await expect(page.locator(`[data-panel="${name}"]`)).toBeVisible({ timeout: 20_000 });

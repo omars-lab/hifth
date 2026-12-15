@@ -1,4 +1,5 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
+import { ROOTS, ROOTS_OFF } from "./roots-in-build";
 import { boxOf, stillBoxOf } from "./box";
 import { CARD_ROOM_KEY } from "../src/card-room";
 import { LANG_STORAGE_KEY } from "../src/lang";
@@ -1126,6 +1127,7 @@ test.describe("Hifth · one page or two, and how big", () => {
     page.getByRole("group", { name: "التكبير" }).locator("span");
 
   test("the public build reads today's roots and never asks for our own table's draft, even when the device once picked it", async ({ page }) => {
+    test.skip(!ROOTS, ROOTS_OFF);
     // own-root-table step 5: the draft lives in the private folder that public
     // builds drop, and only the dev server and the pitch build look for it. A
     // device that picked the draft elsewhere still gets today's roots here.
@@ -1140,6 +1142,7 @@ test.describe("Hifth · one page or two, and how big", () => {
   });
 
   test("a list in the corner beside one page keeps its height, and leaves the page bright", async ({ page }) => {
+    test.skip(!ROOTS, ROOTS_OFF);
     // 2026-10-09: the lists were made short wherever they are not beside a
     // spread, for the iPad held upright, where they lie across the page. Closed
     // to one page on a laptop the card stands in the corner beside the page,
@@ -1751,7 +1754,8 @@ test.describe("Hifth · the ayah's sheets rise over the facing leaf", () => {
       );
     const opens: Array<[string, () => Promise<void>]> = [
       ["the look-alike list", () => chip(page).click()],
-      ["the roots", () => page.getByRole("button", { name: /الجذور نفسها، / }).click()],
+      // Only in a build with the same-root panel (roots-in-build.ts).
+      ...(ROOTS ? ([["the roots", () => page.getByRole("button", { name: /الجذور نفسها، / }).click()]] as Array<[string, () => Promise<void>]>) : []),
     ];
     for (const [name, open] of opens) {
       await open();
@@ -2439,6 +2443,7 @@ test.describe("Hifth · the look-alike chips sit beside their page", () => {
     });
 
     test(`closed to one page, the roots list leaves a ${side}-hand page's chips in sight`, async ({ page }) => {
+      test.skip(!ROOTS, ROOTS_OFF);
       // The roots list stands tall in the corner at the chrome's end, and with
       // one page there is no facing leaf for it to rise over: it stood on the
       // chips beside a page on that side. They cross to the other side of the
@@ -2462,6 +2467,7 @@ test.describe("Hifth · the look-alike chips sit beside their page", () => {
     });
 
     test(`closed to one page, the roots list stands clear of a ${side}-hand page, which comes back to the middle once it closes`, async ({ page }) => {
+      test.skip(!ROOTS, ROOTS_OFF);
       // The page stayed in the middle of the window whatever stood beside it,
       // so at the size a link lands at the list hid the ends of its lines —
       // where an Arabic line begins, on the list's side in English. The page
@@ -2494,6 +2500,7 @@ test.describe("Hifth · the look-alike chips sit beside their page", () => {
 
     for (const lang of ["en", "ar"])
       test(`closed to one page, in ${lang}, the reader's other way keeps a ${side}-hand page in the middle, drawn smaller, clear of the roots list, and back to its own size once it closes`, async ({ page }) => {
+        test.skip(!ROOTS, ROOTS_OFF);
         // The slide aside of ⑩ moves the page some 240px each way. The other
         // way, kept as a setting, leaves the page where the eye already is and
         // draws it smaller until it clears the list (look-alike rows ⑪).
@@ -2554,6 +2561,7 @@ test.describe("Hifth · the look-alike chips sit beside their page", () => {
       });
 
     test(`on a window where keeping a ${side}-hand page in the middle would draw it tiny, the reader's other way slides it aside instead`, async ({ browser, browserName }) => {
+      test.skip(!ROOTS, ROOTS_OFF);
       // An iPad mini on its side: the list takes 460 of 1133 pixels, and
       // kept in the middle clear of it the page came out a quarter of its
       // width, too small to read (look-alike rows ⑪). Below half its size the
@@ -2590,6 +2598,7 @@ test.describe("Hifth · the look-alike chips sit beside their page", () => {
     });
 
     test(`with a mouse, on a short window closed to one page, a ${side}-hand page kept in the middle that would come out tiny slides aside`, async ({ page }) => {
+      test.skip(!ROOTS, ROOTS_OFF);
       // A laptop window this short opens the book since PLAN 115, and picked
       // down to one page the list took 484 of its 1133 pixels. The check read
       // the page's size while the link's glide was leaving from the whole
@@ -2615,6 +2624,7 @@ test.describe("Hifth · the look-alike chips sit beside their page", () => {
     });
 
     test(`a ${side}-hand page that comes in after the roots list has opened lands where it would have`, async ({ browser }) => {
+      test.skip(!ROOTS, ROOTS_OFF);
       // On a busy machine the list could open and say how much room it takes
       // before its page had come in. The page's glide to the verse then made
       // room only for a note below it, never for a card beside it, and landed
@@ -2834,6 +2844,7 @@ test.describe("Hifth · the look-alike chips sit beside their page", () => {
    */
   function verseStartInSight(at: string, pageNo: number, past: number, shrinks: boolean): void {
     test(`closed to one page and zoomed ${shrinks ? "a little" : "far"} wider than the room the roots list leaves, the start of a verse that begins a line stays in sight${shrinks ? ", the page drawn a little smaller" : " at the reader's own size"}`, async ({ page }) => {
+      test.skip(!ROOTS, ROOTS_OFF);
       await page.setViewportSize({ width: 1280, height: 800 });
       await page.goto(`/#/hafs-kfqc/${at}?view=one`);
       const paper = pageSvg(page, pageNo);
