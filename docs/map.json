@@ -208,6 +208,11 @@
       "layer": "L1 core",
       "entry": [
         {
+          "file": "apps/web/src/roots-in-build.ts",
+          "symbol": "ROOTS",
+          "note": "The panel's build switch. Off in every build since 2026-12-15 (owner) until our own root table is checked and swapped in; VITE_ROOTS=1 (ROOTS=1 for the apps) brings back the button, the menu line, the root files and their download. The build drops assets/roots and the draft's folder (vite.config.ts dropRootsUnlessOn), and the apps' copy step fails if either comes along. Plan to switch it back: docs/design/own-root-table.md."
+        },
+        {
           "file": "packages/core/src/roots.ts",
           "symbol": "class Roots",
           "note": "Two shard families: per-ayah refs and per-root buckets. The split is what keeps a 44k-pair index inside the byte budget on a phone."

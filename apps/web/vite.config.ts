@@ -207,6 +207,32 @@ function dropPrivateUnlessPitch(): Plugin {
 }
 
 /**
+ * The "same root" panel's files leave the build with the panel
+ * (src/roots-in-build.ts; off in every build since 2026-12-15 until our own
+ * root table is checked). Vite copies everything in `public/` into the output,
+ * so without this the 2.8 MB of root files would still ship and still be
+ * served, read by nothing. Our own table's draft goes with them. Wherever the
+ * build writes (the site's `dist/`, the apps' `dist-native/`), it is removed
+ * there. `VITE_ROOTS=1` keeps both.
+ */
+function dropRootsUnlessOn(): Plugin {
+  let outDir = "";
+  return {
+    name: "hifth-drop-roots",
+    apply: "build",
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir);
+    },
+    closeBundle() {
+      if (process.env.VITE_ROOTS) return;
+      for (const folder of ["assets/roots", "assets/private/own-roots"]) {
+        rmSync(resolve(outDir, folder), { recursive: true, force: true });
+      }
+    },
+  };
+}
+
+/**
  * In a build with no commentary to show (neither the pitch nor a live service:
  * the public site), App.tsx's import of the commentary sheet gets an empty
  * stand-in instead (src/components/CommentarySheet.off.tsx). The switch below
@@ -288,6 +314,9 @@ export default defineConfig({
     // off only in a store build made with NO_TAJWEED=1, the fallback if their
     // data's permission does not come (app-store-launch ㊲).
     __TAJWEED__: JSON.stringify(!process.env.VITE_NO_TAJWEED),
+    // Whether the build carries the "same root" panel (src/roots-in-build.ts):
+    // off unless the build is made with VITE_ROOTS=1 (owner, 2026-12-15).
+    __ROOTS__: JSON.stringify(Boolean(process.env.VITE_ROOTS)),
     __LIVE_TAFSIR__: JSON.stringify(
       Boolean(process.env.VITE_TAFSIR_QF_BASE && process.env.VITE_TAFSIR_QF_ID),
     ),
@@ -298,6 +327,7 @@ export default defineConfig({
   css: { modules: { generateScopedName: classNamer() } },
   plugins: [pageComments(),
     dropPrivateUnlessPitch(),
+    dropRootsUnlessOn(),
     commentaryOnlyWhenShown(),
     preloadReaderLanguage(),
     qulFixturesDev(),

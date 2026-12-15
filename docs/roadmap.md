@@ -1,10 +1,10 @@
 # What is still open
 
-*This is a draft, written by `intent roadmap` on 2026-11-13. Running the command again writes over it.*
+*This is a draft, written by `intent roadmap` on 2026-12-15. Running the command again writes over it.*
 
-148 open tasks: 7 now, 80 next, 61 later. 10 name a use case, 21 name only a part of the product, 117 are tied to nothing yet.
+203 open tasks: 12 now, 127 next, 64 later. 48 name a use case, 13 name only a part of the product, 142 are tied to nothing yet.
 
-138 of 148 open tasks name nobody they are for.
+155 of 203 open tasks name nobody they are for.
 
 ## Now
 
@@ -21,6 +21,12 @@ When a verse puzzles me, show me what a commentary I trust says about it, right 
 - **pitch-first-passage-ready**: The next most important thing for the pitch (2026-11-09): none of the six chosen passages is demo-ready yet.
 - **pitch-commentary-differs-from-print**: Found walking the desktop pitch: 125 notes repeated a passage where the capture took a paragraph twice across a page break; joined in…
 
+### sign-in-so-my-marks-follow-me
+
+Let me sign in with my Apple account, without handing over my email, so the marks I make on my iPad are there on my phone too.
+
+- **launch-dev-key-in-app**: The owner asked on 2026-12-01 for developers' keys that sign in to one shared account, dev@hifth.app, without Apple.
+
 ### find-everything-about-my-verse-in-one-place
 
 When I touch a verse, put everything I can do with it in one drawer under the page, so I never hunt for a button or lose sight of the verse.
@@ -29,17 +35,76 @@ When I touch a verse, put everything I can do with it in one drawer under the pa
 - **word-drawer-stacks-on-verse**: Owner's page comment of 2026-11-07 asked whether a tap on a word opens a word drawer stacked on the verse drawer.
 - **drawer-holds-its-tools**: Owner's page comment of 2026-11-07 asked for Share, Same roots and the commentary to open as sections inside the verse drawer instead of their own sheets.
 
-### Tied to nothing yet (1)
+### keep-what-i-saw-on-the-ipad-walk
+
+When something is off while I walk the app on my iPad, take a screenshot and have the app keep its own picture, where I was, what I did in the last ten seconds…
 
 - **walk-feedback-capture**: Next up (2026-11-11): the owner's walk of the pitch on the real iPad is what tells us whether the demo feels right, and today a fault he sees there reaches us…
 
+### see-what-a-link-did-on-the-ipad
+
+After sending the app on my iPad a link from the laptop, find out from the laptop what the app then showed, as a capture named by the link and a file saying…
+
+- **feature-links-hub**: Owner's ask of 2026-11-12: links that open and test each feature of the app on the real iPad, and a page on the development hub that shows each feature with a…
+
+### hear-when-the-mac-app-is-out
+
+Leave my email once, hear when the Mac app is out, and be able to take it off the list.
+
+- **notify-mail-lands-in-junk**: The first confirm email (2026-12-06, from list@news.hifth.app through Resend) was delivered but landed in the owner's spam folder.
+
+### Tied to nothing yet (2)
+
+- **app-reaches-laptop-over-tailscale**: For walking the iPad together: the page inside the app comes from a private address, and it may need extra settings before it may call the laptop's comment…
+- **walk-the-ipad-together**: Owner's ask of 2026-11-12: while he holds the iPad, Claude opens pages and marks spots for him to look at, and he leaves comments with a button.
+
 ## Next
+
+### read-the-commentary-beside-my-verse
+
+When a verse puzzles me, show me what a commentary I trust says about it, right beside the verse, and tell me whose words they are.
+
+- **iphone-walk-pitch**: Walk the pitch build in the iPhone simulator app, upright and on its side, as a reader would; every fault found gets a test and a walk-checklist line.
+
+### sign-in-so-my-marks-follow-me
+
+Let me sign in with my Apple account, without handing over my email, so the marks I make on my iPad are there on my phone too.
+
+- **launch-dev-key-on-site**: A box for a developer's key on hifth.app's own pages, split out of launch-dev-key-in-app on 2026-12-02.
+- **launch-sign-in**: The owner chose sign-in at launch on 2026-11-15, and on 2026-11-17 chose what it unlocks first: the reader's marks follow them.
+- **marks-copies-table-on-real-database**: Step 21b added a table that keeps one copy of each signed-in reader's marks.
+
+### mark-a-mistake-in-full-screen
+
+When I read in full screen, keep my tools where I can reach them, so I can mark a mistake without leaving it.
+
+- **full-screen-side-tool-bar**: Owner's page comment of 2026-11-07: in full screen, keep the tool bar down the left or right edge, with a switch to hide and show it like the Mac Dock.
+- **full-screen-keeps-tools**: Owner's page comment of 2026-11-07: 'Where is the side tool bar?' Full screen hides every bar, the tools too, so marking means leaving it.
+
+### get-back-to-where-i-was
+
+After three hops, take me back — I came here from somewhere and I want to finish that page.
+
+- **bookmark-vs-left-off-ribbon**: Owner's page comment of 2026-11-07: the navy bookmark tabs and the red 'where you left off' ribbon look alike, so it is not clear which is which.
+
+### mark-a-page-to-come-back-to
+
+Let me mark this page the way I would mark a mus'haf, with a ribbon I can pull out and push back, and find it there tomorrow.
+
+- **bookmark-pull-by-hand**: Owner's page comment of 2026-11-07: asked how to pull a bookmark down or push it up, in full screen or not.
+
+### find-everything-about-my-verse-in-one-place
+
+When I touch a verse, put everything I can do with it in one drawer under the page, so I never hunt for a button or lose sight of the verse.
+
+- **verse-glows-on-drawer-hover**: Owner's page comment of 2026-11-07 asked for the lit verse to glow while the pointer rests on its drawer.
 
 ### have-it-my-way-and-keep-it
 
 Where the app could work two ways, let me pick the one I like, and remember it next time.
 
 - **app-pages-settings-and-developer**: Owner's page comment of 2026-11-07: settings should be a page of their own, reached from page icons along the bottom like a Mac app, with the mushaf as the…
+- **layout-settings-sorted-by-subject**: Owner, 2026-11-16 (page comment t_1fe0f7): one settings button like the phone's own Settings, for which mus'haf, tajweed on or off, language and the rest.
 
 ### pick-a-pen-without-leaving-the-verse
 
@@ -59,6 +124,94 @@ For any commit, see which task it did, which use case and feature that task serv
 
 - **label-commits-with-what-they-are-for**: Owner, 2026-11-10: link a use case to its feature, its tasks, the commits that did them and the plan they came from, checked in, with the labels added by a…
 
+### find-hifth-and-open-it
+
+Type one short address, see what Hifth is for, and open it in my browser.
+
+- **hifth-app-first-release**: The release tool's check and its last look are proven (one on a real build, one on Cloudflare's local server), but the upload has never run.
+
+### prove-the-source-offer-before-publishing
+
+Before publishing, know the GPL source offer resolves for a stranger — not just for me, signed in.
+
+- **laptop-publish**: Owner, 2026-11-17: the site publishes from this laptop, and the repo goes private once nothing would break.
+- **letter-lines-licence-ruling**: 2026-12-09, from the grammar-data research: the letter dividing lines ship as lines only, but the build reads the corpus's spelling to know how many letters to…
+
+### find-ayahs-sharing-a-root
+
+Show me every ayah built on the same Arabic root — the other way ayahs rhyme.
+
+- **own-root-table**: Owner, 2026-12-09: build our own root for every word of the Qur'an from openly licensed sources, so the "same root" panel can stay in every build once the GPL…
+- **root-validator-corpus-totals**: 2026-12-09: may the public root validator compare our root table's totals with the GPL corpus's?
+
+### hear-when-the-mac-app-is-out
+
+Leave my email once, hear when the Mac app is out, and be able to take it off the list.
+
+- **notify-check-box-cut-on-phone**: 2026-12-12, checking the live front page: in Chrome's phone mode at 390 wide, the text inside Cloudflare's "verify you are human" box under the sign-up form…
+- **database-tool-logins-owner-steps**: Yours, once the row-security build merges: check and push the database changes, turn on the four tool logins with their own passwords, save each address with…
+
+### see-a-merged-design-page-live
+
+Open a decision's link after its page is merged and see that page, not an older copy, because a forgotten upload is caught at the start of the next session.
+
+- **hifth-app-builds-itself**: Let Cloudflare build and publish hifth.app on each merge instead of from the laptop, keeping the private pitch folder out and running the same checks.
+
+### refuse-a-doc-that-points-at-nothing
+
+Fail the commit that renames a symbol out from under a document, on the commit that does the renaming.
+
+- **design-pages-to-hifth-app**: Move the design pages from the old address to hifth.app; every decision link and the decision check's site address change with them.
+- **design-front-door-phones**: The owner asked (2026-12-10) for a small phone before each design on https://design.hifth.app/docs/, the kind a design file draws beside a mobile screen, with…
+
+### send-someone-what-i-am-looking-at
+
+Send this exact view to someone else, and have them see what I see.
+
+- **share-menu-too-plain**: Owner, 2026-11-12 (page comment t_bffcd4): the share menu looks too plain.
+
+### know-where-this-text-came-from
+
+Tell me whose mushaf this is and under what terms, without making me hunt for it.
+
+- **launch-artwork-font-or-drawings**: Found 2026-11-17 by the checker on the terms research.
+- **page-copy-moves-words**: Found 2026-11-17 by the check behind ㊺.
+- **launch-website-recitation**: Quran.com's terms (personal use only) reach the website too.
+
+### send-apple-only-the-build-we-checked
+
+Sign and send to Apple only the archive the release command made and checked, so a build made by hand, an older one, or one changed after its checks never…
+
+- **launch-mac-sandbox**: Half done 2026-11-17, the half that runs on this laptop.
+
+### open-a-link-someone-sent-me
+
+Open their link cold and land on the ayah, the page and the trail they had.
+
+- **launch-ios-entitlements**: The owner said yes to both on 2026-11-17.
+- **launch-mac-links-and-sign-in**: The Mac half of ⑨: Sign in with Apple and hifth.app links opening the Mac app, in the Mac store build's permissions file, with the release check's Mac list…
+
+### use-it-without-seeing-it
+
+Reach every ayah, every hop and every control with a screen reader or a keyboard, hearing words rather than glyphs.
+
+- **launch-screen-reader-walk**: The machine half is done (2026-11-19).
+- **a11y-larger-text**: Nothing outside the page follows the phone's text size: the reviewer walk (2026-11-17) set the iPhone SE to the largest size and the bars, buttons and panels…
+- **a11y-axe-remaining-screens**: Axe (share-a11y.spec.ts) scans the page, a chosen verse, the look-alikes list, the record, the shelf, the tips and the info panel, on the phone browsers.
+
+### get-help-and-know-what-is-kept
+
+When something goes wrong, find out how to tell someone, in my own language, and read what the app keeps about me before I send anything.
+
+- **launch-store-answers**: Drafted 2026-11-17 on docs/design/store-listing.md: name, subtitle, keywords, promotional line, description, category, privacy answer (Data Not Collected, with…
+
+### move-across-the-whole-mushaf
+
+Get from where I am to somewhere far away in the book by dragging, and know before I let go where I will actually land.
+
+- **layout-bottom-bar-moving-and-viewing**: Owner, 2026-11-16 (page comments t_3b503f and t_f9e931): Go to, the size buttons and one page or two belong on the page bar at the bottom, and its turn buttons…
+- **pagebar-fisheye-marker-flees**: Found 2026-11-18 while fixing a Back-button test that failed in Firefox.
+
 ### Part of the product: native-shell
 
 The Mac and iPad app: a thin native window around the web build, served from inside the app bundle at a private address, opened at a route from a hifth:// link…
@@ -71,25 +224,18 @@ Four descriptions of one text — the print, the ligature corpus, the QAC word i
 
 - **testflight-upload-key**: Make the App Store Connect API key under Users and Access, Integrations; the key file goes in ~/.appstoreconnect/private_keys/ (where the upload tools look)…
 
-### Part of the product: performance
-
-How fast the app opens on a slow phone, the code-size cap that stands in for it, and the charts that say whether the cap can move.
-
-- **move-12-kb-out-of-startup**: The app downloads 171 KB before the first page can be used, and start-up drops from about 2290 ms to about 2140 ms once that is under about 160 KB.
-
 ### Part of the product: hifth-app-site
 
 Typing hifth.app shows what Hifth is for, opens the app, and lets a reader leave an email to hear when the Mac app ships.
 
 - **hifth-app-site**: hifth.app has no front page yet, and the web app still lives only at the blog address.
-- **privacy-page-contact-address**: The privacy page needs an address the owner reads, so a reader can ask to be taken off the list without the link in the email.
-- **hifth-app-first-release**: The release tool's check and its last look are proven (one on a real build, one on Cloudflare's local server), but the upload has never run.
-- **hifth-app-turnstile-key**: The front page carries Cloudflare's test key for the spam check, which lets every robot through, and the release check refuses it.
-- **carry-marks-switched-off**: The 'Hifth has moved' card and the way to carry marks across are built and tested in Chrome, Firefox and iPhone Safari, but switched off, so readers at the old…
-- **notify-list-not-live**: The 'tell me when the Mac app is out' form works on this laptop but keeps no address yet: Cloudflare's database for it is not made, and the real spam-check key…
-- **privacy-page-names-d1**: The privacy page (apps/landing/privacy.html and its Arabic twin) says the list is kept in Cloudflare's database and that only two things are kept.
-- **hifth-app-dmarc-spf**: hifth.app has no DMARC record, and its root SPF record still includes the registrar's old mail-forwarding servers, left over from before Apple held the mail.
-- **notify-list-keep-awake**: Supabase's free plan puts the list's project to sleep after 7 quiet days, after which the form can only answer try again later until the owner wakes it by…
+- **hifth-app-goal-page**: The front-page work has no goal page, and nothing records which session is working on it, so a session can drift off it or overlap another without knowing (the…
+
+### Part of the product: ci-and-gates
+
+What judges a change, and the rule that every gate is reproducible locally.
+
+- **ci-when-others-join**: Owner, 2026-11-17: a plan for turning GitHub's checks and publishing back on once other developers join.
 
 ### Part of the product: revision-record
 
@@ -97,11 +243,21 @@ What the reader has opened, by day and by page, hizb or juz — the log, and the
 
 - **calendar-looks-plain**: Owner, 2026-11-12 (page comment t_476e84): the month and day views should look more appealing.
 
-### Tied to nothing yet (63)
+### Part of the product: settings
+
+The reader's own choices: the reading settings in the top bar (or behind one button, in a drawer), and every "which way do you want this" choice in the info…
+
+- **layout-where-losing-options-go**: Most of the 47 groups of settings are options that lost a choice and were kept as a switch, by the owner's rule.
+
+### Tied to nothing yet (83)
 
 - **does-a-real-fore-edge-stack-vary**: Curiosity, not a blocker — SS4.6 fixes it constant here regardless. But if the reference does vary it, that is a design it got wrong for a memoriser.
 - **check-perf-verdict-on-device**
 - **check-screen-reader-walkthrough**
+- **check-silent-switch-recitation-heard**
+- **check-device-crash-report-arrives**
+- **check-dev-key-signs-in-on-device**
+- **check-notify-check-box-whole-on-android**
 - **check-kfgqpc-terms**
 - **check-qul-rulers-terms-and-text-free**: The human half of the qul-reliance boundary.
 - **check-qul-held-copy-licensed-and-offbundle**: The human half of the held-copy boundary, and the mirror image of the ruler check: where that one confirms an export carries NO text, this one confirms the…
@@ -121,7 +277,6 @@ What the reader has opened, by day and by page, hizb or juz — the log, and the
 - **position-might-separate-the-look-alike-pairs**: Shape does not separate fatha from kasra (0.968) or fathatan from kasratan (0.914), and no better shape comparison will — what separates them is which side of…
 - **structural-metadata-could-be-public-domain**: The structural tables this app uses — ayah counts, part and half-part starts — come from a source licensed CC BY 3.0, whose §4(a) forbids applying…
 - **how-are-slip-candidates-ranked**: The smart-suggestion half of the feature reuses the app's existing resemblance edges (twin / shared-run) to offer the verses a hafiz likely slipped toward.
-- **who-sets-a-confusion-seams-state**: Each confusion point carries a state — every-pass, sometimes, used-to, dismissed — that drives warning weight, list grouping and map colour.
 - **should-a-student-share-a-map-with-a-teacher**: A hafiz revises with a teacher whose job is to drill them exactly where they are weak — which is what the confusion map records — so there is a real pull to…
 - **should-the-app-learn-where-most-readers-slip**: Across many readers the same look-alike verses would cluster — there are places the whole tradition slips on.
 - **rigor-stack-pins-the-checking-code**: The umbrella.
@@ -132,8 +287,6 @@ What the reader has opened, by day and by page, hizb or juz — the log, and the
 - **qul-command-line-tool**: Parked 2026-09-29 when the session task list was cleared; until then it was written down only in that list and the old confusion-points backlog's parked…
 - **swap-to-apple-webview**: iOS 26 / macOS 26 ship a SwiftUI web view; the shell wraps the older one because the new one hides the scroll view and raises the minimum OS.
 - **testflight-after-own-use**: The owner settled the TestFlight question on own devices only (2026-10-11) and plans to move to sending the whole build to named testers once they have used…
-- **iphone-walk-pitch**: Walk the pitch build in the iPhone simulator app, upright and on its side, as a reader would; every fault found gets a test and a walk-checklist line.
-- **iphone-commentary-shape**: A phone has no room beside the verse for the commentary.
 - **recitation-plays-on-silent**: On an iPhone with the ring switch on silent, the verse recitation may not be heard. Tell iOS the app is for listening, as a music app does.
 - **recitation-plays-in-background**: Recitation stops when the screen locks or the reader switches apps.
 - **testflight-archive-builds**: Archive and export settings, privacy manifest, encryption answer, a build number that counts up, and the sandbox Apple requires of a Mac build sent through…
@@ -152,18 +305,43 @@ What the reader has opened, by day and by page, hizb or juz — the log, and the
 - **sharing-link-ending**: Decide whether a shared link stops working by itself after a while, and whether the teacher sees new mistakes live or on reopening.
 - **sharing-cloudflare-setup**: Set up hifth.app/share on Cloudflare with its free database behind it: a small server at /share on the account that holds hifth.app, a placeholder page with no…
 - **kanban-board-for-users**: Give the people who use Hifth (the Study Quran team, testers, later huffaz) a kanban board to manage it and review it, beside the project's own GitHub board.
+- **sign-in-same-account**: Does one reader get the same Apple account number in the app and on hifth.app?
+- **sign-in-page-waits**: Can the page inside the app get a waiting answer from the app?
+- **sign-in-web-before-store**: Does Sign in with Apple on hifth.app work before the app is in the App Store?
+- **sign-in-apple-notice-and-tickets-table**: Owed before sign-in is switched on for anyone.
+- **sign-in-session-length-and-clean-up**: The sign-in page says a sign-in renews when used; the code gives a fixed 60 days with no renewal.
+- **sign-in-stays-signed-in-on-devices**: Six checks only real devices can answer, in one sitting with the iPad after the first real sign-in (step 11): still signed in after a quit, a restart and some…
+- **sign-in-invite-codes-made-and-set**: The owner's step before sign-in is switched on, since they chose invite codes on 2026-11-18: run make hifth-app-invites in their own terminal, hand each code…
+- **sign-in-limit-when-open-to-everyone**: The invite code is what stops one person keeping new sign-ins out, and it goes away the day sign-in opens to everyone.
+- **sign-in-apple-logo-artwork**: Holds up the store apps showing the sign-in button (the launch file's on list), not the server switch.
 - **sharing-who-has-my-data**: The reader decides who sees their data (owner, 2026-11-12), so every way out needs one place listing who has what since when, with a way to stop each, and a…
 - **sharing-teacher-view**: Build the teacher's view two rough ways, mistakes on the real page and as a list, open both on an iPad, and keep the loser as a setting.
-- **full-screen-side-tool-bar**: Owner's page comment of 2026-11-07: in full screen, keep the tool bar down the left or right edge, with a switch to hide and show it like the Mac Dock.
-- **bookmark-vs-left-off-ribbon**: Owner's page comment of 2026-11-07: the navy bookmark tabs and the red 'where you left off' ribbon look alike, so it is not clear which is which.
-- **bookmark-pull-by-hand**: Owner's page comment of 2026-11-07: asked how to pull a bookmark down or push it up, in full screen or not.
-- **full-screen-keeps-tools**: Owner's page comment of 2026-11-07: 'Where is the side tool bar?' Full screen hides every bar, the tools too, so marking means leaving it.
-- **verse-glows-on-drawer-hover**: Owner's page comment of 2026-11-07 asked for the lit verse to glow while the pointer rests on its drawer.
+- **word-stack-test-tap-read-as-hold**: Found as a flaky Firefox check (2026-12-02, 2 to 7 in 50 with no second tries): the test's second tap on the lit verse sometimes opened the press-and-hold menu…
+- **cloudflare-settings-only-in-one-folder**: Found 2026-11-13: the Cloudflare settings file and its key were made in the walk worktree, so the main folder only has the encrypted copy.
 - **comment-bar-covers-bottom-row-on-phone-width**: On the dev server at phone width the comment tool's bar lies over the bottom of the app, so a bottom row of icons cannot be pressed until the bar is hidden.
 - **mistake-kinds-beyond-the-word**: Owner, 2026-11-12 (page comment t_2413cf): the Mistake pen should ask the kind of mistake first (harakah, makharij, a tajweed rule left out such as idgham, a…
-- **share-menu-too-plain**: Owner, 2026-11-12 (page comment t_bffcd4): the share menu looks too plain.
+- **firefox-checks-fail-under-load**: Three full push runs on 2026-12-02 each failed on different Firefox laptop checks (a verse tap with the bars away; the record month view; the crease on page 2…
+- **supabase-move**: The outside-library store is moving to a new Supabase account.
+- **launch-recitation-permission**: Waits on the owner sending email 3.
+- **launch-readers-crashes**: Built 2026-11-17: a store build's crash never reaches Apple's server for us, so the apps keep Apple's own short report (MetricKit, handed over the next time…
+- **launch-backups**: A backup on a schedule kept off the database's own host, a message when one fails, and one restore into a scratch database with its rows counted.
+- **launch-support-mail-arrives**: "Report a problem" writes to hello@hifth.app.
+- **layout-pages-line-only-when-missing**: Owner, 2026-11-16 (page comment t_13550d): all 604 pages are always there, so why print the count.
+- **layout-pens-in-the-top-bar**: Follows the bottom-bar row: once the top bar is emptied, the pens fit in it and the page gains a row of height on a computer and an iPad.
+- **layout-messages-not-a-help-row**: Owner, 2026-11-16 (page comment t_21e97a): is the row above the page bar adding value, and could its lines be notices like a Mac's.
+- **layout-tour-with-a-link-per-step**: Owner, 2026-11-16 (page comment t_a03692): a guided tour of the menus and pens that can be turned off, each step reachable by one of the app's links.
+- **layout-tour-starts-by-itself**: On 2026-09-25 the owner chose that tips wait until asked for.
+- **layout-messages-in-app-or-device**: "Notices like a Mac's" can mean a card the app draws, or the device's own notifications, which need permission and suit reminders more than "Bookmark kept".
+- **hide-bars-while-reading**: The layout plan first set aside hiding the bars until the page is tapped.
+- **influence-catalog**: Owner, 2026-11-16: look at well-used open apps that run on a Mac, an iPhone and the web, keep what we learn as a catalog in docs, and add a skill for carrying…
 
 ## Later, waiting on something
+
+### find-ayahs-sharing-a-root
+
+Show me every ayah built on the same Arabic root — the other way ayahs rhyme.
+
+- **roots-panel-back-on**: Switch the "same root" panel back on, once our own root table is checked and swapped in (owner, 2026-12-15).
 
 ### Part of the product: native-shell
 
@@ -178,12 +356,10 @@ Typing hifth.app shows what Hifth is for, opens the app, and lets a reader leave
 - **hifth-app-link-file**: The small file at hifth.app/.well-known/apple-app-site-association that lets a tapped link open the app.
 - **hifth-app-launch-email**: Choose a mail service and write the one email to the notify list when the Mac app is out, with the leave link in it.
 - **hifth-app-store-wording**: Name the App Store and add Apple's badge to the front page once Hifth is listed there. The badge is meant to link to a live listing.
-- **hifth-app-builds-itself**: Let Cloudflare build and publish hifth.app on each merge instead of from the laptop, keeping the private pitch folder out and running the same checks.
-- **design-pages-to-hifth-app**: Move the design pages from the old address to hifth.app; every decision link and the decision check's site address change with them.
 - **retire-old-app-address**: Stop serving the app at the old address once readers have carried their marks across; until then the old address offers the carry.
 - **hifth-paid-features**: Hifth will have paid features too (owner, 2026-11-12, a comment on the front page).
 
-### Tied to nothing yet (53)
+### Tied to nothing yet (57)
 
 - **does-the-fold-read-at-all**: A design judgement with no evidence behind it. There is no cheaper instrument than putting it in front of someone and no measurement substitutes for it.
 - **turn-cost-gated-on-the-perf-verdict**
@@ -191,7 +367,7 @@ Typing hifth.app shows what Hifth is for, opens the app, and lets a reader leave
 - **warmth-thresholds**: A ledger candidate. The bands decide what `cold` means, and a threshold chosen by whoever wrote the renderer is a claim about somebody else's revision habit.
 - **arabic-number-agreement**: 37 forms Arabic silently substitutes today.
 - **adj-shards-carry-a-third-upstream**: Found by gate:notices on the first run it ever did, which is the strongest thing that can be said for having built the trace.
-- **gpl-and-the-app-store**: Track B's blocker is a licence Hifth does not own.
+- **gpl-and-the-app-store**: Owner's step (2026-11-29): ask a lawyer whether the app can go on the App Store under its licence.
 - **track-b-order-is-unachievable**: HALF FIXED 2026-08-15: PLAN.md:1297 now cites research §6.
 - **track-b-payload-has-narrowed**: Track B's stated payload was: bundle the corpus offline, native share sheet, Universal Links, haptics, state restoration, iPad two-page spread, App Store…
 - **tajweed-span-to-named-mark**: Narrowed again 2026-08-07 by mark-B, and the offline half is now ANSWERED — the remaining half needs an eye and nothing else.
@@ -238,3 +414,7 @@ Typing hifth.app shows what Hifth is for, opens the app, and lets a reader leave
 - **sharing-sign-in**: If accounts come: try Sign in with Apple and an email link inside the iPad and Mac apps on a throwaway test project; Google later through the system browser.
 - **sharing-paid**: Whether sending a share is a paid extra and opening one always free waits on the list of what is paid.
 - **sharing-icloud-non-apple**: Test whether a teacher with no Apple device can open an iCloud share, and whether Apple's web library works in Firefox; only worth doing if iCloud sharing is…
+- **launch-corpus-permission**: Owner's step (2026-11-29): send email 1, the word-root data one, first.
+- **launch-tajweed-permission**: Owner's step (2026-11-29): send email 2, the tajweed colours one, after email 1.
+- **launch-site-undo**: A put-back command in the site-publishing skill, tested by publishing, putting back and checking the live commit.
+- **launch-account-deletion**: Apple requires deletion inside the app for any app with accounts, and it must also cancel the Apple sign-in.

@@ -29,6 +29,7 @@ import { OPENING_TEXTS, rememberOpeningText, useOpeningText } from "../opening-t
 import { PITCH } from "../pitch/pitch";
 import { RECITATION, RECITATION_CREDIT } from "../recitation";
 import { TAJWEED, TAJWEED_CREDIT } from "../tajweed-in-build";
+import { ROOTS } from "../roots-in-build";
 import { LONG_VERSES, rememberLongVerse, useLongVerse } from "../long-verse";
 import { NOTE_LEADS, NOTE_SIDEWAYS, rememberNoteLead, rememberNoteSideways, useNoteLead, useNoteSideways } from "../phone-note";
 import { CARD_ROOMS, rememberCardRoom, useCardRoom } from "../card-room";
@@ -945,7 +946,7 @@ export function Colophon({
         {/* Which root files the "same root" panel reads (own-root-table step 5):
             today's by default; our own table's draft only where its files are
             on this copy, which public builds never are. */}
-        {DRAFT_ROOTS_POSSIBLE && draftRoots && <RootSourceChoice />}
+        {ROOTS && DRAFT_ROOTS_POSSIBLE && draftRoots && <RootSourceChoice />}
 
         {/* How long a bookmark's ribbon hangs (docs/PLAN.md, item 49): short,
             above the first line, is the default; the long one stays. */}

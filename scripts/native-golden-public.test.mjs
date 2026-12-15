@@ -151,3 +151,33 @@ test("the store build keeps the tajweed colours unless told to leave them out", 
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.ok(existsSync(join(paths.bundle, "assets", "skins", "hafs-kfqc", "tajweed", "1.json")));
 });
+
+// The "same root" panel is off in every build until our own root table is
+// checked (owner, 2026-12-15; src/roots-in-build.ts). The web build drops the
+// root files; the copy checks they really are gone, in both flavours, and keeps
+// them only in a build made with ROOTS=1.
+function bundleWithRoots() {
+  const paths = bundleWith("const a = 1;");
+  mkdirSync(join(paths.dist, "assets", "roots", "hafs-kfqc", "ayah"), { recursive: true });
+  writeFileSync(join(paths.dist, "assets", "roots", "hafs-kfqc", "ayah", "1.json"), "{}");
+  return paths;
+}
+
+for (const flavour of ["public", "pitch"]) {
+  test(`a ${flavour} copy refuses root files the build should have left out`, () => {
+    const r = copy(flavour, bundleWithRoots());
+    assert.notEqual(r.status, 0, "the copy must fail");
+    assert.match(r.stdout + r.stderr, /root files reached a build made without the same-root panel/);
+  });
+}
+
+test("a build made with ROOTS=1 keeps its root files", () => {
+  const paths = bundleWithRoots();
+  const r = spawnSync(
+    "make",
+    ["-s", "-C", root, "app-web-copy", "FLAVOUR=public", "ROOTS=1", `DIST=${paths.dist}`, `WEB_BUNDLE=${paths.bundle}`],
+    { encoding: "utf8" },
+  );
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.ok(existsSync(join(paths.bundle, "assets", "roots", "hafs-kfqc", "ayah", "1.json")));
+});

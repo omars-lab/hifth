@@ -56,6 +56,10 @@ off, a local stand-in) and does not drift to other goals while it waits.
 
 ## Done
 
+- **2026-12-15:** the "same root" panel is off in every build (the website, the store builds,
+  the pitch build) until our own root table is checked and swapped in, as the owner asked. One
+  build setting (`VITE_ROOTS=1`) brings it back; the root files no longer ship. The plan to bring
+  it back is in `docs/design/own-root-table.md` (`roots-panel-back-on`).
 - **2026-12-10:** the "same root" panel's files can be built from our own root table
   (`make own-roots`), with no corpus read: 1,416 roots over 40,608 words, every root placed on
   the print. They go to a folder that is not shipped; the app switches once a person has
@@ -207,6 +211,11 @@ off, a local stand-in) and does not drift to other goals while it waits.
 11. **Cloudflare's own counting switch** (the owner's, optional): the pages refuse the script
    already. To stop Cloudflare adding it at all, add Web Analytics edit to the saved key, then
    `make hifth-app-site ARGS="--no-counting"`.
+
+12. **Bring the "same root" panel back** (`roots-panel-back-on`, blocked on `own-root-table`):
+   the owner answers the 88-word check, then the 1,601-word review; Claude folds the answers
+   in; the owner merges the validator's two pull requests; a scholar looks; Claude swaps the
+   files and switches the panel on. Steps and owners: `docs/design/own-root-table.md`.
 
 ### Later (blocked on something else first)
 

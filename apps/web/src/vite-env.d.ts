@@ -39,6 +39,12 @@ interface ImportMetaEnv {
   readonly VITE_NO_TAJWEED?: string;
 
   /**
+   * Turns the "same root" panel back on (`src/roots-in-build.ts`). Unset, every
+   * build leaves out the panel and its root files (owner, 2026-12-15).
+   */
+  readonly VITE_ROOTS?: string;
+
+  /**
    * The open live tafsir provider (`src/tafsir/quran-foundation.ts`). Set
    * `VITE_TAFSIR_QF_BASE` (the service's API base) and `VITE_TAFSIR_QF_ID` (which
    * of its 100+ tafsir editions) to turn it on; with either absent the provider

@@ -8,8 +8,11 @@ ready replacement.*
 ## The short version
 
 - **What we are building:** our own table that gives each word of the Qur'an its root (the
-  three or four letters a family of words is built on), so the "same root" panel can stay in
-  every build and the source can go private.
+  three or four letters a family of words is built on), so the "same root" panel can come back
+  in every build and the source can go private.
+- **Today (since 2026-12-15):** the panel is switched off in every build until the table is
+  checked and swapped in. [How it comes back](#the-panel-is-off-for-now-how-does-it-come-back)
+  lists the steps.
 - **Where its roots come from:** openly licensed sources only. An open grammar of the Qur'an
   splits each word into its pieces, an open analyser proposes roots, and a person who knows
   Arabic roots settles what the two cannot.
@@ -31,6 +34,53 @@ flowchart LR
   V -->|flags| H
   T --> S[Root shards in the app<br/>replace today's]
 ```
+
+## The panel is off for now: how does it come back?
+
+**2026-12-15, the owner's call:** "remove root based functionality for now and add plan to get
+the root review done, etc to re-enable the feature". So the "same root" panel is switched off
+in every build: the website, the store builds and the private pitch build. Off means no ⬡
+button, no "Same roots" line in the verse's menu, no root files in the build (2.8 MB) and none
+downloaded, and no choice between today's roots and our draft. A link that asks for the panel
+still opens its verse. The code stays; one build setting, `VITE_ROOTS=1` (`ROOTS=1` for the
+apps), puts it all back. Each step below is someone's, and each says what shows it is done.
+
+```mermaid
+flowchart TD
+  A["① Answer the 88-word blind check<br/>owner · page on port 4181"] --> B{"How many of the 60<br/>differ from the draft?"}
+  B -->|none or one| C["② Review the 1,601 words left<br/>owner, or someone who knows Arabic roots · port 4180"]
+  B -->|several| R["Fix the draft's narrowing rule, re-run the draft<br/>Claude · validator"] --> A
+  C --> D["③ Fold the answers into the table<br/>Claude · make table, validator passes"]
+  D --> E["④ Merge the validator's two pull requests<br/>owner · #1, then #2"]
+  E --> F["⑤ A scholar looks at the draft<br/>in a build made with VITE_ROOTS=1"]
+  F --> G["⑥ Swap the app's root files to our table<br/>Claude · today's files and their credit go"]
+  G --> H["⑦ Switch the panel back on<br/>Claude · VITE_ROOTS on by default, its tests run again"]
+```
+
+| Step | Whose | Done when |
+|---|---|---|
+| ① blind check | owner | all 88 answered; the page's count of differences is written here |
+| ② root review | owner or a helper | `make review` in the validator lists no word left |
+| ③ fold in | Claude | `make table` writes the table and the validator's checks pass |
+| ④ validator merges | owner | both pull requests on main |
+| ⑤ scholar's look | a scholar, arranged by the owner | their notes answered in the table |
+| ⑥ swap | Claude | the app's root files come from our table; nothing shipped reads the corpus's roots |
+| ⑦ switch on | Claude | the switch defaults to on, and every root test runs again in the local checks |
+
+<details><summary>What this switch does not change</summary>
+
+- **The corpus's credit stays, for now.** With the panel off, no corpus bytes ship. But the
+  look-alike verses that repeat word for word are still found with the corpus's spelling when
+  the app is built (only verse numbers ship). Whether that alone still owes a credit and the
+  offer of the source code is a question for the licence reader, so both stay; a credit costs
+  nothing.
+- **The review tools still work.** The review pages link to each word by its position in the
+  reader, not through the panel.
+- **Where it lives:** `apps/web/src/roots-in-build.ts` is the switch; the build leaves out
+  `assets/roots` and the draft's folder, and the apps' copy step fails if either comes along.
+  The in-browser tests about the panel skip themselves unless the build has it.
+
+</details>
 
 ## What does a word need, and what does the panel use?
 
@@ -142,7 +192,9 @@ trust the table.
    our own table (draft); the draft panel credits the open sources. The scholar looks at the
    draft alone: they do not flip between the two on a verse, and nothing is changed in the
    table because today's roots say otherwise (question ② below). What is left: step 4, the
-   scholar's look with that switch, then making the draft the only one. The files are never compared
+   scholar's look with that switch, then making the draft the only one. Since 2026-12-15 the
+   panel is off in every build, so the scholar's look needs a build made with `VITE_ROOTS=1`
+   (for example `VITE_ROOTS=1 make pitch`). The files are never compared
    with today's (question ② below).
 6. **Rebuild the letter dividing lines from an open source**, so nothing shipped reads the
    corpus. They take each word's spelling and the print-to-corpus word alignment from it today.

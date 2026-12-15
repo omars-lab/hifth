@@ -44,6 +44,10 @@ would actually see.
 
 ## Done
 
+- **2026-12-15, a change to the demo:** the "same root" panel is off in the pitch build too,
+  as in every build, until our own root table is checked (owner's call). Step 6 of the demo
+  script (2:255's roots list) is skipped until then; `VITE_ROOTS=1 make pitch` still shows it.
+  Plan: `docs/design/own-root-table.md` (`roots-panel-back-on`).
 - **Write the demo script:** done as a draft, [pitch-script.md](../skills/walk-app/pitch-script.md)
   (2026-11-09). The owner corrects it: the passages, the order, what "right" means.
 - **Tag the backlog items on that path:** done, `"pitch": true` on 7 rows; `make issues PITCH=1`

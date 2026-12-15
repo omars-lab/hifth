@@ -2612,6 +2612,33 @@
       "decided": "B",
       "by": "omar",
       "date": "2026-12-01"
+    },
+    {
+      "id": "roots-panel-off-until-own-table",
+      "question": "Should the \"same root\" panel stay in the app while our own root table is still unchecked?",
+      "status": "decided",
+      "options": [
+        {
+          "id": "A",
+          "label": "Keep it on today's roots, from the GPL grammar data, until our table is ready"
+        },
+        {
+          "id": "B",
+          "label": "Switch it off in every build, the pitch build too, until our table is checked and swapped in"
+        },
+        {
+          "id": "C",
+          "label": "Switch it off in the website and store builds only, and keep it in the pitch build"
+        }
+      ],
+      "screen": {
+        "device": "offscreen",
+        "zone": "server"
+      },
+      "doc": "docs/design/own-root-table.md",
+      "decided": "B",
+      "by": "omar",
+      "date": "2026-12-15"
     }
   ]
 }

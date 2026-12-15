@@ -144,7 +144,14 @@ require them before a merge, and put the publish job's push trigger back, sendin
 Cloudflare with a saved key. What answers it: a second developer being given write access.
 Backlog row `ci-when-others-join`.
 
-### ③ Should the public builds leave out the "same root" panel, so the source can go private? · **blocked**
+### ③ Should the public builds leave out the "same root" panel, so the source can go private? · **fixed**
+
+**Answered 2026-12-15, wider than asked:** the owner switched the panel off in every build, the
+pitch build too, until our own root table is checked and swapped in. With it off, no build ships
+the corpus's root files. The steps to bring it back are in
+[own-root-table.md](own-root-table.md#the-panel-is-off-for-now-how-does-it-come-back). The text
+below is kept as it was.
+
 
 It is the only shipped feature built from the Quranic Arabic Corpus grammar data, whose GPL
 terms are what keep the source public. No ready replacement exists, and who holds the rights
