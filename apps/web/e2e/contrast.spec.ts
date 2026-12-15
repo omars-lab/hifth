@@ -5,6 +5,7 @@ import { COACH_STORAGE_KEY } from "../src/coach";
 import { formatFailures, measureContrast } from "./contrast";
 import { contextWithout } from "./inventory";
 import { gotoLink } from "./links";
+import { ROOTS } from "./roots-in-build";
 
 /*
  * Contrast, on every surface — PLAN follow-up ⑥.
@@ -276,7 +277,8 @@ const SURFACES: readonly Surface[] = [
 test.use({ serviceWorkers: "block" });
 
 test.describe("Hifth · contrast on every surface", () => {
-  for (const surface of SURFACES) {
+  // The root lens only where the build has it (src/roots-in-build.ts).
+  for (const surface of SURFACES.filter((s) => ROOTS || s.name !== "the root lens")) {
     test(`${surface.name} clears its WCAG floor`, async ({ page, browser }) => {
       // A surface that names `missing` gets its own context with those pages
       // trimmed out; everything else runs on the shared `page` exactly as before.

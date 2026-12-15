@@ -1,6 +1,7 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { COACH_STORAGE_KEY } from "../src/coach";
 import { fakePlayer } from "./player";
+import { ROOTS, ROOTS_OFF } from "./roots-in-build";
 
 /*
  * The web app on an iPad-sized WebKit — the same engine the native shell hosts.
@@ -482,6 +483,8 @@ for (const [locale, roots, group] of [
     test.use({ viewport: { width: 1133, height: 744 }, locale });
 
     test("the open list leaves its verse in sight", async ({ page }) => {
+      // The list opened here is the roots list; the look-alike lists below hold the same without it.
+      test.skip(!ROOTS, ROOTS_OFF);
       await page.addInitScript((key) => localStorage.setItem(key, "1"), COACH_STORAGE_KEY);
       await page.goto("/#/hafs-kfqc/2:48");
       await shown(page, 7);
@@ -505,6 +508,7 @@ for (const [locale, roots, group] of [
     });
 
     test("the roots list leaves the whole of a verse too wide for the room beside it in sight", async ({ page }) => {
+      test.skip(!ROOTS, ROOTS_OFF);
       // Walking the demo's headline verse on the mini held sideways, 2026-10-12,
       // after item 90: with the page moved aside, 2:255 at the zoom a link
       // lands it at is wider than the room beside the list, and its lines'
