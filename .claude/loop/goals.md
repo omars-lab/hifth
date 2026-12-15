@@ -209,6 +209,7 @@ tool signed in, did the owner already answer). Ordered by how much work each one
 | O12 | Install Tailscale on the iPad | pitch | `walk-the-ipad-together` | Walking the iPad together |
 | O13 | Answer the open settings on the pitch path | pitch | `make issues PITCH=1` | The pitch rows that wait on a choice |
 | O14 | The rest of the launch page's "Blockers, Open" (14 items when written) | launch | on the goal page | Named there, most work freed first |
+| O15 | Answer the 88-word blind check of the draft root table: `make own-roots-sample`, or http://127.0.0.1:4181/ while it runs (added 2026-12-15) | hifth.app, launch, pitch | `root-sample-blind-check` | Step 1 of bringing the "same root" panel back (`roots-panel-back-on`): says whether the draft's 40,608 unchecked places can be trusted, and so whether the 1,601-word review (RAID T1) goes next or the draft is fixed first |
 
 ## When to stop
 

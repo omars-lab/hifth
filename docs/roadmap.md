@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-15. Running the command again writes over it.*
 
-203 open tasks: 12 now, 127 next, 64 later. 48 name a use case, 13 name only a part of the product, 142 are tied to nothing yet.
+204 open tasks: 13 now, 127 next, 64 later. 49 name a use case, 13 name only a part of the product, 142 are tied to nothing yet.
 
-155 of 203 open tasks name nobody they are for.
+155 of 204 open tasks name nobody they are for.
 
 ## Now
 
@@ -46,6 +46,12 @@ When something is off while I walk the app on my iPad, take a screenshot and hav
 After sending the app on my iPad a link from the laptop, find out from the laptop what the app then showed, as a capture named by the link and a file saying…
 
 - **feature-links-hub**: Owner's ask of 2026-11-12: links that open and test each feature of the app on the real iPad, and a page on the development hub that shows each feature with a…
+
+### find-ayahs-sharing-a-root
+
+Show me every ayah built on the same Arabic root — the other way ayahs rhyme.
+
+- **root-sample-blind-check**: The owner's step, and step 1 of bringing the "same root" panel back (roots-panel-back-on): answer the 88-word blind check of the draft root table.
 
 ### hear-when-the-mac-app-is-out
 
