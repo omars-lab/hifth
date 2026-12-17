@@ -43,6 +43,13 @@ export function readAnswer(status, body) {
   };
 }
 
+/** Why a request never got an answer, in words that tell a slow network from a missing host. */
+export function whyUnreachable(error) {
+  if (error?.name === "TimeoutError") return "TimeoutError: no answer in 20 s; check this laptop's network, then whether the project is paused";
+  const cause = error?.cause?.code ?? error?.cause?.name ?? "";
+  return `${error?.name ?? "Error"}${cause ? `, ${cause}` : ""}`;
+}
+
 async function main() {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_PUBLISHABLE_KEY;
@@ -59,7 +66,7 @@ async function main() {
       signal: AbortSignal.timeout(20000),
     });
   } catch (error) {
-    console.error(`ev=list_door_error msg="could not reach the list's project (${error.name})"`);
+    console.error(`ev=list_door_error msg="could not reach the list's project (${whyUnreachable(error)})"`);
     process.exit(2);
   }
   const { open, says } = readAnswer(res.status, await res.text());
