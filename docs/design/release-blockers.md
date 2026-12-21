@@ -160,7 +160,7 @@ The command last ran clean on 2026-11-29. What answers it: the owner looks in Xc
 Accounts, Manage Certificates) to see whether Apple still lists them, and says yes or no to
 Xcode making new ones. Backlog row `store-certificates-missing`.
 
-### ⑧ Can a fresh copy of the repository rebuild the mark places' measured input for the whole book? · **open**
+### ⑧ Can a fresh copy of the repository rebuild the mark places' measured input for the whole book? · **fixed**
 
 Found 2026-12-21 while rebuilding with the word-root data locked. The mark places are built from
 a large measured file that is not committed (74 MB; its fingerprint is). The builder's own
@@ -170,3 +170,10 @@ main checkout still holds the August file, and with it the mark places rebuild b
 The measuring step ran with the lock on and did not read the word-root data. What answers it:
 the whole-book command written into the builder's message and the slower check, and one run
 showing it gives the pinned fingerprint. Backlog row `mark-rows-whole-book-command`.
+
+**Fixed 2026-12-21.** One command, `make mark-rows`, measures every mark in the book (about 80
+minutes) and fails unless the result has the pinned fingerprint. The builder's message and the
+pin both name it. A whole-book run on a copy that never held the August file gave the pinned
+fingerprint (326,515 marks on 604 pages), and the mark places rebuilt from it are byte for byte
+the committed ones. The measuring step ends with "threshold breached" even on a good run: that
+line reports on the boxes before they are corrected, so the command judges by the fingerprint.

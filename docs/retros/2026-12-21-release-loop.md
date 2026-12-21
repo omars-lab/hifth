@@ -15,6 +15,11 @@ folded: no
 - A push whose checks all passed (24 minutes) did not reach GitHub, and my own log line still said `exit=0`. Two causes. My log wrote the exit code of the wrong command: save git's first (`rc=$?`), and call a push done only when `git ls-remote origin <branch>` shows the commit. And `scripts/push-already-checked.mjs` never recorded a pass in this worktree, because the comment server keeps two thread files changed there, so every retry ran the whole suite again. It now leaves those files out (tested).
 - `apps/web/e2e/pitch-script.spec.ts`: `card(page)` is any dialog, so a step can read the note's rows when it means the look-alike list's. A flaky step there was a real fault in the app (the note shown before the list on a link), found only by running the step five times with no retry.
 
+- `scripts/native-ios-config.test.mjs`: `readPlist` cannot read `Info-iOS.plist`, which has build-time `#if` lines; it returns nothing and says nothing. A test on that file reads it as text.
+- `packages/etl/scripts/probe-mark-ink.mjs` exits 1 on a good whole-book run (its thresholds report on the boxes before correction). Anything that calls it judges by the rows' fingerprint, as `make mark-rows` now does.
+
+- My own slip with `packages/etl/scripts/rebuild-mark-rows.mjs`: I wrote a test that runs the script with a stand-in measuring step before the script could take a stand-in. The test started the real 80-minute step three times and deleted the rows file (a copy was in scratch). Give a script its stand-in flag first, and have it refuse a flag it does not know.
+
 ## Worth copying
 - Proving "this build does not read that file" at run time: a switch that makes every reader of the file throw, then a rebuild compared byte for byte with what is committed. A trace of imports could not say, because builders import the reader for pure helpers.
 - Folding a long background rebuild's result into placeholders (`SLOW_WORDS` and the like) in the pages, so the records were written while it ran and filled in one step when it ended.

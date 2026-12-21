@@ -906,9 +906,10 @@
       "severity": "defect",
       "owner": "user",
       "blockedBy": [
-        "the Cloudflare zone dashboard"
+        "the old address being retired (retire-old-app-address)"
       ],
-      "note": "Reproduced 2026-08-06 with two curl lines against the deployed site: http:// returns 200 and the whole app in cleartext — not a redirect — and the https response carries no Strict-Transport-Security. The security half is ordinary; the half that made it a backlog row is that a service worker needs a secure context, so an http arrival hits pwa.ts:270's `if (!(\"serviceWorker\" in navigator)) return` and gets a mushaf that paints and hops correctly with no precache, no pinned juz and no offline, and nothing on screen to tell it apart from the build that has them — Loop 6b's whole promise, absent and unfalsifiable from the inside. Every offline check we own runs against localhost, which browsers treat as secure regardless of scheme, so the suite is green on a configuration that fails in the field: the same blind spot /validate's probes section is about. The fix is two toggles in the Cloudflare zone (Always Use HTTPS, then HSTS) and there is no token on this machine, nor should there be. Verified by curl returning 301 with an https location, and strict-transport-security on the https response; it will never be a gate, because it reaches the network and the deployed origin is not reproducible from a commit."
+      "note": "Reproduced 2026-08-06 with two curl lines against the deployed site: http:// returns 200 and the whole app in cleartext — not a redirect — and the https response carries no Strict-Transport-Security. The security half is ordinary; the half that made it a backlog row is that a service worker needs a secure context, so an http arrival hits pwa.ts:270's `if (!(\"serviceWorker\" in navigator)) return` and gets a mushaf that paints and hops correctly with no precache, no pinned juz and no offline, and nothing on screen to tell it apart from the build that has them — Loop 6b's whole promise, absent and unfalsifiable from the inside. Every offline check we own runs against localhost, which browsers treat as secure regardless of scheme, so the suite is green on a configuration that fails in the field: the same blind spot /validate's probes section is about. The fix is two toggles in the Cloudflare zone (Always Use HTTPS, then HSTS) and there is no token on this machine, nor should there be. Verified by curl returning 301 with an https location, and strict-transport-security on the https response; it will never be a gate, because it reaches the network and the deployed origin is not reproducible from a commit. Checked 2026-12-21 at both addresses. hifth.app, where the site and the app now live: a plain http address answers 301 to https, for the front page and for the app under /read/. Browsers also refuse plain http for any name ending in .app, because that whole ending is on their built-in https-only list, so no reader can reach the app there over http. The fault is gone at the new address. The old address still answers 200 on plain http with no Strict-Transport-Security line, as first found. Nothing is to be built for it: the old copy is being retired (retire-old-app-address), and this row closes with that.",
+      "site": true
     },
     {
       "id": "check-perf-verdict-on-device",
@@ -1720,7 +1721,8 @@
       "blockedBy": [
         "a licensing opinion"
       ],
-      "note": "adj-shards-carry-a-third-upstream asks whether a table of which page an ayah falls on carries its source's terms forward, and scopes the question to one asset tree. The dependency audit of 2026-08-16 measured the same table reaching two more shipped outputs: every one of 44,431 root-shard occurrence tuples carries a page number matching the vendored table across all 604 pages, and assets/manifest.json ships the table verbatim at 6,236 entries, byte-identical to data/pages/ayah-pages.json. So the opinion being awaited is the same opinion and only its scope is wrong — which matters because scope is what a reader of the request will answer against, and an opinion returned about one tree would have to be re-obtained for the other two. Carried separately from the original row rather than folded into it because that row is cited from track-b-native.md and from the notices gate's deferral, and widening a row other things point at changes what those pointers mean. What would answer it: the licensing opinion already requested, asked about all three outputs."
+      "note": "adj-shards-carry-a-third-upstream asks whether a table of which page an ayah falls on carries its source's terms forward, and scopes the question to one asset tree. The dependency audit of 2026-08-16 measured the same table reaching two more shipped outputs: every one of 44,431 root-shard occurrence tuples carries a page number matching the vendored table across all 604 pages, and assets/manifest.json ships the table verbatim at 6,236 entries, byte-identical to data/pages/ayah-pages.json. So the opinion being awaited is the same opinion and only its scope is wrong — which matters because scope is what a reader of the request will answer against, and an opinion returned about one tree would have to be re-obtained for the other two. Carried separately from the original row rather than folded into it because that row is cited from track-b-native.md and from the notices gate's deferral, and widening a row other things point at changes what those pointers mean. What would answer it: the licensing opinion already requested, asked about all three outputs.",
+      "launch": true
     },
     {
       "id": "notices-gate-states-a-false-fact-about-roots",
@@ -1777,7 +1779,8 @@
       "status": "open",
       "severity": "question",
       "owner": "user",
-      "note": "The structural tables this app uses — ayah counts, part and half-part starts — come from a source licensed CC BY 3.0, whose §4(a) forbids applying technological measures that restrict a recipient's exercise of the granted rights. That is the same clause family as CC BY 4.0 §2(a)(5)(B), which track-b-native.md already names as the tajweed tree's store blocker, so this source carries an exposure the repo had not counted. A metadata file under a public-domain dedication exists and is a strict superset of what is used here: 604 pages, 556 ruku, 240 quarters — which divide into the 60 half-parts the current source supplies — 30 parts, 7 manzil, 15 prostrations with their flags. No attribution, no share-alike, no technological-measures clause. This is a decision rather than a task: the numbers agree, so the choice is about trusting a compiler's dedication over a named project's stated licence, and it belongs in docs/decisions.json with its options drawn rather than being settled in a note. ADDED 2026-08-16: the research found the current source's own grant stated three ways on three surfaces that do not match — tanzil.net/docs/text_license names CC BY 3.0, tanzil.net/download/ shows the same permission text with no CC reference at all, and the notice embedded in the 2011 corpus file vendored here records CC BY-ND 3.0. The vendored metadata XML's root element says only license=\"cc-by\" with no version, which SOURCES.md:254 quotes honestly without inventing one. Not our defect, but it strengthens the case for this move: an unversioned grant restated inconsistently by its own steward is exactly the kind of thing a public-domain dedication removes, and it also means that pinning the version — which the derivation audit asked for — may not be possible from the steward's own pages."
+      "note": "The structural tables this app uses — ayah counts, part and half-part starts — come from a source licensed CC BY 3.0, whose §4(a) forbids applying technological measures that restrict a recipient's exercise of the granted rights. That is the same clause family as CC BY 4.0 §2(a)(5)(B), which track-b-native.md already names as the tajweed tree's store blocker, so this source carries an exposure the repo had not counted. A metadata file under a public-domain dedication exists and is a strict superset of what is used here: 604 pages, 556 ruku, 240 quarters — which divide into the 60 half-parts the current source supplies — 30 parts, 7 manzil, 15 prostrations with their flags. No attribution, no share-alike, no technological-measures clause. This is a decision rather than a task: the numbers agree, so the choice is about trusting a compiler's dedication over a named project's stated licence, and it belongs in docs/decisions.json with its options drawn rather than being settled in a note. ADDED 2026-08-16: the research found the current source's own grant stated three ways on three surfaces that do not match — tanzil.net/docs/text_license names CC BY 3.0, tanzil.net/download/ shows the same permission text with no CC reference at all, and the notice embedded in the 2011 corpus file vendored here records CC BY-ND 3.0. The vendored metadata XML's root element says only license=\"cc-by\" with no version, which SOURCES.md:254 quotes honestly without inventing one. Not our defect, but it strengthens the case for this move: an unversioned grant restated inconsistently by its own steward is exactly the kind of thing a public-domain dedication removes, and it also means that pinning the version — which the derivation audit asked for — may not be possible from the steward's own pages.",
+      "launch": true
     },
     {
       "id": "the-hop-could-be-computed-from-the-print",
@@ -1803,7 +1806,8 @@
       "blockedBy": [
         "a hafiz's judgement on the divergences"
       ],
-      "note": "An MIT-licensed engine ships a corpus-free core of about 34 KB that would mean vendoring no annotation data and no Quran text at all, emits the same codepoint-range shape the current source does, and models pause — which a precomputed span dataset structurally cannot, and which matters for an app whose reader stops mid-page. It agrees with the incumbent at 99.80% across all 6,236 ayahs with all 108 divergences catalogued. Two things weigh against: it was created five weeks before this audit, is at version 0.1.1 with two stars and one author, and depending on that is a real risk — largely dissolved by the fact that MIT permits vendoring the core outright. And the incumbent is worse than SOURCES.md records: its grant is one README sentence covering 'this data file', singular, while the classifier that generated it carries no licence at all, so regenerating the annotations ourselves from that project is not an available escape. Blocked on the same hafiz judgement the colouring already waits on, since the 108 divergences are exactly what a reader qualified to judge tajweed would have to rule on."
+      "note": "An MIT-licensed engine ships a corpus-free core of about 34 KB that would mean vendoring no annotation data and no Quran text at all, emits the same codepoint-range shape the current source does, and models pause — which a precomputed span dataset structurally cannot, and which matters for an app whose reader stops mid-page. It agrees with the incumbent at 99.80% across all 6,236 ayahs with all 108 divergences catalogued. Two things weigh against: it was created five weeks before this audit, is at version 0.1.1 with two stars and one author, and depending on that is a real risk — largely dissolved by the fact that MIT permits vendoring the core outright. And the incumbent is worse than SOURCES.md records: its grant is one README sentence covering 'this data file', singular, while the classifier that generated it carries no licence at all, so regenerating the annotations ourselves from that project is not an available escape. Blocked on the same hafiz judgement the colouring already waits on, since the 108 divergences are exactly what a reader qualified to judge tajweed would have to rule on.",
+      "launch": true
     },
     {
       "id": "the-page-table-has-only-one-witness",
@@ -1936,7 +1940,8 @@
         "the-transliteration-table-is-copied-into-our-code",
         "a licensing opinion"
       ],
-      "note": "Worth separating from the store question because someone may want it answered for unrelated reasons — a reader wanting to build a different mus'haf on @hifth/core, where GPL is the thing stopping them. LICENSES.md:55-57 answers it already: 'The app code is not a derivative of the corpus data — it reads the shards at runtime — so nothing here reaches our source by way of the data.' The premise was verified and holds: every asset access in apps/web/src/assets.ts is a fetch by URL, and neither apps/web/src/** nor packages/core/src/** contains a readFileSync, import or fetch targeting packages/etl/data/. The conclusion does not follow, because the content did not arrive over the boundary being guarded — somebody typed it in, by four routes ranked worst first in the design doc: the twelve verses, the Buckwalter table, the 114 romanised names, and the 318 Tanzil numbers, the last being the only one with an automated re-derivation behind it. Also not an escape from the data question: permissive code beside GPL data in one deploy is exactly the unresolved aggregation reading, where GPL-3.0 §5's aggregate paragraph protects the other parts from the covered work rather than the reverse, and the honest answer is that a static deploy of separately-fetched JSON is the paradigm aggregate under one reading and not separate-and-independent under another. Two things worth knowing before this is decided: relicensing the ETL scripts more permissively does not break the §6 corresponding-source obligation, it over-satisfies it; and file-level copyleft is the usually-skipped middle option, letting a third party embed the engine in something closed while changes to our own files still come back, which fits if the motive is 'let people use this' rather than 'let people take this'."
+      "note": "Worth separating from the store question because someone may want it answered for unrelated reasons — a reader wanting to build a different mus'haf on @hifth/core, where GPL is the thing stopping them. LICENSES.md:55-57 answers it already: 'The app code is not a derivative of the corpus data — it reads the shards at runtime — so nothing here reaches our source by way of the data.' The premise was verified and holds: every asset access in apps/web/src/assets.ts is a fetch by URL, and neither apps/web/src/** nor packages/core/src/** contains a readFileSync, import or fetch targeting packages/etl/data/. The conclusion does not follow, because the content did not arrive over the boundary being guarded — somebody typed it in, by four routes ranked worst first in the design doc: the twelve verses, the Buckwalter table, the 114 romanised names, and the 318 Tanzil numbers, the last being the only one with an automated re-derivation behind it. Also not an escape from the data question: permissive code beside GPL data in one deploy is exactly the unresolved aggregation reading, where GPL-3.0 §5's aggregate paragraph protects the other parts from the covered work rather than the reverse, and the honest answer is that a static deploy of separately-fetched JSON is the paradigm aggregate under one reading and not separate-and-independent under another. Two things worth knowing before this is decided: relicensing the ETL scripts more permissively does not break the §6 corresponding-source obligation, it over-satisfies it; and file-level copyleft is the usually-skipped middle option, letting a third party embed the engine in something closed while changes to our own files still come back, which fits if the motive is 'let people use this' rather than 'let people take this'.",
+      "launch": true
     },
     {
       "id": "how-durable-must-a-confusion-map-be",
@@ -2269,7 +2274,8 @@
       "blockedBy": [
         "Accessibility permission for the terminal"
       ],
-      "note": "Apple's UI test runner drives the Mac app through Accessibility; the terminal must be allowed once by hand. Until then make app-test-mac-ui stops with 'Timed out while enabling automation mode' and the Mac shell is covered by unit tests only."
+      "note": "Apple's UI test runner drives the Mac app through Accessibility; the terminal must be allowed once by hand. Until then make app-test-mac-ui stops with 'Timed out while enabling automation mode' and the Mac shell is covered by unit tests only.",
+      "launch": true
     },
     {
       "id": "mac-trackpad-pinch-unfelt",
@@ -2326,13 +2332,13 @@
         "file": "docs/design/native-shell.md",
         "item": "⑤"
       },
-      "status": "blocked",
+      "status": "answered",
       "severity": "question",
       "owner": "user",
       "blockedBy": [
         "the paid team signing the app (testflight-plan ③)"
       ],
-      "note": "A tapped site link opens Safari, not the shell. Universal Links need the associated-domains entitlement, which needs a paid team. Same membership the TestFlight decision waits on. Membership bought 2026-11-08; waits now on the app being signed with the paid team."
+      "note": "A tapped site link opens Safari, not the shell. Universal Links need the associated-domains entitlement, which needs a paid team. Same membership the TestFlight decision waits on. Membership bought 2026-11-08; waits now on the app being signed with the paid team. Answered 2026-12-21 by what is now built: the iPad and iPhone app asks for hifth.app links in its permissions file (held by scripts/native-ios-config.test.mjs), and hifth.app serves the file Apple reads (checked that day: it answers as JSON with one entry). Left is one look on a real device, a tapped hifth.app link opening the app, which the row hifth-app-link-file tracks."
     },
     {
       "id": "swap-to-apple-webview",
@@ -3193,7 +3199,8 @@
       "status": "open",
       "severity": "question",
       "owner": "user",
-      "note": "The owner settled the TestFlight question on own devices only (2026-10-11) and plans to move to sending the whole build to named testers once they have used the app themselves. Owed first: a licence reading by someone qualified, and the paid Apple membership. The upload steps open only when the decision record says A or B. As of 2026-10-25 every walk of the demo the agent can run is done, so this is the next step between the demo and The Study Quran team. Owner, 2026-11-08: get ready to send to testers; next are a brief for the licence reader and the owner's Apple membership. Membership bought 2026-11-08; the steps to a tester's iPad are tracked in docs/design/testflight-plan.md."
+      "note": "The owner settled the TestFlight question on own devices only (2026-10-11) and plans to move to sending the whole build to named testers once they have used the app themselves. Owed first: a licence reading by someone qualified, and the paid Apple membership. The upload steps open only when the decision record says A or B. As of 2026-10-25 every walk of the demo the agent can run is done, so this is the next step between the demo and The Study Quran team. Owner, 2026-11-08: get ready to send to testers; next are a brief for the licence reader and the owner's Apple membership. Membership bought 2026-11-08; the steps to a tester's iPad are tracked in docs/design/testflight-plan.md.",
+      "launch": true
     },
     {
       "id": "testflight-membership-active",
@@ -3281,7 +3288,8 @@
       "blockedBy": [
         "testflight-sign-with-paid-team"
       ],
-      "note": "Install on the owner's own iPhone with the paid team, the same way as the iPad."
+      "note": "Install on the owner's own iPhone with the paid team, the same way as the iPad.",
+      "launch": true
     },
     {
       "id": "recitation-plays-on-silent",
@@ -3393,10 +3401,12 @@
         "file": "docs/design/testflight-plan.md",
         "item": "④"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "question",
       "owner": "agent",
-      "note": "Archive and export settings, privacy manifest, encryption answer, a build number that counts up, and the sandbox Apple requires of a Mac build sent through TestFlight (none today); open the archive gate, keep the upload gate shut."
+      "note": "Archive and export settings, privacy manifest, encryption answer, a build number that counts up, and the sandbox Apple requires of a Mac build sent through TestFlight (none today); open the archive gate, keep the upload gate shut. Read against the release command on 2026-12-21: every part is built. Archive and export are steps 4 and 5 of `make app-release` (each refuses a build that is not the public one, and checks Apple's privacy file inside the app); the build number counts up through `make app-version`; the Mac store archive is sandboxed and signed by the team (steps 4m and 5m); the upload step stays locked behind the licence decision. The encryption answer was in both apps' settings with no test; one is added (scripts/native-ios-config.test.mjs). Its first form failed, because the iPad and iPhone settings file has build-time lines a property-list reader refuses; the test now reads the file as text.",
+      "launch": true,
+      "closedBy": "scripts/native-ios-config.test.mjs"
     },
     {
       "id": "testflight-licence-brief",
@@ -3418,7 +3428,8 @@
       "status": "open",
       "severity": "question",
       "owner": "user",
-      "note": "Send docs/design/testflight-licence-brief.md (written 2026-11-08) to a qualified reader; a yes moves native-testflight-licence to A, a no leaves B as the fallback."
+      "note": "Send docs/design/testflight-licence-brief.md (written 2026-11-08) to a qualified reader; a yes moves native-testflight-licence to A, a no leaves B as the fallback.",
+      "launch": true
     },
     {
       "id": "testflight-upload-key",
@@ -3444,7 +3455,8 @@
         "the licence reading (testflight-plan ⑥)",
         "the upload key (testflight-plan ⑦)"
       ],
-      "note": "Write the one-command upload once the decision says A and the key exists."
+      "note": "Write the one-command upload once the decision says A and the key exists.",
+      "launch": true
     },
     {
       "id": "testflight-invite-testers",
@@ -3458,7 +3470,8 @@
       "blockedBy": [
         "the first upload (testflight-plan ⑧)"
       ],
-      "note": "External tester group, email invites only, no public link; the agent drafts a short note for testers."
+      "note": "External tester group, email invites only, no public link; the agent drafts a short note for testers.",
+      "launch": true
     },
     {
       "id": "publisher-account-is-company",
@@ -6845,7 +6858,7 @@
       "status": "open",
       "severity": "risk",
       "owner": "agent",
-      "note": "make issues NOGOAL=1 lists the open rows that name no goal (141 on 2026-12-02). A ranked list across the goals cannot see them. Do, twenty or so a pass beside the pass's main task: tag each row for its goal, or leave it untagged with a note saying what it waits on. Named no goal on purpose: it is upkeep for the ranked list that serves all three goals, and tagging it would count it as a fault on each goal's path. 2026-12-21, first slice: the ten sign-in rows (the marks-copy table among them) tagged for the launch, since the launch page's Accounts line already owns that work, and the iPhone walk of the pitch tagged for the pitch. 149 rows named no goal before, 138 after. Next slice: the five older TestFlight rows and the device list, read against the release command first, because some may be finished or replaced."
+      "note": "make issues NOGOAL=1 lists the open rows that name no goal (141 on 2026-12-02). A ranked list across the goals cannot see them. Do, twenty or so a pass beside the pass's main task: tag each row for its goal, or leave it untagged with a note saying what it waits on. Named no goal on purpose: it is upkeep for the ranked list that serves all three goals, and tagging it would count it as a fault on each goal's path. 2026-12-21, first slice: the ten sign-in rows (the marks-copy table among them) tagged for the launch, since the launch page's Accounts line already owns that work, and the iPhone walk of the pitch tagged for the pitch. 149 rows named no goal before, 138 after. Next slice: the five older TestFlight rows and the device list, read against the release command first, because some may be finished or replaced. 2026-12-21, second slice: the older TestFlight, iPhone, Mac-shell and licence-question rows were read against the release command. One was already built and is closed with a test (testflight-archive-builds), one is answered by what is built (universal-links-need-paid-team), ten are tagged for the launch and one for the front page (site-answers-on-plain-http). 135 open rows named no goal before, 122 after. Left untagged on purpose in those pages: the six recitation rows (silent switch, background play, lock screen, AirPlay, Siri, HomePod), which are features for after the launch, and the performance verdict rows, which wait on a mid-range Android phone. Next slice: the sharing, iCloud and app-layout pages (10, 8 and 10 rows)."
     },
     {
       "id": "older-plans-folded-into-goals",
@@ -6877,12 +6890,13 @@
         "file": "docs/design/release-blockers.md",
         "item": "⑧"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "risk",
       "owner": "agent",
-      "note": "Found 2026-12-21. build-mark-placements.mjs reads packages/etl/out/mark-rows.line-tilt.json (gitignored, 74 MB, fingerprint in mark-boxes.pin.json). When the file is missing, its error says to run probe-mark-ink.mjs --rows-out <file>; with no other flags that probe measures a sample (40 pages, 1,200 marks) and exits 1 on its thresholds, so the rows it writes are not the whole book's. make etl-check-slow therefore passes only where the August file still is (the main checkout on this laptop). To do: find the whole-book flags (likely --pages 1-604), put them in the builder's message and in etl-check-slow, and show one run gives the pinned fingerprint. Not a licence question: the probe ran with HIFTH_NO_LICENSED_WORDS=1 and did not stop. Tagged for the launch on 2026-12-21: the release steps say to run the slow rebuild check before a store release, and that check passes only where this file is.",
+      "note": "Found 2026-12-21. build-mark-placements.mjs reads packages/etl/out/mark-rows.line-tilt.json (gitignored, 74 MB, fingerprint in mark-boxes.pin.json). When the file is missing, its error says to run probe-mark-ink.mjs --rows-out <file>; with no other flags that probe measures a sample (40 pages, 1,200 marks) and exits 1 on its thresholds, so the rows it writes are not the whole book's. make etl-check-slow therefore passes only where the August file still is (the main checkout on this laptop). To do: find the whole-book flags (likely --pages 1-604), put them in the builder's message and in etl-check-slow, and show one run gives the pinned fingerprint. Not a licence question: the probe ran with HIFTH_NO_LICENSED_WORDS=1 and did not stop. Tagged for the launch on 2026-12-21: the release steps say to run the slow rebuild check before a store release, and that check passes only where this file is. Fixed 2026-12-21: `make mark-rows` measures every mark in the book (pages 1 to 604, about 80 minutes, licensed word data locked) and fails unless the rows' fingerprint is the pinned one. The builder's message and the pin name that command, from one shared file (packages/etl/scripts/lib/mark-rows.mjs). Proof: a whole-book run on a worktree that never held the August file gave the pinned fingerprint 5442d961 (326,515 marks, 81 minutes), and the mark places rebuilt from those rows are byte for byte the committed ones. The measuring step's own exit 1 (\"threshold breached\") is its report on the boxes before they are corrected, so the command judges by the fingerprint.",
       "launch": true,
-      "useCase": "send-apple-only-the-build-we-checked"
+      "useCase": "send-apple-only-the-build-we-checked",
+      "closedBy": "packages/etl/scripts/lib/mark-rows.test.mjs"
     },
     {
       "id": "roots-panel-back-on",

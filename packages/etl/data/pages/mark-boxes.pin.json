@@ -13,7 +13,7 @@
   "rows": {
     "file": "packages/etl/out/mark-rows.line-tilt.json",
     "fingerprint": "5442d961",
-    "builtBy": "node scripts/probe-mark-ink.mjs --rows-out packages/etl/out/mark-rows.line-tilt.json"
+    "builtBy": "make mark-rows"
   },
   "authored": {
     "sources": [
@@ -66,7 +66,7 @@
     "resolved": 892,
     "unresolved": 0
   },
-  "ranOn": "2026-09-04",
+  "ranOn": "2026-12-21",
   "totals": {
     "marks": 326515,
     "ink": 325508,

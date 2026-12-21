@@ -190,13 +190,17 @@ but it uploads the build to Apple, which the licence decision does not allow yet
 ([research note](../research/2026-11-09-testflight-own-devices.md); the licence brief now asks
 about that narrower step as question 6).
 
-### ④ Make the archive build on the laptop, with the upload still locked · **open**
+### ④ Make the archive build on the laptop, with the upload still locked · **fixed**
 
 The agent's. Archive and export settings, the privacy manifest, the encryption answer, a build
 number that counts up, the Mac sandbox (the Mac build has none today; Apple's own pages require it
 only for the Mac App Store, and developer forums say TestFlight for Mac needs it too, see
 [the research note](../research/2026-11-09-testflight-own-devices.md)), and the archive gate opened while the upload gate stays shut. Noted in
 the decision record when the gate changes.
+
+**Fixed (read against the release command, 2026-12-21).** Every part is built: the archive and
+the export are steps 4 and 5 of the release command, the build number counts up, the Mac store
+archive is sandboxed, and the upload stays locked. The encryption answer is now held by a test.
 
 ### ⑤ Write the brief for the licence reader · **answered**
 
