@@ -6804,10 +6804,12 @@
         "file": "docs/design/release-blockers.md",
         "item": "④"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "risk",
       "owner": "agent",
-      "note": "The front page's numbers are counted by hand, and the pitch walk does not rewrite its own numbers table (the pitch goal page's \"Tools still to build\"). Do: one command per goal that prints the numbers its page shows, so the first step of every loop pass is one command. Named no goal on purpose: it is upkeep for the ranked list that serves all three goals, and tagging it would count it as a fault on each goal's path."
+      "note": "The front page's numbers are counted by hand, and the pitch walk does not rewrite its own numbers table (the pitch goal page's \"Tools still to build\"). Do: one command per goal that prints the numbers its page shows, so the first step of every loop pass is one command. Named no goal on purpose: it is upkeep for the ranked list that serves all three goals, and tagging it would count it as a fault on each goal's path. Built 2026-12-21: make goal-numbers counts each goal's tagged rows (not closed, ours, the owner's), reads the number the goal page shows and says when they differ (CHECK=1 fails on a difference). It is the first step of every loop pass. Left out on purpose: the demo walk writing its own count into the goal page. A machine rewriting a sentence in a table is fragile, and the walk already prints the count.",
+      "closedBy": ".claude/skills/issues/scripts/goal-numbers.test.mjs",
+      "useCase": "see-when-a-goals-count-is-behind"
     },
     {
       "id": "backlog-rows-name-a-goal",

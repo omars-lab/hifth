@@ -530,7 +530,9 @@
           "test": "still turns pages with the arrow keys the header advertises"
         }
       ],
-      "includes": ["turn-the-page"],
+      "includes": [
+        "turn-the-page"
+      ],
       "gap": "Only the desktop project ever renders a spread, and it runs one file. The rest of the suite — every aria snapshot, every golden image, the axe pass — is recorded on a phone, so a regression that only shows at desktop width has exactly these four assertions standing between it and a release. Zoom on a spread is now covered — see choose-one-page-or-two — but the frame budget is not: two mounted pages share a budget that was measured with one, which is desktop.md ④ and still blocked."
     },
     {
@@ -1045,7 +1047,9 @@
         }
       ],
       "gap": "Two holes, and the first is not closable in this repo. iOS deletes script-writable storage after seven days of no interaction, which is precisely the history this promise is about. The e2e can take the record with one CDP call and prove the map still says how old it is, but it cannot wait eight days on a real phone — that is docs/validation/ledger.json → offline-survival-8-day. Second, the marquee path is proven at the store, not through the gesture: no unit test drives a real drag, so «one look, not twelve» is asserted on `recordLook` rather than on a release over twelve ayahs. Loop 4b closed the third hole this entry used to carry: the map drew two held hizb and fifty-eight absent ones, so it was a picture of an inventory rather than of a mus'haf. It is sixty of sixty now, and the absent treatment is held by a trimmed manifest instead of by the build. A fourth is new with the press: the grid's ArrowUp/ArrowDown ask the browser how many cells fit on a row, and in jsdom every `offsetTop` is 0, so the unit suite proves the sideways walk and the browser proves the rest — the vertical step is asserted nowhere, and would degenerate to Home/End without failing a test.",
-      "includes": ["select-the-ayah-i-am-on"]
+      "includes": [
+        "select-the-ayah-i-am-on"
+      ]
     },
     {
       "id": "use-it-without-seeing-it",
@@ -2151,6 +2155,29 @@
         }
       ],
       "gap": "The upload is still run by hand from the laptop; the check only says it is owed. Building on each merge waits on the owner (hifth-app-builds-itself)."
+    },
+    {
+      "id": "see-when-a-goals-count-is-behind",
+      "actor": "maintainer",
+      "goal": "At the start of a session, see each goal's open work counted from the backlog, and be told when a goal's page still shows an older count, so the next task is picked on today's numbers.",
+      "feature": "ci-and-gates",
+      "code": [
+        {
+          "file": ".claude/skills/issues/scripts/goal-numbers.mjs",
+          "symbol": "countFor"
+        },
+        {
+          "file": ".claude/skills/issues/scripts/goal-numbers.mjs",
+          "symbol": "numberOnPage"
+        }
+      ],
+      "proof": [
+        {
+          "file": ".claude/skills/issues/scripts/goal-numbers.test.mjs",
+          "test": "a page whose number is behind is named, and --check fails on it"
+        }
+      ],
+      "gap": "Only the counts the backlog holds. A walk's steps and the live site's numbers keep their own commands, and nothing fails a commit when a page is behind; the loop runs the command first each pass."
     }
   ]
 }

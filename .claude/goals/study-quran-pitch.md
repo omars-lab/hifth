@@ -88,7 +88,7 @@ The steps below are the ones no single row holds.
 
 | What | Tool to make or change | Why |
 |---|---|---|
-| **The numbers kept up to date** | A step at the end of the pitch walk that rewrites "The current numbers" table under Measuring Success | The trend is the point; a table nobody updates is worse than none |
+| **The walk's own count written into the table** | A step at the end of the pitch walk that rewrites its rows of "The current numbers" | Since 2026-12-21 `make goal-numbers` counts the open faults and says when this page is behind. The walk still prints its count for a person to write in |
 | **A reminder at the start of a session** | A SessionStart hook that prints this goal's current numbers and asks, with AskUserQuestion, if the session's planned work is on the pitch path | Stops the drift into setup work that this page was written to catch |
 | **A goals skill, if this pattern sticks** | A small skill that reads `.claude/goals/`, says which goal is current, and shows its numbers | Only once there is a second goal; until then this page and the README are enough |
 
@@ -147,6 +147,7 @@ already; some still have to be built, and building them is part of the goal.
 | Walk the demo | `walk-app` skill, `make drive` | Walks the app page by page in each device and saves a picture of each step; its checklist grows with every fault found |
 | Run the pitch build | `run-app` skill (web), `native-shell` skill (`make app-run-ipad`, `make app-shot`) | Opens the real app, in the browser or the iPad simulator, at a given page |
 | Put it on the iPad | `make app-release-ipad DEVICE=…` (`native-shell`, `crash-logs`, `app-setup` skills) | Runs the verse-touch test on the iPad's own OS in the simulator, signs with the paid team, installs, then opens the app watched and fails on a new crash report. `make app-crash-logs DEVICE=…` says what stopped the app if it closes |
+| Count the open faults, and see if this page is behind | `make goal-numbers` (the `issues` skill) | Counts the rows tagged for the pitch and says when the number above differs |
 | Track the faults | `issues` skill, `docs/issues.json`, `make issues`, `make backlog`, `make board` | One row per fault, rendered into the backlog page and the project board |
 | Fix with a test | `testing` skill | Every fault found on the walk gets a test that would catch it coming back |
 | Checks only a person can do | `manual-testing` skill | Parks the by-hand checks for the owner; each answer becomes a test |

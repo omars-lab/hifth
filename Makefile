@@ -710,6 +710,10 @@ use-cases-doc: ## Re-render docs/use-cases.md (the mermaid map) from docs/use-ca
 goals: ## Check every goal page in .claude/goals/ follows the outline (# Tasks with ## Done and ## Open, then # Measuring Success), and the README lists each one
 	@node scripts/gate-goals.mjs
 
+.PHONY: goal-numbers
+goal-numbers: ## Each goal's numbers counted from the backlog, and whether its goal page still shows the same count (JSON=1 for JSON, CHECK=1 to fail when a page is behind)
+	@node .claude/skills/issues/scripts/goal-numbers.mjs $(if $(JSON),--json) $(if $(CHECK),--check)
+
 .PHONY: issues
 issues: ## What is still open, worst first:  make issues  ·  make issues ID=<id>  ·  PITCH=1, LAUNCH=1 or SITE=1 for one goal's items  ·  NOGOAL=1 for rows naming none
 	@# docs/issues.json is the source, and it is an index: no titles, no

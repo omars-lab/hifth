@@ -67,6 +67,9 @@ command that fails or cannot run is written down as "could not run", never as a 
 - **Every pass (seconds):** `make issues PITCH=1`, `make issues LAUNCH=1`, `make issues SITE=1`
   (one goal's open rows each), `make issues NOGOAL=1` (open rows that name no goal), `make goals`,
   `pnpm gate:decisions`.
+- **First of all, since 2026-12-21:** `make goal-numbers`. It prints each goal's count from the
+  backlog and says when a goal page shows a different number, so a page that has fallen behind
+  is corrected before any task is picked.
 - **The goal this pass worked on:** the commands in its table that measure what the pass changed.
 - **The slow ones** (the pitch walk, the feature check, the release run, the restore check,
   start-up time, the full push checks): only when what they measure changed, or when the last
@@ -130,7 +133,7 @@ A launch pass follows `.claude/loop-prompts/operational-readiness.md` for its st
 | The daily clean-up, tried here | `make hifth-app-tidy-try SUPABASE_WORKDIR=<dir>` | runs clean |
 | The five "done looks like" lines | by hand today, from the goal page | 5 of 5 |
 
-There is no single command that counts this goal. Building one is task 8 in "Free to build now".
+`make goal-numbers` counts this goal's rows (since 2026-12-21).
 
 </details>
 
@@ -232,7 +235,6 @@ same commit that writes its line in `docs/tasks/done.md`.
 | # | Task | Goal | Backlog row | Done when |
 |---|---|---|---|---|
 | 7 | **Read the slant of the notes on the pages one turn either side of each of the six passages** against the print. Private build only: nothing of the book goes in a commit. | pitch | `pitch-commentary-differs-from-print` | No such page is unread |
-| 8 | **One command per goal that prints its numbers** (the pitch walk rewrites its own table; the front page's numbers stop being counted by hand). | pitch, hifth.app | `goal-numbers-by-command` | Step 1 of a pass is one command per goal |
 | 9 | **A slice per pass, beside the main task, never the whole pass:** give twenty or so open backlog rows a goal (`make issues NOGOAL=1`), and fold one older plan from `.claude/plans/` into the goal pages. | all three | `backlog-rows-name-a-goal`, `older-plans-folded-into-goals` | The no-goal count falls each pass |
 
 Taken off this table on 2026-12-21, the day it was written, because both were already built

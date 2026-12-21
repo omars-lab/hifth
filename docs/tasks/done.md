@@ -14,6 +14,7 @@ commit or design-doc item for the actual reasoning.
 - **2026-12-21, `store-build-licensed-data-inventory` (launch):** listed what in a store build comes from the licensed word-root data: only the root lists, which the store copy leaves out. One switch stops every reader of that file; all shipped folders rebuild byte for byte with it on; `make etl-check` (every push) and `make etl-check-slow` (before a release) hold it; the sources check refuses a new folder no locked rebuild covers. Commit 035ee0b7 on `loop-pass-18`.
 - **2026-12-21, `lookalikes-without-licensed-data` (launch):** found already true since 2026-09-26 (the look-alike links are found in the print's own words); the plan had it wrong. Closed with the proof above, same commit.
 - **2026-12-21, the licence choice drawn for the owner** (`store-upload-licence-choice`, still open, waiting-list D7): `docs/design/store-upload-licence-choice.md` with two pictures.
+- **2026-12-21, `goal-numbers-by-command`:** `make goal-numbers` counts each goal's backlog rows and says when a goal page shows a different number; it is now the first step of every loop pass. On `loop-pass-19`.
 - **2026-12-21, the shared "prepare for release" skill** built and pushed to the plugin repo (branch `prepare-for-release`, commits b86ab7fd and 102b9dc6); its merge is the owner's (waiting-list T6).
 
 **Done:** task numbers are this session's own; match by title.

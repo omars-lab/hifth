@@ -413,7 +413,7 @@ loop page (`.claude/loop/goals.md`, "Yours: one batch").
 
 | Measure | What it is | Where it lives |
 |---|---|---|
-| **Launch blockers open** | Backlog rows tagged for the launch that would stop an upload or a review. Goes to zero. | `make issues LAUNCH=1` (rows with `"launch": true` in `docs/issues.json`) |
+| **Launch blockers open** | Backlog rows tagged for the launch that would stop an upload or a review. Goes to zero. | `make issues LAUNCH=1` (rows with `"launch": true` in `docs/issues.json`); `make goal-numbers` counts them and says when this page is behind |
 | **Owner steps waiting** | Things only the owner can do (emails, sign-in choices, store forms). | The "Blockers, Open" list above |
 | **Days since a restore was practised** | A backup put back into a scratch database and its rows counted. Under 30. | This page |
 | **Days since the release command ran clean** | Version bump to a built, checked archive, upload still locked. Under 14. | This page |
