@@ -235,7 +235,6 @@ same commit that writes its line in `docs/tasks/done.md`.
 | 1 | **List what in a store build still comes from the licensed word-root data.** A test that makes the store copy and fails if any such file is in it, like the one that refuses root files. | launch | `store-build-licensed-data-inventory` | The test passes, or names the files |
 | 2 | **Find the verses that repeat word for word from the print's own spelling**, and make the build fail if the licensed data is read. Checked by its own tests, never by comparing with the licensed data's results. | launch | `lookalikes-without-licensed-data` | The look-alike tests pass with the licensed data absent |
 | 3 | **Draw the licence choice for the owner:** release without the roots panel, or wait for the permission. After 1 and 2. | launch | `store-upload-licence-choice` | A decision row and a waiting-list row exist |
-| 4 | **Run the release command clean** (`make app-release KEEP_VERSION=1`; the upload stays locked). 22 days since the last on 2026-12-21; the target is under 14. | launch | the launch page's numbers | The page's number is 0 |
 | 5 | **Keep what the owner sees on an iPad walk** (a screenshot, where they were, a note; pulled to the laptop as a gallery). Build slice 1 of `.claude/plans/walk-feedback-capture.md`. | pitch | `walk-feedback-capture` | `make walk-pull` and `make walk-gallery` pass their simulator test |
 | 6 | **Check and merge the accessibility scan that is already built** on `axe-remaining-screens` (worktree `../hifth-rings`): bring it up to main, run its checks, merge. Do not rebuild it. Then a rough build of the larger-text options for the owner to try. | launch | `a11y-axe-remaining-screens`, `a11y-larger-text` | The scan runs in the local checks; the options are live on a decision page |
 | 7 | **Read the slant of the notes on the pages one turn either side of each of the six passages** against the print. Private build only: nothing of the book goes in a commit. | pitch | `pitch-commentary-differs-from-print` | No such page is unread |
@@ -265,6 +264,7 @@ runs once. A finished row is deleted here once its goal page says so.
 | O3 | **Switch sign-in on at hifth.app**, with its small steps: Apple's notice address, the invite codes, the privacy draft's questions, yes or no to the marks-copy table, Apple's logo artwork. | launch | `launch-sign-in`, `launch-account-deletion` | Sign-in and account deletion can close; then the website's sign-in |
 | O4 | **Three test sign-ups** (a Gmail "+" address, Outlook, iCloud Hide My Email), each ended with its leave link; then **Google Postmaster Tools** (waiting-list rows T3, T2). | hifth.app | `notify-mail-lands-in-junk` | The front page's last "done" line; then its one-week count to done |
 | O5 | **App Store Connect:** add the Mac to the app's record; save the vendor number; the three store answers (EU trader, price, copyright line); the Arabic store name and a native reader's read of the Arabic listing. | launch | `launch-mac-sandbox`, `launch-mac-links-and-sign-in`, `launch-store-answers` | Apple's check of the Mac package; the download numbers; the listing |
+| O5a | **Look in Xcode for the two App Store certificates, and say yes or no to new ones** (Settings, Accounts, Manage Certificates). Found 2026-12-21: this laptop's keychain no longer holds the App Store certificate or the Mac installer one, so the release command stops at its first step. | launch | `store-certificates-missing` | Signing for the store, Apple's own check, and the release command running clean again (22 days on 2026-12-21; the target is under 14) |
 | O6 | **The 88-word blind check** (`make own-roots-sample`), then the 1,601-word root review (waiting-list row T1), then merge the root validator's two pull requests. | all three | `root-sample-blind-check`, `own-root-table`, `roots-panel-back-on` | The "same root" panel comes back, and demo step 6 with it |
 | O7 | **Database:** reset the owner password and stop saving it, turn on two-step sign-in, switch off the old keys. | launch | `database-tool-logins-owner-steps` | One leaked password can no longer read the list |
 | O8 | **Decisions waiting:** a public repo for each release's source (waiting-list row D2); whether the website keeps streaming the recitation; larger text; the faint tajweed marks; developer keys; the open settings on the pitch path; may the validator compare root totals (D4); the lawyer's read of the licence. | all three | `laptop-publish`, `launch-website-recitation`, `a11y-larger-text`, `launch-dev-key-in-app`, `launch-dev-key-on-site`, `root-validator-corpus-totals`, `gpl-and-the-app-store`; `pnpm gate:decisions` lists the rest | Each frees its own build |
@@ -341,6 +341,86 @@ account ids and addresses stay out of files and chat.
 
 </details>
 
+## How a task closes (added 2026-12-21)
+
+Each pass opens one session task for the work it takes on. It closes in this order:
+
+1. **Find the evidence:** the commit, the pull request, and the check that ran with what it
+   printed. No evidence, not closed: the task stays open and the pass log says why.
+2. **Write the record:** a dated line with the commit in `docs/tasks/done.md`, in the task's own
+   words; the goal page's "Done"; the backlog row's status and its question's heading.
+3. **Take it off every open list:** this page's tables, the goal page's "Open", the waiting list
+   (`raid.py done` or `decide`).
+4. **Then** mark the task completed, and delete it once the record is merged. Record first,
+   delete second; the `task-management-manager:archive-tasks` skill does steps 2 to 4.
+5. **A task that waits on the owner is never closed as done.** It stays open with "Waits on the
+   owner: …" in its description, and has a row in `docs/raid.md`.
+
+Check: `make goals`, `pnpm gate:issues` and `make raid` all pass after the records.
+
+## What the loop does without asking, and what needs the owner (added 2026-12-21)
+
+The project's `CLAUDE.md` and the list "Never without the owner's yes in the chat" above hold the
+rules. This table adds only the answers the loop kept asking for.
+
+| The loop does it without asking | Since, and from where |
+|---|---|
+| Merge its own pull request in this repo when its checks pass (`gh pr merge --merge`), then start the next branch off fresh main in the same worktree | 2026-09: the owner's standing merge approval for hifth |
+| Upload the design pages after a merge that touches `docs/` (`make design-site-publish` from main) | 2026-12-09: the "Every design is public" rule in `CLAUDE.md` |
+| Rebuild the app in the simulator and walk it; run every reading-only live check (`make live-check`, `make hifth-app-list-door`, `make hifth-app-backup-status`) | 2026-10-07 (walks) and 2026-12-05 (checks): both only read |
+| Move a low-urgency task to the backlog and delete it from the lists | 2026-12-15: the owner's words, quoted in "Keeping the task list on the goal" |
+| Add a row to the waiting list, and record an answer the owner gave in the chat | 2026-12-10: "Keep the RAID log current" in `CLAUDE.md` |
+| Spend a few cents of model or machine time on a check that settles a question | The global rule "Spend is not the gate; ROI is" |
+
+| It needs the owner | Since, and from where |
+|---|---|
+| Everything on "Never without the owner's yes in the chat" | this page, 2026-12-02 |
+| Merging in the validator's repo or the shared plugin repo | 2026-12: the safety check refused the validator merge twice; the merge approval names hifth only |
+| A change to the live database's settings, or a restart of it | 2026-12: the safety check refuses it even with a yes in the chat; the owner runs that step |
+| Saving or replacing a secret | 2026-11-13: `CLAUDE.md`, "Saved secrets go through make only" |
+| Rewording or cutting a rule on this page or in a skill | The global rule on changing instructions: tested first, or asked |
+
+## Before the first pass: check what could halt it (added 2026-12-21)
+
+Run these once at a fresh start, after "Starting in a new session". A fail the loop can mend, it
+mends. Any other fail joins the one batch for the owner, with the work it holds up, and the
+loop takes a task that does not need it.
+
+| # | Check | Command | A pass prints | On a fail |
+|---|---|---|---|---|
+| 1 | Node is new enough and the label tool is on the path | `node -v` and `intent status` | `v22` or newer; the branch's task | Set the path as step 3 of "Starting in a new session" says |
+| 2 | GitHub is signed in | `gh auth status` | "Logged in" | The owner runs `gh auth login` in their own terminal |
+| 3 | The saved keys are whole and each Cloudflare key still works | `make env-check` and `make cf-tokens` | names, shapes and days left; no values | The `secrets` skill; renewing a key is the owner's |
+| 4 | This laptop can release | `make app-release-setup` | "ok" on each line | Each "missing" line names its page; a new certificate is the owner's yes |
+| 5 | The live site's list and database answer | `make live-check` | exit 0 | Rerun once (a slow network fails it); then the `manage-database` skill |
+| 6 | Who else is working here | `git worktree list` and `ListAgents` | the worktrees in "Where each open task lives" | Hand the task to the session already on it; never edit its worktree |
+| 7 | What already waits on the owner | `make raid` | the open rows | Do not ask a row again; add `raid.py asked` if it comes up |
+| 8 | The iPad is on the cable (only for a pass that needs it) | `xcrun devicectl list devices` | the iPad, "connected" | Take a task that needs no device; the iPad sitting is on the owner's list |
+| 9 | The page-comments server and the watcher (only when a pass edits a served page) | `.page-comments/run serve` | the port it serves on | Start it in the background; stop it when the pass ends |
+
+What past sessions show (read 2026-12-21 from the last two loop sessions' logs, counts only): the
+owner was asked a question 9 times in each; 19 commands were refused for reaching outside the
+worktree; 14 were stopped by a hook. So: keep every command inside the worktree and its
+scratch folder, read a hook's message and fix the habit it names, and hold questions for the
+one batch.
+
+<details>
+<summary>What the shared loop checker still flags on this page (2026-12-21), left for the owner</summary>
+
+The loop plugin's checker lists 10 points. None was changed, because each is a rename or a new
+rule, and those are the owner's call.
+
+- **Six are a different heading for a section this page has:** the numbers ("How to count" and
+  each goal page's "Measuring Success"), one pass's steps ("The short version"), the task rows
+  ("The open tasks"), the never list (folded under "Starting in a new session"), the
+  everything-blocked stop rule (rule 2), and the commit line (this repo's commits end with
+  `Intent-` lines, not a `Loop-Round:` line).
+- **Four are real gaps, each a new rule to choose:** a cap on the number of passes; a line that
+  the owner saying stop ends the loop; who reviews the loop's work and how often; and which
+  files a pass may never change (the counting commands, the stop rules).
+
+</details>
+
 ## The prompt
 
 > Continue Hifth's goals loop, following `.claude/loop/goals.md` (its "Starting in a new
@@ -350,7 +430,8 @@ account ids and addresses stay out of files and chat.
 > (`make backlog`) and leaves both lists (use `loop-manager:prioritize-tasks` for it when that
 > skill is installed); follow "Rules added 2026-12-21" (weeks first, a running check never
 > stops the pass, records ride on the feature's branch, check a blocker's reason is still
-> true); then run the quick counts in "How to
+> true); close each task as "How a task closes" says, and do not
+> ask what "What the loop does without asking" already answers; then run the quick counts in "How to
 > count", plus the commands for the goal the last pass touched, and write them, with today's
 > date, into that goal page's numbers table; run a slow count only when what it measures
 > changed or its last reading is too old. Edit this page and the pass log only in the

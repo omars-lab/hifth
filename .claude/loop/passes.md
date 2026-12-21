@@ -7,4 +7,5 @@ record is the dated blocks in `docs/tasks/done.md`.
 
 ```
 2026-12-21 pass=18 goal=all task=recount-and-rank minutes=120 moved="launch page counted (20 on 2026-11-29 -> 28 today, rows added); front page 4 of 5 unchanged; pitch faults 12 -> 14 (roots rows joined)" closed=0 used=yes
+2026-12-21 pass=19 goal=launch task=release-command minutes=15 moved="none: stopped at step 1, the two App Store certificates are gone from the keychain (store-certificates-missing)" closed=0 used=yes
 ```

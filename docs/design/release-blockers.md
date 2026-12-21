@@ -103,3 +103,12 @@ pass. Backlog row `backlog-rows-name-a-goal`.
 The older plans (the launch, sign-in, the front page, November's open-work list) may hold work
 no goal page names. What answers it: each plan read once, what is missing added, and the plan's
 first line saying it has been folded in. Backlog row `older-plans-folded-into-goals`.
+
+### ⑦ Why are the two App Store certificates gone from this laptop's keychain? · **open**
+
+Found 2026-12-21 by running the release command: it stops at its first step, because the
+keychain holds the development certificate only. The App Store certificate (made 2026-11-16)
+and the Mac installer certificate (made 2026-11-17) are not there, with or without their keys.
+The command last ran clean on 2026-11-29. What answers it: the owner looks in Xcode (Settings,
+Accounts, Manage Certificates) to see whether Apple still lists them, and says yes or no to
+Xcode making new ones. Backlog row `store-certificates-missing`.

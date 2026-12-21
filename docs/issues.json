@@ -6767,7 +6767,8 @@
       "severity": "risk",
       "owner": "agent",
       "launch": true,
-      "note": "Found 2026-12-21 while ranking the release blockers. The upload to Apple is locked because the store build carried data made from the Quranic Arabic Corpus (gpl-and-the-app-store). Since 2026-12-15 the \"same root\" panel is off and its files no longer ship. Nobody has listed what else in a store build comes from that data. Do: a test that makes the store copy and fails if any file in it was made from that data, like the test that already refuses root files. Its list decides whether lookalikes-without-licensed-data is the only work left before the owner's choice (store-upload-licence-choice)."
+      "note": "Found 2026-12-21 while ranking the release blockers. The upload to Apple is locked because the store build carried data made from the Quranic Arabic Corpus (gpl-and-the-app-store). Since 2026-12-15 the \"same root\" panel is off and its files no longer ship. Nobody has listed what else in a store build comes from that data. Do: a test that makes the store copy and fails if any file in it was made from that data, like the test that already refuses root files. Its list decides whether lookalikes-without-licensed-data is the only work left before the owner's choice (store-upload-licence-choice).",
+      "useCase": "send-apple-only-the-build-we-checked"
     },
     {
       "id": "lookalikes-without-licensed-data",
@@ -6779,7 +6780,8 @@
       "severity": "risk",
       "owner": "agent",
       "launch": true,
-      "note": "The build step that finds verses repeating word for word reads the Quranic Arabic Corpus's spelling; only verse numbers ship (own-root-table.md, \"What this switch does not change\"). Do: read the print's own spelling instead, as the letter dividing lines have since 2026-12-10 (letter-lines-licence-ruling), and make the build fail if the corpus is read. Checked by its own tests, never by comparing results with the corpus's (the open question root-validator-corpus-totals covers comparing). After store-build-licensed-data-inventory."
+      "note": "The build step that finds verses repeating word for word reads the Quranic Arabic Corpus's spelling; only verse numbers ship (own-root-table.md, \"What this switch does not change\"). Do: read the print's own spelling instead, as the letter dividing lines have since 2026-12-10 (letter-lines-licence-ruling), and make the build fail if the corpus is read. Checked by its own tests, never by comparing results with the corpus's (the open question root-validator-corpus-totals covers comparing). After store-build-licensed-data-inventory.",
+      "useCase": "send-apple-only-the-build-we-checked"
     },
     {
       "id": "store-upload-licence-choice",
@@ -6791,7 +6793,8 @@
       "severity": "question",
       "owner": "user",
       "launch": true,
-      "note": "The owner's choice, once store-build-licensed-data-inventory and lookalikes-without-licensed-data are answered: release to the App Store without the \"same root\" panel now, or wait for the written permission (launch-corpus-permission). Claude draws it as a decision page first: what a reader loses, what a release now gains, and what the licence reader should still be asked. No upload happens before the owner's yes."
+      "note": "The owner's choice, once store-build-licensed-data-inventory and lookalikes-without-licensed-data are answered: release to the App Store without the \"same root\" panel now, or wait for the written permission (launch-corpus-permission). Claude draws it as a decision page first: what a reader loses, what a release now gains, and what the licence reader should still be asked. No upload happens before the owner's yes.",
+      "useCase": "send-apple-only-the-build-we-checked"
     },
     {
       "id": "goal-numbers-by-command",
@@ -6825,6 +6828,19 @@
       "severity": "risk",
       "owner": "agent",
       "note": "The older plans in .claude/plans (the launch plan, the sign-in build, the hifth.app site, November's open-work list, the commit labels, the calendar) may hold work no goal page or backlog row names. Do: read each once, add what is missing, and say on the plan's first line that it has been folded in. Named no goal on purpose: it is upkeep for the ranked list that serves all three goals, and tagging it would count it as a fault on each goal's path."
+    },
+    {
+      "id": "store-certificates-missing",
+      "source": {
+        "file": "docs/design/release-blockers.md",
+        "item": "⑦"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "user",
+      "launch": true,
+      "useCase": "send-apple-only-the-build-we-checked",
+      "note": "Found 2026-12-21: make app-release KEEP_VERSION=1 stops at step 1 of 5 (the setup check) with \"missing: App Store certificate\". The login keychain holds one valid signing identity, the development one. No Apple Distribution certificate and no Mac installer certificate is in any keychain, with or without a key (counted by name; no ids printed). Both were made in November on the owner's yes, and the release command ran clean on 2026-11-29, so they have gone since. Not known why. The archive step can still run; signing for the store, Apple's own check and the upload cannot. A new signing certificate is on the list of things never done without the owner's yes. The owner's step: in Xcode, Settings, Accounts, Manage Certificates, see whether Apple still lists the two; then say yes or no to Xcode making new ones on the next make app-export (waiting-list row). Until then the launch page's \"days since the release command ran clean\" cannot return to 0."
     },
     {
       "id": "roots-panel-back-on",

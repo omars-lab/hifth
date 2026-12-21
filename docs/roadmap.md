@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-21. Running the command again writes over it.*
 
-210 open tasks: 13 now, 133 next, 64 later. 49 name a use case, 13 name only a part of the product, 148 are tied to nothing yet.
+211 open tasks: 13 now, 134 next, 64 later. 53 name a use case, 13 name only a part of the product, 145 are tied to nothing yet.
 
-161 of 210 open tasks name nobody they are for.
+158 of 211 open tasks name nobody they are for.
 
 ## Now
 
@@ -143,6 +143,16 @@ Before publishing, know the GPL source offer resolves for a stranger — not jus
 - **laptop-publish**: Owner, 2026-11-17: the site publishes from this laptop, and the repo goes private once nothing would break.
 - **letter-lines-licence-ruling**: 2026-12-09, from the grammar-data research: the letter dividing lines ship as lines only, but the build reads the corpus's spelling to know how many letters to…
 
+### send-apple-only-the-build-we-checked
+
+Sign and send to Apple only the archive the release command made and checked, so a build made by hand, an older one, or one changed after its checks never…
+
+- **store-build-licensed-data-inventory**: Found 2026-12-21 while ranking the release blockers.
+- **lookalikes-without-licensed-data**: The build step that finds verses repeating word for word reads the Quranic Arabic Corpus's spelling; only verse numbers ship (own-root-table.md, "What this…
+- **store-upload-licence-choice**: The owner's choice, once store-build-licensed-data-inventory and lookalikes-without-licensed-data are answered: release to the App Store without the "same…
+- **store-certificates-missing**: Found 2026-12-21: make app-release KEEP_VERSION=1 stops at step 1 of 5 (the setup check) with "missing: App Store certificate".
+- **launch-mac-sandbox**: Half done 2026-11-17, the half that runs on this laptop.
+
 ### find-ayahs-sharing-a-root
 
 Show me every ayah built on the same Arabic root — the other way ayahs rhyme.
@@ -183,12 +193,6 @@ Tell me whose mushaf this is and under what terms, without making me hunt for it
 - **launch-artwork-font-or-drawings**: Found 2026-11-17 by the checker on the terms research.
 - **page-copy-moves-words**: Found 2026-11-17 by the check behind ㊺.
 - **launch-website-recitation**: Quran.com's terms (personal use only) reach the website too.
-
-### send-apple-only-the-build-we-checked
-
-Sign and send to Apple only the archive the release command made and checked, so a build made by hand, an older one, or one changed after its checks never…
-
-- **launch-mac-sandbox**: Half done 2026-11-17, the half that runs on this laptop.
 
 ### open-a-link-someone-sent-me
 
@@ -255,7 +259,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 
 - **layout-where-losing-options-go**: Most of the 47 groups of settings are options that lost a choice and were kept as a switch, by the owner's rule.
 
-### Tied to nothing yet (89)
+### Tied to nothing yet (86)
 
 - **does-a-real-fore-edge-stack-vary**: Curiosity, not a blocker — SS4.6 fixes it constant here regardless. But if the reference does vary it, that is a design it got wrong for a memoriser.
 - **check-perf-verdict-on-device**
@@ -325,9 +329,6 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **word-stack-test-tap-read-as-hold**: Found as a flaky Firefox check (2026-12-02, 2 to 7 in 50 with no second tries): the test's second tap on the lit verse sometimes opened the press-and-hold menu…
 - **cloudflare-settings-only-in-one-folder**: Found 2026-11-13: the Cloudflare settings file and its key were made in the walk worktree, so the main folder only has the encrypted copy.
 - **comment-bar-covers-bottom-row-on-phone-width**: On the dev server at phone width the comment tool's bar lies over the bottom of the app, so a bottom row of icons cannot be pressed until the bar is hidden.
-- **store-build-licensed-data-inventory**: Found 2026-12-21 while ranking the release blockers.
-- **lookalikes-without-licensed-data**: The build step that finds verses repeating word for word reads the Quranic Arabic Corpus's spelling; only verse numbers ship (own-root-table.md, "What this…
-- **store-upload-licence-choice**: The owner's choice, once store-build-licensed-data-inventory and lookalikes-without-licensed-data are answered: release to the App Store without the "same…
 - **goal-numbers-by-command**: The front page's numbers are counted by hand, and the pitch walk does not rewrite its own numbers table (the pitch goal page's "Tools still to build").
 - **backlog-rows-name-a-goal**: make issues NOGOAL=1 lists the open rows that name no goal (141 on 2026-12-02).
 - **older-plans-folded-into-goals**: The older plans in .claude/plans (the launch plan, the sign-in build, the hifth.app site, November's open-work list, the commit labels, the calendar) may hold…
