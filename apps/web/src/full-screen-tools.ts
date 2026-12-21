@@ -52,6 +52,29 @@ export function rememberFullScreenTools(choice: FullScreenTools): void {
   }
 }
 
+/**
+ * Where the pointer last was, in the window. A browser tells a page where the
+ * pointer is only when it moves. So tools hidden at the edge could not know of
+ * a pointer already resting there when full screen began, and stayed away until
+ * the hand moved again (found 2026-12-21). Two numbers per move, kept from the
+ * page's start, let them look.
+ */
+let lastPointer: { x: number; y: number } | null = null;
+if (typeof window !== "undefined") {
+  window.addEventListener(
+    "pointermove",
+    (e) => {
+      lastPointer = { x: e.clientX, y: e.clientY };
+    },
+    { capture: true, passive: true },
+  );
+}
+
+/** Where the pointer last was, or null when it has not moved over the page yet. */
+export function lastPointerAt(): { x: number; y: number } | null {
+  return lastPointer;
+}
+
 /** How close to the window's edge, in pixels, the pointer brings hidden tools back. */
 export const EDGE_REACH = 24;
 

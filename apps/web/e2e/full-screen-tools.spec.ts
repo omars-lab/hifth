@@ -108,6 +108,24 @@ test("with the tools hidden at the edge, they come back while the pointer rests 
   await expect(tools(page)).not.toBeInViewport();
 });
 
+// Found 2026-12-21, from the test above passing only on a second try now and then. The tools
+// came back only on a pointer move seen after full screen was fully set up. A pointer already
+// resting at that side sent no move, so the tools stayed away until the hand moved again; and
+// a move in the instant before the set-up finished was lost the same way.
+test("with the tools hidden at the edge, a pointer already resting at that side when full screen begins brings them back", async ({ page }) => {
+  await page.addInitScript(({ key, value }) => localStorage.setItem(key, value), { key: FULL_SCREEN_TOOLS_KEY, value: "edge" });
+  await page.goto("/#/hafs-kfqc/p7");
+  await expect(page.locator('svg[aria-labelledby="page-label-7"]')).toBeVisible();
+  const size = page.viewportSize()!;
+  await page.mouse.move(size.width - 4, size.height / 2);
+  await page.keyboard.press("KeyF");
+  await expect(page.locator("[data-full]")).toHaveCount(1);
+  await expect(tools(page)).toBeInViewport({ ratio: 1 });
+  // And they still go when the pointer leaves.
+  await page.mouse.move(size.width / 2, size.height / 2);
+  await expect(tools(page)).not.toBeInViewport();
+});
+
 test("with the dock, the tools are small until the pointer is on them, then open out", async ({ page }) => {
   test.slow();
   await openInFullScreen(page, "dock");

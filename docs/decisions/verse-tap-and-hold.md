@@ -133,3 +133,19 @@ can act on, so it is moved out of the way while reading, not dismissed. Looked a
 phone-sized window: the page now starts near the top of the screen instead of under the notice.
 Tested on the iPhone run in `apps/web/e2e/touch-full-screen.spec.ts` ("full screen folds the
 install notice away"), watched failing first.
+
+### ③ With the tools hidden at the edge, do they come back for a pointer that is already resting there? · **fixed**
+
+Found 2026-12-21, from a browser test that passed only on a second try. A browser tells a page
+where the pointer is only when it moves. The hidden tools listened for a move, so a pointer
+already resting at their side when full screen began brought nothing back until the hand moved
+again. A move in the instant before full screen finished setting up was lost the same way, which
+is what the test met about one run in fifteen.
+
+The app now remembers where the pointer last was, and the hidden tools look there as full screen
+begins.
+
+**Proof:** a browser test rests the pointer at the edge, then enters full screen, and expects the
+tools. It was seen failing first. With the older test beside it, 60 runs of 60 passed with no
+second try.
+
