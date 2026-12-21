@@ -82,3 +82,20 @@ again after a moment.
 
 **Next step:** slice 1, the picture, where you were, the note and the trail. The way this check
 was run is now the guided-check skill.
+
+### ③ Does a link that asks for a verse's look-alikes show the list straight away? · **fixed**
+
+Found 2026-12-21. One step of the pitch demo's browser test, the look-alikes of 2:48, failed about
+one run in five. The cause was in the app, not the test. In the pitch build a verse's note opens
+when the verse is selected. So a link that asks for the verse's look-alikes showed the note first,
+then swapped it for the list when the list's file arrived. On a slow moment a reader saw the note
+flash, and the test read the note's rows in that gap. A tap in the demo was never affected, only
+links, which the walk scripts use.
+
+Now the note waits while a link's list is still on its way. Once the list is up, or the verse turns
+out to have none, the note is open under it, as after a tap. If the list's file never answers at
+all, the note waits with it until the reader moves.
+
+**Proof:** a browser test holds the list's file back and checks the note never shows before the
+list, and that closing the list still brings the note back. It was seen failing first. The demo
+step then passed 20 runs of 20 with no second try.

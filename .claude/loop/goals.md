@@ -67,6 +67,9 @@ command that fails or cannot run is written down as "could not run", never as a 
 - **Every pass (seconds):** `make issues PITCH=1`, `make issues LAUNCH=1`, `make issues SITE=1`
   (one goal's open rows each), `make issues NOGOAL=1` (open rows that name no goal), `make goals`,
   `pnpm gate:decisions`.
+- **First of all, since 2026-12-21:** `make goal-numbers`. It prints each goal's count from the
+  backlog and says when a goal page shows a different number, so a page that has fallen behind
+  is corrected before any task is picked.
 - **The goal this pass worked on:** the commands in its table that measure what the pass changed.
 - **The slow ones** (the pitch walk, the feature check, the release run, the restore check,
   start-up time, the full push checks): only when what they measure changed, or when the last
@@ -130,7 +133,7 @@ A launch pass follows `.claude/loop-prompts/operational-readiness.md` for its st
 | The daily clean-up, tried here | `make hifth-app-tidy-try SUPABASE_WORKDIR=<dir>` | runs clean |
 | The five "done looks like" lines | by hand today, from the goal page | 5 of 5 |
 
-There is no single command that counts this goal. Building one is task 8 in "Free to build now".
+`make goal-numbers` counts this goal's rows (since 2026-12-21).
 
 </details>
 
@@ -231,11 +234,14 @@ same commit that writes its line in `docs/tasks/done.md`.
 
 | # | Task | Goal | Backlog row | Done when |
 |---|---|---|---|---|
-| 5 | **Keep what the owner sees on an iPad walk** (a screenshot, where they were, a note; pulled to the laptop as a gallery). Build slice 1 of `.claude/plans/walk-feedback-capture.md`. | pitch | `walk-feedback-capture` | `make walk-pull` and `make walk-gallery` pass their simulator test |
-| 6 | **A rough build of the larger-text options for the owner to try** (the bars, buttons and panels do not follow the phone's text size today). The accessibility scan of the remaining screens was found already on main on 2026-12-21, so nothing is left to merge; its one open colour is the owner's choice, under O8. | launch | `a11y-larger-text` | The options are live on a decision page |
-| 7 | **Read the slant of the notes on the pages one turn either side of each of the six passages** against the print. Private build only: nothing of the book goes in a commit. | pitch | `pitch-commentary-differs-from-print` | No such page is unread |
-| 8 | **One command per goal that prints its numbers** (the pitch walk rewrites its own table; the front page's numbers stop being counted by hand). | pitch, hifth.app | `goal-numbers-by-command` | Step 1 of a pass is one command per goal |
 | 9 | **A slice per pass, beside the main task, never the whole pass:** give twenty or so open backlog rows a goal (`make issues NOGOAL=1`), and fold one older plan from `.claude/plans/` into the goal pages. | all three | `backlog-rows-name-a-goal`, `older-plans-folded-into-goals` | The no-goal count falls each pass |
+
+Taken off this table on 2026-12-21, the day it was written, because both were already built
+and wait only on the owner: keeping what the owner sees on an iPad walk (`walk-feedback-capture`,
+built in November; left is the walk itself, under O2) and the larger-text options
+(`a11y-larger-text`, drawn with simulator pictures; left is the owner's pick, under O8). The
+ranked list was made from a plan and goal pages some weeks old. Before a row goes on this
+table, read its backlog row's last lines.
 
 Not free yet, ours once an owner step lands: the Mac app's links and sign-in
 (`launch-mac-links-and-sign-in`, after the Mac is on the app's store record), Sign in with
@@ -256,8 +262,8 @@ runs once. A finished row is deleted here once its goal page says so.
 | # | What the owner does | Goal | Backlog rows | What it frees |
 |---|---|---|---|---|
 | O1 | **Send the three permission emails and set the date we stop waiting** (drafts: `docs/design/store-permission-emails.md`). Named first because the answer takes weeks. | launch | `launch-corpus-permission`, `launch-tajweed-permission`, `launch-recitation-permission` | The upload to Apple, unless tasks 1 to 3 above show a way without it |
-| O2 | **One sitting with the iPad:** walk the six passages (`docs/ipad-walk.md`); the iPad on its side on the cable; Tailscale on the iPad; try sign-in; try the new layout and pick the verse-number ring; tap a hifth.app link once a store build is on it. | pitch, launch | the pitch rows, `feature-links-hub`, `walk-the-ipad-together`, `launch-artwork-font-or-drawings`, `launch-ios-entitlements`, `hifth-app-link-file` | The pitch's main number; the first real sign-in; two launch choices |
-| O3 | **Switch sign-in on at hifth.app**, with its small steps: Apple's notice address, the invite codes, the privacy draft's questions, yes or no to the marks-copy table, Apple's logo artwork. | launch | `launch-sign-in`, `launch-account-deletion` | Sign-in and account deletion can close; then the website's sign-in |
+| O2 | **One sitting with the iPad:** walk the six passages (`docs/ipad-walk.md`); the iPad on its side on the cable; Tailscale on the iPad; try sign-in; try the new layout and pick the verse-number ring; tap a hifth.app link once a store build is on it. | pitch, launch | the pitch rows, `walk-feedback-capture`, `feature-links-hub`, `walk-the-ipad-together`, `launch-artwork-font-or-drawings`, `launch-ios-entitlements`, `hifth-app-link-file` | The pitch's main number; the first real sign-in; two launch choices |
+| O3 | **Switch sign-in on at hifth.app**, with its small steps: Apple's notice address, the invite codes, the privacy draft's questions, yes or no to the marks-copy table, Apple's logo artwork. | launch | `launch-sign-in`, `launch-account-deletion`, `sign-in-apple-notice-and-tickets-table`, `sign-in-invite-codes-made-and-set`, `sign-in-stays-signed-in-on-devices`, `sign-in-apple-logo-artwork`, `marks-copies-table-on-real-database` | Sign-in and account deletion can close; then the website's sign-in |
 | O4 | **Three test sign-ups** (a Gmail "+" address, Outlook, iCloud Hide My Email), each ended with its leave link; then **Google Postmaster Tools** (waiting-list rows T3, T2). | hifth.app | `notify-mail-lands-in-junk` | The front page's last "done" line; then its one-week count to done |
 | O5 | **App Store Connect:** add the Mac to the app's record; save the vendor number; the three store answers (EU trader, price, copyright line); the Arabic store name and a native reader's read of the Arabic listing. | launch | `launch-mac-sandbox`, `launch-mac-links-and-sign-in`, `launch-store-answers` | Apple's check of the Mac package; the download numbers; the listing |
 | O5a | **Look in Xcode for the two App Store certificates, and say yes or no to new ones** (Settings, Accounts, Manage Certificates). Found 2026-12-21: this laptop's keychain no longer holds the App Store certificate or the Mac installer one, so the release command stops at its first step. | launch | `store-certificates-missing` | Signing for the store, Apple's own check, and the release command running clean again (22 days on 2026-12-21; the target is under 14) |

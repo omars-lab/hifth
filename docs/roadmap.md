@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-21. Running the command again writes over it.*
 
-210 open tasks: 13 now, 133 next, 64 later. 51 name a use case, 13 name only a part of the product, 146 are tied to nothing yet.
+209 open tasks: 14 now, 131 next, 64 later. 52 name a use case, 13 name only a part of the product, 144 are tied to nothing yet.
 
-159 of 210 open tasks name nobody they are for.
+157 of 209 open tasks name nobody they are for.
 
 ## Now
 
@@ -20,6 +20,7 @@ When a verse puzzles me, show me what a commentary I trust says about it, right 
 
 - **pitch-first-passage-ready**: The next most important thing for the pitch (2026-11-09): none of the six chosen passages is demo-ready yet.
 - **pitch-commentary-differs-from-print**: Found walking the desktop pitch: 125 notes repeated a passage where the capture took a paragraph twice across a page break; joined in…
+- **iphone-walk-pitch**: Walk the pitch build in the iPhone simulator app, upright and on its side, as a reader would; every fault found gets a test and a walk-checklist line.
 
 ### sign-in-so-my-marks-follow-me
 
@@ -65,12 +66,6 @@ Leave my email once, hear when the Mac app is out, and be able to take it off th
 - **walk-the-ipad-together**: Owner's ask of 2026-11-12: while he holds the iPad, Claude opens pages and marks spots for him to look at, and he leaves comments with a button.
 
 ## Next
-
-### read-the-commentary-beside-my-verse
-
-When a verse puzzles me, show me what a commentary I trust says about it, right beside the verse, and tell me whose words they are.
-
-- **iphone-walk-pitch**: Walk the pitch build in the iPhone simulator app, upright and on its side, as a reader would; every fault found gets a test and a walk-checklist line.
 
 ### sign-in-so-my-marks-follow-me
 
@@ -149,6 +144,7 @@ Sign and send to Apple only the archive the release command made and checked, so
 
 - **store-upload-licence-choice**: The owner's choice, once store-build-licensed-data-inventory and lookalikes-without-licensed-data are answered: release to the App Store without the "same…
 - **store-certificates-missing**: Found 2026-12-21: make app-release KEEP_VERSION=1 stops at step 1 of 5 (the setup check) with "missing: App Store certificate".
+- **mark-rows-whole-book-command**: Found 2026-12-21.
 - **launch-mac-sandbox**: Half done 2026-11-17, the half that runs on this laptop.
 
 ### find-ayahs-sharing-a-root
@@ -257,7 +253,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 
 - **layout-where-losing-options-go**: Most of the 47 groups of settings are options that lost a choice and were kept as a switch, by the owner's rule.
 
-### Tied to nothing yet (87)
+### Tied to nothing yet (85)
 
 - **does-a-real-fore-edge-stack-vary**: Curiosity, not a blocker — SS4.6 fixes it constant here regardless. But if the reference does vary it, that is a design it got wrong for a memoriser.
 - **check-perf-verdict-on-device**
@@ -327,10 +323,8 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **word-stack-test-tap-read-as-hold**: Found as a flaky Firefox check (2026-12-02, 2 to 7 in 50 with no second tries): the test's second tap on the lit verse sometimes opened the press-and-hold menu…
 - **cloudflare-settings-only-in-one-folder**: Found 2026-11-13: the Cloudflare settings file and its key were made in the walk worktree, so the main folder only has the encrypted copy.
 - **comment-bar-covers-bottom-row-on-phone-width**: On the dev server at phone width the comment tool's bar lies over the bottom of the app, so a bottom row of icons cannot be pressed until the bar is hidden.
-- **goal-numbers-by-command**: The front page's numbers are counted by hand, and the pitch walk does not rewrite its own numbers table (the pitch goal page's "Tools still to build").
 - **backlog-rows-name-a-goal**: make issues NOGOAL=1 lists the open rows that name no goal (141 on 2026-12-02).
 - **older-plans-folded-into-goals**: The older plans in .claude/plans (the launch plan, the sign-in build, the hifth.app site, November's open-work list, the commit labels, the calendar) may hold…
-- **mark-rows-whole-book-command**: Found 2026-12-21.
 - **mistake-kinds-beyond-the-word**: Owner, 2026-11-12 (page comment t_2413cf): the Mistake pen should ask the kind of mistake first (harakah, makharij, a tajweed rule left out such as idgham, a…
 - **firefox-checks-fail-under-load**: Three full push runs on 2026-12-02 each failed on different Firefox laptop checks (a verse tap with the bars away; the record month view; the crease on page 2…
 - **supabase-move**: The outside-library store is moving to a new Supabase account.

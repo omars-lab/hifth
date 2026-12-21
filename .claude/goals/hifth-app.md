@@ -295,6 +295,7 @@ state, and count the five "done" lines above that hold on the live site.
 | Keys and secrets, never printed | `secrets` skill |
 | The list's database | `manage-database` skill, `make hifth-app-list-count` |
 | A first-time Cloudflare setup | `cloudflare-onboarding` skill |
+| Count this goal's rows, and see if this page is behind | `make goal-numbers` |
 | Track the work | `issues` skill, `docs/issues.json`, `make issues SITE=1`, `make issues-doc tasks-doc` |
 | Fix with a test | `testing` skill |
 | A choice to record | `decide` skill |

@@ -60,6 +60,7 @@ import { paragraphStarts, placeStarts } from "./indents.mjs";
 import { addCited, citedIn, foldRuns, otherBooksOnly } from "./runs.mjs";
 import { endPrint, endUnread } from "./ends.mjs";
 import { orphanPrint, rescueOrphans } from "./orphans.mjs";
+import { mendRunOns } from "./run-ons.mjs";
 import { wordsOf } from "./splits.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -386,6 +387,8 @@ const usedItalics = new Set();
 const usedMisreads = new Set();
 // Notes the capture set aside with no verse, read off the printed page (see orphans.mjs).
 const ORPHANS = JSON.parse(readFileSync(resolve(HERE, "print-orphans.json"), "utf8")).orphans;
+// Notes cut where their sentence names a verse by number, read off the printed page (see run-ons.mjs).
+const RUN_ONS = JSON.parse(readFileSync(resolve(HERE, "print-run-ons.json"), "utf8")).runOns;
 const usedOrphans = new Set();
 const LIST_ORPHANS = process.argv.includes("--orphans");
 // Paragraphs the capture filed under the wrong verse, read off the printed page (see refile.mjs).
@@ -417,6 +420,7 @@ const HOLDING = new Map();
 function buildSurah(surah) {
   const src = readSurah(surah);
   if (!src) return { surah, skipped: true };
+  src.entries = mendRunOns(src.entries, RUN_ONS.filter((r) => r.surah === surah));
 
   // Per-verse held content: the editors' translation + the commentary prose.
   const verses = {};

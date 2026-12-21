@@ -130,11 +130,14 @@ The owner's choice, drawn on its own page:
 now without the two, send the emails the same week, and add each back in an update. Backlog row
 `store-upload-licence-choice`.
 
-### ④ Can each goal's numbers be counted with one command? · **open**
+### ④ Can each goal's numbers be counted with one command? · **fixed**
 
-Today the front page's numbers are counted by hand and the demo walk does not write its own
-table. What answers it: one command per goal that prints the numbers its page shows. Backlog
-row `goal-numbers-by-command`.
+Yes, for the numbers the backlog holds. One command (`make goal-numbers`) prints, for the
+pitch, the launch and hifth.app, the rows tagged for the goal, how many are not closed and
+whose turn they are. It then reads the number the goal page shows and says when the two differ.
+The numbers that need a walk or the live site keep their own commands, and the one command
+lists them. Not built: the demo walk writing its own count into the page; it prints the count,
+and the pass writes it in. Backlog row `goal-numbers-by-command`.
 
 ### ⑤ Does every open backlog row name the goal it serves? · **open**
 

@@ -1,5 +1,7 @@
 # Plan: keep what you saw while walking the app on your iPad
 
+> **Built.** Slices 0 to 3 of this plan were built in November 2026 (backlog row `walk-feedback-capture`). What is left is the owner's own walk with the iPad. Kept as the record of how it was planned.
+
 *Written 2026-11-11 for the owner's ask of that day: "how can we easily capture feedback from
 the app when I walk? … a screenshot gallery of when I took a screenshot? … record the 5 s
 before taking the screenshot? … only in our debug/dev build, and export/access these via cli /

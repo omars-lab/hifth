@@ -10,7 +10,8 @@
 const REF = "\\d+:\\d+(?:[–-]\\d+)?";
 const ONLY_REFS = new RegExp(`^${REF}(?:\\s+(?:${REF}|\\d+))*\\s*$`);
 // …up to the capital the paragraph opens on, or up to its own verse label.
-const LEADING_REFS = new RegExp(`^(?:${REF}\\s+)+(?=(?:\\d+(?:[–-]\\d+)?\\s+)?\\p{Lu})`, "u");
+// A reference the page cut short after its colon ("42: ") counts as one too.
+const LEADING_REFS = new RegExp(`^(?:(?:${REF}|\\d+:)\\s+)+(?=(?:\\d+(?:[–-]\\d+)?\\s+)?\\p{Lu})`, "u");
 const LONE_LETTERS = /^\p{L}{1,2}$/u;
 // …after the last sentence's own stop: only short lowercase scraps and references
 // to the end. A paragraph's real last words ("in v. 155", "See 2:41") stay, and

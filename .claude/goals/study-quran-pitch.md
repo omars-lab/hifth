@@ -44,10 +44,19 @@ would actually see.
 
 ## Done
 
+- **2026-12-21:** the notes on the pages one page turn either side of the six passages are read
+  for slant against the print (`pitch-commentary-differs-from-print`): 289 verses on those pages,
+  824 hand-read rows for 199 of them, 324 slanted words gained and 37 wrongly slanted ones made
+  upright, every one of the 37 checked on the print. The note for 17:99, shown twice, is shown
+  once, and four notes cut where a sentence names a verse by number are whole again (5:82–83,
+  19:30–33, 53:19–20; 9:37 was already right), and three lost paragraph breaks are back in 2:58
+  and 2:62. A link that asks for a verse's look-alikes no longer shows the note first
+  (`lookalike-link-shows-note-first`); the demo's step for 2:48 passed 20 runs of 20.
 - **2026-12-21:** the pitch's open work was ranked with the other two goals' on the loop page
-  (`.claude/loop/goals.md`; how: `docs/design/release-blockers.md`). First for the pitch: keeping
-  what the owner sees on the iPad walk (`.claude/plans/walk-feedback-capture.md`, slice 1), then
-  reading the notes one page turn either side of the six passages.
+  (`.claude/loop/goals.md`; how: `docs/design/release-blockers.md`). First for the pitch that is
+  ours: reading the notes one page turn either side of the six passages. (The list first named
+  the tool that keeps what the owner sees on the iPad walk. That was a mistake found the same
+  day: it was built in November, and what is left there is the owner's walk.)
 - **2026-12-15, a change to the demo:** the "same root" panel is off in the pitch build too,
   as in every build, until our own root table is checked (owner's call). Step 6 of the demo
   script (2:255's roots list) is skipped until then; `VITE_ROOTS=1 make pitch` still shows it.
@@ -87,7 +96,7 @@ The steps below are the ones no single row holds.
 
 | What | Tool to make or change | Why |
 |---|---|---|
-| **The numbers kept up to date** | A step at the end of the pitch walk that rewrites "The current numbers" table under Measuring Success | The trend is the point; a table nobody updates is worse than none |
+| **The walk's own count written into the table** | A step at the end of the pitch walk that rewrites its rows of "The current numbers" | Since 2026-12-21 `make goal-numbers` counts the open faults and says when this page is behind. The walk still prints its count for a person to write in |
 | **A reminder at the start of a session** | A SessionStart hook that prints this goal's current numbers and asks, with AskUserQuestion, if the session's planned work is on the pitch path | Stops the drift into setup work that this page was written to catch |
 | **A goals skill, if this pattern sticks** | A small skill that reads `.claude/goals/`, says which goal is current, and shows its numbers | Only once there is a second goal; until then this page and the README are enough |
 
@@ -127,7 +136,7 @@ The first one is the main measure. The other three explain why it passes or fail
 | Pitch walk steps passing on the iPad | **14 of 14** a machine can check, in the iPad simulator on its side, in one run (`make pitch-walk`, 45 seconds); 2 steps are by hand; not yet walked on the owner's own iPad. Walked again 2026-11-14 with the checks that ask the window for one page or two: 14 of 14 on the iPad mini on its side (one page) and the 13-inch iPad Pro on its side (two pages). Walked again 2026-12-01: 14 of 14 on the 13-inch iPad Pro (M4) simulator on its side; and every link the app answers (26 cards on the features page) opens where it says in that simulator, 26 of 26 (`make feature-check`) | 2026-12-01 |
 | Pitch walk steps passing on the iPhone | **14 of 14** a machine can check, in the iPhone 17 simulator, upright and on its side (`make pitch-walk ON="iPhone 17"`, `UPRIGHT=1`); one page; each note shows The Study Quran's commentary before any scroll (upright, a card at the foot with the translation cut to two lines; on its side, standing beside the page), no line of the verse under the note, and on its side no line under the bars at the foot either (they step aside while the note stands beside the page; steps 3 and 4 walked again 2026-11-14); which way stays is the open decisions phone-note-lead and phone-note-sideways (docs/decisions/phone-note.md) | 2026-11-14 |
 | Pitch steps passing in the browser (`make pitch-script`) | **14 of 14** a browser can check, in Safari's and Chrome's engines; 2 steps are by hand | 2026-11-09 |
-| Open faults on the pitch path | **14** (2026-12-21, by the pitch tag): 9 open that are ours, 3 open that are the owner's (keeping what the walk shows, the 88-word root check, the offline check), 2 waiting on a real iPhone or the Mac install. Two more than before because the "same root" panel's two rows joined: the panel is off, so demo step 6 is skipped until it comes back. Before: **12** (`make issues PITCH=1`): 9 open (8 the agent's, most of them waiting on the owner's iPad on the cable or the owner's answer to a setting), 2 waiting on a real iPhone or the Mac install, 1 by-hand check (2026-11-28) | 2026-12-21 |
+| Open faults on the pitch path | **15** (2026-12-21, late: the iPhone walk of the pitch, `iphone-walk-pitch`, was tagged; what is left on it is a page turned by hand and a bookmark). Before the tagging **14** (2026-12-21, by the pitch tag): 9 open that are ours, 3 open that are the owner's (keeping what the walk shows, the 88-word root check, the offline check), 2 waiting on a real iPhone or the Mac install. Two more than before because the "same root" panel's two rows joined: the panel is off, so demo step 6 is skipped until it comes back. Before: **12** (`make issues PITCH=1`): 9 open (8 the agent's, most of them waiting on the owner's iPad on the cable or the owner's answer to a setting), 2 waiting on a real iPhone or the Mac install, 1 by-hand check (2026-11-28) | 2026-12-21 |
 | Demo-ready passages | **6 of 6** in the iPad simulator, each note read against the printed pages (one wrong capital fixed, in 2:255). One gap: 10:15 → 19:73 has no note, so it is checked by picture only. The own notes of 18:62–82, and every other note on the pages the demo shows, are now read for slant against the print (108 verses, 2026-11-14). Not yet walked on the owner's own iPad | 2026-11-14 |
 | Date to show it | not set | 2026-11-09 |
 
@@ -146,6 +155,7 @@ already; some still have to be built, and building them is part of the goal.
 | Walk the demo | `walk-app` skill, `make drive` | Walks the app page by page in each device and saves a picture of each step; its checklist grows with every fault found |
 | Run the pitch build | `run-app` skill (web), `native-shell` skill (`make app-run-ipad`, `make app-shot`) | Opens the real app, in the browser or the iPad simulator, at a given page |
 | Put it on the iPad | `make app-release-ipad DEVICE=…` (`native-shell`, `crash-logs`, `app-setup` skills) | Runs the verse-touch test on the iPad's own OS in the simulator, signs with the paid team, installs, then opens the app watched and fails on a new crash report. `make app-crash-logs DEVICE=…` says what stopped the app if it closes |
+| Count the open faults, and see if this page is behind | `make goal-numbers` (the `issues` skill) | Counts the rows tagged for the pitch and says when the number above differs |
 | Track the faults | `issues` skill, `docs/issues.json`, `make issues`, `make backlog`, `make board` | One row per fault, rendered into the backlog page and the project board |
 | Fix with a test | `testing` skill | Every fault found on the walk gets a test that would catch it coming back |
 | Checks only a person can do | `manual-testing` skill | Parks the by-hand checks for the owner; each answer becomes a test |

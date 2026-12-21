@@ -2151,6 +2151,29 @@
         }
       ],
       "gap": "The upload is still run by hand from the laptop; the check only says it is owed. Building on each merge waits on the owner (hifth-app-builds-itself)."
+    },
+    {
+      "id": "see-when-a-goals-count-is-behind",
+      "actor": "maintainer",
+      "goal": "At the start of a session, see each goal's open work counted from the backlog, and be told when a goal's page still shows an older count, so the next task is picked on today's numbers.",
+      "feature": "ci-and-gates",
+      "code": [
+        {
+          "file": ".claude/skills/issues/scripts/goal-numbers.mjs",
+          "symbol": "countFor"
+        },
+        {
+          "file": ".claude/skills/issues/scripts/goal-numbers.mjs",
+          "symbol": "numberOnPage"
+        }
+      ],
+      "proof": [
+        {
+          "file": ".claude/skills/issues/scripts/goal-numbers.test.mjs",
+          "test": "a page whose number is behind is named, and --check fails on it"
+        }
+      ],
+      "gap": "Only the counts the backlog holds. A walk's steps and the live site's numbers keep their own commands, and nothing fails a commit when a page is behind; the loop runs the command first each pass."
     }
   ]
 }

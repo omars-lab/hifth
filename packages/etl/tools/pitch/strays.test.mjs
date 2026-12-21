@@ -18,6 +18,14 @@ describe("dropMarginRefs", () => {
     expect(dropMarginRefs("2:14 95–7 The lamp confirms")).toBe("95–7 The lamp confirms");
   });
 
+  it("drops a margin reference the page cut short after its colon", () => {
+    // Seen once in the book: the piece then no longer opened like the piece
+    // before it, so the note was shown twice.
+    expect(dropMarginRefs("42: The lamp confirms what came before")).toBe("The lamp confirms what came before");
+    expect(dropMarginRefs("5:47 42: The lamp confirms")).toBe("The lamp confirms");
+    expect(dropMarginRefs("42 The lamp confirms")).toBe("42 The lamp confirms");
+  });
+
   it("drops a lone stray letter", () => {
     expect(dropMarginRefs("a")).toBe("");
     expect(dropMarginRefs("an")).toBe("");
