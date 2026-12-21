@@ -294,6 +294,12 @@ Later the same day the long-verse setting brought it to 162.0 KB (+1.4 KB); stil
 room, so still nothing taken. The passage-rows setting (item 47) brought it to 164.3 KB (+1.0 KB),
 10.7 KB under the cap; checked again and still inside the ~50 KB the sweep found, so nothing taken.
 
+**Checked again 2026-12-21, nothing taken.** 218.6 KB in all against the 225 KB cap (6.4 KB of
+room); the start-up download is 158.1 KB against its 161 KB limit. The change that day (the hidden
+tools remember where the pointer last was) cost 0.1 KB. No feature is waiting that needs the room:
+every line of work left waits on the owner. The candidates still listed move code between files,
+so they would not lower the counted total. The next feature over about 5 KB needs a trim first.
+
 When a trim lands, set its status to **done**, with the date, the PR and the bytes saved, and
 update the sizes from a fresh `make perf-report`.
 
