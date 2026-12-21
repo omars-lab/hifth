@@ -78,8 +78,9 @@ test("an untracked file counts as a change", () => {
 // The comment server adds a line to a thread's file each time a page is opened
 // (where the comment sits now). In a worktree that serves pages those files are
 // always changed, so no pass was ever recorded there: on 2026-12-21 a push
-// passed every check in 24 minutes, lost its connection, and the retry had to
-// run them all again. No push check reads those files.
+// passed every check in 24 minutes and did not reach GitHub (the cause was not
+// found: the log held no line from git at all), and the retry had to run them
+// all again. No push check reads those files.
 test("a comment thread's file the comment server added to does not stop a pass being recorded", () => {
   const { dir, git } = repo();
   mkdirSync(join(dir, ".page-comments", "threads"), { recursive: true });

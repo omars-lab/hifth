@@ -74,8 +74,8 @@ function passes() {
  * The comment threads' files are left out. The comment server adds a line to
  * one each time a page is opened, so in a worktree that serves pages they are
  * always changed, and no pass was ever recorded there (2026-12-21: 24 minutes
- * of passing checks, a dropped connection, and a retry that ran them all
- * again). No push check reads them.
+ * of passing checks, a push that did not reach GitHub for a cause not found,
+ * and a retry that ran them all again). No push check reads them.
  */
 function cleanState() {
   const changed = git("status", "--porcelain", "--untracked-files=all", "--", ":(top)", ":(top,exclude).page-comments/threads");
