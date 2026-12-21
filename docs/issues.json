@@ -3238,7 +3238,8 @@
       "useCase": "read-the-commentary-beside-my-verse",
       "severity": "risk",
       "owner": "agent",
-      "note": "Walk the pitch build in the iPhone simulator app, upright and on its side, as a reader would; every fault found gets a test and a walk-checklist line. Walked 2026-11-14 over the pitch path: the iPhone app stayed upright when turned (only the iPad was allowed to turn), fixed with scripts/ios-orientations.test.mjs; then all 14 pitch steps passed upright and on its side, once the walk expected one page and scrolled the note card to the commentary. Left: a page turned by hand and a bookmark."
+      "note": "Walk the pitch build in the iPhone simulator app, upright and on its side, as a reader would; every fault found gets a test and a walk-checklist line. Walked 2026-11-14 over the pitch path: the iPhone app stayed upright when turned (only the iPad was allowed to turn), fixed with scripts/ios-orientations.test.mjs; then all 14 pitch steps passed upright and on its side, once the walk expected one page and scrolled the note card to the commentary. Left: a page turned by hand and a bookmark.",
+      "pitch": true
     },
     {
       "id": "iphone-commentary-shape",
@@ -4086,7 +4087,8 @@
       "status": "open",
       "severity": "question",
       "owner": "agent",
-      "note": "Does one reader get the same Apple account number in the app and on hifth.app? Apple's developer support says yes for one team; a 2019 forum thread says no, with no cause. Trial: sign in with the same Apple account on the iPad and on a hifth.app preview address and compare. Needs the website's Apple setup first."
+      "note": "Does one reader get the same Apple account number in the app and on hifth.app? Apple's developer support says yes for one team; a 2019 forum thread says no, with no cause. Trial: sign in with the same Apple account on the iPad and on a hifth.app preview address and compare. Needs the website's Apple setup first.",
+      "launch": true
     },
     {
       "id": "sign-in-page-waits",
@@ -4097,7 +4099,8 @@
       "status": "open",
       "severity": "question",
       "owner": "agent",
-      "note": "Can the page inside the app get a waiting answer from the app? Step 7 (2026-11-18) built the waiting answer without leaning on WebKit's own reply, and it works in the real Mac app: the page asked, the app answered by id. The app, not the page, calls hifth.app, so what address the page says it comes from, and whether it can use the browser's scrambling code, no longer matter. Left: the same ask on the owner's iPad (step 11), a few minutes."
+      "note": "Can the page inside the app get a waiting answer from the app? Step 7 (2026-11-18) built the waiting answer without leaning on WebKit's own reply, and it works in the real Mac app: the page asked, the app answered by id. The app, not the page, calls hifth.app, so what address the page says it comes from, and whether it can use the browser's scrambling code, no longer matter. Left: the same ask on the owner's iPad (step 11), a few minutes.",
+      "launch": true
     },
     {
       "id": "sign-in-web-before-store",
@@ -4108,7 +4111,8 @@
       "status": "open",
       "severity": "question",
       "owner": "agent",
-      "note": "Does Sign in with Apple on hifth.app work before the app is in the App Store? Apple's help page does not require it; Apple's set-up page says an existing App Store app is needed. Trial: set up the website's Apple name and sign in on a preview address. Website sign-in comes after testers in the plan, so this does not hold anything up yet."
+      "note": "Does Sign in with Apple on hifth.app work before the app is in the App Store? Apple's help page does not require it; Apple's set-up page says an existing App Store app is needed. Trial: set up the website's Apple name and sign in on a preview address. Website sign-in comes after testers in the plan, so this does not hold anything up yet.",
+      "launch": true
     },
     {
       "id": "sign-in-apple-key-file",
@@ -4141,7 +4145,8 @@
       "status": "open",
       "severity": "question",
       "owner": "user",
-      "note": "Owed before sign-in is switched on for anyone. Done 2026-11-18 with the owner's yes: the cancel-tickets table and the table that counts sign-ins started are in the real accounts database, both empty. Left, the owner's: register hifth.app's notice address on Apple's developer site (the app's identifier, Sign in with Apple, Edit), so Apple can say when a reader has left. The steps are in the deploy-site skill, step 5."
+      "note": "Owed before sign-in is switched on for anyone. Done 2026-11-18 with the owner's yes: the cancel-tickets table and the table that counts sign-ins started are in the real accounts database, both empty. Left, the owner's: register hifth.app's notice address on Apple's developer site (the app's identifier, Sign in with Apple, Edit), so Apple can say when a reader has left. The steps are in the deploy-site skill, step 5.",
+      "launch": true
     },
     {
       "id": "sign-in-ticket-after-key-swap",
@@ -4164,7 +4169,8 @@
       "status": "open",
       "severity": "defect",
       "owner": "agent",
-      "note": "The sign-in page says a sign-in renews when used; the code gives a fixed 60 days with no renewal. Found by the privacy draft on 2026-11-18. The clean-up half is done the same day: one-off words that ran out go when a new one is handed out, and sign-ins that ran out, anyone's, go each time someone signs in (accounts.test.mjs), and the privacy draft now says so. Left: the owner's choice of renew on use or a fixed 60 days, then the privacy wording to match."
+      "note": "The sign-in page says a sign-in renews when used; the code gives a fixed 60 days with no renewal. Found by the privacy draft on 2026-11-18. The clean-up half is done the same day: one-off words that ran out go when a new one is handed out, and sign-ins that ran out, anyone's, go each time someone signs in (accounts.test.mjs), and the privacy draft now says so. Left: the owner's choice of renew on use or a fixed 60 days, then the privacy wording to match.",
+      "launch": true
     },
     {
       "id": "sign-in-app-drops-session-quietly",
@@ -4187,7 +4193,8 @@
       "status": "open",
       "severity": "question",
       "owner": "user",
-      "note": "Six checks only real devices can answer, in one sitting with the iPad after the first real sign-in (step 11): still signed in after a quit, a restart and some days; signed out at the next launch after removing Hifth under Sign in with Apple in Settings; still signed in when opened in airplane mode; what shows after deleting and reinstalling the app; whether the store-signed Mac app can save its sign-in; whether a typed invite code is still there after signing out and after a restart. Step 15's code is tested only with stand-ins. Each answer becomes a test where it can."
+      "note": "Six checks only real devices can answer, in one sitting with the iPad after the first real sign-in (step 11): still signed in after a quit, a restart and some days; signed out at the next launch after removing Hifth under Sign in with Apple in Settings; still signed in when opened in airplane mode; what shows after deleting and reinstalling the app; whether the store-signed Mac app can save its sign-in; whether a typed invite code is still there after signing out and after a restart. Step 15's code is tested only with stand-ins. Each answer becomes a test where it can.",
+      "launch": true
     },
     {
       "id": "sign-in-limit-per-caller",
@@ -4209,7 +4216,8 @@
       "status": "open",
       "severity": "question",
       "owner": "user",
-      "note": "The owner's step before sign-in is switched on, since they chose invite codes on 2026-11-18: run make hifth-app-invites in their own terminal, hand each code to a tester, keep one for Apple's beta reviewers (it goes in the review notes), and set the line it prints as SIGN_IN_INVITES on the site. Until then anyone can start a sign-in once sign-in is on. The agent never runs it for real codes."
+      "note": "The owner's step before sign-in is switched on, since they chose invite codes on 2026-11-18: run make hifth-app-invites in their own terminal, hand each code to a tester, keep one for Apple's beta reviewers (it goes in the review notes), and set the line it prints as SIGN_IN_INVITES on the site. Until then anyone can start a sign-in once sign-in is on. The agent never runs it for real codes.",
+      "launch": true
     },
     {
       "id": "sign-in-limit-when-open-to-everyone",
@@ -4220,7 +4228,8 @@
       "status": "open",
       "severity": "risk",
       "owner": "agent",
-      "note": "The invite code is what stops one person keeping new sign-ins out, and it goes away the day sign-in opens to everyone. Before that day: read Apple's pages on having the app prove it is the real app, then put the choice to the owner between that and the bigger database plan (options C and B under ⑮ on the sign-in page)."
+      "note": "The invite code is what stops one person keeping new sign-ins out, and it goes away the day sign-in opens to everyone. Before that day: read Apple's pages on having the app prove it is the real app, then put the choice to the owner between that and the bigger database plan (options C and B under ⑮ on the sign-in page).",
+      "launch": true
     },
     {
       "id": "sign-in-forget-invite-code",
@@ -4243,7 +4252,8 @@
       "status": "open",
       "severity": "question",
       "owner": "user",
-      "note": "Holds up the store apps showing the sign-in button (the launch file's on list), not the server switch. Apple allows its logo on a button an app draws only from Apple's own artwork, which is not in the repo; today's button is black with words and no logo. Recommended: the owner downloads Apple's artwork and accepts its terms, then the agent puts it in the button and checks it at Apple's sizes. The deploy-site skill, step 5, names this as the step before the app's switch."
+      "note": "Holds up the store apps showing the sign-in button (the launch file's on list), not the server switch. Apple allows its logo on a button an app draws only from Apple's own artwork, which is not in the repo; today's button is black with words and no logo. Recommended: the owner downloads Apple's artwork and accepts its terms, then the agent puts it in the button and checks it at Apple's sizes. The deploy-site skill, step 5, names this as the step before the app's switch.",
+      "launch": true
     },
     {
       "id": "sign-in-words-load-at-start",
@@ -6820,7 +6830,7 @@
       "status": "open",
       "severity": "risk",
       "owner": "agent",
-      "note": "make issues NOGOAL=1 lists the open rows that name no goal (141 on 2026-12-02). A ranked list across the goals cannot see them. Do, twenty or so a pass beside the pass's main task: tag each row for its goal, or leave it untagged with a note saying what it waits on. Named no goal on purpose: it is upkeep for the ranked list that serves all three goals, and tagging it would count it as a fault on each goal's path."
+      "note": "make issues NOGOAL=1 lists the open rows that name no goal (141 on 2026-12-02). A ranked list across the goals cannot see them. Do, twenty or so a pass beside the pass's main task: tag each row for its goal, or leave it untagged with a note saying what it waits on. Named no goal on purpose: it is upkeep for the ranked list that serves all three goals, and tagging it would count it as a fault on each goal's path. 2026-12-21, first slice: the ten sign-in rows (the marks-copy table among them) tagged for the launch, since the launch page's Accounts line already owns that work, and the iPhone walk of the pitch tagged for the pitch. 149 rows named no goal before, 138 after. Next slice: the five older TestFlight rows and the device list, read against the release command first, because some may be finished or replaced."
     },
     {
       "id": "older-plans-folded-into-goals",
@@ -8030,7 +8040,8 @@
       "severity": "question",
       "owner": "user",
       "useCase": "sign-in-so-my-marks-follow-me",
-      "note": "Step 21b added a table that keeps one copy of each signed-in reader's marks. It is on the laptop's local copy only; the owner's yes of 2026-11-18 covered the two sign-in tables, not this one. Owed: a yes in the chat, then the same one command adds it, empty. Needed only before the first upload with the app's copy button (step 21c) switched on."
+      "note": "Step 21b added a table that keeps one copy of each signed-in reader's marks. It is on the laptop's local copy only; the owner's yes of 2026-11-18 covered the two sign-in tables, not this one. Owed: a yes in the chat, then the same one command adds it, empty. Needed only before the first upload with the app's copy button (step 21c) switched on.",
+      "launch": true
     },
     {
       "id": "deleted-bookmarks-come-back",

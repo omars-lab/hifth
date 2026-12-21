@@ -2,7 +2,7 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-21. Running the command again writes over it.*
 
-209 open tasks: 13 now, 132 next, 64 later. 52 name a use case, 13 name only a part of the product, 144 are tied to nothing yet.
+209 open tasks: 14 now, 131 next, 64 later. 52 name a use case, 13 name only a part of the product, 144 are tied to nothing yet.
 
 157 of 209 open tasks name nobody they are for.
 
@@ -20,6 +20,7 @@ When a verse puzzles me, show me what a commentary I trust says about it, right 
 
 - **pitch-first-passage-ready**: The next most important thing for the pitch (2026-11-09): none of the six chosen passages is demo-ready yet.
 - **pitch-commentary-differs-from-print**: Found walking the desktop pitch: 125 notes repeated a passage where the capture took a paragraph twice across a page break; joined in…
+- **iphone-walk-pitch**: Walk the pitch build in the iPhone simulator app, upright and on its side, as a reader would; every fault found gets a test and a walk-checklist line.
 
 ### sign-in-so-my-marks-follow-me
 
@@ -65,12 +66,6 @@ Leave my email once, hear when the Mac app is out, and be able to take it off th
 - **walk-the-ipad-together**: Owner's ask of 2026-11-12: while he holds the iPad, Claude opens pages and marks spots for him to look at, and he leaves comments with a button.
 
 ## Next
-
-### read-the-commentary-beside-my-verse
-
-When a verse puzzles me, show me what a commentary I trust says about it, right beside the verse, and tell me whose words they are.
-
-- **iphone-walk-pitch**: Walk the pitch build in the iPhone simulator app, upright and on its side, as a reader would; every fault found gets a test and a walk-checklist line.
 
 ### sign-in-so-my-marks-follow-me
 
