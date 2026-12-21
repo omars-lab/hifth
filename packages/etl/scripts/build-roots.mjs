@@ -67,7 +67,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { toAbsoluteAyah, TOTAL_AYAHS } from "@hifth/core";
 import { openAlignment } from "./lib/segmentation.mjs";
-import { copyrightBlock } from "./morphology.mjs";
+import { copyrightBlock, licensedWordsAllowed } from "./morphology.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, "..", "..", "..");
@@ -154,6 +154,7 @@ if (AYAH_PAGES.length !== TOTAL_AYAHS) {
 }
 const pageOf = (abs) => AYAH_PAGES[abs - 1];
 
+licensedWordsAllowed("the root shards' builder");
 const MORPHOLOGY = readFileSync(
   join(DATA, "roots", "quranic-corpus-morphology-0.4.txt"),
   "utf8",

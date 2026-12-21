@@ -90,6 +90,7 @@
  */
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { runDate } from "./lib/run-date.mjs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
@@ -273,10 +274,13 @@ if (!only) {
       resolved: placements.size,
       unresolved: 0,
     },
-    ranOn: new Date().toISOString().slice(0, 10),
+    ranOn: null,
     totals,
     pages: pinPages,
   };
+  // The day stays while the rest of the record is the same (lib/run-date.mjs).
+  const { ranOn: _unset, ...withoutDate } = pin;
+  pin.ranOn = runDate(PIN_OUT, withoutDate);
   writeFileSync(PIN_OUT, `${JSON.stringify(pin, null, 2)}\n`);
 }
 

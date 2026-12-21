@@ -111,6 +111,7 @@ const BUCKETS = [
     builder: "packages/etl/scripts/build-roots.mjs",
     names: ["Quranic Arabic Corpus"],
     sources: ["quranic-arabic-corpus"],
+    licensedWords: true,
     reads: {
       "quranic-corpus-morphology-0.4.txt": "named",
       // This read was declared "ours" on the grounds that "no page number
@@ -129,6 +130,7 @@ const BUCKETS = [
     builder: "packages/etl/scripts/build-tajweed.mjs",
     names: ["quran-tajweed"],
     sources: ["quran-tajweed-cpfair"],
+    rebuilt: "build:tajweed",
     reads: {
       "tajweed.hafs.uthmani-pause-sajdah.json": "named",
     },
@@ -145,6 +147,7 @@ const BUCKETS = [
     // what-we-depend-on.md ③.
     names: ["Waqar144", "Tanzil", "MushafDatabase"],
     sources: ["mutashabihat-waqar144", "tanzil-quran-metadata", "word-geometry-mushafdatabase"],
+    rebuilt: "build:adjacency",
     reads: {
       "mutashabiha_data.json": "named",
       // The spans and the whole-verse twins, since 2026-09-26: the print's words
@@ -182,28 +185,28 @@ const UNBUCKETED = {
   // bucket: an inherited bucket promises a NOTICE.txt travelling with the data,
   // and this tree's terms are the Complex's own rather than a grant we can
   // restate. LICENSES.md says so under "What we do not license".
-  pages: { verdict: "named" },
+  pages: { verdict: "named", rebuilt: "extract:pages" },
   // Rectangles this project measured onto its own page frame. No byte of the
   // print they were measured from ships, and the grant behind that print obliges
   // no attribution — so the tree carries no inherited terms and the source entry
   // is a courtesy pointer, not a condition.
-  words: { verdict: "ours", source: "word-geometry-mushafdatabase" },
+  words: { verdict: "ours", source: "word-geometry-mushafdatabase", rebuilt: "build-words.mjs" },
   // The same kind of thing, one tree over: where every diacritic mark sits, four
   // numbers to a mark, and the 892 the reader placed by hand. No byte of the
   // ligature print they were measured from ships, and that print's grant reserves
   // commercial printing while leaving digital use free of any attribution — so the
   // tree carries no inherited terms and the source is a courtesy pointer, not a
   // condition.
-  marks: { verdict: "ours", source: "hafs-kfqc" },
+  marks: { verdict: "ours", source: "hafs-kfqc", rebuilt: "build:mark-placements" },
   // Where one letter ends and the next begins inside each word: dividing lines
   // this project found in the same ligature print's ink. The corpus spelling
   // that says how many letters to look for is read at build time and never
   // ships; neither does a byte of the print. Same terms as the marks.
-  letters: { verdict: "ours", source: "hafs-kfqc" },
+  letters: { verdict: "ours", source: "hafs-kfqc", rebuilt: "build-letters.mjs" },
   // Ships the whole 6,236-entry page table verbatim, which is the third of the
   // three outputs the pagination question covers. Having a row in the licence
   // table is what it was missing; what the row cannot yet say is settled.
-  "manifest.json": { verdict: "open:the-pagination-question-covers-three-outputs" },
+  "manifest.json": { verdict: "open:the-pagination-question-covers-three-outputs", rebuilt: "extract:pages" },
 };
 
 /** Vendored third-party inputs: a real file under a data directory that has a
@@ -418,6 +421,49 @@ for (const [entry, decl] of Object.entries(UNBUCKETED)) {
     } else {
       notes.push(`assets/${entry} — open, tracked as ${id}`);
     }
+  }
+}
+
+/* 7 ─ The licensed word data stays out of everything but the root shards.
+ *
+ * WHAT IT IS FOR. The App Store upload is locked on the Quranic Arabic Corpus's
+ * licence, and a store build ships without the root shards. That is only an
+ * answer if no other shipped folder was made by reading that file. Check 2
+ * cannot say: it traces imports, and a builder may import the corpus reader for
+ * a pure helper and never open the file. So the proof is a rebuild with the
+ * file locked (HIFTH_NO_LICENSED_WORDS=1 makes every reader stop; see
+ * packages/etl/scripts/morphology.mjs), compared with what is committed:
+ * `make etl-check` before every push, `make etl-check-slow` for the folders
+ * that take minutes. This check holds the two together: every shipped folder
+ * either says it is made from the licensed words, or names the rebuild command
+ * that the Makefile must run with the lock on. A new folder cannot ship until
+ * its author has said which. It catches the honest mistake, not a builder that
+ * opens the file by its path without asking. */
+const LOCK = "HIFTH_NO_LICENSED_WORDS=1";
+const makefilePath = join(ROOT, "Makefile");
+const makeLines = existsSync(makefilePath) ? readFileSync(makefilePath, "utf8").split("\n") : [];
+const lockedRebuild = (fragment) => makeLines.some((l) => l.includes(LOCK) && l.includes(fragment));
+const everyTree = [
+  ...BUCKETS.map((b) => [b.path, b]),
+  ...Object.entries(UNBUCKETED),
+];
+for (const [entry, decl] of everyTree) {
+  if (decl.licensedWords) {
+    if (!(decl.sources ?? []).includes("quranic-arabic-corpus")) {
+      problems.push(`assets/${entry} says it is made from the licensed word data, and does not name the Quranic Arabic Corpus as a source`);
+    }
+    continue;
+  }
+  if (!decl.rebuilt) {
+    problems.push(
+      `assets/${entry} does not say how the licensed word data is kept out of it — in gate-notices.mjs, ` +
+        `give it rebuilt: "<its build command>", or licensedWords: true if it is made from that data`,
+    );
+  } else if (!lockedRebuild(decl.rebuilt)) {
+    problems.push(
+      `assets/${entry} is not rebuilt with the licensed word data locked — the Makefile's etl-check ` +
+        `(or etl-check-slow) must run "${decl.rebuilt}" with ${LOCK} in front`,
+    );
   }
 }
 
