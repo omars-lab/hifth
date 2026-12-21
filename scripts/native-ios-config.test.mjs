@@ -26,6 +26,17 @@ test("the iPad and iPhone app is signed with its own permissions file", () => {
   assert.match(iosTarget, /CODE_SIGN_ENTITLEMENTS: Hifth\/Resources\/Hifth-iOS\.entitlements/);
 });
 
+// Apple asks of every upload whether the app uses encryption that needs an export
+// licence. The answer is in the app's own settings, so no upload waits on a person
+// answering it by hand. The app uses only the system's HTTPS.
+test("both apps answer Apple's encryption question in their settings: none that needs a licence", () => {
+  // Read as text: the iPad and iPhone file has build-time "#if" lines, so a property-list reader refuses it.
+  for (const name of ["Info-iOS.plist", "Info-macOS.plist"]) {
+    const text = readFileSync(join(root, "native", "Hifth", "Resources", name), "utf8");
+    assert.match(text, /<key>ITSAppUsesNonExemptEncryption<\/key>\s*<false\/>/, `${name} must say ITSAppUsesNonExemptEncryption is false`);
+  }
+});
+
 test("the permissions file asks for Sign in with Apple and hifth.app links, and nothing else", () => {
   assert.deepEqual(readPlist("Hifth-iOS.entitlements"), {
     "com.apple.developer.applesignin": ["Default"],

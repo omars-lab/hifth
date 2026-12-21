@@ -279,13 +279,17 @@ item did the same. `native/HifthTests/ShellMenuTests.swift` holds the shell to t
 runs; `apps/web/src/native-bridge.test.ts` holds the page to lending the turn only inside the
 shell; the Mac smoke test presses the real shortcut.
 
-### ⑤ A web link cannot open the app on iPad without a paid membership · **blocked**
+### ⑤ A web link cannot open the app on iPad without a paid membership · **answered**
 
 A tapped link to the public site opens Safari, not the shell. Universal Links would fix that,
 and they need an associated-domains entitlement, which needs a paid Apple Developer team.
 
 **What would answer it:** the membership question in the TestFlight decision. Once paid, the
 entitlement plus a small JSON file on the site.
+
+**Answered 2026-12-21 by what is built.** The membership was bought, the app asks for hifth.app
+links in its permissions file, and hifth.app serves the file Apple reads. One look is left, on a
+real device: a tapped hifth.app link opens the app (backlog row `hifth-app-link-file`).
 
 ### ⑥ Apple's newer web view could replace the wrapper · **open**
 

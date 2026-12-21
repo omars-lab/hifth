@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-21. Running the command again writes over it.*
 
-209 open tasks: 14 now, 131 next, 64 later. 52 name a use case, 13 name only a part of the product, 144 are tied to nothing yet.
+206 open tasks: 14 now, 129 next, 63 later. 51 name a use case, 13 name only a part of the product, 142 are tied to nothing yet.
 
-157 of 209 open tasks name nobody they are for.
+155 of 206 open tasks name nobody they are for.
 
 ## Now
 
@@ -144,7 +144,6 @@ Sign and send to Apple only the archive the release command made and checked, so
 
 - **store-upload-licence-choice**: The owner's choice, once store-build-licensed-data-inventory and lookalikes-without-licensed-data are answered: release to the App Store without the "same…
 - **store-certificates-missing**: Found 2026-12-21: make app-release KEEP_VERSION=1 stops at step 1 of 5 (the setup check) with "missing: App Store certificate".
-- **mark-rows-whole-book-command**: Found 2026-12-21.
 - **launch-mac-sandbox**: Half done 2026-11-17, the half that runs on this laptop.
 
 ### find-ayahs-sharing-a-root
@@ -253,7 +252,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 
 - **layout-where-losing-options-go**: Most of the 47 groups of settings are options that lost a choice and were kept as a switch, by the owner's rule.
 
-### Tied to nothing yet (85)
+### Tied to nothing yet (84)
 
 - **does-a-real-fore-edge-stack-vary**: Curiosity, not a blocker — SS4.6 fixes it constant here regardless. But if the reference does vary it, that is a design it got wrong for a memoriser.
 - **check-perf-verdict-on-device**
@@ -293,7 +292,6 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **testflight-after-own-use**: The owner settled the TestFlight question on own devices only (2026-10-11) and plans to move to sending the whole build to named testers once they have used…
 - **recitation-plays-on-silent**: On an iPhone with the ring switch on silent, the verse recitation may not be heard. Tell iOS the app is for listening, as a music app does.
 - **recitation-plays-in-background**: Recitation stops when the screen locks or the reader switches apps.
-- **testflight-archive-builds**: Archive and export settings, privacy manifest, encryption answer, a build number that counts up, and the sandbox Apple requires of a Mac build sent through…
 - **testflight-licence-reading**: Send docs/design/testflight-licence-brief.md (written 2026-11-08) to a qualified reader; a yes moves native-testflight-licence to A, a no leaves B as the…
 - **paid-features-which**: Owner, 2026-11-08: paid features behind an in-app purchase, a lot of the sharing first; the Qur'an itself (reading, pages, search, recitation) is never gated.
 - **paid-features-sell-a-text**: Owner, 2026-11-08: maybe an in-app purchase for a specific text, such as a commentary.
@@ -365,7 +363,7 @@ Typing hifth.app shows what Hifth is for, opens the app, and lets a reader leave
 - **retire-old-app-address**: Stop serving the app at the old address once readers have carried their marks across; until then the old address offers the carry.
 - **hifth-paid-features**: Hifth will have paid features too (owner, 2026-11-12, a comment on the front page).
 
-### Tied to nothing yet (57)
+### Tied to nothing yet (56)
 
 - **does-the-fold-read-at-all**: A design judgement with no evidence behind it. There is no cheaper instrument than putting it in front of someone and no measurement substitutes for it.
 - **turn-cost-gated-on-the-perf-verdict**
@@ -400,7 +398,6 @@ Typing hifth.app shows what Hifth is for, opens the app, and lets a reader leave
 - **plan-qul-harakat**: CORRECTED 2026-09-09 after checking the mark-work branch directly.
 - **mac-ui-test-needs-permission**: Apple's UI test runner drives the Mac app through Accessibility; the terminal must be allowed once by hand.
 - **mac-trackpad-pinch-unfelt**: WebKit forwards the pinch as gesture events the web app already handles, so no code was written and nothing has felt it.
-- **universal-links-need-paid-team**: A tapped site link opens Safari, not the shell.
 - **app-store-not-a-target**: The shell carries the same GPL-derived data as the site; a store listing waits on the licensing opinion.
 - **streak-filter-iphone-speed**: The page-wide streak filter has not been timed on a phone.
 - **mark-reveal-in-safari**: The wipe animates a clip on the band's group. Unchecked in Safari on a device; failing safe means the mark shows whole.

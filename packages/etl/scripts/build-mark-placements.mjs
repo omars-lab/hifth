@@ -80,7 +80,8 @@
  * run should: it reads the 380 MB ligature-corpus cache (`marksOf`) and the
  * 74 MB whole-book displacement rows (`mark-rows.line-tilt.json`, gitignored,
  * fingerprint recorded in the pin). It writes ~14 MB of committed geometry. A
- * fresh clone rebuilds the rows with `probe-mark-ink.mjs --rows-out` first; the
+ * fresh clone rebuilds the rows with `make mark-rows` first (the whole book,
+ * about 80 minutes; `lib/mark-rows.mjs` holds the command and the check); the
  * gate (`gate:mark-placements`) verifies the committed shards offline, against
  * the pin and the committed rulings, and never needs either large input.
  *
@@ -102,10 +103,11 @@ import { marksOf } from "./lib/marks.mjs";
 import { RES, RULE, automaticPlacement, r1 } from "./lib/mark-placement.mjs";
 import { GUARD } from "./lib/piece-union.mjs";
 import { correctionFor } from "./lib/registration-grain.mjs";
+import { REBUILD_COMMAND, ROWS_FILE } from "./lib/mark-rows.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, "..", "..", "..");
-const ROWS = join(HERE, "..", "out", "mark-rows.line-tilt.json");
+const ROWS = join(REPO, ROWS_FILE);
 const RULINGS = join(REPO, "docs", "validation", "rulings");
 const PAGES = join(REPO, "apps", "web", "public", "assets", "pages", "hafs-kfqc");
 const OUT = join(REPO, "apps", "web", "public", "assets", "marks", "hafs-kfqc");
@@ -130,7 +132,7 @@ const die = (msg) => {
 
 // ── the measured displacements ────────────────────────────────────────────
 if (!existsSync(ROWS)) {
-  die(`no displacement rows at ${ROWS.replace(REPO, "")}. Rebuild with:\n  node scripts/probe-mark-ink.mjs --rows-out packages/etl/out/mark-rows.line-tilt.json`);
+  die(`no displacement rows at ${ROWS_FILE}. Rebuild them for the whole book (about 80 minutes) with:\n  ${REBUILD_COMMAND}`);
 }
 const rowsText = readFileSync(ROWS, "utf8");
 const rowsFp = fingerprint(rowsText);
@@ -261,9 +263,9 @@ if (!only) {
       "mark-registration ㉞); otherwise it inherits the printed line's tilt. Hand placements win over all of them.",
     rule: { iou: RULE.iou, radius: RULE.radius, reachGuard: { grow: GUARD.grow, shrink: Number(GUARD.shrink.toFixed(3)) }, fallback: "line-tilt" },
     rows: {
-      file: "packages/etl/out/mark-rows.line-tilt.json",
+      file: ROWS_FILE,
       fingerprint: rowsFp,
-      builtBy: "node scripts/probe-mark-ink.mjs --rows-out packages/etl/out/mark-rows.line-tilt.json",
+      builtBy: REBUILD_COMMAND,
     },
     authored: {
       sources: rulings.map((r) => ({
