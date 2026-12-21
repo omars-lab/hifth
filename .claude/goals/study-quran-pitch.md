@@ -45,9 +45,10 @@ would actually see.
 ## Done
 
 - **2026-12-21:** the pitch's open work was ranked with the other two goals' on the loop page
-  (`.claude/loop/goals.md`; how: `docs/design/release-blockers.md`). First for the pitch: keeping
-  what the owner sees on the iPad walk (`.claude/plans/walk-feedback-capture.md`, slice 1), then
-  reading the notes one page turn either side of the six passages.
+  (`.claude/loop/goals.md`; how: `docs/design/release-blockers.md`). First for the pitch that is
+  ours: reading the notes one page turn either side of the six passages. (The list first named
+  the tool that keeps what the owner sees on the iPad walk. That was a mistake found the same
+  day: it was built in November, and what is left there is the owner's walk.)
 - **2026-12-15, a change to the demo:** the "same root" panel is off in the pitch build too,
   as in every build, until our own root table is checked (owner's call). Step 6 of the demo
   script (2:255's roots list) is skipped until then; `VITE_ROOTS=1 make pitch` still shows it.

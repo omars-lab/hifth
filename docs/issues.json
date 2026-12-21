@@ -6853,7 +6853,9 @@
       "status": "open",
       "severity": "risk",
       "owner": "agent",
-      "note": "Found 2026-12-21. build-mark-placements.mjs reads packages/etl/out/mark-rows.line-tilt.json (gitignored, 74 MB, fingerprint in mark-boxes.pin.json). When the file is missing, its error says to run probe-mark-ink.mjs --rows-out <file>; with no other flags that probe measures a sample (40 pages, 1,200 marks) and exits 1 on its thresholds, so the rows it writes are not the whole book's. make etl-check-slow therefore passes only where the August file still is (the main checkout on this laptop). To do: find the whole-book flags (likely --pages 1-604), put them in the builder's message and in etl-check-slow, and show one run gives the pinned fingerprint. Not a licence question: the probe ran with HIFTH_NO_LICENSED_WORDS=1 and did not stop. Named no goal on purpose: it is upkeep of the data build, and it waits until the next change to the mark places."
+      "note": "Found 2026-12-21. build-mark-placements.mjs reads packages/etl/out/mark-rows.line-tilt.json (gitignored, 74 MB, fingerprint in mark-boxes.pin.json). When the file is missing, its error says to run probe-mark-ink.mjs --rows-out <file>; with no other flags that probe measures a sample (40 pages, 1,200 marks) and exits 1 on its thresholds, so the rows it writes are not the whole book's. make etl-check-slow therefore passes only where the August file still is (the main checkout on this laptop). To do: find the whole-book flags (likely --pages 1-604), put them in the builder's message and in etl-check-slow, and show one run gives the pinned fingerprint. Not a licence question: the probe ran with HIFTH_NO_LICENSED_WORDS=1 and did not stop. Tagged for the launch on 2026-12-21: the release steps say to run the slow rebuild check before a store release, and that check passes only where this file is.",
+      "launch": true,
+      "useCase": "send-apple-only-the-build-we-checked"
     },
     {
       "id": "roots-panel-back-on",

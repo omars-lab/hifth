@@ -7,7 +7,7 @@
 // They use a made-up file, never the real one.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -56,4 +56,44 @@ test("with the switch on, a step that opens the file itself can ask first and is
 test("loading the reader reads nothing, so a builder that only borrows its pure helpers still runs", () => {
   const r = read(`console.log(m.normalise("ab"))`, true);
   assert.equal(r.status, 0, r.stderr);
+});
+
+// The switch only stops a step that goes through the reader, or asks first.
+// A new builder that opens the file by its own path would slip past it, and a
+// rebuild that still matches could not notice. So the file may be named only by
+// the scripts listed here, and each builder among them must ask first.
+// A new entry: say in its comment why it is safe, and add it.
+const MAY_NAME_THE_FILE = {
+  "packages/etl/scripts/morphology.mjs": "the reader itself; holds the switch",
+  "packages/etl/scripts/build-roots.mjs": "builds the root lists, which a store copy leaves out; asks first",
+  "packages/etl/scripts/build-alignment.mjs": "builds a table nothing shipped reads without the roots; asks first",
+  "scripts/gate-notices.mjs": "the sources check: names the file to list it, never opens it",
+  "scripts/gate-align.mjs": "a check, ships nothing; opens it through the reader",
+  "scripts/gate-edges.mjs": "a check, ships nothing; opens it through the reader",
+};
+const MUST_ASK_FIRST = ["packages/etl/scripts/build-roots.mjs", "packages/etl/scripts/build-alignment.mjs"];
+const REPO = fileURLToPath(new URL("..", import.meta.url));
+
+function scripts(dir) {
+  return readdirSync(join(REPO, dir), { withFileTypes: true }).flatMap((e) => {
+    const rel = `${dir}/${e.name}`;
+    if (e.isDirectory()) return e.name === "node_modules" ? [] : scripts(rel);
+    return /\.(mjs|js|ts)$/.test(e.name) && !/\.test\./.test(e.name) ? [rel] : [];
+  });
+}
+
+test("only the listed scripts name the licensed word file, and each builder among them asks first", () => {
+  const naming = [...scripts("packages/etl/scripts"), ...scripts("scripts")].filter((rel) =>
+    /quranic-corpus-morphology|MORPHOLOGY_PATH|MORPHOLOGY_FILE/.test(readFileSync(join(REPO, rel), "utf8")),
+  );
+  const unlisted = naming.filter((rel) => !(rel in MAY_NAME_THE_FILE));
+  assert.deepEqual(
+    unlisted,
+    [],
+    "these scripts name the licensed word file but are not on the list in this test. " +
+      "Read it through wordsByAyah, or call licensedWordsAllowed first, then add the script here with its reason",
+  );
+  for (const rel of MUST_ASK_FIRST) {
+    assert.match(readFileSync(join(REPO, rel), "utf8"), /licensedWordsAllowed\(/, `${rel} must ask before it opens the file`);
+  }
 });
