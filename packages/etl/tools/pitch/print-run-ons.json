@@ -1,0 +1,57 @@
+{
+  "about": "Places where a note's sentence names a verse by number and the capture took the number for the label of a new note, each read on the printed page (see run-ons.mjs). note: the verses of the note that was cut; taken: the verses the capture filed the rest under; reads: \"sentence\" when the sentence runs straight on past the number, \"settled\" when it ends at the number and print-refiles.json already puts the rest right; page: the page picture it was read on. Never the words.",
+  "runOns": [
+    {
+      "surah": 5,
+      "note": [
+        82,
+        83
+      ],
+      "taken": [
+        82,
+        82
+      ],
+      "reads": "sentence",
+      "page": "page_0195"
+    },
+    {
+      "surah": 9,
+      "note": [
+        36,
+        37
+      ],
+      "taken": [
+        37,
+        37
+      ],
+      "reads": "settled",
+      "page": "page_0305"
+    },
+    {
+      "surah": 19,
+      "note": [
+        30,
+        31
+      ],
+      "taken": [
+        30,
+        33
+      ],
+      "reads": "sentence",
+      "page": "page_0455"
+    },
+    {
+      "surah": 53,
+      "note": [
+        19,
+        20
+      ],
+      "taken": [
+        19,
+        20
+      ],
+      "reads": "sentence",
+      "page": "page_0786"
+    }
+  ]
+}

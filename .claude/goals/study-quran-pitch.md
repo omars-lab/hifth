@@ -44,6 +44,13 @@ would actually see.
 
 ## Done
 
+- **2026-12-21:** the notes on the pages one page turn either side of the six passages are read
+  for slant against the print (`pitch-commentary-differs-from-print`): 289 verses on those pages,
+  824 hand-read rows for 199 of them, 324 slanted words gained and 37 wrongly slanted ones made
+  upright, every one of the 37 checked on the print. The note for 17:99, shown twice, is shown
+  once, and four notes cut where a sentence names a verse by number are whole again (5:82–83,
+  19:30–33, 53:19–20; 9:37 was already right). Smaller faults in three notes of surah 2 are the
+  next task (loop page row 7).
 - **2026-12-21:** the pitch's open work was ranked with the other two goals' on the loop page
   (`.claude/loop/goals.md`; how: `docs/design/release-blockers.md`). First for the pitch that is
   ours: reading the notes one page turn either side of the six passages. (The list first named

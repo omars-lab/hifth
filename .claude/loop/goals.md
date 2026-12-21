@@ -234,7 +234,7 @@ same commit that writes its line in `docs/tasks/done.md`.
 
 | # | Task | Goal | Backlog row | Done when |
 |---|---|---|---|---|
-| 7 | **Read the slant of the notes on the pages one turn either side of each of the six passages** against the print. Private build only: nothing of the book goes in a commit. | pitch | `pitch-commentary-differs-from-print` | No such page is unread |
+| 7 | **Fix the faults the slant reading found in the notes on the pages either side of the six passages:** paragraphs run together in 2:58 and 2:62; raised case-ending letters kept as ordinary ones in 2:58, 2:61, 2:62. Each fix with a test on made-up words; the hand-read rows must still find their places afterwards. Private build only. | pitch | `pitch-commentary-differs-from-print` | Each is fixed, or the row says why it stays |
 | 9 | **A slice per pass, beside the main task, never the whole pass:** give twenty or so open backlog rows a goal (`make issues NOGOAL=1`), and fold one older plan from `.claude/plans/` into the goal pages. | all three | `backlog-rows-name-a-goal`, `older-plans-folded-into-goals` | The no-goal count falls each pass |
 
 Taken off this table on 2026-12-21, the day it was written, because both were already built

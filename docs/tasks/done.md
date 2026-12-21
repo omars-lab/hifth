@@ -16,6 +16,7 @@ commit or design-doc item for the actual reasoning.
 - **2026-12-21, the licence choice drawn for the owner** (`store-upload-licence-choice`, still open, waiting-list D7): `docs/design/store-upload-licence-choice.md` with two pictures.
 - **2026-12-21, `goal-numbers-by-command`:** `make goal-numbers` counts each goal's backlog rows and says when a goal page shows a different number; it is now the first step of every loop pass. On `loop-pass-19`.
 - **2026-12-21, the shared "prepare for release" skill** built and pushed to the plugin repo (branch `prepare-for-release`, commits b86ab7fd and 102b9dc6); its merge is the owner's (waiting-list T6).
+- **2026-12-21, the notes either side of the six passages read for slant** (`pitch-commentary-differs-from-print`, still open for the note faults it found): 289 verses on those pages, 824 hand-read rows for 199 of them in the private hand file, 324 slanted words gained and 37 wrongly slanted ones made upright, each of the 37 checked on the print. The note for 17:99, shown twice, is shown once (`packages/etl/tools/pitch/strays.mjs`, tested). Notes cut where a sentence names a verse by number are whole again at 5:82–83, 19:30–33 and 53:19–20 (`run-ons.mjs` and `print-run-ons.json`, tested).
 
 **Done:** task numbers are this session's own; match by title.
 - #86: Check hifth.app's "done looks like" lines live and recount the goal's numbers. Four of

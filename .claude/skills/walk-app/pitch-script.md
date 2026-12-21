@@ -45,6 +45,15 @@ polished on the iPad. Fill in the last two columns after each walk.
   rate (17 of 18 were the rule's mistakes, 1 was a real miss), not a guess.
 - Copy the built notes before building them again, then compare verse by verse. Only the verses
   read, and those sharing a paragraph with them, may change, and no note's words may change.
+- A verse with no rows of its own may already be read: it can share its note with a verse that
+  holds the rows. Count unread notes, not unread verses (2026-12-21: 73 of 289 listed verses
+  needed no reading of their own).
+- The page word files lack lines on some pages. A note the word search cannot find, or puts on
+  the wrong page, is found by reading its column in order.
+- Several readers at once works: one group of pages each, one scratch folder each, rows checked
+  with the build's own code before they are handed back, and one merge at the end that keeps a
+  dated copy of the hand file first. Every word a reader leaves upright that the picture rule
+  slanted is looked at again on the print at twice the size.
 
 ## The steps
 
