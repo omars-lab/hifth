@@ -1,10 +1,10 @@
 # What is still open
 
-*This is a draft, written by `intent roadmap` on 2026-12-15. Running the command again writes over it.*
+*This is a draft, written by `intent roadmap` on 2026-12-21. Running the command again writes over it.*
 
-204 open tasks: 13 now, 127 next, 64 later. 49 name a use case, 13 name only a part of the product, 142 are tied to nothing yet.
+210 open tasks: 13 now, 133 next, 64 later. 49 name a use case, 13 name only a part of the product, 148 are tied to nothing yet.
 
-155 of 204 open tasks name nobody they are for.
+161 of 210 open tasks name nobody they are for.
 
 ## Now
 
@@ -255,7 +255,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 
 - **layout-where-losing-options-go**: Most of the 47 groups of settings are options that lost a choice and were kept as a switch, by the owner's rule.
 
-### Tied to nothing yet (83)
+### Tied to nothing yet (89)
 
 - **does-a-real-fore-edge-stack-vary**: Curiosity, not a blocker — SS4.6 fixes it constant here regardless. But if the reference does vary it, that is a design it got wrong for a memoriser.
 - **check-perf-verdict-on-device**
@@ -325,6 +325,12 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **word-stack-test-tap-read-as-hold**: Found as a flaky Firefox check (2026-12-02, 2 to 7 in 50 with no second tries): the test's second tap on the lit verse sometimes opened the press-and-hold menu…
 - **cloudflare-settings-only-in-one-folder**: Found 2026-11-13: the Cloudflare settings file and its key were made in the walk worktree, so the main folder only has the encrypted copy.
 - **comment-bar-covers-bottom-row-on-phone-width**: On the dev server at phone width the comment tool's bar lies over the bottom of the app, so a bottom row of icons cannot be pressed until the bar is hidden.
+- **store-build-licensed-data-inventory**: Found 2026-12-21 while ranking the release blockers.
+- **lookalikes-without-licensed-data**: The build step that finds verses repeating word for word reads the Quranic Arabic Corpus's spelling; only verse numbers ship (own-root-table.md, "What this…
+- **store-upload-licence-choice**: The owner's choice, once store-build-licensed-data-inventory and lookalikes-without-licensed-data are answered: release to the App Store without the "same…
+- **goal-numbers-by-command**: The front page's numbers are counted by hand, and the pitch walk does not rewrite its own numbers table (the pitch goal page's "Tools still to build").
+- **backlog-rows-name-a-goal**: make issues NOGOAL=1 lists the open rows that name no goal (141 on 2026-12-02).
+- **older-plans-folded-into-goals**: The older plans in .claude/plans (the launch plan, the sign-in build, the hifth.app site, November's open-work list, the commit labels, the calendar) may hold…
 - **mistake-kinds-beyond-the-word**: Owner, 2026-11-12 (page comment t_2413cf): the Mistake pen should ask the kind of mistake first (harakah, makharij, a tajweed rule left out such as idgham, a…
 - **firefox-checks-fail-under-load**: Three full push runs on 2026-12-02 each failed on different Firefox laptop checks (a verse tap with the bars away; the record month view; the crease on page 2…
 - **supabase-move**: The outside-library store is moving to a new Supabase account.

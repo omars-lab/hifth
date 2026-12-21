@@ -88,7 +88,7 @@ The tool, the panel and the layout are read once and then dropped from the addre
 **Getting files back.** `xcrun devicectl device copy from --domain-type appDataContainer
 --domain-identifier com.bytesofpurpose.hifth --source Documents/<folder> --destination <dir>`
 copied the throwaway check's folder off the real iPad on 2026-11-12. The walk capture plan
-(`.claude/plans/refactored-bouncing-cerf.md`) builds on that: a `walk-captures/` folder on the
+(`.claude/plans/walk-feedback-capture.md`) builds on that: a `walk-captures/` folder on the
 iPad, a `where.json` beside each picture, and `make walk-pull`, `walk-gallery` and `walk-list`
 on the laptop.
 

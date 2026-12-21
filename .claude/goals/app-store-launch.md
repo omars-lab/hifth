@@ -21,9 +21,19 @@ reader chooses to send. No outside company receives anything.
 This goal runs beside the pitch goal, not instead of it. Where the two collide, the pitch build
 stays private and the store build stays the public one.
 
-### Are we on it? (checked 2026-11-19)
+### Are we on it? (checked 2026-12-21)
 
-Not yet: 19 launch rows are open (`make issues LAUNCH=1`). The App Store is still recorded as "not a target", and the
+Not yet, but the biggest lock may be opening. 28 launch rows are open (16 ours, 12 the
+owner's). hifth.app is live, so the support page, the citations page, the off-switch's file and
+the file that tells Apple which links open the app are online. The "same root" panel has been
+off since 2026-12-15, so the word-root data that locks the upload no longer ships; three new
+rows check what else in the store build comes from that data, remove it, and put the choice to
+the owner (`docs/design/release-blockers.md`). The release command was last run clean on
+2026-11-29, over the 14-day target. The ranked list across all three goals is on the loop page
+(`.claude/loop/goals.md`). The paragraph below is the 2026-11-19 reading, kept for its four
+facts.
+
+On 2026-11-19: 19 launch rows were open (`make issues LAUNCH=1`). The App Store is still recorded as "not a target", and the
 upload is locked until two rights holders say yes in writing. Everything else goes ahead meanwhile.
 
 Four facts shape the order:
@@ -60,6 +70,11 @@ Four facts shape the order:
 ## Done
 
 Built so far, with dates where they were written down:
+
+- **2026-12-21:** counted again and ranked with the other two goals (`docs/design/release-blockers.md`;
+  the list is on the loop page). The first-upload blockers moved to Addressed, the database
+  logins item now names only the owner's half, and three rows were opened for a store build
+  with none of the licensed word-root data.
 
 - **2026-12-15:** the "same root" panel and its root files are out of every build, the store
   builds included, until our own root table is ready (owner's call; `roots-panel-back-on`). The
@@ -123,6 +138,7 @@ page" below). Backlog row names are in brackets.
 | **What Apple requires** | 4 | The machine half of the screen-reader walk (`launch-screen-reader-walk`) is done: Apple's accessibility check passes on the iPad and the iPhone, and axe covers the page, a chosen verse, the look-alikes list, the record, the shelf, the tips and the info panel, in Arabic and English, on the phone browsers (2026-11-19). Left: axe on the bookmark, note and mistake screens and the computer layout (`a11y-axe-remaining-screens`), and a rough build of the larger-text options (`a11y-larger-text`). Its by-hand listen stays on the by-hand list. (The iPad and iPhone permissions file and the hifth.app file that tells Apple which links open the app, `launch-ios-entitlements`, are built and checked; the site's file goes live with hifth.app's first upload, then a link is tried on the iPad from the by-hand list.) (The archive, the export and Apple's check, `launch-archive-upload`, are done. The Mac sandbox, `launch-mac-sandbox`, is done on this laptop: built, checked by the release check and walked.) | The Mac store archive and its installer package are built and checked (`make app-archive-mac`, `make app-export-mac`, owner's yes 2026-11-17). Apple's check of the Mac package waits on the owner adding the Mac to the app's store record (waiting list, item 7), and its upload on the licence. So do Sign in with Apple and hifth.app links on the Mac (`launch-mac-links-and-sign-in`, the Mac half of ⑨), since Apple turns both on per device. The screen-reader walk (`launch-screen-reader-walk`): the parts a person must do go on the by-hand list. Checking the Mac app needs the keyboard test permission, or a run while the owner is away. |
 | **Listing** | 1 | Nothing (checked 2026-11-20): the Arabic listing (`launch-store-answers`) is drafted and held to Apple's limits by `make app-store-listing`; a native reader's read and the Arabic store name are the owner's (waiting list, item 13). (The store pictures are done: `make app-store-shots`, 2026-11-17; since 2026-11-19 the phone and tablet pictures show the clock and battery, ㊹.) (The English listing, the privacy, age and export answers and the category are drafted and checked by `make app-store-listing`.) | The EU trader answer, the price and the copyright line are the owner's (waiting list). The content-rights answer waits on the permissions, the same lock as the upload. |
 | **Accounts** | 4 | (Backups, `launch-backups`, are built and the restore practised on made-up rows, 2026-11-19; the first real copies were made 2026-12-08, and the owner chose daily, locked, kept 30 days, on the laptop and in iCloud, built the same day; the key was made and the first daily copy reached iCloud and unlocked on 2026-12-09.) (The privacy policy for what the app keeps today, `launch-app-privacy-policy`, and the info panel's links to it and the support page, `launch-support-links-in-app`, are done.) | Sign-in (`launch-sign-in`) and deleting an account (`launch-account-deletion`) are built on the laptop and switched off (2026-11-18 and 19), tested with stand-ins for Apple, the app and the server. The key file and the real database were done 2026-11-18. What is left is the owner's: hifth.app's upload with sign-in switched on, Apple's notice address, the invite codes, the privacy draft's questions, the yes for the marks table (㉑), then one sitting with the iPad (⑭). Developers' keys for the shared dev@hifth.app account are built on the server (㉓, 2026-12-01) and the box to type one into the app on 2026-12-02 (`launch-dev-key-in-app`); the try on a device waits on the owner's keys. Proper row-level security (`database-row-security`): researched and designed 2026-12-01 ([the design](../../docs/design/database-row-security.md)); the owner chose B, one narrow login per tool, on 2026-12-01, and it is built on the branch `row-security` (the secret key closed off, every table holding its owner to its rules, the wide catalogue check, one login per laptop tool). Its check that every reader-account statement names its reader lands with it, before the first tester signs in. What is left is the owner's (Blockers, Open, item 14). The database's access tests now run on every push that touches the database (2026-12-02); since that day the live check also compares what each tool login can reach with its written list (`live-tool-login-rights-unchecked`, done in #677), and every access test is written up in one page ([access testing](../../docs/design/access-testing.md)). The live push was done 2026-12-03 and the four tool logins were turned on that day, but the live web door still loads its old settings: a restart did not fix it, so the owner saves the Data API settings again in the Supabase dashboard, and if that fails it goes to Supabase support with a note ready in the write-up (`notify-list-data-door`); running the live check on a schedule (`live-check-not-scheduled`) waits on that. A key box on hifth.app's own pages (`launch-dev-key-on-site`) waits on the app's box being tried on a device. (The account words now load only with the account section, ⑳, 2026-11-19, which made room at start-up.) |
+| **A store build with none of the licensed word-root data** (added 2026-12-21) | 6 | List what in a store build still comes from that data (`store-build-licensed-data-inventory`), then find the verses that repeat word for word from the print's own spelling (`lookalikes-without-licensed-data`). Our own root table (`own-root-table`) is built as far as it goes without a person. | The owner's choice between releasing without the roots panel and waiting for the permission (`store-upload-licence-choice`) comes after those two. The panel's return (`roots-panel-back-on`) waits on the owner's 88-word check (`root-sample-blind-check`) and the 1,601-word review. |
 | **Skills and the loop** (no backlog rows; the plan's skills table) | the plan's skill rows, 0 notes (2026-11-29) | All of it, and it splits well across helper agents (the loop prompt's section 3): new session notes in `docs/retros/` as they come, and the plan's open skill rows (`operate-app`, store steps in `app-setup`, the launch checks in `manual-testing`, readers' crashes in `crash-logs`, the rest of `release-app`, every skill's first line) | Nothing blocked |
 
 ### What comes next, in order
@@ -289,11 +305,22 @@ Older notes, kept for what they say about how things work:
   the laptop already holds the database passwords); the first daily copy reached iCloud and a real
   copy unlocked and matched the same day.
 
+- hifth.app's first upload and its steps (2026-11-30 to 2026-12-08): the Cloudflare key, the
+  database step, the secrets and the mail sender. The support page, the citations page, the
+  off-switch's file and the file that tells Apple which links open the app are online; Apple
+  holds the link file (2026-12-12).
+- The laptop tools' own database logins, Claude's half (2026-12-05): pushed, switched on, each
+  connects with exactly its written rights.
+
 ## Open
 
-Most work freed first.
+Most work freed first. The same steps, grouped with the other two goals' and ranked, are on the
+loop page (`.claude/loop/goals.md`, "Yours: one batch").
 
-1. **Upload hifth.app and switch sign-in on there** (item 4 below, plus `SIGN_IN` and
+1. **Switch sign-in on at hifth.app** (`SIGN_IN` and `APPLE_APP_IDS` on the live project, then
+   an upload). The first half of this item, uploading hifth.app, is done (first upload
+   2026-11-30, several since). As written before:
+   *Upload hifth.app and switch sign-in on there* (item 4 below, plus `SIGN_IN` and
    `APPLE_APP_IDS` on the live project). Frees the first real sign-in, the iPad trials, the site's
    undo, and puts the support page and citations online. Know before it goes: the upload makes
    the Apple team id public, inside the file that tells Apple which hifth.app links open the app.
@@ -311,10 +338,8 @@ Most work freed first.
    back to the store apps; it does not hold up the upload. All three are drafted in
    `docs/design/store-permission-emails.md`. With it: **does hifth.app/read keep streaming the
    recitation** while the answer is out, or switch it off as the store build does (㊻)?
-4. **The hifth.app first upload steps:** the Cloudflare key permission, the database step, four
-   secrets, and the mail sender. These put the support page and the off-switch's file online.
-   The steps, in order and kept current, are on the front page's own goal page
-   ([hifth-app.md](hifth-app.md), "Blockers, Open").
+4. ~~The hifth.app first upload steps~~: done by 2026-12-08 (the key, the database step, the
+   secrets and the mail sender); see Addressed.
 5. **Send one test "Report a problem" from the simulator and say whether it arrived** (㊵).
 6. **Add the Mac to the app's store record.** (Your yes to the Mac store archive came
    2026-11-17; the archive and its installer package are built and checked, and the one new
@@ -345,19 +370,18 @@ Most work freed first.
    say whether the Arabic store name stays "Hifth" or becomes حفظ, as the app's Arabic calls it
    (that would put the same name under the icon on Arabic phones).
 13. ~~Four answers about backing up readers' data~~: answered and done; see Addressed.
-14. **Switch each laptop tool to its own database login, then stop saving the owner password**
-   (`database-tool-logins-owner-steps`; the steps are item ⑦ on the move page,
-   `docs/design/supabase-move.md`). The database changes are pushed (2026-12-03, run by Claude
-   with your go). First, **save the Data API settings again** in the Supabase dashboard (project
-   settings → Data API: only `notify_api` exposed, save; or turn the Data API off and on). The
-   live web door still runs its old "serve nothing" setting, and a restart on 2026-12-03 did not
-   change that. SQL sent through Supabase also answers 502
-   (`docs/issues/web-door-kept-old-settings.md`). Then Claude runs `make db-login-enable
-   LOGIN=all`, which gives each login its own password without anyone seeing it, and
-   `make db-logins-check`. Yours after that: reset the owner password, turn on two-step sign-in
-   for the Supabase account and switch off the old public and secret keys. Frees: the sign-up
-   list's door, one leaked password on the laptop can no longer read the waiting list, and the
-   backup in item 13 uses its own login.
+14. **Finish the move to one database login per laptop tool** (`database-tool-logins-owner-steps`).
+   Claude's half is done: the changes are pushed, the Data API settings were saved again
+   (2026-12-05), each of the four logins connects with exactly its written rights. Yours: reset
+   the owner password and stop saving it, turn on two-step sign-in for the Supabase account,
+   and switch off the old public and secret keys. Frees: one leaked password on the laptop can
+   no longer read the waiting list.
+15. **Say yes to practising the site's undo once on the live site** (`launch-site-undo`, added
+   2026-12-21). It publishes twice, puts a release back and checks; the site ends on the
+   release it began on. It waited on the first upload, which is done.
+16. **Choose: release without the "same root" panel, or wait for the written permission**
+   (`store-upload-licence-choice`, added 2026-12-21). Comes to you as a drawn decision once
+   Claude has listed what in the store build still comes from the licensed data and removed it.
 
 # Measuring Success
 
@@ -388,10 +412,10 @@ The first one is the main measure. The others say whether we could run the app o
 
 | Measure | Value | As of |
 |---|---|---|
-| Launch blockers open | **20** (2026-11-29, loop pass): unchanged; every open row that is ours waits on an owner answer (the medallion, larger text, the faint marks, the Mac store record, the first test build, sign-in's steps). Before: **20** (2026-11-20, after the thirteenth pass): the tajweed question closed, answered by the owner; the colours stay in with a fallback switch (`NO_TAJWEED=1`), so the tajweed email no longer holds up the upload. Before: **21** (2026-11-20, thirteenth loop pass): unchanged; every line but skills waits on the owner. Before: **21** (2026-11-20, twelfth loop pass): unchanged; the faint picker marks became an open decision with pictures. Before: **21** (2026-11-20, eleventh loop pass): the larger-text trim closed by raising the size limit 220 → 225 KB on a fresh start-up timing run (`text-grow-needs-a-trim`). Before: **22** (2026-11-20, tenth loop pass): unchanged; main merged in, and the larger-text trim was measured again (it now owes 1.5 KB, see `text-grow-needs-a-trim`). Before: **22** (2026-11-20, seventh loop pass): unchanged; the Arabic listing is drafted, but its row stays open on the owner's answers. Before: **22** (2026-11-20, third loop pass, `make issues LAUNCH=1`): unchanged, since the axe row now scans every listed screen but stays open on one colour, and larger text found two more faults to fix before its decision. Before: **22** (2026-11-19, second loop pass). Up from 19 because work was split, not because new faults appeared: the screen-reader walk gave the remaining axe screens and larger text their own rows, and larger text gained a row for the 0.6 KB trim its chosen way needs (`text-grow-needs-a-trim`). Before: **19** (2026-11-19, 15 open, 4 blocked; 9 of them are the owner's). Since 2026-11-17: the retry report ㉕ and the store pictures' clock ㊹ closed; sign-in ㉖, account deletion ㉗ and backups ㉘ are built but stay open on owner steps and the iPad sitting. Before that, **24** of 46 (2026-11-17, after the store reviews ㉜, the download numbers ㉝ and the second key on the release page ㉞ closed; `make issues LAUNCH=1` lists them). Before that, **26**: 24 of the 44 on the launch page, and the two older App Store rows on the licence. Seven added 2026-11-17 by the first walk as Apple's reviewer (㉟ to ㊶); the reviewer walk itself ㉟, the first-open ribbon ㊳, the English sources ㊴, the walk tools' launch settings ㊱ and the English top bar at 320 px ㊶ closed the same day, and the archive with Apple's own check ⑪ later that day. Later still the support page ⑳ and the apps' privacy policy ㉙ closed, and one item was added for linking both from inside the app (㊸), which closed the same day. Of the 26, **7 can get the app turned down at review**, 6 stop the upload itself (four launch-page items and the two older licence rows), and 13 matter once readers have it (the launch page's "Which of these could get the app turned down" sorts them) | 2026-11-17 |
-| Owner steps waiting | **13** items on the list (18 steps, counting sign-in's five separately), ordered by what each frees in "Blockers, Open". The key file and the accounts database were done 2026-11-18; five sign-in steps were added as sign-in got built (the yes for the marks table, Apple's notice address, the invite codes, the privacy draft's questions, one iPad sitting). Later on 2026-11-19 four were added inside items already listed, which the list had left out: the third email and the website's recitation (item 3), the verse-number ring (item 10), and hearing that the upload makes the team id public (item 1) | 2026-11-19 |
-| Days since a restore was practised | **0**, on made-up rows, now locked and unlocked on the way (`make hifth-app-backup-drill`, both stores). Daily locked copies run since 2026-12-09, on the laptop and in iCloud, and a real one was unlocked and checked that day. Before: **0** on made-up rows only, no real copy (2026-11-19). `make hifth-app-backup-status` re-counts it | 2026-12-09 |
-| Days since the release command ran clean | **0** (2026-11-29: `make app-release KEEP_VERSION=1` ran its five steps clean on commit 9b4bffd8, ending with Apple's check passing and the upload still locked). Before: **2**: the release command was built 2026-11-17, and its archive, export and Apple's check ran clean that day. No run counted since | 2026-11-19 |
+| Launch blockers open | **28** (2026-12-21): 16 ours and 12 the owner's. Up from 20 because rows were added, not because work slipped: the root table's three rows, two developer-key rows, and three rows for a store build with none of the licensed word-root data. Every row of ours but those three and the accessibility scan waits on an owner step. Before: **20** (2026-11-29, loop pass): unchanged; every open row that is ours waits on an owner answer (the medallion, larger text, the faint marks, the Mac store record, the first test build, sign-in's steps). Before: **20** (2026-11-20, after the thirteenth pass): the tajweed question closed, answered by the owner; the colours stay in with a fallback switch (`NO_TAJWEED=1`), so the tajweed email no longer holds up the upload. Before: **21** (2026-11-20, thirteenth loop pass): unchanged; every line but skills waits on the owner. Before: **21** (2026-11-20, twelfth loop pass): unchanged; the faint picker marks became an open decision with pictures. Before: **21** (2026-11-20, eleventh loop pass): the larger-text trim closed by raising the size limit 220 → 225 KB on a fresh start-up timing run (`text-grow-needs-a-trim`). Before: **22** (2026-11-20, tenth loop pass): unchanged; main merged in, and the larger-text trim was measured again (it now owes 1.5 KB, see `text-grow-needs-a-trim`). Before: **22** (2026-11-20, seventh loop pass): unchanged; the Arabic listing is drafted, but its row stays open on the owner's answers. Before: **22** (2026-11-20, third loop pass, `make issues LAUNCH=1`): unchanged, since the axe row now scans every listed screen but stays open on one colour, and larger text found two more faults to fix before its decision. Before: **22** (2026-11-19, second loop pass). Up from 19 because work was split, not because new faults appeared: the screen-reader walk gave the remaining axe screens and larger text their own rows, and larger text gained a row for the 0.6 KB trim its chosen way needs (`text-grow-needs-a-trim`). Before: **19** (2026-11-19, 15 open, 4 blocked; 9 of them are the owner's). Since 2026-11-17: the retry report ㉕ and the store pictures' clock ㊹ closed; sign-in ㉖, account deletion ㉗ and backups ㉘ are built but stay open on owner steps and the iPad sitting. Before that, **24** of 46 (2026-11-17, after the store reviews ㉜, the download numbers ㉝ and the second key on the release page ㉞ closed; `make issues LAUNCH=1` lists them). Before that, **26**: 24 of the 44 on the launch page, and the two older App Store rows on the licence. Seven added 2026-11-17 by the first walk as Apple's reviewer (㉟ to ㊶); the reviewer walk itself ㉟, the first-open ribbon ㊳, the English sources ㊴, the walk tools' launch settings ㊱ and the English top bar at 320 px ㊶ closed the same day, and the archive with Apple's own check ⑪ later that day. Later still the support page ⑳ and the apps' privacy policy ㉙ closed, and one item was added for linking both from inside the app (㊸), which closed the same day. Of the 26, **7 can get the app turned down at review**, 6 stop the upload itself (four launch-page items and the two older licence rows), and 13 matter once readers have it (the launch page's "Which of these could get the app turned down" sorts them) | 2026-12-21 |
+| Owner steps waiting | **15** items on the list (2026-12-21): the first-upload steps are done, and two were added (a yes to practise the site's undo, and the licence choice). Grouped by step on the loop page they come to ten. Before: **13** items on the list (18 steps, counting sign-in's five separately), ordered by what each frees in "Blockers, Open". The key file and the accounts database were done 2026-11-18; five sign-in steps were added as sign-in got built (the yes for the marks table, Apple's notice address, the invite codes, the privacy draft's questions, one iPad sitting). Later on 2026-11-19 four were added inside items already listed, which the list had left out: the third email and the website's recitation (item 3), the verse-number ring (item 10), and hearing that the upload makes the team id public (item 1) | 2026-12-21 |
+| Days since a restore was practised | **8** (2026-12-21, `make hifth-app-backup-status`); the last backup is today's and complete; a real copy was last unlocked and checked 12 days ago. Before: **0**, on made-up rows, now locked and unlocked on the way (`make hifth-app-backup-drill`, both stores). Daily locked copies run since 2026-12-09, on the laptop and in iCloud, and a real one was unlocked and checked that day. Before: **0** on made-up rows only, no real copy (2026-11-19). `make hifth-app-backup-status` re-counts it | 2026-12-21 |
+| Days since the release command ran clean | **22** (2026-12-21): over the 14-day target; the next free pass runs it. Before: **0** (2026-11-29: `make app-release KEEP_VERSION=1` ran its five steps clean on commit 9b4bffd8, ending with Apple's check passing and the upload still locked). Before: **2**: the release command was built 2026-11-17, and its archive, export and Apple's check ran clean that day. No run counted since | 2026-12-21 |
 | Unanswered reports and reviews | **0** store reviews, none waiting (read live with the reviews key; the app is not in the store yet). Reader reports have no folder to land in yet | 2026-11-17 |
 | New crashes | none can arrive yet: reading readers' crashes is built (`launch-readers-crashes`), but no build has reached a reader or a test device to send one | 2026-11-19 |
 | Unsteady tests | **0**: the last push ran 2,076 browser tests, every one on its first try (the push names any that needed a second, ㉕) | 2026-11-19 |

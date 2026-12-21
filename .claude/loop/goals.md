@@ -130,7 +130,7 @@ A launch pass follows `.claude/loop-prompts/operational-readiness.md` for its st
 | The daily clean-up, tried here | `make hifth-app-tidy-try SUPABASE_WORKDIR=<dir>` | runs clean |
 | The five "done looks like" lines | by hand today, from the goal page | 5 of 5 |
 
-There is no single command that counts this goal. Building one is task H3 below.
+There is no single command that counts this goal. Building one is task 8 in "Free to build now".
 
 </details>
 
@@ -145,6 +145,28 @@ There is no single command that counts this goal. Building one is task H3 below.
 | Every check a push runs, recorded so the push itself is quick | `make pre-push` |
 
 </details>
+
+## Rules added 2026-12-21
+
+Added when the owner asked for one ranked list across the three goals. They add to the rules
+on this page; none replaces one.
+
+- **Weeks first.** A block whose answer takes weeks (a permission email, a review by someone
+  outside) is named to the owner at once and ranked first on their list, so the wait starts
+  early. Everything else is ranked by work freed for the effort.
+- **A check or a review in the background never stops the pass.** While a push's checks or a
+  review run, take the next free row. Only when every row left waits on a check, a review or
+  the owner does the pass end.
+- **Records ride on the feature's branch.** A goal page, this page, the pass log, the done list
+  and the waiting list are committed on the branch of the work they describe. They are never a
+  pull request of their own.
+- **Ask "is the reason still true?"** before repeating a blocker. A blocker's row can stay open
+  after its reason has gone (the first upload happened; a later decision replaced it). Check
+  the reason, not only the row's state.
+- **Group the owner's steps by the step.** One sitting with the iPad frees six rows; the owner
+  sees one line for it, with what it frees.
+- **Groom with the shared skill when it is installed** (`loop-manager:prioritize-tasks`), then
+  apply "Keeping the task list on the goal" below for what is particular to this repo.
 
 ## Keeping the task list on the goal
 
@@ -189,7 +211,7 @@ Unmerged work the loop must continue, not redo:
 |---|---|---|
 | `../hifth-walk` | a fresh branch off main | nothing unmerged; **the loop's home**: this page and the pass log are always edited here, whichever worktree the task itself was in, so the stop rules count from one file |
 | `../hifth-auth` | `launch-after-675` | Its 2 commits from 2026-12-02 are taken onto the loop's branch (2026-12-04). **Keep the worktree for now:** six page-comment thread files there each hold one line the main checkout lacks (one is a reply of 2026-11-16 that exists nowhere else). Copy those lines into the main checkout's threads, then remove the worktree and the branch |
-| `../hifth-rings` | `axe-remaining-screens` | 2 commits from 2026-11-20, never merged: the accessibility scan of the remaining screens, apparently built, with one colour left open. Task L2 starts here |
+| `../hifth-rings` | `axe-remaining-screens` | 2 commits from 2026-11-20, never merged: the accessibility scan of the remaining screens, apparently built, with one colour left open. Task 6 in "Free to build now" starts here |
 | none (branch only) | `fold-retros-pass3` | 1 commit from 2026-11-20: session notes folded into the skills. Read it; merge what still applies, on the next feature's branch |
 | none (branch only) | `sign-in-retro` | 2 commits from 2026-11-15: the session note for the sign-in research. Same as above |
 | `.claude/worktrees/agent-a0e2b8f6fa039ee74` in the main checkout | `app-links-chips-review` | 1 commit from 2026-11-12: a comparison of our app links with another approach, and a plan. Read it; give it a backlog row or close it |
@@ -203,47 +225,51 @@ task instead of editing under it.
 
 ### Free to build now, best value for effort first
 
-| # | Task | Goal | Backlog row | Where it stands |
-|---|---|---|---|---|
-| ~~H0~~ | **Make one decision page out of two.** Two sessions each drew the same choice (how the sign-up form reaches its list): one page with three options in draft pull request #663, one with four options on `launch-after-668`. Keep one page and one decision row, with every option from both, and say which built option goes with it. | hifth.app, launch | `notify-list-data-door`, decision `notify-list-door` | Done: one page, and the owner picked A on 2026-12-02 |
-| ~~H1~~ | **The form's "the list isn't open yet" message also gives the hello address**, in English and Arabic, so a visitor has somewhere to write while the list is closed. Test first: the form with no mail sender set up answers "not open yet" with the address. A small change of its own off main. Drop it if the list opens first (O1). | hifth.app | `notify-form-dead-end-while-closed` (the row is on `front-page-next`, commit b53c5181, not yet on main) | Done 2026-12-03 and uploaded; the list is open now anyway |
-| ~~L1~~ | ~~Push `launch-after-668` and build the box for typing a developer key~~ Done 2026-12-02: merged in pull request #675. The rest is the owner's (O11). The box on the website is its own row, waiting on whether developers need it | launch | `launch-dev-key-in-app`, `launch-dev-key-on-site` | Merged, off until the owner sets the keys |
-| P4 | Read the slant of the notes on the pages one turn either side of each of the six passages against the print | pitch | `pitch-commentary-differs-from-print` | Sized 2026-12-01; everything further out stays on the picture rule. Private build only: nothing of the book goes in a commit |
-| H3 | One command that counts the hifth.app goal's numbers | hifth.app | add a row | Counted by hand today |
+Ranked 2026-12-21 across all three goals, at the owner's ask (how: `docs/design/release-blockers.md`).
+The order: a wait of weeks is named first; then what moves a goal's main number most for the
+effort; the pitch first when two are equal. A finished row is deleted from this table in the
+same commit that writes its line in `docs/tasks/done.md`.
 
-hifth.app front page (front-page and sign-in sessions handed over 2026-12-06): the DMARC record, the daily clean-up job and both uploads are done, and the list is live. Ours next: get the confirm email out of spam (`notify-mail-lands-in-junk`), and the goal page in the plugin's outline once intent 1.9.0 is installed (`hifth-app-goal-page`).
-| G1 | **Give every open backlog row a goal, or say why it has none.** `make issues NOGOAL=1` lists them (141 when written). Take them a feature at a time: tag the row for its goal (`"pitch"`, `"launch"` or `"site"`: true), or leave it untagged with a note saying what it waits on. Twenty or so a pass, beside the pass's main task, never as the whole pass | all three | add a row | The hifth.app tag was added 2026-12-02 and its 19 rows tagged; the rest are untouched |
-| G2 | **Read the older plans for work no goal page names.** In the main checkout's `.claude/plans/`: the launch plan, the sign-in build, the hifth.app site, the open-work list from November, the commit labels, the calendar. For each: is everything in it on a goal page or in the backlog? Add what is missing, then say on the plan's first line that it has been folded in | all three | add a row | Not started; only the iPad-walk capture plan (P7) is named here |
-| L2 | **Check and merge the accessibility scan that is already built** on `axe-remaining-screens` (bookmark, note and mistake screens, the computer layout): bring it up to main, run its checks, settle the one colour it left open, merge. Do not rebuild it. Then a rough build of the larger-text options | launch | `a11y-axe-remaining-screens`, `a11y-larger-text` | Scan built 2026-11-20 and never merged; larger text not started |
-| L3 | Sign in with Apple on the hifth.app website | launch, hifth.app | `launch-sign-in` | Not built; ranked after the owner switches sign-in on |
-| P6 | The pitch goal's two tools still to build: the walk rewrites the numbers table itself; a reminder of the numbers at the start of a session | pitch | add rows | Listed on the goal page |
-| P7 | Keeping what the owner saw on an iPad walk (a screenshot, where they were, a note) | pitch | `walk-feedback-capture` | Read the row for where it stands; the plan is `.claude/plans/refactored-bouncing-cerf.md` in the main checkout |
+| # | Task | Goal | Backlog row | Done when |
+|---|---|---|---|---|
+| 1 | **List what in a store build still comes from the licensed word-root data.** A test that makes the store copy and fails if any such file is in it, like the one that refuses root files. | launch | `store-build-licensed-data-inventory` | The test passes, or names the files |
+| 2 | **Find the verses that repeat word for word from the print's own spelling**, and make the build fail if the licensed data is read. Checked by its own tests, never by comparing with the licensed data's results. | launch | `lookalikes-without-licensed-data` | The look-alike tests pass with the licensed data absent |
+| 3 | **Draw the licence choice for the owner:** release without the roots panel, or wait for the permission. After 1 and 2. | launch | `store-upload-licence-choice` | A decision row and a waiting-list row exist |
+| 4 | **Run the release command clean** (`make app-release KEEP_VERSION=1`; the upload stays locked). 22 days since the last on 2026-12-21; the target is under 14. | launch | the launch page's numbers | The page's number is 0 |
+| 5 | **Keep what the owner sees on an iPad walk** (a screenshot, where they were, a note; pulled to the laptop as a gallery). Build slice 1 of `.claude/plans/walk-feedback-capture.md`. | pitch | `walk-feedback-capture` | `make walk-pull` and `make walk-gallery` pass their simulator test |
+| 6 | **Check and merge the accessibility scan that is already built** on `axe-remaining-screens` (worktree `../hifth-rings`): bring it up to main, run its checks, merge. Do not rebuild it. Then a rough build of the larger-text options for the owner to try. | launch | `a11y-axe-remaining-screens`, `a11y-larger-text` | The scan runs in the local checks; the options are live on a decision page |
+| 7 | **Read the slant of the notes on the pages one turn either side of each of the six passages** against the print. Private build only: nothing of the book goes in a commit. | pitch | `pitch-commentary-differs-from-print` | No such page is unread |
+| 8 | **One command per goal that prints its numbers** (the pitch walk rewrites its own table; the front page's numbers stop being counted by hand). | pitch, hifth.app | `goal-numbers-by-command` | Step 1 of a pass is one command per goal |
+| 9 | **A slice per pass, beside the main task, never the whole pass:** give twenty or so open backlog rows a goal (`make issues NOGOAL=1`), and fold one older plan from `.claude/plans/` into the goal pages. | all three | `backlog-rows-name-a-goal`, `older-plans-folded-into-goals` | The no-goal count falls each pass |
+
+Not free yet, ours once an owner step lands: the Mac app's links and sign-in
+(`launch-mac-links-and-sign-in`, after the Mac is on the app's store record), Sign in with
+Apple on the website (`launch-sign-in`, after sign-in is switched on), the root files' swap and
+the panel's return (`roots-panel-back-on`, after the reviews). The front page has nothing free:
+its last "done" line waits on the test sign-ups.
 
 Then whatever the goal pages' "What comes next" lists name as free. They are longer than this
 table and are kept current.
 
 ### Waiting on the owner or a device
 
-Run the cheap check before repeating any of these as a block (is the iPad on the cable, is the
-tool signed in, did the owner already answer). Ordered by how much work each one frees.
+One batch, grouped by the step and not by the row, ordered by what each frees. Run the cheap
+check before repeating any of these as a block (is the iPad on the cable, is the tool signed
+in, did the owner already answer). Steps that are commands go in one hand-off script the owner
+runs once. A finished row is deleted here once its goal page says so.
 
-| # | What the owner does | Goal | Backlog row | What it frees |
+| # | What the owner does | Goal | Backlog rows | What it frees |
 |---|---|---|---|---|
-| ~~O1~~ | Pick how the sign-up form reaches its list (after H0), push the database change and the setting, make one test sign-up | hifth.app | `notify-list-data-door`, `notify-list-not-live` | Done 2026-12-06: the door is open, the list is live, and the owner's own sign-up was confirmed (1 on the list) |
-| ~~O2~~ | Say yes to the second upload of hifth.app (the yes of 2026-11-30 covered the first only) | hifth.app | `hifth-app-first-release`, `hifth-app-cloudflare-beacon` | Done: uploaded 2026-12-05 and again 2026-12-06, live check passed |
-| O3 | Walk the six passages on the iPad, with `docs/ipad-walk.md` | pitch | the pitch rows | The pitch's main number |
-| O4 | Put the iPad on the cable and turn it on its side | pitch | `feature-links-hub` | The one feature-check card the simulator cannot stand in for (`make feature-check DEVICE=…`) |
-| O5 | Switch sign-in on at the server and upload; then one sitting with the iPad | launch | `launch-sign-in` | The first real sign-in; then the sign-in button in the store apps |
-| O6 | Download Apple's logo artwork for the sign-in button | launch | sign-in question 19 | The button, with O5 |
-| O7 | Send the three permission emails and set the date we stop waiting | launch | `launch-corpus-permission`, `launch-tajweed-permission`, `launch-recitation-permission` | The upload to Apple; the answer takes weeks, so this is the long one |
-| O8 | The seven steps that move each laptop tool to its own database login and retire the owner password. Steps 1 to 4 done (2026-12-02 and 03): the changes are pushed, the four logins are on and each connects with exactly its written rights. Left, all the owner's: reset the owner password and stop saving it, turn on two-step sign-in, switch off the old public and secret keys | launch | `database-tool-logins-owner-steps` | One leaked password can no longer read the list; the backup's own login |
-| ~~O9~~ | OK to deploy the list's daily clean-up, with its three secrets (after O1) | hifth.app | `notify-list-keep-awake` | Done: live since 2026-12-05 (make hifth-app-tidy-live). Its runs of 6 and 7 December finished (`make hifth-app-tidy-runs`); `notify-list-keep-awake` closed 2026-12-07 |
-| O10 | Answer the open decisions (the list's mail sender is done: Resend, live 2026-12-06): the two left in `laptop-publish` (docs/design/laptop-publish.md ①): a yes to a public repo for each release's source, since a 107 MB download is over Cloudflare's 25 MiB file limit, and whether the design pages keep their old address once the repo goes private, the phone note's two, and the rest `pnpm gate:decisions` lists | launch, hifth.app, pitch | `notify-list-sender` and others | Each frees its own build |
-| O11 | Register hifth.app's notice address on Apple's developer site; yes or no to the marks-copy table; make the developer keys in your own terminal, set them on hifth.app, upload, then try one on a device (manual check `dev-key-signs-in-on-device`) | launch | sign-in questions 10, 21, 23; `launch-dev-key-in-app` | Sign-in's remaining small steps; developers can sign in |
-| O12 | Install Tailscale on the iPad | pitch | `walk-the-ipad-together` | Walking the iPad together |
-| O13 | Answer the open settings on the pitch path | pitch | `make issues PITCH=1` | The pitch rows that wait on a choice |
-| O14 | The rest of the launch page's "Blockers, Open" (14 items when written) | launch | on the goal page | Named there, most work freed first |
-| O15 | Answer the 88-word blind check of the draft root table: `make own-roots-sample`, or http://127.0.0.1:4181/ while it runs (added 2026-12-15) | hifth.app, launch, pitch | `root-sample-blind-check` | Step 1 of bringing the "same root" panel back (`roots-panel-back-on`): says whether the draft's 40,608 unchecked places can be trusted, and so whether the 1,601-word review (RAID T1) goes next or the draft is fixed first |
+| O1 | **Send the three permission emails and set the date we stop waiting** (drafts: `docs/design/store-permission-emails.md`). Named first because the answer takes weeks. | launch | `launch-corpus-permission`, `launch-tajweed-permission`, `launch-recitation-permission` | The upload to Apple, unless tasks 1 to 3 above show a way without it |
+| O2 | **One sitting with the iPad:** walk the six passages (`docs/ipad-walk.md`); the iPad on its side on the cable; Tailscale on the iPad; try sign-in; try the new layout and pick the verse-number ring; tap a hifth.app link once a store build is on it. | pitch, launch | the pitch rows, `feature-links-hub`, `walk-the-ipad-together`, `launch-artwork-font-or-drawings`, `launch-ios-entitlements`, `hifth-app-link-file` | The pitch's main number; the first real sign-in; two launch choices |
+| O3 | **Switch sign-in on at hifth.app**, with its small steps: Apple's notice address, the invite codes, the privacy draft's questions, yes or no to the marks-copy table, Apple's logo artwork. | launch | `launch-sign-in`, `launch-account-deletion` | Sign-in and account deletion can close; then the website's sign-in |
+| O4 | **Three test sign-ups** (a Gmail "+" address, Outlook, iCloud Hide My Email), each ended with its leave link; then **Google Postmaster Tools** (waiting-list rows T3, T2). | hifth.app | `notify-mail-lands-in-junk` | The front page's last "done" line; then its one-week count to done |
+| O5 | **App Store Connect:** add the Mac to the app's record; save the vendor number; the three store answers (EU trader, price, copyright line); the Arabic store name and a native reader's read of the Arabic listing. | launch | `launch-mac-sandbox`, `launch-mac-links-and-sign-in`, `launch-store-answers` | Apple's check of the Mac package; the download numbers; the listing |
+| O6 | **The 88-word blind check** (`make own-roots-sample`), then the 1,601-word root review (waiting-list row T1), then merge the root validator's two pull requests. | all three | `root-sample-blind-check`, `own-root-table`, `roots-panel-back-on` | The "same root" panel comes back, and demo step 6 with it |
+| O7 | **Database:** reset the owner password and stop saving it, turn on two-step sign-in, switch off the old keys. | launch | `database-tool-logins-owner-steps` | One leaked password can no longer read the list |
+| O8 | **Decisions waiting:** a public repo for each release's source (waiting-list row D2); whether the website keeps streaming the recitation; larger text; the faint tajweed marks; developer keys; the open settings on the pitch path; may the validator compare root totals (D4); the lawyer's read of the licence. | all three | `laptop-publish`, `launch-website-recitation`, `a11y-larger-text`, `launch-dev-key-in-app`, `launch-dev-key-on-site`, `root-validator-corpus-totals`, `gpl-and-the-app-store`; `pnpm gate:decisions` lists the rest | Each frees its own build |
+| O9 | **Set the date to show the demo.** | pitch | the pitch page's numbers | Stops setup work growing |
+| O10 | **Small yeses and looks:** practise the site's undo once on the live site; one test "Report a problem" from the simulator; the Android verify-box look (T4); let the Mac keyboard test run while away; delete the merged branches on GitHub. | launch, hifth.app | `launch-site-undo`, `launch-support-mail-arrives`, `notify-check-box-cut-on-phone` | Four by-hand checks |
 
 ## When to stop
 
@@ -321,7 +347,10 @@ account ids and addresses stay out of files and chat.
 > session" first, if this session has not done it). Each pass: first groom the tasks as its
 > "Keeping the task list on the goal" says, so the session's task list and the page's task
 > tables hold only what moves the goal now, and every low-urgency task becomes a backlog row
-> (`make backlog`) and leaves both lists; then run the quick counts in "How to
+> (`make backlog`) and leaves both lists (use `loop-manager:prioritize-tasks` for it when that
+> skill is installed); follow "Rules added 2026-12-21" (weeks first, a running check never
+> stops the pass, records ride on the feature's branch, check a blocker's reason is still
+> true); then run the quick counts in "How to
 > count", plus the commands for the goal the last pass touched, and write them, with today's
 > date, into that goal page's numbers table; run a slow count only when what it measures
 > changed or its last reading is too old. Edit this page and the pass log only in the
