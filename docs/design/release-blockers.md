@@ -13,18 +13,18 @@ for a loop that works it.*
   goal's main number most for the effort. The demo comes first when two are equal.
 - **The owner's steps come as one batch,** grouped by the step and not by the backlog row. One
   sitting with the iPad frees six rows.
-- **The biggest lock may be opening.** See the picture below.
+- **The biggest lock is now the owner's choice, not a wait.** See the picture below.
 
 ```mermaid
 flowchart TD
-  lock["Upload to Apple is locked:<br/>the store build carried word-root data<br/>under a licence that clashes with the App Store"]
-  lock --> off["2026-12-15: the 'same root' panel is off.<br/>None of that data ships"]
-  off --> q1{"① Does anything else in the build<br/>still come from that data?"}
-  q1 -- "yes: the step that finds verses<br/>repeating word for word" --> fix["② Find them from the print's own spelling<br/>(as the letter lines do since 2026-12-10)"]
-  q1 -- "no" --> choice
-  fix --> choice{"③ The owner's choice:<br/>release without the panel now,<br/>or wait for the written permission"}
-  choice -- "release now" --> upload["The lock is the owner's yes,<br/>not a wait of weeks"]
-  choice -- "wait" --> email["The permission email,<br/>and a date we stop waiting"]
+  lock["Upload to Apple is locked on two outside data sets:<br/>the word-root data and the tajweed colour data"]
+  lock --> roots["Word-root data: the 'same root' panel<br/>is off since 2026-12-15. None of it ships"]
+  lock --> taj["Tajweed colour data: a store copy<br/>can be made without it (built 2026-11-20)"]
+  roots --> q1{"① Was anything else in the store copy<br/>made by reading the word-root data?"}
+  q1 -- "no: every other folder rebuilds the same<br/>with that data locked away (2026-12-21)" --> choice
+  taj --> choice{"③ The owner's choice"}
+  choice -- "release now without the two" --> upload["The lock lifts on the owner's yes"]
+  choice -- "wait" --> email["Two permission emails,<br/>and a date we stop waiting"]
 ```
 
 ## Words used here
@@ -34,6 +34,8 @@ flowchart TD
 - **Licensed word-root data:** the Quranic Arabic Corpus, a grammar of the Qur'an released
   under the GPL, a licence whose terms clash with the App Store's.
 - **Look-alike verses:** verses a hafiz mixes up because they repeat or nearly repeat.
+- **Tajweed colour data:** an outside file that says which letters fall under which recitation
+  rule. Its licence forbids the copy protection Apple puts on every store app.
 
 ## How is the list made each pass?
 
@@ -56,6 +58,12 @@ flowchart LR
 - The loop page's stop rules count from a pass log that had never been written.
 - 25 backlog rows are open for the App Store, 14 for the demo and 14 for the front page. Most
   of the owner's rows wait on ten steps.
+- **Three "blockers" were no longer true.** The step that finds verses repeating word for word
+  had stopped reading the word-root data on 2026-09-26. The accessibility scan listed as
+  "built, never merged" was on main since November. And the lock on the upload names two data
+  sets, not one: the plan had missed the tajweed colour data.
+- **One new blocker was found by running the thing:** the release command stops at its first
+  step, because the two App Store certificates are gone from this laptop's keychain (⑦).
 
 </details>
 
@@ -69,22 +77,58 @@ flowchart LR
 
 ## Open questions, and what would answer each
 
-### ① Does anything in a store build still come from the licensed word-root data? · **open**
+### ① Does anything in a store build still come from the licensed word-root data? · **fixed**
 
-What answers it: a test that makes the store copy and fails if any file in it was made from
-that data, with the list of what it found. Backlog row `store-build-licensed-data-inventory`.
+No, and a check now holds it (2026-12-21).
 
-### ② Can the app find verses that repeat word for word without that data? · **open**
+| Folder in the store copy | Made from | Rebuilt with the word-root data locked away |
+|---|---|---|
+| The mus'haf pages, and the list of them | the print | the same, byte for byte; checked before every push |
+| The look-alike links | an open list of look-alike pairs, and the print's own words | the same; checked before every push |
+| The tajweed colours (left out of a store copy made without them) | the tajweed colour data | the same; checked before every push |
+| The word boxes | the print | the same, all 604 pages; the slower check |
+| The places of the marks | the print | the same, all 604 pages, from the measured rows already on this laptop (see ⑧); the slower check |
+| The lines between letters | the print | the same, all 604 pages; the slower check |
+| The root lists ("same root" panel) | **the word-root data** | not in the store copy: the panel is off, and the copy step refuses these files |
 
-What answers it: the build step reads the print's own spelling, the look-alike tests pass with
-the licensed data absent, and the build fails if that data is read. Backlog row
+A store copy made on 2026-12-21 with neither data set holds five data folders (pages, look-alike
+links, word boxes, mark places, letter lines) and the list of pages, and nothing else.
+
+How it is held: one switch makes every reader of the word-root file stop with an error. The
+rebuild check that runs before every push now rebuilds each fast folder with the switch on and
+compares it with what is committed; a slower check does the same for the three folders that
+take minutes (`make etl-check-slow`, run before a store release). The sources check refuses a
+new shipped folder until it names the locked rebuild that covers it.
+
+<details>
+<summary>What still touches the word-root data, and why it is not a blocker</summary>
+
+- **A thank-you in the credits.** A credit and a link, no data. Whether a store copy keeps it is
+  part of ③.
+- **Three hand-typed "same root" links** in the look-alike list's starting examples. Typed by
+  hand, not read from the file, and hidden while the panel is off.
+- **A list used only for checking.** The data build still makes a list of verses that repeat
+  word for word from the word-root data. A test and a measuring script read it; the app does not.
+- **The lock is not a sandbox.** A script could open the file by its path without asking. The
+  switch catches the honest mistake: a new feature reaching for the reader.
+
+</details>
+
+Backlog row `store-build-licensed-data-inventory`.
+
+### ② Can the app find verses that repeat word for word without that data? · **fixed**
+
+Yes, since 2026-09-26: the look-alike links are found in the print's own words. The plan of
+2026-12-21 had this wrong. What was added that day is the proof: the links rebuild byte for
+byte with the word-root data locked away, before every push. Backlog row
 `lookalikes-without-licensed-data`.
 
-### ③ Does the App Store release wait for the written permission, or go without the roots panel? · **open**
+### ③ Does the App Store release go out now, without the "same root" panel and the tajweed colours, or wait for the two written permissions? · **open**
 
-The owner's choice, drawn once ① and ② are answered: what a reader loses (the "same root"
-panel, already off until our own root table is checked) against what a release now gains.
-Backlog row `store-upload-licence-choice`.
+The owner's choice, drawn on its own page:
+[store-upload-licence-choice.md](store-upload-licence-choice.md). Recommended there: release
+now without the two, send the emails the same week, and add each back in an update. Backlog row
+`store-upload-licence-choice`.
 
 ### ④ Can each goal's numbers be counted with one command? · **open**
 
@@ -112,3 +156,14 @@ and the Mac installer certificate (made 2026-11-17) are not there, with or witho
 The command last ran clean on 2026-11-29. What answers it: the owner looks in Xcode (Settings,
 Accounts, Manage Certificates) to see whether Apple still lists them, and says yes or no to
 Xcode making new ones. Backlog row `store-certificates-missing`.
+
+### ⑧ Can a fresh copy of the repository rebuild the mark places' measured input for the whole book? · **open**
+
+Found 2026-12-21 while rebuilding with the word-root data locked. The mark places are built from
+a large measured file that is not committed (74 MB; its fingerprint is). The builder's own
+message names a command to remake it, but that command measures a sample of 1,200 marks, not
+the whole book, so on a fresh copy the build would not match what is committed. This laptop's
+main checkout still holds the August file, and with it the mark places rebuild byte for byte.
+The measuring step ran with the lock on and did not read the word-root data. What answers it:
+the whole-book command written into the builder's message and the slower check, and one run
+showing it gives the pinned fingerprint. Backlog row `mark-rows-whole-book-command`.
