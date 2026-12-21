@@ -42,6 +42,31 @@ export const MORPHOLOGY_PATH = join(HERE, "..", "..", "..", MORPHOLOGY_FILE);
 export const TOTAL_AYAHS = 6236;
 
 /**
+ * The lock on the licensed word data.
+ *
+ * WHAT IT IS FOR. The App Store upload is locked on this file's licence, so a
+ * store build must be able to show that nothing it ships was made by reading it.
+ * A trace of imports cannot show that: a builder may import this module for a
+ * pure helper (`normalise`) and never open the file. So the proof is at run
+ * time. With HIFTH_NO_LICENSED_WORDS=1 every reader here stops with an error,
+ * and `make etl-check` rebuilds the shipped folders with the switch on. A
+ * builder that starts reading the file fails that check the same day.
+ *
+ * It catches the honest mistake (a new feature reaching for the corpus). It is
+ * not a sandbox: a script can open the file by its path without asking. A step
+ * that opens the file itself calls this first.
+ */
+export function licensedWordsAllowed(who) {
+  if (process.env.HIFTH_NO_LICENSED_WORDS === "1") {
+    throw new Error(
+      `HIFTH_NO_LICENSED_WORDS=1: ${who} may not read the licensed word data ` +
+        `(${MORPHOLOGY_FILE}). This build must be made without it. ` +
+        "Read the print's own words instead (lib/print-words.mjs), or run without the switch if this step is not shipped.",
+    );
+  }
+}
+
+/**
  * The corpus's own copyright block, verbatim, for reproduction beside anything
  * derived from it.
  *
@@ -62,6 +87,7 @@ export const TOTAL_AYAHS = 6236;
  * prevent.
  */
 export function copyrightBlock() {
+  licensedWordsAllowed("the copyright notice's reader");
   const head = readFileSync(MORPHOLOGY_PATH, "utf8").split("\n").slice(0, 40);
   const rule = head.findLastIndex((l) => l.startsWith("#===="));
   if (rule < 4) throw new Error("copyright block not found at the head of the morphology file");
@@ -101,6 +127,7 @@ const cache = new Map();
  * test hands it a made-up one.
  */
 export function wordsByAyah(path = MORPHOLOGY_PATH) {
+  licensedWordsAllowed("the word reader");
   if (cache.has(path)) return cache.get(path);
 
   const byAyah = new Map();

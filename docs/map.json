@@ -817,6 +817,16 @@
           "note": "The builder: 604 shards of word boxes on our viewBox, plus `word-boxes.pin.json` (a SHA-256 per upstream page and per shard). Per page it fits the frame, transfers every `<g id=\"md-word-…\">`'s bbox through it, and asserts the fit's residual is under a ceiling — 2.0 units on the standard frame, 3.0 on the two override pages, both measured against an observed max of 2.722 rather than picked. Pause marks are separated from lexical words (`isPauseMark`) because they are the only boxes that legitimately sit outside their ayah's polygon, hanging below the line. A page whose ornaments cannot be paired borrows its parity group's median transform rather than guessing, and says which pages borrowed."
         },
         {
+          "file": "packages/etl/scripts/lib/run-date.mjs",
+          "symbol": "runDate",
+          "note": "The day a builder writes into its own pin file: the earlier day while the rest of the record is unchanged, today otherwise. Used by build-words and build-mark-placements, so a rebuild that changes nothing changes no file and make etl-check-slow can compare with what is committed."
+        },
+        {
+          "file": "packages/etl/scripts/morphology.mjs",
+          "symbol": "licensedWordsAllowed",
+          "note": "The lock on the Quranic Arabic Corpus file: with HIFTH_NO_LICENSED_WORDS=1 every reader of it stops with an error. make etl-check and make etl-check-slow rebuild every shipped folder but the root shards with the lock on; gate:notices check 7 refuses a shipped folder no locked rebuild covers."
+        },
+        {
           "file": "scripts/gate-words.mjs",
           "symbol": "MARK_DROP",
           "note": "Re-measures every committed box against the polygon it claims — offline, and with its own path parser rather than the ETL's, because a gate that imports the code it is checking only proves the code agrees with itself. Three checks: LEXICAL (a word's centre is inside its own ayah), MARK (a pause mark's bottom edge meets its polygon within `MARK_DROP`, 4 units — measured: 4,453 of 4,486 need nothing and the worst needs 2.9), PAIRING (shard keys and polygon keys match in both directions, 604 pages, zero either way). This is the gate that found the one defect `gate:pages` structurally cannot see: on p577 the ink of 75:5's first word *was* covered by a tappable box — the wrong ayah's. No orphan, so no orphan check could fire. Two prints of the same page can say that; one cannot."

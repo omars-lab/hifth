@@ -74,7 +74,7 @@ asks for no local-network permission (none of those keys are in its settings).
 - **I can already put a question on a spot** with the `ask-on-the-page` skill, so the "I
   highlight it" half needs no new tool.
 
-**Overlap with the walk capture plan** (`.claude/plans/refactored-bouncing-cerf.md`)
+**Overlap with the walk capture plan** (`.claude/plans/walk-feedback-capture.md`)
 
 A comment is a capture with an anchor: a note, a picture and where you were, pinned to a spot.
 So build these once and share them:

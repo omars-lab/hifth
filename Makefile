@@ -418,12 +418,31 @@ own-roots-try: ## Root shards from our own table into the private assets folder,
 etl-check: core ## Rebuild the shipped data and fail if it differs from what is committed
 	@# Reads the working tree, so an uncommitted edit under public/assets fails
 	@# this too — commit or stash it before pushing.
-	$(ETL) extract:pages
-	$(ETL) build:adjacency
+	@# The switch makes every reader of the licensed word data (the Quranic Arabic
+	@# Corpus file) stop with an error. Only the root shards may read it, so every
+	@# other folder is rebuilt with the switch on: a builder that starts reading
+	@# that file fails here, the day it does (scripts/licensed-word-data-locked.test.mjs).
+	HIFTH_NO_LICENSED_WORDS=1 $(ETL) extract:pages
+	HIFTH_NO_LICENSED_WORDS=1 $(ETL) build:adjacency
 	$(ETL) build:roots
-	$(ETL) build:tajweed
+	HIFTH_NO_LICENSED_WORDS=1 $(ETL) build:tajweed
 	@git diff --quiet -- apps/web/public/assets \
 	  || { echo "  ✗ the data rebuild differs from the committed assets (run: make etl, then commit)"; exit 1; }
+
+.PHONY: etl-check-slow
+etl-check-slow: core ## Rebuild the folders etl-check skips (word boxes, mark places, letter lines: 15 to 45 minutes) with the licensed word data locked, and fail if any differs from what is committed. Run before a store release and after changing those builders
+	@# Needs the print's cached pages (packages/etl/data/pages/.cache/words); each
+	@# builder says how to fetch them when they are missing.
+	@# The mark places also need the whole book's measured rows
+	@# (packages/etl/out/mark-rows.line-tilt.json, not committed; backlog row
+	@# mark-rows-whole-book-command says what is still owed there).
+	HIFTH_NO_LICENSED_WORDS=1 node packages/etl/scripts/build-print-word-ids.mjs
+	HIFTH_NO_LICENSED_WORDS=1 node packages/etl/scripts/build-words.mjs
+	HIFTH_NO_LICENSED_WORDS=1 $(ETL) build:mark-placements
+	HIFTH_NO_LICENSED_WORDS=1 node packages/etl/scripts/build-letters.mjs
+	@git diff --quiet -- apps/web/public/assets packages/etl/data \
+	  || { echo "  ✗ a folder rebuilt without the licensed word data differs from what is committed:"; git diff --stat -- apps/web/public/assets packages/etl/data | tail -5; exit 1; }
+	@echo "  ✓ word boxes, mark places and letter lines rebuild the same with the licensed word data locked"
 
 .PHONY: pre-commit
 pre-commit: secrets-staged env-check-staged checks-fast ## Everything checked before each commit — the pre-commit hook runs exactly this

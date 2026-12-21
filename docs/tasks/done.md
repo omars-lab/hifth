@@ -9,6 +9,50 @@ deleted and forgotten.
 Nothing here is hand-restated from those sources beyond a one-line summary — read the linked
 commit or design-doc item for the actual reasoning.
 
+## 2026-12-21: the hifth-loop session, goal hifth-app (loop passes 12 to 18)
+
+- **2026-12-21, `store-build-licensed-data-inventory` (launch):** listed what in a store build comes from the licensed word-root data: only the root lists, which the store copy leaves out. One switch stops every reader of that file; all shipped folders rebuild byte for byte with it on; `make etl-check` (every push) and `make etl-check-slow` (before a release) hold it; the sources check refuses a new folder no locked rebuild covers. Commit 035ee0b7 on `loop-pass-18`.
+- **2026-12-21, `lookalikes-without-licensed-data` (launch):** found already true since 2026-09-26 (the look-alike links are found in the print's own words); the plan had it wrong. Closed with the proof above, same commit.
+- **2026-12-21, the licence choice drawn for the owner** (`store-upload-licence-choice`, still open, waiting-list D7): `docs/design/store-upload-licence-choice.md` with two pictures.
+- **2026-12-21, the shared "prepare for release" skill** built and pushed to the plugin repo (branch `prepare-for-release`, commits b86ab7fd and 102b9dc6); its merge is the owner's (waiting-list T6).
+
+**Done:** task numbers are this session's own; match by title.
+- #86: Check hifth.app's "done looks like" lines live and recount the goal's numbers. Four of
+  five hold, checked 2026-12-12; commit 670dc38d (PR #706).
+- #90: Build a local root review page: one word at a time, its links, pick a root, saved. make
+  own-roots-hub, commit 48f6b3a6 (PR #708); validator commit 687a67f (its pull request #1, the
+  owner's to merge).
+- #91: Fold the review answers back into the root table. make table in the validator, commit
+  687a67f; the app's builder reads the result, commit 48f6b3a6 (PR #708).
+- #95: Push loop-pass-14 and open its pull request (the review page, app side). PR #708.
+- #96: Sample the 8,906 narrowed places and the 12 two-root spellings in the draft. make
+  own-roots-sample, an 88-word blind check; commit 3654bc4d (PR #709), validator commit 14ab119
+  (its pull request #2). Answering it is the owner's: backlog row root-sample-blind-check.
+- #98: App size: 2.5 KB trimmed (the roots panel's code leaves the build), 6.5 KB left under
+  the 225 KB cap. Commit 6f5262d0 (PR #710).
+- #101: Push loop-pass-15 and open its pull request (the blind sample, app side). PR #709.
+- #102: Turn off the "same root" panel in every build, behind one switch. Commits 3c58540e,
+  1d36b0ba and f88231df (PR #710).
+- #103: Write the plan to bring the root panel back (review, scholar's look, swap, switch on).
+  docs/design/own-root-table.md, commit 3c58540e (PR #710); backlog row roots-panel-back-on.
+- #104: Push loop-pass-16 and open its pull request (roots off, the plan, the trim). PR #710.
+- #105: Find why the sign-up list check could not reach the list. A slow network on
+  2026-12-16; the list was open on the rerun. The check now names the cause, commit cd82bf0e.
+
+**Moved to the backlog on 2026-12-15, at the owner's ask (low urgency for this goal):**
+- #99: Answer the 88-word blind check. Row root-sample-blind-check (commit 0bc06beb, PR #711).
+- #87, #92, #93, #94, #100: the 1,601-word root review, the corpus-totals decision, the swap to
+  our own root files and the two validator merges. Rows own-root-table,
+  root-validator-corpus-totals and roots-panel-back-on.
+- #71: Move DMARC from watch-only to quarantine (after 2027-01-06). Row notify-mail-lands-in-junk.
+- #97: Tapped-link check on the iPad, once a store build is on it. Row hifth-app-link-file.
+
+**Still open, steps only the owner can take (RAID T2, T3, T4, D2):**
+- #64: Three test sign-ups (Gmail +, Outlook, iCloud Hide My Email).
+- #69: Google Postmaster Tools for hifth.app.
+- #88: Decide whether each release's source goes to a public source repo.
+- #89: Android phone: is the sign-up's verify box whole.
+
 ## 2026-12-12: the hifth-loop session, goal hifth-app (loop passes 2 to 11)
 
 **Done:** task numbers are this session's own; match by title.

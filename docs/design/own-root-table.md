@@ -246,3 +246,10 @@ with every fix coming from their own reading and the review sheet, never from to
 
 What answers it: steps 2 to 5 done, the validator passing on the whole table, and a scholar's
 look before it reaches readers. Backlog row `own-root-table`.
+
+### ④ Does a person's answer on a blind sample of 88 words agree with the draft? · **open**
+
+What answers it: the owner goes through the 88 words (`make own-roots-sample`); the page shows
+the draft's root only after each answer and counts the differences. None or one of the 60
+sampled words differing sends the 1,601-word review next; several send the draft's narrowing
+rule back for a fix. Backlog row `root-sample-blind-check`.

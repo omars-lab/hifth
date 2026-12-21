@@ -53,8 +53,23 @@ const issues = (closed = []) =>
     issues: [PAGINATION, ADJ_PAGES].map((id) => ({ id, status: closed.includes(id) ? "fixed" : "open" })),
   });
 
+// The rebuild checks: every shipped folder but the root shards is rebuilt with
+// the licensed word data locked, so a builder that starts reading it fails.
+const LOCK = "HIFTH_NO_LICENSED_WORDS=1";
+const makefile = (lines) => "etl-check:\n" + lines.map((l) => `\t${l}\n`).join("");
+const REBUILDS = [
+  `${LOCK} pnpm extract:pages`,
+  `${LOCK} pnpm build:adjacency`,
+  "pnpm build:roots",
+  `${LOCK} pnpm build:tajweed`,
+  `${LOCK} node packages/etl/scripts/build-words.mjs`,
+  `${LOCK} pnpm build:mark-placements`,
+  `${LOCK} node packages/etl/scripts/build-letters.mjs`,
+];
+
 const clean = {
   "LICENSES.md": licenses([ROW_ROOTS, ROW_SKINS, ROW_ADJ]),
+  Makefile: makefile(REBUILDS),
   "SOURCES.md": sourceIds.map((id) => `### ${id}\n\nWords.\n`).join("\n"),
   "docs/issues.json": issues(),
 
@@ -222,5 +237,22 @@ test("gate:notices refuses an empty asset folder rather than passing nothing", (
     const r = runGate("notices", root);
     assert.equal(r.status, 1, r.out);
     assert.match(r.out, /apps\/web\/public\/assets\/ is empty or missing/);
+  });
+});
+
+test("gate:notices refuses a shipped folder that is not rebuilt with the licensed word data locked", () => {
+  const unlocked = REBUILDS.map((l) => (l.includes("build:adjacency") ? "pnpm build:adjacency" : l));
+  withFixture({ ...clean, Makefile: makefile(unlocked) }, (root) => {
+    const r = runGate("notices", root);
+    assert.equal(r.status, 1, r.out);
+    assert.match(r.out, /assets\/adj is not rebuilt with the licensed word data locked/);
+  });
+});
+
+test("gate:notices refuses a slow folder whose locked rebuild was dropped", () => {
+  withFixture({ ...clean, Makefile: makefile(REBUILDS.filter((l) => !l.includes("build-letters"))) }, (root) => {
+    const r = runGate("notices", root);
+    assert.equal(r.status, 1, r.out);
+    assert.match(r.out, /assets\/letters is not rebuilt with the licensed word data locked/);
   });
 });

@@ -36,7 +36,7 @@ import { createHash } from "node:crypto";
 
 import { candidatePage, pin as printPin } from "./lib/candidate-pages.mjs";
 import { readTheirs, WAQF } from "./lib/mushaf-frame.mjs";
-import { MORPHOLOGY_PATH } from "./morphology.mjs";
+import { MORPHOLOGY_PATH, licensedWordsAllowed } from "./morphology.mjs";
 import {
   ALIGNMENT_PATH,
   EXCEPTIONS,
@@ -55,6 +55,7 @@ const isMark = (text) => text.length > 0 && [...text].every((c) => WAQF.has(c) |
 // ------------------------------------------------------------------ rebuild --
 
 async function rebuild({ fetch: wantFetch }) {
+  licensedWordsAllowed("the word-alignment builder");
   const qac = qacSkeletons();
 
   /** `"surah:ayah"` → the print's lexical words, in index order. */

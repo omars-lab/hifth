@@ -17,29 +17,24 @@ asked for it, and because the App Store launch waits on its first upload: the su
 citations page, the off-switch's file and the file that tells Apple which links open the app all
 go live with that upload (see `app-store-launch.md`, "Blockers, Open", item 5).
 
-### Are we on it? (checked 2026-12-03)
+### Are we on it? (checked 2026-12-21)
 
-hifth.app is live (first upload 2026-11-30). The email form does not keep addresses yet. The
-database side (option A) is on main and pushed live on 2026-12-03, but the running web door kept
-its old settings and needs a project restart, which is the owner's. The mail sender (Resend
-recommended) is still the owner's to set up. The clean-up job, the mail record (DMARC) and the
-next upload all wait on the saved keys in this worktree, which need the owner's LastPass sign-in. A session on this goal works around those blocks (a build behind a switch that is
-off, a local stand-in) and does not drift to other goals while it waits.
+Yes, and it is nearly done. hifth.app is live from this laptop's uploads, the email form keeps
+addresses (1 on the list, 0 still to confirm), and the daily clean-up has run every morning
+through 2026-12-21. Four of the five "done looks like" lines hold on the live site. The fifth,
+a sign-up that leaves again, waits on the owner's three test sign-ups. Nothing on this goal is
+free for Claude to build today.
 
-### Where the work stands, for the next session (2026-12-03)
+### Where the work stands, for the next session (2026-12-21)
 
-- **Option A is on main** (carried in under the outside test, #677) **and pushed live.** The live
-  check finds nothing an outsider can read or write. But the running web door never took the new
-  settings (`docs/issues/web-door-kept-old-settings.md`). After the owner restarts the project,
-  run `make db-front-door-live` and `make db-door-log SINCE=10m`, then `make qul-store-check`.
-- **Branch `front-page-live`** (worktree `hifth-design-comments`) holds the sign-in check fix
-  and the new `--dmarc` option of `make hifth-app-site`, both tested, not yet merged; they ride
-  with the next feature's merge.
-- **This worktree has no saved keys.** The guard refuses copying them from another checkout, so
-  the owner signs in to LastPass (`! lpass login`), then `make env-keys-pull` and
-  `make env-bootstrap`. That frees the mail record, the clean-up job and the next upload.
-- **The "or write to hello@hifth.app" line** is on main (done 2026-12-03); readers see it from the
-  next upload.
+- **The one line left is the owner's:** three test sign-ups (a Gmail "+" address, Outlook,
+  iCloud Hide My Email), each ended with its leave link; then Google Postmaster Tools.
+- **The "same root" panel is off in every build** since 2026-12-15. How it comes back is item
+  12 under "What comes next".
+- **The ranked list across all three goals** is on the loop page (`.claude/loop/goals.md`),
+  rewritten 2026-12-21. Take work from there.
+- **The sign-up list check** (`make hifth-app-list-door`) now says why it could not reach the
+  list; a failure on 2026-12-16 was a slow network, and the list was open on the rerun.
 
 ### How to use this page
 
@@ -56,6 +51,10 @@ off, a local stand-in) and does not drift to other goals while it waits.
 
 ## Done
 
+- **2026-12-21:** counted again for the ranked list across the three goals
+  (`docs/design/release-blockers.md`): the list holds 1 address, the clean-up ran every day,
+  and the numbers table has today's column. The sign-up list check names its cause when it
+  cannot reach the list (commit cd82bf0e).
 - **2026-12-15:** the "same root" panel is off in every build (the website, the store builds,
   the pitch build) until our own root table is checked and swapped in, as the owner asked. One
   build setting (`VITE_ROOTS=1`) brings it back; the root files no longer ship. The plan to bring
@@ -274,13 +273,13 @@ state, and count the five "done" lines above that hold on the live site.
 
 ### The current numbers
 
-| Measure | 2026-12-12 | 2026-12-03 | 2026-12-02 | 2026-11-30 | 2026-11-28 |
-|---|---|---|---|---|---|
-| Front-page rows fixed | 29 fixed or done, 2 answered (42 rows tagged, the root table's rows joined) | 16, and 1 answered (34 rows tagged; the card's row closed after its live carry) | 14 | 14 (the counting script fixed; the first-upload row stays open until the list takes a sign-up) | 13 |
-| Open, ours | 3, each now waiting on an owner step (root review sheet, public source repo, test sign-ups) | 4 | 4 | 5 | 6 (one waits on nothing but the site being live) |
-| Open, the owner's | 1 (may the validator compare root totals; waits on the licence reader) | 4 (the first upload's last look, the list going live, the mail records, the clean-up job) | 6 (two are choices: the database way and the mail sender) | 5 | 5 |
-| Later, blocked | 7 (5 ours; 2 the owner's: the domain's transfer lock, paid features) | 9 (6 ours; 3 the owner's: the domain's transfer lock, the door's restart, paid features) | 9 | 9 | 9 |
-| "Done looks like" lines holding live | 4 of 5: checked live 2026-12-12 in Chrome and Firefox at 1280 and 390 (front page, reader, privacy page), the clean-up runs, the old address, the privacy page naming Supabase, Resend and Cloudflare. Left: a sign-up that leaves again (the owner's test sign-ups) | 1 of 5 (a reader at the old address is told, and three carried arrive as three) | 0 of 5 | 0 of 5 (line 1's pages answer; its look in Firefox and Chrome at two widths is not yet done) | 0 of 5 |
+| Measure | 2026-12-21 | 2026-12-12 | 2026-12-03 | 2026-12-02 | 2026-11-30 | 2026-11-28 |
+|---|---|---|---|---|---|---|
+| Front-page rows fixed | By the front-page tag alone, 33 rows: 18 fixed or done, 1 answered, 14 not closed (the 2026-12-12 count also took untagged rows of the front-page feature) | 29 fixed or done, 2 answered (42 rows tagged, the root table's rows joined) | 16, and 1 answered (34 rows tagged; the card's row closed after its live carry) | 14 | 14 (the counting script fixed; the first-upload row stays open until the list takes a sign-up) | 13 |
+| Open, ours | 5 (the root table and the panel coming back, publishing from this laptop, the confirm email out of spam, the cut verify box: each waits on an owner step) | 3, each now waiting on an owner step (root review sheet, public source repo, test sign-ups) | 4 | 4 | 5 | 6 (one waits on nothing but the site being live) |
+| Open, the owner's | 3 rows (the 88-word check, may the validator compare totals, the Android look); the test sign-ups and Google Postmaster Tools are the owner's steps inside a row of ours | 1 (may the validator compare root totals; waits on the licence reader) | 4 (the first upload's last look, the list going live, the mail records, the clean-up job) | 6 (two are choices: the database way and the mail sender) | 5 | 5 |
+| Later, blocked | 6 (4 ours: the tapped-link file, the launch email, the store wording, retiring the old address; 2 the owner's: the domain's transfer lock, paid features) | 7 (5 ours; 2 the owner's: the domain's transfer lock, paid features) | 9 (6 ours; 3 the owner's: the domain's transfer lock, the door's restart, paid features) | 9 | 9 | 9 |
+| "Done looks like" lines holding live | 4 of 5, unchanged: the clean-up ran every day through 2026-12-21, and the list holds 1 address with 0 waiting. Left: a sign-up that leaves again (the owner's test sign-ups) | 4 of 5: checked live 2026-12-12 in Chrome and Firefox at 1280 and 390 (front page, reader, privacy page), the clean-up runs, the old address, the privacy page naming Supabase, Resend and Cloudflare. Left: a sign-up that leaves again (the owner's test sign-ups) | 1 of 5 (a reader at the old address is told, and three carried arrive as three) | 0 of 5 | 0 of 5 (line 1's pages answer; its look in Firefox and Chrome at two widths is not yet done) | 0 of 5 |
 
 ### The tools that make this repeatable
 

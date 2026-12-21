@@ -1892,7 +1892,9 @@
       "decided": "C",
       "by": "omar",
       "date": "2026-10-11",
-      "related": []
+      "related": [
+        "store-upload-licence-choice"
+      ]
     },
     {
       "id": "share-sheet-builder",
@@ -2638,7 +2640,41 @@
       "doc": "docs/design/own-root-table.md",
       "decided": "B",
       "by": "omar",
-      "date": "2026-12-15"
+      "date": "2026-12-15",
+      "related": [
+        "store-upload-licence-choice"
+      ]
+    },
+    {
+      "id": "store-upload-licence-choice",
+      "question": "Does the App Store release go out now, without the \"same root\" panel and the tajweed colours, or wait for the two written permissions?",
+      "status": "open",
+      "options": [
+        {
+          "id": "A",
+          "label": "Keep the upload locked until both owners have said yes"
+        },
+        {
+          "id": "B",
+          "label": "Release now without the two, send the emails, and add each back in an update"
+        },
+        {
+          "id": "C",
+          "label": "Send the emails, wait four weeks, then release with whatever has a yes"
+        }
+      ],
+      "artifact": "https://design.hifth.app/docs/design/store-upload-licence-choice.html",
+      "page": "docs/design/store-upload-licence-choice.html",
+      "builtBy": "scripts/build-design-note.mjs",
+      "screen": {
+        "device": "offscreen",
+        "zone": "release"
+      },
+      "doc": "docs/design/store-upload-licence-choice.md",
+      "related": [
+        "native-testflight-licence",
+        "roots-panel-off-until-own-table"
+      ]
     }
   ]
 }

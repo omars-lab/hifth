@@ -1,0 +1,11 @@
+# The loop's pass log
+
+One line per pass, newest last. The loop page's stop rules ("nothing moved, twice") are counted
+from this file. `moved` names the number and its old and new value, or `none`. `used` is `no`
+when the pass's result was thrown away. Passes before 2026-12-21 were not logged here; their
+record is the dated blocks in `docs/tasks/done.md`.
+
+```
+2026-12-21 pass=18 goal=all task=recount-and-rank minutes=240 moved="launch page counted (20 on 2026-11-29 -> 29 today, rows added, one found by running the release command: the two App Store certificates are gone); front page 4 of 5 unchanged; pitch faults 12 -> 14 (roots rows joined); the accessibility scan was found already on main, its stale worktree removed" closed=0 used=yes
+2026-12-21 pass=19 goal=launch task=store-build-licensed-data-inventory minutes=180 moved="launch blockers open 29 -> 27: the store folders are shown to rebuild the same with the licensed word data locked (commit 035ee0b7); the licence choice is drawn for the owner" closed=2 used=yes
+```

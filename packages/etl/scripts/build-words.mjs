@@ -84,6 +84,7 @@
  */
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { runDate } from "./lib/run-date.mjs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
@@ -378,10 +379,7 @@ console.log(
 );
 
 if (!only) {
-  writeFileSync(
-    PIN_OUT,
-    `${JSON.stringify(
-      {
+  const record = {
         $comment:
           "What build-words.mjs read and what it wrote, per page. The upstream SHA-256 is the " +
           "ligature corpus page at the commit ligature-svg.probe.json pins; the sha256 is the " +
@@ -402,12 +400,12 @@ if (!only) {
           "check it; assuming the indices match is the same shape of mistake as the off-by-one " +
           "that made 47.8% of hop edges wrong (gate:edges exists because of it).",
         source: pin.candidate,
-        ranOn: new Date().toISOString().slice(0, 10),
+        ranOn: null,
         pages: rows,
-      },
-      null,
-      2,
-    )}\n`,
-  );
+  };
+  // The day stays while the rest of the record is the same (lib/run-date.mjs).
+  const { ranOn: _unset, ...withoutDate } = record;
+  record.ranOn = runDate(PIN_OUT, withoutDate);
+  writeFileSync(PIN_OUT, `${JSON.stringify(record, null, 2)}\n`);
   console.log(`  pin → ${PIN_OUT.replace(REPO, "")}\n`);
 }
