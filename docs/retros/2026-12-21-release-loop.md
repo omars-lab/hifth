@@ -12,11 +12,14 @@ folded: no
 - `packages/etl/scripts/build-words.mjs` and `build-mark-placements.mjs` stamped today's date into their pin on every run, so "rebuild and compare with what is committed" could never pass on a later day. Fixed with `lib/run-date.mjs`.
 - The pre-push label check (`make commit-labels`) refused the push after the half-hour of browser tests had run. Two commits made before `intent start` had no label. Run `make commit-labels` before a push whenever a branch holds commits made before its label was set.
 - `Makefile` `etl-check-slow`: passes only where two uncommitted caches sit (the print's cached pages and the whole-book measured rows). Both had to be copied into the worktree by hand.
+- A push whose checks all passed (24 minutes) did not reach GitHub, and my own log line still said `exit=0`. Two causes. My log wrote the exit code of the wrong command: save git's first (`rc=$?`), and call a push done only when `git ls-remote origin <branch>` shows the commit. And `scripts/push-already-checked.mjs` never recorded a pass in this worktree, because the comment server keeps two thread files changed there, so every retry ran the whole suite again. It now leaves those files out (tested).
+- `apps/web/e2e/pitch-script.spec.ts`: `card(page)` is any dialog, so a step can read the note's rows when it means the look-alike list's. A flaky step there was a real fault in the app (the note shown before the list on a link), found only by running the step five times with no retry.
 
 ## Worth copying
 - Proving "this build does not read that file" at run time: a switch that makes every reader of the file throw, then a rebuild compared byte for byte with what is committed. A trace of imports could not say, because builders import the reader for pure helpers.
 - Folding a long background rebuild's result into placeholders (`SLOW_WORDS` and the like) in the pages, so the records were written while it ran and filled in one step when it ended.
 - A second read of the finished work by the advisor found the one check no gate covered: scripts that open the file by its own path. It became a test.
+- Reading many pages against the print with several readers at once: one written brief, one scratch folder each, rows checked with the build's own code before hand-back, one merge that keeps a dated copy. A pilot on two groups first set the price and caught a fault in my own verse lists before the other five ran.
 
 ## Didn't work
 - Dropping table rows from the loop page with a prefix filter and no count check. It worked, but nothing would have said if it had not; every other replacement in the same script asserted its count.

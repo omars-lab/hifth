@@ -49,8 +49,9 @@ would actually see.
   824 hand-read rows for 199 of them, 324 slanted words gained and 37 wrongly slanted ones made
   upright, every one of the 37 checked on the print. The note for 17:99, shown twice, is shown
   once, and four notes cut where a sentence names a verse by number are whole again (5:82–83,
-  19:30–33, 53:19–20; 9:37 was already right). Smaller faults in three notes of surah 2 are the
-  next task (loop page row 7).
+  19:30–33, 53:19–20; 9:37 was already right), and three lost paragraph breaks are back in 2:58
+  and 2:62. A link that asks for a verse's look-alikes no longer shows the note first
+  (`lookalike-link-shows-note-first`); the demo's step for 2:48 passed 20 runs of 20.
 - **2026-12-21:** the pitch's open work was ranked with the other two goals' on the loop page
   (`.claude/loop/goals.md`; how: `docs/design/release-blockers.md`). First for the pitch that is
   ours: reading the notes one page turn either side of the six passages. (The list first named

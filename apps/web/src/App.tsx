@@ -1409,16 +1409,27 @@ export function App(): JSX.Element {
     if (verseMenuAt && verseMenuAt.key !== selectedKey) setVerseMenuAt(null);
   }, [selectedKey, verseMenuAt]);
 
+  // A link's `?open=lookalikes` or `?open=roots`, held until its verse is
+  // selected and its data has arrived (the effect that opens it is further down).
+  const [pendingSheet, setPendingSheet] = useState<{
+    panel: "lookalikes" | "roots";
+    key: string;
+  } | null>(null);
   // Moving the selection closes the commentary — except in the pitch build,
   // where a verse that carries a Study Quran note opens it on the tap itself.
   // The demo's whole point is «tap a verse, read the note»; making that a
   // second click on a footer button buried the moment. A verse with no note
   // still just closes it.
+  // A link that asks for the verse's look-alikes shows the list first: while
+  // the list is still on its way the note waits, or it showed for a moment and
+  // was then swapped for the list. Once the list is up (or the verse turns out
+  // to have none) the note is open under it, as after a tap.
+  const listOnItsWay = pendingSheet?.panel === "lookalikes" && pendingSheet.key === selectedKey;
   useEffect(() => {
     const fromNumber = pickedFromNumberRef.current === selectedKey;
     if (!fromNumber) pickedFromNumberRef.current = null;
-    setCommentaryOpen(PITCH && hasCommentary && !fromNumber);
-  }, [selectedKey, hasCommentary]);
+    setCommentaryOpen(PITCH && hasCommentary && !fromNumber && !listOnItsWay);
+  }, [selectedKey, hasCommentary, listOnItsWay]);
 
   useEffect(() => {
     if (contextFor !== null && contextFor !== selectedKey) setContextFor(null);
@@ -1487,16 +1498,14 @@ export function App(): JSX.Element {
   // selects the verse, the close runs first and this opens it after. A link
   // for a verse with no look-alikes simply opens the verse; the reader moving
   // to another verse drops the request.
-  const [pendingSheet, setPendingSheet] = useState<{
-    panel: "lookalikes" | "roots";
-    key: string;
-  } | null>(null);
   useEffect(() => {
     if (!pendingSheet || !selectedKey) return;
     if (selectedKey !== pendingSheet.key) return setPendingSheet(null);
     // Both lookups exist before the verse's surah has loaded, so "ready" is
-    // that surah's own files having come back. One that never comes back
-    // leaves the request waiting, harmlessly, until the reader moves.
+    // that surah's own files having come back. A file that fails to load still
+    // counts as back. One that never answers at all leaves the request waiting
+    // until the reader moves, and in the pitch build the verse's note waits
+    // with it (see `listOnItsWay`).
     const surah = parseAyahKey(selectedKey)?.surah ?? 0;
     if (pendingSheet.panel === "roots") {
       // Without the panel in this build, the link has already done all it

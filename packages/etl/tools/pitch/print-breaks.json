@@ -400,6 +400,13 @@
       "page": "page_0042"
     },
     {
+      "verse": "2:58",
+      "print": "71883821d239",
+      "kind": "break",
+      "stop": "",
+      "page": "page_0042"
+    },
+    {
       "verse": "2:60",
       "print": "9eceebc4eba7",
       "kind": "break",
@@ -471,6 +478,20 @@
     {
       "verse": "2:62",
       "print": "f2fea75d0f98",
+      "kind": "break",
+      "stop": "",
+      "page": "page_0043"
+    },
+    {
+      "verse": "2:62",
+      "print": "a43669467db2",
+      "kind": "break",
+      "stop": "",
+      "page": "page_0043"
+    },
+    {
+      "verse": "2:62",
+      "print": "648119867f5d",
       "kind": "break",
       "stop": "",
       "page": "page_0043"

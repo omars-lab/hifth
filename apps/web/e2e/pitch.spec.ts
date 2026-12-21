@@ -3625,6 +3625,46 @@ test.describe("Hifth · links straight into the commentary", () => {
     await context.close();
   });
 
+  test("?open=lookalikes never shows the note while the look-alike list is on its way", async ({ browser }) => {
+    // In this build a verse's note opens when the verse is selected, so a link
+    // for the look-alikes showed the note until the list's file came, then
+    // swapped it for the list (found 2026-12-21: the pitch demo's step for
+    // 2:48 sometimes read the note's rows in that gap). Holding the list's
+    // file back makes the gap long enough to see every time.
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block" });
+    await context.addInitScript(() => localStorage.setItem("hifth.coach.v1", "1"));
+    await context.addInitScript(() => {
+      new MutationObserver(() => {
+        if (document.querySelector('[role="dialog"][data-panel="commentary"]')) document.documentElement.dataset.noteWasShown = "yes";
+      }).observe(document, { childList: true, subtree: true });
+    });
+    await context.route("**/assets/adj/**/2.json", async (route) => {
+      await new Promise((done) => setTimeout(done, 1_500));
+      await route.continue();
+    });
+    const page = await context.newPage();
+    await page.goto("/#/hafs-kfqc/2:48?open=lookalikes");
+    await expect(page.locator('[role="dialog"][data-panel="lookalikes"]')).toContainText("2:123", { timeout: 20_000 });
+    expect(await page.evaluate(() => document.documentElement.dataset.noteWasShown ?? "no")).toBe("no");
+    // Closing the list still brings the verse's note back, as it does after a tap.
+    await page.locator('[role="dialog"][data-panel="lookalikes"]').getByRole("button", { name: /close/i }).click();
+    await expect(page.locator('[role="dialog"][data-panel="commentary"]')).toBeVisible();
+    await context.close();
+  });
+
+  test("?open=lookalikes still opens the verse's note when the look-alike list's file fails to load", async ({ browser }) => {
+    // The note waits for the list. A list that cannot come must not keep the
+    // note shut: a file that fails counts as back, and the note opens.
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block" });
+    await context.addInitScript(() => localStorage.setItem("hifth.coach.v1", "1"));
+    await context.route("**/assets/adj/**/2.json", (route) => route.abort());
+    const page = await context.newPage();
+    await page.goto("/#/hafs-kfqc/2:48?open=lookalikes");
+    await expect(page.locator('[role="dialog"][data-panel="commentary"]')).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('[role="dialog"][data-panel="lookalikes"]')).toHaveCount(0);
+    await context.close();
+  });
+
   // Every introduction ended on the opening verse's translation, which the
   // print sets under it as the surah's first line. Then 61 surahs had none at
   // all and Al-Kahf's began on "Finally,": the book's capture never read a
