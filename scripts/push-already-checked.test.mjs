@@ -11,7 +11,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync, execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -71,6 +71,32 @@ test("a pass is not recorded when the tree had changes, so the next push still r
 test("an untracked file counts as a change", () => {
   const { dir, git } = repo();
   writeFileSync(join(dir, "new.txt"), "new\n");
+  assert.match(passOnce(dir).out, /not recorded/);
+  assert.equal(run(dir, [], pushOf(git("rev-parse", "HEAD"))).status, 1);
+});
+
+// The comment server adds a line to a thread's file each time a page is opened
+// (where the comment sits now). In a worktree that serves pages those files are
+// always changed, so no pass was ever recorded there: on 2026-12-21 a push
+// passed every check in 24 minutes, lost its connection, and the retry had to
+// run them all again. No push check reads those files.
+test("a comment thread's file the comment server added to does not stop a pass being recorded", () => {
+  const { dir, git } = repo();
+  mkdirSync(join(dir, ".page-comments", "threads"), { recursive: true });
+  writeFileSync(join(dir, ".page-comments", "threads", "t_made_up.jsonl"), '{"ev":"open"}\n');
+  git("add", ".page-comments/threads/t_made_up.jsonl");
+  git("commit", "-q", "-m", "a thread");
+  const head = git("rev-parse", "HEAD");
+  writeFileSync(join(dir, ".page-comments", "threads", "t_made_up.jsonl"), '{"ev":"open"}\n{"ev":"anchor"}\n');
+  writeFileSync(join(dir, ".page-comments", "threads", "t_new.jsonl"), '{"ev":"open"}\n');
+  assert.match(passOnce(dir).out, /recorded for/);
+  assert.equal(run(dir, [], pushOf(head)).status, 0);
+});
+
+test("any other file beside the comment threads still counts as a change", () => {
+  const { dir, git } = repo();
+  mkdirSync(join(dir, ".page-comments"), { recursive: true });
+  writeFileSync(join(dir, ".page-comments", "settings.json"), "{}\n");
   assert.match(passOnce(dir).out, /not recorded/);
   assert.equal(run(dir, [], pushOf(git("rev-parse", "HEAD"))).status, 1);
 });

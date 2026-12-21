@@ -16,9 +16,9 @@
  *
  * The record is per worktree, in its own git folder (never committed), one
  * line per pass: "<commit> <time>". A pass is recorded only when the working
- * tree was clean (untracked files included) when the checks began and when
- * they ended, at the same commit, because most checks read the files on disk,
- * not the commit. Keyed by the exact commit, not its files, because two checks
+ * tree was clean (untracked files included; the comment threads' files left
+ * out, see cleanState) when the checks began and when they ended, at the same
+ * commit, because most checks read the files on disk, not the commit. Keyed by the exact commit, not its files, because two checks
  * read the commit itself (its labels, and the secret scan of history): a
  * commit reworded or amended is a new commit and is checked again.
  *
@@ -68,9 +68,18 @@ function passes() {
   );
 }
 
-/** The commit checked out, when the working tree is clean; else null. */
+/**
+ * The commit checked out, when the working tree is clean; else null.
+ *
+ * The comment threads' files are left out. The comment server adds a line to
+ * one each time a page is opened, so in a worktree that serves pages they are
+ * always changed, and no pass was ever recorded there (2026-12-21: 24 minutes
+ * of passing checks, a dropped connection, and a retry that ran them all
+ * again). No push check reads them.
+ */
 function cleanState() {
-  if (git("status", "--porcelain", "--untracked-files=all") !== "") return null;
+  const changed = git("status", "--porcelain", "--untracked-files=all", "--", ":(top)", ":(top,exclude).page-comments/threads");
+  if (changed !== "") return null;
   return git("rev-parse", "HEAD");
 }
 
