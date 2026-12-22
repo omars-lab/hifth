@@ -258,6 +258,17 @@ Two ways to open the app: this laptop, `make pitch` then `http://localhost:7122/
     juz that begins on the page or the one already running, and the app's page heading is held
     to it by a test. Why not a machine: it is a fact about the paper copy (2 minutes). Owed by
     the page-bar decision record.
+35. **The first real sign-in, on your iPad.** After sign-in is switched on at hifth.app, in a
+    laptop build pointed at it: press Sign in with Apple. Right: Apple's sheet shows and asks
+    for no name and no email; the Account section then says you are signed in; it still says so
+    after quitting the app, after restarting the iPad and when opened in airplane mode; remove
+    Hifth under Sign in with Apple in the iPad's Settings and the next launch is signed out;
+    sign in again, then Delete my account, and Apple's settings no longer list Hifth. Also: what
+    shows after deleting the app and installing it again, and whether a typed invite code is
+    still kept after signing out. Why not a machine: every test plays Apple, the keychain and
+    the server with stand-ins; only a real Apple account on a real device proves it (15
+    minutes). Owed by the sign-in note's question 14 and the accounts design page; backlog row
+    `sign-in-stays-signed-in-on-devices`.
 
 ## Done
 

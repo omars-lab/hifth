@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-22. Running the command again writes over it.*
 
-244 open tasks: 14 now, 164 next, 66 later. 86 name a use case, 13 name only a part of the product, 145 are tied to nothing yet.
+252 open tasks: 14 now, 172 next, 66 later. 94 name a use case, 13 name only a part of the product, 145 are tied to nothing yet.
 
-158 of 244 open tasks name nobody they are for.
+158 of 252 open tasks name nobody they are for.
 
 ## Now
 
@@ -87,6 +87,14 @@ Let me sign in with my Apple account, without handing over my email, so the mark
 - **launch-sign-in**: The owner chose sign-in at launch on 2026-11-15, and on 2026-11-17 chose what it unlocks first: the reader's marks follow them.
 - **marks-copies-table-on-real-database**: Step 21b added a table that keeps one copy of each signed-in reader's marks.
 - **design-page-accounts**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
+- **account-says-no-copy-after-copy-switched-off**: Found 2026-12-22 while writing the accounts design page, by reading the code; not seen on a device, because sign-in is switched off everywhere.
+- **delete-words-leave-out-backups**: Found 2026-12-22.
+- **second-device-still-says-signed-in-after-delete**: Found 2026-12-22 by reading the code; no test, not seen on a device.
+- **launch-file-check-refuses-the-copy**: Found 2026-12-22.
+- **server-switch-off-blocks-deleting**: Found 2026-12-22 by reading the code.
+- **apple-cut-off-keeps-the-copy**: Found 2026-12-22 by reading the code.
+- **account-section-two-sentences-do-not-fit**: Found 2026-12-22.
+- **older-sign-in-records-are-stale**: Found 2026-12-22 while writing the accounts design page.
 
 ### mark-a-mistake-in-full-screen
 
