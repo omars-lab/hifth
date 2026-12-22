@@ -335,19 +335,46 @@ test("a notice body that is not the expected shape, or far too big, is refused",
   assert.equal((await handleAppleNotice(post("/api/sign-in/apple-notice", huge), env, { keys })).status, 413);
 });
 
-test("with sign-in switched off, the notice address answers as if it was not there", async () => {
-  const { env } = setUp({ SIGN_IN: undefined });
-  const res = await handleAppleNotice(
+/*
+ * Turning the server's switch off again pulls sign-in back. It stops new sign-ins. It never hides
+ * what a reader already has here, and never blocks removing it (accounts design page, question 6,
+ * found 2026-12-22: every address answered "not found", the deleting ones included). So Apple's
+ * word that a reader left is still acted on. Anything else still hears what a stranger hears.
+ */
+test("with sign-in switched off again, Apple's notice that a reader left is still acted on", async () => {
+  const { db, env, rows } = setUp();
+  const session = await signedIn(env, "000001.made-up.0001");
+  const other = await signedIn(env, "000002.made-up.0002");
+  env.SIGN_IN = "off";
+  const left = await handleAppleNotice(
     post("/api/sign-in/apple-notice", await notice("account-delete", "000001.made-up.0001")),
     env,
     { keys },
   );
-  assert.equal(res.status, 404);
+  assert.equal(left.status, 200);
+  assert.equal(await whoIs(db, session), null);
+  assert.ok(await whoIs(db, other), "another reader is untouched");
+  assert.deepEqual(rows("accounts").map((r) => r.apple_user), ["000002.made-up.0002"]);
 });
 
-// Step 14: delete my account.
+test("with sign-in switched off, a notice Apple did not sign, a broken one, or one with no app ids set hears 'not found'", async () => {
+  const { env, rows } = setUp();
+  await signedIn(env, "000001.made-up.0001");
+  env.SIGN_IN = "off";
+  const forged = await notice("account-delete", "000001.made-up.0001", { key: forger.privateKey });
+  for (const body of [forged, "not json", JSON.stringify({ other: "x" })]) {
+    const res = await handleAppleNotice(post("/api/sign-in/apple-notice", body), env, { keys });
+    assert.equal(res.status, 404, String(body).slice(0, 20));
+    assert.deepEqual(await res.json(), { reason: "not-found" });
+  }
+  const real = await notice("account-delete", "000001.made-up.0001");
+  for (const without of [{ APPLE_APP_IDS: "" }, { ACCOUNTS: undefined }]) {
+    const res = await handleAppleNotice(post("/api/sign-in/apple-notice", real), { ...env, ...without }, { keys });
+    assert.equal(res.status, 404, JSON.stringify(Object.keys(without)));
+  }
+  assert.equal(rows("accounts").length, 1, "nothing was deleted");
+});
 
-/** Apple's two addresses stood in for: the trade hands out a ticket, and the revoke answers `revoke`. */
 function standInAppleBoth({ revoke = 200 } = {}) {
   const calls = [];
   const fetch = async (url, init) => {
@@ -448,10 +475,66 @@ test("the session cannot be named in the body or the address to delete an accoun
   assert.equal(rows("accounts").length, 1);
 });
 
-test("with sign-in switched off, delete my account answers as if it was not there", async () => {
-  const { env } = setUp({ SIGN_IN: undefined });
-  const res = await handleDeleteAccount(post("/api/sign-in/delete-account", {}, asReader("x")), env, {});
-  assert.equal(res.status, 404);
+test("with sign-in switched off, delete my account answers as if it was not there to anyone not signed in", async () => {
+  const { env, rows } = setUp({ SIGN_IN: undefined });
+  for (const headers of [{}, asReader("x"), { authorization: "Basic x" }]) {
+    const res = await handleDeleteAccount(post("/api/sign-in/delete-account", {}, headers), env, {});
+    assert.equal(res.status, 404, JSON.stringify(headers));
+    assert.deepEqual(await res.json(), { reason: "not-found" });
+  }
+  assert.equal(rows("accounts").length, 0);
+});
+
+test("with sign-in switched off again, a reader who signed in before can still delete their account, and Apple is handed the ticket back", async () => {
+  const { db, env, rows } = setUp(secrets);
+  const apple = standInAppleBoth();
+  const session = await signedInWithTicket(env, apple);
+  const other = await signedInWithTicket(env, apple, "000002.made-up.0002");
+  env.SIGN_IN = "off";
+  const res = await handleDeleteAccount(post("/api/sign-in/delete-account", {}, asReader(session)), env, { fetch: apple.fetch });
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { deleted: true, appleLink: "cut" });
+  assert.equal(await whoIs(db, session), null);
+  assert.ok(await whoIs(db, other), "another reader is untouched");
+  assert.deepEqual(rows("accounts").map((r) => r.apple_user), ["000002.made-up.0002"]);
+});
+
+test("with sign-in switched off again and Apple's settings taken away too, delete my account still deletes and says the link was left", async () => {
+  const { env, rows } = setUp(secrets);
+  const apple = standInAppleBoth();
+  const session = await signedInWithTicket(env, apple);
+  const before = apple.calls.length;
+  const bare = { ACCOUNTS: env.ACCOUNTS };
+  const res = await handleDeleteAccount(post("/api/sign-in/delete-account", {}, asReader(session)), bare, { fetch: apple.fetch });
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { deleted: true, appleLink: "left" });
+  assert.equal(rows("accounts").length, 0);
+  assert.equal(apple.calls.length, before, "Apple was not asked without its settings");
+});
+
+test("with sign-in switched off again, a signed-in reader can still sign out, and only their own session ends", async () => {
+  const { db, env } = setUp();
+  const session = await signedIn(env, "000001.made-up.0001");
+  const other = await signedIn(env, "000002.made-up.0002");
+  env.SIGN_IN = "off";
+  const res = await handleSignOut(post("/api/sign-out", {}, asReader(session)), env);
+  assert.equal(res.status, 204);
+  assert.equal(await whoIs(db, session), null);
+  assert.ok(await whoIs(db, other));
+  // Once signed out, the same call hears what a stranger hears.
+  assert.equal((await handleSignOut(post("/api/sign-out", {}, asReader(session)), env)).status, 404);
+});
+
+test("with sign-in switched off again, nobody can start a new sign-in, signed in before or not", async () => {
+  const { env, rows } = setUp();
+  const session = await signedIn(env, "000001.made-up.0001");
+  env.SIGN_IN = "off";
+  const words = rows("sign_in_words").length;
+  assert.equal((await handleWord(post("/api/sign-in/word", {}, asReader(session)), env)).status, 404);
+  const tried = await handleSignIn(post("/api/sign-in", { note: "apple:000003.made-up.0003", word: "x" }, asReader(session)), env, { check });
+  assert.equal(tried.status, 404);
+  assert.equal(rows("sign_in_words").length, words);
+  assert.equal(rows("accounts").length, 1);
 });
 
 test("signing out ends the session named in the Authorization line", async () => {

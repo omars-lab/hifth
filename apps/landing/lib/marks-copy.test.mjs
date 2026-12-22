@@ -194,6 +194,33 @@ test("with sign-in switched off, the marks address answers as if it was not ther
 });
 
 /*
+ * Turning the server's switch off again stops new copies. It never hides the copy a reader
+ * already kept, and never blocks deleting it (accounts design page, question 6, found 2026-12-22).
+ */
+test("with sign-in switched off again, a reader who signed in before still sees their copy and can delete it; keeping a new one is closed", async () => {
+  const { env, rows } = setUp();
+  const session = await signedIn(env);
+  const other = await signedIn(env, "000002.made-up.0002");
+  await handleKeepMarks(at("PUT", session, { marks: marks(), after: 0 }), env);
+  await handleKeepMarks(at("PUT", other, { marks: marks("other"), after: 0 }), env);
+  env.SIGN_IN = "off";
+
+  const read = await handleReadMarks(at("GET", session), env);
+  assert.equal(read.status, 200);
+  assert.deepEqual((await read.json()).marks, marks());
+
+  const keep = await handleKeepMarks(at("PUT", session, { marks: marks("newer"), after: 1 }), env);
+  assert.equal(keep.status, 404, "no new copy while sign-in is off");
+  assert.deepEqual(await keep.json(), { reason: "not-found" });
+
+  assert.equal((await handleDropMarks(at("DELETE", session), env)).status, 204);
+  assert.deepEqual(rows("marks_copies").map((r) => JSON.parse(r.marks).bookmarks[0].label), ["other"], "only their own copy went");
+  const gone = await handleReadMarks(at("GET", session), env);
+  assert.equal(gone.status, 404);
+  assert.deepEqual(await gone.json(), { reason: "no-copy" });
+});
+
+/*
  * The copy's table reaches the real database only on the owner's yes (sign-in page, item 21).
  * Until then a signed-in reader has no copy, and the server must say exactly that: the app asks
  * whether a copy is there so the account section never says "keeps none of your marks" while
