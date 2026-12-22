@@ -3,6 +3,29 @@
 **Status:** the record is built (task #90) and the hizb scope landed with #92. The
 picture — `RevisionMap.tsx` — is task #91, in progress. The umbrella is #88.
 
+> **Read against the app on 2026-12-22: the feature is built, and the lines listed here are out
+> of date.** They are left as written, because this note is the record of how the early choices
+> were made. The account of the feature as it is today is the design page
+> [What does the app remember about what you opened?](record-of-what-you-opened.md).
+>
+> - **The status above:** the picture is built. The panel has a map, a month and a list of days.
+> - **"The two honest signals":** six acts write to the record today: a tap on a verse, a drag
+>   across a passage, a hold on a verse, and a marked mistake in three ways.
+> - **"Never leaves the device":** it has one way out, a tick box on the card at the old web
+>   address, which sends it to hifth.app in the same browser. Item ④ below already says so.
+> - **The privacy check's "two invariants":** it holds four rules today.
+> - **Square sizes of 16, 26 and 40:** they are 28, 30 and 44 on a phone, and 25, 44 and 64 on a
+>   wide window.
+> - **"Three" kinds of mistake:** there are five (the whole word, a vowel sign, a letter, a
+>   tajweed rule, into another verse).
+> - **"3 of 604 pages":** all 604 pages ship.
+> - **"A cell is one of three things":** a square can also carry a red dot where a mistake was
+>   marked, and the map can be limited to this month or last month.
+> - **The list of files:** the views by day and the calendar looks have files of their own.
+> - **When the start date is written:** the note says "the first time the store is opened". Until
+>   2026-12-22 the app did not open the store when it started, so the date was written by the
+>   first tap or the first look at the map. It is fixed, with a test.
+
 `docs/design/` holds the document you read *before* touching a feature.
 `docs/decisions/loop-*.md` are the retrospective records of what a finished loop
 settled. This file is the former; it is expected to change as the feature does.

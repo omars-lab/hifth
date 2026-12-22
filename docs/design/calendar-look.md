@@ -7,11 +7,13 @@
 
 Until you pick, the app uses **shades**.
 
+*This note is the record. Its page is [calendar-look.html](calendar-look.html), on the site at <https://design.hifth.app/docs/design/calendar-look.html>, rebuilt from this note by `scripts/build-design-note.mjs`. The choice is in the decision index as `calendar-day-look`, and the feature it belongs to is on [the record's design page](record-of-what-you-opened.md).*
+
 ---
 
 ## A few words, defined once
 
-- **The record** — the sheet that opens from the book icon at the top, "What you have opened". It has three views: Map, Month and Days.
+- **The record** — the sheet that opens from the page number at the top, "What you have opened" (corrected 2026-12-22: this said "the book icon"). It has three views: Map, Month and Days.
 - **A day's step** — how much you opened that day, in four steps: a few verses (1–4), about a page (5–14), up to two pages (15–29), more (30 or more). A page of the mus'haf is about fifteen verses.
 
 ## What changes for a hafiz?

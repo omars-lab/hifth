@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-ledger-hash="5aefce685410">
+<html lang="en" data-ledger-hash="877a3d0e681f">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -676,7 +676,7 @@ figure.diagram figcaption { margin-top: 6px; font-size: 13px; color: var(--dim);
   
   <section class="block">
     <h3>What you need</h3>
-    <ul class="bullets"><li>A phone — an iPhone if you have one, since the seven-day sweep is Safari's and it is the failure this check is mostly about.</li><li>A deployed build, and two calendar days. The second session must be on a different local day from the first; that is the whole point of the first three steps.</li><li><b>There is no picture yet.</b> Task #91 is gated on Loop 4b, so the record is read back through the browser's own IndexedDB inspector rather than through a view in the app. Safari: connect the phone to a Mac and use Web Inspector › Storage › Indexed Databases › <code>hifth.revision.v1</code>. Chrome on Android: <code>chrome://inspect</code> from a desktop, then Application › IndexedDB. The <code>days</code> store is keyed by <code>YYYY-MM-DD</code>; the <code>meta</code> store holds one row, <code>since</code>.</li><li><b>What no harness can supply.</b> <code>revision-store.test.ts</code> proves the retention window, the <code>since</code> stamp and per-tap durability against a real IndexedDB implementation, and <code>App.test.tsx</code> proves the three exclusions through the real UI. None of that runs under a phone's clock, a phone's storage pressure, or a phone's process killer.</li></ul>
+    <ul class="bullets"><li>A phone — an iPhone if you have one, since the seven-day sweep is Safari's and it is the failure this check is mostly about.</li><li>A deployed build, and two calendar days. The second session must be on a different local day from the first; that is the whole point of the first three steps.</li><li><b>The app shows the record itself</b> (read 2026-12-22: the panel «What you have opened» lists the days in its Days view and the start date under its map), and the browser's own IndexedDB inspector is the second witness, which the steps below name. Safari: connect the phone to a Mac and use Web Inspector › Storage › Indexed Databases › <code>hifth.revision.v1</code>. Chrome on Android: <code>chrome://inspect</code> from a desktop, then Application › IndexedDB. The <code>days</code> store is keyed by <code>YYYY-MM-DD</code>; the <code>meta</code> store holds one row, <code>since</code>.</li><li><b>What no harness can supply.</b> <code>revision-store.test.ts</code> proves the retention window, the <code>since</code> stamp and per-tap durability against a real IndexedDB implementation, and <code>App.test.tsx</code> proves the three exclusions through the real UI. None of that runs under a phone's clock, a phone's storage pressure, or a phone's process killer.</li></ul>
   </section>
   
 
@@ -1449,7 +1449,7 @@ figure.diagram figcaption { margin-top: 6px; font-size: 13px; color: var(--dim);
 <footer class="foot">
   <p>Finished one? On the laptop: <code>make record CHECK=&lt;id&gt; RESULT='…'</code>. To save your answers as you
   go instead: <code>make session CHECK=&lt;id&gt;</code>.</p>
-  <p class="src">Built from <code>docs/validation/ledger.json</code> · <code>5aefce685410</code> · do not edit — run
+  <p class="src">Built from <code>docs/validation/ledger.json</code> · <code>877a3d0e681f</code> · do not edit — run
   <code>make guide</code></p>
 </footer>
 

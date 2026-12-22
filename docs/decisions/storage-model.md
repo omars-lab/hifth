@@ -3,6 +3,15 @@
 **This is a living record. It holds a stance the whole app is coming to share; append to it as
 each feature adopts it, and do not summarise it away.**
 
+> **Read against the app on 2026-12-22: two things below are out of date.** They are left as
+> written.
+>
+> - **"There is no account today":** the store apps have had sign-in since November 2026 (the
+>   decisions `sign-in-first-unlock`, `sign-in-accounts-home` and `sign-in-locked-copy`).
+> - **"The shape every private reader record now takes":** the record of what a reader has opened
+>   is not in the table below. It lives on the device like the others, but it has no file to save
+>   or load. Whether it should is backlog row `record-has-no-save-file`.
+
 Three separate questions arrived at the same answer within a week of each other — where a
 bookmark is kept, how a batch of notes leaves the phone, whether a confusion map can be copied
 off it. Rather than answer the same thing three times and let the three answers drift, this

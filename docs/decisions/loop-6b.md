@@ -91,6 +91,10 @@ move and is refused for the reason the map exists: the cells already carry warmt
 square is one too many, and the one that would be misread is exactly the one that matters — a
 swept pack looking pinned.
 
+*Read against the app on 2026-12-22: since 2026-09-26 a square does carry a third mark, a red dot
+where a mistake was marked. The pin is still not painted, and the reason given here for refusing
+it, a swept pack looking pinned, does not apply to the mistake dot.*
+
 **Absent ayahs are on the label, not in the small print.** `planPack` counts what this build
 has no paper for, and the offer says so *before* the download. On today's corpus that count is
 zero everywhere, which is precisely when the rule is easiest to drop; silence about a hole

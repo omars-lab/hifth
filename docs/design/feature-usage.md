@@ -17,7 +17,7 @@
 
 Nothing on the page. It is for the owner, to see which parts of the app actually get reached for during a revision session and which are built but never touched.
 For the pitch, it is a way to say honestly which features carried a week of real use, rather than guessing.
-For any hafiz who opens the panel, it is the same promise the record of what you have opened makes: what is counted is yours, it stays on your device, and one button forgets it.
+For any hafiz who opens the panel, it is the same promise the record of what you have opened makes: what is counted is yours, it stays on your device, and one button forgets it. (Read against the app on 2026-12-22: the usage counts have that button. The record of what you have opened has none yet; backlog row `record-has-no-forget-button`.)
 
 ## What does it count?
 

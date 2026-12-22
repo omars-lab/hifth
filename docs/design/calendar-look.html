@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How should the calendar show a day?</title>
+<meta name="description" content="How should the calendar show a day?">
+<!-- Built by scripts/build-design-note.mjs from design/calendar-look.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; --hafiz: #fff3c4; --flow: #4b5563; --marks: #b4690e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.8rem; }
+a { color: var(--link); }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.callout + .callout, p + .callout, table + .callout { margin-top: 14px; }
+details.callout > summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
+.callout.important, .callout.warning { background: var(--hafiz); border-left-color: var(--marks); }
+img { max-width: 100%; height: auto; }
+pre { overflow-x: auto; max-width: 100%; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+thead:not(:has(th:not(:empty))) { display: none; }
+tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 560px !important; height: auto; }
+.diagram svg .flowchart-link.edge-pattern-solid { stroke: var(--flow) !important; stroke-dasharray: 8 5 !important; animation: note-flow 0.9s linear infinite; }
+.diagram svg .flowchart-link.edge-thickness-thick { stroke: var(--marks) !important; stroke-width: 3.5px !important; }
+.diagram svg .flowchart-link.edge-pattern-dotted { stroke-dasharray: 2 6 !important; stroke-linecap: round; animation: none; }
+@keyframes note-flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .diagram svg .flowchart-link { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>How should the calendar show a day?</h1>
+<p><em>Asked 2026-11-12, from the owner&#39;s comment on the front page: the calendar should be more appealing to look at. Today every day you opened anything is the same flat colour, so a day of two verses and a day of forty-five look alike. There are now four looks, all built into the app; the fourth, dots, was added 2026-11-13 from the owner&#39;s picture of the Mac&#39;s menu-bar calendar. Pick one in the info panel under &quot;How the calendar shows a day&quot;, use it for a while, then tell Claude which one.</em></p>
+<aside class="callout tip"><p class="callout-title">Recommended</p>
+
+<p><strong>Shades.</strong> It answers &quot;which days were light?&quot; before you read a single number, and it keeps the month as short as it is today, so the day you tap still shows below it without scrolling. Rings look the most like a status widget, but they make the month a row taller on a phone. Dots, the newest, read like the calendar on a Mac or phone, but no one has lived with them yet, and a day with one mistake looks the same as a day with three until you tap it; shades stays the default until you have tried both.</p>
+</aside>
+
+<p>Until you pick, the app uses <strong>shades</strong>.</p>
+<p><em>This note is the record. Its page is <a href="calendar-look.html">calendar-look.html</a>, on the site at <a href="https://design.hifth.app/docs/design/calendar-look.html">https://design.hifth.app/docs/design/calendar-look.html</a>, rebuilt from this note by <code>scripts/build-design-note.mjs</code>. The choice is in the decision index as <code>calendar-day-look</code>, and the feature it belongs to is on <a href="record-of-what-you-opened.html">the record&#39;s design page</a>.</em></p>
+<hr>
+<h2>A few words, defined once</h2>
+<ul>
+<li><strong>The record</strong> — the sheet that opens from the page number at the top, &quot;What you have opened&quot; (corrected 2026-12-22: this said &quot;the book icon&quot;). It has three views: Map, Month and Days.</li>
+<li><strong>A day&#39;s step</strong> — how much you opened that day, in four steps: a few verses (1–4), about a page (5–14), up to two pages (15–29), more (30 or more). A page of the mus&#39;haf is about fifteen verses.</li>
+</ul>
+<h2>What changes for a hafiz?</h2>
+<aside class="callout important"><p class="callout-title">For a hafiz mid-revision</p>
+
+<p>Revision lives on not letting days go thin. A month where a light day looks the same as a full one hides exactly that. Each look makes the light days stand out from the full ones at a glance. Shades, rings and cards keep the red number on a day (mistakes marked); dots swaps it for a small red ring, and the count shows when you tap the day.</p>
+</aside>
+
+<h2>The four looks, side by side</h2>
+<p>The same made-up month on a phone, in each look from left to right: today, shades, rings, cards, dots.</p>
+<p><img src="calendar-look/side-by-side.png" alt="The same month in five looks: today, shades, rings, cards, dots"></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Today</th>
+<th>Shades</th>
+<th>Rings</th>
+<th>Cards</th>
+<th>Dots</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Phone</td>
+<td><img src="calendar-look/phone-before-month.png" alt="Today"></td>
+<td><img src="calendar-look/phone-shades-month.png" alt="Shades"></td>
+<td><img src="calendar-look/phone-rings-month.png" alt="Rings"></td>
+<td><img src="calendar-look/phone-cards-month.png" alt="Cards"></td>
+<td><img src="calendar-look/phone-dots-month.png" alt="Dots"></td>
+</tr>
+<tr>
+<td>How much was opened</td>
+<td>Not shown; every day is the same colour</td>
+<td>The deeper the teal, the more you opened</td>
+<td>A ring round the date fills; full at two pages</td>
+<td>A bar along the bottom grows; full at two pages</td>
+<td>One to three dots under the date; a green tick at two pages</td>
+</tr>
+<tr>
+<td>Mistakes</td>
+<td>A red number under the date</td>
+<td>A red number in the corner</td>
+<td>A red number under the ring</td>
+<td>A red number in the corner</td>
+<td>A small red ring after the dots; no number</td>
+</tr>
+<tr>
+<td>Height on a phone</td>
+<td>Same as today</td>
+<td>Same as today</td>
+<td>One row taller</td>
+<td>A little taller</td>
+<td>A little taller, plus a one-line key under the month</td>
+</tr>
+<tr>
+<td><em>For a hafiz</em></td>
+<td>A light day hides among full ones.</td>
+<td>Light days stand out at a glance; the exact amount is four steps, not a count.</td>
+<td>The most exact at a glance, and the most like a phone&#39;s activity rings. Busier to look at.</td>
+<td>Calm and tidy; the bar is small, so how much is the last thing you notice.</td>
+<td>Plain paper with small marks: the month reads like the calendar on your Mac or phone, and a mistake day stands out by its red ring. The count waits for a tap.</td>
+</tr>
+</tbody></table></div>
+<details class="callout note"><summary>The whole sheet, on an iPad and a computer</summary>
+
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Shades</th>
+<th>Rings</th>
+<th>Cards</th>
+<th>Dots</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>iPad</td>
+<td><img src="calendar-look/ipad-shades.png" alt="Shades"></td>
+<td><img src="calendar-look/ipad-rings.png" alt="Rings"></td>
+<td><img src="calendar-look/ipad-cards.png" alt="Cards"></td>
+<td><img src="calendar-look/ipad-dots.png" alt="Dots"></td>
+</tr>
+<tr>
+<td>Computer</td>
+<td><img src="calendar-look/wide-shades.png" alt="Shades"></td>
+<td><img src="calendar-look/wide-rings.png" alt="Rings"></td>
+<td><img src="calendar-look/wide-cards.png" alt="Cards"></td>
+<td><img src="calendar-look/wide-dots.png" alt="Dots"></td>
+</tr>
+</tbody></table></div>
+<p>Before: <a href="calendar-look/phone-before.png">phone</a>, <a href="calendar-look/wide-before.png">computer</a>.</p>
+</details>
+
+<h2>What did building it show?</h2>
+<ul>
+<li><strong>The picked day lost its outline on the deepest shade.</strong> The outline was the same teal as the day. It is now a paper gap with an ink ring, so it shows on any shade.</li>
+<li><strong>White numbers only work on the deepest step.</strong> On the third step, white numbers were hard to read, so only the deepest step has them.</li>
+<li><strong>Dots need a key.</strong> A dot, a tick and a ring mean nothing until someone says so, so this look alone has a one-line key under the month. The menu-bar calendar it comes from can do without one, because its dots are your own calendars&#39; colours.</li>
+<li><strong>Dots leave out the week numbers.</strong> The Mac&#39;s calendar has a column of week numbers; a hafiz counts revision by days and pages, not by week of the year, so they are not here.</li>
+<li><strong>Four dots would be one too many.</strong> The fullest step is a tick, not a fourth dot, so a full day reads as done rather than as a longer row, and a day with mistakes still fits its ring on a phone.</li>
+<li><strong>Rings need square cells.</strong> A ring in a wide cell is still a circle, so on a phone each row grows to the width of a column. That is where the extra row of height comes from.</li>
+</ul>
+<h2>What else could we have tried?</h2>
+<ul>
+<li><strong>A count in every day</strong> (&quot;12 v&quot;). Exact, but a month of numbers is harder to scan than a month of colours, and the mistake count is already a number.</li>
+<li><strong>Colour by juz or by surah.</strong> It would show <em>where</em> you revised, but the Map view already does that.</li>
+<li><strong>A streak line across the week.</strong> Pleasing, but it rewards opening something every day over revising well, and the record says plainly that a tap is not a revision.</li>
+</ul>
+<h2>What would change the answer?</h2>
+<ul>
+<li>If the owner reads the month mostly on a computer, where height is free, rings lose their cost.</li>
+<li>If light days turn out not to matter and mistakes do, a look that puts the red number first would win.</li>
+<li>If the owner wants the month to look like the calendar they already use every day, dots would win over shades.</li>
+</ul>
+<h2>What is this not settling?</h2>
+<ul>
+<li><strong>The Days list</strong> (the third view) is not restyled here. It is already words and numbers, and it got a count of each kind of mistake when the mistake pen started asking the kind.</li>
+<li><strong>The Map view</strong> is unchanged.</li>
+</ul>
+<h2>Where it lives</h2>
+<ul>
+<li>The setting: <code>apps/web/src/calendar-look.ts</code> (the key <code>hifth.record.calendarLook.v1</code>), offered in the info panel by <code>apps/web/src/components/Colophon.tsx</code>.</li>
+<li>The looks: <code>apps/web/src/components/RevisionDays.module.css</code>, keyed on <code>data-look</code> on the month and <code>data-level</code> on each day. The dots look&#39;s marks come from <code>dayMarks</code> in <code>apps/web/src/calendar-look.ts</code> and are drawn by <code>Marks</code> in <code>apps/web/src/components/RevisionDays.tsx</code>.</li>
+<li>The tests: <code>apps/web/src/calendar-look.test.ts</code>; <code>apps/web/e2e/record-days.spec.ts</code>, &quot;the month shows how much each day held, in the look chosen in the info panel&quot;.</li>
+<li>The pictures are a made-up month (no real record), taken from the dev server at 390 × 844, 820 × 1180 and 1280 × 900.</li>
+</ul>
+
+</main>
+</body>
+</html>

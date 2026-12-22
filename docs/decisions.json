@@ -1708,6 +1708,37 @@
       ]
     },
     {
+      "id": "calendar-day-look",
+      "question": "When a reader opens the calendar of what they have opened, how should one day show how much it held: a deeper colour, a ring that fills, a small card, or dots?",
+      "status": "open",
+      "options": [
+        {
+          "id": "A",
+          "label": "Shades: the more was opened, the deeper the day's colour (today's default)"
+        },
+        {
+          "id": "B",
+          "label": "Rings: a ring round the day's number fills as more is opened"
+        },
+        {
+          "id": "C",
+          "label": "Cards: a tidy tile for each day, the date in its corner and a bar along the bottom that grows"
+        },
+        {
+          "id": "D",
+          "label": "Dots: one to three dots, a tick at two pages, a red ring for a day with mistakes"
+        }
+      ],
+      "artifact": "https://design.hifth.app/docs/design/calendar-look.html",
+      "page": "docs/design/calendar-look.html",
+      "builtBy": "scripts/build-design-note.mjs",
+      "screen": {
+        "device": "phone",
+        "zone": "whole"
+      },
+      "doc": "docs/design/calendar-look.md"
+    },
+    {
       "id": "larger-text-way",
       "question": "When a reader makes their phone's text larger, what in Hifth should grow with it: everything around the page, only the panels, or a size picked in Hifth?",
       "status": "open",

@@ -1512,7 +1512,7 @@
     },
     {
       "id": "revision-record",
-      "what": "What the reader has opened, by day and by page, hizb or juz — the log, and the picture drawn from it. Never leaves the device.",
+      "what": "What the reader has opened, by day and by page, hizb or juz — the log, and the pictures drawn from it: a map, a month and a list of days. It leaves the device only by a way the reader chooses; today there is one, a tick box on the card at the old web address.",
       "layer": "L1 core",
       "entry": [
         {
@@ -1528,7 +1528,7 @@
         {
           "file": "apps/web/src/revision-store.ts",
           "symbol": "readRecord",
-          "note": "The only impure half: the one place that reads a clock and touches storage, and therefore the one place that can lie. Note that opening the store stamps `since` — iOS deletes script-writable storage after seven days of no interaction, so the record has to know how young it is or an emptied log reads as «you have revised nothing»."
+          "note": "The only impure half: the one place that reads a clock and touches storage, and therefore the one place that can lie. Note that opening the store stamps `since` — iOS deletes script-writable storage after seven days of no interaction, so the record has to know how young it is or an emptied log reads as «you have revised nothing». The app opens the store itself a beat after it starts (`startRecord`, since 2026-12-22); before that the date was written by the first tap or the first look at the map."
         },
         {
           "file": "apps/web/src/revision-store.ts",
@@ -1538,7 +1538,7 @@
         {
           "file": "apps/web/src/App.tsx",
           "symbol": "recordLook",
-          "note": "The two honest signals, and the whole wiring: a tap inside the `!toggledOff` branch, and a marquee release as one event carrying both ends. `handleHop` and the hash router set the selection past `handleSelect` on purpose, which is what makes the three exclusions hold by construction rather than by discipline."
+          "note": "Six places write a look (counted 2026-12-22): a tap inside the `!toggledOff` branch, a marquee release as one event carrying both ends, a hold on a verse, and a marked mistake in three ways (marked at once, answered in the Mistake pen's question, and «went into another verse»). `handleHop` and the hash router set the selection past `handleSelect` on purpose, which is what makes the three exclusions hold by construction rather than by discipline."
         },
         {
           "file": "scripts/gate-revision-privacy.mjs",
@@ -1559,6 +1559,31 @@
           "file": "apps/web/src/App.test.tsx",
           "symbol": "credits the source of a hop, never the ayah the app moved them to",
           "note": "The three exclusions asserted end to end through the real UI. `revision.test.ts` and `revision-store.test.ts` can prove what a look is worth; only this file can prove App.tsx does not call `recordLook` from the three places it must not."
+        },
+        {
+          "file": "apps/web/e2e/revision.spec.ts",
+          "symbol": "the record is dated from the day the app was first opened, not from the first look at the map",
+          "note": "Opens the app on one made-up day and the map three days later. It failed until 2026-12-22, when nothing opened the store at start: the date under the map was the day of the first tap or the first look, which is the same line an emptied record shows."
+        },
+        {
+          "file": "packages/core/src/revision-days.ts",
+          "symbol": "daysOf",
+          "note": "The record by day: for each day, the different verses and pages opened, the juz they fall in, and the mistakes marked with their kinds. Hizb is not worked out per day. The Month and Days views both read this one count, so they cannot disagree."
+        },
+        {
+          "file": "apps/web/src/components/RevisionDays.tsx",
+          "symbol": "RevisionDays",
+          "note": "The Month and Days views of the panel. A day before the record began or after today is drawn apart from a day with nothing opened, so «the record cannot say» is never shown as «nothing opened». Held by `e2e/record-days.spec.ts`; it has no unit test of its own."
+        },
+        {
+          "file": "apps/web/src/calendar-look.ts",
+          "symbol": "dayLevel",
+          "note": "How much a day held, in four steps by different verses (1 to 4, 5 to 14, 15 to 29, 30 or more), and the four looks the month can draw a day in (shades, rings, cards, dots), chosen in the info panel. The owner's pick of a default is the open decision `calendar-day-look`."
+        },
+        {
+          "file": "apps/web/e2e/carry-marks.spec.ts",
+          "symbol": "what the reader has opened goes only when they tick the box for it, and can be sent later",
+          "note": "The record's one way out, end to end: the card at the old address sends it to hifth.app only with its own box ticked."
         },
         {
           "file": "packages/core/src/quran-meta.ts",
