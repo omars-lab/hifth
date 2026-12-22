@@ -691,7 +691,7 @@ final class ShellModel {
             } catch {
                 return ["ok": false, "error": SignIn.Failure.badReply.code]
             }
-        case "marks-fetch", "marks-keep", "marks-drop":
+        case "marks-fetch", "marks-keep", "marks-drop", "marks-held":
             return await answerCopy(question: name, text: text)
         default:
             return ["ok": false, "error": "unknown-question"]
@@ -705,8 +705,12 @@ final class ShellModel {
     /// The app never reads inside the file: the page merges it, and hifth.app checks it.
     /// Fetching and keeping are offered only while the launch file allows the copy; taking it
     /// back is always allowed to a signed-in reader, so a copy is never left out of reach.
+    /// For the same reason `marks-held` is always answered to a signed-in reader: it asks
+    /// hifth.app whether a copy is there and hands back when it was kept (`{savedAt}`) and
+    /// nothing of the marks, so the account section never says "keeps none" while one is.
+    /// Pulling keeping back stops new copies; it never hides one or the way to remove it.
     private func answerCopy(question name: String, text: String?) async -> [String: Any] {
-        if name != "marks-drop" {
+        if name == "marks-fetch" || name == "marks-keep" {
             await statusRead?.value
             guard SignIn.copyOffered(server: server != nil, on: status.on, storeBuild: storeBuild) else {
                 return ["ok": false, "error": "off"]
@@ -721,6 +725,15 @@ final class ShellModel {
                     return ["ok": false, "error": "no-copy"]
                 }
                 return ["ok": true, "value": copy]
+            case "marks-held":
+                guard let copy = try await server.readMarks(session: current.token) else {
+                    return ["ok": false, "error": "no-copy"]
+                }
+                guard let reply = try? JSONSerialization.jsonObject(with: Data(copy.utf8)) as? [String: Any],
+                      let savedAt = reply["savedAt"] as? NSNumber,
+                      let told = try? JSONSerialization.data(withJSONObject: ["savedAt": savedAt])
+                else { return ["ok": false, "error": SignIn.Failure.badReply.code] }
+                return ["ok": true, "value": String(decoding: told, as: UTF8.self)]
             case "marks-keep":
                 guard let body = text, !body.isEmpty else { return ["ok": false, "error": "bad-request"] }
                 guard body.utf8.count <= SignIn.mostMarksBytes else { return ["ok": false, "error": "too-big"] }
