@@ -124,7 +124,8 @@ code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0
 .callout + .callout, p + .callout, table + .callout { margin-top: 14px; }
 details.callout > summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
 .callout.important, .callout.warning { background: var(--hafiz); border-left-color: var(--marks); }
-.callout img, td img, p img { max-width: 100%; height: auto; }
+img { max-width: 100%; height: auto; }
+pre { overflow-x: auto; max-width: 100%; }
 .table-wrap { overflow-x: auto; margin: 1rem 0; }
 table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
 th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }

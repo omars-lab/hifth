@@ -89,6 +89,9 @@ test(`each visible table heading sits over its own column (${engine.name()})`, a
 
 // A long unbroken word in code type once pushed a page wider than a phone, so the whole
 // page slid sideways (2026-12-21, the database page). Tables scroll inside their own box.
+// A picture given a fixed width in the note, and a block of code, did the same on the Jump
+// tool's page the day it was first built: a picture never runs wider than its column, and a
+// code block scrolls inside its own box.
 test("no page is wider than a phone's screen", async () => {
   const browser = await chromium.launch();
   try {

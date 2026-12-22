@@ -330,8 +330,8 @@ Most of this feature is assembly of parts the app already has. The honest split:
   smart suggestion nearly free. Its `Edge` interface already carries everything the capture
   sheet needs: `type` (`"mutashabih" | "related-meaning" | "shared-root"`), `to` (the target
   key), `page`, a precomputed `dir`, an optional `span`/`toSpan` (which words overlap), and —
-  crucially — `twin` (identical wording, the sharpest slip). The per-ayah shards live at
-  `apps/web/public/assets/adj/hafs-kfqc/`, already on the device and offline. `bucketEdges`
+  crucially — `twin` (identical wording, the sharpest slip). The per-ayah shards live in
+  the app's own `assets/adj/hafs-kfqc/` folder, already on the device and offline. `bucketEdges`
   and especially `orderForHifz` are the starting point for the slip-candidate ranking.
 - **Showing which words two look-alike ayahs share.** `packages/core/src/verse-diff.ts`
   (`wordDiff`) already computes the diff as arithmetic on word indices — no scripture text in

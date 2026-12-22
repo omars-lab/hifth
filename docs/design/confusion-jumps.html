@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A wavy arrow for the places your memory jumps</title>
+<meta name="description" content="A wavy arrow for the places your memory jumps: how should a hafiz mark them, and how does the page show them afterwards?">
+<!-- Built by scripts/build-design-note.mjs from design/confusion-jumps.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; --hafiz: #fff3c4; --flow: #4b5563; --marks: #b4690e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.8rem; }
+a { color: var(--link); }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.callout + .callout, p + .callout, table + .callout { margin-top: 14px; }
+details.callout > summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
+.callout.important, .callout.warning { background: var(--hafiz); border-left-color: var(--marks); }
+img { max-width: 100%; height: auto; }
+pre { overflow-x: auto; max-width: 100%; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+thead:not(:has(th:not(:empty))) { display: none; }
+tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 560px !important; height: auto; }
+.diagram svg .flowchart-link.edge-pattern-solid { stroke: var(--flow) !important; stroke-dasharray: 8 5 !important; animation: note-flow 0.9s linear infinite; }
+.diagram svg .flowchart-link.edge-thickness-thick { stroke: var(--marks) !important; stroke-width: 3.5px !important; }
+.diagram svg .flowchart-link.edge-pattern-dotted { stroke-dasharray: 2 6 !important; stroke-linecap: round; animation: none; }
+@keyframes note-flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .diagram svg .flowchart-link { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>A wavy arrow for the places your memory jumps: how should a hafiz mark them, and how does the page show them afterwards?</h1>
+<blockquote>
+<p>Asked by the owner on 2026-10-03: <em>&quot;design a new tool that is a squicky arrow that we can use to mark our confusion jumps ... and that adds same icon to end of ayah with counts to different ayas we jump to from this ayah. This icon can also appear on the next wasl too&quot;</em></p>
+</blockquote>
+<p><strong>Status:</strong> built, as plan item 31: the Jump tool, its list, the mark by a verse&#39;s number, the saved arrows and the page map&#39;s list. The owner&#39;s choices are recorded under <a href="#what-needs-the-owners-call">What needs the owner&#39;s call?</a>. Marking a mistake apart from a jump came later, as plan item 103: the Mistake pen&#39;s &quot;Went into another verse…&quot;.</p>
+<h2>The short version</h2>
+<ul>
+<li><strong>A new tool on the toolbar, Jump (key J).</strong> Press on the word where your memory left the verse, drag a little, let go: a wavy red arrow is drawn from that word, and a small list asks where you went, the look-alike verses first.</li>
+<li><strong>Each jump is saved as from, to, and every time it happened</strong>: the day and hour, and which of your devices. Marking the same jump again adds a time; it never draws a second arrow.</li>
+<li><strong>The verse&#39;s number gets a small red icon with a count</strong>: how many <em>different</em> verses you have jumped to from this one. A tap on it lists them, how often each, and lets you go there, compare the two verses side by side, add one more time, or delete.</li>
+<li><strong>The same icon can also sit at &quot;the next wasl&quot;</strong>. We read that as the next pause sign after the spot where you left, inside the same verse, because that is where a reader stops, starts again, and goes wrong; the pictures show why the other readings add little.</li>
+<li><strong>It builds on the confusion-points design</strong> (the parent idea: a private record of where you slip), and it is the first concrete way to capture and show one.</li>
+</ul>
+<blockquote>
+<p><strong>For a hafiz:</strong> mid-revision, you recite 2:58 and find yourself in 7:161, the verse that shares most of its words. One press-and-drag on the word where it happened and one tap on &quot;7:161&quot; in the list, and you are back reciting. Next time you open the page, the verse number of 2:58 carries a small red mark saying &quot;2&quot;: you have gone astray from here to two different places. You see your weak spots <em>before</em> you reach them, without the page shouting at you, and the day you stop jumping you can delete the mark.</p>
+</blockquote>
+<img src="confusion-jumps/arrow.png" width="400" alt="The top of page 9 at phone size. A wavy red arrow runs leftwards under the second line of 2:58 and ends at a small label reading 7:161. Beside the number of 2:58 is a small red pill with the count 2; beside the number of 2:59 one with the count 1.">
+
+<p><em>Page 9 at phone size, from the app&#39;s own print. The arrow and the icons are drawn by a sketch script (<code>scripts/draw-confusion-jumps.mjs</code>) using the page&#39;s real word positions; the place the arrow starts is illustrative.</em></p>
+<h2>A few words, defined once</h2>
+<ul>
+<li><strong>Mutashabihat</strong>: verses that look alike, often word for word for a stretch, and then differ. They are the main reason a hafiz&#39;s memory jumps.</li>
+<li><strong>Waqf</strong>: stopping in recitation, at a verse end or at a pause sign.</li>
+<li><strong>Wasl</strong>: joining, reading on without stopping, across a pause sign or into the next verse. Where you stop and then join again is where the tongue most often carries on into the wrong verse.</li>
+<li><strong>Pause sign</strong>: the small marks printed above the line (such as the little <em>jim</em> or <em>sad-lam-ya</em>) that say whether stopping there is allowed, better, or forbidden.</li>
+<li><strong>Ayah end marker</strong>: the round ornament with the verse number in it, printed where each verse ends.</li>
+<li><strong>Seam word</strong>: the word where your recitation left the verse you were on and carried on in another one.</li>
+<li><strong>Jump</strong>: in this page, one recorded instance of that: from a verse (and word), to a verse.</li>
+</ul>
+<h2>What is being decided?</h2>
+<p>What the new tool does, what it saves, how the page shows the saved jumps, and how a reader finds, follows and deletes them. The owner&#39;s call is needed on five points (where the icon goes beside the note dot, what its number counts, what &quot;next wasl&quot; means, whether the arrow stays on the page, and how a device is named). Everything else here is a proposal that can be changed after the rough build.</p>
+<h2>Why now, and what happens if nobody decides?</h2>
+<p>The confusion-points design has been agreed in outline but has no capture tool and no mark on the page; this request supplies both, in the owner&#39;s own shape. If nobody decides, the parts that need no answer (the saved record, the file, the rules) can still be built with the recommended answers, and the page marks wait.</p>
+<h2>What does the app do today, and where does it stop?</h2>
+<ul>
+<li><strong>You can mark a mistake on a word</strong> (the Mistake tool, M). It says <em>something</em> went wrong at that word; it does not say <em>where your memory went</em>.</li>
+<li><strong>You can write a note and pin it</strong>, and a verse in a note shows a small green dot on the upper shoulder of its number, with a count when it is in more than one note (scoped notes).</li>
+<li><strong>The app already knows which verses look alike</strong>: about a quarter of verses carry curated look-alike links, and word-for-word twins are worked out from our own data (similar-ayah enrichment). It shows them as chips you can hop to and compare.</li>
+<li><strong>What is missing</strong>: nothing records <em>your</em> jumps. The look-alike links are everybody&#39;s; the jumps that catch <em>you</em>, and how often, exist only in your head and your teacher&#39;s.</li>
+</ul>
+<h2>What do other people do?</h2>
+<p>We did not look for apps with a tool like this for this page. The parent design&#39;s <a href="confusion-points.html#what-people-outside-this-project-do-about-it--and-a-caveat">outside survey</a> is the nearest; on paper, teachers and students mark these places by hand in the margin, often with an arrow to the other verse, which is the habit this tool copies.</p>
+<h2>What have we already decided that shapes this?</h2>
+<ul>
+<li><strong><a href="confusion-points.html">Confusion points</a></strong>: a jump is recorded <em>from where, to where, how often</em>; marking it again deepens one record instead of making a copy; the reader, not the app, says when a jump is beaten; and nothing is ever added up into a score.</li>
+<li><strong>Saving the record to a file</strong> (decided B): the reader&#39;s own records leave the device only in a saved file they choose to make, with a cloud copy once there is sign-in.</li>
+<li><strong>The phone toolbar</strong> (decided C): tools live behind one Tools button, so a new tool appears there with no new layout.</li>
+<li><strong>The hold menu on a verse</strong> (verse tap and hold): a hold on a verse opens a small menu beside it, never over it. A &quot;Jump…&quot; item fits there.</li>
+<li><strong>The rough highlighter</strong> (highlight texture): marks look hand-drawn but are drawn the same way every visit, never randomly, so the arrow does the same.</li>
+</ul>
+<h2>What is the tool, step by step?</h2>
+<figure class="diagram"><svg id="note-diagram-0" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 291.5px;" viewBox="4 4 291.5 1289.4" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#note-diagram-0{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#note-diagram-0 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#note-diagram-0 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#note-diagram-0 .error-icon{fill:#552222;}#note-diagram-0 .error-text{fill:#552222;stroke:#552222;}#note-diagram-0 .edge-thickness-normal{stroke-width:1px;}#note-diagram-0 .edge-thickness-thick{stroke-width:3.5px;}#note-diagram-0 .edge-pattern-solid{stroke-dasharray:0;}#note-diagram-0 .edge-thickness-invisible{stroke-width:0;fill:none;}#note-diagram-0 .edge-pattern-dashed{stroke-dasharray:3;}#note-diagram-0 .edge-pattern-dotted{stroke-dasharray:2;}#note-diagram-0 .marker{fill:#666;stroke:#666;}#note-diagram-0 .marker.cross{stroke:#666;}#note-diagram-0 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#note-diagram-0 p{margin:0;}#note-diagram-0 .label{font-family:ui-sans-serif,system-ui,sans-serif;color:#000000;}#note-diagram-0 .cluster-label text{fill:#333;}#note-diagram-0 .cluster-label span{color:#333;}#note-diagram-0 .cluster-label span p{background-color:transparent;}#note-diagram-0 .label text,#note-diagram-0 span{fill:#000000;color:#000000;}#note-diagram-0 .node rect,#note-diagram-0 .node circle,#note-diagram-0 .node ellipse,#note-diagram-0 .node polygon,#note-diagram-0 .node path{fill:#eee;stroke:#999;stroke-width:1px;}#note-diagram-0 .rough-node .label text,#note-diagram-0 .node .label text,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-anchor:middle;}#note-diagram-0 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#note-diagram-0 .rough-node .label,#note-diagram-0 .node .label,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-align:center;}#note-diagram-0 .node.clickable{cursor:pointer;}#note-diagram-0 .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}#note-diagram-0 .arrowheadPath{fill:#333333;}#note-diagram-0 .edgePaths .path{stroke:#666;stroke-width:1px;}#note-diagram-0 .flowchart-link{stroke:#666;fill:none;}#note-diagram-0 .edgeLabel{background-color:white;text-align:center;}#note-diagram-0 .edgeLabel p{background-color:white;}#note-diagram-0 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#note-diagram-0 .cluster rect{fill:hsl(0, 0%, 98.9%);stroke:#707070;stroke-width:1px;}#note-diagram-0 .cluster text{fill:#333;}#note-diagram-0 .cluster span{color:#333;}#note-diagram-0 .node .collapsed-indicator{fill:#707070;stroke:none;opacity:0.6;}#note-diagram-0 .node .collapsed-separator{stroke:#707070;stroke-width:0.7px;}#note-diagram-0 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#note-diagram-0 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#note-diagram-0 rect.text{fill:none;stroke-width:0;}#note-diagram-0 .icon-shape,#note-diagram-0 .image-shape{background-color:white;text-align:center;}#note-diagram-0 .icon-shape p,#note-diagram-0 .image-shape p{background-color:white;padding:2px;}#note-diagram-0 .icon-shape .label rect,#note-diagram-0 .image-shape .label rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.1em;}#note-diagram-0 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#note-diagram-0 .node .neo-node{stroke:#999;}#note-diagram-0 [data-look="neo"].node rect,#note-diagram-0 [data-look="neo"].cluster rect,#note-diagram-0 [data-look="neo"].node polygon{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].swimlane.cluster rect{filter:none;}#note-diagram-0 [data-look="neo"].node path{stroke:url(#note-diagram-0-gradient);stroke-width:1px;}#note-diagram-0 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#note-diagram-0 [data-look="neo"].node circle{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node circle .state-start{fill:#000000;}#note-diagram-0 [data-look="neo"].icon-shape .icon{fill:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}</style><g><marker id="note-diagram-0_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="note-diagram-0_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.2" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M118,108L118,144" id="note-diagram-0-L_A_B_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_A_B_0" data-points="W3sieCI6MTE4LCJ5IjoxMDh9LHsieCI6MTE4LCJ5IjoxNDh9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M118,220L118,256" id="note-diagram-0-L_B_C_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_B_C_0" data-points="W3sieCI6MTE4LCJ5IjoyMjB9LHsieCI6MTE4LCJ5IjoyNjB9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M118,356L118,392" id="note-diagram-0-L_C_D_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_C_D_0" data-points="W3sieCI6MTE4LCJ5IjozNTZ9LHsieCI6MTE4LCJ5IjozOTZ9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M86.4,573.8L86.4,605.4L86.4,618.3Q86.4,625.4 79.3,625.4L61.5,625.4Q54.5,625.4 54.5,632.5L54.5,793.4L54.5,890.3Q54.5,897.4 61.5,897.4L78.9,897.4Q86.0,897.4 86.0,904.5L86.0,913.4" id="note-diagram-0-L_D_F_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 388.3 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_D_F_0" data-points="W3sieCI6ODYuNDI3MDgzMzMzMzMzMzQsInkiOjU3My44NjQ1NjM1ODQzMjc3fSx7IngiOjg2LjQyNzA4MzMzMzMzMzM0LCJ5Ijo2MDUuNDM3NX0seyJ4Ijo4Ni40MjcwODMzMzMzMzMzNCwieSI6NjI1LjQzNzV9LHsieCI6NTQuNTAwMDAwMDAwMDAwMDE0LCJ5Ijo2MjUuNDM3NX0seyJ4Ijo1NC41MDAwMDAwMDAwMDAwMTQsInkiOjc5My40Mzc1fSx7IngiOjU0LjUwMDAwMDAwMDAwMDAxNCwieSI6ODk3LjQzNzV9LHsieCI6ODYuMDAwMDAwMDAwMDAwMDEsInkiOjg5Ny40Mzc1fSx7IngiOjg2LjAwMDAwMDAwMDAwMDAxLCJ5Ijo5MTcuNDM3NX1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M149.5,573.8L149.5,605.4L149.5,618.3Q149.5,625.4 156.6,625.4L174.4,625.4Q181.5,625.4 181.5,632.5L181.5,705.4" id="note-diagram-0-L_D_E_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 154.1 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_D_E_0" data-points="W3sieCI6MTQ5LjU3MjkxNjY2NjY2NjY5LCJ5Ijo1NzMuODY0NTYzNTg0MzI3N30seyJ4IjoxNDkuNTcyOTE2NjY2NjY2NjksInkiOjYwNS40Mzc1fSx7IngiOjE0OS41NzI5MTY2NjY2NjY2OSwieSI6NjI1LjQzNzV9LHsieCI6MTgxLjUwMDAwMDAwMDAwMDAzLCJ5Ijo2MjUuNDM3NX0seyJ4IjoxODEuNTAwMDAwMDAwMDAwMDMsInkiOjcwOS40Mzc1fV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M181.5,877.4L181.5,890.3Q181.5,897.4 174.4,897.4L157.0,897.4Q150.0,897.4 150.0,904.5L150.0,913.4" id="note-diagram-0-L_E_F_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 58.1 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_E_F_0" data-points="W3sieCI6MTgxLjUwMDAwMDAwMDAwMDAzLCJ5Ijo4NzcuNDM3NX0seyJ4IjoxODEuNTAwMDAwMDAwMDAwMDMsInkiOjg5Ny40Mzc1fSx7IngiOjE1MC4wMDAwMDAwMDAwMDAwMywieSI6ODk3LjQzNzV9LHsieCI6MTUwLjAwMDAwMDAwMDAwMDAzLCJ5Ijo5MTcuNDM3NX1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M118.0,989.4L118.0,1025.4" id="note-diagram-0-L_F_G_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_F_G_0" data-points="W3sieCI6MTE4LjAwMDAwMDAwMDAwMDAxLCJ5Ijo5ODkuNDM3NX0seyJ4IjoxMTguMDAwMDAwMDAwMDAwMDEsInkiOjEwMjkuNDM3NX1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M118.0,1197.4L118.0,1233.4" id="note-diagram-0-L_G_H_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_G_H_0" data-points="W3sieCI6MTE4LjAwMDAwMDAwMDAwMDAxLCJ5IjoxMTk3LjQzNzV9LHsieCI6MTE4LjAwMDAwMDAwMDAwMDAxLCJ5IjoxMjM3LjQzNzV9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(54.4, 657.4)"><g class="label" data-id="L_D_F_0" transform="translate(-12.4, -12)"><foreignObject width="24.9" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>yes</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(181.0, 657.4)"><g class="label" data-id="L_D_E_0" transform="translate(-9.0, -12)"><foreignObject width="18.1" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>no</p></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default" id="note-diagram-0-flowchart-A-0" data-look="neo" transform="translate(118, 60)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Jump tool on<br>(J, or Tools → Jump on a phone)</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-B-1" data-look="neo" transform="translate(118, 184)"><rect class="basic label-container" style="" x="-102.8" y="-36" width="205.7" height="72"></rect><g class="label" style="" transform="translate(-86.8, -24)"><rect></rect><foreignObject width="173.7" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>Press on the word<br>where you left the verse</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-C-3" data-look="neo" transform="translate(118, 308)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Drag a little, any direction;<br>a wavy arrow follows</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-D-5" data-look="neo" transform="translate(118, 500.7)"><polygon points="104.7,0 209.4,-104.7 104.7,-209.4 0,-104.7" class="label-container" transform="translate(-104.2, 104.7)"></polygon><g class="label" style="" transform="translate(-68.7, -24)"><rect></rect><foreignObject width="137.4" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>Let go over a verse<br>you can see?</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-F-7" data-look="neo" transform="translate(118.0, 953.4)"><rect class="basic label-container" style="" x="-106" y="-36" width="212" height="72"></rect><g class="label" style="" transform="translate(-90, -24)"><rect></rect><foreignObject width="180" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>That verse is where you went</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-E-9" data-look="neo" transform="translate(181.5, 793.4)"><rect class="basic label-container" style="" x="-106" y="-84" width="212" height="168"></rect><g class="label" style="" transform="translate(-90, -72)"><rect></rect><foreignObject width="180" height="144"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>A small list beside the verse:<br>twins first, then look-alikes,<br>then 'Another verse…', 'Not sure yet'</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-G-13" data-look="neo" transform="translate(118.0, 1113.4)"><rect class="basic label-container" style="" x="-106" y="-84" width="212" height="168"></rect><g class="label" style="" transform="translate(-90, -72)"><rect></rect><foreignObject width="180" height="144"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Saved: from, to, this time,<br>this device. Arrow stays; the<br>verse number shows the count</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-H-15" data-look="neo" transform="translate(118.0, 1261.4)"><rect class="basic label-container" style="" x="-101.8" y="-24" width="203.7" height="48"></rect><g class="label" style="" transform="translate(-85.8, -12)"><rect></rect><foreignObject width="171.7" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>Undo for a few seconds</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="note-diagram-0-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="note-diagram-0-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="note-diagram-0-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<ul>
+<li><strong>Press where it happened.</strong> The word you press is the seam word. Pressing on the verse but not on a word starts the arrow from the verse&#39;s first word.</li>
+<li><strong>Drag and let go.</strong> The arrow is a short wavy line ending in an arrowhead and a small label naming where you went. Its shape is worked out from where it starts, so it looks hand-drawn but is the same every time you open the page.</li>
+<li><strong>Say where you went.</strong> If you let go over a verse on the page or the facing page, that is the answer. Otherwise a small list opens beside the verse (never over it): the verse&#39;s word-for-word twins first, then the other look-alikes, then <em>Another verse…</em> (the go-to-verse picker the app already has) and <em>Not sure yet</em> (saved with no destination; you can fill it in from the list later).</li>
+<li><strong>Mark the same jump again</strong> and it adds a time to the one you have. The arrow is not drawn twice; its label shows &quot;×3&quot; once it has happened more than once.</li>
+<li><strong>Escape, or dragging back onto the start word, cancels.</strong> Nothing is saved until a destination (or <em>Not sure yet</em>) is picked.</li>
+</ul>
+<details>
+<summary>How it sits with the other tools and gestures</summary>
+
+<ul>
+<li><strong>Keys.</strong> J is free (the toolbar uses R, V, H, B, N, K, W, M and C; F is taken elsewhere). A tap picks the tool for one use; a double-click or a long press keeps it on, as every other tool does.</li>
+<li><strong>Dragging on the page.</strong> With the Jump tool on, a drag draws the arrow instead of turning the page, the same way the highlighter&#39;s drag paints instead of turning. With the tool off, nothing changes.</li>
+<li><strong>The Mistake tool.</strong> A jump and a marked mistake are different records. A jump says where you went; a mistake says a word was wrong. A jump does not also mark a mistake, so you can keep the two apart; whether one should offer the other is left for after the rough build.</li>
+<li><strong>Look-alike chips.</strong> The list of destinations reuses the look-alike links the app already loads for the page, so it works offline and costs nothing new.</li>
+</ul>
+</details>
+
+<h2>How does a phone user do it?</h2>
+<ul>
+<li><strong>Tools → Jump</strong>, then the same press, drag and let go with a finger. The list opens beside the verse, sized for a thumb.</li>
+<li><strong>Or hold the verse</strong> (the hold menu) and pick <em>Jump…</em>. No drawing: the list opens straight away, and the arrow is drawn from the word you held. This is the fastest way when your hand is already on the verse.</li>
+<li>On a phone you only see one page, so &quot;let go over a verse you can see&quot; mostly means the same page; the list does the rest.</li>
+</ul>
+<h2>What is saved for each jump?</h2>
+<p>One record per pair of <em>from</em> and <em>to</em>, holding every time it happened:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>field</th>
+<th>what it holds</th>
+<th>example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>from</td>
+<td>the verse, and the word if the arrow started on one</td>
+<td>2:58, word 15</td>
+</tr>
+<tr>
+<td>to</td>
+<td>the verse you went to, and the word if you let go on one; empty for <em>Not sure yet</em></td>
+<td>7:161</td>
+</tr>
+<tr>
+<td>times</td>
+<td>every time it happened: the day and hour, and which device</td>
+<td>3 Oct 09:12, &quot;Omar&#39;s iPhone&quot;</td>
+</tr>
+<tr>
+<td>state</td>
+<td>the confusion-points state, set by you: sometimes, every pass, beaten, or dismissed</td>
+<td>sometimes</td>
+</tr>
+<tr>
+<td>made, changed</td>
+<td>when the record was first made and last changed, for merging</td>
+<td></td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>&quot;How many times&quot; is the length of the list of times</strong>, so it can never disagree with the times themselves.</li>
+<li><strong>No free text and no score.</strong> If you want words about a jump, a note does that already.</li>
+<li><strong>The arrow&#39;s shape is not saved.</strong> It is redrawn from the seam word each time, so it always fits the page, on every screen size.</li>
+</ul>
+<details>
+<summary>The record in code terms, and why it is shaped this way</summary>
+
+<pre><code class="language-ts">interface Jump {
+  id: string;
+  from: { key: string; word?: number };       // &quot;2:58&quot;, the seam word index if known
+  to: { key: string; word?: number } | null;  // null = not sure yet
+  times: { at: string; device: string }[];    // ISO time, device id
+  state: &quot;sometimes&quot; | &quot;every-pass&quot; | &quot;beaten&quot; | &quot;dismissed&quot;;
+  createdAt: string;
+  updatedAt: string;
+}
+interface Device { id: string; name: string } // one per install
+</code></pre>
+<ul>
+<li>The pair (from verse, to verse) is the key, as in the confusion-points design: two jumps from 2:58 to 7:161, one starting on word 15 and one on word 9, are one record whose seam word is the latest one. Keeping a record per seam word would split one weakness in two; if the owner wants it the other way, the key widens to include the word.</li>
+<li>The rules live beside the notes rules in the shared core, pure and clockless: the time comes in as an argument, as it does for notes.</li>
+<li>The records are stored on the device next to the notes (the same local database), and the revision-privacy check that keeps the revision record off the network is extended to cover them.</li>
+</ul>
+</details>
+
+<h2>Which device?</h2>
+<p>The app has no idea of &quot;which device&quot; today; this is new. The proposal: the first time the app opens, it makes a random id for this install and a name the reader can change, defaulting to something plain like &quot;iPhone&quot; or &quot;Mac, Firefox&quot;. Each time a jump is marked, the id goes with it. The list then says &quot;3 times, twice on your iPhone&quot;. That is question 5.</p>
+<h2>How does the page show a verse&#39;s jumps?</h2>
+<p><strong>The icon.</strong> A small red pill by the verse number with the squiggle and a count. Red is the colour the Mistake tool already uses, so it reads as &quot;watch out here&quot;, and it is clearly not the green note dot.</p>
+<p><strong>Where it goes beside the note dot.</strong> The note dot already sits on the upper shoulder of the number. Three ways, drawn at the size they would be used:</p>
+<img src="confusion-jumps/sharing.png" width="460" alt="Three crops of the end of 2:58 at phone size. A: a green dot on the upper shoulder of the verse number and a red pill with 2 on the lower shoulder. B: one dark pill on the upper shoulder holding a green dot and a white squiggle. C: only the red pill with 2, on the upper shoulder.">
+
+<ul>
+<li><strong>A, two marks on two shoulders</strong> (recommended): the note dot stays where it is, the jump icon takes the lower shoulder. Each answers one question and opens its own list. At this size both are clear and neither covers a letter.</li>
+<li><strong>B, one badge for both</strong>: tidier, but you need a second tap to know whether it is a note, a jump or both, and the count has nowhere to go.</li>
+<li><strong>C, the jump icon only</strong>: the note dot gives way when a verse has jumps; one list shows both. Simplest page, but a note hides behind a jump.</li>
+</ul>
+<p><strong>What the number counts.</strong> The owner asked for &quot;counts to different ayas we jump to from this ayah&quot;, so the recommendation is the number of <em>different</em> verses (2 means two destinations). How many times in all is shown in the list, not on the page. That is question 2.</p>
+<p><strong>The arrow itself.</strong> The recommendation is that the arrow stays on the page, faint, from the seam word, because the arrow is what tells you <em>where</em> in the verse it happens; the icon only says <em>that</em> it does. Whether many arrows on one page become clutter is something only the rough build will show (question 4).</p>
+<h2>Where is &quot;the next wasl&quot;?</h2>
+<p>The owner asked that the icon &quot;can also appear on the next wasl too&quot;. We read <em>wasl</em> as the place you join again after stopping. Four readings:</p>
+<img src="confusion-jumps/wasl.png" width="400" alt="Two crops of the top of page 9 at phone size. A: the arrow under line two, and a red pill beside the small pause sign above line three, circled, plus the pill at the verse number. B: the same arrow, with a second pill at the start of 2:59, right beside 2:58's number and its own pill, so two pills crowd one ornament.">
+
+<ul>
+<li><strong>A, the next pause sign after where you left, inside the same verse</strong> (recommended). After you stop at a pause sign and start again, your tongue is most likely to carry on in the wrong verse; a mark there warns you at the moment you are about to join. When there is no pause sign between the seam and the end of the verse, it is the same place as the verse number and only one icon is shown. In the picture, it lands on the small pause sign on the third line of 2:58.</li>
+<li><strong>B, where you join into the next verse.</strong> The start of the next verse. The picture shows the problem: the next verse usually starts on the same line, right after the number, so the second icon sits beside the first and tells you nothing new. It only says something when the next verse starts a new page.</li>
+<li><strong>C, the verse you jumped to.</strong> Put the icon (pointing the other way) on 7:161 too, so when you are revising surah 7 you are warned that 2:58 pulls you there. This is useful, but it is a different thing from &quot;the next wasl&quot;; it can be added whichever reading wins.</li>
+<li><strong>D, something else the owner meant.</strong> If the owner had a different place in mind, the record already holds the seam word and both verses, so most readings can be drawn without changing what is saved.</li>
+</ul>
+<details>
+<summary>What reading A needs that the app does not have yet</summary>
+
+<ul>
+<li>The app&#39;s word positions flag every pause sign but do not say which sign it is. The prostration sign and the hizb star are flagged the same way, and neither is a place you stop and rejoin.</li>
+<li>So reading A needs the sign&#39;s kind, worked out once when the app&#39;s data is built, from our own copy of the print. It ships no outside text; it is one small number per sign.</li>
+<li>A could narrow further to only the signs where stopping is allowed or better (the &quot;continuing is better&quot; kind and its cousins); that is a refinement the rough build can test.</li>
+</ul>
+</details>
+
+<h2>How do you list, follow and delete jumps?</h2>
+<ul>
+<li><strong>Tap the icon</strong> on a verse: a small list opens beside it (never over the verse), one row per destination: &quot;7:161 · 3 times · last on Tuesday&quot;. Each row has <strong>Go</strong> (turn to that verse), <strong>Compare</strong> (the side-by-side view of the two verses the app already has for look-alikes), <strong>Again</strong> (one more time, without drawing), and <strong>Delete</strong> (with Undo).</li>
+<li><strong>Tap the arrow&#39;s label</strong> on the page: the same list, opened at that row.</li>
+<li><strong>All your jumps</strong>: a list in the page map beside the bookmarks and notes, the jumps you hit most often first, each row going to its <em>from</em> verse. This is the &quot;before I start, what do I keep getting wrong?&quot; glance.</li>
+<li><strong>Beaten or dismissed</strong> (from the confusion-points design): a row can be marked beaten; the arrow and icon then turn grey, or go away entirely if you choose dismissed. Nothing is deleted unless you press Delete. <em>(Built 2026-10-03: a dismissed jump waits in a folded &quot;Dismissed&quot; group under &quot;All your jumps&quot;, latest first, each with Bring back.)</em></li>
+</ul>
+<h2>How do jumps go into the saved file?</h2>
+<ul>
+<li>The saved file gains a <strong>list of jumps</strong>, and its version goes from 2 to 3, the way scoped notes moved it from 1 to 2. The app loads versions 1, 2 and 3.</li>
+<li><strong>Loading never deletes.</strong> Two records for the same pair are merged by joining their lists of times (the same time on the same device counts once), so a phone and a laptop that both caught the jump end up with all of it. The state kept is the one changed last, as with notes.</li>
+<li>An older copy of the app cannot load a version 3 file and says so; it does not quietly drop the jumps. This is the same trade the version 2 change made.</li>
+</ul>
+<h2>What needs the owner&#39;s call?</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+<th>Recommended</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>When a verse has both a note and a jump, how does its number show both?</td>
+<td>A: two marks, one on each shoulder</td>
+</tr>
+<tr>
+<td>2</td>
+<td>What number does the icon show?</td>
+<td>How many different verses you went to</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Where is &quot;the next wasl&quot;?</td>
+<td>The next pause sign after where you left</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Does the arrow stay on the page, or only show when you ask?</td>
+<td>It stays, faint; try both in the rough build</td>
+</tr>
+<tr>
+<td>5</td>
+<td>How does the app know which device a jump was marked on?</td>
+<td>A random id per install, with a name you can change</td>
+</tr>
+</tbody></table></div>
+<h3>1 · When a verse has both a note and a jump, how does its number show both?</h3>
+<blockquote>
+<p><strong>For a hafiz:</strong> decides whether you can tell at a glance &quot;I wrote about this verse&quot; from &quot;my memory leaves this verse&quot;.</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Pros</th>
+<th>Cons</th>
+<th>Implications</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A. Two marks, two shoulders</strong></td>
+<td>Each mark answers one question; nothing about the note dot changes; both readable at phone size (picture above)</td>
+<td>Two small things on one ornament</td>
+<td>Every later mark (a slip, say) needs its own spot; the ornament has room for about two</td>
+</tr>
+<tr>
+<td>B. One badge for both</td>
+<td>One thing on the page; scales to more kinds</td>
+<td>A second tap to learn what it is; no room for the count</td>
+<td>The note dot, built and tested, would be redrawn</td>
+</tr>
+<tr>
+<td>C. Jump icon only</td>
+<td>Simplest page</td>
+<td>A note hides behind a jump until you tap</td>
+<td>One combined list has to be built for both</td>
+</tr>
+</tbody></table></div>
+<aside class="callout tip"><p class="callout-title">Recommended</p>
+
+<p>A, because it changes nothing already built and each mark stays one tap from its own list.</p>
+</aside>
+
+<h3>2 · What number does the icon show?</h3>
+<blockquote>
+<p><strong>For a hafiz:</strong> &quot;2&quot; can mean &quot;two different places pull you&quot; or &quot;you went wrong twice&quot;. The first tells you how tangled the verse is; the second how often.</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Pros</th>
+<th>Cons</th>
+<th>Implications</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A. Different verses gone to</strong></td>
+<td>What the owner asked for; stays small and steady</td>
+<td>Hides that one jump happens every pass</td>
+<td>The times live in the list</td>
+</tr>
+<tr>
+<td>B. Times in all</td>
+<td>Shows how often it bites</td>
+<td>Grows every revision, starts to feel like a score</td>
+<td>Pushes against the &quot;no score&quot; rule of the parent design</td>
+</tr>
+<tr>
+<td>C. Both (&quot;2 · 5&quot;)</td>
+<td>Everything at once</td>
+<td>Too long to fit beside the number at this size</td>
+<td>The pill doubles in width and covers letters</td>
+</tr>
+</tbody></table></div>
+<aside class="callout tip"><p class="callout-title">Recommended</p>
+
+<p>A, as asked; how often goes in the list beside each destination.</p>
+</aside>
+
+<h3>3 · Where is &quot;the next wasl&quot;?</h3>
+<blockquote>
+<p><strong>For a hafiz:</strong> decides whether you are warned only at the end of the verse, or at the exact place you are about to rejoin and go wrong.</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Pros</th>
+<th>Cons</th>
+<th>Implications</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A. The next pause sign after where you left</strong></td>
+<td>Warns at the moment of rejoining; often the real seam; shows only one icon when there is no sign before the end</td>
+<td>Needs each sign&#39;s kind worked out when the data is built</td>
+<td>One small addition to the app&#39;s data; refinable to only some signs</td>
+</tr>
+<tr>
+<td>B. Where you join the next verse</td>
+<td>No new data</td>
+<td>Usually sits right beside the first icon (picture above) and says nothing new</td>
+<td>Only useful across a page turn</td>
+</tr>
+<tr>
+<td>C. The verse you went to</td>
+<td>Warns from the other side, when revising the other surah</td>
+<td>Not what &quot;next wasl&quot; says</td>
+<td>Can be added on top of A or B</td>
+</tr>
+<tr>
+<td>D. Something else</td>
+<td></td>
+<td></td>
+<td>The record holds enough to draw most readings</td>
+</tr>
+</tbody></table></div>
+<aside class="callout tip"><p class="callout-title">Recommended</p>
+
+<p>A, because the picture shows B crowding the number, and A puts the warning where the tongue actually rejoins; C is worth adding later as its own choice.</p>
+</aside>
+
+<h3>4 · Does the arrow stay on the page, or only show when you ask?</h3>
+<blockquote>
+<p><strong>For a hafiz:</strong> a page of arrows tells you exactly where you slip, but a busy page is also a distraction during a clean revision.</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Pros</th>
+<th>Cons</th>
+<th>Implications</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A. Stays, faint</strong></td>
+<td>Shows <em>where</em> in the verse, not just that; what the owner described</td>
+<td>A page with many jumps gets busy</td>
+<td>A &quot;hide my marks&quot; switch may be wanted later</td>
+</tr>
+<tr>
+<td>B. Only while the Jump tool is on, or when the icon is tapped</td>
+<td>Clean page; the icon still warns</td>
+<td>You lose the &quot;where&quot; until you ask</td>
+<td>The icon carries all the warning</td>
+</tr>
+<tr>
+<td>C. Stays until beaten, then gone</td>
+<td>Clean as you improve</td>
+<td>Hides history you might want</td>
+<td>Ties the arrow to the state the reader sets</td>
+</tr>
+</tbody></table></div>
+<aside class="callout tip"><p class="callout-title">Recommended</p>
+
+<p>A, but this is felt, not seen: build A and B in the rough build and decide with a finger on a real page.</p>
+</aside>
+
+<p>Both are built, recorded and compared in <a href="jump-arrows-options.html">the saved-arrows options note</a> (2026-10-03). <strong>Decided the same day by the owner:</strong> A by default, with B kept as a setting in the info panel.</p>
+<h3>5 · How does the app know which device a jump was marked on?</h3>
+<blockquote>
+<p><strong>For a hafiz:</strong> tells you whether a jump happens on the phone you revise with on the go or the laptop at your desk, which can say something about how you revise.</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Pros</th>
+<th>Cons</th>
+<th>Implications</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A. Random id per install, with a name you can change</strong></td>
+<td>Private; names you recognise; survives merging files</td>
+<td>One new setting; a reinstall becomes a new device</td>
+<td>The id travels in the saved file</td>
+</tr>
+<tr>
+<td>B. Record no device</td>
+<td>Nothing new</td>
+<td>Loses what the owner asked for</td>
+<td>Can be added later, but past jumps stay without one</td>
+</tr>
+<tr>
+<td>C. The browser&#39;s own description</td>
+<td>No setting</td>
+<td>Unreadable strings; changes with every browser update; can help identify a person</td>
+<td>Not recommended for privacy</td>
+</tr>
+</tbody></table></div>
+<aside class="callout tip"><p class="callout-title">Recommended</p>
+
+<p>A, a random id and a plain name, nothing that identifies the person.</p>
+</aside>
+
+<h2>What else was considered, and why is it not here?</h2>
+<ul>
+<li><strong>A free-hand arrow</strong>, saved as the stroke you drew. It would look most like a pen, but it would not fit the page at another screen size, and the parent design&#39;s rule is that the app draws the mark the same way every time. Ruled out.</li>
+<li><strong>Folding jumps into the Mistake tool.</strong> One tool fewer, but a mistake has no &quot;where to&quot;, and the owner asked for a separate tool.</li>
+<li><strong>Drawing an arrow across pages to the other verse.</strong> Only works on a two-page spread, and most jumps go far away; the label at the arrow&#39;s end says where instead.</li>
+</ul>
+<h2>What would change the answer?</h2>
+<ul>
+<li>If the rough build shows the arrow covering letters badly at phone size, the arrow moves into the gap between lines or becomes only the label (question 4 to B).</li>
+<li>If a teacher looking at this wants per-word records (two seams in one verse to the same place counted apart), the record&#39;s key widens to include the seam word.</li>
+<li>If most jumps turn out to have no pause sign between the seam and the verse end, reading A of question 3 is mostly the same as the verse number, and the second icon matters less.</li>
+</ul>
+<h2>What is this not settling?</h2>
+<ul>
+<li><strong>Slips</strong> (being pulled toward a look-alike without fully going there) stay in the <a href="confusion-points.html">confusion-points</a> design; the record leaves room for them.</li>
+<li><strong>Sending your jumps to a teacher</strong>, and learning where most readers jump: parent design, questions 6 and 7.</li>
+<li><strong>The personal map</strong> of where your jumps cluster: parent design, later.</li>
+<li><strong>The cloud copy</strong> of the saved file: adopted for the day there is sign-in.</li>
+</ul>
+<h2>How will we know it works?</h2>
+<p><strong>Rule tests</strong> (shared core, written first):</p>
+<ul>
+<li>Marking a jump makes one record; marking the same pair again adds a time, not a record.</li>
+<li>The count by a verse is the number of different destinations, and ignores <em>Not sure yet</em> until it is filled in.</li>
+<li>Deleting a record removes its icon; deleting the last time of a record removes the record.</li>
+<li>Merging two files joins the times, keeps the same time on the same device once, never loses a record, and keeps the state changed last.</li>
+<li>The saved file round-trips at version 3, and versions 1 and 2 still load.</li>
+<li>The next-wasl spot is the first pause sign after the seam word inside the verse, skipping the prostration sign and the hizb star, and is nothing when the verse ends first.</li>
+<li>The arrow&#39;s shape is the same for the same seam on every call.</li>
+</ul>
+<p><strong>Browser tests</strong> (computer and both phones):</p>
+<ul>
+<li>With the Jump tool, press on a word of 2:58 on page 9, drag, pick 7:161: the arrow shows, and 2:58&#39;s number shows a red icon with 1.</li>
+<li>Mark it again: still 1 on the icon, &quot;2 times&quot; in its list.</li>
+<li>A verse with a note and a jump shows both marks and they do not overlap.</li>
+<li>Tap the icon, press Go: the app turns to page 171 at 7:161. Delete, then Undo: the icon comes back.</li>
+<li>On a phone: Tools → Jump works; holding a verse and picking <em>Jump…</em> opens the list without drawing.</li>
+<li>Save the file, clear the app, load the file: the jumps come back.</li>
+</ul>
+<h2>In what order do we build it?</h2>
+<figure class="diagram"><svg id="note-diagram-1" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 1065px;" viewBox="4 4 1065 312" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#note-diagram-1{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#note-diagram-1 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#note-diagram-1 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#note-diagram-1 .error-icon{fill:#552222;}#note-diagram-1 .error-text{fill:#552222;stroke:#552222;}#note-diagram-1 .edge-thickness-normal{stroke-width:1px;}#note-diagram-1 .edge-thickness-thick{stroke-width:3.5px;}#note-diagram-1 .edge-pattern-solid{stroke-dasharray:0;}#note-diagram-1 .edge-thickness-invisible{stroke-width:0;fill:none;}#note-diagram-1 .edge-pattern-dashed{stroke-dasharray:3;}#note-diagram-1 .edge-pattern-dotted{stroke-dasharray:2;}#note-diagram-1 .marker{fill:#666;stroke:#666;}#note-diagram-1 .marker.cross{stroke:#666;}#note-diagram-1 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#note-diagram-1 p{margin:0;}#note-diagram-1 .label{font-family:ui-sans-serif,system-ui,sans-serif;color:#000000;}#note-diagram-1 .cluster-label text{fill:#333;}#note-diagram-1 .cluster-label span{color:#333;}#note-diagram-1 .cluster-label span p{background-color:transparent;}#note-diagram-1 .label text,#note-diagram-1 span{fill:#000000;color:#000000;}#note-diagram-1 .node rect,#note-diagram-1 .node circle,#note-diagram-1 .node ellipse,#note-diagram-1 .node polygon,#note-diagram-1 .node path{fill:#eee;stroke:#999;stroke-width:1px;}#note-diagram-1 .rough-node .label text,#note-diagram-1 .node .label text,#note-diagram-1 .image-shape .label,#note-diagram-1 .icon-shape .label{text-anchor:middle;}#note-diagram-1 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#note-diagram-1 .rough-node .label,#note-diagram-1 .node .label,#note-diagram-1 .image-shape .label,#note-diagram-1 .icon-shape .label{text-align:center;}#note-diagram-1 .node.clickable{cursor:pointer;}#note-diagram-1 .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}#note-diagram-1 .arrowheadPath{fill:#333333;}#note-diagram-1 .edgePaths .path{stroke:#666;stroke-width:1px;}#note-diagram-1 .flowchart-link{stroke:#666;fill:none;}#note-diagram-1 .edgeLabel{background-color:white;text-align:center;}#note-diagram-1 .edgeLabel p{background-color:white;}#note-diagram-1 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-1 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#note-diagram-1 .cluster rect{fill:hsl(0, 0%, 98.9%);stroke:#707070;stroke-width:1px;}#note-diagram-1 .cluster text{fill:#333;}#note-diagram-1 .cluster span{color:#333;}#note-diagram-1 .node .collapsed-indicator{fill:#707070;stroke:none;opacity:0.6;}#note-diagram-1 .node .collapsed-separator{stroke:#707070;stroke-width:0.7px;}#note-diagram-1 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#note-diagram-1 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#note-diagram-1 rect.text{fill:none;stroke-width:0;}#note-diagram-1 .icon-shape,#note-diagram-1 .image-shape{background-color:white;text-align:center;}#note-diagram-1 .icon-shape p,#note-diagram-1 .image-shape p{background-color:white;padding:2px;}#note-diagram-1 .icon-shape .label rect,#note-diagram-1 .image-shape .label rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-1 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.1em;}#note-diagram-1 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#note-diagram-1 .node .neo-node{stroke:#999;}#note-diagram-1 [data-look="neo"].node rect,#note-diagram-1 [data-look="neo"].cluster rect,#note-diagram-1 [data-look="neo"].node polygon{stroke:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].swimlane.cluster rect{filter:none;}#note-diagram-1 [data-look="neo"].node path{stroke:url(#note-diagram-1-gradient);stroke-width:1px;}#note-diagram-1 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#note-diagram-1 [data-look="neo"].node circle{stroke:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].node circle .state-start{fill:#000000;}#note-diagram-1 [data-look="neo"].icon-shape .icon{fill:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}</style><g><marker id="note-diagram-1_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="note-diagram-1_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-1_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-1_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.2" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-1_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-1_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="note-diagram-1_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M195.2,101.8L208.2,101.8Q215.2,101.8 215.2,108.9L215.2,144.2Q215.2,151.3 222.3,151.3L231.2,151.3" id="note-diagram-1-L_S0_S2_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 76.1 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_S0_S2_0" data-points="W3sieCI6MTk1LjI4MTI1LCJ5IjoxMDEuODMzMzMzMzMzMzMzMzF9LHsieCI6MjE1LjI4MTI1LCJ5IjoxMDEuODMzMzMzMzMzMzMzMzF9LHsieCI6MjE1LjI4MTI1LCJ5IjoxNTEuMzMzMzMzMzMzMzMzMzF9LHsieCI6MjM1LjI4MTI1LCJ5IjoxNTEuMzMzMzMzMzMzMzMzMzF9XQ==" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M195.2,225.8L208.2,225.8Q215.2,225.8 215.2,218.7L215.2,175.7Q215.2,168.6 222.3,168.6L231.2,168.6" id="note-diagram-1-L_S1_S2_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 83.8 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_S1_S2_0" data-points="W3sieCI6MTk1LjI4MTI1LCJ5IjoyMjUuODMzMzMzMzMzMzMzMzF9LHsieCI6MjE1LjI4MTI1LCJ5IjoyMjUuODMzMzMzMzMzMzMzMzF9LHsieCI6MjE1LjI4MTI1LCJ5IjoxNjguNjY2NjY2NjY2NjY2NjZ9LHsieCI6MjM1LjI4MTI1LCJ5IjoxNjguNjY2NjY2NjY2NjY2NjZ9XQ==" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M395.9,160L431.9,160" id="note-diagram-1-L_S2_S3_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_S2_S3_0" data-points="W3sieCI6Mzk1Ljk4NDM3NSwieSI6MTYwfSx7IngiOjQzNS45ODQzNzUsInkiOjE2MH1d" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M616.7,147L629.6,147Q636.7,147 636.7,139.9L636.7,55.0Q636.7,48 643.8,48L671.9,48" id="note-diagram-1-L_S3_S4_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 144.9 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_S3_S4_0" data-points="W3sieCI6NjE2LjczNDM3NSwieSI6MTQ3fSx7IngiOjYzNi43MzQzNzUsInkiOjE0N30seyJ4Ijo2MzYuNzM0Mzc1LCJ5Ijo0OH0seyJ4Ijo2NzUuOTkyMTg3NSwieSI6NDh9XQ==" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M834.7,48L889.9,48" id="note-diagram-1-L_S4_S5_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 51.2 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_S4_S5_0" data-points="W3sieCI6ODM0LjcxMDkzNzUsInkiOjQ4fSx7IngiOjg5My45Njg3NSwieSI6NDh9XQ==" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M616.7,160L652.7,160" id="note-diagram-1-L_S3_S6_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_S3_S6_0" data-points="W3sieCI6NjE2LjczNDM3NSwieSI6MTYwfSx7IngiOjY1Ni43MzQzNzUsInkiOjE2MH1d" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M853.9,160L889.9,160" id="note-diagram-1-L_S6_S7_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_S6_S7_0" data-points="W3sieCI6ODUzLjk2ODc1LCJ5IjoxNjB9LHsieCI6ODkzLjk2ODc1LCJ5IjoxNjB9XQ==" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M616.7,173L629.6,173Q636.7,173 636.7,180.0L636.7,264.9Q636.7,272 643.8,272L652.7,272" id="note-diagram-1-L_S3_S8_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 125.6 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_S3_S8_0" data-points="W3sieCI6NjE2LjczNDM3NSwieSI6MTczfSx7IngiOjYzNi43MzQzNzUsInkiOjE3M30seyJ4Ijo2MzYuNzM0Mzc1LCJ5IjoyNzJ9LHsieCI6NjU2LjczNDM3NSwieSI6MjcyfV0=" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"></g><g class="nodes"><g class="node default" id="note-diagram-1-flowchart-S0-0" data-look="neo" transform="translate(103.6, 101.8)"><rect class="basic label-container" style="" x="-91.6" y="-48" width="183.2" height="96"></rect><g class="label" style="" transform="translate(-75.6, -36)"><rect></rect><foreignObject width="151.2" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>0 · Rough build:<br>draw the arrow,<br>try questions 1 and 4</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-S2-1" data-look="neo" transform="translate(315.6, 160)"><rect class="basic label-container" style="" x="-80.3" y="-36" width="160.7" height="72"></rect><g class="label" style="" transform="translate(-64.3, -24)"><rect></rect><foreignObject width="128.7" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>2 · Saved file v3,<br>device id, storage</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-S1-2" data-look="neo" transform="translate(119.2, 225.8)"><rect class="basic label-container" style="" x="-76" y="-36" width="152" height="72"></rect><g class="label" style="" transform="translate(-60, -24)"><rect></rect><foreignObject width="120" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center; width: 120px;"><span class="nodeLabel"><p>1 · The rules<br>and their tests</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-S3-5" data-look="neo" transform="translate(526.3, 160)"><rect class="basic label-container" style="" x="-90.3" y="-36" width="180.7" height="72"></rect><g class="label" style="" transform="translate(-74.3, -24)"><rect></rect><foreignObject width="148.7" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>3 · The icon<br>by the verse number</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-S4-7" data-look="neo" transform="translate(755.3, 48)"><rect class="basic label-container" style="" x="-79.3" y="-36" width="158.7" height="72"></rect><g class="label" style="" transform="translate(-63.3, -24)"><rect></rect><foreignObject width="126.7" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>4 · The Jump tool<br>on the computer</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-S5-9" data-look="neo" transform="translate(977.4, 48)"><rect class="basic label-container" style="" x="-83.5" y="-36" width="167.0" height="72"></rect><g class="label" style="" transform="translate(-67.5, -24)"><rect></rect><foreignObject width="135.0" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>5 · Phones: Tools<br>and the hold menu</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-S6-11" data-look="neo" transform="translate(755.3, 160)"><rect class="basic label-container" style="" x="-98.6" y="-36" width="197.2" height="72"></rect><g class="label" style="" transform="translate(-82.6, -24)"><rect></rect><foreignObject width="165.2" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>6 · The list: go,<br>compare, again, delete</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-S7-13" data-look="neo" transform="translate(969.9, 160)"><rect class="basic label-container" style="" x="-76" y="-36" width="152" height="72"></rect><g class="label" style="" transform="translate(-60, -24)"><rect></rect><foreignObject width="120" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center; width: 120px;"><span class="nodeLabel"><p>7 · All jumps<br>in the page map</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-S8-15" data-look="neo" transform="translate(752.4, 272)"><rect class="basic label-container" style="" x="-95.6" y="-36" width="191.3" height="72"></rect><g class="label" style="" transform="translate(-79.6, -24)"><rect></rect><foreignObject width="159.3" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>8 · The next-wasl icon<br>(after question 3)</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="note-diagram-1-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="note-diagram-1-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="note-diagram-1-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<ol start="0">
+<li><strong>A rough, throwaway build</strong> on page 9: draw the arrow with a finger and a mouse, both shoulder layouts, arrow always on versus on request. Recorded, shown to the owner, then deleted. Proved by the owner&#39;s answer to questions 1 and 4.</li>
+<li><strong>The rules, pure, with their tests.</strong> The record, marking, again, delete, counts, merging, the next-wasl spot, the arrow&#39;s shape. Nothing on screen changes. Proved by the rule tests above.</li>
+<li><strong>The saved file&#39;s version 3, the device id, and storage on the device.</strong> Proved by the round-trip and merge tests, and a browser test that saves, clears and loads.</li>
+<li><strong>The icon by the verse number</strong>, beside the note dot as question 1 decides. Proved by the browser test that a stored jump shows its count and does not overlap a note dot.</li>
+<li><strong>The Jump tool on the computer</strong>: J, press, drag, let go, the list, Undo. Proved by the page 9 browser test.</li>
+<li><strong>Phones</strong>: Tools → Jump and <em>Jump…</em> in the hold menu. Proved by the same test on both phone projects.</li>
+<li><strong>The list behind the icon</strong>: go, compare, again, delete with Undo, beaten and dismissed. Proved by the go-and-delete browser test.</li>
+<li><strong>All jumps in the page map</strong>, most often first. Proved by a browser test that the list orders by count and goes to the right page.</li>
+<li><strong>The next-wasl icon</strong>, once question 3 is answered; needs the pause signs&#39; kinds added to the app&#39;s data first. Proved by the rule test for the spot and a browser test on page 9.</li>
+</ol>
+<p>Steps 1 and 2 can start before any question is answered.</p>
+
+</main>
+</body>
+</html>

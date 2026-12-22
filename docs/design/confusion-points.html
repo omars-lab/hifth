@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The confusion points a hafiz keeps for themselves</title>
+<meta name="description" content="The confusion points a hafiz keeps for themselves">
+<!-- Built by scripts/build-design-note.mjs from design/confusion-points.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; --hafiz: #fff3c4; --flow: #4b5563; --marks: #b4690e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.8rem; }
+a { color: var(--link); }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.callout + .callout, p + .callout, table + .callout { margin-top: 14px; }
+details.callout > summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
+.callout.important, .callout.warning { background: var(--hafiz); border-left-color: var(--marks); }
+img { max-width: 100%; height: auto; }
+pre { overflow-x: auto; max-width: 100%; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+thead:not(:has(th:not(:empty))) { display: none; }
+tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 560px !important; height: auto; }
+.diagram svg .flowchart-link.edge-pattern-solid { stroke: var(--flow) !important; stroke-dasharray: 8 5 !important; animation: note-flow 0.9s linear infinite; }
+.diagram svg .flowchart-link.edge-thickness-thick { stroke: var(--marks) !important; stroke-width: 3.5px !important; }
+.diagram svg .flowchart-link.edge-pattern-dotted { stroke-dasharray: 2 6 !important; stroke-linecap: round; animation: none; }
+@keyframes note-flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .diagram svg .flowchart-link { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>The confusion points a hafiz keeps for themselves</h1>
+<p><strong>Status:</strong> partly built. Jumps are built as the Jump tool (plan item 31, the
+<a href="confusion-jumps.html">wavy-arrow design</a>): the record, its list, the page map&#39;s list and the
+saved file. Slips are built as a small first version (plan item 103), through the Mistake pen:
+tap a word and it asks what went wrong, and &quot;Went into another verse…&quot; asks where it pulled you.
+A switch on each list row says whether it was a mistake. The app never says &quot;slip&quot;: the owner
+chose (2026-10-13) to name each kind by what went wrong, so the reader sees &quot;went into another
+verse&quot; and &quot;a mistake&quot;, and &quot;slip&quot; stays a word of this page only. The rest of this page (a
+slip&#39;s warning when the verse is selected, the hop rail) is still design.</p>
+<p><code>docs/design/</code> holds the document you read <em>before</em> touching a feature.
+<code>docs/decisions/loop-*.md</code> are the retrospective records of what a finished loop settled.
+This file is the former.</p>
+<hr>
+<h2>A few words, defined once</h2>
+<ul>
+<li><strong>Ayah</strong> — a verse. Named by its surah and number, e.g. <em>the 48th ayah of surah 2</em>.</li>
+<li><strong>Mus&#39;haf</strong> — the printed Qur&#39;an; the actual pages the app draws.</li>
+<li><strong>Mutashabihat</strong> (المتشابهات) — verses that resemble each other across the Qur&#39;an. Two
+passages a page apart or twenty juz apart can open with the same words and then part. They
+are the reason a memoriser&#39;s tongue takes the wrong turn.</li>
+<li><strong>Slip</strong> — an <em>involuntary</em> wrong turn: you finish one phrase and your memory continues into
+the <em>wrong</em> verse, because somewhere else in the book a near-identical passage begins the
+same way. Resemblance pulled your tongue. This is the error the feature warns you about.</li>
+<li><strong>Jump</strong> — when your memory <em>leaps</em> from a word to another place in the book, usually where
+the <strong>same</strong> phrase recurs. A jump can be an error (you skipped ahead) or just a connection
+you noticed — it is the neutral sibling of a slip, and the person gets to say which it was.</li>
+<li><strong>The seam word</strong> — the exact word where two passages part: the last word they share, or the
+first word that differs. It is where a slip or a jump actually happens, and marking it there
+instead of at the whole ayah is what makes the capture precise.</li>
+<li><strong>A confusion point</strong> — one recorded slip <em>or</em> jump: <em>from here, my memory went there.</em> It
+has a place it started (down to the seam word, when marked there), usually a place it went,
+and which of the two kinds it was.</li>
+<li><strong>The state of a seam</strong> — how alive a confusion point is <em>right now</em>, which changes as you
+drill it: one you catch <strong>every pass</strong>, one that catches you <strong>sometimes</strong>, one you <strong>used
+to</strong> slip on and have since beaten, and one you have <strong>dismissed</strong> as not really a problem.
+The state is a note you own — <em>watch this one</em>, <em>you&#39;ve got this now</em> — not a score the app
+computes about you.</li>
+</ul>
+<hr>
+<h2>What is being designed, and why now</h2>
+<p>Today the app can tell a hafiz which verses <em>resemble</em> the one they are looking at — it reads
+that off a corpus of mutashabihat that ships with the app. That is a fact about the Qur&#39;an,
+true for everyone. It is not a fact about <strong>this reader</strong>.</p>
+<p>The thing a hafiz actually needs is narrower and entirely personal: not <em>which verses could
+be confused</em>, but <em>which verses I keep confusing</em> — the three or four seams in the whole book
+where my own tongue takes the wrong turn, every time, and the correction never quite sticks.
+That set is small, it is different for every person, and no dataset can contain it because it
+is a fact about one memory.</p>
+<p>An app that only ever shows the shared, public resemblances is a reference. An app that learns
+where <strong>you</strong> slip and warns you before you get there is an instrument you come to rely on —
+the difference between a dictionary and a coach who has heard you recite. That reliance is the
+whole point of building it: a hafiz revising alone, at night, has no teacher to say &quot;careful,
+this is the one you always miss.&quot; This feature is that sentence, said by the app, at the
+moment it matters, because the reader themselves put it there weeks ago.</p>
+<p>It is asked now because everything it needs already exists in the app — a way to select an
+ayah, a graph of resembling verses to draw candidate slip-targets from, and a proven pattern
+for keeping a private per-reader log on the device. What is missing is small and additive.</p>
+<h2>What it is not</h2>
+<p>It is <strong>not</strong> a notebook. Hifth is a navigation instrument, not a place to write. A confusion
+point is not a paragraph of reflection; it is two coordinates and a direction — <em>from here,
+toward there</em> — captured in one gesture and read back as a warning on a page. If a screen in
+this feature ever invites the reader to <em>write</em>, the design has drifted into an app this one
+deliberately is not.</p>
+<p>It is <strong>not</strong> a second mutashabihat dataset. It does not try to be complete, and it makes no
+claim that the pairs a reader records are the &quot;real&quot; look-alikes. It records exactly what one
+person hit, nothing more — and that narrowness is the value, not a shortfall.</p>
+<p>It is <strong>not</strong> a score. There is no accuracy percentage, no streak, no &quot;verses mastered.&quot; A
+number about someone&#39;s worship that the data cannot actually support is a mistake this
+codebase has already named and refused elsewhere, and it would be the same mistake here. The
+per-seam <em>state</em> below (<em>every pass</em>, <em>used to</em>) is the near-miss to watch: it stays a note the
+reader owns about one seam, never a total added up across seams — the moment it becomes a count,
+it has become the score.</p>
+<hr>
+<h2>What the experience is</h2>
+<p>Three moments: catching a slip the instant it happens, being offered the right target so you
+rarely have to hunt for it, and being warned near your own known slips ever after.</p>
+<h3>How do you record a slip without breaking your recitation?</h3>
+<p>The rule the whole capture rests on: <strong>it must cost one gesture from the ayah you are already
+on, and it must never make you type a verse number.</strong> A hafiz mid-revision who has to stop,
+open a menu, and key in &quot;37:130&quot; will do it twice and never again. So the capture is built
+<em>out of the slip itself</em>.</p>
+<p>Here is the moment. You are reciting; you were on an ayah; your memory just jumped the rails.
+That ayah is already selected — selecting it is how you were reading. A single control rides
+with the selection:</p>
+<pre><code>  ┌─────────────────────────────────────────────┐
+  │   … the page, with your ayah lit in amber …   │
+  │                                               │
+  │                      ┌──────────────────────┐ │
+  │   selected ayah ▓▓▓  │  ↻  متشابهات      (4) │ │  ← the hop rail, already here
+  │                      ├──────────────────────┤ │
+  │                      │  ⚠  التبستُ هنا        │ │  ← the one new control: &quot;I slipped here&quot;
+  │                      └──────────────────────┘ │
+  └─────────────────────────────────────────────┘
+</code></pre>
+<p>One tap on <em>«التبستُ هنا»</em> (<em>I slipped here</em>) opens the capture sheet. It arrives already
+knowing where you started, so the only question left is where you <em>went</em>:</p>
+<pre><code>  ┌─────────────────────────────────────────────┐
+  │   التبستُ عند   ٢ : ٤٨            [ source ]  │
+  │   ذهب حفظي نحو… ?  (my memory ran toward…)   │
+  │  ───────────────────────────────────────────│
+  │   ↻  ٢ : ١٢٣    …same wording, context differs│ ← candidates, drawn from
+  │        وَٱتَّقُواْ يَوْمًا …  ▟ shared words shown  │   the app&#39;s resemblance graph
+  │   ≈  ٢ : ٢٨١    …opens the same, then parts   │
+  │   ↻  ٣ : ٩       …                            │
+  │  ───────────────────────────────────────────│
+  │   ✎  آية أخرى…  (another verse — pick it)     │ ← escape hatch: the jumper
+  │   ?  لستُ متأكدًا بعد  (not sure yet)          │ ← capture source-only, resolve later
+  └─────────────────────────────────────────────┘
+</code></pre>
+<p>In the common case the verse you slipped toward is <strong>already in the list</strong>, because the verse
+you slip toward is, almost by definition, one that resembles the one you were on — which is
+exactly what the resemblance graph already knows. So the whole capture is: one tap to open,
+one tap on the right candidate. Two taps, no typing, no leaving the page. You are back
+reciting in the time it took to notice you were wrong.</p>
+<p>Two exits handle the rest. <em>«آية أخرى»</em> hands you the existing surah-and-ayah jumper for the
+times your slip landed somewhere the graph did not predict. <em>«لستُ متأكدًا بعد»</em> records the
+source alone — a confusion point with a known start and an open end — so a slip is never lost
+just because you could not name where it went in the half-second you had; you resolve it later
+from the review list.</p>
+<p>And if the same slip happens again next week, capturing it a second time does not make a
+duplicate — it deepens the one you have, so the review side can tell a slip you hit once from
+a seam you hit every single pass.</p>
+<h3>What if I know the exact word — not just the verse?</h3>
+<p>The ayah-level control above is the fast path: it costs one gesture and asks nothing but <em>which
+verse</em>. But often you know more — you know the exact word where your tongue took the wrong turn,
+because that word <em>is</em> the moment it happened. There is a second, more precise way in for that
+case, and it costs the app nothing new: <strong>hard-press the word itself.</strong></p>
+<p>The app already has a hold gesture that drops to word granularity — it is the reason the
+ayah-level control was deliberately built <em>not</em> to collide with it. A firm press on a single
+word hangs off that existing hold, which also means the app is already intercepting the touch,
+so it sidesteps the phone&#39;s own text-selection menu that would otherwise fight for the same
+gesture. The press raises a small menu anchored to the word, and the menu is where <em>slip</em> and
+<em>jump</em> part ways:</p>
+<pre><code>  ┌─────────────────────────────────────────────┐
+  │   … وَٱتَّقُواْ  [يَوْمًا]  لَّا  تَجْزِى …            │  ← hard-press one word
+  │                 ┌──────────────────────────┐  │
+  │                 │  ⚠  التبستُ هنا      slip │  │  ← pulled onto a look-alike (a warning, later)
+  │                 │  ↷  قفزتُ من هنا     jump │  │  ← leapt to the same phrase elsewhere
+  │                 │  ✎  علّمها…          mark │  │  ← just flag the word, decide which later
+  │                 └──────────────────────────┘  │
+  └─────────────────────────────────────────────┘
+</code></pre>
+<p>Two things the whole-ayah path cannot give come for free here. First, the pressed word is the
+<strong>seam word</strong> — the precise point of divergence — so the capture records not just <em>from this
+verse</em> but <em>from this word</em>, and the candidate list can rank by which verses share the opening
+<em>up to and including that word</em>. That is exactly the opening-word signal open question ③ worries
+about having to <em>build</em> an index for: when the reader marks the word, the app is handed the seam
+instead of having to infer it. Second, the menu is where the reader <strong>names the kind</strong>:</p>
+<ul>
+<li><strong><em>I slipped</em> (التبستُ)</strong> — an involuntary wrong turn. This is the one that becomes a private
+<em>warning</em> on the page later, and its likely target is a verse that merely <em>resembles</em> this one,
+so the sheet ranks resembling verses first.</li>
+<li><strong><em>I jumped</em> (قفزتُ)</strong> — a leap to another place, usually where the <em>identical</em> phrase recurs.
+It may be an error or just a connection worth keeping; its likely target is the word-for-word
+<strong>twin</strong> the graph already flags, so the sheet surfaces twins first. Because a jump is a real
+path the reader&#39;s memory takes — not only a mistake — it is the natural candidate to become a
+<em>navigable</em> link rather than only a warning (open question ④).</li>
+<li><em><strong>Just mark it</strong></em> — flag the word now, choose slip-or-jump and the target later from the
+review list, for the half-second when you cannot say more.</li>
+</ul>
+<p>The verb the reader picks is not cosmetic: it decides how the candidate list is ranked, and
+which read surface the point feeds — a warning for a slip, a possible edge for a jump. The two
+capture paths coexist by design: the visible ayah-level control stays the discoverable default
+and the &quot;I only know the verse&quot; path; the hard-press is the precision path for &quot;I know the word,
+and I know whether I slipped or jumped.&quot;</p>
+<h3>Where do the suggested targets come from?</h3>
+<p>The candidate list is the sharpest part of the experience, so it is worth being exact about
+its source. The app already carries, for most ayahs, a set of typed links to verses that
+resemble them — the same links the app&#39;s core navigation is built on. When you open the
+capture sheet on an ayah, those links <em>are</em> the candidates. Nothing new is fetched or
+computed for the common case; the feature reuses what is already on the device and offline.</p>
+<p>The ranking, though, wants to be different from the ranking navigation uses, because a slip is
+<strong>directional and happens at a seam</strong>. A memoriser reciting forward slips at the <em>opening</em> of
+the next phrase — the wrong continuation begins with the same words as the right one. So the
+best slip-candidate is not merely the verse that shares the most words <em>somewhere</em>; it is the
+verse whose <em>opening</em> matches, and above all the verse that is <strong>word-for-word identical</strong> to
+the one you were on (the graph already flags these — they are the cruelest slips and belong at
+the very top of the list).</p>
+<p>There is an honest gap here, and the design names it rather than papering over it. The
+resemblance graph the app ships is <strong>curated and deliberately not exhaustive</strong> — it covers
+roughly a quarter of the book&#39;s ayahs, not all of them. For an ayah the graph says nothing
+about, the capture sheet would open with an empty candidate list and fall back to the jumper —
+workable, but not the one-tap experience. Closing that gap needs a similarity signal the app
+does not compute today: an index of <strong>shared opening words</strong> (the first few words of each
+ayah&#39;s likely continuation), or shared <em>rasm</em> (the bare consonant skeleton, which is what the
+eye and tongue actually confuse), so that even an un-curated ayah can offer candidates. That
+signal is new work, described in <em>What is it built on</em> below, and it is the one part of the
+smart-suggestion that is not free.</p>
+<h3>What is the captured set <em>for</em>?</h3>
+<p>Capturing is worthless if nothing reads it back. The point of writing these down is that <em>we
+are now aware of them</em> — so the reading side is the feature, and the capture merely feeds it.
+Three faces, in rough order of value:</p>
+<p><strong>A quiet marker at the seam — details when you want them.</strong> This is the payoff, and it must
+not shout. An earlier draft popped an alert onto the page the instant you landed on a logged
+ayah; a reviser found it too intrusive, and they were right — an interruption on every pass is
+the fastest way to get a feature switched off. Instead, a small <strong>breakpoint-style marker</strong> rests
+right after the word you slip on — like a debugger&#39;s breakpoint at the exact line where execution
+derails. It sits there quietly, coloured by the seam&#39;s state, and interrupts nothing:</p>
+<pre><code>  ┌─────────────────────────────────────────────┐
+  │   … وَٱتَّقُوا۟ يَوْمًا ● لَّا تَجْزِى نَفْسٌ …        │  ← the marker rests after the seam word
+  └─────────────────────────────────────────────┘
+        tap the marker ↓  (only when you want to dig in)
+  ┌─────────────────────────────────────────────┐
+  │   recorded slip                    every pass │
+  │   you slip at  يَوْمًا  toward  2:123          │
+  │   5 times · last time last week               │
+  │   [ ↔ compare the seams ]   [ ✓ beat it ]     │
+  └─────────────────────────────────────────────┘
+</code></pre>
+<p>Nothing opens until you tap the marker. Then the recorded slippage: where your memory goes, how
+often and how recently, the seam&#39;s state, and two actions — hop to the verse you confuse it with
+so you can compare the two seams deliberately (the correction a teacher would walk you through),
+or mark it <em>beaten</em> the day you stop slipping on it. The marker&#39;s colour alone already carries the
+one bit that matters — how live the seam is — so even unopened it earns its place. This is the
+reliance argument made concrete: the app knows your weak point and marks it, without ever getting
+in your way.</p>
+<p><strong>A list to review.</strong> Every confusion point, browsable — sorted by how often you hit it (the
+seams you slip on <em>every</em> pass float to the top) and by how recently. Each row names both ends
+and jumps to either. This is the pre-revision glance: <em>these are my known weak points; let me
+drill them before I start.</em></p>
+<p><strong>A map of your own weak seams.</strong> A picture of the mus&#39;haf coloured by where your slips
+cluster — the personal twin of the resemblance map the app already draws for everyone. It
+tells a hafiz something no dataset can: <em>my confusions are all in the last third</em>, or <em>they
+cluster around the stories that repeat</em>. This is the most speculative of the three and the
+last to build; the warning and the list carry the feature on their own.</p>
+<h3>Not every seam is equally alive — the state a confusion point moves through</h3>
+<p>A flat list of everywhere you ever slipped is the wrong thing to read back. What a reviser
+needs to know is which seams are still live — and, just as much, which ones they have <em>beaten</em>,
+because that is the progress the feature exists to earn. So every confusion point carries a
+<strong>state</strong>, and the state changes as the reader works the seam:</p>
+<ul>
+<li><strong>Every pass</strong> — this one catches you each time. It warns loudest, sorts to the top of the
+list, and burns hottest on the map. It is the <em>this is the one you always miss</em> the feature
+was built to say.</li>
+<li><strong>Sometimes</strong> — it catches you on some passes and not others. A quieter warning, mid-weight
+on the list and map. Most seams live here.</li>
+<li><strong>Used to</strong> — you slipped here, and you have since beaten it. It stops nagging: no warning, or
+at most a faint <em>you beat this one — still solid?</em> It stays visible on the list and the map,
+in the calm colour, because a seam you conquered is a thing worth seeing. This is the
+encouraging half of the whole feature — the app remembers your wins, not only your weak spots.</li>
+<li><strong>Dismissed</strong> — you flagged it (or a single stray capture did) and it is not, on reflection, a
+real problem. It goes quiet and drops off the list. Distinct from <em>used to</em>: nothing was
+beaten, it simply was not a seam. (The true &quot;I never slip here&quot; is the seam you never logged
+at all — this state only exists to retire a false flag so it stops nagging.)</li>
+</ul>
+<p>The state moves along a natural arc. A new capture is born <strong>sometimes</strong>. Capturing it again and
+again may nudge it toward <strong>every pass</strong>. And the moment that matters most is the good one: you
+land on a seam, the warning fires, and this time you <em>don&#39;t</em> slip — a single tap on <em>«beat it»</em>
+retires it to <strong>used to</strong>. A flag you decide is noise gets <strong>dismissed</strong>. The three read
+surfaces all read the state: the warning changes weight by it, the list groups by it (live seams
+to drill up top, beaten seams below), and the map colours by it, adding a calm fourth colour for
+the seams you have conquered.</p>
+<p>Two guards, because this is exactly the shape that decays into a score. First, <strong>the reader owns
+the state.</strong> <em>Every pass</em> / <em>used to</em> are notes a person sets about themselves, the way a teacher
+writes <em>watch this</em> or <em>you&#39;ve got this now</em> in a margin — not a rate the app computes, which it
+could not honestly compute anyway, since it sees your <em>captures</em>, never your recitation. The app
+may at most <strong>nudge</strong> — <em>nothing logged here in six weeks; retire it?</em> — and never assert. Second,
+<strong>the states are never added up.</strong> There is no &quot;seams beaten: 12&quot;, no percentage, no streak
+across seams; each state describes one seam&#39;s own standing and stops there. The instant a state
+becomes a number about the reader, it has become the score this feature refused.</p>
+<hr>
+<h2>What is it built on?</h2>
+<p><em>(This section names files and symbols; it is the one section that does. Everything above and
+below is meant to be followed by someone who has never opened the repository.)</em></p>
+<p>Most of this feature is assembly of parts the app already has. The honest split:</p>
+<h3>Reused, essentially as-is</h3>
+<ul>
+<li><strong>Selecting the ayah you slipped on, and pressing the seam word.</strong> <code>packages/core/src/resolver.ts</code>
+(<code>class Resolver</code>) turns a point on the page into an ayah key like <code>quran/hafs-kfqc/2:48</code>;
+<code>pointerIntent</code> in <code>packages/core/src/gestures.ts</code> already classifies taps, holds, and
+marquees. Both capture paths reuse this and add no gesture: the ayah-level control hangs off
+the existing selection, and the word-level hard-press reuses the <strong>hold that already drops to
+word granularity</strong> — the menu is new UI on an existing gesture, not a new gesture, and because
+<code>pointerIntent</code> already claims that hold, the word menu does not fight the phone&#39;s native
+text-selection callout.</li>
+<li><strong>The candidate slip-targets.</strong> <code>packages/core/src/adjacency.ts</code> is the reuse that makes the
+smart suggestion nearly free. Its <code>Edge</code> interface already carries everything the capture
+sheet needs: <code>type</code> (<code>&quot;mutashabih&quot; | &quot;related-meaning&quot; | &quot;shared-root&quot;</code>), <code>to</code> (the target
+key), <code>page</code>, a precomputed <code>dir</code>, an optional <code>span</code>/<code>toSpan</code> (which words overlap), and —
+crucially — <code>twin</code> (identical wording, the sharpest slip). The per-ayah shards live in
+the app&#39;s own <code>assets/adj/hafs-kfqc/</code> folder, already on the device and offline. <code>bucketEdges</code>
+and especially <code>orderForHifz</code> are the starting point for the slip-candidate ranking.</li>
+<li><strong>Showing which words two look-alike ayahs share.</strong> <code>packages/core/src/verse-diff.ts</code>
+(<code>wordDiff</code>) already computes the diff as arithmetic on word indices — no scripture text in
+the bundle. The capture sheet&#39;s &quot;shared words shown&quot; line and the warning&#39;s compare-hop reuse
+it directly.</li>
+<li><strong>The escape-hatch jumper.</strong> The <code>wayfinding</code> feature&#39;s surah/ayah jumper is the &quot;another
+verse…&quot; path.</li>
+<li><strong>The persistence pattern, wholesale.</strong> <code>apps/web/src/revision-store.ts</code> +
+<code>packages/core/src/revision.ts</code> are the exact template: a <strong>pure, clockless core module</strong>
+and a single <strong>impure store</strong> over IndexedDB, with a <code>since</code> stamp written when the store is
+first opened, a once-per-day prune, and a privacy gate (<code>gate:revision-privacy</code>) that holds a
+closed allow-list of modules permitted to import it and forbids any <code>fetch</code>/URL construction
+inside it. <code>apps/web/src/storage.ts</code> already owns the durability/eviction story this store
+inherits.</li>
+</ul>
+<h3>New, and honestly costed</h3>
+<ul>
+<li><strong>The personal confusion store.</strong> A new pure module (say <code>packages/core/src/confusion.ts</code>)
+and its store (<code>apps/web/src/confusion-store.ts</code>), following revision-record beat for beat. A
+confusion point is small — a <em>from</em> key, an optional <em>to</em> key, an optional <strong>seam-word span</strong>
+(filled when captured by hard-press on a word, empty when captured at the ayah), a <strong><code>kind</code></strong>
+of <code>&quot;slip&quot; | &quot;jump&quot;</code> (the verb the reader chose, which routes ranking and read-surface), a
+first-seen and last-seen stamp, a hit <code>count</code>, and a reader-owned <strong><code>state</code></strong> of
+<code>&quot;sometimes&quot; | &quot;every-pass&quot; | &quot;retired&quot; | &quot;dismissed&quot;</code> (default <code>&quot;sometimes&quot;</code> on first
+capture) that drives warning weight, list grouping and map colour; keyed by the <em>(from, to,
+kind)</em> triple so re-capturing the same slip increments <code>count</code> rather than duplicating, while a
+slip and a jump between the same pair stay distinct. The <code>state</code> is set by the reader, never
+computed — the store may surface a nudge from <code>count</code> + last-seen but writes <code>state</code> only on an
+explicit act. Plus its own privacy gate, <code>gate:confusion-privacy</code>, the same shape as
+revision&#39;s.</li>
+<li><strong>The slip-candidate ranking.</strong> New, but small: an ordering over existing <code>Edge</code>s that puts
+<code>twin</code> first, then opening-word overlap, then longest shared run. It lives beside
+<code>orderForHifz</code>, not inside the store.</li>
+<li><strong>The opening-word / rasm similarity signal</strong> — the only genuinely new <em>data</em> work, and only
+needed to give candidates for ayahs the curated corpus does not cover. Options range from a
+build-time index of each ayah&#39;s opening n-gram (ETL, beside <code>build-adjacency.mjs</code>) to a
+runtime rasm comparison. Deferrable: phase 1 ships with corpus-only candidates and the jumper
+fallback, and this signal is what later makes the empty-list case rare.</li>
+<li><strong>The three read surfaces</strong> — the at-selection warning (a new chip near the selection,
+wired in <code>apps/web/src/App.tsx</code> the way the revision <code>since</code> line is), the review list, and
+the personal map (a near-clone of <code>apps/web/src/components/RevisionMap.tsx</code>).</li>
+</ul>
+<hr>
+<h2>What we already know that constrains this</h2>
+<ul>
+<li><strong>The resemblance corpus is deliberately partial.</strong> It is curated, covers roughly a quarter
+of the book&#39;s ayahs, and its maintainers chose selectivity on purpose. So corpus-only
+candidates will sometimes come up empty, and the design must degrade to the jumper without
+apology — the same way the app already degrades a hop whose target page is not vendored.</li>
+<li><strong>On-device storage is not permanent on iOS.</strong> iOS deletes script-writable storage after
+seven days without interaction, and <code>navigator.storage.persist()</code> is not documented to stop
+it. The revision record met this by stamping <code>since</code> so an emptied log reads as <em>young</em>
+rather than as <em>you have revised nothing</em>. A confusion map is <strong>more</strong> painful to lose than a
+glance log — it is weeks of hard-won self-knowledge — which sharpens rather than settles the
+open question about durability below. On iOS the real defence is Home-Screen install, which
+the app already treats as a feature.</li>
+<li><strong>A private log must stay private by construction, not by good intentions.</strong> The revision
+record&#39;s privacy is enforced by a gate, not a doc comment, precisely because &quot;add it to the
+share sheet&quot; is always one convenient import away. This feature inherits that stance
+unchanged: a record of where a particular person&#39;s memory fails is at least as sensitive as a
+record of when they read.</li>
+<li><strong>An annotation layer must not ride along inside a shared link.</strong> A past loop already settled
+that a beta annotation layer stays <em>out</em> of the URL parameters, so that opening someone else&#39;s
+shared link can never silently switch a personal layer on for a reader who never chose it
+(<code>docs/decisions/loop-6a.md</code>). A confusion map is exactly such a layer, and it inherits that
+rule: the warning, the list and the map are reached from the app&#39;s own chrome, never encoded
+in a link.</li>
+</ul>
+<h2>What people outside this project do about it — and a caveat</h2>
+<p><strong>I did not do a fresh external scan for this design.</strong> Known mutashabihat study tools exist
+(the problem is old — there are printed books and a handful of apps organised around it), and
+the app&#39;s own vendored resemblance corpus, itself a Qari&#39;s hand-curated confusion list, is
+prior art for <em>the public half</em> of the problem. There is also relevant prior art <strong>already in
+this repo</strong>: an earlier decision looked at a larger external mutashabihat collection and at the
+W3C Web Annotation Data Model as a way to structure annotations
+(<code>docs/decisions/comparison-crop.md</code>), which the personal-note shape here should be checked
+against before it is fixed. What I did <em>not</em> survey is how existing tools handle the
+<em>personal-capture</em> half — one-tap logging, and warning at the point of risk — so that is owed a
+proper look before the plan is costed, and the review-list and map designs above should be
+checked against whatever it turns up. Flagging it rather than pretending I looked.</p>
+<h2>Deliberately out of scope</h2>
+<ul>
+<li><strong>Free-text notes of any length.</strong> At most a short optional label; never a journal. See
+<em>What it is not.</em></li>
+<li><strong>Any score, streak, or completion metric.</strong> The data cannot see recitation, so a number
+over it would be a claim about worship the record does not support.</li>
+<li><strong>Turning your personal slips into shared navigation edges</strong> — i.e. feeding captured pairs
+back into the hop rail everyone sees. That blurs a private log into the public routing table
+and is a privacy and provenance decision, not a default. Listed as an open question, not
+built.</li>
+</ul>
+<h2>Open questions, and what would answer each</h2>
+<p>Every design doc in this repo ends under this heading, and each item is an
+<code>### ⓝ … · **status**</code> row so the issues gate can read it. The status vocabulary is defined in
+<code>docs/issues.json</code>.</p>
+<h3>① How durable must a confusion map be, given iOS wipes it? · <strong>answered</strong></h3>
+<p>Following revision-record&#39;s pattern gives IndexedDB plus a <code>since</code> stamp — enough to keep an
+emptied log from lying about itself, not enough to keep it from emptying. For a glance log that
+is an accepted cost. A confusion map is different in weight: it is the distilled product of
+months of revision, and losing it silently is a real harm to the exact reliance this feature
+is built to earn. <strong>What would answer it:</strong> a human&#39;s call on whether <code>since</code> + Home-Screen
+install is a sufficient defence, or whether this feature is the one that finally justifies an
+export/backup path (see ②) — and if the latter, that changes the privacy stance below. This is
+the sharpest question and the one most worth settling before code.</p>
+<p><strong>Owner&#39;s direction (2026-08-29):</strong> reviewing the walkthrough, the owner asked that the map be
+<em>durable storage</em> on the web that survives a cache flush, <em>with the option of backing up to a
+downloaded file and re-uploading it</em>, and — longer term — saved to iCloud once there is a mobile
+app. That is a clear lean toward &quot;yes, this justifies a backup path,&quot; which moves the answer here
+and hands the privacy question in ② its leading option. Captured, not yet settled: the file-backup
+half is now being opened as a full decision (see ②), and the iCloud/sync half rides on the mobile
+track, which is gated elsewhere.</p>
+<p><strong>Answered (2026-09-02, the owner):</strong> the
+confusion-map-export decision chose B, a file the reader
+saves and restores, and it is built: the jumps and slips go into the same saved file as the
+bookmarks and notes. Sync waits for the Mac and iPad apps.</p>
+<h3>② Should a confusion map ever leave the device? · <strong>answered</strong></h3>
+<p>Revision-record&#39;s settled stance is that anything off the device is a <em>deliberate</em> act, guarded
+by a gate — no export, no sync. Two real pulls argue the other way here: a hafiz wants to back
+up something this precious (question ①), and a <strong>teacher</strong> wants to see a student&#39;s confusion
+map to drill them on it, which is a genuinely valuable use this app&#39;s navigation nature does
+not otherwise serve. Against both: a record of where a person&#39;s memory of the Qur&#39;an fails is
+intimate, and &quot;export&quot; is the first step of every privacy erosion. <strong>What would answer it:</strong> a
+decision, and because it is a genuine either/or with a privacy cost, it wants a decision record
+and a published options page — see the register note below. It is not settled here.</p>
+<p><strong>Owner&#39;s direction (2026-08-29), and the two mechanisms it names.</strong> The owner leans toward
+letting the map leave the device, and named two distinct ways of doing it, which this question
+must keep apart because they carry very different privacy costs:</p>
+<ul>
+<li><strong>A user-controlled file backup</strong> — export to a downloaded file, re-upload to restore. Nothing
+leaves the device unless the reader deliberately saves the file, and it goes only where they put
+it. This is the lighter-cost mechanism and the leading option; it is the half now being opened as
+a full decision.</li>
+<li><strong>Automatic cloud/iCloud sync</strong> — the map copies itself to a third-party cloud so it survives a
+lost phone and follows the reader across devices. Materially heavier: an intimate record now lives
+on someone else&#39;s server continuously, not only when the reader chooses. On the web this is not
+directly reachable at all (a browser app cannot sync to iCloud); native iCloud/CloudKit needs the
+<strong>mobile-app wrap</strong>, which is roadmap Track B and gated on the app-store licensing question
+(<code>gpl-and-the-app-store</code>). So this mechanism is not a near-term option and is tracked as riding on
+that track, not opened here.</li>
+</ul>
+<p>The teacher-sharing pull above is a <em>third</em> mechanism again and stays part of this question. The
+decision being opened covers the file-backup option first; sync and sharing are named in it as the
+heavier options it is deliberately not taking yet.</p>
+<p><strong>Answered (2026-09-02, the owner):</strong> yes, but only when the reader saves the file themselves
+(the confusion-map-export decision, B), and that is built.
+Handing a map to a teacher is still open, as ⑥.</p>
+<h3>③ How are slip-candidates ranked, and is the opening-word signal worth building? · <strong>open</strong></h3>
+<p>Phase 1 can ship with corpus edges ranked <code>twin</code> → shared-run and the jumper as the fallback
+for un-covered ayahs. Whether that is <em>good enough</em>, or whether the opening-word / rasm signal
+is needed to make the common case truly one-tap, is a judgment about how often real slips land
+on ayahs the curated corpus omits. <strong>What would answer it:</strong> a hafiz trying capture on their
+own real slips and reporting how often the right target was absent from the list — a
+validation-ledger candidate, not something to settle from the renderer. The ranking order
+itself (does opening-word overlap beat longest-shared-run for <em>slip</em> prediction?) wants the
+same human judgment. Note that hard-press capture <em>changes the shape of this question</em>: when the
+reader marks the seam word, they hand the app the opening-word signal directly, so the built
+opening-word / rasm index is needed only for ayahs captured at the <em>whole-verse</em> level — which
+shrinks, but does not remove, the case for building it.</p>
+<h3>④ Does a captured slip become navigable like a corpus edge? · <strong>answered</strong></h3>
+<p>Should your own confusion points appear in the hop rail as a fourth kind of link — <em>your</em>
+edges, alongside the corpus&#39;s — so the app you navigate is shaped by your own history? It is
+appealing and it is a privacy/provenance question: it mixes a private log into the surface that
+draws public, sourced links, and the store&#39;s whole privacy gate is built to keep those apart.
+<strong>What would answer it:</strong> a decision on whether the warning-at-selection surface (which keeps
+the log private) already delivers this value without merging the two, which is the current
+design&#39;s bet. The slip/jump distinction narrows the question usefully: a <strong>slip</strong> is an error
+and belongs on the warning surface, where the current bet keeps it; a <strong>jump</strong> is a real path
+the reader&#39;s memory takes, which is a far more natural thing to make navigable. So the sharper
+form of this question is <em>whether jumps — not all confusion points — become edges</em>, and slips
+stay warnings regardless.</p>
+<p><strong>Where it stands (2026-10-13):</strong> a jump&#39;s row in its list already has Go, which opens the verse
+it went to; the hop rail does not show your own jumps. So the question is now only the rail.</p>
+<p><strong>Owner, 2026-11-08: no.</strong> Your jumps stay in the list, with Go; the side strip of links keeps
+only the book&#39;s own sourced links.</p>
+<h3>⑤ Who sets a seam&#39;s state — the reader, or the app&#39;s guess from the data? · <strong>fixed</strong></h3>
+<p><strong>Where it stands (2026-10-13):</strong> the reader owns it, and that is built: a row can be marked
+Beaten or Dismissed, and nothing changes it but the reader. What is still open is only whether
+the app may <em>suggest</em> a change, and how loudly.</p>
+<p>Each confusion point carries a state — <em>every pass</em>, <em>sometimes</em>, <em>used to</em>, <em>dismissed</em> — and
+the question is who writes it. The design&#39;s bet is <strong>the reader owns it</strong>, because the store sees
+<em>captures</em>, not recitation: silence at a seam could mean <em>I beat it</em> or <em>I stopped logging</em>, and
+the app cannot tell which, so a state it computed would be the very score this feature refused.
+The counter-pull is friction: a reader who never taps <em>«beat it»</em> leaves conquered seams warning
+forever, and a gentle inference (<em>nothing here in six weeks — retire it?</em>) would spare them. <strong>What
+would answer it:</strong> a human&#39;s call on how strong the nudge may be — whether the app is allowed to
+<em>suggest</em> a state change from <code>count</code> + recency (and how loudly), while the write itself stays an
+explicit act — or whether even a suggestion leans too far toward measuring worship. Leaning
+reader-owned-with-a-quiet-nudge, but the line between <em>nudge</em> and <em>assertion</em> is the thing to
+settle, and it echoes the durability and score stances above.</p>
+<p><strong>Owner, 2026-11-08: a quiet suggestion, yours to accept.</strong> A row not hit in a long while may
+carry one quiet line offering to mark it Beaten. Never a pop-up, and nothing changes until the
+reader taps it. <strong>Built 2026-11-13.</strong> A jump with a known destination, not beaten, and not made in
+six weeks carries one dotted-underlined line under its count in the list behind the mark: &quot;It has
+not happened in a long while. Mark it beaten?&quot; Pressing it is the same as pressing Beaten, and
+pressing Beaten again takes it back. The info panel holds how long &quot;a long while&quot; is: six weeks
+(the default, this section&#39;s own example), three months, or never. The page map&#39;s list of jumps
+does not offer it, since it has no Beaten button to offer.</p>
+<h3>⑥ Should a student be able to hand their confusion map to a teacher? · <strong>open</strong></h3>
+<p>A hafiz revises with a teacher, and the teacher&#39;s whole job is to drill the student exactly
+where they are weak — which is precisely what the confusion map records. So there is a real
+pull to let a student <em>share</em> their map with a teacher, and the owner has said yes to it as a
+thing worth having, and asked that it be its own feature rather than folded into anything else.
+It is kept apart from the backup question on purpose: a backup is a reader keeping their own
+copy safe, while sharing sends an intimate record — where <em>this person&#39;s</em> memory of the Qur&#39;an
+fails — to <em>another person</em>, which is a larger privacy step and a different consent. <strong>What
+would answer it:</strong> its own decision, drawn like any other — who initiates the share and who can
+undo it, whether the teacher sees a live map or a snapshot the student chose, and whether this
+rides on the file-backup mechanism (a student sends a teacher the file they already can save)
+or wants something built for it. It should not borrow the export decision&#39;s answer; that
+decision deliberately does not settle this.</p>
+<p><strong>Owner, 2026-11-08: a live link the student can switch off, and the page it opens has a
+download button</strong> so the teacher can keep a copy. The student starts the share and can end it
+at any time. This needs somewhere online to hold the map while it is shared, which the app
+has never had, so where that lives and who runs it is the first thing to settle when it is
+built. Not before the Study Quran demo; on the backlog.</p>
+<h3>⑦ Should the app learn where <em>most</em> readers slip, not just where you do? · <strong>open</strong></h3>
+<p>Every reader&#39;s map is a record of the places the same few look-alike verses trip people up,
+and across many readers those places would cluster — there are verses the whole tradition warns
+about. The owner has asked whether the app could do that analysis: pool what many readers slip
+on to find where people most commonly slip. The value is real — it could seed a new reader&#39;s
+warnings before they have slipped even once, and it could tell us which verses the resemblance
+model most needs to cover. But it is a sharp turn away from everything else this feature is:
+every other part keeps one reader&#39;s map on one reader&#39;s phone and lets nothing leave without a
+deliberate act, and this asks to gather many readers&#39; maps in one place. That is not an
+extension of the private design; it is close to its opposite, and it carries the heaviest
+privacy question the project has yet raised — an intimate record, pooled, off-device, by
+default. <strong>What would answer it:</strong> a decision that treats the pooling itself as the thing being
+weighed — whether it can be done only with data a reader knowingly contributes, whether what is
+pooled can be stripped of anything identifying and still be useful, and whether the app needs a
+server at all to get the benefit, or whether the common slip points are already knowable from
+the corpus without touching anyone&#39;s map. Named here so it is not lost; built by nobody until
+that decision is made.</p>
+<p><strong>Owner, 2026-11-08: a feature the reader turns on, and turning it on means you share yours too.</strong>
+Off until the reader switches it on. Switched on, the reader gets the slip places many readers
+share, and their own slips are added to the pool in return; switched off, nothing of theirs is
+sent and they see only their own. Still to settle when it is built: what is sent (stripped of
+who sent it), and where the pool lives, which is the same online store the teacher link needs.
+After the Study Quran demo.</p>
+<h3>⑧ Does the question the Mistake pen asks fit on the iPad page, in English and in Arabic? · <strong>answered</strong></h3>
+<p>The pen&#39;s question (&quot;What went wrong in …?&quot;, with the harakat signs, the whole word and &quot;Went
+into another verse…&quot;) has only been looked at on a phone-sized picture, in English. The pitch is
+shown on the iPad app, where the question sits beside the word on a page held upright or on two
+pages side by side, and the Arabic wording reads right to left. Nobody has yet seen it there.
+<strong>What would answer it:</strong> a walk of the real iPad app, upright and sideways, in English and in
+Arabic, tapping a word near each edge of the page: the question stays beside the word, every
+button can be reached, and nothing covers the verse it asks about. Each fault found gets its fix
+and its test, and a line in the walk checklist.</p>
+<p><strong>Answered 2026-10-13, by that walk.</strong> On the 13-inch iPad and the iPad mini, upright and on its
+side, in English and in Arabic, a word was tapped near each corner and the middle of every page in
+sight. Each time the question stood just below or just above the word without covering it, all of
+it on the screen, with every button free to press. One fault was found and fixed: on two pages
+side by side, the first and last words of each line sit under the strip that turns the page at
+the book&#39;s outer edge, and the pen asked nothing there. The strip now steps aside for the Mistake
+pen, as it already did for the sign and word pens (PLAN item 106). On the iPad mini on its side
+the page opens bigger than the screen, so its last lines are reached by dragging the page up; the
+pen leaves that drag alone, and a browser test at that size drags to the foot and taps the last
+line. A script repeats the walk, and the walk checklist has a line for each.</p>
+<h3>⑨ On a phone, does the Mistake pen&#39;s question stay off the word it asks about, with every choice in reach? · <strong>fixed</strong></h3>
+<p>Walking the demo on a phone (2026-10-16) found three faults in the same question. Upright, a long
+word&#39;s question stacked one choice to a row and stood the whole screen tall: it covered the word
+it asked about, two choices ran off the foot of the screen, and two more sat under the look-alike
+buttons. On its side with a note open, the page has only a strip of room left, and the question
+hung from the top of the screen over half the tapped word&#39;s line. And a choice picked by keyboard
+filled in solid, so its own label could not be read.</p>
+<p><strong>Fixed 2026-10-16.</strong> When the question fits neither under nor over its word, it now becomes a
+strip at the bottom or top of the screen, its choices in one row that scrolls sideways. When even
+that strip would cover the word, it takes the side with more room and shrinks to it, scrolling
+inside. It stands over the look-alike buttons, and under a panel that dims the page. A focused
+choice is ringed instead of filled. Two phone tests hold this, upright and on its side at two
+heights, and the walk script now measures the word&#39;s own edges and scrolls each choice into view
+before it calls one cut off.</p>
+<hr>
+<h3>⑩ Should the Mistake pen ask what <em>kind</em> of mistake it was, beyond the word, its harakat or a hop? · <strong>open</strong></h3>
+<p><strong>Asked by the owner, 2026-11-12</strong> (a comment on the front page&#39;s picture of the pen): &quot;the
+mistake might not be a hop … it might be getting the harakah wrong, it might be mispronouncing
+the letter (makharij), it might be getting the tajweed rule wrong (not doing idgham, etc)&quot;.
+The question should start with a choice of kind, and then ask the detail that kind needs.</p>
+<p><strong>What it changes for a hafiz:</strong> today a slip in how a letter is said, or a rule of tajweed
+left out, has no place to go, so it gets marked as &quot;the word&quot; and the record cannot tell a
+forgotten word from a mispronounced one. A teacher reviewing the record, and the hafiz
+revising it, need to know which it was, because each is fixed a different way.</p>
+<p><strong>What the app does today:</strong> a tap under the Mistake pen asks one question with three
+answers: one of the word&#39;s harakat (pick the sign), the whole word, or going on into another
+verse.</p>
+<p><strong>What would answer it:</strong> build the kind-first question two or three ways (for example, a row
+of kinds that opens the detail underneath, against today&#39;s single question with more answers
+added), with makharij naming the letter and tajweed naming the rule, and let the owner choose
+by using them. The losing shapes stay as a setting. The kinds and rule names need a list we
+own; the rule names in our tajweed colouring are the place to start.</p>
+<h2>A rough plan, in order — not yet costed</h2>
+<p>An implementer would likely proceed in these phases. Ordered by dependency, not committed to
+dates; each phase is useful shipped alone.</p>
+<ol>
+<li><strong>Settle the stance (a decision, not code).</strong> Answer open questions ① and ② at least
+provisionally, because they decide whether the store needs an export path and how strict the
+privacy gate is. Register the feature and open the export/share decision (see below).</li>
+<li><strong>Capture, corpus-only.</strong> The pure confusion model and its IndexedDB store, the privacy
+gate, the <code>since</code> stamp and daily prune — all cloned from revision-record. The one-tap
+<em>«التبستُ هنا»</em> control on the selection, and the capture sheet drawing candidates straight
+from the existing resemblance edges with the <code>twin</code>-first ranking. Jumper fallback for
+empty-candidate ayahs. This is a whole, useful feature on its own: slips get recorded.</li>
+<li><strong>The warning at the point of risk, and the review list.</strong> Wire the at-selection warning
+chip in the app shell, reusing the verse-diff for the compare-hop; build the review list
+with jump-to-either-end and the hit-count sort. This is where capture starts paying back —
+arguably the real v1.</li>
+<li><strong>The personal confusion map.</strong> The picture, a near-clone of the revision map, coloured by
+slip clusters. Highest polish, lowest urgency.</li>
+<li><strong>(Gated on question ③) The opening-word / rasm similarity signal.</strong> Only if phase-2
+validation shows corpus-only candidates come up empty too often. New ETL or runtime work to
+give candidates for un-curated ayahs.</li>
+<li><strong>(Gated on question ② saying yes) Export / teacher-share.</strong> Only if the decision goes that
+way, and built as the deliberate, gated act the privacy stance demands.</li>
+</ol>
+<h2>Where a row would go (recommendation only — nothing edited here)</h2>
+<ul>
+<li><strong><code>docs/map.json</code></strong> — a new <code>features</code> row, <code>confusion-points</code>, layer <code>L1 core</code>, pointing at
+the new pure module, its store, the ranking, and the read surfaces, in the same shape as the
+<code>revision-record</code> row.</li>
+<li><strong><code>docs/issues.json</code></strong> — the seven open questions above become rows: ①, ②, ⑤, ⑥ and ⑦ as
+<code>question</code> severity (owner likely <code>user</code>), ③ as a validation-ledger-linked <code>risk</code>, ④ as a
+<code>question</code>. Two of them, ② and ⑥, are the kind that want a full drawn decision, not just a
+row; ⑦ is heavier still and is flagged as the project&#39;s sharpest privacy question to date.</li>
+<li><strong><code>docs/decisions.json</code></strong> — open question ② (does a confusion map leave the device?) is a
+genuine either/or with a privacy cost and is the one that wants a full decision record. Note
+the gate&#39;s requirement: an <em>open</em> decision row must carry both a published <code>artifact</code> page and
+a checked-in <code>page</code>, drawn on a real mus&#39;haf, or the decisions gate fails — so opening this row
+means producing that options page, not just adding a line.</li>
+<li><strong><code>docs/use-cases.json</code></strong> — a new hafiz case, roughly <em>&quot;I keep slipping from this ayah into
+that one — let me record it so the app warns me next time,&quot;</em> which is the personal companion to
+the existing <code>hop-to-something-that-resembles-it</code> case.</content></li>
+</ul>
+
+</main>
+</body>
+</html>

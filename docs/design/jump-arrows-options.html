@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Should the saved arrows stay on the page?</title>
+<meta name="description" content="Should the saved arrows stay on the page, or show only when you ask?">
+<!-- Built by scripts/build-design-note.mjs from design/jump-arrows-options.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; --hafiz: #fff3c4; --flow: #4b5563; --marks: #b4690e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.8rem; }
+a { color: var(--link); }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.callout + .callout, p + .callout, table + .callout { margin-top: 14px; }
+details.callout > summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
+.callout.important, .callout.warning { background: var(--hafiz); border-left-color: var(--marks); }
+img { max-width: 100%; height: auto; }
+pre { overflow-x: auto; max-width: 100%; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+thead:not(:has(th:not(:empty))) { display: none; }
+tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 560px !important; height: auto; }
+.diagram svg .flowchart-link.edge-pattern-solid { stroke: var(--flow) !important; stroke-dasharray: 8 5 !important; animation: note-flow 0.9s linear infinite; }
+.diagram svg .flowchart-link.edge-thickness-thick { stroke: var(--marks) !important; stroke-width: 3.5px !important; }
+.diagram svg .flowchart-link.edge-pattern-dotted { stroke-dasharray: 2 6 !important; stroke-linecap: round; animation: none; }
+@keyframes note-flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .diagram svg .flowchart-link { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Should the saved arrows stay on the page, or show only when you ask?</h1>
+<p><em>Decided 2026-10-03 by the owner: <strong>A</strong>, the arrows stay, faint, and B is kept as a setting (&quot;Saved jump arrows&quot; in the info panel) for a reader who wants a clean page. This is question 4 of <a href="confusion-jumps.html#4--does-the-arrow-stay-on-the-page-or-only-show-when-you-ask">the wavy arrow for the places your memory jumps</a>. This page holds what building both taught us.</em></p>
+<aside class="callout success"><p class="callout-title">Decided</p>
+
+<p><strong>A by default, B as a setting.</strong> Every device starts with the arrows on the page, faint. Picking &quot;Only when you ask&quot; in the info panel switches that device to B, and it is remembered. Findings 3 and 4 below (small labels, labels near the edge) and finding 1 (on a phone, B&#39;s list covering its own arrow) were all fixed the same day; see <em>What changed after the choice?</em></p>
+</aside>
+
+<aside class="callout tip"><p class="callout-title">Recommended</p>
+
+<p><strong>A: the arrows stay on the page, faint.</strong> The arrow is the only thing that shows <em>where</em> in the verse your memory left it, and on a phone the list that B relies on can open right over the arrow it is meant to reveal. Two things are worth fixing whichever way you choose (below): the labels are small, and near the edge of the page they land on letters.</p>
+</aside>
+
+<p><strong>2 options</strong>, both recorded on page 9 of a phone, with four made-up jumps. <strong>4 things came up while building</strong> that no list made beforehand had in it; see <em>What did building them teach us?</em></p>
+<hr>
+<h2>A few words, defined once</h2>
+<ul>
+<li><strong>Verse</strong>: one ayah, with its number in the round marker at its end.</li>
+<li><strong>Jump</strong>: a place where your recitation left one verse and carried on in another that looks like it. The Jump tool (key J) marks one.</li>
+<li><strong>The arrow</strong>: a short wavy red line under the word where you left the verse, ending in a small label for each verse you went to (&quot;7:161 ×3&quot; means three times). A &quot;?&quot; label means a jump you have not said the destination of yet. A greyed arrow is one you marked as beaten.</li>
+<li><strong>The mark</strong>: the small red count under the verse number. Tapping it lists the verse&#39;s jumps.</li>
+<li><strong>The four jumps in the pictures</strong> are made up for this page: 2:58 to 7:161 (three times) and to 2:35; 2:59 to a verse not named yet; 2:60 to 7:160, marked beaten.</li>
+</ul>
+<h2>What changes for a hafiz?</h2>
+<aside class="callout important"><p class="callout-title">For a hafiz mid-revision</p>
+
+<p><strong>The mark says <em>that</em> you slip in a verse; the arrow says <em>where</em>.</strong> With A, you see the exact word before you reach it, which is the moment the warning helps. But you also see it while testing yourself, when a hint is the last thing you want. With B, the page is clean while you recite, and you see where you slip only once you stop and tap. That is after the slip, not before it.</p>
+</aside>
+
+<h2>How does each one behave? — 2 options</h2>
+<p><strong>Watch the two side by side first.</strong> The grey circle is a finger, and the numbered label at the top says what is happening.</p>
+<p><img src="jump-arrows-options/clips.gif" alt="A and B playing side by side: the same tap on 2:58's mark, then closing the list"></p>
+<p>Both clips are the real app on a phone. A short script seeds the four jumps (<a href="jump-arrows-options/mocks/seed-jumps.js">seed-jumps.js</a>), and <a href="jump-arrows-options/mocks/record.sh">record.sh</a> records them again.</p>
+<h3>A — The arrows stay, faint <em>(recommended)</em></h3>
+<p>Every saved arrow is drawn at about half strength whenever the page is open. Hovering or focusing one brings it to full strength. Tapping its label opens that verse&#39;s list.</p>
+<p><img src="jump-arrows-options/clip-a.gif" alt="A: the arrows are on the page; tap the mark, the list opens; close it, the arrows are still there"></p>
+<details class="callout example"><summary>A, step by step, and on a computer: 2 pictures</summary>
+
+<p><img src="jump-arrows-options/clip-a-strip.png" alt="A in four stills: the page with its arrows, before the tap, the list, closed with the arrows still there"></p>
+<p><strong>The right-hand page of a two-page spread on a computer</strong></p>
+<p><img src="jump-arrows-options/computer-stays.png" alt="A on a computer: page 9 with the faint arrows under 2:58, 2:59 and 2:60"></p>
+</details>
+
+<h3>B — Only when you ask</h3>
+<p>No arrows on the page. A verse&#39;s arrow shows while its list is open, and every arrow shows while the Jump tool is on. Closing the list or putting the tool down hides them again. The red mark under the verse number still warns you either way.</p>
+<p><img src="jump-arrows-options/clip-b.gif" alt="B: no arrows; tap the mark, the list opens and 2:58's arrow appears; close it, the arrow goes"></p>
+<details class="callout example"><summary>B, step by step, on a computer, and the list covering its own arrow: 3 pictures</summary>
+
+<p><img src="jump-arrows-options/clip-b-strip.png" alt="B in four stills: the page with no arrows, before the tap, the list with the arrow showing above it, closed and gone"></p>
+<p><strong>On a computer: the list opens beside the verse, and the arrow shows next to it</strong></p>
+<p><img src="jump-arrows-options/computer-asked-list.png" alt="B on a computer: the list for 2:58 open in the middle of the spread, the arrow visible above it"></p>
+<p><strong>On a phone, when the verse sits lower on the screen: the list opens above the mark and covers the very arrow it revealed</strong></p>
+<p><img src="jump-arrows-options/phone-asked-covered.png" alt="B on a phone: the list for 2:58 fills the top of the screen, over the line where the arrow is"></p>
+</details>
+
+<h2>What did building them teach us? — 4 things</h2>
+<ol>
+<li><strong>On a phone, B&#39;s list can hide its own arrow.</strong> The list opens below the mark when the mark is high on the screen, and above it otherwise. The arrow is under the verse&#39;s first line, which is above the mark. So whenever the list opens upwards it covers the arrow it was opened to show. In the recording the verse sat high and it worked; with the install notice pushing the page down, it did not (last folded picture under B). On a computer the list opens beside the verse and this never happens.</li>
+<li><strong>The arrow lives in the narrow gap between two lines</strong>, so its wave crosses the harakat of the line below. Faint, it reads as a pencil mark; at full strength it competes with the signs.</li>
+<li><strong>The labels are small.</strong> At normal size they come out about 6–7 points tall on a phone, and about the same on a computer spread. They were enlarged once during the build. Any larger and they cover more letters.</li>
+<li><strong>Near the left edge of the page the labels have nowhere to go.</strong> The arrow runs leftwards from the word. When the word is close to the edge (2:60 here), the labels drop under the arrow and sit on the next line&#39;s letters.</li>
+</ol>
+<h2>What changed after the choice?</h2>
+<p>Findings 3 and 4, fixed on 2026-10-03, because with A the labels are always on the page, and finding 1, so that B works on a phone too:</p>
+<ul>
+<li><p><strong>Bigger, and bare.</strong> A label is now about 9 points on a phone instead of 6–7. It no longer stands on a filled pill, which hid the harakat beneath it; the letters of the label get a thin edge of paper instead, so they stay readable where they cross a stroke. The labels are nearly full strength, and the wave stays faint.</p>
+</li>
+<li><p><strong>In the gap.</strong> The arrow and its labels sit in the middle of the white gap between the two lines, not on top of the next line&#39;s harakat.</p>
+</li>
+<li><p><strong>Near the edge, a shorter arrow.</strong> When the word is close to the left edge, the arrow is cut shorter so its labels still fit beside it on the same line. 2:60&#39;s &quot;7:160&quot; now ends its own arrow instead of dropping onto the line below. If even a short arrow leaves no room, the labels go behind the arrow&#39;s start.</p>
+</li>
+<li><p><strong>The list stands clear of its arrow.</strong> When a verse&#39;s mark is low on the screen, the list now opens above the whole verse, not just above the mark. When the verse starts at the top of the screen and there is no room over it, the list opens below the mark instead and scrolls inside itself. Either way the lines that hold the arrow stay in sight.</p>
+</li>
+</ul>
+<p><img src="jump-arrows-options/list-clear-of-arrow.png" alt="On a phone, with the list only when you ask: the list for 2:58 opens above the verse, and the arrow with its 2:35 and 7:161 ×3 labels shows below it"></p>
+<p><img src="jump-arrows-options/labels-after-fix.png" alt="The labels after the fix, on a phone: 2:58's two labels in the gap under its first line, and 2:60's label at the left edge beside its arrow"></p>
+<h2>What does each option cost? — side by side</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th><strong>A — stays, faint</strong> <em>(recommended)</em></th>
+<th><strong>B — only when you ask</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Pros</strong></td>
+<td>Shows where you slip before you reach it. What the owner described. Tapping a label is one more way into the list.</td>
+<td>The page is clean while you recite. The mark still warns. With the Jump tool on, every arrow shows at once: a &quot;show me my jumps&quot; view for free.</td>
+</tr>
+<tr>
+<td><strong>Cons</strong></td>
+<td>A page with many jumps gets busy, and you see the hint while testing yourself. The faint wave sits over the next line&#39;s harakat.</td>
+<td>You only learn <em>where</em> after you tap, which is usually after the slip. On a phone the list can cover the arrow it reveals (finding 1).</td>
+</tr>
+<tr>
+<td><strong>Implications</strong></td>
+<td>A &quot;hide my marks while I test myself&quot; switch may be wanted later; it would be one setting, not a redesign. Findings 3 and 4 have to be solved, because the labels are always visible.</td>
+<td>The phone list would need to open below the verse&#39;s first line, or move aside, before B is usable on a phone. The labels matter less, because they show only on request.</td>
+</tr>
+</tbody></table></div>
+<h2>What else could be considered?</h2>
+<ul>
+<li><strong>C: stays until beaten, then gone</strong> (from the design). Not built: it is A with one rule added, and A has to be right first. It can follow once beaten arrows have been lived with as grey.</li>
+<li><strong>A with a switch to hide all marks while testing yourself.</strong> This is A plus the &quot;hide&quot; setting in A&#39;s implications. It is worth building only if A turns out busy in real revision.</li>
+</ul>
+<h2>What would change the answer?</h2>
+<ul>
+<li>If a real revision with A on a page with five or more jumps feels like a page of hints, then B, or A with the hide switch.</li>
+<li>If the labels cannot be made readable without covering letters (findings 3 and 4), the arrow could become only the wave, with no labels, and the list does the naming.</li>
+</ul>
+<h2>What this is not settling</h2>
+<ul>
+<li>What the arrow looks like (its colour, wave and head). That was settled in <a href="confusion-jumps.html">the design</a>.</li>
+<li>A place to see dismissed jumps. Built the same day: a folded &quot;Dismissed&quot; group in the page map&#39;s list of jumps, each with Bring back.</li>
+</ul>
+
+</main>
+</body>
+</html>
