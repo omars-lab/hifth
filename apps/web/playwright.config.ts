@@ -318,7 +318,7 @@ export default defineConfig({
           // And `open-link`: a link that opens a panel, and the line that says
           // a link points nowhere, which a reader meets from another app.
           name: "desktop-firefox",
-          testMatch: /(pencil|spread-fit|edge-peel|lazy-tools|lookalike-compare-view|tajweed-key|highlight|mark-tools|undo-redo|eraser|slider-arrows|word-stack|lookalikes-in-drawer|drawer-tools|tool-help|settings-drawer|drawer-marks|drawer-glow|left-off-look|full-screen-tools|reading-bars|bookmark-pull|pen-guide|record-days|app-pages|landing-pages|carry-marks|mistakes|share-menu-fresh|wide-screen-later|slider-back|new-layout|page-stopped|report-problem|account|open-link|axe-more)\.spec\.ts/,
+          testMatch: /(pencil|spread-fit|edge-peel|lazy-tools|lookalike-compare-view|tajweed-key|highlight|mark-tools|undo-redo|eraser|slider-arrows|word-stack|lookalikes-in-drawer|drawer-tools|tool-help|settings-drawer|drawer-marks|drawer-glow|left-off-look|full-screen-tools|reading-bars|bookmark-pull|pen-guide|record-days|app-pages|landing-pages|carry-marks|mistakes|share-menu-fresh|wide-screen-later|slider-back|new-layout|page-stopped|report-problem|account|open-link|axe-more|returning-reader)\.spec\.ts/,
           use: {
             browserName: "firefox",
             viewport: { width: 1440, height: 900 },
@@ -341,7 +341,7 @@ export default defineConfig({
         {
           name: "iphone",
           use: { ...devices["iPhone 13"] },
-          testIgnore: /(golden|ipad|shots|desktop|pen-homes|edge-peel|spread-fit|detent-live|pagebar-detents|pagebar-fisheye|(?<!scoped-)notes|mistakes|undo-redo|eraser|sign-tools|lazy-tools|pitch|drive-video|drive-touch|drive-device|card-foot|word-stack|lookalikes-in-drawer|tool-help|settings-drawer|drawer-marks|drawer-glow|left-off-look|full-screen-tools|reading-bars|new-layout)\.spec\.ts/,
+          testIgnore: /(golden|ipad|returning-reader|shots|desktop|pen-homes|edge-peel|spread-fit|detent-live|pagebar-detents|pagebar-fisheye|(?<!scoped-)notes|mistakes|undo-redo|eraser|sign-tools|lazy-tools|pitch|drive-video|drive-touch|drive-device|card-foot|word-stack|lookalikes-in-drawer|tool-help|settings-drawer|drawer-marks|drawer-glow|left-off-look|full-screen-tools|reading-bars|new-layout)\.spec\.ts/,
         },
         {
           name: "android",

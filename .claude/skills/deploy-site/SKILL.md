@@ -69,6 +69,11 @@ The lists live in `scripts/shipped.mjs`. A new kind of file has to be added ther
   - Cloudflare's test key for the spam check;
   - a `localhost` or `127.0.0.1` address;
   - the privacy page's "[contact address to come]" placeholder.
+- **A file called unchanging that keeps its address:** only the build's own scripts and styles,
+  directly under `read/assets/`, may be marked `immutable` in `_headers`; each gets a new name
+  when its content changes. Any other file so marked is refused: a data file keeps its address,
+  and a returning reader's browser would keep the old one (2026-12-22). The check reads
+  `_headers` the way Cloudflare does (`headersFor` in `scripts/shipped.mjs`).
 - **Missing pieces:** the front page, the privacy page, the "no page here" page, the app's page,
   and its service worker. Without the "no page here" page, Cloudflare answers every unknown
   address with the front page, so a mistyped link looks like it worked.
@@ -84,7 +89,16 @@ file really belongs on the site. If it does, say so in the commit.
 After the upload, `verify` fetches the live front page, the privacy page and the app, and checks
 that the app carries this commit (in its main script or a script that one loads). Then it asks
 for every development address (`live.mjs`, `DEV_PATHS`). Each must answer with an error, or with
-the same page as an address that cannot exist, never with content.
+the same page as an address that cannot exist, never with content. It also asks for the page
+index, and fails when browsers are told that file never changes.
+
+**For some hours after an upload, hifth.app can still serve old files** (seen 2026-12-22: 18 of
+20 old front pictures, sent with "keep four hours", while `verify` passed; backlog row
+`site-cache-holds-files-after-upload`). To tell an upload that did not take from a cache that
+has not let go, ask the upload's own address for the same file: `wrangler` prints it at the end
+of the upload, as `https://<8 letters>.<project>.pages.dev`. Compare files there with the code
+before writing that hifth.app "has" something, and say which address was looked at. Clearing
+the site's cache is a change to the live site, so it needs the owner's yes.
 
 **Try it before publishing** on Cloudflare's own local server, which behaves like the real host.
 This copy has no comment bar and no side bar. To look at the site or comment on it, use

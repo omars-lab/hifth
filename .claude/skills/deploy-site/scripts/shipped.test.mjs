@@ -43,7 +43,7 @@ function cleanFolder() {
     { path: "ar/sources.html", text: "<p>sources</p>" },
     { path: "support.html", text: "<p>support</p>" },
     { path: "ar/support.html", text: "<p>support</p>" },
-    { path: "_headers", text: "/read/assets/*\n  Cache-Control: immutable\n" },
+    { path: "_headers", text: "/read/assets/:file.js\n  Cache-Control: immutable\n" },
     { path: "read/index.html", text: '<script type="module" src="./assets/index-abc.js"></script>' },
     { path: "read/sw.js", text: "self.addEventListener('fetch', () => {})" },
     { path: "read/workbox-4e9e9954.js", text: "/* workbox */" },
@@ -384,3 +384,97 @@ test("the real privacy pages carry the marker while they say there are no accoun
     assert.match(accounts, /<p data-says="no-accounts">/, `${page}: the paragraph under Accounts has lost its marker; if it now says what an account stores, delete this test's page from the list`);
   }
 });
+
+// ---------------------------------------------------------------------------------------------
+// Which files a browser may keep without asking again (found 2026-12-22, after an upload).
+//
+// hifth.app told browsers that every file under the reader's assets folder never changes for a
+// year. That is true of the build's scripts and styles, which get a new name each build. It is
+// false of the data files (look-alike links, letter lines, marks, words, the page index, the
+// pages): each keeps its address when its content changes, and 373 of them changed in that
+// upload. A returning reader's browser kept answering from its own copy.
+
+/**
+ * A made-up header file, and what Cloudflare's own local server (wrangler pages dev) answered
+ * for it on 2026-12-22, read with curl -I. The release must read a header file the way the host
+ * does: rules joined with a comma, "! Name" dropping what earlier rules set, a star or a
+ * :placeholder in the middle of an address.
+ */
+const TRIAL_HEADERS = `/*
+  Cache-Control: no-transform
+
+/read/assets/*
+  Cache-Control: no-cache
+
+/read/assets/:file.js
+  X-Trial-Placeholder: js
+
+/read/assets/*.js
+  X-Trial-Splat: js
+
+/read/assets/*.css
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+  X-Trial-Detach: css
+
+/read/assets/pages/*
+  Cache-Control: public, max-age=86400, must-revalidate
+`;
+
+test("the release reads a header file the way Cloudflare's own server answered it", () => {
+  const cache = (path) => shipped.cacheControlFor(TRIAL_HEADERS, path);
+  assert.equal(cache("/read/assets/index-AbCd1234.js"), "no-transform, no-cache");
+  assert.equal(cache("/read/assets/index-AbCd1234.css"), "public, max-age=31536000, immutable");
+  assert.equal(cache("/read/assets/adj/hafs/1.json"), "no-transform, no-cache");
+  assert.equal(cache("/read/assets/manifest.json"), "no-transform, no-cache");
+  assert.equal(cache("/read/assets/pages/hafs/1.svg"), "no-transform, no-cache, public, max-age=86400, must-revalidate");
+  const script = shipped.headersFor(TRIAL_HEADERS, "/read/assets/index-AbCd1234.js");
+  assert.equal(script["x-trial-placeholder"], "js");
+  assert.equal(script["x-trial-splat"], "js");
+  // A placeholder stops at a slash; a star does not.
+  assert.equal(shipped.headersFor(TRIAL_HEADERS, "/read/assets/deeper/a.js")["x-trial-placeholder"], undefined);
+  assert.equal(shipped.headersFor(TRIAL_HEADERS, "/read/assets/deeper/a.js")["x-trial-splat"], "js");
+});
+
+test("a release that tells browsers a data file never changes is refused, once, with a count", () => {
+  const files = [
+    ...cleanFolder().filter((f) => f.path !== "_headers"),
+    { path: "_headers", text: "/read/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/read/icons/*\n  Cache-Control: public, max-age=31536000, immutable\n" },
+    { path: "read/assets/adj/hafs-kfqc/2.json", text: '{"made":"up"}' },
+  ];
+  const problems = refusals(files);
+  assert.deepEqual(paths(problems), ["_headers"]);
+  // The look-alike file, the page and the icon; never the build's own script and style.
+  assert.match(problems[0].why, /3 file\(s\)/);
+  assert.match(problems[0].why, /never change/);
+  assert.match(problems[0].why, /read\/assets\/adj\/hafs-kfqc\/2\.json/);
+});
+
+for (const [name, file, root] of [
+  ["hifth.app's", "apps/landing/_headers", "/read"],
+  ["the app's own copy of the", "apps/web/public/_headers", ""],
+]) {
+  test(`${name} header file calls only the build's scripts and styles unchanging`, () => {
+    const text = readFileSync(join(REPO_ROOT, file), "utf8");
+    const cache = (path) => shipped.cacheControlFor(text, root + path) ?? "";
+    const data = [
+      "/assets/adj/hafs-kfqc/2.json",
+      "/assets/letters/hafs-kfqc/1.json",
+      "/assets/marks/hafs-kfqc/1.json",
+      "/assets/words/hafs-kfqc/1.json",
+      "/assets/skins/hafs-kfqc/tajweed/2.json",
+      "/assets/manifest.json",
+    ];
+    for (const path of data) {
+      assert.doesNotMatch(cache(path), /immutable|max-age=[1-9]/, path);
+      assert.match(cache(path), /no-cache/, path);
+    }
+    for (const path of ["/assets/pages/hafs-kfqc/1.svg", "/icons/icon-192.png"]) {
+      assert.doesNotMatch(cache(path), /immutable|max-age=31536000/, path);
+    }
+    for (const path of ["/assets/index-AbCd1234.js", "/assets/index-AbCd1234.css"]) {
+      assert.match(cache(path), /max-age=31536000, immutable/, path);
+      assert.doesNotMatch(cache(path), /no-cache/, path);
+    }
+  });
+}

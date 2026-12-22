@@ -4,6 +4,8 @@ import { PACK_CACHE } from "./packs.js";
 import {
   letterShardUrl,
   loadLetterShard,
+  loadManifest,
+  manifestUrl,
   loadMarkShard,
   loadPageSvg,
   loadShard,
@@ -130,5 +132,37 @@ describe("packUrls", () => {
   it("brings the tools' data after the hops, so reading is never held up for it", () => {
     const urls = packUrls(EDITION, plan);
     expect(urls.indexOf(shardUrl(EDITION, 79))).toBeLessThan(urls.indexOf(wordShardUrl(EDITION, 582)));
+  });
+});
+
+/*
+ * Found 2026-12-22, after an upload of hifth.app. The site had told browsers that every data
+ * file never changes for a year, and a data file keeps its address when its content changes
+ * (373 letter files changed in that upload). A plain fetch is answered from the browser's own
+ * copy, so a returning reader kept the old file, and the offline worker's refresh could not
+ * get past it either. So a data file is asked for with "check with the server first"; the
+ * server answers "not changed" when it has not. A page of the print is left as it was: its
+ * content never changes, and it is the large file.
+ */
+describe("a data file is asked for past the browser's own copy", () => {
+  const cases: [string, string, () => Promise<unknown>][] = [
+    ["the page index", manifestUrl(), () => loadManifest()],
+    ["a surah's look-alike links", shardUrl(EDITION, 2), () => loadShard(EDITION, 2)],
+    ["a page's word boxes", wordShardUrl(EDITION, 7), () => loadWordShard(EDITION, 7)],
+    ["a page's marks", markShardUrl(EDITION, 7), () => loadMarkShard(EDITION, 7)],
+    ["a page's letter lines", letterShardUrl(EDITION, 7), () => loadLetterShard(EDITION, 7)],
+  ];
+  it.each(cases)("%s", async (_what, url, load) => {
+    const fetched = vi.fn(async () => new Response("{}"));
+    vi.stubGlobal("fetch", fetched);
+    await load().catch(() => undefined);
+    expect(fetched).toHaveBeenCalledWith(url, { cache: "no-cache" });
+  });
+
+  it("a page of the print is still asked for plainly", async () => {
+    const fetched = vi.fn(async () => new Response(SVG));
+    vi.stubGlobal("fetch", fetched);
+    await loadPageSvg(EDITION, 3);
+    expect(fetched).toHaveBeenCalledWith(pageUrl(EDITION, 3));
   });
 });

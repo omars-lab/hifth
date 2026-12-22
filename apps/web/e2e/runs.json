@@ -304,6 +304,10 @@
       "desktop-firefox",
       "iphone"
     ],
+    "returning-reader.spec.ts": [
+      "android",
+      "desktop-firefox"
+    ],
     "revision.spec.ts": [
       "android",
       "iphone"

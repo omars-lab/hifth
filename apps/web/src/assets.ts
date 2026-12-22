@@ -93,10 +93,25 @@ export function packUrls(edition: string, plan: PackPlan): string[] {
  *
  * It is also why offline works in a test with no service worker at all.
  */
-async function packedFetch(url: string): Promise<Response> {
+async function packedFetch(url: string, init?: RequestInit): Promise<Response> {
   const pinned = await packedResponse(url);
-  return pinned ?? (await fetch(url));
+  return pinned ?? (await (init ? fetch(url, init) : fetch(url)));
 }
+
+/**
+ * How a data file is asked for: check with the server before using the browser's own copy.
+ *
+ * A data file keeps its address when its content changes, so the browser's copy cannot be
+ * trusted to be the current one. The server answers "not changed" when it has not, which
+ * costs a round trip and no download. Until 2026-12-22 these were plain fetches, and hifth.app
+ * had told browsers each file never changes for a year: a returning reader kept the old file,
+ * and the offline worker's refresh was answered from that same copy. The site's header rule
+ * is fixed too, but only this reaches a browser that already holds a year-long copy.
+ *
+ * A page of the print is not asked this way: its content never changes, and it is the large
+ * file a reader waits on.
+ */
+const CHECK_FIRST: RequestInit = { cache: "no-cache" };
 
 /**
  * Fetch the manifest and expand it. The ETL writes the compact form (an
@@ -107,7 +122,7 @@ async function packedFetch(url: string): Promise<Response> {
  * rather than throwing.
  */
 export async function loadManifest(): Promise<AssetManifest> {
-  const res = await packedFetch(`${BASE}assets/manifest.json`);
+  const res = await packedFetch(`${BASE}assets/manifest.json`, CHECK_FIRST);
   if (!res.ok) throw new Error(`manifest fetch failed: ${res.status}`);
   const wire = (await res.json()) as WireManifest;
   return isCompactManifest(wire) ? expandManifest(wire) : wire;
@@ -130,7 +145,7 @@ export async function loadShard(
   edition: string,
   surah: number,
 ): Promise<AdjacencyShard | null> {
-  const res = await packedFetch(shardUrl(edition, surah));
+  const res = await packedFetch(shardUrl(edition, surah), CHECK_FIRST);
   if (!res.ok) return null; // no shard → no hops, not an error
   return (await res.json()) as AdjacencyShard;
 }
@@ -148,7 +163,7 @@ export async function loadShard(
  * The lens is an enhancement — it goes quiet rather than taking the page down.
  */
 async function json<T>(url: string): Promise<T | null> {
-  const res = await packedFetch(url);
+  const res = await packedFetch(url, CHECK_FIRST);
   if (!res.ok) return null;
   try {
     return (await res.json()) as T;
