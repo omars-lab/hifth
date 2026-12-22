@@ -5,9 +5,11 @@ import { ShareSheet } from "./ShareSheet";
 
 /**
  * Inside the Mac / iPad shell the page's own address is a private scheme
- * nobody else can open, and the page is not a secure context, so neither
- * `navigator.share` nor the clipboard exist. The share button must therefore
- * build the link from the public site and hand it to the shell's own sheet.
+ * nobody else can open. The share button must therefore build the link from
+ * the public site and hand it to the shell's own sheet, whatever the page
+ * itself could do. (The page there does have `navigator.share` and a
+ * clipboard, measured 2026-12-22; this test takes both away to prove the
+ * shell's sheet needs neither.)
  * Outside the shell nothing here changes.
  */
 
@@ -48,7 +50,7 @@ describe("ShareSheet in the native shell", () => {
     w.webkit = {
       messageHandlers: { hifth: { postMessage: (m) => sent.push(m) } },
     };
-    // No Web Share and no clipboard — exactly what a custom-scheme origin has.
+    // No Web Share and no clipboard: the shell's sheet must work without either.
     Object.defineProperty(navigator, "share", {
       value: undefined,
       configurable: true,

@@ -97,7 +97,7 @@ test("gate:params refuses a forgiving setting whose code starts refusing the who
 });
 
 test("gate:params refuses a failure mode that is neither refuse nor fall back", () => {
-  const r = check({ [DOC]: (t) => once(t, "(spec §8) | The whole link is refused | reject |", "(spec §8) | The whole link is refused | maybe |") });
+  const r = check({ [DOC]: (t) => once(t, "golden.spec.ts`) | The whole link is refused | reject |", "golden.spec.ts`) | The whole link is refused | maybe |") });
   refuses(r, '`skin` declares failure mode "maybe"');
 });
 

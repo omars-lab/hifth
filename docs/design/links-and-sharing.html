@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How does a link open the same place for someone else?</title>
+<meta name="description" content="How does a link open the same place for someone else?">
+<!-- Built by scripts/build-design-note.mjs from design/links-and-sharing.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; --hafiz: #fff3c4; --flow: #4b5563; --marks: #b4690e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.8rem; }
+a { color: var(--link); }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.callout + .callout, p + .callout, table + .callout { margin-top: 14px; }
+details.callout > summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
+.callout.important, .callout.warning { background: var(--hafiz); border-left-color: var(--marks); }
+img { max-width: 100%; height: auto; }
+pre { overflow-x: auto; max-width: 100%; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+thead:not(:has(th:not(:empty))) { display: none; }
+table:has(thead th:nth-child(5)) { min-width: 35rem; }
+table:has(thead th:nth-child(6)) { min-width: 42rem; }
+table:has(thead th:nth-child(7)) { min-width: 49rem; }
+tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 560px !important; height: auto; }
+.diagram svg .flowchart-link.edge-pattern-solid { stroke: var(--flow) !important; stroke-dasharray: 8 5 !important; animation: note-flow 0.9s linear infinite; }
+.diagram svg .flowchart-link.edge-thickness-thick { stroke: var(--marks) !important; stroke-width: 3.5px !important; }
+.diagram svg .flowchart-link.edge-pattern-dotted { stroke-dasharray: 2 6 !important; stroke-linecap: round; animation: none; }
+@keyframes note-flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .diagram svg .flowchart-link { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>How does a link open the same place for someone else?</h1>
+<p><em>Written 2026-12-22. It is the tenth and last of the feature design pages the owner asked for on 2026-12-21 (<a href="feature-design-pages.html">the list</a>): pictures of the feature, what it does, what feeds it, a sample of its data, and what a person must still check.</em></p>
+<p><em>This note is the record. Its page is <a href="links-and-sharing.html">links-and-sharing.html</a>, on the site at <a href="https://design.hifth.app/docs/design/links-and-sharing.html">https://design.hifth.app/docs/design/links-and-sharing.html</a>, rebuilt from this note by <code>scripts/build-design-note.mjs</code>. The pictures are retaken by <code>scripts/shoot-links.mjs</code>.</em></p>
+<aside class="callout tip"><p class="callout-title">Short version</p>
+
+<p><strong>A link is a place.</strong> It names a mus&#39;haf and a page, a verse or a passage. Opening it puts the reader on that place, with the verse chosen.</p>
+<p><strong>Share hands over a link and a few words.</strong> Never a picture, never the verse&#39;s words, never the sender&#39;s marks or notes.</p>
+<p><strong>Readers have this today on the website.</strong> hifth.app runs slightly older code than this page describes: its share sheet still offers &quot;Its roots&quot;. The next upload drops that choice. The old website address already runs the newer code.</p>
+<p><strong>Other apps can send Hifth a link, and ask it where it is.</strong> That half lives in the iPad, iPhone and Mac apps, which no reader has yet.</p>
+<p><strong>Sending your marks to a teacher is not built.</strong> It is a plan, and the front page says &quot;coming next&quot;.</p>
+<p><strong>What this page found:</strong> four gaps, each on the backlog. The one a reader would care about: a link copied from a verse&#39;s menu carries the look-alike verse the sender hopped from, and nothing says so (run in a browser).</p>
+</aside>
+
+
+<figure class="diagram"><svg id="note-diagram-0" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 649.5px;" viewBox="4 4 649.5 136" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#note-diagram-0{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#note-diagram-0 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#note-diagram-0 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#note-diagram-0 .error-icon{fill:#552222;}#note-diagram-0 .error-text{fill:#552222;stroke:#552222;}#note-diagram-0 .edge-thickness-normal{stroke-width:1px;}#note-diagram-0 .edge-thickness-thick{stroke-width:3.5px;}#note-diagram-0 .edge-pattern-solid{stroke-dasharray:0;}#note-diagram-0 .edge-thickness-invisible{stroke-width:0;fill:none;}#note-diagram-0 .edge-pattern-dashed{stroke-dasharray:3;}#note-diagram-0 .edge-pattern-dotted{stroke-dasharray:2;}#note-diagram-0 .marker{fill:#666;stroke:#666;}#note-diagram-0 .marker.cross{stroke:#666;}#note-diagram-0 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#note-diagram-0 p{margin:0;}#note-diagram-0 .label{font-family:ui-sans-serif,system-ui,sans-serif;color:#000000;}#note-diagram-0 .cluster-label text{fill:#333;}#note-diagram-0 .cluster-label span{color:#333;}#note-diagram-0 .cluster-label span p{background-color:transparent;}#note-diagram-0 .label text,#note-diagram-0 span{fill:#000000;color:#000000;}#note-diagram-0 .node rect,#note-diagram-0 .node circle,#note-diagram-0 .node ellipse,#note-diagram-0 .node polygon,#note-diagram-0 .node path{fill:#eee;stroke:#999;stroke-width:1px;}#note-diagram-0 .rough-node .label text,#note-diagram-0 .node .label text,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-anchor:middle;}#note-diagram-0 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#note-diagram-0 .rough-node .label,#note-diagram-0 .node .label,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-align:center;}#note-diagram-0 .node.clickable{cursor:pointer;}#note-diagram-0 .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}#note-diagram-0 .arrowheadPath{fill:#333333;}#note-diagram-0 .edgePaths .path{stroke:#666;stroke-width:1px;}#note-diagram-0 .flowchart-link{stroke:#666;fill:none;}#note-diagram-0 .edgeLabel{background-color:white;text-align:center;}#note-diagram-0 .edgeLabel p{background-color:white;}#note-diagram-0 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#note-diagram-0 .cluster rect{fill:hsl(0, 0%, 98.9%);stroke:#707070;stroke-width:1px;}#note-diagram-0 .cluster text{fill:#333;}#note-diagram-0 .cluster span{color:#333;}#note-diagram-0 .node .collapsed-indicator{fill:#707070;stroke:none;opacity:0.6;}#note-diagram-0 .node .collapsed-separator{stroke:#707070;stroke-width:0.7px;}#note-diagram-0 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#note-diagram-0 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#note-diagram-0 rect.text{fill:none;stroke-width:0;}#note-diagram-0 .icon-shape,#note-diagram-0 .image-shape{background-color:white;text-align:center;}#note-diagram-0 .icon-shape p,#note-diagram-0 .image-shape p{background-color:white;padding:2px;}#note-diagram-0 .icon-shape .label rect,#note-diagram-0 .image-shape .label rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.1em;}#note-diagram-0 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#note-diagram-0 .node .neo-node{stroke:#999;}#note-diagram-0 [data-look="neo"].node rect,#note-diagram-0 [data-look="neo"].cluster rect,#note-diagram-0 [data-look="neo"].node polygon{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].swimlane.cluster rect{filter:none;}#note-diagram-0 [data-look="neo"].node path{stroke:url(#note-diagram-0-gradient);stroke-width:1px;}#note-diagram-0 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#note-diagram-0 [data-look="neo"].node circle{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node circle .state-start{fill:#000000;}#note-diagram-0 [data-look="neo"].icon-shape .icon{fill:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}</style><g><marker id="note-diagram-0_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="note-diagram-0_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.2" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M173.6,72L209.6,72" id="note-diagram-0-L_view_link_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_view_link_0" data-points="W3sieCI6MTczLjY1NjI1LCJ5Ijo3Mn0seyJ4IjoyMTMuNjU2MjUsInkiOjcyfV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M425.6,72L461.6,72" id="note-diagram-0-L_link_same_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_link_same_0" data-points="W3sieCI6NDI1LjY1NjI1LCJ5Ijo3Mn0seyJ4Ijo0NjUuNjU2MjUsInkiOjcyfV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"></g><g class="nodes"><g class="node default" id="note-diagram-0-flowchart-view-0" data-look="neo" transform="translate(92.8, 72)"><rect class="basic label-container" style="" x="-80.8" y="-48" width="161.6" height="96"></rect><g class="label" style="" transform="translate(-64.8, -36)"><rect></rect><foreignObject width="129.6" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>What is on screen<br>a page, a verse<br>or a passage</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-link-1" data-look="neo" transform="translate(319.6, 72)"><rect class="basic label-container" style="" x="-106" y="-60" width="212" height="120"></rect><g class="label" style="" transform="translate(-90, -48)"><rect></rect><foreignObject width="180" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>A link<br>the mus'haf and the place<br>shared or copied</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-same-2" data-look="neo" transform="translate(555.6, 72)"><rect class="basic label-container" style="" x="-89.9" y="-48" width="179.9" height="96"></rect><g class="label" style="" transform="translate(-73.9, -36)"><rect></rect><foreignObject width="147.9" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>The same place<br>for whoever opens it<br>the verse chosen</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="note-diagram-0-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="note-diagram-0-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="note-diagram-0-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<h2>What do the words on this page mean?</h2>
+<ul>
+<li><strong>Mus&#39;haf:</strong> a printed copy of the Qur&#39;an, page for page. The app draws its pages.</li>
+<li><strong>Hafiz:</strong> someone who has memorised the Qur&#39;an and keeps it by revising.</li>
+<li><strong>Look-alikes (mutashabihat):</strong> verses that read almost the same. The app lists them for a verse and jumps between them.</li>
+<li><strong>A hop, a trail:</strong> a jump from a verse to one of its look-alikes is a hop. The hops made in one sitting are the trail.</li>
+<li><strong>Website link:</strong> a link any browser opens.</li>
+<li><strong>App link:</strong> a link that starts with the app&#39;s own name, <code>hifth:</code>. Only a device with the app can open it.</li>
+<li><strong>The link contract:</strong> one file that lists every form an app link may take, with examples. The apps and the tests are held to it.</li>
+</ul>
+<h2>What changes for a hafiz?</h2>
+<aside class="callout important"><p class="callout-title">For a hafiz mid-revision</p>
+
+<p><strong>Sending a place takes one press.</strong> A hafiz who slips between two look-alike verses can send a friend or a teacher the exact verse, with its look-alikes showing when it opens.</p>
+<p><strong>A link never tells on them.</strong> It carries where they were. It does not carry their mistakes, notes, bookmarks or the record of what they revised.</p>
+<p><strong>One thing it can carry without saying:</strong> the look-alike verses they hopped through to get there (question ①).</p>
+<p><strong>What it does not do yet:</strong> send their marks to a teacher. Nothing built does that.</p>
+</aside>
+
+<h2>What does a reader have today?</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>What it has</th>
+<th>Who has it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The website, hifth.app</td>
+<td>links for every place, and the share sheet, from slightly older code: the sheet still offers &quot;Its roots&quot;</td>
+<td>every reader</td>
+</tr>
+<tr>
+<td>The old website address</td>
+<td>newer code, under a &quot;Hifth has moved&quot; card: its sheet offers two choices, no roots (seen 2026-12-22). It still gets a copy on each merge</td>
+<td>anyone who opens an old link</td>
+</tr>
+<tr>
+<td>Today&#39;s code on hifth.app</td>
+<td>the same two choices</td>
+<td>nobody until the next upload, which waits on the owner&#39;s yes</td>
+</tr>
+<tr>
+<td>The iPad, iPhone and Mac apps</td>
+<td>the same, plus Apple&#39;s own share window, app links, and answers to other apps</td>
+<td>nobody: no build has been uploaded (<a href="the-apps.html">the apps page</a>)</td>
+</tr>
+</tbody></table></div>
+<h2>What does it look like?</h2>
+<p>The pictures are a test browser at a phone&#39;s width, taken on 2026-12-22. They are not a phone. The first is the live website. The rest are today&#39;s code served on this laptop, so the address in the preview card is the laptop&#39;s own; on hifth.app it reads hifth.app.</p>
+<p><img src="links-and-sharing/share-today.jpg" alt="The live website on a phone: a verse washed in orange, and below it a sheet titled "Share this ayah as a link" with a preview card, three choices (The ayah as it is, Its look-alikes, Its roots) and two buttons, Website link and App link."></p>
+<p><em>What a reader has today, on hifth.app. Three choices for what the link opens with.</em></p>
+<p><img src="links-and-sharing/share-next.jpg" alt="The same sheet from today's code: two choices, The ayah as it is and Its look-alikes."></p>
+<p><em>Today&#39;s code. The roots choice is gone, because the &quot;same root&quot; panel is off until its table is checked.</em></p>
+<p><img src="links-and-sharing/arrive-lookalikes.jpg" alt="A verse with a list under it titled "Similar in this surah", showing two look-alike verses and where each differs."></p>
+<p><em>What the receiver sees when the sender picked &quot;Its look-alikes&quot;: the verse chosen and its look-alikes already open.</em></p>
+<p><img src="links-and-sharing/trail.jpg" alt="The share sheet after a hop: its title reads "Share the trail as a link" and the address in the preview ends with the verse the hop came from."></p>
+<p><em>After a hop between look-alikes, the Share button says &quot;trail&quot;, and the link carries the verse the hop came from.</em></p>
+<p><img src="links-and-sharing/nowhere.jpg" alt="A page of the mus'haf with one line above it: "This link does not point to a page or verse", and a Hide button."></p>
+<p><em>A link to a verse that does not exist. The app says so in one line and opens its usual page.</em></p>
+<h2>What can a link say?</h2>
+<p>A link is the site&#39;s address, then the mus&#39;haf&#39;s short name, then the place. A few extras can follow.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>The link names</th>
+<th>Written as</th>
+<th>Kept as the reader moves on?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A page</td>
+<td><code>p45</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>A verse</td>
+<td><code>2:255</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>A passage inside one surah</td>
+<td><code>2:47-2:48</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>The verse the last hop came from, and the hops before it</td>
+<td><code>via</code>, <code>trail</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>The colour of the desk under the page, when it is not the usual one</td>
+<td><code>field</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>A panel to open on arrival (11 of them: the look-alikes, the info panel, the revision record and others)</td>
+<td><code>open</code></td>
+<td>no: read once</td>
+</tr>
+<tr>
+<td>A tool in hand on arrival (9 of them)</td>
+<td><code>tool</code></td>
+<td>no: read once</td>
+</tr>
+<tr>
+<td>One page or two on a wide screen</td>
+<td><code>view</code></td>
+<td>no: read once</td>
+</tr>
+<tr>
+<td>Words inside the verse to mark on arrival</td>
+<td><code>w</code></td>
+<td>no: read once</td>
+</tr>
+</tbody></table></div>
+<p>A link holds nothing else of the reader&#39;s. There is no place in it for marks, notes, bookmarks, mistakes or zoom. Share never writes the app&#39;s language into a link; a link written by hand can ask for one, before the <code>#</code>.</p>
+<aside class="callout warning"><p class="callout-title">These lines show the shape only. They are written by hand.</p>
+
+
+</aside>
+
+<pre><code class="language-text">https://hifth.app/read/#/hafs-kfqc/2:255
+https://hifth.app/read/#/hafs-kfqc/2:47-2:48
+https://hifth.app/read/#/hafs-kfqc/2:48?open=lookalikes
+https://hifth.app/read/#/hafs-kfqc/2:123?via=2:48
+hifth:///hafs-kfqc/2:255
+</code></pre>
+<p>The part after the <code>#</code> stays in the browser. A browser does not send it to the site (<a href="https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Fragment">MDN on the part after the <code>#</code></a>), so hifth.app&#39;s server is asked for the reader page, not for a verse.</p>
+<p><strong>A link that cannot be read</strong> changes nothing and shows one line saying so (the fifth picture). A reader mid-sitting stays on their page; a fresh opening lands on the app&#39;s usual page. Run in a browser on 2026-12-22 for three kinds: a place that is no place, a verse past the end of its surah, and a bad value for a key that must be exact. A link that names a mus&#39;haf the app does not have opens the same place in the one it has, and the address is rewritten to match (run in a browser on 2026-12-22). In the apps, the link contract says such a plain link is ignored; not run.</p>
+<p><strong>One key is read and then ignored.</strong> A link can carry a key for the tajweed colours. The link reader checks it and the app does nothing with it. A note in the code gives the reason: the colours are chosen afresh each sitting, so that they cannot arrive by someone else&#39;s shared link. Run in a browser on 2026-12-22: the colours stayed off and the key left the address. Three records still say the key works (question ③).</p>
+<h2>What does Share hand over?</h2>
+<p>Three things: the link, the title &quot;Hifth&quot;, and one short phrase: &quot;An ayah&quot;, &quot;A passage&quot; or &quot;A mutashabihat trail&quot;. The phrase is in the sender&#39;s app language. Sharing from a page&#39;s corner hands over the place&#39;s name in place of the phrase.</p>
+<p>The sheet asks one question first: what should the link open with. Then it offers two links.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Button</th>
+<th>What it does in a browser</th>
+<th>Inside the Apple apps</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Website link</td>
+<td>opens the browser&#39;s own share sheet; where there is none, copies the link</td>
+<td>opens Apple&#39;s share window</td>
+</tr>
+<tr>
+<td>App link</td>
+<td>copies the link</td>
+<td>opens Apple&#39;s share window</td>
+</tr>
+</tbody></table></div>
+<p>Four ways a link leaves, and what each carries:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Way out</th>
+<th>Carries the hops?</th>
+<th>Says so?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The Share button on a verse</td>
+<td>yes, when there are any</td>
+<td>yes: the button and the phrase say &quot;trail&quot;</td>
+</tr>
+<tr>
+<td>&quot;Copy&quot; on a verse&#39;s menu (it copies the verse&#39;s name and the link)</td>
+<td>yes, when there are any</td>
+<td><strong>no</strong> (question ①)</td>
+</tr>
+<tr>
+<td>Copy or share from a page&#39;s corner (the page, the surah or the juz)</td>
+<td>no</td>
+<td>does not apply</td>
+</tr>
+<tr>
+<td>The answer to another app that asks where Hifth is (apps only)</td>
+<td>yes</td>
+<td><strong>no</strong> (question ②)</td>
+</tr>
+</tbody></table></div>
+<p>The sheet can be drawn three ways (a preview card, tiles, or plain); the reader picks in the info panel, and the preview card is the default. Which one stays the default waits on the owner.</p>
+<p>A picture of the verse and a QR code were considered and not built.</p>
+<h2>How do other apps open Hifth?</h2>
+<p>This half is in the iPad, iPhone and Mac apps only. No reader has them.</p>
+<figure class="diagram"><svg id="note-diagram-1" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 702.6px;" viewBox="4 4 702.6 424" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#note-diagram-1{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#note-diagram-1 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#note-diagram-1 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#note-diagram-1 .error-icon{fill:#552222;}#note-diagram-1 .error-text{fill:#552222;stroke:#552222;}#note-diagram-1 .edge-thickness-normal{stroke-width:1px;}#note-diagram-1 .edge-thickness-thick{stroke-width:3.5px;}#note-diagram-1 .edge-pattern-solid{stroke-dasharray:0;}#note-diagram-1 .edge-thickness-invisible{stroke-width:0;fill:none;}#note-diagram-1 .edge-pattern-dashed{stroke-dasharray:3;}#note-diagram-1 .edge-pattern-dotted{stroke-dasharray:2;}#note-diagram-1 .marker{fill:#666;stroke:#666;}#note-diagram-1 .marker.cross{stroke:#666;}#note-diagram-1 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#note-diagram-1 p{margin:0;}#note-diagram-1 .label{font-family:ui-sans-serif,system-ui,sans-serif;color:#000000;}#note-diagram-1 .cluster-label text{fill:#333;}#note-diagram-1 .cluster-label span{color:#333;}#note-diagram-1 .cluster-label span p{background-color:transparent;}#note-diagram-1 .label text,#note-diagram-1 span{fill:#000000;color:#000000;}#note-diagram-1 .node rect,#note-diagram-1 .node circle,#note-diagram-1 .node ellipse,#note-diagram-1 .node polygon,#note-diagram-1 .node path{fill:#eee;stroke:#999;stroke-width:1px;}#note-diagram-1 .rough-node .label text,#note-diagram-1 .node .label text,#note-diagram-1 .image-shape .label,#note-diagram-1 .icon-shape .label{text-anchor:middle;}#note-diagram-1 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#note-diagram-1 .rough-node .label,#note-diagram-1 .node .label,#note-diagram-1 .image-shape .label,#note-diagram-1 .icon-shape .label{text-align:center;}#note-diagram-1 .node.clickable{cursor:pointer;}#note-diagram-1 .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}#note-diagram-1 .arrowheadPath{fill:#333333;}#note-diagram-1 .edgePaths .path{stroke:#666;stroke-width:1px;}#note-diagram-1 .flowchart-link{stroke:#666;fill:none;}#note-diagram-1 .edgeLabel{background-color:white;text-align:center;}#note-diagram-1 .edgeLabel p{background-color:white;}#note-diagram-1 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-1 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#note-diagram-1 .cluster rect{fill:hsl(0, 0%, 98.9%);stroke:#707070;stroke-width:1px;}#note-diagram-1 .cluster text{fill:#333;}#note-diagram-1 .cluster span{color:#333;}#note-diagram-1 .node .collapsed-indicator{fill:#707070;stroke:none;opacity:0.6;}#note-diagram-1 .node .collapsed-separator{stroke:#707070;stroke-width:0.7px;}#note-diagram-1 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#note-diagram-1 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#note-diagram-1 rect.text{fill:none;stroke-width:0;}#note-diagram-1 .icon-shape,#note-diagram-1 .image-shape{background-color:white;text-align:center;}#note-diagram-1 .icon-shape p,#note-diagram-1 .image-shape p{background-color:white;padding:2px;}#note-diagram-1 .icon-shape .label rect,#note-diagram-1 .image-shape .label rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-1 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.1em;}#note-diagram-1 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#note-diagram-1 .node .neo-node{stroke:#999;}#note-diagram-1 [data-look="neo"].node rect,#note-diagram-1 [data-look="neo"].cluster rect,#note-diagram-1 [data-look="neo"].node polygon{stroke:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].swimlane.cluster rect{filter:none;}#note-diagram-1 [data-look="neo"].node path{stroke:url(#note-diagram-1-gradient);stroke-width:1px;}#note-diagram-1 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#note-diagram-1 [data-look="neo"].node circle{stroke:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].node circle .state-start{fill:#000000;}#note-diagram-1 [data-look="neo"].icon-shape .icon{fill:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}</style><g><marker id="note-diagram-1_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="note-diagram-1_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-1_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-1_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.2" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-1_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-1_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="note-diagram-1_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M118,108L118,120.9Q118,128 125.0,128L300.2,128Q307.3,128 307.3,135.0L307.3,144" id="note-diagram-1-L_a_app_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 216.0 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_a_app_0" data-points="W3sieCI6MTE4LCJ5IjoxMDh9LHsieCI6MTE4LCJ5IjoxMjh9LHsieCI6MzA3LjM0Mzc1LCJ5IjoxMjh9LHsieCI6MzA3LjM0Mzc1LCJ5IjoxNDh9XQ==" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M355.3,108L355.3,144" id="note-diagram-1-L_b_app_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_b_app_0" data-points="W3sieCI6MzU1LjM0Mzc1LCJ5IjoxMDh9LHsieCI6MzU1LjM0Mzc1LCJ5IjoxNDh9XQ==" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M592.6,108L592.6,120.9Q592.6,128 585.6,128L410.4,128Q403.3,128 403.3,135.0L403.3,144" id="note-diagram-1-L_c_app_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 216.0 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_c_app_0" data-points="W3sieCI6NTkyLjY4NzUsInkiOjEwOH0seyJ4Ijo1OTIuNjg3NSwieSI6MTI4fSx7IngiOjQwMy4zNDM3NSwieSI6MTI4fSx7IngiOjQwMy4zNDM3NSwieSI6MTQ4fV0=" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M355.3,220L355.3,320" id="note-diagram-1-L_app_ans_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 96 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_app_ans_0" data-points="W3sieCI6MzU1LjM0Mzc1LCJ5IjoyMjB9LHsieCI6MzU1LjM0Mzc1LCJ5IjozMjR9XQ==" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(355, 272)"><g class="label" data-id="L_app_ans_0" transform="translate(-51.1, -12)"><foreignObject width="102.3" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>a request only</p></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default" id="note-diagram-1-flowchart-a-0" data-look="neo" transform="translate(118, 60)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>A plain app link<br>from Notes, Messages, anywhere</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-b-1" data-look="neo" transform="translate(355.3, 72)"><rect class="basic label-container" style="" x="-91.3" y="-36" width="182.6" height="72"></rect><g class="label" style="" transform="translate(-75.3, -24)"><rect></rect><foreignObject width="150.6" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>A hifth.app link<br>iPad and iPhone only</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-c-2" data-look="neo" transform="translate(592.6, 60)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>A request from another app<br>Shortcuts, a script</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-app-3" data-look="neo" transform="translate(355.3, 184)"><rect class="basic label-container" style="" x="-106" y="-36" width="212" height="72"></rect><g class="label" style="" transform="translate(-90, -24)"><rect></rect><foreignObject width="180" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Hifth opens on that place</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-ans-4" data-look="neo" transform="translate(355.3, 372)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Hifth answers the caller<br>the place, and its website link</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="note-diagram-1-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="note-diagram-1-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="note-diagram-1-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<ul>
+<li><strong>A plain app link</strong> opens the place. Nothing is answered.</li>
+<li><strong>A hifth.app link</strong> opens the app in place of the browser, for the reader&#39;s address only. The file on hifth.app that tells Apple so is live (read 2026-12-22: one app, three addresses, all the reader&#39;s). The Mac app does not ask for this yet. A tap on a real device has not been tried; it is by-hand check 26.</li>
+<li><strong>A request</strong> follows a common convention between Apple apps. Any app may send two: &quot;open this place, then tell me&quot; and &quot;where are you now&quot;. Three more exist for the tools on this laptop; a store build refuses them by name.</li>
+</ul>
+<p>The link contract lists all of it: 6 forms, 34 worked examples, 9 error codes and 4 mus&#39;hafs, of which the app has one. <a href="app-url-scheme.html">The contract&#39;s page</a> has a form that writes a link three ways as you pick:</p>
+<p><img src="links-and-sharing/builder.jpg" alt="A form titled "Build a link": what to open, which mus'haf, how to show it, who to tell; under it three links and a line saying what the app will do."></p>
+<p><em>The link builder on the contract&#39;s page. Its &quot;site link&quot; still starts with the old website&#39;s address (see &quot;Already on other pages&quot;).</em></p>
+<p>A launch file on hifth.app can switch links from other apps off for one version, if one turns out to be harmful (<a href="the-apps.html">the apps page</a>).</p>
+<h2>What does a link reveal?</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>It shows</th>
+<th>It never shows</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>the place the sender was on</td>
+<td>their marks, notes, bookmarks, mistakes or highlights</td>
+</tr>
+<tr>
+<td>the look-alike verses they hopped through, if they hopped</td>
+<td>the record of what they revised and when</td>
+</tr>
+<tr>
+<td>that they use the night desk, if they do</td>
+<td>a name, an account, a device or a version</td>
+</tr>
+<tr>
+<td>which language their app is in (from the short phrase)</td>
+<td>the verse&#39;s words</td>
+</tr>
+<tr>
+<td>which panel they chose in the share sheet</td>
+<td>zoom, the tool in hand, one page or two</td>
+</tr>
+</tbody></table></div>
+<p>A check that runs with the others guards the reader&#39;s three private records (what they opened, where they slipped, what they used). It refuses any file but a short named list from reading them, and no share file is on that list. Its limit: the link is built inside one large file that is on the list, so &quot;the link carries none of the record&quot; rests on reading that one function, not on the check.</p>
+<h2>Can a reader send their marks to a teacher?</h2>
+<p>No. Nothing built does it. The app&#39;s code was searched on 2026-12-22 for a teacher&#39;s view and for iCloud sharing: the words appear only in comments. A locked link and a share server were searched for by a helper; not checked again.</p>
+<p>It is a plan. An older note lays out three ways: a file sent by hand, a live link locked with a key only the two people hold, and accounts. Which comes first is an open question there. The owner&#39;s rule already governs it: the reader decides who sees their data, by a button that says what goes and to whom, with a place to see who has it and take it back. The owner said it comes after the Study Quran demo. The front page lists it under &quot;Coming next&quot;. That note is not linked here: its other half is behind the code, since marks following a reader between their own devices were later built another way, by signing in (<a href="accounts-and-marks.html">the accounts page</a>, switched off).</p>
+<h2>What checks hold it?</h2>
+<p>Counted on 2026-12-22 by the lines that start a test. Loops mean more cases run than lines counted.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>How many</th>
+<th>Run today?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Tests of the link reader, the link builder, the contract&#39;s lists and the share links</td>
+<td>98, in 8 files</td>
+<td>yes, with every commit</td>
+</tr>
+<tr>
+<td>Tests in a browser: opening links, the share sheet, the builder</td>
+<td>65, in 7 files</td>
+<td>yes, in the full check before the last push</td>
+</tr>
+<tr>
+<td>Tests of the apps&#39; link reader and answers</td>
+<td>76, in 7 files</td>
+<td>yes, earlier today; nothing runs them before a push</td>
+</tr>
+<tr>
+<td>A check that every key a link can carry is written back, and is in the catalogue</td>
+<td>1</td>
+<td>yes, with every commit</td>
+</tr>
+</tbody></table></div>
+<p>The contract is held from four sides: the apps&#39; tests read it, a JavaScript copy of the rules is tested against it, the web app&#39;s lists of panels and tools are compared with it, and a test fails when its readable page is not what the contract renders today.</p>
+<h2>What must a person check?</h2>
+<ul>
+<li><strong>A hifth.app link opening the iPad app</strong> (check 26): needs a store build on a real iPad.</li>
+<li><strong>Links leaving the Mac app</strong> (check 25): a website link opens the browser, never inside the app.</li>
+<li><strong>Sharing a verse from the app on a real device</strong> (new, check 36): Apple&#39;s share window shows the link and the phrase, a message arrives, and the link opens on the verse. No test can open Apple&#39;s window.</li>
+</ul>
+<h2>Open questions, and what would answer each</h2>
+<h3>① &quot;Copy&quot; on a verse&#39;s menu carries the hops, and does not say so · <strong>open</strong></h3>
+<p>After a hop between look-alikes, the Share button says &quot;trail&quot; and the link carries the verse the hop came from. &quot;Copy&quot; on a verse&#39;s menu builds its link the same way. Run in a browser on 2026-12-22, on today&#39;s code: after a hop from 2:48, a hold on another verse and a press of Copy put that verse&#39;s name and a link ending in the hop&#39;s verse on the clipboard. Its message, read in the code, says only &quot;Copied a link to&quot; the verse. That a link carries the trail is decided: the record of 2026-07-25 says a link restores the exact view, trail included. What is not settled is the telling. The hops are this sitting&#39;s path, not the saved record of slips. No test holds either behaviour. To answer it: Copy&#39;s message says &quot;trail&quot; as Share does (recommended), or Copy carries the place only; either way with a test. Backlog row <code>copy-link-carries-hops-unsaid</code>.</p>
+<h3>② Another app that asks where Hifth is gets the hops too · <strong>open</strong></h3>
+<p>In the apps, any other app may ask &quot;where are you now&quot;, and Hifth answers at once with the place on screen. The place includes the hops. Nothing asks the reader first. A reader would have had to install the app or the shortcut that asks; and the launch file can switch such requests off for a version. Read in the code; whether iOS itself asks before one app opens another was not checked. To answer it: answer with the place alone, or record why the hops belong in the answer. Backlog row <code>current-answer-carries-hops</code>.</p>
+<h3>③ Three records say a link can turn on the tajweed colours · <strong>open</strong></h3>
+<p>The app ignores that key on purpose, and a note beside the saved-picture tests says why. But the link reader still accepts the key, the contract passes it through, and the first link note still lists it as working. The catalogue of keys was corrected today. To answer it: either stop reading the key at all, or keep it for a test-only switch and say so in the contract. Backlog row <code>tajweed-link-key-read-and-ignored</code>. It serves no goal, and waits.</p>
+<h3>④ Three holes in the checks · <strong>open</strong></h3>
+<p>The check on link keys proves the link reader accepts each key; it does not prove the app acts on it, which is how the tajweed key passes. The privacy check cannot see inside the one large file where the link is built. And no test presents Apple&#39;s real share window, so by-hand check 36 is added. To answer it: one test that a link built from a view holding private marks carries none of them; and a line in the key check for a key the app reads and ignores. Backlog row <code>link-checks-three-holes</code>.</p>
+<h3>Corrected the day this page was written</h3>
+<ul>
+<li><strong>The front page&#39;s share picture and its caption named the roots choice.</strong> The caption is corrected, and all the front page&#39;s pictures are retaken from today&#39;s code, in English and Arabic (eighteen changed; all twenty were looked at on contact sheets, and the two share pictures at full size). Only the share picture had to change; the rest were retaken so the pictures match one another. The live front page still shows the old ones, which match the live reader; the new ones go up with the next upload, together with the reader that drops the choice.</li>
+<li><strong>The catalogue of link keys said the tajweed key turns the colours on.</strong> It now says the key is read and the colours stay off. It also said exactly one key falls back on a bad value; four do, and it and the code map now say so.</li>
+<li><strong>Three more comments, in two files, said the page inside the apps has no clipboard</strong>, after the three corrected with the apps page. They now say what was measured. A fourth comment, in the speed probe, says a preview over plain http on the home network has no clipboard. That one is about a different case and was left as it is.</li>
+<li><strong>A comment in the apps&#39; code said three requests are for any app.</strong> Two are; three are for this laptop&#39;s tools.</li>
+<li><strong>The apps page&#39;s table of what leaves the app</strong> said an answer to another app carries &quot;the place and its website address&quot;. It now says the hops too.</li>
+</ul>
+<h3>Already on other pages</h3>
+<ul>
+<li><strong>A link shared from the apps is built on the old website&#39;s address</strong>, and the apps open only hifth.app links (<a href="the-apps.html">the apps page</a>, question ②). Seen today in a browser: such a link opens the old site on the right verse, with the &quot;Hifth has moved&quot; card over it. The receiver&#39;s app would not open. The link builder and the contract write the same old address, and the contract does not mention hifth.app links at all. They change together, before the first store upload.</li>
+</ul>
+<p><img src="links-and-sharing/moved-card.jpg" alt="The old website on a phone: the verse chosen, and over the page a card saying "Hifth has moved to hifth.app" with a button to carry bookmarks and notes across."></p>
+<p><em>Where a link shared from the apps lands today. Nothing was pressed.</em></p>
+<ul>
+<li><strong>The look of the share sheet</strong> waits on the owner&#39;s pick (backlog row <code>share-menu-too-plain</code>, now on the waiting list).</li>
+<li><strong>Sending marks to a teacher</strong>: the plan&#39;s open questions are backlog rows of their own, and none serves a goal today.</li>
+</ul>
+<h2>Which older notes is this page built on?</h2>
+<p>Read on 2026-12-22, by a helper and then checked. Two have pages of their own.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Note</th>
+<th>Linked?</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="app-url-scheme.html">The link contract&#39;s page</a></td>
+<td>yes</td>
+<td>rebuilt from the contract and held to it by a test. It writes the old site address</td>
+</tr>
+<tr>
+<td><a href="share-sheet-options.html">The three shapes of the share sheet</a></td>
+<td>yes</td>
+<td>it runs the real app three times. Its words still name roots as a choice</td>
+</tr>
+<tr>
+<td>The first link note</td>
+<td>no</td>
+<td>it opens with &quot;Nothing here is built yet&quot;; five link forms were built. It names a key and a check that were never made under those names</td>
+</tr>
+<tr>
+<td>The note on mus&#39;haf names and the builder</td>
+<td>no</td>
+<td>it says the apps refuse a plain link that names a mus&#39;haf they do not have. They open the place in the one they have</td>
+</tr>
+<tr>
+<td>The share look note</td>
+<td>no</td>
+<td>accurate but for roots; its eleven pictures were taken in November and were not looked at today</td>
+</tr>
+<tr>
+<td>The note on sharing between readers</td>
+<td>no</td>
+<td>its teacher half is accurate; its other half is behind the code</td>
+</tr>
+<tr>
+<td>The note on links for testing each feature</td>
+<td>no</td>
+<td>it carries the app&#39;s Apple name, and it is about tools on this laptop</td>
+</tr>
+</tbody></table></div>
+<h2>What was decided, and what has no record?</h2>
+<p>Decided, with a record: the Share button asks one question first and then offers two links (<a href="share-sheet-options.html">the options</a>, 2026-09-30, the owner&#39;s pick with one condition: the verse stays in sight). An earlier record (2026-07-25) settled that a teacher can send a link that opens exactly what they were looking at, the trail of hops included.</p>
+<p>No row in the decision index, by a search of its 87 questions for links, sharing and teachers (two rows found, both above): the app link&#39;s form and the requests between apps; which mus&#39;haf names a link may use and where the builder lives (three picks by the owner on 2026-09-29, written in a note); the look of the share sheet; sending marks to a teacher. Their reasons are in notes.</p>
+<h2>What is this not settling?</h2>
+<ul>
+<li>Whether Copy should carry the hops. That is question ①.</li>
+<li>Which look of the share sheet stays the default. That is the owner&#39;s.</li>
+<li>Whether, when and how marks go to a teacher.</li>
+<li>When the apps&#39; links move to hifth.app. That is on the apps page.</li>
+</ul>
+
+</main>
+</body>
+</html>

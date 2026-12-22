@@ -71,7 +71,7 @@ caller is waiting for an answer it can act on; the site has nobody to answer.
 | Key | Shape | What it does | If the value is wrong | Failure mode |
 | --- | --- | --- | --- | --- |
 | `w` | `3-7`, or `5` for one word | Lays the words as word ink inside the selected verse, as a hold-and-drag does; a range the verse does not have marks nothing (spec §7) | The whole link is refused | reject |
-| `skin` | `tajweed` | Turns on the tajweed colouring (spec §8) | The whole link is refused | reject |
+| `skin` | `tajweed` | Read and checked, and then nothing: the app does not turn the tajweed colours on from a link, so that they cannot arrive by someone else's shared link (seen in a browser, 2026-12-22; the reason is in the note above `SKINS` in `apps/web/e2e/golden.spec.ts`) | The whole link is refused | reject |
 | `field` | one of the ids below | Paints the desk the mus'haf lies on | The value is dropped; the link opens on the default field | fall back |
 | `via` | `2:48` | The breadcrumb origin — the single ayah this hop came from | The whole link is refused | reject |
 | `trail` | `2:40,2:47,2:122` | The full hop chain, oldest → newest, excluding the selection | The whole link is refused | reject |
@@ -99,7 +99,7 @@ or `http://localhost:5173/` (a laptop running it).
 | `#/hafs-kfqc/p7` | opens | page 7, nothing selected |
 | `#/hafs-kfqc/2:255?w=3-7` | opens | 2:255 with words 3 to 7 marked |
 | `#/hafs-kfqc/2:255?w=abc` | refuses | the app's default view |
-| `#/hafs-kfqc/2:255?w=3-7&skin=tajweed` | opens | the same, in tajweed colours |
+| `#/hafs-kfqc/2:255?w=3-7&skin=tajweed` | opens | the same; the tajweed key is read and the colours stay off |
 | `#/hafs-kfqc/p7?field=dark` | opens | page 7 on the night desk |
 | `#/hafs-kfqc/2:48?field=neon` | opens as `#/hafs-kfqc/2:48` | 2:48 on the default desk |
 | `#/hafs-kfqc/2:123?via=2:48` | opens | 2:123, with a way back to 2:48 |
@@ -128,7 +128,9 @@ All eight are read by `parseHash` and written by `serializeState`, both in
 `location`; `apps/web/src/useHashRouter.ts` owns the actual reading and writing
 of `location.hash`.
 
-### Why exactly one key falls back
+### Why some keys fall back
+
+*Corrected 2026-12-22: this section said exactly one key falls back. Four do (the table above): `field`, and the three that came after it, `view`, `tool` and `open`. The reasoning below was written for `field` and is left as written.*
 
 The four rejecting keys all answer *what are you looking at*. Half-restoring one
 of those is worse than refusing it: a link that quietly drops its `trail` puts

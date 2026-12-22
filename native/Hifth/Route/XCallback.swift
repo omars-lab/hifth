@@ -9,7 +9,7 @@ import Foundation
 /// opens when it is done. That is the whole x-callback-url convention
 /// (http://x-callback-url.com/specifications/), and nothing here goes beyond it.
 ///
-/// Three actions for anyone, and two more for a script on the laptop:
+/// Two actions for anyone (`open`, `current`), and three more for a script on the laptop:
 ///  - `open`     — a place, said plainly: `page=45`, `verse=2:255`
 ///                 (`verse=2:47-48` for a run) with optional `words=3-7`, or
 ///                 `surah=2` (its first verse, the surah's context open); an
