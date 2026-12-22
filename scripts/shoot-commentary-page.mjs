@@ -31,12 +31,12 @@
  *
  * With --only-swap it stops after step 4, to look at the copy by hand.
  */
-import { createServer } from "node:http";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { extname, join, resolve, sep } from "node:path";
+import { join, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 import { ROOT } from "./code-pointers.mjs";
+import { serveBuiltCopy } from "./lib/serve-built-copy.mjs";
 
 // ── 1 and 2: swap the copy's notes for made-up ones ─────────────────────────
 
@@ -230,18 +230,7 @@ if (isMain) {
   if (values["only-swap"]) process.exit(0);
 
   // ── serve the copy ─────────────────────────────────────────────────────────
-  const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".ttf": "font/ttf", ".webmanifest": "application/manifest+json", ".mp3": "audio/mpeg" };
-  const server = createServer((req, res) => {
-    const path = decodeURIComponent(new URL(req.url, "http://x").pathname);
-    let file = resolve(join(DIST, path));
-    if (!file.startsWith(DIST)) return res.writeHead(403).end();
-    if (existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
-    if (!existsSync(file)) return res.writeHead(404).end();
-    res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream" });
-    res.end(readFileSync(file));
-  });
-  await new Promise((done) => server.listen(0, "127.0.0.1", done));
-  const url = `http://127.0.0.1:${server.address().port}`;
+  const { url, close: stopServing } = await serveBuiltCopy(DIST);
   log("serve", `url=${url}`);
 
   // ── the pictures ───────────────────────────────────────────────────────────
@@ -295,7 +284,7 @@ if (isMain) {
     }
   } finally {
     await browser.close();
-    server.close();
+    await stopServing();
   }
   log("done", `folder=${OUT}`);
 }
