@@ -65,9 +65,9 @@ Backlog row `design-page-data-sources`. Written and published 2026-12-22: [the p
 
 Backlog row `design-page-revision-record`. Written 2026-12-22 ([the page](record-of-what-you-opened.md)); merged and on the design site the same day.
 
-### ⑧ Accounts and marks on every device · **open**
+### ⑧ Accounts and marks on every device · **done**
 
-Backlog row `design-page-accounts`. Written 2026-12-22 ([the page](accounts-and-marks.md)); it stays open here until the page answers on the design site.
+**It answers on the design site since 2026-12-22:** [the page](accounts-and-marks.md). Sign-in is built and switched off, so one picture is today's info panel and five show the Account section with the app's answers played by a script; the page says so above them. It found ten gaps, each a backlog row of its own on that page. Backlog row `design-page-accounts`.
 
 ### ⑨ The iPad, iPhone and Mac apps · **open**
 
