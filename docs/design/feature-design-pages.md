@@ -61,9 +61,9 @@ Done 2026-12-22: [the page](the-page.md) answers on the design site, with pages 
 
 Backlog row `design-page-data-sources`. Written and published 2026-12-22: [the page](data-sources.md).
 
-### ⑦ The revision record · **open**
+### ⑦ The revision record · **done**
 
-Backlog row `design-page-revision-record`. Written 2026-12-22 ([the page](record-of-what-you-opened.md)); it stays open here until the page answers on the design site.
+Backlog row `design-page-revision-record`. Written 2026-12-22 ([the page](record-of-what-you-opened.md)); merged and on the design site the same day.
 
 ### ⑧ Accounts and marks on every device · **open**
 

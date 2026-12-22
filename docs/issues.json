@@ -8691,10 +8691,10 @@
         "file": "docs/design/feature-design-pages.md",
         "item": "⑦"
       },
-      "status": "open",
+      "status": "done",
       "severity": "question",
       "owner": "agent",
-      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, The revision record, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑦ on that page. Written 2026-12-22: docs/design/record-of-what-you-opened.md, four real pictures of the panel from a copy built with the first store release's settings, holding a made-up record; what is written down and what is not; where it is kept and who can see it; what the colours mean; the checks; four gaps found and put on the backlog (rows record-has-no-forget-button, record-has-no-save-file, map-key-names-one-colour, record-panel-thin-tests); one fault fixed with tests (the start date was not written when the app opened); nine older records and three code comments corrected; the older note and the calendar-look note given pages. This row stays open until the page answers on the design site.",
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, The revision record, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑦ on that page. Written 2026-12-22: docs/design/record-of-what-you-opened.md, four real pictures of the panel from a copy built with the first store release's settings, holding a made-up record; what is written down and what is not; where it is kept and who can see it; what the colours mean; the checks; four gaps found and put on the backlog (rows record-has-no-forget-button, record-has-no-save-file, map-key-names-one-colour, record-panel-thin-tests); one fault fixed with tests (the start date was not written when the app opened); nine older records and three code comments corrected; the older note and the calendar-look note given pages. Merged in pull request 724 and published the same day: the page, the two older notes' pages and the four pictures answer on the design site.",
       "useCase": "see-what-i-have-not-opened-lately",
       "feature": "revision-record"
     },
@@ -8707,7 +8707,9 @@
       "status": "open",
       "severity": "question",
       "owner": "agent",
-      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, Accounts and marks on every device, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑧ on that page."
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, Accounts and marks on every device, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑧ on that page. 2026-12-22: named the next most important thing once the page for the record of what was opened merged; its facts are being gathered. Names no goal: the owner asked for these pages.",
+      "useCase": "sign-in-so-my-marks-follow-me",
+      "feature": "accounts"
     },
     {
       "id": "design-page-apps",
