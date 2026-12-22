@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How does a reader tell us something is wrong?</title>
+<meta name="description" content="How does a reader tell us something is wrong?">
+<!-- Built by scripts/build-design-note.mjs from design/report-a-problem.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; --hafiz: #fff3c4; --flow: #4b5563; --marks: #b4690e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.8rem; }
+a { color: var(--link); }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.callout + .callout, p + .callout, table + .callout { margin-top: 14px; }
+details.callout > summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
+.callout.important, .callout.warning { background: var(--hafiz); border-left-color: var(--marks); }
+img { max-width: 100%; height: auto; }
+pre { overflow-x: auto; max-width: 100%; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+thead:not(:has(th:not(:empty))) { display: none; }
+table:has(thead th:nth-child(5)) { min-width: 35rem; }
+table:has(thead th:nth-child(6)) { min-width: 42rem; }
+table:has(thead th:nth-child(7)) { min-width: 49rem; }
+tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 560px !important; height: auto; }
+.diagram svg .flowchart-link.edge-pattern-solid { stroke: var(--flow) !important; stroke-dasharray: 8 5 !important; animation: note-flow 0.9s linear infinite; }
+.diagram svg .flowchart-link.edge-thickness-thick { stroke: var(--marks) !important; stroke-width: 3.5px !important; }
+.diagram svg .flowchart-link.edge-pattern-dotted { stroke-dasharray: 2 6 !important; stroke-linecap: round; animation: none; }
+@keyframes note-flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .diagram svg .flowchart-link { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>How does a reader tell us something is wrong?</h1>
+<p><em>Written 2026-11-16 for item ⑱ on the launch page, &quot;a reader has no way to
+tell us something is wrong&quot;. The button is built; this page says what it does and why.</em></p>
+<aside class="callout note"><p class="callout-title">Read against the app on 2026-12-22</p>
+
+<p>Read whole that day, for <a href="the-apps.html">the apps page</a>, which links here. Checked: inside the iPad, iPhone and Mac apps the page has a clipboard, so <strong>Copy</strong> shows there too (the app&#39;s own probe, in the Mac app and the iPad simulator; a press on a real device is by-hand check 29). Still true: no report has been sent and seen to arrive, and the picture below predates the steps and the crash reports. The lines under &quot;Where it lives in the code&quot; were not rechecked one by one.</p>
+</aside>
+
+<h2>The short version</h2>
+<ul>
+<li><strong>Where it is:</strong> a &quot;Report a problem&quot; button in the info panel, under &quot;Something not working?&quot;,
+and on the card the reader sees when the page stops working.</li>
+<li><strong>What it does:</strong> shows the reader the whole report first, says where it goes, and only then
+offers to open their own mail app with it filled in. They can also copy it instead.</li>
+<li><strong>What it holds:</strong> which app and version, the build it came from, the device, the screen size,
+the language, the time, the last five errors the page noticed, and the names of the last ten
+steps the reader took, such as &quot;turned to another page (12 times)&quot;.</li>
+<li><strong>What it never holds:</strong> the reader&#39;s notes, marks or bookmarks, a list of the pages they
+read, which page or verse a step was on, or anything they typed.</li>
+<li><strong>Where it goes:</strong> <a href="mailto:hello@hifth.app">hello@hifth.app</a>, and only when the reader presses send in their mail app.</li>
+</ul>
+<p><img src="report-a-problem/info-panel-phone.png" alt="The report in the info panel on a phone: the explanation, the address, the full report, and
+the buttons to open it in a mail app, copy it or close it"></p>
+<h2>Words used here</h2>
+<ul>
+<li><strong>Mus&#39;haf:</strong> a printed copy of the Qur&#39;an, page for page.</li>
+<li><strong>Info panel:</strong> the panel that opens from &quot;About Hifth&quot;, with the app&#39;s settings and sources.</li>
+<li><strong>Error card:</strong> what the reader sees instead of a blank screen when the page stops working
+(item ⑮ on the launch page).</li>
+</ul>
+<h2>What does a reader see when they press it?</h2>
+<p>The panel opens in place, under its own small heading. From top to bottom:</p>
+<ol>
+<li>One sentence saying this is the whole report, what it does not hold, and that nothing leaves
+the device until they press send.</li>
+<li>The address it goes to, in bold.</li>
+<li>The report itself, in a box they can scroll and read line by line.</li>
+<li>Three buttons: <strong>Open it in your mail app</strong> (the one accent), <strong>Copy</strong> and <strong>Close</strong>.</li>
+</ol>
+<p>The mail opens with a subject that names the app, an empty space at the top for the reader&#39;s own
+words (&quot;What happened? Write it here if you like.&quot;), and the report below a line. The reader can change or delete anything
+before sending.</p>
+<p>On the error card the same panel opens, and the report already lists the error that stopped the
+page, so a reader who hits a broken page can tell us exactly what broke.</p>
+<h2>Why does the reader see the whole report before it can go?</h2>
+<p>Because the reader decides who sees their data. A report that is sent quietly, or that shows a
+summary while sending more, asks the reader to trust us. A report shown in full, sent from their
+own mail app, asks nothing: what they read is what we get, and nothing leaves until they act.</p>
+<p>This is also why there is no server in between. The app never sends the report itself; it hands
+it to the reader&#39;s mail app, which they already trust with their mail.</p>
+<h2>Could a report give away what the reader has been reading?</h2>
+<p>Not as a list. The report reads only the app&#39;s own facts, the browser&#39;s description of the
+device, and the errors kept in memory. It does not open the reader&#39;s stored notes, marks,
+bookmarks or reading history. A test writes made-up notes to the device and checks they are not
+in the report or the mail.</p>
+<p>One honest exception: an error&#39;s own words can name a page. If page 45 failed to load, the error
+says so, because that is what we need to fix it. So the explanation promises &quot;no list of the
+pages you read&quot;, not &quot;no page number ever&quot;. A test holds the wording to that promise in both
+languages.</p>
+<h2>Why mail, and not a form?</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>What it buys</th>
+<th>What it costs</th>
+<th>What it commits us to</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>The reader&#39;s own mail app</strong> (built)</td>
+<td>Nothing of ours in between; the reader sees and keeps what was sent; we can reply</td>
+<td>The reader needs a mail account set up on the device</td>
+<td>Reading a mailbox; a command to turn mail into backlog rows later (launch plan, stage 4)</td>
+</tr>
+<tr>
+<td>A form that posts to our server</td>
+<td>Works with no mail set up</td>
+<td>A server that receives reader data, its security and privacy policy, abuse limits</td>
+<td>Running and guarding that server</td>
+</tr>
+<tr>
+<td>Apple&#39;s own feedback tools</td>
+<td>No work</td>
+<td>Only for test-flight readers, not the store</td>
+<td>Nothing for store readers</td>
+</tr>
+</tbody></table></div>
+<p>Mail was the owner&#39;s choice on 2026-11-15, with Apple&#39;s crash reports beside it. If a reader has
+no mail app, <strong>Copy</strong> puts the report on the clipboard so they can paste it anywhere.</p>
+<h2>What are &quot;the last steps&quot;, and why only their names?</h2>
+<p>Added 2026-11-17 for item ⑲. An error on its own often does not say how the reader got there.
+&quot;Chose several verses, then followed a link to another verse, then the page went blank&quot; does.</p>
+<p>The app notes each step by a fixed name from a short list: opened the app, opened a link,
+turned to another page, chose a verse, chose several verses, let go of the verse, followed a
+link to another verse, went back along the trail, changed the colouring, changed the desk. The
+same step twice in a row is one line with a count, so thirty page turns are one line, not thirty.
+The report shows the last ten, oldest first, each with the time.</p>
+<p>A step never says which page or verse it was on. A name with a page number in it would be a list
+of the pages read by another route, which is exactly what the report promises not to hold. A
+test checks no step name has a digit in it, and another checks the page numbers of the pages
+turned to are nowhere in the report.</p>
+<p>The steps live only in the page&#39;s memory. Nothing writes them to the device, so closing the app
+forgets them, and they are never sent anywhere except inside a report the reader chose to send.</p>
+<h2>How does a crash on a reader&#39;s iPad reach us?</h2>
+<p>Added 2026-11-17 for item ⑰. Apple&#39;s server tells developers about freezes and slow launches in
+store builds, but not about crashes; crashes reach Apple&#39;s server only from test builds. So the
+apps keep their own copy. After the app crashes, freezes, or uses too much of the device,
+Apple&#39;s system hands the app a short report on the device itself, the next time it opens. The app keeps the
+last five, and the problem report lists them, newest first, under the errors:</p>
+<pre><code>Crash and freeze reports from Apple&#39;s system, kept on this device (newest first):
+- 2026-11-17 08:30 crash (exception 1, signal 11), app 0.1.0 (7)
+  at Hifth +0x1a2b &lt; Hifth +0x3c4d &lt; UIKitCore +0x10
+- 2026-11-16 21:04 froze for 20 sec, app 0.1.0 (7)
+</code></pre>
+<p>(Made-up lines in the real shape.) Each line says when, what kind, the system&#39;s numbers for a
+crash, how long a freeze lasted, and the app&#39;s version. The newest crash also names the three
+innermost places in the code it stopped, which our symbol files turn back into function names.</p>
+<p>What it never carries: the words the system wrote about a crash. Those can quote anything the
+app was holding, a route with a page in it for one, so the app keeps only fields it can cut to
+digits and names, and a test plants a made-up page route in those words and checks it never
+reaches the report. The page cuts the list again to six short lines, so an older or odd build
+cannot make the mail too long.</p>
+<p>A crash of the page itself (the web part, which runs in its own process) is not in these
+reports. The shell restarts the page when that happens and writes it to its own log.</p>
+<h2>What is not settled here</h2>
+<ul>
+<li><strong>The picture</strong> above was taken before the steps and the crash reports were added; the next
+time it is rebuilt it shows them.</li>
+<li><strong>A real report&#39;s key names.</strong> The app reads Apple&#39;s report by the key names in Apple&#39;s
+documentation; the first forced crash on a test device checks them (it is on the
+manual-testing list).</li>
+<li><strong>Reading what arrives.</strong> A command that turns each mail into a backlog row is later work in
+the launch plan.</li>
+</ul>
+<details>
+<summary>Where it lives in the code, and the tests that hold it</summary>
+
+<ul>
+<li>The report is built in <code>apps/web/src/problem-report.ts</code>; the errors it lists come from
+<code>apps/web/src/fault-log.ts</code>, and the steps from <code>apps/web/src/step-log.ts</code>, which the hash
+router (<code>useHashRouter.ts</code>) feeds each time the view changes.</li>
+<li>The apps&#39; own lines go to the system log through <code>native/Hifth/App/AppLog.swift</code>, each one
+carrying the version and the build&#39;s commit (tests: <code>native/HifthTests/AppLogTests.swift</code>).</li>
+<li>The panel is <code>apps/web/src/components/ReportProblem.tsx</code>, used by the info panel
+(<code>Colophon.tsx</code>) and the error card (<code>PageStopped.tsx</code>).</li>
+<li>The apps pass their version to the page through the shell&#39;s bridge (<code>native/Hifth/Web/Bridge.swift</code>).</li>
+<li>Apple&#39;s crash and freeze reports are kept and summed up by <code>native/Hifth/App/DeviceReports.swift</code>
+(tests: <code>native/HifthTests/DeviceReportsTests.swift</code>), started in <code>HifthApp.init</code> before the
+page is built, and handed to the page with the version.</li>
+<li>Unit tests: <code>problem-report.test.ts</code>, <code>ReportProblem.test.tsx</code>, <code>Colophon.test.tsx</code>,
+<code>PageStopped.test.tsx</code>.</li>
+<li>Browser test: <code>apps/web/e2e/report-problem.spec.ts</code>, on phone, Android, desktop and Firefox:
+the whole report shows before the mail link, the mail link goes to the right address, a
+made-up note on the device never appears, and the error card&#39;s report names the error.</li>
+<li>The picture is rebuilt with the <code>make drive</code> command, clipped to the report section
+(<code>CLIP=0,191,390,484</code>, phone, English, after scrolling the section into view).</li>
+</ul>
+</details>
+
+</main>
+</body>
+</html>

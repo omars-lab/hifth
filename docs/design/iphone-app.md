@@ -115,10 +115,15 @@ team (TestFlight ③, which waits on Xcode being signed in). Same install as the
 **Recitation on the phone and the iPad (⑤–⑦).** The app already plays each verse's recitation, streamed from Quran.com's public audio site.
 Nothing on Apple's ID page is needed for that. What is missing is in the app itself.
 
-### ⑤ Keep recitation playing when the iPhone's ring switch is on silent · **open**
+### ⑤ Keep recitation playing when the iPhone's ring switch is on silent · **fixed**
 
 The agent's. Tell iOS the app is for listening, the way a music app is, so the silent switch
 does not mute it. A test checks that the setting is made when the app starts.
+
+**Built 2026-11-16; this heading was corrected on 2026-12-22.** The app makes that setting as it
+starts (`native/Hifth/App/Sound.swift`), and its test (`native/HifthTests/SoundTests.swift`)
+passed on 2026-12-22. What is left is a person hearing it on a real iPhone with the switch on:
+by-hand check 28. A store build carries no recitation today, so this matters once it does.
 
 ### ⑥ Keep recitation playing when the screen locks or the reader switches apps · **open**
 

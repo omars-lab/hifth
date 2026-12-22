@@ -30,7 +30,7 @@ The groups come from the code map, which lists 37 features. "Notes today" are th
 | ⑥ | Where the data comes from | nothing on screen: how each page, word box and verse link is made and checked | **[written](data-sources.md)**. Three older notes (the build steps, how marks are placed, checking by eye) are not linked from it: parts of each say the opposite of the app today | a scholar's first question is "how do you know it is right?" |
 | ⑦ | The revision record | what was opened, by day and by page, and the calendar | **[written](record-of-what-you-opened.md)**; also [the older note](revision-record.md), [the calendar's look](calendar-look.md) | |
 | ⑧ | Accounts and marks on every device | sign in with Apple; marks follow the reader | **[written](accounts-and-marks.md)**; also [sign-in options](sign-in-options.md), [iCloud sync](icloud-sync.md), [sharing between readers](sharing-between-readers.md) | |
-| ⑨ | The iPad, iPhone and Mac apps | the same pages in a native window, offline, with the Pencil | [the native shell](native-shell.md), [the iPhone app](iphone-app.md), [Pencil gestures](pencil-gestures.md) | |
+| ⑨ | The iPad, iPhone and Mac apps | the same pages in a native window, offline, with the Pencil | **[written](the-apps.md)**; also [how a reader reports a problem](report-a-problem.md). Four older notes (the first design note, the iPhone app, the Pencil research, the launch note) are not linked from it: the page says why for each | |
 | ⑩ | Links and sharing | every view has a link; a link opens the same view | [app links](app-links.md), [the share look](share-look.md) | |
 
 ## Open questions, and what would answer each
@@ -71,7 +71,7 @@ Backlog row `design-page-revision-record`. Written 2026-12-22 ([the page](record
 
 ### ⑨ The iPad, iPhone and Mac apps · **open**
 
-Backlog row `design-page-apps`.
+Written 2026-12-22: [the page](the-apps.md). It stays open here until the page answers on the design site. Backlog row `design-page-apps`.
 
 ### ⑩ Links and sharing · **open**
 

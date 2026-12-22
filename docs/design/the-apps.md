@@ -1,0 +1,296 @@
+# What do the iPad, iPhone and Mac apps add to the page?
+
+*Written 2026-12-22. It is the ninth of the feature design pages the owner asked for on 2026-12-21 ([the list](feature-design-pages.md)): pictures of the feature, what it does, what feeds it, a sample of its data, and what a person must still check.*
+
+*This note is the record. Its page is [the-apps.html](the-apps.html), on the site at <https://design.hifth.app/docs/design/the-apps.html>, rebuilt from this note by `scripts/build-design-note.mjs`. The pictures are retaken by `scripts/shoot-the-apps.sh`.*
+
+> [!tip] Short version
+> **The apps are the same pages in a window of their own.** One small Apple app holds the web app and shows it edge to edge. Every page of the mus'haf is inside the app, so reading needs no connection.
+> **No reader has an app today.** No build has ever been uploaded to Apple. The website is the only Hifth a reader can open. Everything below is the apps as built and run on this laptop.
+> **What an app adds to the website:** the Apple Pencil's double-tap and squeeze on an iPad, a Page menu on a Mac, links from other apps, the system's own share and save windows, and a way to answer a bad version without a new one.
+> **What a store app would leave out today:** the recitation, the tajweed colours, the "same root" panel, and the commentary shown in the private demo.
+> **What this page found:** eight gaps, each on the backlog. One would have stopped an upload and is fixed: the file that tells Apple what the app uses left out one thing it uses. One a reader would meet: a verse shared from the app carries the old website's address.
+
+```mermaid
+flowchart TD
+  web["The web app<br/>the same one the website serves"]
+  copy["A copy of it is put inside the app<br/>every page of the mus'haf with it"]
+  app["One small Apple app<br/>one window, one web view"]
+  ipad["iPad and iPhone<br/>one app for both"]
+  mac["Mac<br/>a real Mac app"]
+  web --> copy --> app
+  app --> ipad
+  app --> mac
+```
+
+## What do the words on this page mean?
+
+- **Mus'haf:** a printed copy of the Qur'an, page for page. The app draws its pages.
+- **Hafiz:** someone who has memorised the Qur'an and keeps it by revising.
+- **The web app:** the Hifth a reader opens in a browser. The apps show this same thing.
+- **Web view:** the part of an Apple app that shows a web page inside the app's own window.
+- **The store build:** the copy of the app made for the App Store. The builds run on this laptop are not that copy; where they differ, this page says so.
+- **The launch file:** a small public file on hifth.app that a store build reads each time it opens.
+- **Squeeze, double-tap:** two things a hand can do to an Apple Pencil without touching the screen. A squeeze needs the Pencil Pro.
+
+## What changes for a hafiz?
+
+> [!important] For a hafiz mid-revision
+> **Today, nothing:** no app is in a reader's hands.
+> **With the iPad app and a Pencil:** a hafiz marking mistakes stops reaching up to the tool bar. A double-tap swaps between the tool in hand and the last one used. A squeeze opens every pen round the Pencil's tip.
+> **With any of the apps:** the mus'haf opens with no connection from the first launch, because its pages are inside the app. A verse sent from another app opens on that verse.
+> **What the apps do not add:** marks do not follow a reader from one device to another. That is [the accounts page](accounts-and-marks.md), and it is switched off.
+
+## What does a reader have today?
+
+The website, and nothing else. This table says which copies of the app exist and who has them.
+
+| Copy | What is inside | Who has it |
+| --- | --- | --- |
+| The website | the public web app | every reader |
+| The app on this laptop and its simulators | either web build; the laptop's own tools for walking and photographing it | the owner and Claude |
+| The app on the owner's own iPad | the private demo, with the commentary | the owner only. It is never photographed for a public page |
+| The store build | the public web app without the recitation, the tajweed colours and the "same root" panel | nobody. It can be made and checked on this laptop. The step that sends it to Apple is not written, and the two signing certificates it needs are gone from this laptop |
+
+The owner chose on 2026-12-21 to release without the tajweed colours and the "same root" panel ([the record](store-upload-licence-choice.md)). That choice is not a yes to an upload.
+
+## What do the apps look like?
+
+All four pictures are the real apps, taken on 2026-12-22 on this laptop, holding the public web build made the way the store build is made. The iPad and the iPhone are Apple's simulators, not devices.
+
+![The Mac app: two facing pages of the mus'haf on a tan desk, page 42 on the left and 41 on the right, one verse washed in orange, the tool bar above and the chosen verse's name below with Share and Bookmark.](the-apps/mac-two-pages.jpg)
+
+*The Mac app. Two pages, because the window is wide.*
+
+![The iPad app held upright: one page, magnified, with a ring of nine round pen buttons standing in the middle of the page.](the-apps/ipad-pens.jpg)
+
+*The iPad app, upright, with the pens open as a squeeze of the Pencil would open them. The simulator cannot squeeze, so a script handed the page the same message the app hands it. A real Pencil has not been tried.*
+
+![The iPad app with a small card at the foot of the screen: "This version of Hifth has a problem that a newer version fixes. Please update it from the App Store." and a close button.](the-apps/ipad-update-card.jpg)
+
+*The card a reader would see if their version were below the lowest one the launch file allows. Here the launch file is a made-up one on this laptop. The words are the app's own.*
+
+![The iPhone app: one page of the mus'haf filling the width, the chosen verse washed in orange, its name below with Share and Bookmark.](the-apps/iphone-one-page.jpg)
+
+*The iPhone app. One page: a phone is never wide enough for two. The plain strip at the top is where the clock sits; the app photographs only its own page.*
+
+## How is an app put together?
+
+One Apple app, with one window, holding one web view. The web view shows the web app. The app has two forms made from the same code: one for iPad and iPhone together, one for the Mac. It needs iPadOS or iOS 17, or macOS 14. Its version today is 0.1.0.
+
+- **The pages are inside the app.** The web app's files, and every page of the mus'haf, are copied into the app when it is built. The app answers the page's requests for them itself, from that folder. There is no web server inside the app, and a page never comes from the internet.
+- **The page has its own address inside the app.** It is fixed for good: a reader's bookmarks and notes are kept under it, and a change would leave them behind.
+- **A link that leaves goes to another app.** A website link or a mail link is handed to the system. Anything else is dropped.
+- **If the page's part of the app stops, the app loads the page again** and writes one line in the system's log.
+
+<details>
+<summary>What the page and the app say to each other</summary>
+
+The page can tell the app four things:
+
+| The page says | What the app does |
+| --- | --- |
+| "I am ready" | starts what waits on the page: a link that arrived early, the once-a-launch reads |
+| "this is the place on screen" | shows it in the Mac window's title, and answers another app that asked where Hifth is |
+| "share this" | opens the system's own share window |
+| a question, with a name | always answers, a "no" included. Only the Account section asks today |
+
+The app can tell the page four things: which platform it is on and its version (before the page starts), "go to this place", "turn one page" (from the Mac's menu), and "the Pencil was double-tapped or squeezed". It also answers each question.
+
+A check that runs with the others keeps a closed list of the page files allowed to ask the app a question, so a new way for words to leave the page is a deliberate act.
+
+</details>
+
+## What does the Apple Pencil do?
+
+| With the Pencil | What happens, as built |
+| --- | --- |
+| Tap, drag, hold | the same as a finger. No code treats the Pencil's tip differently |
+| Double-tap its side | the app hears it and tells the page, with the choice the reader made in the iPad's own Pencil settings |
+| Squeeze (Pencil Pro) | the same, once, when the reader lets go |
+| Setting "switch to eraser" or "switch to last used" | swaps between the tool in hand and the last tool used |
+| Setting "show tool palette" | opens Hifth's own pens at the tip |
+| Setting "show colour palette" | opens the highlighter's pens |
+| Setting "show ink attributes" | the same: the highlighter's pens |
+| Setting "off", or "run a shortcut" | nothing in Hifth |
+| Where the pens open | at the tip if it is near the screen, else where it last hovered, else the middle of the screen |
+| Drawing or handwriting | none. Marks are made with the same tools a finger uses |
+
+The pens can stand as rings round the tip (the default) or as a row beside it; the reader picks in the info panel. A page of the info panel shows every pen and what it does, on any device.
+
+A web page is never told about a double-tap or a squeeze; only an app is. That is why this needs the app. The owner chose this way on 2026-10-12. The research behind it is an older note that is not published as a page (see the end).
+
+**Not checked:** a real Pencil. The simulator cannot send either gesture. It is by-hand check 19.
+
+## What is different on each device?
+
+The web app picks the layout from the window's size. The Apple app sets the window, the menus and the turning rules.
+
+| | iPad | iPhone | Mac |
+| --- | --- | --- | --- |
+| Pages side by side | two when held on its side, one upright | one | two; the window opens wide |
+| Turning the device | all four ways | upright and both sides, not upside down | does not apply |
+| Menu of its own | none | none | a Page menu: Next Page and Previous Page |
+| Pencil double-tap and squeeze | yes | no Pencil works with an iPhone | no |
+| A hifth.app link opens the app | asked for; not tried on a device | the same | not asked for yet |
+| A link from another app | yes | yes | yes |
+| Share | the system's share window | the same | the system's share picker |
+| Recitation with the silent switch on | plays, in a build that has recitation | the same | no such switch |
+
+On the Mac, Next Page is Command and the left arrow, because the mus'haf reads to the left.
+
+What each asks Apple's permission for: the iPad and iPhone app asks for Sign in with Apple and for hifth.app links to open it, and nothing else. The Mac store build asks for the sandbox, the network, files the reader picks, and Sign in with Apple. No build asks for the camera, the microphone, photos, location, contacts or notifications.
+
+## What does an app keep, and what leaves it?
+
+| What | Where it is kept | When |
+| --- | --- | --- |
+| The reader's marks, notes, bookmarks and settings | the web view's own storage, on the device | as the reader makes them. The Apple app does not read them |
+| Which notices the reader closed (the last 20) | the app's saved settings | when a notice is closed. Only a build that reads a launch file |
+| Apple's reports of a crash or a freeze (the last 5) | the app's own folder | when Apple's system hands one over |
+| A sign-in, and a tester's invite code | the device's keychain, this device only | only once sign-in is on. It is off |
+
+> [!warning] These lines show the shape only. They are written by hand; no reader's device was read.
+
+```text
+closed notices:   ["made-up-notice-1", "made-up-notice-2"]
+a kept report:    2026-12-20 08:30 crash (exception 1, signal 11), app 0.1.0 (1)
+```
+
+What leaves the app, and when:
+
+| What goes | To where | Carrying |
+| --- | --- | --- |
+| One read of the launch file, each time a store build opens | hifth.app | nothing about the reader or the device |
+| A link the reader shares | wherever the reader sends it | the place on the page |
+| An answer to another app that asked where Hifth is | that app | the place and its website address |
+| A problem report | the reader's own mail app, and only if they press send | [what the report holds](report-a-problem.md) |
+| Sign-in and the copy of marks | hifth.app | [the accounts page](accounts-and-marks.md). Switched off |
+
+The app sends no crash report by itself, and has no analytics. The builds run on this laptop read no launch file at all unless a tool names one.
+
+## What can be changed without a new version?
+
+A store build reads one small file from hifth.app each time it opens. It is how a bad version is answered without waiting for Apple's review. The file on hifth.app today is the same as the one checked in (compared on 2026-12-22, by reading it):
+
+```json
+{"format":1,"lowest":{"ios":"0.1.0","macos":"0.1.0"},"notice":null,"off":[]}
+```
+
+| The file can | What a reader would see |
+| --- | --- |
+| name the lowest version still allowed | the card in the third picture above |
+| carry a notice, in English and Arabic | the same card with the notice's words; closed once, it stays closed |
+| switch off the Pencil's double-tap and squeeze | those two do nothing. Taps and drags are untouched |
+| switch off links from other apps | a link only opens the app |
+| switch on sign-in | the Account section offers it |
+
+If the file cannot be read, nothing changes: no card, nothing switched off, nothing switched on. Before the file is published, a check refuses one the apps would misread, and one that would tell everyone to update.
+
+## How does a problem reach us?
+
+A "Report a problem" button in the info panel shows the reader the whole report, then opens their own mail app with it filled in. Nothing is sent by the app. In the apps the report also lists the last few crash and freeze reports Apple's system kept on the device. The full account is [its own page](report-a-problem.md).
+
+## What checks hold it?
+
+Counted on 2026-12-22.
+
+| Check | How many | Run today? |
+| --- | --- | --- |
+| Tests of the app's own code, on the Mac | 296, in 33 groups | yes: every group passed |
+| Tests that drive the real app | 20 | no |
+| Script tests of the app's settings and build steps | 115, in 20 files | yes, with every commit |
+| Saved pictures of the app to compare against | 4: three of the iPad, one of the iPhone, none of the Mac | no |
+
+Two things the table hides. The tests of the app's own code are not part of the checks a push runs; they ran today because this page asked. And they build for the Mac only, so code that exists only on the iPad and iPhone (the part that hears the Pencil, the share window, the silent-switch setting) is in none of them. Both are question ④.
+
+## What must a person check?
+
+The by-hand list has 21 items about the apps, by a researcher's count that was not rechecked item by item. None has a result yet. The ones that matter most:
+
+- **The Pencil** (check 19): double-tap and squeeze on a real iPad, each Pencil setting, both layouts of the pens.
+- **A hifth.app link opening the app** (check 26): only Apple's servers and a real device decide.
+- **The silent switch** (check 28): a recitation heard with the switch on, on a real iPhone or iPad.
+- **A crash report reaching "Report a problem"** (check 29), and now a press of Copy there.
+- **The Mac app by hand** (checks 9, 14, 15, 20, 25): a pinch on the trackpad, a dragged window, loading and saving a file.
+- **The first real sign-in** (check 35).
+
+## Open questions, and what would answer each
+
+### ① The apps' privacy file left out the saved settings the app uses · **fixed**
+
+Each app carries a small file that tells Apple what the app uses and collects. [Apple asks](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api) that it name each of a short list of system features the app uses, with a reason, and does not accept an upload that leaves one out. The file listed none. But the code that remembers a closed notice keeps it in the app's saved settings, which is on Apple's list. That code arrived the day after the file. **Fixed 2026-12-22:** the file lists it, with Apple's reason for an app's own settings. A test now reads the app's code for each of the five features and fails when one is used and not listed; it was seen failing first. Apple's page names iPhone and iPad; whether the rule reaches the Mac was not found there, and listing it does no harm. Backlog row `privacy-file-leaves-out-saved-settings`.
+
+### ② A verse shared from the apps carries the old website's address · **open**
+
+The apps hand out two links for a verse: the app's own, and a website link. The website link is built on the address the web app lived at before hifth.app (seen in both apps on 2026-12-22). That address still answers. But of website links, the apps open only hifth.app ones, so a link one reader shares from the app cannot open the app for the next. The link to the design pages inside the info panel points at the old copy too. The move to hifth.app is decided; no record says when the apps' links follow. To answer it: change the address in the app, the page and the link contract together, with their tests. Backlog row `apps-hand-out-old-site-links`.
+
+### ③ The store listing draft has three sentences the store build would not match · **open**
+
+The draft of the App Store page says "Hear a verse recited", but the store build has no recitation. It says the app "asks nothing of the internet", but a store build reads the launch file from hifth.app each time it opens (the same draft says so further down). And it says "no account", which stops being true the day sign-in is switched on. Nothing has been entered at Apple yet. To answer it: correct the first two now, and hold the third with the release check the way the privacy page is held. Backlog row `store-listing-draft-stale-sentences`.
+
+### ④ No test of the app's code runs before a push, and nothing runs the code that hears the Pencil · **open**
+
+The project's rule is that checks run on this laptop before the push. The app's own tests are not among them, though they take seconds. The part that hears the Pencil is in no test at all, because the tests build for the Mac and that part exists only on the iPad. And there is no saved picture of the Mac app. To answer it: run the app's tests in the push checks when the app's code changed; build them for the iPad simulator too; add one Mac picture. Backlog row `swift-tests-not-in-push-checks`.
+
+### ⑤ The setting for the pens at the Pencil's tip would show on an iPhone · **open**
+
+The info panel shows "The pens at the pencil's tip" when the app says it is the iPad and iPhone app. No Pencil works with an iPhone, so there the setting changes nothing. Read from the code; not looked at on an iPhone. To answer it: the app tells the page which of the two devices it is on. Backlog row `pen-layout-setting-on-iphone`.
+
+### ⑥ Nobody has put the iPad app beside another app · **open**
+
+The iPad app does not ask for the whole screen, so iPadOS may show it in half the screen or in a narrow strip. No test and no by-hand check tries it. To answer it: try both in the simulator, and add what is found to the walk's checklist. Backlog row `ipad-split-view-never-tried`.
+
+### ⑦ One record says the Apple team's number is never written into the repo, and it is · **open**
+
+The launch note says so. Ten checked-in files hold the number, a skill that is meant to hold such numbers among them. It is the owner's call which is right: the number is not a password and is printed inside every signed app, but the project's rule is that numbers like it are read from saved settings. Backlog row `team-number-in-tracked-files`. It serves no goal, and waits.
+
+### ⑧ Older records describe the apps as they stood in the autumn · **open**
+
+Found by reading them against the code on 2026-12-22. They are listed, not fixed, apart from the three under "Corrected" below.
+
+- The first design note says the page tells the app three things and that the app has "no screens of its own, and no data". Today it is four things, a card of its own, and what the table above lists.
+- The same note and the code map say "the Mac and iPad app". The iPhone is the same app as the iPad's.
+- The code map names 13 of the app's 33 code files.
+- The launch note still has the heading "Sign-in is not built yet", says the Mac app is not archived, and waits on hifth.app's first upload. All three have happened or are built.
+- Three records tie the lock on uploading to a lawyer's answer or to the two permission emails. The code that holds the lock reads one thing: the owner's choice of 2026-12-21. Which of these is meant to hold is the owner's to say; nothing here was changed to agree.
+- The by-hand list opens with "nothing here is waiting on the owner today". Two rows of the waiting list point at its items.
+
+Backlog row `older-app-records-are-stale`. It serves no goal, and waits.
+
+### Corrected the day this page was written
+
+- **Three comments in the page's code said the page inside the apps has no clipboard and no share call.** The app's own probe says it has both, in the Mac app and in the iPad simulator. So the Copy button in "Report a problem" shows inside the apps, as the report's page says. The comments now say what was measured. Whether a press of Copy works on a real device is added to by-hand check 29.
+- **A backlog row asked for recitation to be heard with the silent switch on.** That was built on 2026-11-16, and its test passed today. The row is closed; the check on a real device stays on the by-hand list.
+- **A skill and a backlog row said the Mac store build does not ask for Sign in with Apple.** Its permissions file has asked for it since 2026-11-18. Both now say so. Links from hifth.app opening the Mac app are still not asked for.
+
+### Already on other pages
+
+- Sign-in, the copy of marks, and what switches them on: [the accounts page](accounts-and-marks.md).
+- Rings or a row for the pens: both are built, and the owner picks with a real Pencil (backlog row `pencil-pens-as-rings`).
+- Recitation with the screen locked, on the lock screen, over AirPlay, and by asking Siri: plans only. None is in the code, none serves a goal today, and each waits.
+
+## Which older notes is this page built on?
+
+Read on 2026-12-22. Only one has a page of its own.
+
+| Note | Linked? | Why |
+| --- | --- | --- |
+| [How a reader tells us something is wrong](report-a-problem.md) | yes | read whole against the app today. Its picture predates two parts of the report, as the note says |
+| The first design note for the apps | no | its opening says the opposite of the app today (question ⑧). Its long list of fixed faults is history |
+| The iPhone app note | no | it carries the app's Apple number, and half of it is plans for recitation |
+| The Pencil research note | no | its answers are on this page. Its research half was not rechecked |
+| The App Store launch note, the tester plan | no | written before the owner's choice of 2026-12-21 |
+
+## What was decided, and what has no record?
+
+Decided, with a record: [the private demo goes to the owner's own devices only](native-testflight-options.html) (2026-10-11), and [the store release goes out without the two features](store-upload-licence-choice.md) (2026-12-21).
+
+No row in the decision index, by a search of its 87 rows: showing the web app in an Apple window at all; the address the page has inside the app; the Pencil's double-tap and squeeze (the owner's answer of 2026-10-12 is in the research note); the form of the links other apps send; keeping Apple's crash reports on the device. Their reasons are in notes and in the code's comments.
+
+## What is this not settling?
+
+- Whether and when anything is uploaded to Apple. That is the owner's yes.
+- Which record of the upload lock is meant to hold.
+- How the apps feel in the hand. Every by-hand check is still to do.
+- Whether marks follow a reader between devices, by sign-in or through their own iCloud.
