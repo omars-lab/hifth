@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-22. Running the command again writes over it.*
 
-234 open tasks: 14 now, 154 next, 66 later. 73 name a use case, 13 name only a part of the product, 148 are tied to nothing yet.
+240 open tasks: 14 now, 160 next, 66 later. 79 name a use case, 13 name only a part of the product, 148 are tied to nothing yet.
 
-161 of 234 open tasks name nobody they are for.
+161 of 240 open tasks name nobody they are for.
 
 ## Now
 
@@ -257,6 +257,12 @@ Move to the next page the way a mushaf moves — right to left — and be told h
 Regenerate the mutashabihat shards and know the output is the same as anyone else would have produced.
 
 - **design-page-data-sources**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
+- **source-fingerprints-compared-by-nothing**: Found 2026-12-22 while writing the design page on where the data comes from.
+- **letter-lines-have-no-guard**: Found 2026-12-22 while writing the design page on where the data comes from.
+- **read-links-file-holds-placeholders**: Found 2026-12-22 while writing the design page on where the data comes from.
+- **look-alike-measures-are-of-older-lists**: Found 2026-12-22 while writing the design page on where the data comes from.
+- **rescore-recipe-cannot-be-followed**: Found 2026-12-22 while writing the design page on where the data comes from.
+- **data-notes-say-the-opposite**: Found 2026-12-22 while writing the design page on where the data comes from; the page links none of these for this reason.
 
 ### select-a-whole-passage
 
