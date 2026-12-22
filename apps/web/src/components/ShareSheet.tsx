@@ -82,8 +82,10 @@ export function useShare(state: AppState | null, hasTrail: boolean, variant: "ay
   /** The website link: the shell's sheet, then the browser's, then the clipboard. */
   async function shareSite(url: string): Promise<void> {
     const shareData: ShareData = { title: t.shareTitle, text: shareText, url };
-    // Inside the shell, its own share sheet: the page there has neither
-    // `navigator.share` nor a clipboard, and the shell says the outcome.
+    // Inside the shell, its own share sheet, and the shell says the outcome. The
+    // page there does have `navigator.share` and a clipboard (measured in the Mac
+    // app and the iPad simulator, 2026-12-22); whether the page's own share call
+    // would open a sheet there was not tried, so the shell's sheet stays first.
     if (nativeShare(shareData as { url: string; title: string; text: string })) return;
     const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void> };
     if (typeof nav.share === "function") {
