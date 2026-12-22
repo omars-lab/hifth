@@ -7,14 +7,14 @@
 > [!tip] Short version
 > **Choose a verse and the app offers the verses a hafiz could slide into from it.** It shows the words the two share, lays both verses side by side as printed, takes you to the other one, and brings you back.
 > **It is shipped:** in the website today, and in the build for the first App Store release. Nothing on this page waits on a licence or a permission.
-> **4,158 links join 1,631 verses.** The pairs come from one outside list, the work of a qari, credited in the app. The shared words and the word-for-word twins are worked out from the printed page itself.
+> **4,158 links join 1,631 verses.** The pairs come from one outside list, built on the work of a qari; the app credits the list. The shared words and the word-for-word twins are worked out from the printed page itself.
 > **The reader adds their own:** a Jump tool records where their memory really went. That record stays on their device.
-> **What is still owed is checking by a person:** 20 pairs against a printed mus'haf (the owner's), and a look at 668 verses that a larger outside catalogue pairs with one to three others and our list leaves out.
+> **What is still owed:** a person checking 20 pairs against a printed mus'haf (the owner's), and a search of our own print for close pairs the list still lacks. A larger outside catalogue counts 668 verses of that kind that ours leaves out.
 
 ```mermaid
 flowchart LR
   today["TODAY<br/>Shipped: the website<br/>and the store build"] --> a["A person checks 20 pairs<br/>against a printed mus'haf"] --> a2["We can say the pairs are true,<br/>not only well-formed"]
-  today --> b["Someone looks at the 668 verses<br/>a larger catalogue pairs closely<br/>and our list leaves out"] --> b2["The ones a hafiz confuses<br/>join the list"]
+  today --> b["Search our own print for phrases<br/>only two to four verses share"] --> b2["A hafiz marks the real confusions;<br/>those join the list"]
   today --> c["The reader marks<br/>their own jumps"] --> c2["Their own weak places,<br/>kept on their device"]
 ```
 
@@ -44,7 +44,7 @@ flowchart LR
 
 ![The same pages with a list open over the left page: two rows, each naming a verse, with a line of reason under the name and an arrow button; one row is opened and shows both verses cut from the print, shared words washed green and differing words washed ochre](look-alike-verses/compare.png)
 
-*Same build. One button is opened into its list, and the row for 2:123 is opened. Both verses are shown as the print has them, cut from their own pages: the words they share are green, the words that differ are ochre. The line under the row's name is a note written by hand for this pair. The look-alike pairs come from [Quran_Mutashabihat_Data](https://github.com/Waqar144/Quran_Mutashabihat_Data), built on the work of Qari Idrees Al-Asim.*
+*Same build. One button is opened into its list, and the row for 2:123 is opened. Both verses are shown as the print has them, cut from their own pages: the words they share are green, the words that differ are ochre. The line under the row's name is a note written by hand for this pair. The look-alike pairs come from [Quran_Mutashabihat_Data](https://github.com/Waqar144/Quran_Mutashabihat_Data), built on the work of Qari Idrees Al Asim.*
 
 ![Another page of the mus'haf, with verse 2:123 washed in orange, and at the foot of the screen two labels: the verse arrived at, and beside it the verse left behind](look-alike-verses/landed.png)
 
@@ -72,7 +72,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   list["An outside list of pairs<br/>(a qari's work, pinned to one version)<br/>verse numbers only"] --> build
-  seed["Notes written by hand<br/>for nine verses"] --> build
+  seed["Notes written by hand<br/>for eight verses"] --> build
   print["The printed page's own words,<br/>as numbers: same number, same letters"] --> build
   build["One build step, on this laptop:<br/>make every pair work from both ends,<br/>find the shared words,<br/>find the word-for-word twins"] --> files["114 small files, one per surah:<br/>verse numbers and word positions.<br/>No Qur'an text"]
   files --> app["The app, on the device:<br/>cuts the shared words<br/>out of the page's own artwork"]
@@ -83,10 +83,10 @@ Nothing runs on a server. The files are built once, shipped inside the app, and 
 > [!note]- Where each part comes from, and what each one's terms are
 > | Part | Where it comes from | Terms |
 > |---|---|---|
-> | Which verses pair with which | [Quran_Mutashabihat_Data](https://github.com/Waqar144/Quran_Mutashabihat_Data) by Waqar144, pinned to one version: 1,344 entries. Its author describes it as the look-alikes that most often confuse huffaz, not an exhaustive list, built on the work of Qari Idrees Al-Asim | Free to use; the author asks for a mention. The app's credits name the project and the qari |
+> | Which verses pair with which | [Quran_Mutashabihat_Data](https://github.com/Waqar144/Quran_Mutashabihat_Data) by Waqar144, pinned to one version: 1,344 entries. Its author describes it as the look-alikes that most often confuse huffaz, not an exhaustive list, based on the work of the late Qari Idrees Al Asim and the author's own memorising | Free to use; a mention of the project is asked, and the app's credits give one (③ below) |
 > | The words two verses share | Worked out by us, from the printed page's own word list, held as numbers ([decided 2026-09-26](adjacency-span-source.html)) | The print's word list is released free for any lawful use; credited as a courtesy |
 > | Word-for-word twins | Worked out by us from the same word list: verses of four words or more that are identical ([decided 2026-09-03](similar-ayah-enrichment.html)) | Same |
-> | The line "the next verse tells them apart", and notes on nine verses | Written by hand in the build step | Ours |
+> | Notes on eight verses, and which pairs need the next verse to tell them apart | Written by hand in the build step | Ours |
 > | Which thirtieth of the Qur'an a verse is in | The Tanzil project's table of where each part begins | Creative Commons Attribution; credited |
 >
 > The look-alike files rebuild byte for byte with the grammar data the store may not carry locked away, so none of it reaches this feature.
@@ -94,7 +94,7 @@ Nothing runs on a server. The files are built once, shipped inside the app, and 
 ### What does the data look like?
 
 > [!warning] These rows show the shape only
-> Written by hand for this page, from the two verses in the pictures above. A row holds numbers and, on a few pairs, a short hand-written note. It never holds a verse's text.
+> Three rows read from the shipped files, for the two verses in the pictures above, and laid out by hand. A row holds numbers and, on a few pairs, a short hand-written note. It never holds a verse's text.
 
 | From | To | Page of the other verse | Words shared, by position | Twin? | Why it is listed | Note |
 |---|---|---|---|---|---|---|
@@ -132,7 +132,7 @@ What ships, counted from the files on 2026-12-21:
 > [!note]- How "what the list leaves out" was measured
 > A larger catalogue of repeated phrases, from the Quranic Universal Library, was read once as a ruler. Nothing of it ships. It records every repeated run of words mechanically; our list is hand-picked for what a hafiz confuses. So the two are different kinds of thing, and a close match was never the aim.
 >
-> | Measured again for this page (the saved result is dated 2026-12-22) | Verses |
+> | Run again on 2026-12-21 for this page | Verses |
 > |---|---|
 > | In the catalogue | 2,232 |
 > | In ours | 1,631 |
@@ -143,11 +143,13 @@ What ships, counted from the files on 2026-12-21:
 > | of those: its phrase recurs in 5 to 10 verses | 314 |
 > | of those: every phrase it is in recurs in 11 verses or more | 294 |
 >
+> The saved result, and the older pages that quote it, still carry the numbers of 2026-09-03, taken before the twins were added (1,311 only in the catalogue, 677 of them close). They are refreshed together when ① is worked.
+>
 > The 294 are left out on purpose: a closing formula that recurs in dozens of verses is not a place a hafiz jumps between two. The 668 are the ones worth a person's look.
 
 ### What stands between today and shipping?
 
-Nothing. It is in the website and in the first store release's build. The app's credits name the outside list and the qari it builds on, and the files carry their own credit note.
+It is already in the website and in the first store release's build. No licence or permission is owed. One thing its own record asks for before a release called 1.0 is not done: the check of 20 pairs against a printed mus'haf. It is the owner's, and whether it holds the store release is the owner's call.
 
 ## The reader's own jumps
 
@@ -178,24 +180,34 @@ Nothing in the data: it is the reader's own. Browser tests cover marking a jump,
 
 It is built and shipped. What is open is what the record could become. Each of these is already a question in the backlog, on [the page about a reader's own confusion points](confusion-points.md):
 
-- **How are the likely answers ranked** when the app asks where you went? Today: twins first. The owner's.
-- **Should a student be able to share their map with a teacher?** The owner's direction is yes in principle; it waits on the rule that the reader decides who sees their data.
-- **Should the app learn where most readers slip?** Only with data readers choose to give.
-- **Should the Mistake pen ask the kind of mistake first**, with a jump into another verse as one kind? The owner asked for it built two ways.
+- **How are the likely answers ranked** when the app asks where you went? Today the look-alikes come first, twins at the top. Whether that is good enough needs a hafiz marking their own real jumps and saying how often the right verse was missing. The owner's.
+- **Sharing a map with a teacher.** The owner said yes, as a feature of its own (2026-08-29): a link the student starts and can switch off, and the page it opens lets the teacher keep a copy (2026-11-08). It needs somewhere online to hold the shared map, and where is settled first. After the demo.
+- **Learning where most readers slip.** The owner's direction (2026-11-08): a feature the reader turns on, and turning it on means giving your own jumps in return. What is sent and where it is held are settled first. After the demo.
+- **Asking the kind of mistake first**, with a jump into another verse as one kind. Built three ways on 2026-11-12, each a setting; it waits on the owner picking one by using them ([the three, side by side](mistake-ask.md)).
 
 ## Open questions, and what would answer each
 
-### ① Which of the 668 verses a larger catalogue pairs closely, and our list leaves out, should join it? · **open**
+### ① Which pairs a hafiz confuses is our list still missing, and can our own print find them? · **open**
 
 **What it changes for a hafiz:** a pair they do confuse, which the app is silent on today.
 
-**What would answer it:** the 668 drawn on their own pages, with the words each shares found from our own print, and a hafiz or teacher marking the ones that are real confusions. Those are added by hand, as the nine hand-written verses were; nothing of the outside catalogue is copied in. Backlog row `look-alikes-the-list-lacks`.
+**What is known:** a larger outside catalogue holds 668 verses, each sharing a phrase with only one to three others, that our list leaves out. That is a count, and it is all we take from the catalogue: the rule since 2026-09-03 is that nothing of the outside library is copied in, not even its pairs as verse numbers ([the twins decision](similar-ayah-enrichment.html)).
+
+**What would answer it:** a search of our own print's words, at build time, for phrases that only two to four verses share and that no link joins yet. The outside catalogue then only measures how many of its 668 our own search also reaches. A hafiz or a teacher marks which of our own candidates are real confusions, and those are added by hand, as the eight hand-written verses were. Backlog row `look-alikes-the-list-lacks`.
 
 ### ② Should the six "same root" links leave the shipped files while that panel is off? · **open**
 
 **What it changes for a hafiz:** nothing they can see. It decides whether "the release ships no root data" is true without a footnote.
 
 **What would answer it:** take the three hand-written lines out of the build step until the panel returns, with the files rebuilt and the tests that use them moved to the panel's own build; or leave them and say so in the release notes. Backlog row `same-root-links-ship-unseen`.
+
+### ③ Should the credits on screen name the qari the look-alike list is based on? · **open**
+
+**What it changes for a hafiz:** nothing on the page. It is about giving credit where the list's author gives it.
+
+**What is known:** the list's licence asks for a mention of the project, and the app's credits give one. The list says it is based on the work of the late Qari Idrees Al Asim. Our own record of the list planned to credit him too; the credit note inside the files does, the credits on screen and on hifth.app do not.
+
+**What would answer it:** his name added to the credit line in both languages, in the app and on the hifth.app sources page, with the Arabic spelling taken from a source and not guessed. Backlog row `credits-name-the-qari`.
 
 ## What is this not settling?
 

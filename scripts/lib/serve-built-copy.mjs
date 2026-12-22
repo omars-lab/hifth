@@ -20,6 +20,7 @@ const TYPES = {
   ".ttf": "font/ttf",
   ".webmanifest": "application/manifest+json",
   ".txt": "text/plain",
+  ".mp3": "audio/mpeg",
 };
 
 export async function serveBuiltCopy(folder) {

@@ -1,10 +1,10 @@
 # What is still open
 
-*This is a draft, written by `intent roadmap` on 2026-12-21. Running the command again writes over it.*
+*This is a draft, written by `intent roadmap` on 2026-12-22. Running the command again writes over it.*
 
-226 open tasks: 14 now, 146 next, 66 later. 62 name a use case, 13 name only a part of the product, 151 are tied to nothing yet.
+227 open tasks: 14 now, 147 next, 66 later. 63 name a use case, 13 name only a part of the product, 151 are tied to nothing yet.
 
-164 of 226 open tasks name nobody they are for.
+164 of 227 open tasks name nobody they are for.
 
 ## Now
 
@@ -238,6 +238,7 @@ Show me the ayahs I keep confusing this one with — the reason I opened this ap
 - **design-page-look-alikes**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 - **look-alikes-the-list-lacks**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 - **same-root-links-ship-unseen**: Names no goal (2026-12-21): no reader sees it and it blocks no upload.
+- **credits-name-the-qari**: Names no goal (2026-12-21): the licence does not require it and no upload waits on it.
 
 ### Part of the product: native-shell
 

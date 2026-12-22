@@ -45,6 +45,9 @@ Headings are questions a stranger could answer. Short first; the rest folds.
 - **Read every decision and research note the page links before writing its open questions.** A question the register already marks decided is not open; say what was decided and ask only what is left. Link a page that answers on the site (a decision's options page), not a note with no page.
 - **Build the copy with the release's own settings.** Read them from the make target that builds the release, and name them in the caption. A copy built with one setting missing shows a control the release does not have.
 - **A number is counted the day the page is written.** Count from the shipped files, or re-run the measure; a number copied from an older record is from an older build. Say the date beside it.
+- **Read a backlog row whole before the page says what the owner decided.** A listing that cuts each note short hides the owner's own words, which often sit at the end.
+- **A claim about credit or a licence is checked in the file that shows it**, the app's credits and the source's own README, not taken from our record of what was planned.
+- **A by-hand check the feature leans on is named with where it stands**, and it must be on the waiting list. "Nothing stands in the way" is only true once that is looked up.
 - **A note the page links gets a page too.** Build it with the same builder, then run the page tests: an older note can hold a picture or a code block wider than a phone.
 - **Research that decides something** is two researchers and a checker; the page links the checked result under `docs/research/` and repeats only what the checker confirmed.
 - **Public page:** no Study Quran text, no device or account details.
