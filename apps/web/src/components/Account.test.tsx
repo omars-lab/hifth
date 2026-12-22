@@ -295,10 +295,13 @@ describe("the account section, signed in", () => {
     expect(screen.queryByText(AR.accountDeleteAsk)).toBeNull();
   });
 
-  it("says it keeps none of the reader's marks when no copy is offered", async () => {
-    render(<Account ask={signedIn({}, { value: "signed-in" }).ask} marks={marksHere()} />);
+  // "Keeps none" is said only when it is known: keeping is off, and hifth.app says no copy is there.
+  it("says it keeps none of the reader's marks when keeping is off and no copy is there", async () => {
+    const fake = signedIn({ "marks-fetch": { error: "off" }, "marks-held": { error: "no-copy" } }, { value: "signed-in" });
+    render(<Account ask={fake.ask} marks={marksHere()} />);
     expect(await screen.findByText(AR.accountHeldNoMarks)).toBeTruthy();
     expect(screen.queryByRole("button", { name: AR.accountCopyKeep })).toBeNull();
+    expect(screen.queryByRole("button", { name: AR.accountCopyDrop })).toBeNull();
   });
 
   it("still says the account is deleted when sign-in is then no longer offered", async () => {
@@ -341,6 +344,60 @@ describe("the copy of the reader's marks on hifth.app (sign-in step 21c)", () =>
     expect(await screen.findByText(AR.accountCopyKept(Date.UTC(2026, 10, 18, 12)))).toBeTruthy();
     expect(screen.queryByText(AR.accountHeldNoMarks)).toBeNull();
     expect(screen.getByRole("button", { name: AR.accountCopyDrop })).toBeTruthy();
+  });
+
+  /*
+   * Keeping was switched off again after the reader kept a copy (found 2026-12-22). The copy is
+   * still on hifth.app. The section said "keeps none of your marks" and drew no way to delete it.
+   */
+  describe("when keeping is switched off again", () => {
+    const day = Date.UTC(2026, 10, 18, 12);
+    const stillThere = { value: JSON.stringify({ savedAt: day }) };
+
+    it("a copy still there is named with its day, and can be deleted; keeping is not offered", async () => {
+      render(<Account ask={copyApp({ "marks-fetch": { error: "off" }, "marks-held": stillThere }).ask} marks={marksHere()} />);
+      expect(await screen.findByText(AR.accountCopyKept(day))).toBeTruthy();
+      expect(screen.queryByText(AR.accountHeldNoMarks)).toBeNull();
+      expect(screen.getByRole("button", { name: AR.accountCopyDrop })).toBeTruthy();
+      expect(screen.queryByRole("button", { name: AR.accountCopyKeep })).toBeNull();
+      expect(screen.queryByText(AR.accountCopyLeaves)).toBeNull();
+    });
+
+    it("deleting it asks once more, takes it off hifth.app, and then says none is kept", async () => {
+      const fake = copyApp({
+        "marks-fetch": { error: "off" },
+        "marks-held": [stillThere, { error: "no-copy" }],
+        "marks-drop": { value: "dropped" },
+      });
+      render(<Account ask={fake.ask} marks={marksHere()} />);
+      await press(AR.accountCopyDrop);
+      expect(fake.names()).not.toContain("marks-drop");
+      await press(AR.accountCopyDropYes);
+      expect((await screen.findByRole("status")).textContent).toBe(AR.accountCopyDropped);
+      expect(fake.names().filter((n) => n === "marks-drop")).toHaveLength(1);
+      expect(await screen.findByText(AR.accountHeldNoMarks)).toBeTruthy();
+      expect(screen.queryByRole("button", { name: AR.accountCopyDrop })).toBeNull();
+    });
+
+    it("where the page has no marks to send, a copy still there is still named and can be deleted", async () => {
+      const fake = copyApp({ "marks-held": stillThere });
+      render(<Account ask={fake.ask} />);
+      expect(await screen.findByText(AR.accountCopyKept(day))).toBeTruthy();
+      expect(screen.getByRole("button", { name: AR.accountCopyDrop })).toBeTruthy();
+      expect(fake.names()).not.toContain("marks-fetch");
+    });
+
+    it.each(["offline", "sign-in-off", "no-answer", "unknown-question"])(
+      "when the app cannot tell (%s), nothing is claimed about the marks and nothing is offered",
+      async (error) => {
+        render(<Account ask={copyApp({ "marks-fetch": { error: "off" }, "marks-held": { error } }).ask} marks={marksHere()} />);
+        expect(await screen.findByText(AR.accountSignedIn)).toBeTruthy();
+        expect(await screen.findByText(AR.accountHeld)).toBeTruthy();
+        expect(screen.queryByText(AR.accountHeldNoMarks)).toBeNull();
+        expect(screen.queryByRole("button", { name: AR.accountCopyKeep })).toBeNull();
+        expect(screen.queryByRole("button", { name: AR.accountCopyDrop })).toBeNull();
+      },
+    );
   });
 
   it("draws no copy button where the page has no marks to send", async () => {
