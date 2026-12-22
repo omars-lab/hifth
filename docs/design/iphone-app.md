@@ -65,7 +65,8 @@ gets a test and a line on the walk checklist (the `walk-app` skill).
 - **Walked 2026-12-21, in the pitch build: a page turned by a finger, and a bookmark.** No fault
   found, upright or on its side.
   - *The turn:* a finger draws the page across and the next one comes; drawn back, it returns.
-    The app's own test does it upright, and a new one does it with the phone on its side.
+    The app's own test does it upright, and a new one does it with the phone on its side. (An
+    iPad on its side shows two pages and turns by its outer edge, so the new test skips there.)
   - *The bookmark:* the corner to fold is on the screen, 44 points square, with nothing over it.
     Its card opens wholly on the screen with the name box and Save in reach. The ribbon stands on
     its page, is absent on another page, is there on the return, and Lift takes it away. A new

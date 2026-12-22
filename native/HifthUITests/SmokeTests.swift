@@ -104,11 +104,17 @@ final class SmokeTests: XCTestCase {
         waitForRoute("#/hafs-kfqc/p45", in: app)
     }
 
-    /// The same turn with the device on its side, where a phone is short and
-    /// wide and an iPad shows two pages. The finger's turn goes forward (by one
-    /// page or by the two in sight), and the turn back returns to the start.
-    /// Walked first on the iPhone, 2026-12-21 (make app-test IPAD="iPhone 17").
-    func testSwipeTurnsThePageOnItsSide() {
+    /// The same turn with a phone on its side, where the screen is short and
+    /// wide and still shows one page. Walked on the iPhone, 2026-12-21
+    /// (make app-test ONLY=SmokeTests/testSwipeTurnsThePageOnItsSide IPAD="iPhone 17").
+    /// An iPad on its side shows two pages, and there a swipe across the middle
+    /// is not meant to turn: the page turns by its outer edge
+    /// (testGrabbingTheEdgeThroughANoteTurnsThePage). So this is skipped on an iPad;
+    /// run there first, it waited 20 s for a turn that by design never came.
+    func testSwipeTurnsThePageOnItsSide() throws {
+        try XCTSkipIf(
+            UIDevice.current.userInterfaceIdiom == .pad,
+            "an iPad on its side shows two pages and turns by its outer edge, not by a swipe")
         XCUIDevice.shared.orientation = .landscapeLeft
         defer { XCUIDevice.shared.orientation = .portrait }
         let app = launch(route: "/hafs-kfqc/p45")
@@ -116,11 +122,8 @@ final class SmokeTests: XCTestCase {
         sleep(2)
         let frame = app.webViews.firstMatch.frame
         XCTAssertGreaterThan(frame.width, frame.height, "asked for sideways, the page was \(frame.width) x \(frame.height)")
-        let label = app.staticTexts["hifth.route"]
         app.webViews.firstMatch.swipeRight()
-        let forward = NSPredicate(format: "label == %@ OR label == %@", "#/hafs-kfqc/p46", "#/hafs-kfqc/p47")
-        expectation(for: forward, evaluatedWith: label)
-        waitForExpectations(timeout: 20)
+        waitForRoute("#/hafs-kfqc/p46", in: app)
         sleep(1)
         app.webViews.firstMatch.swipeLeft()
         waitForRoute("#/hafs-kfqc/p45", in: app)

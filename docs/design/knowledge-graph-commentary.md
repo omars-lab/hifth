@@ -475,11 +475,14 @@ just facts."
 
 ## Open questions, and what would answer each
 
-### ① Where does the commentary the pitch shows still differ from the printed book? · **done**
+### ① Where does the commentary the pitch shows still differ from the printed book? · **open**
 
-**Closed 2026-12-21:** the last three known differences are mended. One note lacked two commas
-in its lists of sources and another its closing quotation mark; each was read on its page
-picture. Nothing known is left. A new difference gets a backlog row of its own.
+**Where it stands, 2026-12-21:** on the pages the demo shows, and one page turn either side, no
+known difference is left. The last three were mended that day: one note lacked two commas in its
+lists of sources and another its closing quotation mark; each was read on its page picture.
+**What keeps this open** is only the measured remainder in notes far from the demo, described
+next: about 6 slanted words in 100 show upright there. Closing it means reading more notes by
+hand, the ones a visitor is likeliest to tap first.
 
 **Where it stands, 2026-10-15:** within two taps of a demo note, no difference from the book is
 left that anyone has found. The last 38 notes two taps out were read once the owner said yes on
