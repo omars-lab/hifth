@@ -1221,6 +1221,9 @@ export interface Strings {
   vdNoteAria(label: string): string;
   vdCopy: string;
   vdCopyAria(label: string): string;
+  /** The Copy button after a hop between look-alikes: its link carries the hops, so it says so. */
+  vdCopyTrail: string;
+  vdCopyTrailAria(label: string): string;
   vdJump: string;
   vdJumpAria(label: string): string;
   /** A slip: the wrong turn a look-alike pulls you into (docs/PLAN.md, item 103). */
@@ -1229,6 +1232,8 @@ export interface Strings {
   playToPickClick: string;
   playingRun(from: string, to: string): string;
   copiedLink(label: string): string;
+  /** The same, when the link carries the look-alike hops of this sitting: the reader is told. */
+  copiedLinkTrail(label: string): string;
   cornerPlay: string;
   cornerStart: string;
   cornerNotes(count: number): string;
@@ -1681,10 +1686,13 @@ export function buildStrings(lang: Lang, m: Catalog): Strings {
     vdMarkAria: (label) => m.vdMarkAria({ label }),
     vdNoteAria: (label) => m.vdNoteAria({ label }),
     vdCopyAria: (label) => m.vdCopyAria({ label }),
+    vdCopyTrail: m.vdCopyTrail,
+    vdCopyTrailAria: (label) => m.vdCopyTrailAria({ label }),
     vdJumpAria: (label) => m.vdJumpAria({ label }),
     verseMore: (label) => m.verseMore({ label }),
     playingRun: (from, to) => m.playingRun({ from, to }),
     copiedLink: (label) => m.copiedLink({ label }),
+    copiedLinkTrail: (label) => m.copiedLinkTrail({ label }),
     cornerNotes: (count) => m.cornerNotes({ nText: n(count) }),
     cornerNotesHead: (which, name) => m.cornerNotesHead({ which: which === "page" ? "page" : "other", name }),
     recKeeping: (done, total) => m.recKeeping({ doneText: n(done), totalText: n(total) }),
