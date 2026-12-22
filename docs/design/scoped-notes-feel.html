@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes that gather verses: how it feels</title>
+<meta name="description" content="How should adding a verse to a note feel, and how should the page show a verse that is in one? ^sn4q6f">
+<!-- Built by scripts/build-design-note.mjs from design/scoped-notes-feel.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; --hafiz: #fff3c4; --flow: #4b5563; --marks: #b4690e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.8rem; }
+a { color: var(--link); }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.callout + .callout, p + .callout, table + .callout { margin-top: 14px; }
+details.callout > summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
+.callout.important, .callout.warning { background: var(--hafiz); border-left-color: var(--marks); }
+img { max-width: 100%; height: auto; }
+pre { overflow-x: auto; max-width: 100%; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+thead:not(:has(th:not(:empty))) { display: none; }
+tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 560px !important; height: auto; }
+.diagram svg .flowchart-link.edge-pattern-solid { stroke: var(--flow) !important; stroke-dasharray: 8 5 !important; animation: note-flow 0.9s linear infinite; }
+.diagram svg .flowchart-link.edge-thickness-thick { stroke: var(--marks) !important; stroke-width: 3.5px !important; }
+.diagram svg .flowchart-link.edge-pattern-dotted { stroke-dasharray: 2 6 !important; stroke-linecap: round; animation: none; }
+@keyframes note-flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .diagram svg .flowchart-link { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>How should adding a verse to a note feel, and how should the page show a verse that is in one? ^sn4q6f</h1>
+<p><em>Answered 2026-10-02: <strong>C and A</strong>, the recommended pair (the record). These are questions 4 and 6 of <a href="scoped-notes.html#what-needs-the-owners-call">notes that gather verses</a>. Steps 1 and 2 of that feature are built; step 3 (the note tool offering your notes) builds the first answer, and step 4 (seeing your notes from the page) the second. Both are about how something feels in the hand, so each option was built on the real app on a phone and recorded, rather than described.</em></p>
+<aside class="callout tip"><p class="callout-title">Recommended</p>
+
+<p><strong>Question 1 — C: tapping a verse with the note tool still opens a new note at once, and its box offers your three likeliest notes as one-tap choices.</strong> Today&#39;s one tap for a new thought is kept, and adding to a note you already have is one more tap, never a detour.</p>
+<p><strong>Question 2 — A: a small dot by the verse number, with a count when the verse is in more than one note.</strong> It reads at phone size, covers none of the words, and a tap on it lists the notes.</p>
+</aside>
+
+<p><strong>2 questions</strong>, <strong>4 options each</strong>, all recorded on page 7 of a phone. <strong>3 things surprised us</strong> while recording, and two of them change the case: see <em>What did building them teach us?</em> below.</p>
+<p>To answer: leave a comment on this note, or tell Claude two letters, one per question (for example &quot;C and A&quot;).</p>
+<hr>
+<h2>A few words, defined once</h2>
+<ul>
+<li><strong>Verse</strong> — one ayah, with its number in the round marker at its end.</li>
+<li><strong>Note</strong> — your own words about one or more verses. Since step 2, a note can gather verses from one part of the Qur&#39;an: a page, a hizb, a juz, a surah, or the whole Qur&#39;an.</li>
+<li><strong>The note tool</strong> — the pin in the tools tray at the bottom of the page. Pick it, tap a verse, and a note box opens there.</li>
+<li><strong>The verse menu</strong> — the tray that rises when a verse is chosen: Listen, Same roots, Share, Bookmark, On QUL.</li>
+<li><strong>The three notes in the pictures</strong> are made up for this page: <em>Bani Isra&#39;il look-alikes</em> (whole Qur&#39;an, 3 verses), <em>Page 7 slips</em> (2 verses) and <em>Juz 1 madd to watch</em> (5 verses).</li>
+</ul>
+<h2>What changes for a hafiz?</h2>
+<aside class="callout important"><p class="callout-title">For a hafiz mid-revision</p>
+
+<p><strong>Adding a verse to a note is how a slip gets recorded,</strong> and it happens with the mus&#39;haf open, often while reciting to someone. Every extra tap is paid on every slip, and a slip filed in the wrong note is worse than one not filed at all. <strong>The mark on the page is the reminder &quot;you slipped here before&quot;.</strong> Too loud and it is a hint while you test yourself; too quiet and it never reminds you.</p>
+</aside>
+
+<h2>What does the app do today? — 2 things</h2>
+<ol>
+<li><strong>Pick the note tool, tap a verse:</strong> a new, empty note opens on that verse. There is no way to add the verse to a note you already have.</li>
+<li><strong>The tool is put down after each note.</strong> The next tap on a verse is an ordinary tap: it paints the verse orange and opens the verse menu. So recording three slips is six taps: the tool, the verse, three times.</li>
+</ol>
+<p><img src="scoped-notes-feel/tap-a-strip.png" alt="Today: pick the tool, tap 2:47 for a new note, then a tap on 2:44 opens the verse menu, because the tool was put down"></p>
+<p>A verse in a note shows nothing on the page today unless it carries a pin.</p>
+<h2>Question 1: when you tap a verse with the note tool, what opens? — 4 options</h2>
+<p><strong>Watch the four play side by side first.</strong> The grey circle is a finger. The numbered label at the top says what is happening.</p>
+<p><img src="scoped-notes-feel/taps.gif" alt="The four options playing side by side: A today, B a list of notes first, C a new note with choices in its box, D keep adding"></p>
+<p>Each clip is the real app on a phone, with the option&#39;s new parts added to the live page by a short script. The scripts were deleted once both winners were built (2026-10-03), so the pictures and clips here are the record; the winners live in the app.</p>
+<h3>A — A new note at once, as today</h3>
+<p><img src="scoped-notes-feel/tap-a.gif" alt="A: pick the tool, tap 2:47, a new note opens; tap 2:44 and the verse menu opens instead"></p>
+<h3>B — Offer your notes first; &quot;New note…&quot; is one of the choices</h3>
+<p>A list rises in place of the box: your three likeliest notes, then <em>New note…</em>. Choosing a note adds the verse and says so, with Undo.</p>
+<p><img src="scoped-notes-feel/tap-b.gif" alt="B: pick the tool, tap 2:47, a list of notes opens, choose one, the verse is added"></p>
+<details class="callout example"><summary>B, step by step: 4 stills</summary>
+
+<p><img src="scoped-notes-feel/tap-b-strip.png" alt="B in four stills: the page, the tool picked, the list of notes, the verse added with Undo"></p>
+</details>
+
+<h3>C — A new note at once, with your notes as one-tap choices in its box <em>(recommended)</em></h3>
+<p>The box opens exactly as today, with one more line under the text: <em>Or add this verse to</em>, three choices, and <em>More…</em>. Tapping a choice turns the box into that note: its name and part of the Qur&#39;an at the top, its words, its verses with the new one picked out, and <em>2:47 added to this note · Undo</em>.</p>
+<p><img src="scoped-notes-feel/tap-c.gif" alt="C: pick the tool, tap 2:47, a new note with three choices; tap one, and the box becomes that note with 2:47 in it"></p>
+<details class="callout example"><summary>C, step by step, and the version with full rows: 5 pictures</summary>
+
+<p><img src="scoped-notes-feel/tap-c-strip.png" alt="C in four stills: the page, the tool picked, a new note with three choices, 2:47 now in the old note"></p>
+<p><strong>The same box with each note on a full row, as first drawn</strong></p>
+<p><img src="scoped-notes-feel/tap-c-rows.png" alt="C with full rows: the box now covers about nine lines of the page"></p>
+</details>
+
+<h3>D — &quot;Keep adding&quot;: every tap goes into the last note used, until you stop</h3>
+<p>A bar above the tools says where taps are going: <em>Adding to Bani Isra&#39;il look-alikes · 3</em>, with a Stop button. Each tap on a verse adds it, flashes it, and says so with Undo. No box opens.</p>
+<p><img src="scoped-notes-feel/tap-d.gif" alt="D: the bar shows where taps go; tap 2:47 and it is added; tap 2:44 and it is added there too"></p>
+<details class="callout example"><summary>D, step by step: 4 stills</summary>
+
+<p><img src="scoped-notes-feel/tap-d-strip.png" alt="D in four stills: the bar, the tool picked, 2:47 added with no box, 2:44 added too"></p>
+</details>
+
+<h2>Question 2: how does the page show that a verse is in a note? — 4 options</h2>
+<p>All four on page 7, where 2:40, 2:44, 2:47 and 2:48 are in the made-up notes (2:44 in two of them).</p>
+<p><img src="scoped-notes-feel/pages.png" alt="The four options side by side on page 7: A dots by the verse numbers, B thin marks at the page edge, C nothing on the page, D a tint over each verse"></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th><strong>A</strong> <em>(recommended)</em></th>
+<th><strong>B</strong></th>
+<th><strong>C</strong></th>
+<th><strong>D</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>What you see</strong></td>
+<td>A small dot at the top edge of the verse number; a number in it when the verse is in more than one note</td>
+<td>A thin upright mark at the page&#39;s outer edge beside the verse&#39;s first line, one per note</td>
+<td>Nothing; the notes show in the verse menu</td>
+<td>A faint green tint over the whole verse</td>
+</tr>
+<tr>
+<td><strong>What a tap does</strong></td>
+<td>Lists the verse&#39;s notes beside it</td>
+<td>Not built; would list them the same way</td>
+<td>Tap the verse: the menu says <em>In 2 notes</em> and names them</td>
+<td>The tap paints the verse as today</td>
+</tr>
+</tbody></table></div>
+<details class="callout example"><summary>Each option at full size, and A&#39;s list opened: 5 pictures</summary>
+
+<p><strong>A — dots by the verse numbers</strong></p>
+<p><img src="scoped-notes-feel/page-a.png" alt="A: small dots at the top of the verse numbers of 2:40, 2:47 and 2:48, and a 2 on 2:44"></p>
+<p><strong>A — a tap on the dot lists the verse&#39;s notes</strong></p>
+<p><img src="scoped-notes-feel/page-a-open.png" alt="A: tapping the 2 on 2:44 lists Page 7 slips and Juz 1 madd to watch"></p>
+<p><strong>B — marks at the outer edge</strong></p>
+<p><img src="scoped-notes-feel/page-b.png" alt="B: thin marks at the right edge of the page beside the verses in notes"></p>
+<p><strong>C — nothing on the page; the verse menu names the notes</strong></p>
+<p><img src="scoped-notes-feel/page-c.png" alt="C: the verse menu for 2:44 with a line In 2 notes, Page 7 slips, Juz 1 madd to watch"></p>
+<p><strong>D — a tint over each verse</strong></p>
+<p><img src="scoped-notes-feel/page-d.png" alt="D: four verses tinted green, about a third of the page"></p>
+</details>
+
+<h2>What did building them teach us? — 3 things</h2>
+<p>No list of pros and cons written beforehand had these:</p>
+<ol>
+<li><strong>D files slips in the wrong note without a word.</strong> In the clip, 2:44 is a page-7 slip, not a look-alike, and it went straight into <em>Bani Isra&#39;il look-alikes</em>. The bar says where taps go, but your eyes are on the page, not the bar. The Undo line is the only catch, and it is gone in a few seconds.</li>
+<li><strong>Today&#39;s tool already costs two taps a slip.</strong> The tool is put down after every note, so a run of slips means picking it again each time. That is the real problem D was reaching for, and it can be fixed on its own whatever you pick here: keep the tool picked until you put it down.</li>
+<li><strong>C&#39;s box is about three lines taller than today&#39;s, and with each note on a full row it covered nine lines of the page,</strong> often the verses just above the one you tapped. Small side-by-side choices keep it to three.</li>
+</ol>
+<p>And for question 2: <strong>D&#39;s tint covered about a third of page 7</strong> with only four verses in notes, and it reads like the highlighter. <strong>B&#39;s marks are hard to see</strong> at phone size and sit right where a thumb turns the page.</p>
+<h2>How do they compare? — side by side</h2>
+<p><strong>Question 1: when you tap a verse with the note tool</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th><strong>A</strong> today</th>
+<th><strong>B</strong> notes first</th>
+<th><strong>C</strong> choices in the box <em>(recommended)</em></th>
+<th><strong>D</strong> keep adding</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>For a hafiz</strong></td>
+<td>A new slip is fast; adding to a note you have is impossible</td>
+<td>Every new thought pays one extra tap</td>
+<td>A new slip as fast as today; adding to a note is one more tap</td>
+<td>Fastest for a run of slips, but a slip can land in the wrong note</td>
+</tr>
+<tr>
+<td><strong>Pros</strong></td>
+<td>Nothing to learn. Smallest box.</td>
+<td>Adding to a note is the natural path. The box is simple.</td>
+<td>Today&#39;s one tap kept. Your likeliest notes in reach without a detour.</td>
+<td>One tap a slip once started.</td>
+</tr>
+<tr>
+<td><strong>Cons</strong></td>
+<td>Notes can never gather verses from the page; the feature has no way in from the tool.</td>
+<td>One more tap for every new note, and most notes start new.</td>
+<td>The box is about three lines taller and covers more of the page.</td>
+<td>Files silently into the wrong note (clip 3). Needs a bar on screen the whole time.</td>
+</tr>
+<tr>
+<td><strong>What it commits you to</strong></td>
+<td>Adding to a note only from the verse menu, once that is built.</td>
+<td>The tool feels slower than today.</td>
+<td>The choices must stay small enough not to hide the text box; <em>More…</em> opens the full list.</td>
+<td>A state you must remember to stop, and a bar the page has to make room for.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Question 2: how the page shows a verse in a note</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th><strong>A</strong> dot by the number <em>(recommended)</em></th>
+<th><strong>B</strong> edge mark</th>
+<th><strong>C</strong> nothing</th>
+<th><strong>D</strong> tint</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>For a hafiz</strong></td>
+<td>A quiet reminder at the verse&#39;s end, where a slip is often remembered</td>
+<td>Seen as the eye reaches the line, if seen at all</td>
+<td>No reminder unless you open the menu</td>
+<td>A loud reminder: a hint while testing yourself</td>
+</tr>
+<tr>
+<td><strong>Pros</strong></td>
+<td>One mark per verse however many notes. Covers no words. Readable at phone size.</td>
+<td>Away from the text.</td>
+<td>The cleanest page.</td>
+<td>Unmissable.</td>
+</tr>
+<tr>
+<td><strong>Cons</strong></td>
+<td>At the end of the verse, not its start. A dot this small needs a big enough place to tap.</td>
+<td>Hard to see; sits where the thumb turns the page.</td>
+<td>The page says nothing about your notes.</td>
+<td>Covered a third of the page; looks like the highlighter.</td>
+</tr>
+<tr>
+<td><strong>What it commits you to</strong></td>
+<td>Moving the dot off any pin already on that verse number.</td>
+<td>Sharing the outer edge with the page-turn strip.</td>
+<td>Notes are found only through the menu and the list of notes.</td>
+<td>Giving up a colour the highlighter and look-alikes may need.</td>
+</tr>
+</tbody></table></div>
+<details class="callout note"><summary>What stays the same whichever you pick</summary>
+
+<ul>
+<li>A pin on a word or a sign stays where it was pinned; these questions are about verses in notes, not pins.</li>
+<li>The verse menu will gain a <em>Note</em> button with the same choices, once holding a verse opens it (the <a href="verse-tap-and-hold.html">tap and hold</a> question).</li>
+<li>Undo is offered every time a verse is added to a note.</li>
+<li>The three notes offered are the ones that can take the verse, the one used last first (the order step 1 already built).</li>
+</ul>
+</details>
+
+<details class="callout note"><summary>What would change the answer</summary>
+
+<ul>
+<li>If you mostly record <strong>several slips in one sitting</strong>, D&#39;s speed matters more; but the clip shows the cost, and keeping the tool picked (thing 2 above) gets most of the speed without it.</li>
+<li>If you want <strong>a bare page while reciting</strong>, C for question 2, and find notes through the list.</li>
+<li>Nobody outside this project was surveyed for this page. The design note&#39;s <a href="scoped-notes.html#what-do-other-quran-and-reading-apps-do">look at other apps</a> covers how they gather notes, not these two gestures.</li>
+</ul>
+</details>
+
+<details class="callout note"><summary>What this is not settling</summary>
+
+<ul>
+<li>Whether the tool stays picked after a note (thing 2 above): a separate, small change worth making either way.</li>
+<li>What the list of notes and one note&#39;s page look like (step 4 builds them).</li>
+<li>The dot&#39;s exact size and colour, which is tuned on a real phone once chosen.</li>
+</ul>
+</details>
+
+<h2>What happens next?</h2>
+<p>Once you pick, step 3 builds the winner of question 1 into the note tool and step 4 the winner of question 2 onto the page, each with its browser tests, and the losing mocks are deleted. Step 3 is built (2026-10-02), and step 4 — the list of notes, following one, and the dot by the verse number — by 2026-10-03. The losing mocks are deleted; the pictures and clips on this page stay as the record of the choice.</p>
+<p><strong>To answer:</strong> comment on this note, or tell Claude two letters, for example &quot;C and A&quot;.</p>
+
+</main>
+</body>
+</html>
