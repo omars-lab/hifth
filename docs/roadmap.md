@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-22. Running the command again writes over it.*
 
-230 open tasks: 14 now, 150 next, 66 later. 67 name a use case, 13 name only a part of the product, 150 are tied to nothing yet.
+234 open tasks: 14 now, 154 next, 66 later. 72 name a use case, 13 name only a part of the product, 149 are tied to nothing yet.
 
-163 of 230 open tasks name nobody they are for.
+162 of 234 open tasks name nobody they are for.
 
 ## Now
 
@@ -108,6 +108,7 @@ Where the app could work two ways, let me pick the one I like, and remember it n
 
 - **app-pages-settings-and-developer**: Owner's page comment of 2026-11-07: settings should be a page of their own, reached from page icons along the bottom like a Mac app, with the mushaf as the…
 - **layout-settings-sorted-by-subject**: Owner, 2026-11-16 (page comment t_1fe0f7): one settings button like the phone's own Settings, for which mus'haf, tajweed on or off, language and the rest.
+- **page-view-pick-not-remembered**: Found 2026-12-22 while writing the design page for the page and getting around.
 
 ### pick-a-pen-without-leaving-the-verse
 
@@ -218,6 +219,7 @@ Get from where I am to somewhere far away in the book by dragging, and know befo
 
 - **layout-bottom-bar-moving-and-viewing**: Owner, 2026-11-16 (page comments t_3b503f and t_f9e931): Go to, the size buttons and one page or two belong on the page bar at the bottom, and its turn buttons…
 - **pagebar-fisheye-marker-flees**: Found 2026-11-18 while fixing a Back-button test that failed in Firefox.
+- **go-to-takes-no-page-number**: Found 2026-12-22 while writing the design page for the page and getting around.
 
 ### read-with-tajweed-colouring
 
@@ -241,6 +243,14 @@ Show me the ayahs I keep confusing this one with — the reason I opened this ap
 - **look-alikes-the-list-lacks**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 - **same-root-links-ship-unseen**: Names no goal (2026-12-21): no reader sees it and it blocks no upload.
 - **credits-name-the-qari**: Names no goal (2026-12-21): the licence does not require it and no upload waits on it.
+
+### turn-the-page
+
+Move to the next page the way a mushaf moves — right to left — and be told honestly when there is no next page.
+
+- **design-page-the-page**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
+- **two-page-rules-have-no-record**: Found 2026-12-22 while writing the design page for the page and getting around.
+- **desktop-vs-mobile-record-is-stale**: Found 2026-12-22 while writing the design page for the page and getting around.
 
 ### select-a-whole-passage
 
@@ -291,7 +301,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 
 - **layout-where-losing-options-go**: Most of the 47 groups of settings are options that lost a choice and were kept as a switch, by the owner's rule.
 
-### Tied to nothing yet (91)
+### Tied to nothing yet (90)
 
 - **does-a-real-fore-edge-stack-vary**: Curiosity, not a blocker — SS4.6 fixes it constant here regardless. But if the reference does vary it, that is a design it got wrong for a memoriser.
 - **check-perf-verdict-on-device**
@@ -378,7 +388,6 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **hide-bars-while-reading**: The layout plan first set aside hiding the bars until the page is tapped.
 - **three-checks-needed-a-second-try-once**: Read 2026-12-21 from the push's list of second tries (make second-tries): three browser checks each failed their first try once in the last 20 runs.
 - **influence-catalog**: Owner, 2026-11-16: look at well-used open apps that run on a Mac, an iPhone and the web, keep what we learn as a catalog in docs, and add a skill for carrying…
-- **design-page-the-page**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 - **design-page-data-sources**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 - **design-page-revision-record**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 - **design-page-accounts**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
