@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-22. Running the command again writes over it.*
 
-234 open tasks: 14 now, 154 next, 66 later. 72 name a use case, 13 name only a part of the product, 149 are tied to nothing yet.
+234 open tasks: 14 now, 154 next, 66 later. 73 name a use case, 13 name only a part of the product, 148 are tied to nothing yet.
 
-162 of 234 open tasks name nobody they are for.
+161 of 234 open tasks name nobody they are for.
 
 ## Now
 
@@ -252,6 +252,12 @@ Move to the next page the way a mushaf moves — right to left — and be told h
 - **two-page-rules-have-no-record**: Found 2026-12-22 while writing the design page for the page and getting around.
 - **desktop-vs-mobile-record-is-stale**: Found 2026-12-22 while writing the design page for the page and getting around.
 
+### rebuild-the-hop-edges-from-the-dataset
+
+Regenerate the mutashabihat shards and know the output is the same as anyone else would have produced.
+
+- **design-page-data-sources**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
+
 ### select-a-whole-passage
 
 Drag across several ayahs, because the thing I half-remember spans more than one.
@@ -301,7 +307,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 
 - **layout-where-losing-options-go**: Most of the 47 groups of settings are options that lost a choice and were kept as a switch, by the owner's rule.
 
-### Tied to nothing yet (90)
+### Tied to nothing yet (89)
 
 - **does-a-real-fore-edge-stack-vary**: Curiosity, not a blocker — SS4.6 fixes it constant here regardless. But if the reference does vary it, that is a design it got wrong for a memoriser.
 - **check-perf-verdict-on-device**
@@ -388,7 +394,6 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **hide-bars-while-reading**: The layout plan first set aside hiding the bars until the page is tapped.
 - **three-checks-needed-a-second-try-once**: Read 2026-12-21 from the push's list of second tries (make second-tries): three browser checks each failed their first try once in the last 20 runs.
 - **influence-catalog**: Owner, 2026-11-16: look at well-used open apps that run on a Mac, an iPhone and the web, keep what we learn as a catalog in docs, and add a skill for carrying…
-- **design-page-data-sources**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 - **design-page-revision-record**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 - **design-page-accounts**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 - **design-page-apps**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.

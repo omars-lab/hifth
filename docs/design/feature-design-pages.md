@@ -53,9 +53,9 @@ Written, merged and published 2026-12-21: [the page](left-out-features.md). Back
 
 Done 2026-12-22: [the page](marks-notes-bookmarks.md) answers on the design site, with the four older notes it links. Backlog row `design-page-marks`.
 
-### ⑤ The page and getting around · **open**
+### ⑤ The page and getting around · **done**
 
-Written 2026-12-22: [the page](the-page.md), with pages for two of the notes it links. It stays open until the page answers on the design site. Backlog row `design-page-the-page`.
+Done 2026-12-22: [the page](the-page.md) answers on the design site, with pages for two of the notes it links (the layout plan, the magnifier's plan). Backlog row `design-page-the-page`.
 
 ### ⑥ Where the data comes from · **open**
 

@@ -8660,10 +8660,10 @@
         "file": "docs/design/feature-design-pages.md",
         "item": "⑤"
       },
-      "status": "open",
+      "status": "done",
       "severity": "question",
       "owner": "agent",
-      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, The page and getting around, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑤ on that page. Written 2026-12-22: docs/design/the-page.md, with seven real pictures (scripts/shoot-the-page.mjs) and pages for two of the notes it links (the layout plan, the magnifier's plan). The two older design notes about the computer layout and about turning a page are out of date and full of code names, so they are not linked or published; each carries a dated box. The row stays open until the page answers on the design site.",
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, The page and getting around, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑤ on that page. Written 2026-12-22: docs/design/the-page.md, with seven real pictures (scripts/shoot-the-page.mjs) and pages for two of the notes it links (the layout plan, the magnifier's plan). The two older design notes about the computer layout and about turning a page are out of date and full of code names, so they are not linked or published; each carries a dated box. The row stays open until the page answers on the design site. Done 2026-12-22: merged (pull request 722) and published; the page, the layout plan's page and the magnifier plan's page each answer on the design site.",
       "useCase": "turn-the-page",
       "feature": "wayfinding"
     },
@@ -8676,7 +8676,9 @@
       "status": "open",
       "severity": "question",
       "owner": "agent",
-      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, Where the data comes from, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑥ on that page."
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, Where the data comes from, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑥ on that page.",
+      "useCase": "rebuild-the-hop-edges-from-the-dataset",
+      "feature": "provenance"
     },
     {
       "id": "design-page-revision-record",
