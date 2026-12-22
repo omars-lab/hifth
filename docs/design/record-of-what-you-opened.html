@@ -30,6 +30,9 @@ table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
 th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
 th { background: var(--code); }
 thead:not(:has(th:not(:empty))) { display: none; }
+table:has(thead th:nth-child(5)) { min-width: 35rem; }
+table:has(thead th:nth-child(6)) { min-width: 42rem; }
+table:has(thead th:nth-child(7)) { min-width: 49rem; }
 tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 .diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
 .diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 560px !important; height: auto; }
@@ -86,11 +89,11 @@ tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 </tr>
 </thead>
 <tbody><tr>
-<td><img src="record-of-what-you-opened/map-phone.png" alt="At a phone's width, the panel on its Map view with Page chosen: numbered squares for pages 1 to 132 are in view, eleven to a row, running right to left. Pages 2 to 21 are darkest, 22 to 41 lighter, later pages lighter again, and scattered pages are plain. Five squares carry a red dot and page 7 has a gold ring."></td>
-<td><img src="record-of-what-you-opened/days-phone.png" alt="At a phone's width, the panel on its Days view: a list with the newest day first. "Mar 20th, 2026 · 1 mistake marked", then "31 verses · 10 pages · Juz 1", then one red-edged button. Below it March 19th with three mistakes and three buttons, then "Mar 18th, 2026 · no mistake marked"."></td>
+<td><a href="record-of-what-you-opened/map-phone.png"><img src="record-of-what-you-opened/map-phone.png" alt="At a phone's width, the panel on its Map view with Page chosen: numbered squares for pages 1 to 132 are in view, eleven to a row, running right to left. Pages 2 to 21 are darkest, 22 to 41 lighter, later pages lighter again, and scattered pages are plain. Five squares carry a red dot and page 7 has a gold ring."></a></td>
+<td><a href="record-of-what-you-opened/days-phone.png"><img src="record-of-what-you-opened/days-phone.png" alt="At a phone's width, the panel on its Days view: a list with the newest day first. "Mar 20th, 2026 · 1 mistake marked", then "31 verses · 10 pages · Juz 1", then one red-edged button. Below it March 19th with three mistakes and three buttons, then "Mar 18th, 2026 · no mistake marked"."></a></td>
 </tr>
 </tbody></table></div>
-<p><em>At a phone&#39;s width, in a test browser. Left: the map by page, 604 squares, of which the first 132 are in view. Right: the list of days, each with its counts written out.</em></p>
+<p><em>At a phone&#39;s width, in a test browser. Left: the map by page, 604 squares, of which the first 132 are in view. Right: the list of days, each with its counts written out. Press a picture to open it at full size.</em></p>
 <h2>What gets written down, and what does not?</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -184,13 +187,13 @@ tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 <td>A check at every commit lists the six files allowed to read the record and refuses any way out inside them</td>
 </tr>
 <tr>
-<td><strong>Signing in</strong></td>
-<td>Does not touch it. The copy of marks a signed-in reader may keep on hifth.app holds marks, notes and marked mistakes, not this record</td>
+<td><strong>Signing in</strong> (built, switched off in every build a reader has; no reader has signed in)</td>
+<td>Would not touch it. The copy of marks a signed-in reader could keep on hifth.app holds marks, notes and marked mistakes, not this record; the server refuses a file with any other part</td>
 <td>The code; the same check</td>
 </tr>
 <tr>
-<td><strong>Deleting the account</strong></td>
-<td>Does not touch it. It clears the sign-in and the invite code on the device</td>
+<td><strong>Deleting the account</strong> (the same: built, switched off)</td>
+<td>Would not touch it. It clears the sign-in and the invite code on the device</td>
 <td>The code, read; no test</td>
 </tr>
 <tr>
@@ -351,7 +354,7 @@ tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 <p>The code&#39;s own note, the older design note, the code map and the by-hand check all said the date is written when the app opens. It was written by the first tap or the first look at the map instead. So a reader who opened the app for a week and then opened the map was told the record began that day, the very line an emptied record shows. Found by running a built copy in a test browser on two made-up dates. The app now starts the record&#39;s clock a beat after it opens, with a browser test and a unit test, each seen failing first for want of the date. The live website gets the fix at its next upload. Backlog row <code>record-start-date-not-written-at-start</code>.</p>
 <h3>Corrected the day this page was written</h3>
 <ul>
-<li><a href="revision-record.html">The older note on this feature</a> has a dated box listing ten lines that are out of date. It is left as written below the box, because it is the record of how the early choices were made.</li>
+<li><a href="revision-record.html">The older note on this feature</a> has a dated box listing eleven lines that are out of date. It is left as written below the box, because it is the record of how the early choices were made.</li>
 <li>The note on the calendar&#39;s looks said the panel opens from &quot;the book icon&quot;. It opens from the page number.</li>
 <li>Two notes said one button forgets this record: the note on the usage counts and the note on sharing between readers. Each now says none does yet.</li>
 <li>The decision on where a reader&#39;s records live said there is no account, and did not list this record. It has a dated box.</li>

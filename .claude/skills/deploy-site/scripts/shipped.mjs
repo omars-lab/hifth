@@ -131,6 +131,19 @@ export function isText(path) {
   return TEXT.has(extname(path)) || /(^|\/)_(headers|redirects)$/.test(path) || path === APP_LINKS_FILE;
 }
 
+/** On the privacy pages' paragraph that says Hifth has no accounts (apps/landing/privacy.html, ar/privacy.html). */
+export const NO_ACCOUNTS_MARKER = 'data-says="no-accounts"';
+
+/** Whether the launch file's text switches sign-in on. A file that cannot be read switches nothing on. */
+function switchesSignInOn(text) {
+  try {
+    const on = JSON.parse(text ?? "null")?.on;
+    return Array.isArray(on) && on.includes("sign-in");
+  } catch {
+    return false;
+  }
+}
+
 /**
  * @param {{path: string, text: string | null}[]} files  every file in the folder, with the text
  *   of each text file and null for pictures and fonts
@@ -186,6 +199,19 @@ export function auditShipped(files, opts = {}) {
         path: "_headers",
         why: `the page rule for ${address.trim()} lets Cloudflare rewrite the page and add its visitor-counting script; its Cache-Control must say no-transform`,
       });
+    }
+  }
+  // The privacy page promises to say what an account stores "before it opens". While either
+  // language's page still carries the paragraph that says there are no accounts, a launch file
+  // that switches sign-in on is refused. The paragraph is found by its marker, not its words.
+  if (switchesSignInOn(files.find((f) => f.path === APP_STATUS_FILE)?.text)) {
+    for (const { path, text } of files) {
+      if (/^(ar\/)?privacy\.html$/.test(path) && text?.includes(NO_ACCOUNTS_MARKER)) {
+        problems.push({
+          path,
+          why: "it still says Hifth has no accounts, and the launch file in this folder switches sign-in on; put the account wording on the page first (docs/design/sign-in-privacy-draft.md), which removes the marked paragraph",
+        });
+      }
     }
   }
   if (headers.includes(APP_SCRIPTS_GAP)) {

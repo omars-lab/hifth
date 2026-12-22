@@ -22,6 +22,10 @@ picture — `RevisionMap.tsx` — is task #91, in progress. The umbrella is #88.
 > - **"A cell is one of three things":** a square can also carry a red dot where a mistake was
 >   marked, and the map can be limited to this month or last month.
 > - **The list of files:** the views by day and the calendar looks have files of their own.
+> - **"The jumper in the chrome reaches any page with a text field"** (under item ②, where it is
+>   the reason the small page squares are allowed): the "Go to" box takes a surah, a juz or a
+>   verse and has never taken a page number (tried 2026-12-22; backlog row
+>   `go-to-takes-no-page-number`). The page bar reaches any page.
 > - **When the start date is written:** the note says "the first time the store is opened". Until
 >   2026-12-22 the app did not open the store when it started, so the date was written by the
 >   first tap or the first look at the map. It is fixed, with a test.

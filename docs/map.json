@@ -2762,7 +2762,7 @@
         {
           "file": "apps/landing/lib/sign-in-api.mjs",
           "symbol": "handleSignIn",
-          "note": "The web addresses: a one-off word (429 when too many are waiting), sign in, sign out, delete my account, and the one Apple posts its notices to. Answers 404 unless SIGN_IN is \"on\", 503 without the database or app ids; every reply says no-store and none carries Apple's user number."
+          "note": "The web addresses: a one-off word (429 when too many were handed out in the same ten minutes, used or not), sign in, sign out, delete my account, and the one Apple posts its notices to. Answers 404 unless SIGN_IN is \"on\", 503 without the database or app ids; every reply says no-store and none carries Apple's user number."
         },
         {
           "file": "apps/landing/functions/api/sign-in/index.js",
@@ -2804,7 +2804,8 @@
         "Every check is written first and watched failing, with made-up keys and made-up notes; a real Apple account's note never goes in the repository.",
         "Accounts are found by Apple's lasting user number, never by email.",
         "The sign-in library (jose) is for the server only; the web app and the shared core never import it, and a test refuses it.",
-        "Only the local database copy until the owner says yes to the real one (docs/design/sign-in.md, question 9).",
+        "The real accounts database has had the owner's yes since 2026-11-18 (docs/design/sign-in.md, question 9); the table for the copy of the marks still waits on its own yes (question 21).",
+        "The feature as it is today, with pictures: docs/design/accounts-and-marks.md.",
         "The plan and its order: .claude/plans/sign-in-build.md.",
         "Limit only the word address, and keep nothing about a caller; the limit per caller is Cloudflare's (docs/issues/sign-in-limit-not-the-person-check.md).",
         "On the laptop's Cloudflare stand-in, Apple refuses to hand over its keys, so a note is refused as keys-unreachable there; that is expected (docs/issues/apple-keys-refuse-local-runtime.md)."

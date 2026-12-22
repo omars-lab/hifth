@@ -4,6 +4,13 @@
 
 *This note is the record. Its page is [sign-in-options.html](sign-in-options.html), on the site at <https://design.hifth.app/docs/design/sign-in-options.html>, and it is rebuilt from this note by `scripts/build-design-note.mjs`.*
 
+> **Read against the app on 2026-12-22: two things below differ from what was built.** They are left as written, because this page is the record of how the two choices were made. The account of the feature as it is today is the design page [What does signing in do, and where would your marks go?](accounts-and-marks.md).
+>
+> - **Every drawing shows "Hifth in Firefox" signing in and receiving the marks.** That is the design. In what is built, no browser can sign in: the Account section is drawn only inside the iPad, iPhone and Mac apps, so the copy would move marks between those three. Sign-in on the website is later work.
+> - **The marks are listed as "highlights, mistake notes, bookmarks, the place they left off".** The copy that was built holds bookmarks, notes on a passage, marked mistakes, jumps between look-alike verses, and the list of what was removed. It holds no highlights: a highlight is not kept at all. Whether the place left off travels in it was not checked.
+>
+> "Nothing here was built", above, was true the day this was drawn. Option A of each choice has since been built. It is switched off, and no reader has signed in.
+
 > [!tip] Short version
 > **Already settled (2026-11-17):** the first thing sign-in unlocks is one button, "Keep a copy of my marks on hifth.app", so a reader's marks follow them from the iPad to Firefox and a phone.
 > **Choice ②, where accounts live. Settled 2026-11-18:** our own small code on hifth.app's Cloudflare account, with its free database (option A). It keeps everything with the one company that already runs the site, and nothing pauses. Ours against a library is on the library page ([sign-in-library.md](sign-in-library.md)).

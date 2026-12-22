@@ -30,6 +30,9 @@ table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
 th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
 th { background: var(--code); }
 thead:not(:has(th:not(:empty))) { display: none; }
+table:has(thead th:nth-child(5)) { min-width: 35rem; }
+table:has(thead th:nth-child(6)) { min-width: 42rem; }
+table:has(thead th:nth-child(7)) { min-width: 49rem; }
 tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 .diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
 .diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 560px !important; height: auto; }
@@ -65,6 +68,10 @@ tajweed rule, into another verse).</li>
 <li><strong>&quot;A cell is one of three things&quot;:</strong> a square can also carry a red dot where a mistake was
 marked, and the map can be limited to this month or last month.</li>
 <li><strong>The list of files:</strong> the views by day and the calendar looks have files of their own.</li>
+<li><strong>&quot;The jumper in the chrome reaches any page with a text field&quot;</strong> (under item ②, where it is
+the reason the small page squares are allowed): the &quot;Go to&quot; box takes a surah, a juz or a
+verse and has never taken a page number (tried 2026-12-22; backlog row
+<code>go-to-takes-no-page-number</code>). The page bar reaches any page.</li>
 <li><strong>When the start date is written:</strong> the note says &quot;the first time the store is opened&quot;. Until
 2026-12-22 the app did not open the store when it started, so the date was written by the
 first tap or the first look at the map. It is fixed, with a test.</li>

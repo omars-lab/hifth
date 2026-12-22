@@ -48,9 +48,9 @@ flowchart TD
 
 | The map by page | The list of days |
 | --- | --- |
-| ![At a phone's width, the panel on its Map view with Page chosen: numbered squares for pages 1 to 132 are in view, eleven to a row, running right to left. Pages 2 to 21 are darkest, 22 to 41 lighter, later pages lighter again, and scattered pages are plain. Five squares carry a red dot and page 7 has a gold ring.](record-of-what-you-opened/map-phone.png) | ![At a phone's width, the panel on its Days view: a list with the newest day first. "Mar 20th, 2026 · 1 mistake marked", then "31 verses · 10 pages · Juz 1", then one red-edged button. Below it March 19th with three mistakes and three buttons, then "Mar 18th, 2026 · no mistake marked".](record-of-what-you-opened/days-phone.png) |
+| [![At a phone's width, the panel on its Map view with Page chosen: numbered squares for pages 1 to 132 are in view, eleven to a row, running right to left. Pages 2 to 21 are darkest, 22 to 41 lighter, later pages lighter again, and scattered pages are plain. Five squares carry a red dot and page 7 has a gold ring.](record-of-what-you-opened/map-phone.png)](record-of-what-you-opened/map-phone.png) | [![At a phone's width, the panel on its Days view: a list with the newest day first. "Mar 20th, 2026 · 1 mistake marked", then "31 verses · 10 pages · Juz 1", then one red-edged button. Below it March 19th with three mistakes and three buttons, then "Mar 18th, 2026 · no mistake marked".](record-of-what-you-opened/days-phone.png)](record-of-what-you-opened/days-phone.png) |
 
-*At a phone's width, in a test browser. Left: the map by page, 604 squares, of which the first 132 are in view. Right: the list of days, each with its counts written out.*
+*At a phone's width, in a test browser. Left: the map by page, 604 squares, of which the first 132 are in view. Right: the list of days, each with its counts written out. Press a picture to open it at full size.*
 
 ## What gets written down, and what does not?
 
@@ -93,8 +93,8 @@ Each look holds the verse, the page it was read on, the time to the millisecond,
 | **Where** | In the browser's own database on the device. In the iPad, iPhone and Mac apps, in the app's own web storage | The code, and the test browser |
 | **How long** | 400 days. A day older than that is dropped, and the record's start date moves forward to match | The code; three unit tests |
 | **Who sees it** | Only the reader, on that device. It is not sent to us and we hold no copy | A check at every commit lists the six files allowed to read the record and refuses any way out inside them |
-| **Signing in** | Does not touch it. The copy of marks a signed-in reader may keep on hifth.app holds marks, notes and marked mistakes, not this record | The code; the same check |
-| **Deleting the account** | Does not touch it. It clears the sign-in and the invite code on the device | The code, read; no test |
+| **Signing in** (built, switched off in every build a reader has; no reader has signed in) | Would not touch it. The copy of marks a signed-in reader could keep on hifth.app holds marks, notes and marked mistakes, not this record; the server refuses a file with any other part | The code; the same check |
+| **Deleting the account** (the same: built, switched off) | Would not touch it. It clears the sign-in and the invite code on the device | The code, read; no test |
 | **Other devices** | It does not sync. Each device has its own record | The code |
 | **Saving to a file** | Not possible. The marks file does not carry it | The code |
 | **Deleting it** | **Not possible from the app** (open question ①). Clearing the browser's data for the site removes it. What deleting the iPad, iPhone or Mac app does to it was not checked | A search of the app's code for every caller, and for any general wipe |
@@ -198,7 +198,7 @@ The code's own note, the older design note, the code map and the by-hand check a
 
 ### Corrected the day this page was written
 
-- [The older note on this feature](revision-record.md) has a dated box listing ten lines that are out of date. It is left as written below the box, because it is the record of how the early choices were made.
+- [The older note on this feature](revision-record.md) has a dated box listing eleven lines that are out of date. It is left as written below the box, because it is the record of how the early choices were made.
 - The note on the calendar's looks said the panel opens from "the book icon". It opens from the page number.
 - Two notes said one button forgets this record: the note on the usage counts and the note on sharing between readers. Each now says none does yet.
 - The decision on where a reader's records live said there is no account, and did not list this record. It has a dated box.
