@@ -215,7 +215,9 @@ It is built and shipped. What is open is what the record could become. Each of t
 
 **What was wrong:** the panel's button and files were gone from such a build, but its six hand-written links ride inside the look-alike files, and a passage's list showed whatever the files held. An older test even expected the row. Found 2026-12-21 while taking pictures for the next design page; this page had said no reader sees those links.
 
-**Fixed 2026-12-21:** a build without the panel drops those links as each look-alike file loads, so no list can show them. A build with the panel is unchanged. Tests first: one on the dropping, and one in a browser that opens the passage and finds each look-alike once. A passage's list is one row shorter, so one saved comparison picture (a passage on page 19) is re-taken with the fix, on the owner's yes. Backlog row `store-build-shows-same-root-rows`.
+**Fixed 2026-12-21:** a build without the panel drops those links as each look-alike file loads, so no list can show them. A build with the panel is unchanged. Tests first: one on the dropping, and one in a browser that opens the passage and finds each look-alike once. A passage's list is one row shorter, so one saved comparison picture (a passage on page 19) is re-taken with the fix, on the owner's yes. The owner said yes on 2026-12-22. The comparison was run first: of the 16 saved pictures only that one differed, in the band that hides the list's top edge; the page itself is the same. Backlog row `store-build-shows-same-root-rows`.
+
+**Who has it:** the old website address gets the fix when it merges. hifth.app has not had the fault: its reader is older code that still has the panel, and the next upload carries the fix.
 
 ## What is this not settling?
 
