@@ -118,7 +118,7 @@ What ships, counted from the files on 2026-12-21:
 
 > [!note]- Eight more links come from the hand-written notes, and six of them no reader of the store build sees
 > **One pair is joined by meaning, not wording** (two links). It shows in the list like any other row, with a hand-written line saying the theme the two share.
-> **One small family of three verses is joined by a shared root word** (six links). These show only inside the "same root" panel, which the first store release leaves out. The root is one word, typed by hand in the app's first sketch. Whether these six should leave the files while the panel is off is ② below.
+> **One small family of three verses is joined by a shared root word** (six links). They belong to the "same root" panel, which the first store release leaves out. **A passage's list still shows them in a build without the panel** (found 2026-12-21, ④ below); this page had said no reader sees them. The root is one word, typed by hand in the app's first sketch. Whether these six should leave the files while the panel is off is ② below.
 
 ### What must a person check?
 
@@ -208,6 +208,14 @@ It is built and shipped. What is open is what the record could become. Each of t
 **What is known:** the list's licence asks for a mention of the project, and the app's credits give one. The list says it is based on the work of the late Qari Idrees Al Asim. Our own record of the list planned to credit him too; the credit note inside the files does, the credits on screen and on hifth.app do not.
 
 **What would answer it:** his name added to the credit line in both languages, in the app and on the hifth.app sources page, with the Arabic spelling taken from a source and not guessed. Backlog row `credits-name-the-qari`.
+
+### ④ Does a build without the "same root" panel show any "same root" row? · **open**
+
+**What it changes for a hafiz:** sweep a passage that takes in 2:40, and the list names two verses twice, the second time as a row with a root's letters. One of those rows cannot be followed and says word-level links are coming in a later update. The store release is meant to ship without that feature.
+
+**What is wrong:** the panel's button and files are gone from such a build, but its six hand-written links ride inside the look-alike files, and a passage's list shows whatever the files hold. Found 2026-12-21 while taking pictures for the next design page.
+
+**Where it stands:** the fix is written, with its tests, on a branch of its own. It makes a passage's list one row shorter, so one saved comparison picture (a passage on page 19) moves, and re-taking a saved picture needs the owner's yes (the waiting list's row D9). It merges after that. Backlog row `store-build-shows-same-root-rows`.
 
 ## What is this not settling?
 
