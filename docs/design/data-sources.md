@@ -5,16 +5,16 @@
 *This note is the record. Its page is [data-sources.html](data-sources.html), on the site at <https://design.hifth.app/docs/design/data-sources.html>, rebuilt from this note by `scripts/build-design-note.mjs`. The pictures are taken by `scripts/shoot-data-sources.mjs` from a copy of the app built the way the first App Store release is built (no recitation, no tajweed colours, no "same root" panel), on a computer-sized screen in a test browser. Every count on this page was made from the files on 2026-12-22 unless it carries another date.*
 
 > [!tip] Short version
-> **The app types none of the Qur'an.** Every page is the Madinah print's own drawing. Everything else the app knows about a page is numbers: which page a verse is on, where each word sits, where each vowel sign sits, which verses look alike.
+> **The page a hafiz reads is never typed.** Every page is the Madinah print's own drawing. Almost everything else the app knows about a page is numbers: which page a verse is on, where each word sits, where each vowel sign sits, which verses look alike. The one exception is 14 short notes on look-alike links, in English and Arabic, and 6 root labels, which we typed ourselves into 2 of the look-alike files.
 > **Seven kinds of data ship today.** Each comes from a named outside source at a fixed version, is turned into our own files on this laptop, and is checked three ways: by machine at every commit, against outside rulers by hand, and by a person with a printed mus'haf.
 > **The machine checks are strong on "did a file change without us noticing".** They are weaker on "is it true". Only a person can say a look-alike pair really is one, or that a box sits on its vowel sign. Most of those by-hand checks are still owed.
 > **Two features wait on their data.** The first App Store release leaves out the tajweed colours and the "same root" panel, the owner's choice of 2026-12-21.
-> **What this page found:** six gaps, each now on the backlog. The largest: the file of look-alike links "a person has read" holds three placeholder entries, and the lines between a word's letters have no guard of their own.
+> **What this page found:** six gaps, each now on the backlog. Two stand out. The file meant to hold the look-alike links a hafiz has read holds three links carried over from the first design mock, and no hafiz's reading yet. The lines between a word's letters have no guard of their own.
 
 ```mermaid
 flowchart TD
   src["Outside sources, each at a fixed version<br/>the printed pages · a second print set, word by word<br/>a look-alike list · a table of landmarks"]
-  build["Turned into our own files on this laptop<br/>shapes and numbers only, no typed text"]
+  build["Turned into our own files on this laptop<br/>shapes and numbers; the page is never typed"]
   files["Files inside the app<br/>604 pages · which page each verse is on<br/>word boxes · vowel-sign boxes · letter lines<br/>look-alike links"]
   machine["Checked by machine<br/>at every commit and every push"]
   ruler["Measured against outside rulers<br/>by hand, each result dated"]
@@ -39,7 +39,7 @@ flowchart TD
 ## What changes for a hafiz?
 
 > [!important] For a hafiz mid-revision
-> **A hafiz trusts the page because it is the page they memorised from.** The app keeps that trust by drawing the print itself and typing nothing. A wrong letter cannot come from our keyboard, because we have none in the path.
+> **A hafiz trusts the page because it is the page they memorised from.** The app keeps that trust by drawing the print itself. A wrong letter on the page cannot come from our keyboard, because the page is a drawing and not typed text.
 > **A wrong link costs more than a missing one.** If the app says two verses look alike and they do not, a hafiz drills a confusion that is not there. That is why the check that matters most is a person holding 20 pairs against a printed mus'haf, and why this page says plainly that it is not done yet.
 > **A box in the wrong place marks the wrong mistake.** A hafiz who marks one vowel sign needs the mark to sit on that sign. Of 326,515 signs, 892 were placed by hand because the machine's own placement could not be trusted on them.
 
@@ -66,10 +66,10 @@ The look-alike links are shown on their own page: [look-alike verses](look-alike
 | **The page drawings**, with each verse's outline | The King Fahd Complex's Madinah print, as drawings published by the quran-svg project, fixed at its version of 2026-07-13 | 604 drawings holding 6,236 verse outlines and no typed text |
 | **Which page each verse is on** | Worked out from our own page drawings, not taken from anyone's table | One list of 6,236 page numbers |
 | **Where each juz and hizb begins**, and how many verses each surah has | Tanzil's table of the Qur'an's divisions | Three short tables typed into the app's code: 114 counts, 30 juz starts, 60 hizb starts |
-| **Word boxes** | A second drawing of the same print, set word by word (the MushafDatabase project), fixed at its version of 2026-06-13 | 604 files; a box for each of 86,965 words |
+| **Word boxes** | A second drawing of the same print, set word by word (the MushafDatabase project), fixed at its version of 2026-06-13 | 604 files holding 91,451 boxes: 86,965 words, and the pause signs and other signs the print numbers as words |
 | **Vowel-sign boxes** | The same second drawing, measured against the ink of our own pages; 892 placed by a person | 604 files; 326,515 signs, each with its name and its box |
-| **Letter lines** | Found in the ink of our own pages, where one letter joins the next | 604 files; lines for 81,775 words. The other 5,190 words show whole |
-| **Look-alike links** | A public list of look-alike verses (the Quran_Mutashabihat_Data project), fixed at its version of 2026-03-09. The shared words are found from the print's own words, held as numbers | 114 files; 4,158 links between 1,631 verses |
+| **Letter lines** | Found in the ink of our own pages, where one letter joins the next. How many letters to look for is read from the second drawing's own spelling while building, and is not kept | 604 files; lines for 81,775 of the 86,965 words. The other 5,190 words show whole |
+| **Look-alike links** | A public list of look-alike verses (the Quran_Mutashabihat_Data project), fixed at its version of 2026-03-09. The shared words are found from the print's own words, held as numbers | 114 files; 4,158 look-alike links between 1,631 verses. Also 8 links typed by hand (6 "same root", 2 "related meaning") and 14 short notes we wrote on links |
 
 Each source's terms are written in the app's credits and in the repository's sources record. This page does not repeat them.
 
@@ -82,7 +82,7 @@ Each source's terms are written in the app's credits and in the repository's sou
 > The rounding moves the shapes a little. A backlog row from 2026-11-17 measured how much against the Complex's own drawing files and is still open.
 
 > [!note]- How the word boxes are made to land on our pages
-> Both drawings of the print mark the end of every verse with an ornament. For each page, the build finds the stretch and shift that lays the second drawing's ornaments on ours, and applies the same stretch and shift to its word boxes. The worst page, page 1, is off by 2.7 page units and the middle page by 0.09, where a full page is 345 units wide.
+> Both drawings of the print mark the end of every verse with an ornament. For each page, the build finds the stretch and shift that lays the second drawing's ornaments on ours, and applies the same stretch and shift to its word boxes. The worst page is page 1, off by 2.7 units on a frame 235 units wide. The middle page is off by 0.09 on a frame 345 units wide.
 > For the vowel signs that was not good enough: measured on 2026-08-12, the signs sat about one unit off their ink. So each sign is now placed on its own ink where the match is strong (325,508 signs), on reached ink (68), by the tilt of its line (47), or by a person (892).
 
 ### What does the data look like?
@@ -115,15 +115,51 @@ One look-alike link: the kind, the verse it leads to, that verse's page, and whi
 
 ## How do we know each one is right?
 
-| Data | By machine, on this laptop | Against an outside ruler, by hand | By a person |
-|---|---|---|---|
-| **Page drawings** | Each of the 604 files is compared with its written fingerprint. No typed text. No ink outside a verse outline | The Complex's own drawing files laid over four pages: every letter in place (2026-11-17) | The Complex's terms read at the source: done 2026-09-08 |
-| **Which page each verse is on** | Rebuilt from the drawings and compared before every push | A published table for the print's other edition: 568 pages agree and 36 differ, exactly the 36 where the two editions differ (2026-08-06). An outside library's layout for our edition: all 114 surahs open on the same page (2026-09-21) | Nothing asked |
-| **Juz, hizb and verse counts** | Every entry compared with Tanzil's file at every commit | All 30 juz starts agree with an outside library (2026-09-04) | Nothing asked |
-| **Word boxes** | File fingerprints. Every word's middle must fall inside its own verse outline, with no allowance | The second drawing is the same edition on 56 of 56 pages tried (2026-08-04). Its words line up with a separate word-by-word grammar file on 6,232 of 6,236 verses; the other four are named | Nothing asked |
-| **Vowel-sign boxes** | File fingerprints. Every box on the page, with a size, inside a verse that has an outline | None | One sitting scored: of 60 signs placed by hand, 59 were nearer our box than the old one (2026-08-12). Three more sittings are owed |
-| **Letter lines** | Only a limit on the files' size | None | No record of a check was found (open question ②) |
-| **Look-alike links** | Rebuilt and compared before every push. Shared words must be real words of that verse. A second word list must give the same shared words | An outside library's whole-verse pairs: ours found 636 against its 635 (recorded 2026-09-03). Its wider set, measured on the list as it stood then, is in open question ④ | 20 pairs against a printed mus'haf: not done |
+**The page drawings**
+
+- *By machine:* each of the 604 files is compared with its written fingerprint. A typed-text element in a drawing is refused. Ink outside every verse outline is refused.
+- *Against an outside ruler:* the Complex's own drawing files were laid over four pages, and every letter landed in place (2026-11-17).
+- *By a person:* the Complex's terms were read at the source (done 2026-09-08).
+
+**Which page each verse is on**
+
+- *By machine:* rebuilt from the drawings and compared before every push.
+- *Against an outside ruler:* a published table for the print's other edition agrees on 568 pages and differs on 36, exactly the 36 where the two editions differ (2026-08-06). An outside library's layout for our edition has all 114 surahs opening on the same page (2026-09-21). An earlier, coarser measure of the same thing gave 96 of 114 (2026-09-04); the other 18 are surahs whose heading sits at the foot of the page before.
+- *By a person:* nothing asked.
+
+**Juz, hizb and verse counts**
+
+- *By machine:* every entry is compared with Tanzil's file at every commit.
+- *Against an outside ruler:* all 30 juz starts agree with an outside library (2026-09-04).
+- *By a person:* nothing asked.
+
+**Word boxes**
+
+- *By machine:* file fingerprints. Every word's middle must fall inside its own verse outline, with no allowance. The words must line up with a separate word-by-word grammar file kept in the repository: they do on 6,232 of 6,236 verses, and the other four are named.
+- *Against an outside ruler:* the second drawing is the same edition as ours on 56 of 56 pages tried (2026-08-04).
+- *By a person:* nothing asked.
+
+**Vowel-sign boxes**
+
+- *By machine:* file fingerprints. Every box is on the page, has a size, and sits in a verse that has an outline.
+- *Against an outside ruler:* none.
+- *By a person:* one sitting scored an earlier fix, a single shift for each page: of 60 signs placed by hand, 59 were nearer the shifted box (2026-08-12). The placement that ships, each sign on its own ink, was chosen later, on 2026-09-03. Of the 339 signs that ship as placed although the search for their ink ran out of room, a person has looked at 80. Every one wanted moving, by a little: the middle move was 0.68 units on boxes about five units across. The other 259 are unseen. Three sittings are owed.
+
+**Letter lines**
+
+- *By machine:* only a limit on the files' size.
+- *Against an outside ruler:* none.
+- *By a person:* pages 7, 50 and 300 were looked at when the lines first shipped. They were rebuilt on 2026-12-10 without that look; it is on the list of by-hand checks since 2026-12-22 (open question ②).
+
+**Look-alike links**
+
+- *By machine:* rebuilt and compared before every push. The shared words must be real words of that verse. A second word list must give the same shared words.
+- *Against an outside ruler:* an outside library's whole-verse pairs: ours found 636 against its 635 (recorded 2026-09-03). Its wider set was measured on the list as it stood then (open question ④).
+- *By a person:* 20 pairs against a printed mus'haf: not done.
+
+**Typed Qur'an text anywhere in the code or data**
+
+- *By machine:* a check at every commit refuses a running passage of scripture in any source file. Counted for this page: outside the look-alike files' hand-written notes and root labels, the shipped word, sign, letter and page files hold no Arabic letter, and the page list holds only the print's name.
 
 > [!note]- What runs when
 > **At every commit:** 32 of the repository's 36 checks, the unit tests, and the checks on the code's shape. Each check has a test of its own beside it.
@@ -140,10 +176,10 @@ One look-alike link: the kind, the verse it leads to, that verse's page, and whi
 | The page list, the look-alike links, the tajweed files, the root files | The files themselves | Rebuilt and compared before every push |
 | A letter-lines file | No | Only the slow rebuild, which runs by hand |
 | One of the four source files (the landmarks table, the look-alike list, the tajweed list, the word-grammar file) | Written in a note beside each | Nothing (open question ①). Worked out by hand on 2026-12-22, the first three match |
-| The code that builds the data | No | A change that alters any output shows in the rebuild. A change that alters nothing shows nowhere |
+| The code that builds the data | No | For the page list, the look-alike links, the tajweed files and the root files, a change that alters the output shows in the rebuild before a push. For the word boxes, the vowel-sign boxes and the letter lines it shows only when someone runs the slow rebuild |
 | The code that scores a person's by-eye answers | Yes, stamped on each result | Each scorer runs a test with a known answer first |
 
-The four source files are in the repository, so a change to one is a commit somebody made, and a change that altered a shipped file would fail the rebuild before the push. What is missing is the cheap check that says so directly.
+The four source files are in the repository, so a change to one is a commit somebody made, and a change that altered what ships would fail the rebuild before the push or the check on the divisions. What is missing is the cheap check that says so directly.
 
 ## How does a new source of data join?
 
@@ -159,7 +195,8 @@ Five builders run by hand outside that list: the copy of the page drawings, the 
 | Check | Whose | Where it stands |
 |---|---|---|
 | 20 look-alike pairs against a printed mus'haf | The owner | Not done. On the waiting list since 2026-12-21 |
-| Vowel-sign boxes: place 60 signs by hand and compare | The owner | Done 2026-08-12: 59 of 60 nearer our box |
+| Vowel-sign boxes: place 60 signs by hand and compare | The owner | Done 2026-08-12, for an earlier fix (one shift for each page): 59 of 60 nearer the shifted box |
+| Vowel-sign boxes: the 339 signs whose search for ink ran out of room | The owner | 80 seen, all wanted moving by a little; 259 unseen |
 | Vowel-sign boxes: choose by eye between our box and the old one | The owner | Not sat. Two tries on 2026-08-12 were given up early |
 | Vowel-sign boxes: the same on pages the fix was not worked out on | The owner | Never sat |
 | Vowel-sign boxes: say what kind of wrong each doubtful box is | The owner | Partly sat. The nine sittings so far placed 892 signs; the list of by-hand checks still holds it open |
@@ -167,11 +204,12 @@ Five builders run by hand outside that list: the copy of the page drawings, the 
 | The Complex's terms, read at the source | The owner | Done 2026-09-08 |
 | The held copy of the outside library: terms read, and kept out of the app | The owner | Done 2026-09-08 |
 | Tajweed colours, by a qualified reciter | A reciter | Not asked yet. The colours are left out of the first store release |
-| Letter lines: a sample looked at by eye | Nobody named | The decision of 2026-09-26 asked for it. No record of it was found |
+| Letter lines: a sample looked at by eye | Whoever rebuilds them | Pages 7, 50 and 300 were looked at when the lines first shipped. Now on the list of by-hand checks, to be done again after a rebuild |
+| Page 62 of a printed mus'haf: which juz does its heading name? | The owner | Owed by the page-bar decision. Now on the list of by-hand checks |
 
 ### What stands between today and shipping?
 
-For the first App Store release, the data on this page is the data that ships: the release carries the seven kinds in the first table and neither of the two left-out ones. The machine checks ran and passed at each commit of this page. The by-hand checks above that are not done do not stop an upload by any rule we have; the list of by-hand checks marks the 20 look-alike pairs as holding up the website's 1.0 release. Whether to upload at all is the owner's yes, which this page does not give.
+For the first App Store release, the data on this page is the data that ships: the release carries the seven kinds in the first table and neither of the two left-out ones. The machine checks ran and passed at each commit of this page. The by-hand checks above that are not done do not stop an upload by any rule we have; the list of by-hand checks marks the 20 look-alike pairs as holding up the website's 1.0 release. One leftover is known. The look-alike files hold six hand-typed "same root" links, hidden while the panel is off, and in a copy built like the store release two of them still show in the list that a swept passage opens. The fix is written and waits on the owner's yes to re-take one saved comparison picture (waiting-list row D9). Whether to upload at all is the owner's yes, which this page does not give.
 
 ## Open questions, and what would answer each
 
@@ -181,11 +219,11 @@ Each of the four source files has its fingerprint written in a note beside it. N
 
 ### ② The lines between a word's letters have no guard of their own. Give them one, and look at a sample · **open**
 
-The letter-lines files have no fingerprint file and no check beyond a size limit. A changed file would be noticed only by the slow rebuild, which runs by hand. The decision that chose this way of showing letters asked for a sample to be checked by eye first, and no record of that check was found. What would answer it: a fingerprint file and check like the ones the word boxes have, and a by-eye sample on the list of by-hand checks. Backlog row `letter-lines-have-no-guard`.
+The letter-lines files have no fingerprint file and no check beyond a size limit. A changed file would be noticed only by the slow rebuild, which runs by hand. The decision that chose this way of showing letters asked for a sample to be checked by eye first. Pages 7, 50 and 300 were looked at when the lines first shipped; the lines were rebuilt on 2026-12-10 and nothing asked for the look again. What would answer it: a fingerprint file and check like the ones the word boxes have. The by-eye sample is now on the list of by-hand checks. Backlog row `letter-lines-have-no-guard`.
 
-### ③ The file of look-alike links "a person has read" holds three placeholder entries. Say so where it is used, or empty it · **open**
+### ③ The file meant to hold the look-alike links a hafiz has read holds three links carried over from a design mock. Say so where it is used · **open**
 
-One check exists to hold every link a person has confirmed or rejected against a printed mus'haf, so a rejected link can never come back. Its file holds three entries, each marked as a placeholder made on 2026-07-20, not a person's reading. The check passes, and its own words say it protects a person's verdicts. What would answer it: the owner's 20 pairs, entered as real verdicts; until then the check's words should say the file holds placeholders. Backlog row `read-links-file-holds-placeholders`.
+One check exists to hold every link a person has confirmed or rejected against a printed mus'haf, so a rejected link can never come back. Its file holds three entries, dated 2026-07-20. Each is marked as carried over from the first design mock's hand-picked examples, and the file's own note says "not yet a hafiz sign-off". The check passes, and its own words say it protects a reader's verdicts. What would answer it: the owner's 20 pairs, entered as real verdicts; until then the check's words should say that no entry is a hafiz's reading. Backlog row `read-links-file-holds-placeholders`.
 
 ### ④ The outside measures of the look-alike list describe the list as it was in September. Measure today's list and save the result · **open**
 
@@ -197,7 +235,7 @@ The trust note tells a stranger how to re-score the one sitting that can be re-s
 
 ### ⑥ Several older notes and comments about this data say the opposite of what the app does. Bring them up to date · **open**
 
-The long note on where vowel signs sit opens by saying its fix is not applied and nothing ships; the fix is applied and 604 files ship. The note that maps the data build counts 15 scripts and 23 checks; there are 125 and 36. Older backlog rows and a second note still say the vowel-sign files do not ship. Several comments in the code say "CI" for checks that run on this laptop, and some say tajweed is kept in the store build. One by-hand check, a look at page 62 of a printed mus'haf to see which juz its heading names, is owed by a decision record and is on no list. None of these notes is linked from this page, for that reason. What would answer it: a dated correction at the top of each note, the comments fixed, and the page-62 look added to the list of by-hand checks. Backlog row `data-notes-say-the-opposite`.
+The long note on where vowel signs sit opens by saying its fix is not applied and nothing ships; the fix is applied and 604 files ship. The note that maps the data build counts 15 scripts and 23 checks; there are 125 and 36. Older backlog rows and a second note still say the vowel-sign files do not ship. Several comments in the code say "CI" for checks that run on this laptop, and some say tajweed is kept in the store build. One by-hand check, a look at page 62 of a printed mus'haf to see which juz its heading names, was owed by a decision record and on no list; it is on the list of by-hand checks now. None of these notes is linked from this page, for that reason. What would answer it: a dated correction at the top of each note, and the comments fixed. Backlog row `data-notes-say-the-opposite`.
 
 ### Corrected the day this page was written
 
@@ -208,6 +246,7 @@ The long note on where vowel signs sit opens by saying its fix is not applied an
 ### Already asked on other pages
 
 - **Could someone quietly change the checking code without us noticing?** Open, with two parts left: a second person sitting the same by-eye trials, and a second measuring tool written separately from the first.
+- **The vowel signs that ran out of room and still ship as placed:** 259 of 339 unseen. Blocked on a person's sittings.
 - **What the look-alike list lacks** against a larger outside catalogue of repeated phrases: measured, not acted on ([the look-alike page](look-alike-verses.md), its open questions).
 - **Does a table of which page a verse is on carry its source's terms?** Open, a question for whoever reads the licences. This page adds nothing to it.
 - **Tajweed colours on the exact letter, and working the rules out ourselves:** both open ([the two left-out features](left-out-features.md)).
