@@ -1,7 +1,7 @@
 {
   "what": "How much of a larger, independent look-alike catalogue does the hop cover?",
   "generatedBy": "packages/etl/scripts/probe-hop-recall.mjs",
-  "generatedAt": "2026-09-03",
+  "generatedAt": "2026-12-22",
   "shipsNothingFromRuler": true,
   "ruler": {
     "name": "Mutashabihat ul Quran (QUL resource 73)",
@@ -14,33 +14,33 @@
   },
   "hop": {
     "from": "apps/web/public/assets/adj/hafs-kfqc (the shipped shards)",
-    "mutashabihEdgesDirected": 2994,
-    "ayahs": 1520,
-    "pairs": 1497
+    "mutashabihEdgesDirected": 4158,
+    "ayahs": 1631,
+    "pairs": 2079
   },
   "recall": {
     "ayahCoverage": {
-      "covered": 921,
+      "covered": 956,
       "of": 2232,
-      "pct": 41.26
+      "pct": 42.83
     },
     "pair": {
-      "covered": 673,
+      "covered": 742,
       "of": 17862,
-      "pct": 3.77
+      "pct": 4.15
     }
   },
   "divergence": {
     "nested": false,
-    "sharedAyahs": 921,
-    "onlyInRuler": 1311,
-    "onlyInHop": 599
+    "sharedAyahs": 956,
+    "onlyInRuler": 1276,
+    "onlyInHop": 675
   },
   "omissionVsCuration": {
-    "missedRulerAyahs": 1311,
-    "genuineOmissionCandidates": 677,
-    "middling": 323,
-    "deliberateCuration": 311,
+    "missedRulerAyahs": 1276,
+    "genuineOmissionCandidates": 668,
+    "middling": 314,
+    "deliberateCuration": 294,
     "rulerPairMassFromBroadFormulaePct": 82.14
   },
   "specimens": {

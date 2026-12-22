@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-21. Running the command again writes over it.*
 
-224 open tasks: 14 now, 144 next, 66 later. 60 name a use case, 13 name only a part of the product, 151 are tied to nothing yet.
+226 open tasks: 14 now, 146 next, 66 later. 62 name a use case, 13 name only a part of the product, 151 are tied to nothing yet.
 
-164 of 224 open tasks name nobody they are for.
+164 of 226 open tasks name nobody they are for.
 
 ## Now
 
@@ -236,6 +236,8 @@ When a verse puzzles me, show me what a commentary I trust says about it, right 
 Show me the ayahs I keep confusing this one with — the reason I opened this app.
 
 - **design-page-look-alikes**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
+- **look-alikes-the-list-lacks**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
+- **same-root-links-ship-unseen**: Names no goal (2026-12-21): no reader sees it and it blocks no upload.
 
 ### Part of the product: native-shell
 
