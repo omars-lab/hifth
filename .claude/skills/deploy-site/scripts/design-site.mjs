@@ -131,14 +131,34 @@ export function sitePages(folder) {
   return out;
 }
 
-/** Every page answers on the live site. */
-export async function verifyDesignSite({ pages, site = `https://${DESIGN_HOST}`, fetch = globalThis.fetch, say = console.log } = {}) {
-  const bad = [];
-  for (const p of pages) {
-    const r = await fetch(`${site}/${p}`, { redirect: "follow" });
-    if (!r.ok) bad.push(`${p} (${r.status})`);
-    // Cloudflare adds its counting script unless the page says no-transform (_headers).
-    else if ((await r.text()).includes("cloudflareinsights")) bad.push(`${p} (carries Cloudflare's counting script)`);
+/**
+ * Every page answers on the live site, and none carries Cloudflare's counting script. Right
+ * after an upload a new page can take a few seconds to be served, so the upload passes `tries`:
+ * a page that did not answer is asked again after a wait, and only those pages. One ask is the
+ * default, for the check run by hand.
+ */
+export async function verifyDesignSite({ pages, site = `https://${DESIGN_HOST}`, fetch = globalThis.fetch, say = console.log, tries = 1, wait = (ms) => new Promise((r) => setTimeout(r, ms)), pause = 5000 } = {}) {
+  let bad = [];
+  let left = pages;
+  for (let n = 1; n <= tries && left.length; n += 1) {
+    if (n > 1) {
+      log("design_site_ask_again", `try=${n} of=${tries} pages=${left.length} wait_ms=${pause}`);
+      await wait(pause);
+    }
+    bad = [];
+    const still = [];
+    for (const p of left) {
+      const r = await fetch(`${site}/${p}`, { redirect: "follow" });
+      if (!r.ok) {
+        bad.push(`${p} (${r.status})`);
+        still.push(p);
+      }
+      // Cloudflare adds its counting script unless the page says no-transform (_headers).
+      // Asking again would not change that, so it fails at once.
+      else if ((await r.text()).includes("cloudflareinsights")) bad.push(`${p} (carries Cloudflare's counting script)`);
+    }
+    if (bad.length > still.length) break;
+    left = still;
   }
   if (bad.length) {
     say(`✗ ${bad.length} of ${pages.length} page(s) do not answer cleanly on ${site}:`);
@@ -243,7 +263,8 @@ async function publish(given) {
     console.log("✗ the upload failed; the live design site is unchanged.");
     return false;
   }
-  return verifyDesignSite({ pages: sitePages(out) });
+  // The upload has only just ended: a page not served yet gets four asks, five seconds apart.
+  return verifyDesignSite({ pages: sitePages(out), tries: 4 });
 }
 
 async function main(argv) {

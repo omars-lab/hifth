@@ -45,9 +45,9 @@ Written, merged and published 2026-12-21: [the page](left-out-features.md). Back
 
 **Written 2026-12-21:** [the page](commentary-beside-the-page.md). No public build shows commentary, so its pictures come from a copy of the private build whose notes, book name and credit the picture script swaps for made-up ones before any picture is taken. It answers on the design site since 2026-12-21. Its three open questions are rows of their own on that page. Backlog row `design-page-commentary`.
 
-### ③ Look-alike verses · **open**
+### ③ Look-alike verses · **done**
 
-**Written 2026-12-21:** [the page](look-alike-verses.md). Its pictures are the real app, from a copy built the way the first store release is built. The four older notes it starts from now have pages of their own, so its links to them answer. Open until the page answers on the design site. Backlog row `design-page-look-alikes`.
+**It answers on the design site since 2026-12-21:** [the page](look-alike-verses.md). Its pictures are the real app, from a copy built the way the first store release is built. The four older notes it starts from now have pages of their own, so its links to them answer. Backlog row `design-page-look-alikes`.
 
 ### ④ Marks, notes and bookmarks · **open**
 
