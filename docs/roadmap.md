@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-22. Running the command again writes over it.*
 
-252 open tasks: 14 now, 172 next, 66 later. 94 name a use case, 13 name only a part of the product, 145 are tied to nothing yet.
+253 open tasks: 14 now, 173 next, 66 later. 95 name a use case, 13 name only a part of the product, 145 are tied to nothing yet.
 
-158 of 252 open tasks name nobody they are for.
+158 of 253 open tasks name nobody they are for.
 
 ## Now
 
@@ -95,6 +95,7 @@ Let me sign in with my Apple account, without handing over my email, so the mark
 - **apple-cut-off-keeps-the-copy**: Found 2026-12-22 by reading the code.
 - **account-section-two-sentences-do-not-fit**: Found 2026-12-22.
 - **older-sign-in-records-are-stale**: Found 2026-12-22 while writing the accounts design page.
+- **sign-in-on-leaves-two-app-sentences-untrue**: Found 2026-12-22.
 
 ### mark-a-mistake-in-full-screen
 

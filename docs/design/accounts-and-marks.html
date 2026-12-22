@@ -50,11 +50,11 @@ tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 <p><em>This note is the record. Its page is <a href="accounts-and-marks.html">accounts-and-marks.html</a>, on the site at <a href="https://design.hifth.app/docs/design/accounts-and-marks.html">https://design.hifth.app/docs/design/accounts-and-marks.html</a>, rebuilt from this note by <code>scripts/build-design-note.mjs</code>. The pictures are retaken by <code>scripts/shoot-accounts.mjs</code>.</em></p>
 <aside class="callout tip"><p class="callout-title">Short version</p>
 
-<p><strong>Signing in is built, and switched off.</strong> No reader can sign in today, in any build. No reader ever has. The website cannot show it at all: the Account section is drawn only inside the iPad, iPhone and Mac apps.</p>
+<p><strong>Signing in is built, and switched off.</strong> No reader can sign in today. No reader ever has. The website cannot show it at all: the Account section is drawn only inside the iPad, iPhone and Mac apps.</p>
 <p><strong>What it would do once on:</strong> Sign in with Apple, with no name and no email asked for. Then one button, &quot;Keep a copy of my marks on hifth.app&quot;. Press it on each signed-in device and each one ends with every mark.</p>
 <p><strong>Nothing is automatic.</strong> Marks leave a device only when that button is pressed. Sign out and &quot;Delete my account&quot; are in the same section.</p>
 <p><strong>The copy is not locked.</strong> The person who runs Hifth could read it, and the button says so. That was decided on purpose.</p>
-<p><strong>What this page found:</strong> nine gaps, each on the backlog. The four that matter most are places where a reader would be told something that is not true: after the copy is switched off again, after an account is deleted on another device, about backups, and on the privacy page the minute sign-in is switched on. The last is fixed: the upload now refuses that switch while the page still says there are no accounts.</p>
+<p><strong>What this page found:</strong> ten gaps, each on the backlog. The four that matter most are places where a reader would be told something that is not true: after the copy is switched off again, after an account is deleted on another device, about backups, and on the privacy page the minute sign-in is switched on. The last is fixed: the upload now refuses that switch while the page still says there are no accounts.</p>
 </aside>
 
 
@@ -80,7 +80,7 @@ tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 <h2>What does a reader see today?</h2>
 <p><img src="accounts-and-marks/today.png" alt="The info panel at a phone's width, scrolled to its lower half: Getting started, Mus'haf, then "Something not working?" with Report a problem, Help and support and Privacy policy, then "How you use the app". No section is headed Account."></p>
 <p><em>The info panel today, in a copy built like the first store release. In a test browser at a phone&#39;s width. There is no Account section.</em></p>
-<p>Nothing. That is true in every build a reader has:</p>
+<p>Nothing. The website is the only build a reader has today: no store app has been uploaded to Apple. The store apps as they are built today show nothing either:</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -95,7 +95,7 @@ tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 <td>No</td>
 </tr>
 <tr>
-<td>The iPad, iPhone and Mac store apps</td>
+<td>The iPad, iPhone and Mac store apps, as built (none is in a reader&#39;s hands)</td>
 <td>All of it</td>
 <td>No: switched off by the launch file</td>
 </tr>
@@ -366,7 +366,7 @@ tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 </tr>
 </tbody></table></div>
 <h3>What stands between today and switching it on?</h3>
-<p>The owner&#39;s steps above, the first real sign-in, and the privacy page: it says today &quot;Hifth has no accounts yet&quot;, and promises to say what an account stores before sign-in opens. Its new wording is a draft with questions for the owner. Open questions ① to ③ below should be closed first, because each is a sentence a reader would be shown.</p>
+<p>The owner&#39;s steps above, the first real sign-in, and the privacy page: it says today &quot;Hifth has no accounts yet&quot;, and promises to say what an account stores before sign-in opens. Its new wording is a draft with questions for the owner. Open questions ①, ②, ③ and ⑩ below should be closed first, because each is a sentence a reader would be shown.</p>
 <h2>Open questions, and what would answer each</h2>
 <h3>① A reader with a copy is told &quot;It keeps none of your marks&quot; once the copy is switched off again · <strong>open</strong></h3>
 <p>If the copy is switched on, a reader keeps one, and the copy is then switched off in the launch file, the app stops answering the page&#39;s question about the copy. The section then says &quot;It keeps none of your marks or notes&quot; and draws no &quot;Delete the copy&quot; button. The copy is still on hifth.app. The app itself would still take the delete: only the page hides it. The reader&#39;s one way to remove the copy is &quot;Delete my account&quot;. Read in the code; a page test holds the sentence for this state. To answer it: the app tells the page when a copy exists though keeping is off, and the page then shows the &quot;last kept&quot; line and the delete button alone. Backlog row <code>account-says-no-copy-after-copy-switched-off</code>.</p>
@@ -403,8 +403,8 @@ tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 <p>Recommended: A. Backlog row <code>delete-words-leave-out-backups</code>.</p>
 <h3>③ After &quot;Delete my account&quot; on one device, another device still says &quot;You are signed in&quot; · <strong>open</strong></h3>
 <p>The words promise &quot;every device is signed out&quot;. On the server that is true at once. But the app answers &quot;signed in&quot; from what its own keychain holds and does not ask the server. The other device finds out when it next asks the server for something, or when Apple says the link was cut, or after its 60 days. Until then it shows &quot;You are signed in on this device&quot;, and keeps the tester&#39;s invite code. Read in the code; no test. To answer it: the app asks the server once when the section is opened. Backlog row <code>second-device-still-says-signed-in-after-delete</code>.</p>
-<h3>④ The minute sign-in is switched on, three sentences a reader can read become untrue · <strong>fixed</strong></h3>
-<p>The privacy page says &quot;Hifth has no accounts yet&quot;. The info panel&#39;s first lines say &quot;No account, no server, no tracking.&quot; The apps&#39; privacy file, which Apple reads, lists nothing collected. All three are right today. The switch-on steps named none of them. <strong>Fixed the day this page was written:</strong> an upload whose launch file switches sign-in on is now refused while the privacy page, in either language, still says there are no accounts. Two tests, each seen failing first. The switch-on steps now name the other two sentences. Nobody is stopped from changing those two by a check; that is the steps&#39; job. Backlog row <code>switch-on-leaves-three-sentences-untrue</code>.</p>
+<h3>④ The minute sign-in is switched on, the privacy page would say there are no accounts · <strong>fixed</strong></h3>
+<p>The privacy page says &quot;Hifth has no accounts yet&quot;, and promises to say what an account stores before sign-in opens. The switch-on steps did not name the page. <strong>Fixed the day this page was written:</strong> an upload whose launch file switches sign-in on is now refused while the privacy page, in either language, still says there are no accounts. Two tests, each seen failing first. Two more sentences have the same fault and are not fixed: question ⑩. Backlog row <code>switch-on-leaves-three-sentences-untrue</code>.</p>
 <h3>⑤ The copy and the developers&#39; keys cannot be switched on in a store app: the check refuses their names · <strong>open</strong></h3>
 <p>The apps wait for the launch file to name the copy, and to name the developers&#39; keys. The check that guards the launch file accepts one name, sign-in, and its test asserts that the copy&#39;s name is refused. The check last changed on 2026-11-18; the app learned the copy&#39;s name the next day. Nothing says whether the short list is a lock kept on purpose until the copy&#39;s table has the owner&#39;s yes, or was never widened. It is left as it is. The pick is the owner&#39;s: widen it when the copy&#39;s table is approved, or now. Backlog row <code>launch-file-check-refuses-the-copy</code>.</p>
 <h3>⑥ Turning the server&#39;s switch off would lock signed-in readers out of deleting · <strong>open</strong></h3>
@@ -414,11 +414,13 @@ tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 <h3>⑧ Two small sentences in the section do not fit what happens · <strong>open</strong></h3>
 <p>&quot;Too many sign-ins were started just now. Try again in ten minutes.&quot; is fixed, though the server sends the real wait, which is ten minutes at most and usually less. &quot;Signing in is optional, and nothing in Hifth needs it yet.&quot; stays the same once the copy is on, when signing in is what the copy needs. Backlog row <code>account-section-two-sentences-do-not-fit</code>.</p>
 <h3>⑨ Other older records still describe sign-in as it stood in November · <strong>open</strong></h3>
-<p>The launch design page still heads two items &quot;Sign-in is not built yet&quot; and &quot;A reader could not delete their account inside the app&quot;; both are built and switched off. The privacy draft&#39;s Arabic half lags its English half in two places, and the draft disagrees with itself in two more. The note on iCloud describes removals as they worked before removals travelled in the file. The code map&#39;s entry for accounts leaves out ten files that carry the feature. Four choices have no row in the decision index: invite codes, developers&#39; keys and their shared account, backups kept 30 days, and how long a sign-in lasts. None of these is on a page a reader is sent to, so they are listed, not corrected here. Backlog row <code>older-sign-in-records-are-stale</code>.</p>
+<p>Checked the day this page was written: the launch design page still heads two items &quot;Sign-in is not built yet&quot; and &quot;A reader could not delete their account inside the app&quot;, and both are built and switched off; and the decision index has no row for invite codes, developers&#39; keys and their shared account, backups kept 30 days, or how long a sign-in lasts. A read of the other records listed more: places where the privacy draft, the note on iCloud, two backlog rows and the code map&#39;s entry lag the code. Those were not checked here; each is checked when it is corrected. None is on a page a reader is sent to. Backlog row <code>older-sign-in-records-are-stale</code>.</p>
+<h3>⑩ Two sentences inside the app would be untrue once sign-in is on · <strong>open</strong></h3>
+<p>The info panel&#39;s first lines say &quot;No account, no server, no tracking.&quot; The apps&#39; privacy file, which Apple reads, lists nothing collected. Both are right today. Both are inside the app, not on the site, so an upload of hifth.app cannot change them: a store app already in a reader&#39;s hands would go on saying &quot;No account&quot; above its own Account section. To answer it: the panel&#39;s line depends on whether the Account section is drawn, with a test; and the privacy file changes in an app version that reaches readers before the switch. Backlog row <code>sign-in-on-leaves-two-app-sentences-untrue</code>.</p>
 <h3>Corrected the day this page was written</h3>
 <ul>
 <li><strong>The owner&#39;s steps to switch sign-in on had no row on the waiting list</strong>, and the first real sign-in on an iPad was on no by-hand list. Each now has its line.</li>
-<li><a href="sign-in-options.html">The page of sign-in options</a> has a dated box: its drawings show Firefox signing in, which no browser can do; it speaks of a reader&#39;s own iPad and Mac keeping in step through iCloud, which is not built; and it lists highlights and &quot;the place they left off&quot; among the marks, which the copy does not hold.</li>
+<li><a href="sign-in-options.html">The page of sign-in options</a> has a dated box: its drawings show Firefox signing in, which no browser can do in what was built; and it lists highlights among the marks, which the copy does not hold.</li>
 <li>The working note on building sign-in has a dated box over its opening, which still said &quot;None of the sign-in code exists yet&quot;.</li>
 <li>The storage decision&#39;s dated line, written earlier the same day, said the store apps &quot;have had sign-in since November 2026&quot;. The code has; no reader has. It is corrected, and so are two rows on the page for the record of what was opened.</li>
 <li>The code map&#39;s entry for accounts named a limit that counts &quot;waiting&quot; sign-ins (it counts every one started in ten minutes) and said the real database waited on a yes it got on 2026-11-18.</li>
@@ -428,7 +430,7 @@ tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 <li><strong>No browser can sign in.</strong> The decision&#39;s own label is &quot;Your marks follow you to Firefox and a phone&quot;. Today the copy moves marks between the iPad, iPhone and Mac apps only. Website sign-in is later work: backlog rows <code>sign-in-web-before-store</code> and <code>sign-in-same-account</code>.</li>
 <li><strong>A sign-in ends 60 days after it starts, in daily use or not.</strong> The design said it renews with use. Three options are drawn: backlog row <code>sign-in-session-length-and-clean-up</code>.</li>
 <li><strong>The Mac store app asks for Sign in with Apple, and the release check would call that a permission nobody chose:</strong> backlog row <code>launch-mac-links-and-sign-in</code>.</li>
-<li><strong>A reader&#39;s own iPad and Mac keeping in step through their own iCloud</strong> is a separate design with eight open questions and no code. It is not this copy.</li>
+<li><strong>A reader&#39;s own iPad and Mac keeping in step through their own iCloud</strong> is a separate design: six open questions, two blocked steps, and no code (a search of the apps, the website and the shared code for Apple&#39;s iCloud calls found none). It is not this copy.</li>
 </ul>
 <h2>What is this not settling?</h2>
 <ul>
