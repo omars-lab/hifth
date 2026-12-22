@@ -123,7 +123,7 @@ Four ways a link leaves, and what each carries:
 | The Share button on a verse | yes, when there are any | yes: the button and the phrase say "trail" |
 | "Copy" on a verse's menu (it copies the verse's name and the link) | yes, when there are any | yes, since 2026-12-22: the button reads "Copy trail" (question ①) |
 | Copy or share from a page's corner (the page, the surah or the juz) | no | does not apply |
-| The answer to another app that asks where Hifth is (apps only) | yes | **no** (question ②) |
+| The answer to another app that asks where Hifth is (apps only) | no, since 2026-12-22: the place only (question ②) | does not apply |
 
 The sheet can be drawn three ways (a preview card, tiles, or plain); the reader picks in the info panel, and the preview card is the default. Which one stays the default waits on the owner.
 
@@ -203,7 +203,9 @@ The contract is held from four sides: the apps' tests read it, a JavaScript copy
 
 After a hop between look-alikes, the Share button says "trail" and the link carries the verse the hop came from. "Copy" on a verse's menu builds its link the same way. Run in a browser on 2026-12-22, on today's code: after a hop from 2:48, a hold on another verse and a press of Copy put that verse's name and a link ending in the hop's verse on the clipboard. Its message, read in the code, says only "Copied a link to" the verse. That a link carries the trail is decided: the record of 2026-07-25 says a link restores the exact view, trail included. What is not settled is the telling. The hops are this sitting's path, not the saved record of slips. No test holds either behaviour. To answer it: Copy's message says "trail" as Share does (recommended), or Copy carries the place only; either way with a test. Backlog row `copy-link-carries-hops-unsaid`.
 
-### ② Another app that asks where Hifth is gets the hops too · **open**
+### ② Another app that asks where Hifth is gets the hops too · **fixed**
+
+**Fixed 2026-12-22: the answer is the place alone.** An app that asks where Hifth is gets the place on screen and how it is shown (chosen words, an open panel), and never the look-alike verses hopped through this sitting. The reader is not asked before that answer goes, so the hops leave only by a button the reader presses: Share trail, Copy trail. An app that asks Hifth to open a place still gets back the place it sent. Six cases in the apps' own tests, the three that carry hops seen failing first; run on this laptop, not on a device. The two requests only a script on this laptop can make (keep a capture, write the place to a file) still record the whole view; they exist only in builds made from this laptop, and a release build ignores them. The link contract's words for the request now say what the answer leaves out.
 
 In the apps, any other app may ask "where are you now", and Hifth answers at once with the place on screen. The place includes the hops. Nothing asks the reader first. A reader would have had to install the app or the shortcut that asks; and the launch file can switch such requests off for a version. Read in the code; whether iOS itself asks before one app opens another was not checked. To answer it: answer with the place alone, or record why the hops belong in the answer. Backlog row `current-answer-carries-hops`.
 
@@ -221,7 +223,7 @@ The check on link keys proves the link reader accepts each key; it does not prov
 - **The catalogue of link keys said the tajweed key turns the colours on.** It now says the key is read and the colours stay off. It also said exactly one key falls back on a bad value; four do, and it and the code map now say so.
 - **Three more comments, in two files, said the page inside the apps has no clipboard**, after the three corrected with the apps page. They now say what was measured. A fourth comment, in the speed probe, says a preview over plain http on the home network has no clipboard. That one is about a different case and was left as it is.
 - **A comment in the apps' code said three requests are for any app.** Two are; three are for this laptop's tools.
-- **The apps page's table of what leaves the app** said an answer to another app carries "the place and its website address". It now says the hops too.
+- **The apps page's table of what leaves the app** said an answer to another app carries "the place and its website address". It now says the hops too. Later the same day the answer stopped carrying them (question ②), and the table says the place and its address again.
 
 ### Already on other pages
 

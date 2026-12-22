@@ -242,8 +242,8 @@ hifth:///hafs-kfqc/2:255
 </tr>
 <tr>
 <td>The answer to another app that asks where Hifth is (apps only)</td>
-<td>yes</td>
-<td><strong>no</strong> (question ②)</td>
+<td>no, since 2026-12-22: the place only (question ②)</td>
+<td>does not apply</td>
 </tr>
 </tbody></table></div>
 <p>The sheet can be drawn three ways (a preview card, tiles, or plain); the reader picks in the info panel, and the preview card is the default. Which one stays the default waits on the owner.</p>
@@ -337,7 +337,8 @@ hifth:///hafs-kfqc/2:255
 <h3>① &quot;Copy&quot; on a verse&#39;s menu carries the hops, and does not say so · <strong>fixed</strong></h3>
 <p><strong>Fixed 2026-12-22, the recommended way: Copy keeps the whole view and says so.</strong> After a hop the button reads &quot;Copy trail&quot;, as the Share button reads &quot;Share trail&quot;, in the hold menu and in the drawer under the settings that keep Copy there. The spoken message after it says the link carries the trail too. The button had to change, not only the message: the &quot;copied&quot; message is spoken to a screen reader and never shown, so a sighted reader would have been told nothing. Two browser tests, each seen failing first; run in a test browser (Chromium) at laptop width, in English, and looked at in Arabic. Not run on a phone or in the apps.</p>
 <p>After a hop between look-alikes, the Share button says &quot;trail&quot; and the link carries the verse the hop came from. &quot;Copy&quot; on a verse&#39;s menu builds its link the same way. Run in a browser on 2026-12-22, on today&#39;s code: after a hop from 2:48, a hold on another verse and a press of Copy put that verse&#39;s name and a link ending in the hop&#39;s verse on the clipboard. Its message, read in the code, says only &quot;Copied a link to&quot; the verse. That a link carries the trail is decided: the record of 2026-07-25 says a link restores the exact view, trail included. What is not settled is the telling. The hops are this sitting&#39;s path, not the saved record of slips. No test holds either behaviour. To answer it: Copy&#39;s message says &quot;trail&quot; as Share does (recommended), or Copy carries the place only; either way with a test. Backlog row <code>copy-link-carries-hops-unsaid</code>.</p>
-<h3>② Another app that asks where Hifth is gets the hops too · <strong>open</strong></h3>
+<h3>② Another app that asks where Hifth is gets the hops too · <strong>fixed</strong></h3>
+<p><strong>Fixed 2026-12-22: the answer is the place alone.</strong> An app that asks where Hifth is gets the place on screen and how it is shown (chosen words, an open panel), and never the look-alike verses hopped through this sitting. The reader is not asked before that answer goes, so the hops leave only by a button the reader presses: Share trail, Copy trail. An app that asks Hifth to open a place still gets back the place it sent. Six cases in the apps&#39; own tests, the three that carry hops seen failing first; run on this laptop, not on a device. The two requests only a script on this laptop can make (keep a capture, write the place to a file) still record the whole view; they exist only in builds made from this laptop, and a release build ignores them. The link contract&#39;s words for the request now say what the answer leaves out.</p>
 <p>In the apps, any other app may ask &quot;where are you now&quot;, and Hifth answers at once with the place on screen. The place includes the hops. Nothing asks the reader first. A reader would have had to install the app or the shortcut that asks; and the launch file can switch such requests off for a version. Read in the code; whether iOS itself asks before one app opens another was not checked. To answer it: answer with the place alone, or record why the hops belong in the answer. Backlog row <code>current-answer-carries-hops</code>.</p>
 <h3>③ Three records say a link can turn on the tajweed colours · <strong>open</strong></h3>
 <p>The app ignores that key on purpose, and a note beside the saved-picture tests says why. But the link reader still accepts the key, the contract passes it through, and the first link note still lists it as working. The catalogue of keys was corrected today. To answer it: either stop reading the key at all, or keep it for a test-only switch and say so in the contract. Backlog row <code>tajweed-link-key-read-and-ignored</code>. It serves no goal, and waits.</p>
@@ -349,7 +350,7 @@ hifth:///hafs-kfqc/2:255
 <li><strong>The catalogue of link keys said the tajweed key turns the colours on.</strong> It now says the key is read and the colours stay off. It also said exactly one key falls back on a bad value; four do, and it and the code map now say so.</li>
 <li><strong>Three more comments, in two files, said the page inside the apps has no clipboard</strong>, after the three corrected with the apps page. They now say what was measured. A fourth comment, in the speed probe, says a preview over plain http on the home network has no clipboard. That one is about a different case and was left as it is.</li>
 <li><strong>A comment in the apps&#39; code said three requests are for any app.</strong> Two are; three are for this laptop&#39;s tools.</li>
-<li><strong>The apps page&#39;s table of what leaves the app</strong> said an answer to another app carries &quot;the place and its website address&quot;. It now says the hops too.</li>
+<li><strong>The apps page&#39;s table of what leaves the app</strong> said an answer to another app carries &quot;the place and its website address&quot;. It now says the hops too. Later the same day the answer stopped carrying them (question ②), and the table says the place and its address again.</li>
 </ul>
 <h3>Already on other pages</h3>
 <ul>

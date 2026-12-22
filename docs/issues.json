@@ -9350,13 +9350,14 @@
         "file": "docs/design/links-and-sharing.md",
         "item": "②"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "question",
       "owner": "agent",
       "useCase": "send-someone-what-i-am-looking-at",
       "feature": "native-shell",
       "launch": true,
-      "note": "Found 2026-12-22 by reading the apps' code for the links design page; not run. Any other app may ask the iPad, iPhone or Mac app where it is, and the app answers at once with the place on screen and its website link. The place includes the look-alike verses hopped through this sitting. The reader is not asked. Whether iOS itself asks before one app opens another was not checked. The launch file can switch requests from other apps off for a version. To close it: answer with the place alone (drop the hops from the answer), with a test in the apps' own tests, or record why the hops belong in the answer. Serves the App Store launch: no reader has an app yet, so this is free to change before the first upload."
+      "note": "Found 2026-12-22 by reading the apps' code for the links design page; not run. Any other app may ask the iPad, iPhone or Mac app where it is, and the app answers at once with the place on screen and its website link. The place includes the look-alike verses hopped through this sitting. The reader is not asked. Whether iOS itself asks before one app opens another was not checked. The launch file can switch requests from other apps off for a version. To close it: answer with the place alone (drop the hops from the answer), with a test in the apps' own tests, or record why the hops belong in the answer. Serves the App Store launch: no reader has an app yet, so this is free to change before the first upload. Fixed 2026-12-22: the answer is the place alone. An app that asks where Hifth is gets the place on screen and how it is shown, and never the look-alike verses hopped through this sitting; those leave only by a button the reader presses. An app that asks Hifth to open a place still gets back the place it sent. Six cases in the apps' own tests (301 tests in 33 suites, the runner's total), the three that carry hops seen failing first; run on this laptop, not on a device. The two laptop-only requests (keep a capture, write the place to a file) still record the whole view; a release build ignores them. My assumption, said out loud: the place-only option was taken without asking, because the reader is not asked before this answer goes and no reader has an app yet, so it is free to change.",
+      "closedBy": "native/HifthTests/ShellCallbackTests.swift"
     },
     {
       "id": "tajweed-link-key-read-and-ignored",

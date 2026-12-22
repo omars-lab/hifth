@@ -163,7 +163,7 @@ What leaves the app, and when:
 | --- | --- | --- |
 | One read of the launch file, each time a store build opens | hifth.app | nothing about the reader or the device |
 | A link the reader shares | wherever the reader sends it | the place on the page, and the look-alike verses hopped through this sitting, if any |
-| An answer to another app that asked where Hifth is | that app | the place, its website address, and the look-alike verses hopped through this sitting, if any |
+| An answer to another app that asked where Hifth is | that app | the place and its website address. Not the look-alike verses hopped through this sitting (since 2026-12-22) |
 | A problem report | the reader's own mail app, and only if they press send | [what the report holds](report-a-problem.md) |
 | Sign-in and the copy of marks | hifth.app | [the accounts page](accounts-and-marks.md). Switched off |
 
