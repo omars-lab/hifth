@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where the data comes from, and how we know it is right</title>
+<meta name="description" content="Where does each piece of the app's data come from, and how do we know it is right?">
+<!-- Built by scripts/build-design-note.mjs from design/data-sources.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; --hafiz: #fff3c4; --flow: #4b5563; --marks: #b4690e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.8rem; }
+a { color: var(--link); }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.callout + .callout, p + .callout, table + .callout { margin-top: 14px; }
+details.callout > summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
+.callout.important, .callout.warning { background: var(--hafiz); border-left-color: var(--marks); }
+img { max-width: 100%; height: auto; }
+pre { overflow-x: auto; max-width: 100%; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+thead:not(:has(th:not(:empty))) { display: none; }
+tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 560px !important; height: auto; }
+.diagram svg .flowchart-link.edge-pattern-solid { stroke: var(--flow) !important; stroke-dasharray: 8 5 !important; animation: note-flow 0.9s linear infinite; }
+.diagram svg .flowchart-link.edge-thickness-thick { stroke: var(--marks) !important; stroke-width: 3.5px !important; }
+.diagram svg .flowchart-link.edge-pattern-dotted { stroke-dasharray: 2 6 !important; stroke-linecap: round; animation: none; }
+@keyframes note-flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .diagram svg .flowchart-link { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Where does each piece of the app&#39;s data come from, and how do we know it is right?</h1>
+<p><em>Written 2026-12-22. It is the sixth of the feature design pages the owner asked for on 2026-12-21 (<a href="feature-design-pages.html">the list</a>): pictures of the feature, what it does, what feeds it, a sample of the data, the checking it needs, and what is still open.</em></p>
+<p><em>This note is the record. Its page is <a href="data-sources.html">data-sources.html</a>, on the site at <a href="https://design.hifth.app/docs/design/data-sources.html">https://design.hifth.app/docs/design/data-sources.html</a>, rebuilt from this note by <code>scripts/build-design-note.mjs</code>. The pictures are taken by <code>scripts/shoot-data-sources.mjs</code> from a copy of the app built the way the first App Store release is built (no recitation, no tajweed colours, no &quot;same root&quot; panel), on a computer-sized screen in a test browser. Every count on this page was made from the files on 2026-12-22 unless it carries another date.</em></p>
+<aside class="callout tip"><p class="callout-title">Short version</p>
+
+<p><strong>The page a hafiz reads is never typed.</strong> Every page is the Madinah print&#39;s own drawing. Almost everything else the app knows about a page is numbers: which page a verse is on, where each word sits, where each vowel sign sits, which verses look alike. The one exception is 14 short notes on look-alike links, in English and Arabic, and 6 root labels, which we typed ourselves into 2 of the look-alike files.</p>
+<p><strong>Seven kinds of data ship today.</strong> Each comes from a named outside source at a fixed version, is turned into our own files on this laptop, and is checked three ways: by machine at every commit, against outside rulers by hand, and by a person with a printed mus&#39;haf.</p>
+<p><strong>The machine checks are strong on &quot;did a file change without us noticing&quot;.</strong> They are weaker on &quot;is it true&quot;. Only a person can say a look-alike pair really is one, or that a box sits on its vowel sign. Most of those by-hand checks are still owed.</p>
+<p><strong>Two features wait on their data.</strong> The first App Store release leaves out the tajweed colours and the &quot;same root&quot; panel, the owner&#39;s choice of 2026-12-21.</p>
+<p><strong>What this page found:</strong> six gaps, each now on the backlog. Two stand out. The file meant to hold the look-alike links a hafiz has read holds three links carried over from the first design mock, and no hafiz&#39;s reading yet. The lines between a word&#39;s letters have no guard of their own.</p>
+</aside>
+
+
+<figure class="diagram"><svg id="note-diagram-0" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 713.2px;" viewBox="4 4 713.2 736" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#note-diagram-0{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#note-diagram-0 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#note-diagram-0 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#note-diagram-0 .error-icon{fill:#552222;}#note-diagram-0 .error-text{fill:#552222;stroke:#552222;}#note-diagram-0 .edge-thickness-normal{stroke-width:1px;}#note-diagram-0 .edge-thickness-thick{stroke-width:3.5px;}#note-diagram-0 .edge-pattern-solid{stroke-dasharray:0;}#note-diagram-0 .edge-thickness-invisible{stroke-width:0;fill:none;}#note-diagram-0 .edge-pattern-dashed{stroke-dasharray:3;}#note-diagram-0 .edge-pattern-dotted{stroke-dasharray:2;}#note-diagram-0 .marker{fill:#666;stroke:#666;}#note-diagram-0 .marker.cross{stroke:#666;}#note-diagram-0 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#note-diagram-0 p{margin:0;}#note-diagram-0 .label{font-family:ui-sans-serif,system-ui,sans-serif;color:#000000;}#note-diagram-0 .cluster-label text{fill:#333;}#note-diagram-0 .cluster-label span{color:#333;}#note-diagram-0 .cluster-label span p{background-color:transparent;}#note-diagram-0 .label text,#note-diagram-0 span{fill:#000000;color:#000000;}#note-diagram-0 .node rect,#note-diagram-0 .node circle,#note-diagram-0 .node ellipse,#note-diagram-0 .node polygon,#note-diagram-0 .node path{fill:#eee;stroke:#999;stroke-width:1px;}#note-diagram-0 .rough-node .label text,#note-diagram-0 .node .label text,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-anchor:middle;}#note-diagram-0 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#note-diagram-0 .rough-node .label,#note-diagram-0 .node .label,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-align:center;}#note-diagram-0 .node.clickable{cursor:pointer;}#note-diagram-0 .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}#note-diagram-0 .arrowheadPath{fill:#333333;}#note-diagram-0 .edgePaths .path{stroke:#666;stroke-width:1px;}#note-diagram-0 .flowchart-link{stroke:#666;fill:none;}#note-diagram-0 .edgeLabel{background-color:white;text-align:center;}#note-diagram-0 .edgeLabel p{background-color:white;}#note-diagram-0 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#note-diagram-0 .cluster rect{fill:hsl(0, 0%, 98.9%);stroke:#707070;stroke-width:1px;}#note-diagram-0 .cluster text{fill:#333;}#note-diagram-0 .cluster span{color:#333;}#note-diagram-0 .node .collapsed-indicator{fill:#707070;stroke:none;opacity:0.6;}#note-diagram-0 .node .collapsed-separator{stroke:#707070;stroke-width:0.7px;}#note-diagram-0 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#note-diagram-0 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#note-diagram-0 rect.text{fill:none;stroke-width:0;}#note-diagram-0 .icon-shape,#note-diagram-0 .image-shape{background-color:white;text-align:center;}#note-diagram-0 .icon-shape p,#note-diagram-0 .image-shape p{background-color:white;padding:2px;}#note-diagram-0 .icon-shape .label rect,#note-diagram-0 .image-shape .label rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.1em;}#note-diagram-0 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#note-diagram-0 .node .neo-node{stroke:#999;}#note-diagram-0 [data-look="neo"].node rect,#note-diagram-0 [data-look="neo"].cluster rect,#note-diagram-0 [data-look="neo"].node polygon{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].swimlane.cluster rect{filter:none;}#note-diagram-0 [data-look="neo"].node path{stroke:url(#note-diagram-0-gradient);stroke-width:1px;}#note-diagram-0 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#note-diagram-0 [data-look="neo"].node circle{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node circle .state-start{fill:#000000;}#note-diagram-0 [data-look="neo"].icon-shape .icon{fill:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}</style><g><marker id="note-diagram-0_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="note-diagram-0_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.2" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M370,204L370,240" id="note-diagram-0-L_src_build_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_src_build_0" data-points="W3sieCI6MzcwLCJ5IjoyMDR9LHsieCI6MzcwLCJ5IjoyNDR9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M370,364L370,400" id="note-diagram-0-L_build_files_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_build_files_0" data-points="W3sieCI6MzcwLCJ5IjozNjR9LHsieCI6MzcwLCJ5Ijo0MDR9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M322,572L322,584.9Q322,592 314.9,592L125.0,592Q118,592 118,599.0L118,608" id="note-diagram-0-L_files_machine_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 230.6 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_files_machine_0" data-points="W3sieCI6MzIyLCJ5Ijo1NzJ9LHsieCI6MzIyLCJ5Ijo1OTJ9LHsieCI6MTE4LCJ5Ijo1OTJ9LHsieCI6MTE4LCJ5Ijo2MTJ9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M370,572L370,608" id="note-diagram-0-L_files_ruler_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_files_ruler_0" data-points="W3sieCI6MzcwLCJ5Ijo1NzJ9LHsieCI6MzcwLCJ5Ijo2MTJ9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M418,572L418,584.9Q418,592 425.0,592L605.5,592Q612.6,592 612.6,599.0L612.6,608" id="note-diagram-0-L_files_person_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 221.2 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_files_person_0" data-points="W3sieCI6NDE4LCJ5Ijo1NzJ9LHsieCI6NDE4LCJ5Ijo1OTJ9LHsieCI6NjEyLjYyNSwieSI6NTkyfSx7IngiOjYxMi42MjUsInkiOjYxMn1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"></g><g class="nodes"><g class="node default" id="note-diagram-0-flowchart-src-0" data-look="neo" transform="translate(370, 108)"><rect class="basic label-container" style="" x="-106" y="-96" width="212" height="192"></rect><g class="label" style="" transform="translate(-90, -84)"><rect></rect><foreignObject width="180" height="168"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Outside sources, each at a fixed version<br>the printed pages · a second print set, word by word<br>a look-alike list · a table of landmarks</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-build-1" data-look="neo" transform="translate(370, 304)"><rect class="basic label-container" style="" x="-106" y="-60" width="212" height="120"></rect><g class="label" style="" transform="translate(-90, -48)"><rect></rect><foreignObject width="180" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Turned into our own files on this laptop<br>shapes and numbers; the page is never typed</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-files-2" data-look="neo" transform="translate(370, 488)"><rect class="basic label-container" style="" x="-106" y="-84" width="212" height="168"></rect><g class="label" style="" transform="translate(-90, -72)"><rect></rect><foreignObject width="180" height="144"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Files inside the app<br>604 pages · which page each verse is on<br>word boxes · vowel-sign boxes · letter lines<br>look-alike links</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-machine-3" data-look="neo" transform="translate(118, 660)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Checked by machine<br>at every commit and every push</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-ruler-4" data-look="neo" transform="translate(370, 672)"><rect class="basic label-container" style="" x="-106" y="-60" width="212" height="120"></rect><g class="label" style="" transform="translate(-90, -48)"><rect></rect><foreignObject width="180" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Measured against outside rulers<br>by hand, each result dated</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-person-5" data-look="neo" transform="translate(612.6, 648)"><rect class="basic label-container" style="" x="-96.6" y="-36" width="193.2" height="72"></rect><g class="label" style="" transform="translate(-80.6, -24)"><rect></rect><foreignObject width="161.2" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>Checked by a person<br>with a printed mus'haf</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="note-diagram-0-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="note-diagram-0-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="note-diagram-0-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<h2>What do the words on this page mean?</h2>
+<ul>
+<li><strong>Verse (ayah):</strong> one numbered sentence of the Qur&#39;an. 2:255 is verse 255 of surah 2.</li>
+<li><strong>Mus&#39;haf:</strong> a printed copy of the Qur&#39;an. Here it means the Madinah print of the King Fahd Complex, in the reading of Hafs from &#39;Asim, which has 604 pages.</li>
+<li><strong>Juz and hizb:</strong> the 30 equal parts the Qur&#39;an is divided into for reading, and their 60 halves.</li>
+<li><strong>Vowel sign (harakah):</strong> a small mark above or below a letter, such as fatha, kasra, damma or sukun.</li>
+<li><strong>Look-alike verses (mutashabihat):</strong> verses that share wording closely enough to be confused while reciting from memory.</li>
+<li><strong>Tajweed:</strong> the rules of correct recitation. A tajweed mus&#39;haf colours the letters each rule applies to.</li>
+<li><strong>Fingerprint:</strong> a short code worked out from a file. Change one character of the file and the code changes, so comparing codes shows whether a file is still the one we checked.</li>
+<li><strong>Outside ruler:</strong> somebody else&#39;s data that we measure ours against and copy nothing from.</li>
+</ul>
+<h2>What changes for a hafiz?</h2>
+<aside class="callout important"><p class="callout-title">For a hafiz mid-revision</p>
+
+<p><strong>A hafiz trusts the page because it is the page they memorised from.</strong> The app keeps that trust by drawing the print itself. A wrong letter on the page cannot come from our keyboard, because the page is a drawing and not typed text.</p>
+<p><strong>A wrong link costs more than a missing one.</strong> If the app says two verses look alike and they do not, a hafiz drills a confusion that is not there. That is why the check that matters most is a person holding 20 pairs against a printed mus&#39;haf, and why this page says plainly that it is not done yet.</p>
+<p><strong>A box in the wrong place marks the wrong mistake.</strong> A hafiz who marks one vowel sign needs the mark to sit on that sign. Of 326,515 signs, 892 were placed by hand because the machine&#39;s own placement could not be trusted on them.</p>
+</aside>
+
+<h2>Where does a reader meet this data?</h2>
+<p><img src="data-sources/verse.png" alt="A computer screen in a test browser showing two pages of the Madinah print open like a book. One verse on the right page, which runs across two lines, is washed in amber along its own outline, and a small panel under the page names it Al-Baqarah 2:39 with Share and Bookmark buttons."></p>
+<p><em>A verse picked on the page. The amber wash follows the verse&#39;s own outline, which is part of the page drawing; the name under it comes from the table of which page each verse is on.</em></p>
+<p><img src="data-sources/word.png" alt="The same screen with the Mistake pen chosen and a panel open titled "What went wrong in Al-Baqarah 2:39?". The first row shows one word six times: once whole, then once for each of its vowel signs, each sign ringed and named fatha, superscript alef, kasra, damma. The second row, "A letter", shows the word four more times with one letter dark in each. A third row lists tajweed rules by name."></p>
+<p><em>The Mistake pen asking what went wrong in one word. The ring round each vowel sign is a vowel-sign box. The one dark letter in each tile of the second row is cut out by the letter lines. The word itself is cut from the page drawing by its word box.</em></p>
+<p><img src="data-sources/sign.png" alt="A close-up of three lines of the printed page. One word at the end of verse 39 is washed pale red, and the vowel sign above its first letter has a thin ring round it."></p>
+<p><em>One vowel sign marked as a mistake, in close-up. The pale wash is the word&#39;s box and the ring is that sign&#39;s box.</em></p>
+<p>The look-alike links are shown on their own page: <a href="look-alike-verses.html">look-alike verses</a> has the list, the two verses side by side and the jump.</p>
+<h2>Where does each kind of data come from, and what ships?</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Where it comes from</th>
+<th>What is inside the app</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>The page drawings</strong>, with each verse&#39;s outline</td>
+<td>The King Fahd Complex&#39;s Madinah print, as drawings published by the quran-svg project, fixed at its version of 2026-07-13</td>
+<td>604 drawings holding 6,236 verse outlines and no typed text</td>
+</tr>
+<tr>
+<td><strong>Which page each verse is on</strong></td>
+<td>Worked out from our own page drawings, not taken from anyone&#39;s table</td>
+<td>One list of 6,236 page numbers</td>
+</tr>
+<tr>
+<td><strong>Where each juz and hizb begins</strong>, and how many verses each surah has</td>
+<td>Tanzil&#39;s table of the Qur&#39;an&#39;s divisions</td>
+<td>Three short tables typed into the app&#39;s code: 114 counts, 30 juz starts, 60 hizb starts</td>
+</tr>
+<tr>
+<td><strong>Word boxes</strong></td>
+<td>A second drawing of the same print, set word by word (the MushafDatabase project), fixed at its version of 2026-06-13</td>
+<td>604 files holding 91,451 boxes: 86,965 words, and the pause signs and other signs the print numbers as words</td>
+</tr>
+<tr>
+<td><strong>Vowel-sign boxes</strong></td>
+<td>The same second drawing, measured against the ink of our own pages; 892 placed by a person</td>
+<td>604 files; 326,515 signs, each with its name and its box</td>
+</tr>
+<tr>
+<td><strong>Letter lines</strong></td>
+<td>Found in the ink of our own pages, where one letter joins the next. How many letters to look for is read from the second drawing&#39;s own spelling while building, and is not kept</td>
+<td>604 files; lines for 81,775 of the 86,965 words. The other 5,190 words show whole</td>
+</tr>
+<tr>
+<td><strong>Look-alike links</strong></td>
+<td>A public list of look-alike verses (the Quran_Mutashabihat_Data project), fixed at its version of 2026-03-09. The shared words are found from the print&#39;s own words, held as numbers</td>
+<td>114 files; 4,158 look-alike links between 1,631 verses. Also 8 links typed by hand (6 &quot;same root&quot;, 2 &quot;related meaning&quot;) and 14 short notes we wrote on links</td>
+</tr>
+</tbody></table></div>
+<p>Each source&#39;s terms are written in the app&#39;s credits and in the repository&#39;s sources record. This page does not repeat them.</p>
+<details class="callout note"><summary>Two more kinds of data that readers of the first App Store release do not get</summary>
+
+<p><strong>Tajweed colours.</strong> The rule positions come from the quran-tajweed project, fixed at its version of 2021-10-12. The website and the builds for our own devices carry them, behind the reader&#39;s switch. The first App Store release leaves them out, and its build refuses to finish if the colour files are in it. The colour key says that no hafiz has checked the layer. <a href="left-out-features.html">The page on the two left-out features</a> has the two roads back.</p>
+<p><strong>Word roots.</strong> The &quot;same root&quot; panel has been off in every build since 2026-12-15, the owner&#39;s call, until our own root table is checked and swapped in. <a href="own-root-table.html">The root table&#39;s page</a> has the plan. The live hifth.app was last uploaded before that day and still shows the panel; one more upload from today&#39;s code drops it, and that upload waits on the owner&#39;s yes.</p>
+</details>
+
+<details class="callout note"><summary>What the copy of the page drawings changes, and what it does not</summary>
+
+<p>The page drawings are copied once, by hand, and the copy makes three declared changes. It rounds each shape&#39;s numbers to one decimal place to make the files smaller. It repairs two verses whose labels were wrong at the source. It repairs a list of verse outlines that were drawn wrongly at the source. The copy step stops if it finds a typed-text element, a different number of repairs than its list holds, or a source file whose fingerprint is not the one we wrote down.</p>
+<p>The rounding moves the shapes a little. A backlog row from 2026-11-17 measured how much against the Complex&#39;s own drawing files and is still open.</p>
+</details>
+
+<details class="callout note"><summary>How the word boxes are made to land on our pages</summary>
+
+<p>Both drawings of the print mark the end of every verse with an ornament. For each page, the build finds the stretch and shift that lays the second drawing&#39;s ornaments on ours, and applies the same stretch and shift to its word boxes. The worst page is page 1, off by 2.7 units on a frame 235 units wide. The middle page is off by 0.09 on a frame 345 units wide.</p>
+<p>For the vowel signs that was not good enough: measured on 2026-08-12, the signs sat about one unit off their ink. So each sign is now placed on its own ink where the match is strong (325,508 signs), on reached ink (68), by the tilt of its line (47), or by a person (892).</p>
+</details>
+
+<h3>What does the data look like?</h3>
+<aside class="callout warning"><p class="callout-title">These rows are written by hand to show the shape. They are not copied from the app's files.</p>
+
+
+</aside>
+
+<p>One word box: a verse, its first word&#39;s number on this page, and a box as left, top, width, height in page units.</p>
+<pre><code class="language-json">{ &quot;2:6&quot;: { &quot;from&quot;: 1, &quot;boxes&quot;: [[300.0, 20.0, 18.0, 24.0]] } }
+</code></pre>
+<p>One vowel-sign box: the word it belongs to, its name, its box, and where the box came from (ink, reach, tilt or hand).</p>
+<pre><code class="language-json">{ &quot;w&quot;: 1, &quot;n&quot;: &quot;fatha&quot;, &quot;r&quot;: [310.0, 30.0, 4.0, 4.0], &quot;s&quot;: &quot;ink&quot; }
+</code></pre>
+<p>One word&#39;s letter lines: the places across the word where one letter ends and the next begins.</p>
+<pre><code class="language-json">{ &quot;2:6&quot;: { &quot;1&quot;: [8, 15] } }
+</code></pre>
+<p>One look-alike link: the kind, the verse it leads to, that verse&#39;s page, and which words on each side are shared.</p>
+<pre><code class="language-json">{ &quot;type&quot;: &quot;mutashabih&quot;, &quot;to&quot;: &quot;6:10&quot;, &quot;page&quot;: 129, &quot;span&quot;: { &quot;from&quot;: [3, 7] }, &quot;toSpan&quot;: { &quot;from&quot;: [2, 6] } }
+</code></pre>
+<h2>How do we know each one is right?</h2>
+<p><strong>The page drawings</strong></p>
+<ul>
+<li><em>By machine:</em> each of the 604 files is compared with its written fingerprint. A typed-text element in a drawing is refused. Ink outside every verse outline is refused.</li>
+<li><em>Against an outside ruler:</em> the Complex&#39;s own drawing files were laid over four pages, and every letter landed in place (2026-11-17).</li>
+<li><em>By a person:</em> the Complex&#39;s terms were read at the source (done 2026-09-08).</li>
+</ul>
+<p><strong>Which page each verse is on</strong></p>
+<ul>
+<li><em>By machine:</em> rebuilt from the drawings and compared before every push.</li>
+<li><em>Against an outside ruler:</em> a published table for the print&#39;s other edition agrees on 568 pages and differs on 36, exactly the 36 where the two editions differ (2026-08-06). An outside library&#39;s layout for our edition has all 114 surahs opening on the same page (2026-09-21). An earlier, coarser measure of the same thing gave 96 of 114 (2026-09-04); the other 18 are surahs whose heading sits at the foot of the page before.</li>
+<li><em>By a person:</em> nothing asked.</li>
+</ul>
+<p><strong>Juz, hizb and verse counts</strong></p>
+<ul>
+<li><em>By machine:</em> every entry is compared with Tanzil&#39;s file at every commit.</li>
+<li><em>Against an outside ruler:</em> all 30 juz starts agree with an outside library (2026-09-04).</li>
+<li><em>By a person:</em> nothing asked.</li>
+</ul>
+<p><strong>Word boxes</strong></p>
+<ul>
+<li><em>By machine:</em> file fingerprints. Every word&#39;s middle must fall inside its own verse outline, with no allowance. The words must line up with a separate word-by-word grammar file kept in the repository: they do on 6,232 of 6,236 verses, and the other four are named.</li>
+<li><em>Against an outside ruler:</em> the second drawing is the same edition as ours on 56 of 56 pages tried (2026-08-04).</li>
+<li><em>By a person:</em> nothing asked.</li>
+</ul>
+<p><strong>Vowel-sign boxes</strong></p>
+<ul>
+<li><em>By machine:</em> file fingerprints. Every box is on the page, has a size, and sits in a verse that has an outline.</li>
+<li><em>Against an outside ruler:</em> none.</li>
+<li><em>By a person:</em> one sitting scored an earlier fix, a single shift for each page: of 60 signs placed by hand, 59 were nearer the shifted box (2026-08-12). The placement that ships, each sign on its own ink, was chosen later, on 2026-09-03. Of the 339 signs that ship as placed although the search for their ink ran out of room, a person has looked at 80. Every one wanted moving, by a little: the middle move was 0.68 units on boxes about five units across. The other 259 are unseen. Three sittings are owed.</li>
+</ul>
+<p><strong>Letter lines</strong></p>
+<ul>
+<li><em>By machine:</em> only a limit on the files&#39; size.</li>
+<li><em>Against an outside ruler:</em> none.</li>
+<li><em>By a person:</em> pages 7, 50 and 300 were looked at when the lines first shipped. They were rebuilt on 2026-12-10 without that look; it is on the list of by-hand checks since 2026-12-22 (open question ②).</li>
+</ul>
+<p><strong>Look-alike links</strong></p>
+<ul>
+<li><em>By machine:</em> rebuilt and compared before every push. The shared words must be real words of that verse. A second word list must give the same shared words.</li>
+<li><em>Against an outside ruler:</em> an outside library&#39;s whole-verse pairs: ours found 636 against its 635 (recorded 2026-09-03). Its wider set was measured on the list as it stood then (open question ④).</li>
+<li><em>By a person:</em> 20 pairs against a printed mus&#39;haf: not done.</li>
+</ul>
+<p><strong>Typed Qur&#39;an text anywhere in the code or data</strong></p>
+<ul>
+<li><em>By machine:</em> a check at every commit refuses a running passage of scripture in any source file. Counted for this page: outside the look-alike files&#39; hand-written notes and root labels, the shipped word, sign, letter and page files hold no Arabic letter, and the page list holds only the print&#39;s name.</li>
+</ul>
+<details class="callout note"><summary>What runs when</summary>
+
+<p><strong>At every commit:</strong> 32 of the repository&#39;s 36 checks, the unit tests, and the checks on the code&#39;s shape. Each check has a test of its own beside it.</p>
+<p><strong>Before every push:</strong> the same again, the other four checks, and a rebuild of the page list, the look-alike links, the tajweed files and the root files that fails if any file differs from what is committed.</p>
+<p><strong>By hand only:</strong> the slow rebuild of the word boxes, the vowel-sign boxes and the letter lines; the measuring of every sign against its ink, which takes about 80 minutes; and every outside ruler, because a ruler reads files that are not in the repository.</p>
+<p><strong>Nowhere else.</strong> Since 2026-09-27 nothing but the publishing job runs on GitHub. Some older notes and comments still say these checks run &quot;in CI&quot;; they run on this laptop.</p>
+</details>
+
+<h2>What would notice a quiet change?</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What could change</th>
+<th>Is its fingerprint kept?</th>
+<th>What compares it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A page drawing</td>
+<td>Yes, one for each of 604</td>
+<td>A check before every push, and at a commit that touches data files</td>
+</tr>
+<tr>
+<td>A word-box file or a vowel-sign-box file</td>
+<td>Yes, one for each of 1,208</td>
+<td>A check at every commit and every push</td>
+</tr>
+<tr>
+<td>The page list, the look-alike links, the tajweed files, the root files</td>
+<td>The files themselves</td>
+<td>Rebuilt and compared before every push</td>
+</tr>
+<tr>
+<td>A letter-lines file</td>
+<td>No</td>
+<td>Only the slow rebuild, which runs by hand</td>
+</tr>
+<tr>
+<td>One of the four source files (the landmarks table, the look-alike list, the tajweed list, the word-grammar file)</td>
+<td>Written in a note beside each</td>
+<td>Nothing (open question ①). Worked out by hand on 2026-12-22, the first three match</td>
+</tr>
+<tr>
+<td>The code that builds the data</td>
+<td>No</td>
+<td>For the page list, the look-alike links, the tajweed files and the root files, a change that alters the output shows in the rebuild before a push. For the word boxes, the vowel-sign boxes and the letter lines it shows only when someone runs the slow rebuild</td>
+</tr>
+<tr>
+<td>The code that scores a person&#39;s by-eye answers</td>
+<td>Yes, stamped on each result</td>
+<td>Each scorer runs a test with a known answer first</td>
+</tr>
+</tbody></table></div>
+<p>The four source files are in the repository, so a change to one is a commit somebody made, and a change that altered what ships would fail the rebuild before the push or the check on the divisions. What is missing is the cheap check that says so directly.</p>
+<h2>How does a new source of data join?</h2>
+<p>Every source of Qur&#39;an data enters the same way: as a named entry in one list, with what it reads, what it writes and which checks guard it. One runner drives the list. There are two entries today.</p>
+<ul>
+<li><strong>The one that ships.</strong> It reads only what is in the repository and writes the page list, the look-alike links, the tajweed files and the root files. It can run with no network.</li>
+<li><strong>The one that ships nothing.</strong> It holds a copy of an outside library in a store the owner controls, so the tools can measure ours against it. It refuses to hold any text until that item&#39;s terms are recorded as read.</li>
+</ul>
+<p>Five builders run by hand outside that list: the copy of the page drawings, the word boxes, the vowel-sign boxes, the letter lines and the list of the print&#39;s words as numbers. Their outputs are committed and guarded as the table above says.</p>
+<h2>What must a person check?</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Whose</th>
+<th>Where it stands</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>20 look-alike pairs against a printed mus&#39;haf</td>
+<td>The owner</td>
+<td>Not done. On the waiting list since 2026-12-21</td>
+</tr>
+<tr>
+<td>Vowel-sign boxes: place 60 signs by hand and compare</td>
+<td>The owner</td>
+<td>Done 2026-08-12, for an earlier fix (one shift for each page): 59 of 60 nearer the shifted box</td>
+</tr>
+<tr>
+<td>Vowel-sign boxes: the 339 signs whose search for ink ran out of room</td>
+<td>The owner</td>
+<td>80 seen, all wanted moving by a little; 259 unseen</td>
+</tr>
+<tr>
+<td>Vowel-sign boxes: choose by eye between our box and the old one</td>
+<td>The owner</td>
+<td>Not sat. Two tries on 2026-08-12 were given up early</td>
+</tr>
+<tr>
+<td>Vowel-sign boxes: the same on pages the fix was not worked out on</td>
+<td>The owner</td>
+<td>Never sat</td>
+</tr>
+<tr>
+<td>Vowel-sign boxes: say what kind of wrong each doubtful box is</td>
+<td>The owner</td>
+<td>Partly sat. The nine sittings so far placed 892 signs; the list of by-hand checks still holds it open</td>
+</tr>
+<tr>
+<td>The outside library&#39;s rulers: read each one&#39;s terms, and confirm each saved copy holds no Qur&#39;an text</td>
+<td>The owner</td>
+<td>Not done</td>
+</tr>
+<tr>
+<td>The Complex&#39;s terms, read at the source</td>
+<td>The owner</td>
+<td>Done 2026-09-08</td>
+</tr>
+<tr>
+<td>The held copy of the outside library: terms read, and kept out of the app</td>
+<td>The owner</td>
+<td>Done 2026-09-08</td>
+</tr>
+<tr>
+<td>Tajweed colours, by a qualified reciter</td>
+<td>A reciter</td>
+<td>Not asked yet. The colours are left out of the first store release</td>
+</tr>
+<tr>
+<td>Letter lines: a sample looked at by eye</td>
+<td>Whoever rebuilds them</td>
+<td>Pages 7, 50 and 300 were looked at when the lines first shipped. Now on the list of by-hand checks, to be done again after a rebuild</td>
+</tr>
+<tr>
+<td>Page 62 of a printed mus&#39;haf: which juz does its heading name?</td>
+<td>The owner</td>
+<td>Owed by the page-bar decision. Now on the list of by-hand checks</td>
+</tr>
+</tbody></table></div>
+<h3>What stands between today and shipping?</h3>
+<p>For the first App Store release, the data on this page is the data that ships: the release carries the seven kinds in the first table and neither of the two left-out ones. The machine checks ran and passed at each commit of this page. The by-hand checks above that are not done do not stop an upload by any rule we have; the list of by-hand checks marks the 20 look-alike pairs as holding up the website&#39;s 1.0 release. One leftover is known. The look-alike files hold six hand-typed &quot;same root&quot; links, hidden while the panel is off, and in a copy built like the store release two of them still show in the list that a swept passage opens. The fix is written and waits on the owner&#39;s yes to re-take one saved comparison picture (waiting-list row D9). Whether to upload at all is the owner&#39;s yes, which this page does not give.</p>
+<h2>Open questions, and what would answer each</h2>
+<h3>① The fingerprints written beside four source files are compared by nothing. Should a check compare them at every commit? · <strong>open</strong></h3>
+<p>Each of the four source files has its fingerprint written in a note beside it. No check reads the note and compares. Three of the four match today when worked out by hand. What would answer it: one small check that reads each note&#39;s fingerprint and fails when the file beside it differs, with a test. Backlog row <code>source-fingerprints-compared-by-nothing</code>.</p>
+<h3>② The lines between a word&#39;s letters have no guard of their own. Give them one, and look at a sample · <strong>open</strong></h3>
+<p>The letter-lines files have no fingerprint file and no check beyond a size limit. A changed file would be noticed only by the slow rebuild, which runs by hand. The decision that chose this way of showing letters asked for a sample to be checked by eye first. Pages 7, 50 and 300 were looked at when the lines first shipped; the lines were rebuilt on 2026-12-10 and nothing asked for the look again. What would answer it: a fingerprint file and check like the ones the word boxes have. The by-eye sample is now on the list of by-hand checks. Backlog row <code>letter-lines-have-no-guard</code>.</p>
+<h3>③ The file meant to hold the look-alike links a hafiz has read holds three links carried over from a design mock. Say so where it is used · <strong>open</strong></h3>
+<p>One check exists to hold every link a person has confirmed or rejected against a printed mus&#39;haf, so a rejected link can never come back. Its file holds three entries, dated 2026-07-20. Each is marked as carried over from the first design mock&#39;s hand-picked examples, and the file&#39;s own note says &quot;not yet a hafiz sign-off&quot;. The check passes, and its own words say it protects a reader&#39;s verdicts. What would answer it: the owner&#39;s 20 pairs, entered as real verdicts; until then the check&#39;s words should say that no entry is a hafiz&#39;s reading. Backlog row <code>read-links-file-holds-placeholders</code>.</p>
+<h3>④ The outside measures of the look-alike list describe the list as it was in September. Measure today&#39;s list and save the result · <strong>open</strong></h3>
+<p>The saved measures were made when the app had 3,781 links (2026-09-04) and 2,994 links (2026-09-03). It has 4,158 today. A newer measure was run on 2026-12-21 for <a href="look-alike-verses.html">the look-alike page</a>, and its numbers are written only there. What would answer it: run both measures on today&#39;s list and commit the results, so the page and the saved files agree. Backlog row <code>look-alike-measures-are-of-older-lists</code>.</p>
+<h3>⑤ A stranger cannot follow the recipe for re-scoring a by-eye sitting: one of its commands does not exist. Fix it and try it from a clean copy · <strong>open</strong></h3>
+<p>The trust note tells a stranger how to re-score the one sitting that can be re-scored. Its third command names a build step that the repository does not define. The same line says the downloaded pages are checked against a fingerprint when fetched; the fetch works one out and compares it with nothing. What would answer it: correct the command, then follow the recipe from a fresh copy of the repository on this laptop and write down what happened. Backlog row <code>rescore-recipe-cannot-be-followed</code>.</p>
+<h3>⑥ Several older notes and comments about this data say the opposite of what the app does. Bring them up to date · <strong>open</strong></h3>
+<p>The long note on where vowel signs sit opens by saying its fix is not applied and nothing ships; the fix is applied and 604 files ship. The note that maps the data build counts 15 scripts and 23 checks; there are 125 and 36. Older backlog rows and a second note still say the vowel-sign files do not ship. Several comments in the code say &quot;CI&quot; for checks that run on this laptop, and some say tajweed is kept in the store build. One by-hand check, a look at page 62 of a printed mus&#39;haf to see which juz its heading names, was owed by a decision record and on no list; it is on the list of by-hand checks now. None of these notes is linked from this page, for that reason. What would answer it: a dated correction at the top of each note, and the comments fixed. Backlog row <code>data-notes-say-the-opposite</code>.</p>
+<h3>Corrected the day this page was written</h3>
+<ul>
+<li><strong>The look-alike page</strong> said its largest file is about 4 KB. That is its size once squeezed for sending; on disk the largest is 384 KB. The page now says so.</li>
+<li><strong>The decision record on whole-verse twins</strong> says the twins are found in the word-grammar data. Since 2026-09-26 they are found from the print&#39;s own words. The record now carries a dated line saying so; what was decided is left as written.</li>
+<li><strong>The page on the store upload choice</strong> said the upload check still read an older decision and &quot;that change is not made yet&quot;. It is made: the check reads this choice. The page now carries a dated line.</li>
+</ul>
+<h3>Already asked on other pages</h3>
+<ul>
+<li><strong>Could someone quietly change the checking code without us noticing?</strong> Open, with two parts left: a second person sitting the same by-eye trials, and a second measuring tool written separately from the first.</li>
+<li><strong>The vowel signs that ran out of room and still ship as placed:</strong> 259 of 339 unseen. Blocked on a person&#39;s sittings.</li>
+<li><strong>What the look-alike list lacks</strong> against a larger outside catalogue of repeated phrases: measured, not acted on (<a href="look-alike-verses.html">the look-alike page</a>, its open questions).</li>
+<li><strong>Does a table of which page a verse is on carry its source&#39;s terms?</strong> Open, a question for whoever reads the licences. This page adds nothing to it.</li>
+<li><strong>Tajweed colours on the exact letter, and working the rules out ourselves:</strong> both open (<a href="left-out-features.html">the two left-out features</a>).</li>
+<li><strong>The root table and the panel coming back:</strong> open (<a href="own-root-table.html">the root table&#39;s page</a>).</li>
+</ul>
+<h2>What is this not settling?</h2>
+<ul>
+<li>Whether any source&#39;s terms allow a use. The sources record and the open licence questions hold that.</li>
+<li>Whether to upload a build to Apple, or hifth.app again.</li>
+<li>Which of the six gaps to close first. They are on the backlog; none names a goal yet.</li>
+<li>Anything about the private demo&#39;s material, which is outside this page.</li>
+</ul>
+
+</main>
+</body>
+</html>

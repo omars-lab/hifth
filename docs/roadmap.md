@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-22. Running the command again writes over it.*
 
-234 open tasks: 14 now, 154 next, 66 later. 72 name a use case, 13 name only a part of the product, 149 are tied to nothing yet.
+240 open tasks: 14 now, 160 next, 66 later. 79 name a use case, 13 name only a part of the product, 148 are tied to nothing yet.
 
-162 of 234 open tasks name nobody they are for.
+161 of 240 open tasks name nobody they are for.
 
 ## Now
 
@@ -252,6 +252,18 @@ Move to the next page the way a mushaf moves — right to left — and be told h
 - **two-page-rules-have-no-record**: Found 2026-12-22 while writing the design page for the page and getting around.
 - **desktop-vs-mobile-record-is-stale**: Found 2026-12-22 while writing the design page for the page and getting around.
 
+### rebuild-the-hop-edges-from-the-dataset
+
+Regenerate the mutashabihat shards and know the output is the same as anyone else would have produced.
+
+- **design-page-data-sources**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
+- **source-fingerprints-compared-by-nothing**: Found 2026-12-22 while writing the design page on where the data comes from.
+- **letter-lines-have-no-guard**: Found 2026-12-22 while writing the design page on where the data comes from.
+- **read-links-file-holds-placeholders**: Found 2026-12-22 while writing the design page on where the data comes from.
+- **look-alike-measures-are-of-older-lists**: Found 2026-12-22 while writing the design page on where the data comes from.
+- **rescore-recipe-cannot-be-followed**: Found 2026-12-22 while writing the design page on where the data comes from.
+- **data-notes-say-the-opposite**: Found 2026-12-22 while writing the design page on where the data comes from; the page links none of these for this reason.
+
 ### select-a-whole-passage
 
 Drag across several ayahs, because the thing I half-remember spans more than one.
@@ -301,9 +313,9 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 
 - **layout-where-losing-options-go**: Most of the 47 groups of settings are options that lost a choice and were kept as a switch, by the owner's rule.
 
-### Tied to nothing yet (90)
+### Tied to nothing yet (89)
 
-- **does-a-real-fore-edge-stack-vary**: Curiosity, not a blocker — SS4.6 fixes it constant here regardless. But if the reference does vary it, that is a design it got wrong for a memoriser.
+- **does-a-real-fore-edge-stack-vary**: Curiosity, not a blocker — SS4.6 fixes it constant here regardless.
 - **check-perf-verdict-on-device**
 - **check-screen-reader-walkthrough**
 - **check-silent-switch-recitation-heard**
@@ -388,7 +400,6 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **hide-bars-while-reading**: The layout plan first set aside hiding the bars until the page is tapped.
 - **three-checks-needed-a-second-try-once**: Read 2026-12-21 from the push's list of second tries (make second-tries): three browser checks each failed their first try once in the last 20 runs.
 - **influence-catalog**: Owner, 2026-11-16: look at well-used open apps that run on a Mac, an iPhone and the web, keep what we learn as a catalog in docs, and add a skill for carrying…
-- **design-page-data-sources**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 - **design-page-revision-record**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 - **design-page-accounts**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 - **design-page-apps**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
@@ -427,10 +438,10 @@ Typing hifth.app shows what Hifth is for, opens the app, and lets a reader leave
 
 ### Tied to nothing yet (57)
 
-- **does-the-fold-read-at-all**: A design judgement with no evidence behind it. There is no cheaper instrument than putting it in front of someone and no measurement substitutes for it.
-- **turn-cost-gated-on-the-perf-verdict**
+- **does-the-fold-read-at-all**: A design judgement with no evidence behind it.
+- **turn-cost-gated-on-the-perf-verdict**: Names no goal (read 2026-12-22 by three questions: would it stop an upload or a review, would a scholar meet it on the walk of the demo, does the front page's…
 - **second-mount-frame-budget**: loop-4b dropped off the blocker list by happening: the second mount is real on every spread now, which is what made the risk measurable rather than…
-- **warmth-thresholds**: A ledger candidate. The bands decide what `cold` means, and a threshold chosen by whoever wrote the renderer is a claim about somebody else's revision habit.
+- **warmth-thresholds**: A ledger candidate.
 - **arabic-number-agreement**: 37 forms Arabic silently substitutes today.
 - **adj-shards-carry-a-third-upstream**: Found by gate:notices on the first run it ever did, which is the strongest thing that can be said for having built the trace.
 - **gpl-and-the-app-store**: Owner's step (2026-11-29): ask a lawyer whether the app can go on the App Store under its licence.
@@ -439,14 +450,14 @@ Typing hifth.app shows what Hifth is for, opens the app, and lets a reader leave
 - **tajweed-span-to-named-mark**: Narrowed again 2026-08-07 by mark-B, and the offline half is now ANSWERED — the remaining half needs an eye and nothing else.
 - **diacritic-shards-need-a-caller**: Measured with mark-A and deliberately not spent: the mark tree would be 7.35 MB raw / 2.28 MB gz across 604 shards, weighed as the shard text build-words.mjs…
 - **diacritic-ids-are-an-unversioned-wire-format**: A mark ships as an integer and not a name because a page carries ~540 of them and the names are the larger half of the bytes.
-- **perf-verdict**: The keystone. The oldest open item in the project and the one the most others inherit from.
+- **perf-verdict**: The keystone.
 - **perf-on-real-mid-tier-android**: The probe removed the tooling dependency for the reader and not the hardware dependency for the claim.
 - **ci-frame-budget-is-emulated**: The only mechanical part of the perf verdict, listed separately so it is not forgotten once the interesting part is settled.
 - **site-answers-on-plain-http**: Reproduced 2026-08-06 with two curl lines against the deployed site: http:// returns 200 and the whole app in cleartext — not a redirect — and the https…
-- **plan-perf-verdict**
+- **plan-perf-verdict**: Names no goal (read 2026-12-22 by three questions: would it stop an upload or a review, would a scholar meet it on the walk of the demo, does the front page's…
 - **plan-per-edition-licence-review**: Substantially closed.
 - **plan-loop-assigned-deferrals**: loop-4b came and settled the half that was about vendoring; what it did not do is give the other half what it was waiting for.
-- **plan-screen-reader-pass**
+- **plan-screen-reader-pass**: Names no goal (read 2026-12-22 by three questions: would it stop an upload or a review, would a scholar meet it on the walk of the demo, does the front page's…
 - **plan-tajweed-golden-row**: Two preconditions, both of which must hold: the palette sign-off, and a test-only way to drive the skin — a production-readable skin= param would ship a…
 - **nobody-has-looked-at-the-placement-verdicts**: The placement measurement has been reproduced twice and its controls hold, but no human has looked at a single verdict.
 - **whether-what-is-left-over-is-even-ours**: Opened 2026-08-13 as the named half of the tail the-frame-is-registered-on-ornaments-and-used-to-place-text refused to average into its figures.

@@ -214,7 +214,7 @@
       "blockedBy": [
         "a hafiz on the acceptance phone"
       ],
-      "note": "A design judgement with no evidence behind it. There is no cheaper instrument than putting it in front of someone and no measurement substitutes for it."
+      "note": "A design judgement with no evidence behind it. There is no cheaper instrument than putting it in front of someone and no measurement substitutes for it. Names no goal (read 2026-12-22 by three questions: would it stop an upload or a review, would a scholar meet it on the walk of the demo, does the front page's done line wait on it): it is a judgement about whether the band that crosses the page during a turn reads as a fold on a phone. The turn ships as it is. It waits on a hafiz looking at it on a phone."
     },
     {
       "id": "turn-cost-gated-on-the-perf-verdict",
@@ -227,7 +227,8 @@
       "owner": "user",
       "blockedBy": [
         "perf-verdict-on-device"
-      ]
+      ],
+      "note": "Names no goal (read 2026-12-22 by three questions: would it stop an upload or a review, would a scholar meet it on the walk of the demo, does the front page's done line wait on it): the cost of a page turn is part of the on-device speed question. It is a speed reading on a mid-range Android phone and an older iPhone in a browser. No upload or review measures that, the front page's done lines name no speed, and the demo is shown on the owner's iPad, where the walk itself is the reading. It waits on the on-device speed check in the by-hand ledger."
     },
     {
       "id": "does-a-real-fore-edge-stack-vary",
@@ -238,7 +239,7 @@
       "status": "open",
       "severity": "question",
       "owner": "user",
-      "note": "Curiosity, not a blocker — SS4.6 fixes it constant here regardless. But if the reference does vary it, that is a design it got wrong for a memoriser."
+      "note": "Curiosity, not a blocker — SS4.6 fixes it constant here regardless. But if the reference does vary it, that is a design it got wrong for a memoriser. Names no goal (read 2026-12-22 by three questions: would it stop an upload or a review, would a scholar meet it on the walk of the demo, does the front page's done line wait on it): it is curiosity about a printed book's edge, as its note says. It waits on someone looking at a printed mus'haf."
     },
     {
       "id": "the-spreads-phase",
@@ -320,7 +321,7 @@
       "blockedBy": [
         "perf-verdict-on-device"
       ],
-      "note": "loop-4b dropped off the blocker list by happening: the second mount is real on every spread now, which is what made the risk measurable rather than hypothetical. It still cannot be answered without the on-device verdict, so the chain is one link shorter and not shorter than that."
+      "note": "loop-4b dropped off the blocker list by happening: the second mount is real on every spread now, which is what made the risk measurable rather than hypothetical. It still cannot be answered without the on-device verdict, so the chain is one link shorter and not shorter than that. Names no goal (read 2026-12-22 by three questions: would it stop an upload or a review, would a scholar meet it on the walk of the demo, does the front page's done line wait on it): the cost of drawing the second page of an open book is part of the on-device speed question. It is a speed reading on a mid-range Android phone and an older iPhone in a browser. No upload or review measures that, the front page's done lines name no speed, and the demo is shown on the owner's iPad, where the walk itself is the reading. It waits on the on-device speed check in the by-hand ledger."
     },
     {
       "id": "where-the-revision-map-sits-at-desktop",
@@ -346,7 +347,7 @@
       "blockedBy": [
         "a hafiz"
       ],
-      "note": "A ledger candidate. The bands decide what `cold` means, and a threshold chosen by whoever wrote the renderer is a claim about somebody else's revision habit."
+      "note": "A ledger candidate. The bands decide what `cold` means, and a threshold chosen by whoever wrote the renderer is a claim about somebody else's revision habit. Names no goal (read 2026-12-22 by three questions: would it stop an upload or a review, would a scholar meet it on the walk of the demo, does the front page's done line wait on it): it is where the revision record's colour bands change, a judgement about a hafiz's revision habit. It waits on a hafiz."
     },
     {
       "id": "what-a-tap-on-the-heatmap-does",
@@ -384,7 +385,7 @@
       "blockedBy": [
         "a hafiz"
       ],
-      "note": "37 forms Arabic silently substitutes today. The real unit is five counted nouns (page, link, verse, word, occurrence) across six agreement forms each; page is already done as the worked model, leaving four nouns to confirm. A hafiz-review sheet drawing those four on real Arabic lines, with a live 'reads as' preview and a copy-out button, is built at docs/design/arabic-number-agreement-review.html (make arabic-number-review) and was sent to the owner 2026-09-21. Once the hafiz returns the confirmed forms, they wire into ar.json as ICU plural blocks plus three one-line adapter changes in i18n.tsx (raw total/links/shown to pagesVendored/railSummary/rootsTruncated). Named in its source as a known defect, deliberately deferred until the hafiz's eye."
+      "note": "37 forms Arabic silently substitutes today. The real unit is five counted nouns (page, link, verse, word, occurrence) across six agreement forms each; page is already done as the worked model, leaving four nouns to confirm. A hafiz-review sheet drawing those four on real Arabic lines, with a live 'reads as' preview and a copy-out button, is built at docs/design/arabic-number-agreement-review.html (make arabic-number-review) and was sent to the owner 2026-09-21. Once the hafiz returns the confirmed forms, they wire into ar.json as ICU plural blocks plus three one-line adapter changes in i18n.tsx (raw total/links/shown to pagesVendored/railSummary/rootsTruncated). Named in its source as a known defect, deliberately deferred until the hafiz's eye. Names no goal (read 2026-12-22 by three questions: would it stop an upload or a review, would a scholar meet it on the walk of the demo, does the front page's done line wait on it): it is the nearest of these rows to a goal. A reader with the app in Arabic sees the wrong form of a counted noun in 37 places; it would not stop an upload or a review, and the pitch page does not name the Arabic wording. It waits on a hafiz reading the review sheet (item 4 on the by-hand list)."
     },
     {
       "id": "i18n-other-assumes-two-languages",
@@ -724,7 +725,7 @@
       "blockedBy": [
         "perf-verdict-on-device"
       ],
-      "note": "The keystone. The oldest open item in the project and the one the most others inherit from."
+      "note": "The keystone. The oldest open item in the project and the one the most others inherit from. Names no goal (read 2026-12-22 by three questions: would it stop an upload or a review, would a scholar meet it on the walk of the demo, does the front page's done line wait on it): it is a speed reading on a mid-range Android phone and an older iPhone in a browser. No upload or review measures that, the front page's done lines name no speed, and the demo is shown on the owner's iPad, where the walk itself is the reading. It waits on the on-device speed check in the by-hand ledger. Five other rows wait on this one."
     },
     {
       "id": "perf-on-real-mid-tier-android",
@@ -738,7 +739,7 @@
       "blockedBy": [
         "an Android phone"
       ],
-      "note": "The probe removed the tooling dependency for the reader and not the hardware dependency for the claim."
+      "note": "The probe removed the tooling dependency for the reader and not the hardware dependency for the claim. Names no goal (read 2026-12-22 by three questions: would it stop an upload or a review, would a scholar meet it on the walk of the demo, does the front page's done line wait on it): it is a speed reading on a mid-range Android phone and an older iPhone in a browser. No upload or review measures that, the front page's done lines name no speed, and the demo is shown on the owner's iPad, where the walk itself is the reading. It waits on the on-device speed check in the by-hand ledger. It needs an Android phone in hand."
     },
     {
       "id": "mounted-set-ceiling",
@@ -836,7 +837,7 @@
       "blockedBy": [
         "perf-verdict-on-device"
       ],
-      "note": "The only mechanical part of the perf verdict, listed separately so it is not forgotten once the interesting part is settled."
+      "note": "The only mechanical part of the perf verdict, listed separately so it is not forgotten once the interesting part is settled. Names no goal (read 2026-12-22 by three questions: would it stop an upload or a review, would a scholar meet it on the walk of the demo, does the front page's done line wait on it): the machine's own speed check uses a slowed-down laptop, not a phone, and is settled by the same reading. It is a speed reading on a mid-range Android phone and an older iPhone in a browser. No upload or review measures that, the front page's done lines name no speed, and the demo is shown on the owner's iPad, where the walk itself is the reading. It waits on the on-device speed check in the by-hand ledger."
     },
     {
       "id": "both-locales-at-first-paint",
@@ -1069,7 +1070,8 @@
       "owner": "user",
       "blockedBy": [
         "perf-verdict-on-device"
-      ]
+      ],
+      "note": "Names no goal (read 2026-12-22 by three questions: would it stop an upload or a review, would a scholar meet it on the walk of the demo, does the front page's done line wait on it): this is the first plan's copy of the on-device speed check. It is a speed reading on a mid-range Android phone and an older iPhone in a browser. No upload or review measures that, the front page's done lines name no speed, and the demo is shown on the owner's iPad, where the walk itself is the reading. It waits on the on-device speed check in the by-hand ledger."
     },
     {
       "id": "plan-per-edition-licence-review",
@@ -1083,7 +1085,7 @@
       "blockedBy": [
         "kfgqpc-terms-primary-source"
       ],
-      "note": "Substantially closed. What is still live: the Libyan Endowments editions are non-commercial-only, so EditionPicker may not grow one of those rows on the strength of hafs-kfqc's terms."
+      "note": "Substantially closed. What is still live: the Libyan Endowments editions are non-commercial-only, so EditionPicker may not grow one of those rows on the strength of hafs-kfqc's terms. Names no goal (read 2026-12-22 by three questions: would it stop an upload or a review, would a scholar meet it on the walk of the demo, does the front page's done line wait on it): what is still live is about prints the app does not ship; the list of prints shows them and will not switch to them. It waits on a reading of those prints' terms, before any of them is added."
     },
     {
       "id": "plan-loop-assigned-deferrals",
@@ -1097,7 +1099,7 @@
       "blockedBy": [
         "loop-7"
       ],
-      "note": "loop-4b came and settled the half that was about vendoring; what it did not do is give the other half what it was waiting for. The word-granular items said 'after 4b' and 4b's answer is that the adopted corpus has no word geometry at all, so they now wait on plan-word-geometry-is-a-second-corpus rather than on a loop. The hafiz sign-off on the tajweed skin waits on loop-7. Re-pointed rather than closed: the blockers moved, the item did not. Still blocked on 2026-08-04, and worth being precise about why: plan-word-geometry-is-a-second-corpus is now answered, but what it answered is the print question — the candidate corpus is our V2 — not the geometry question. Its own probe found the next wall (a different viewBox and page frame, so no word box transfers without per-page registration), so these deferrals wait on that work, which follow-up 13 now names and task #65 carries. Re-pointed a third time on 2026-08-04, and the wall has moved off geometry for good: word-B vendored the boxes, so where every word sits is now a committed, gated fact. What the word-granular painting still lacks is not position but identity — the box carries the *print's* word index, and the roots and tajweed data carry the Quranic Arabic Corpus's, and the two segmentations disagree on 4,499 of 6,236 ayahs. So these items wait on an alignment between them, which task #65 now carries; plan-word-geometry-is-a-second-corpus is done and is left in blockedBy only until #65 opens a row of its own. Re-pointed a fourth and last time on 2026-08-06, by the sweep that found this row had gone stale in the way it kept promising not to. #65 shipped and never opened the row it was holding a place for, so this item spent two loops naming a blocker that had already been discharged: word-granularity roots and the `?w=` UI are DONE (word-C/D, query-params.md documents the param), and the alignment they were waiting on is baked into assets/adj/** and assets/roots/**. Of the three deferrals this item carries, one is closed, one is now its own row with a wall of a different kind (tajweed-word-granularity-needs-a-third-text), and only the hafiz sign-off still waits on loop-7 — which is the only reason this stays `blocked` rather than `answered`. The lesson is the one the row itself demonstrates: a compound item re-pointed four times is a register asking to be split, and splitting it is what finally made the available work visible. And splitting it worked: tajweed-word-granularity-needs-a-third-text was answered the same week it got its own row (probe-tajweed-words.mjs, 99.81% oracle, 83.31% of annotations inside one print word, an eleven-ayah named residual), so it is dropped from blockedBy here and loop-7's hafiz sign-off is now the whole of what this row waits on."
+      "note": "loop-4b came and settled the half that was about vendoring; what it did not do is give the other half what it was waiting for. The word-granular items said 'after 4b' and 4b's answer is that the adopted corpus has no word geometry at all, so they now wait on plan-word-geometry-is-a-second-corpus rather than on a loop. The hafiz sign-off on the tajweed skin waits on loop-7. Re-pointed rather than closed: the blockers moved, the item did not. Still blocked on 2026-08-04, and worth being precise about why: plan-word-geometry-is-a-second-corpus is now answered, but what it answered is the print question — the candidate corpus is our V2 — not the geometry question. Its own probe found the next wall (a different viewBox and page frame, so no word box transfers without per-page registration), so these deferrals wait on that work, which follow-up 13 now names and task #65 carries. Re-pointed a third time on 2026-08-04, and the wall has moved off geometry for good: word-B vendored the boxes, so where every word sits is now a committed, gated fact. What the word-granular painting still lacks is not position but identity — the box carries the *print's* word index, and the roots and tajweed data carry the Quranic Arabic Corpus's, and the two segmentations disagree on 4,499 of 6,236 ayahs. So these items wait on an alignment between them, which task #65 now carries; plan-word-geometry-is-a-second-corpus is done and is left in blockedBy only until #65 opens a row of its own. Re-pointed a fourth and last time on 2026-08-06, by the sweep that found this row had gone stale in the way it kept promising not to. #65 shipped and never opened the row it was holding a place for, so this item spent two loops naming a blocker that had already been discharged: word-granularity roots and the `?w=` UI are DONE (word-C/D, query-params.md documents the param), and the alignment they were waiting on is baked into assets/adj/** and assets/roots/**. Of the three deferrals this item carries, one is closed, one is now its own row with a wall of a different kind (tajweed-word-granularity-needs-a-third-text), and only the hafiz sign-off still waits on loop-7 — which is the only reason this stays `blocked` rather than `answered`. The lesson is the one the row itself demonstrates: a compound item re-pointed four times is a register asking to be split, and splitting it is what finally made the available work visible. And splitting it worked: tajweed-word-granularity-needs-a-third-text was answered the same week it got its own row (probe-tajweed-words.mjs, 99.81% oracle, 83.31% of annotations inside one print word, an eleven-ayah named residual), so it is dropped from blockedBy here and loop-7's hafiz sign-off is now the whole of what this row waits on. Names no goal (read 2026-12-22 by three questions: would it stop an upload or a review, would a scholar meet it on the walk of the demo, does the front page's done line wait on it): what is left is a hafiz signing off the tajweed colours. The first App Store release leaves the colours out (the owner, 2026-12-21), and the pitch page does not count on them. It waits on a hafiz."
     },
     {
       "id": "plan-screen-reader-pass",
@@ -1110,7 +1112,8 @@
       "owner": "user",
       "blockedBy": [
         "screen-reader-walkthrough"
-      ]
+      ],
+      "note": "Names no goal (read 2026-12-22 by three questions: would it stop an upload or a review, would a scholar meet it on the walk of the demo, does the front page's done line wait on it): the launch already counts this walk once, as the row launch-screen-reader-walk; tagging this row too would count it twice. It waits on the same by-hand listen with a screen reader."
     },
     {
       "id": "plan-tajweed-golden-row",
@@ -1125,7 +1128,7 @@
         "a hafiz",
         "loop-7"
       ],
-      "note": "Two preconditions, both of which must hold: the palette sign-off, and a test-only way to drive the skin — a production-readable skin= param would ship a shareable link that turns a beta annotation layer on for a reader who never saw the badge."
+      "note": "Two preconditions, both of which must hold: the palette sign-off, and a test-only way to drive the skin — a production-readable skin= param would ship a shareable link that turns a beta annotation layer on for a reader who never saw the badge. Names no goal (read 2026-12-22 by three questions: would it stop an upload or a review, would a scholar meet it on the walk of the demo, does the front page's done line wait on it): it is a saved comparison picture of the tajweed colours, and what is left is a hafiz signing off the tajweed colours. The first App Store release leaves the colours out (the owner, 2026-12-21), and the pitch page does not count on them. It waits on that sign-off, then on a way to switch the colours on in a test only."
     },
     {
       "id": "plan-stage-coordinate-model",
@@ -2056,7 +2059,7 @@
       "blockedBy": [
         "a phone or a WebKit run"
       ],
-      "note": "The page-bar's two questions were both decided C on 2026-09-02 (decisions juz-detents and boundary-juz): a juz marker is a tap-to-open button that grows as the pointer nears it (never during a drag, never eating the drag), and a page carrying a juz seam belongs to both juz. GRADUATED 2026-09-02: the app bar now imports only the winner — each marker is a button that jumps to its juz and, on a fine pointer, grows as the pointer nears it; the thumb bubble names both juz on a seam page, scoped to the bubble alone (shelf and wheel keep one juz each, per boundary-juz). Per graduation-losers (option A) the two losing strategies and their live-page wiring STAY in the core module and on docs/design/page-bar-options.html — they are not deleted — so a reader can still feel why the winner won; the bar reaches only the winner. Covered by a desktop e2e against the real corpus (apps/web/e2e/pagebar-detents.spec.ts) and by PageSlider component tests; the desktop project and gate:i18n/gate:decisions are green. What keeps this row open is the one sub-question the desktop live page cannot prove: the phone bar is ~0.4px a page with no pointer to grow a marker, so a two-juz seam label there needs a layout that must be judged on the owner's phone (or a WebKit run local darwin cannot launch). Blocks nothing shipped."
+      "note": "The page-bar's two questions were both decided C on 2026-09-02 (decisions juz-detents and boundary-juz): a juz marker is a tap-to-open button that grows as the pointer nears it (never during a drag, never eating the drag), and a page carrying a juz seam belongs to both juz. GRADUATED 2026-09-02: the app bar now imports only the winner — each marker is a button that jumps to its juz and, on a fine pointer, grows as the pointer nears it; the thumb bubble names both juz on a seam page, scoped to the bubble alone (shelf and wheel keep one juz each, per boundary-juz). Per graduation-losers (option A) the two losing strategies and their live-page wiring STAY in the core module and on docs/design/page-bar-options.html — they are not deleted — so a reader can still feel why the winner won; the bar reaches only the winner. Covered by a desktop e2e against the real corpus (apps/web/e2e/pagebar-detents.spec.ts) and by PageSlider component tests; the desktop project and gate:i18n/gate:decisions are green. What keeps this row open is the one sub-question the desktop live page cannot prove: the phone bar is ~0.4px a page with no pointer to grow a marker, so a two-juz seam label there needs a layout that must be judged on the owner's phone (or a WebKit run local darwin cannot launch). Blocks nothing shipped. Names no goal (read 2026-12-22 by three questions: would it stop an upload or a review, would a scholar meet it on the walk of the demo, does the front page's done line wait on it): its own note says it blocks nothing shipped. What is left is how a label for two juz fits on a phone's page bar, on a page where a juz begins partway down. It waits on the owner's phone."
     },
     {
       "id": "rigor-stack-pins-the-checking-code",
@@ -2148,9 +2151,9 @@
       "status": "blocked",
       "severity": "risk",
       "owner": "user",
-      "note": "Owner, 2026-09-25: the 'offline storage is not guaranteed' banner was a warning with no action for the reader, so it came out of the app and the underlying risk came here. The pages a browser will not promise to keep may be cleared under storage pressure; the fix is ours (ask for the promise at a moment the browser rewards, measure refusals, check the kept-juz recovery path on a phone). 2026-09-27: the app now asks again at the two moments the browser rewards most, when a juz is kept and when the app is installed, each with a test; still open for counting refusals and the phone check of the recovery path. 2026-09-30: counting refusals across readers is not possible here — the app sends nothing home, on purpose — so that line is dropped rather than left looking pending. What remains is the phone check of the kept-juz recovery path, now item 9 on the by-hand checklist. 2026-09-30: the code side is done; only the phone check is left, so it waits on a person.",
+      "note": "Owner, 2026-09-25: the 'offline storage is not guaranteed' banner was a warning with no action for the reader, so it came out of the app and the underlying risk came here. The pages a browser will not promise to keep may be cleared under storage pressure; the fix is ours (ask for the promise at a moment the browser rewards, measure refusals, check the kept-juz recovery path on a phone). 2026-09-27: the app now asks again at the two moments the browser rewards most, when a juz is kept and when the app is installed, each with a test; still open for counting refusals and the phone check of the recovery path. 2026-09-30: counting refusals across readers is not possible here — the app sends nothing home, on purpose — so that line is dropped rather than left looking pending. What remains is the phone check of the kept-juz recovery path, now item 9 on the by-hand checklist. 2026-09-30: the code side is done; only the phone check is left, so it waits on a person. Names no goal (read 2026-12-22 by three questions: would it stop an upload or a review, would a scholar meet it on the walk of the demo, does the front page's done line wait on it): it is about pages kept in a phone's browser, which no upload or review meets; the front page's done lines do not name keeping pages offline, and the demo is shown in the app on the owner's iPad. The code side is done. It waits on the phone check, which is item 10 on the by-hand list today (the list was renumbered after this row said item 9).",
       "blockedBy": [
-        "a phone (by-hand checklist item 9)"
+        "a phone (by-hand checklist item 10)"
       ]
     },
     {
@@ -2184,9 +2187,9 @@
       "status": "blocked",
       "severity": "question",
       "owner": "agent",
-      "note": "CORRECTED 2026-09-09 after checking the mark-work branch directly. The earlier note here said the per-mark geometry was 'not yet shipped as an asset' and told a reader not to touch the 'sibling branch'. Both are wrong. There is one operator, not two; and the geometry IS shipped: the app's own ink-derived per-mark rectangles ride as a static asset, one file per page for all 604 pages, each mark carrying its word, its name (kasra, sukun, fatha, shadda, wasla, superscript alef and the rest), a rectangle, and whether it was placed on its own ink or by hand. That is exactly the granularity a single harakah needs, and it settles the feasibility this row asks about: per-harakah marking is reachable on our OWN print, with NO held Qur'an text and NO outside font — so this row's title, which assumed the library's Unicode word text and Unicode Hafs face were required, had the wrong route. That is route 1, and the placement is already decided (option H) and corrected (the marks sit on their ink, not on the raw displaced rectangles the mark-placement finding measured). Owner intent, unchanged: reader interaction at one mark — a hafiz pinning a personal recitation slip finer than a word, and flagging where the printed mus'haf or our drawing of it is off at one mark. What is genuinely left is a product step, not data: extend the existing mistake-marking so its anchor can be a single mark, and bring the shipped geometry and this feature onto one branch to do it. The only still-open refinement is the per-line bend correction (a finer, line-by-line tilt on top of the per-mark placement), which waits on the owner's own eye before it ships — polish, not a blocker for a first per-harakah anchor. Related: mistake-marking, mark-granularity, mark-registration. Fetch nothing held.",
+      "note": "CORRECTED 2026-09-09 after checking the mark-work branch directly. The earlier note here said the per-mark geometry was 'not yet shipped as an asset' and told a reader not to touch the 'sibling branch'. Both are wrong. There is one operator, not two; and the geometry IS shipped: the app's own ink-derived per-mark rectangles ride as a static asset, one file per page for all 604 pages, each mark carrying its word, its name (kasra, sukun, fatha, shadda, wasla, superscript alef and the rest), a rectangle, and whether it was placed on its own ink or by hand. That is exactly the granularity a single harakah needs, and it settles the feasibility this row asks about: per-harakah marking is reachable on our OWN print, with NO held Qur'an text and NO outside font — so this row's title, which assumed the library's Unicode word text and Unicode Hafs face were required, had the wrong route. That is route 1, and the placement is already decided (option H) and corrected (the marks sit on their ink, not on the raw displaced rectangles the mark-placement finding measured). Owner intent, unchanged: reader interaction at one mark — a hafiz pinning a personal recitation slip finer than a word, and flagging where the printed mus'haf or our drawing of it is off at one mark. What is genuinely left is a product step, not data: extend the existing mistake-marking so its anchor can be a single mark, and bring the shipped geometry and this feature onto one branch to do it. The only still-open refinement is the per-line bend correction (a finer, line-by-line tilt on top of the per-mark placement), which waits on the owner's own eye before it ships — polish, not a blocker for a first per-harakah anchor. Related: mistake-marking, mark-granularity, mark-registration. Fetch nothing held. Read 2026-12-22 against the code and its tests, not in a running app: the product step this row names is built. The Mistake pen asks which part of the word went wrong and marks one vowel sign; the browser tests of the mistake tool hold that on a computer-sized screen. What is left is the finer line-by-line tilt, which waits on the owner's eye. Names no goal (read 2026-12-22 by three questions: would it stop an upload or a review, would a scholar meet it on the walk of the demo, does the front page's done line wait on it): marking one vowel sign is built; the tilt is polish on where a mark sits. It waits on the owner looking at marks on tilted lines.",
       "blockedBy": [
-        "bringing the app's own per-mark ink geometry (already shipped on the mark-work branch) onto this feature's branch, then giving the existing mistake-marking a single-mark anchor — a product step plus a branch-convergence the owner steers"
+        "the owner's eye on the line-by-line tilt of a mark"
       ]
     },
     {
@@ -2232,7 +2235,7 @@
       "status": "open",
       "severity": "question",
       "owner": "user",
-      "note": "Parked 2026-09-29 when the session task list was cleared; until then it was written down only in that list and the old confusion-points backlog's parked section."
+      "note": "Parked 2026-09-29 when the session task list was cleared; until then it was written down only in that list and the old confusion-points backlog's parked section. Names no goal (read 2026-12-22 by three questions: would it stop an upload or a review, would a scholar meet it on the walk of the demo, does the front page's done line wait on it): it is a parked idea for a tool of our own, which no reader or reviewer meets. It waits on the owner asking for it."
     },
     {
       "id": "one-commentary-drawer",
@@ -6875,7 +6878,7 @@
       "status": "open",
       "severity": "risk",
       "owner": "agent",
-      "note": "make issues NOGOAL=1 lists the open rows that name no goal (141 on 2026-12-02). A ranked list across the goals cannot see them. Do, twenty or so a pass beside the pass's main task: tag each row for its goal, or leave it untagged with a note saying what it waits on. Named no goal on purpose: it is upkeep for the ranked list that serves all three goals, and tagging it would count it as a fault on each goal's path. 2026-12-21, first slice: the ten sign-in rows (the marks-copy table among them) tagged for the launch, since the launch page's Accounts line already owns that work, and the iPhone walk of the pitch tagged for the pitch. 149 rows named no goal before, 138 after. Next slice: the five older TestFlight rows and the device list, read against the release command first, because some may be finished or replaced. 2026-12-21, second slice: the older TestFlight, iPhone, Mac-shell and licence-question rows were read against the release command and the launch page's own test (would the row stop an upload or a review, and does a newer row already count it). One was already built and is closed with a test (testflight-archive-builds), one is answered by what is built (universal-links-need-paid-team), one is tagged for the launch (testflight-upload-step: nothing else counts building the upload). Ten more stay untagged, each now with a line saying why and what it waits on. A first pass tagged all ten and took the launch count from 38 to 47 with rows that block nothing; a review caught it before the merge. 135 open rows named no goal before, 132 after. 2026-12-21, third slice: the sharing, iCloud-sync and app-layout pages (10, 8 and 10 rows) were read by the same two questions. None is tagged: the pitch page sets sharing aside by name, the launch page names no sharing or sync between devices among what a first release needs, and the new layout is behind a switch that is off. Each of the 28 rows now says so, and what it waits on. So the count of rows with no goal does not fall for an honest reading: most of what is left is work for after the three goals, which the roadmap already shows. What this row is done when: every page has been read once. Pages left, most rows first: the mark places (10), the first plan (8), the iPhone app (7), the marks inside a word (5), then the smaller ones."
+      "note": "make issues NOGOAL=1 lists the open rows that name no goal (141 on 2026-12-02). A ranked list across the goals cannot see them. Do, twenty or so a pass beside the pass's main task: tag each row for its goal, or leave it untagged with a note saying what it waits on. Named no goal on purpose: it is upkeep for the ranked list that serves all three goals, and tagging it would count it as a fault on each goal's path. 2026-12-21, first slice: the ten sign-in rows (the marks-copy table among them) tagged for the launch, since the launch page's Accounts line already owns that work, and the iPhone walk of the pitch tagged for the pitch. 149 rows named no goal before, 138 after. Next slice: the five older TestFlight rows and the device list, read against the release command first, because some may be finished or replaced. 2026-12-21, second slice: the older TestFlight, iPhone, Mac-shell and licence-question rows were read against the release command and the launch page's own test (would the row stop an upload or a review, and does a newer row already count it). One was already built and is closed with a test (testflight-archive-builds), one is answered by what is built (universal-links-need-paid-team), one is tagged for the launch (testflight-upload-step: nothing else counts building the upload). Ten more stay untagged, each now with a line saying why and what it waits on. A first pass tagged all ten and took the launch count from 38 to 47 with rows that block nothing; a review caught it before the merge. 135 open rows named no goal before, 132 after. 2026-12-21, third slice: the sharing, iCloud-sync and app-layout pages (10, 8 and 10 rows) were read by the same two questions. None is tagged: the pitch page sets sharing aside by name, the launch page names no sharing or sync between devices among what a first release needs, and the new layout is behind a switch that is off. Each of the 28 rows now says so, and what it waits on. So the count of rows with no goal does not fall for an honest reading: most of what is left is work for after the three goals, which the roadmap already shows. 2026-12-22, fourth slice: the first plan's eight rows, the four speed rows, the three rows about how a turn looks, and three single rows (the cost of the second page, Arabic counted nouns, the revision record's colour bands) were read by three questions: would it stop an upload or a review, would a scholar meet it on the walk of the demo, does the front page's done line wait on it. Eighteen rows, none tagged. Six are one on-device speed reading that no goal measures; two wait on a hafiz signing off the tajweed colours, which the first store release leaves out; one is already counted for the launch under another row. One row's work turned out to be built (marking a single vowel sign) and now says so, and one pointed at the wrong item of the by-hand list. 82 open rows had never been read before (this row among them), 64 after. What this row is done when: every page has been read once. Pages left, most rows first: the mark places (10), the marks inside a word (5) and checking by eye (3), all three to be read with the design page for where the data comes from; then the iPhone app (6), and the smaller ones."
     },
     {
       "id": "older-plans-folded-into-goals",
@@ -8660,10 +8663,10 @@
         "file": "docs/design/feature-design-pages.md",
         "item": "⑤"
       },
-      "status": "open",
+      "status": "done",
       "severity": "question",
       "owner": "agent",
-      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, The page and getting around, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑤ on that page. Written 2026-12-22: docs/design/the-page.md, with seven real pictures (scripts/shoot-the-page.mjs) and pages for two of the notes it links (the layout plan, the magnifier's plan). The two older design notes about the computer layout and about turning a page are out of date and full of code names, so they are not linked or published; each carries a dated box. The row stays open until the page answers on the design site.",
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, The page and getting around, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑤ on that page. Written 2026-12-22: docs/design/the-page.md, with seven real pictures (scripts/shoot-the-page.mjs) and pages for two of the notes it links (the layout plan, the magnifier's plan). The two older design notes about the computer layout and about turning a page are out of date and full of code names, so they are not linked or published; each carries a dated box. The row stays open until the page answers on the design site. Done 2026-12-22: merged (pull request 722) and published; the page, the layout plan's page and the magnifier plan's page each answer on the design site.",
       "useCase": "turn-the-page",
       "feature": "wayfinding"
     },
@@ -8676,7 +8679,9 @@
       "status": "open",
       "severity": "question",
       "owner": "agent",
-      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, Where the data comes from, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑥ on that page."
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, Where the data comes from, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑥ on that page. 2026-12-22: the page is written (docs/design/data-sources.md): three real pictures from a copy built like the store release, two tables of where each kind of data comes from and how it is checked, six gaps found and each given a backlog row, three records it links corrected with a dated line. This row stays open until the page answers on the design site.",
+      "useCase": "rebuild-the-hop-edges-from-the-dataset",
+      "feature": "provenance"
     },
     {
       "id": "design-page-revision-record",
@@ -8900,6 +8905,84 @@
       "useCase": "turn-the-page",
       "feature": "wayfinding",
       "note": "Found 2026-12-22 while writing the design page for the page and getting around. The running record of how a computer differs from a phone (docs/decisions/desktop-vs-mobile.md) is out of date in six rows: where two pages begin (it says 740 tall), what an arrow key turns (it says one page), how a turn looks and what turns it with a pointer (three rows), the size buttons with two pages open (it says switched off), and a trackpad pinch (it says nothing happens). A dated box at its top now lists each with what the app does today; the rows are left as written. To close: rewrite each of the six rows against the app, with the test that holds it named in the row. Two older design notes (the computer layout, and turning a page) carry a dated box of the same kind and are not published as pages. Three smaller lines the same read found, left as they are, to fix with it: the record of the wheel and the size still names 740 tall as where two pages begin; the record of how a turn looks keeps an older section saying the options that lost are deleted, though they are a setting; the record of the page bar's magnifier says it names only the juz and the one page under the pointer, and today it also draws page marks and hizb cuts. Names no goal (read 2026-12-22). It is free to do."
+    },
+    {
+      "id": "source-fingerprints-compared-by-nothing",
+      "source": {
+        "file": "docs/design/data-sources.md",
+        "item": "①"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "useCase": "rebuild-the-hop-edges-from-the-dataset",
+      "feature": "provenance",
+      "note": "Found 2026-12-22 while writing the design page on where the data comes from. Four source files in the repository (the table of the Qur'an's divisions, the look-alike list, the tajweed list, the word-grammar file) each have a SHA-256 fingerprint written in the provenance note beside them and in the sources record. No check reads those notes and compares: a search of the checks and build scripts for readers of the notes and for the values found none, and the one check that reads the divisions file compares its tables, not its fingerprint. Worked out by hand that day, the first three match. The files are in git, so a change is a commit somebody made, and a change that altered a shipped file fails the rebuild before a push; what is missing is the direct check. Do: one small check that reads each note's fingerprint and fails when the file differs, with its test, in the quick list. It must hash the word-grammar file without reading it into anything else, and must pass the test that keeps that file's name off all but a short list of scripts. Names no goal (2026-12-22): no upload, no walk of the demo and nothing on the front page waits on it."
+    },
+    {
+      "id": "letter-lines-have-no-guard",
+      "source": {
+        "file": "docs/design/data-sources.md",
+        "item": "②"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "useCase": "rebuild-the-hop-edges-from-the-dataset",
+      "feature": "provenance",
+      "note": "Found 2026-12-22 while writing the design page on where the data comes from. The 604 files of lines between a word's letters have no fingerprint file and no check of their own; the only checks that name them are the size limit and the licence table. The word boxes and the vowel-sign boxes each have a fingerprint per file, compared at every commit. A changed letter-lines file would be noticed only by the slow rebuild (make etl-check-slow), which runs by hand. The decision that chose this way of showing letters (letter-parts, 2026-09-26) asked for a sample, always including the crowded clusters, to be checked by eye before the letters joined the row. Pages 7, 50 and 300 were looked at when the lines first shipped (the commit and docs/issues/letter-cut-lam-stroke.md say so); the lines were rebuilt on 2026-12-10 and nothing asked for the look again. The look is parked as item 33 of the manual-testing list (2026-12-22). Do: a fingerprint file written by the builder and a check that compares it, as for the word boxes, with a test. Names no goal (2026-12-22): no upload, no walk of the demo and nothing on the front page waits on it."
+    },
+    {
+      "id": "read-links-file-holds-placeholders",
+      "source": {
+        "file": "docs/design/data-sources.md",
+        "item": "③"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "useCase": "rebuild-the-hop-edges-from-the-dataset",
+      "feature": "provenance",
+      "note": "Found 2026-12-22 while writing the design page on where the data comes from. The check that holds every look-alike link a person has confirmed or rejected (gate:verified-edges) reads packages/etl/data/qa/verified-edges.json. That file holds three entries, all verdict correct, all marked verifiedBy curated-mock and dated 2026-07-20: links carried over from the first design mock's hand-picked examples, whose own note says \"not yet a hafiz sign-off\". A research note of 2026-07-27 already said so. The check passes and its header says it enforces human verdicts. The 20-pair check against a printed mus'haf (check-edge-spot-audit, waiting-list row T8) is the owner's and is not done. Do, ours: make the check's words and its output say when no entry is a hafiz's reading, with a test; when the owner's 20 pairs arrive, enter them as real verdicts. Names no goal (2026-12-22): no upload, no walk of the demo and nothing on the front page waits on it."
+    },
+    {
+      "id": "look-alike-measures-are-of-older-lists",
+      "source": {
+        "file": "docs/design/data-sources.md",
+        "item": "④"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "useCase": "rebuild-the-hop-edges-from-the-dataset",
+      "feature": "provenance",
+      "note": "Found 2026-12-22 while writing the design page on where the data comes from. The saved outside measures of the look-alike list describe older lists: the outside library's whole-verse set was measured on 2026-09-04 against 3,781 of our links, and the phrase catalogue on 2026-09-03 against 2,994. The app ships 4,158 look-alike links today. A newer run of the catalogue measure was made on 2026-12-21 for the look-alike design page and its numbers are written only on that page. Both measures read downloaded files kept outside git on this laptop, so they run by hand. Do: run both on today's list, commit the results, and make the look-alike page and the decision record point at the saved files. No comparison with root data is involved. Names no goal (2026-12-22): no upload, no walk of the demo and nothing on the front page waits on it."
+    },
+    {
+      "id": "rescore-recipe-cannot-be-followed",
+      "source": {
+        "file": "docs/design/data-sources.md",
+        "item": "⑤"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "useCase": "rebuild-the-hop-edges-from-the-dataset",
+      "feature": "provenance",
+      "note": "Found 2026-12-22 while writing the design page on where the data comes from. The trust note (docs/validation/how-we-earned-your-trust.md) and the rulings note (docs/validation/rulings/README.md) tell a stranger how to re-score the one by-eye sitting that can be re-scored. The third command, pnpm --filter @hifth/etl build:words --fetch, names a script the etl package does not define. The same lines say the downloaded word pages are hash-checked on fetch; the fetch helper works out a fingerprint and compares it with nothing, and the word-box builder writes it into its fingerprint file. The repository is public today, so the first command works. The trust note's count of by-hand checks is also old (11 with 2 done; the ledger has 17 with 4 done). Do: correct the command and the count, make the fetch compare each page with the fingerprint already on file, with a test, then follow the recipe from a fresh copy on this laptop and write down what happened. Names no goal (2026-12-22): no upload, no walk of the demo and nothing on the front page waits on it."
+    },
+    {
+      "id": "data-notes-say-the-opposite",
+      "source": {
+        "file": "docs/design/data-sources.md",
+        "item": "⑥"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "useCase": "rebuild-the-hop-edges-from-the-dataset",
+      "feature": "provenance",
+      "note": "Found 2026-12-22 while writing the design page on where the data comes from; the page links none of these for this reason. (1) docs/design/mark-registration.md opens by saying its remedy is not applied and nothing in the app changes; the fix is applied, 604 vowel-sign files ship and a check guards them. (2) docs/design/sub-word-marks.md and the older rows diacritic-shards-need-a-caller, skins-says-the-glyphs-are-anonymous and diacritic-ids-are-an-unversioned-wire-format still say the sign files do not ship; read each against the app and close or correct it. (3) docs/design/etl-pipeline.md counts 15 scripts and 23 checks (125 and 36 today), says the word-for-word twins file feeds the look-alike build (the build finds twins from the print's own words; a test holds the two equal), and gives the app's size limit as 150 KB (225 KB in the check). (4) The page-repair count is written three ways: 23 in the sources record, 33 in the copy script's header, and the script's own list. (5) Comments and headers in several checks and the sources record say CI for checks that have run on this laptop since 2026-09-27; some comments say tajweed is kept in the store build; the shipping data source's comment says four steps and runs five; two size comments are old. (6) Two fingerprints are written and never read (the word-grammar file's in the word-number map's file, and the digest of the word pages in the list of the print's words). (7) A by-hand look at page 62 of a printed mus'haf, to see which juz its heading names, was owed by the page-bar decision record and on no list; parked 2026-12-22 as item 34 of the manual-testing list. Do: a dated correction at the top of each note with what was decided left as written, the comments fixed, the three older rows closed or corrected. Names no goal (2026-12-22): no upload, no walk of the demo and nothing on the front page waits on it."
     }
   ]
 }

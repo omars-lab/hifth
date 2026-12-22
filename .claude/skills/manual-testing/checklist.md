@@ -245,6 +245,19 @@ Two ways to open the app: this laptop, `make pitch` then `http://localhost:7122/
     on the laptop its words grow and its foot is cut off, and the box is Cloudflare's sealed
     page, so only a real phone shows what a reader sees (1 minute). Steps in the ledger:
     `notify-check-box-whole-on-android`.
+33. **The lines between a word's letters, after they are rebuilt.** Open the Mistake pen on pages
+    7, 50 and 300 of a build with the rebuilt lines and click ten words on each, among them the
+    crowded ones where letters stack. Right: in each "A letter" tile the dark part is one whole
+    letter and nothing of its neighbours. Why not a machine: no check knows where a letter ends
+    to a reader's eye; the lines have only a size limit (backlog row
+    `letter-lines-have-no-guard`). Last looked at when the lines first shipped; they were
+    rebuilt on 2026-12-10.
+34. **Page 62 of a printed mus'haf: which juz does its heading name?** Juz 4 begins partway
+    down page 62. Look at the heading of page 62 in a printed King Fahd Complex mus'haf, and
+    of pages 121, 201 and 502 if you have a minute. Right: we learn whether the print names the
+    juz that begins on the page or the one already running, and the app's page heading is held
+    to it by a test. Why not a machine: it is a fact about the paper copy (2 minutes). Owed by
+    the page-bar decision record.
 
 ## Done
 
