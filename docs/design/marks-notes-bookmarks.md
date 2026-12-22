@@ -208,9 +208,11 @@ On 2026-09-02 the owner chose a menu: swipe, fill or outline, and three strength
 
 The record of 2026-09-02 names four kinds: a comment, a correction, a note to the developers, and a question for scholars ([the options, drawn](mistake-marking-options.html)). The Note tool makes comments. The Mistake pen makes corrections. Nothing lets a reader mark a note as a question or as one for the developers, and nothing would carry either anywhere. **Answer:** the owner says who a question for scholars goes to and how; then a rough build of the picker. Backlog: `note-kinds-question-and-developers`.
 
-### ③ Should the mistake question cut a long word's row of letters at its edge? · **open**
+### ③ Should the mistake question cut a long word's row of letters at its edge? · **fixed**
 
-In the picture above, at the width of a laptop or an iPad on its side, the row of letters ends with a button cut to "sure which": it reads "A letter, not sure which" when scrolled. The rows scroll sideways on purpose, to keep the question a strip under the page, but nothing shows there is more. **Answer:** three small ways (fade the cut edge, narrow the cards so five letters fit, or give that button its own line), tried on a five-letter and a nine-letter word. Backlog: `mistake-ask-row-cuts-a-button`.
+**What it changed for a hafiz:** on a laptop, an iPad on its side or a phone, a five-letter word's row of letters ran off the question's edge. The last button, for a reader who cannot name the letter, read "sure which" on the wider screens and was out of sight on a phone. Nothing showed there was more.
+
+**What was done (2026-12-22):** three small ways were tried on the live question and pictured on an iPad on its side and a phone: fade the cut edge; fade it and put "A letter, not sure which" first; pin that button to the row's end. The second won, and it is what the picture above shows. The button is now first in its row in every layout, as "The whole word" is first in the row of signs, so it is always whole. A row with more to scroll to fades on that side. Pinning covered a letter and took a third of a phone's row. Tried on a five-letter word; a longer word only scrolls further. Seen on the iPad's engine, in Firefox and at phone width. Test: the iPad browser tests (the question on its side), seen failing first. Backlog: `mistake-ask-row-cuts-a-button`.
 
 ### Already asked on other pages
 

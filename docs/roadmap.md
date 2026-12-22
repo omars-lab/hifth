@@ -2,7 +2,7 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-22. Running the command again writes over it.*
 
-230 open tasks: 15 now, 149 next, 66 later. 67 name a use case, 13 name only a part of the product, 150 are tied to nothing yet.
+230 open tasks: 14 now, 150 next, 66 later. 67 name a use case, 13 name only a part of the product, 150 are tied to nothing yet.
 
 163 of 230 open tasks name nobody they are for.
 
@@ -59,12 +59,6 @@ Show me every ayah built on the same Arabic root — the other way ayahs rhyme.
 Leave my email once, hear when the Mac app is out, and be able to take it off the list.
 
 - **notify-mail-lands-in-junk**: The first confirm email (2026-12-06, from list@news.hifth.app through Resend) was delivered but landed in the owner's spam folder.
-
-### mark-a-mistake-in-full-screen
-
-When I read in full screen, keep my tools where I can reach them, so I can mark a mistake without leaving it.
-
-- **mistake-ask-row-cuts-a-button**: Serves the pitch: 1180 wide is an iPad on its side, and the iPad walk has a line for the Mistake pen's question.
 
 ### Tied to nothing yet (2)
 
@@ -253,6 +247,12 @@ Show me the ayahs I keep confusing this one with — the reason I opened this ap
 Drag across several ayahs, because the thing I half-remember spans more than one.
 
 - **highlight-shape-strength-menu**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
+
+### hop-from-a-passage
+
+Ask the same question about a passage, and get one list rather than one per ayah.
+
+- **store-build-shows-same-root-rows**: Found 2026-12-21 in the copy built the way the first store release is built: sweeping a passage that takes in 2:40 opens a list that names 2:47 and 2:122 twice…
 
 ### Part of the product: native-shell
 

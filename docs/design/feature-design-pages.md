@@ -49,9 +49,9 @@ Written, merged and published 2026-12-21: [the page](left-out-features.md). Back
 
 **It answers on the design site since 2026-12-21:** [the page](look-alike-verses.md). Its pictures are the real app, from a copy built the way the first store release is built. The four older notes it starts from now have pages of their own, so its links to them answer. Backlog row `design-page-look-alikes`.
 
-### ④ Marks, notes and bookmarks · **open**
+### ④ Marks, notes and bookmarks · **done**
 
-Written 2026-12-21: [the page](marks-notes-bookmarks.md). It closes when the page answers on the design site. Backlog row `design-page-marks`.
+Done 2026-12-22: [the page](marks-notes-bookmarks.md) answers on the design site, with the four older notes it links. Backlog row `design-page-marks`.
 
 ### ⑤ The page and getting around · **open**
 

@@ -8647,10 +8647,10 @@
         "file": "docs/design/feature-design-pages.md",
         "item": "④"
       },
-      "status": "open",
+      "status": "done",
       "severity": "question",
       "owner": "agent",
-      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, Marks, notes and bookmarks, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ④ on that page. Written 2026-12-21 (docs/design/marks-notes-bookmarks.md): eight real pictures from a copy built like the store release, every way a reader's marks leave the device, a made-up sample of the saved file, the checks a person owes, and three open questions as backlog rows. Stays open until the page answers on the design site.",
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, Marks, notes and bookmarks, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ④ on that page. Written 2026-12-21 (docs/design/marks-notes-bookmarks.md): eight real pictures from a copy built like the store release, every way a reader's marks leave the device, a made-up sample of the saved file, the checks a person owes, and three open questions as backlog rows. Stays open until the page answers on the design site. Done 2026-12-22: merged (pull request 720) and published; the page and the four older notes' pages answer on the design site (75 pages checked).",
       "useCase": "mark-a-page-to-come-back-to",
       "feature": "bookmarks"
     },
@@ -8824,13 +8824,28 @@
         "file": "docs/design/marks-notes-bookmarks.md",
         "item": "③"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "defect",
       "owner": "agent",
       "useCase": "mark-a-mistake-in-full-screen",
       "feature": "pens-and-pencil",
-      "note": "Serves the pitch: 1180 wide is an iPad on its side, and the iPad walk has a line for the Mistake pen's question. Every button can still be reached by scrolling its row, so it holds nothing up. Found 2026-12-21 in a picture for the marks design page, in a copy built like the store release, at 1180 wide: the Mistake pen's question shows a five-letter word's letters on one row that runs off the question's left edge, so the last button reads \"sure which\" (it says \"A letter, not sure which\" when scrolled). The rows scroll sideways on purpose, to keep the question a strip under the page, but nothing shows there is more, and the first row cuts a vowel-sign card the same way. Three small ways to try on a five-letter and a nine-letter word, at laptop and iPad width: fade the cut edge, narrow the cards so five letters fit, or give that button a line of its own. The Mac and iPad apps show this layout, so it is worth doing before a reviewer sees it.",
-      "pitch": true
+      "note": "Serves the pitch: 1180 wide is an iPad on its side, and the iPad walk has a line for the Mistake pen's question. Every button can still be reached by scrolling its row, so it holds nothing up. Found 2026-12-21 in a picture for the marks design page, in a copy built like the store release, at 1180 wide: the Mistake pen's question shows a five-letter word's letters on one row that runs off the question's left edge, so the last button reads \"sure which\" (it says \"A letter, not sure which\" when scrolled). The rows scroll sideways on purpose, to keep the question a strip under the page, but nothing shows there is more, and the first row cuts a vowel-sign card the same way. Three small ways to try on a five-letter and a nine-letter word, at laptop and iPad width: fade the cut edge, narrow the cards so five letters fit, or give that button a line of its own. The Mac and iPad apps show this layout, so it is worth doing before a reviewer sees it. Fixed 2026-12-22. Seen first on the iPad's own engine with the iPad on its side: the question docks there for a word in the middle of the page, and the same word's row was cut. Three small ways were tried on the live question and pictured (fade the cut edge; fade and put \"A letter, not sure which\" first; pin that button). The second was built: the button is first in its row in every layout, and a row with more to scroll to fades on that side (apps/web/src/components/useScrollMore.ts writes which side; WordParts.module.css fades it). Tests: apps/web/e2e/ipad.spec.ts (the question on its side; seen failing first because the button's edge was outside the question) and useScrollMore.test.ts. Looked at on the iPad engine, in Firefox at 1180 wide and at phone width.",
+      "pitch": true,
+      "closedBy": "apps/web/e2e/ipad.spec.ts"
+    },
+    {
+      "id": "store-build-shows-same-root-rows",
+      "source": {
+        "file": "docs/design/look-alike-verses.md",
+        "item": "④"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "user",
+      "launch": true,
+      "useCase": "hop-from-a-passage",
+      "feature": "the-hop",
+      "note": "Found 2026-12-21 in the copy built the way the first store release is built: sweeping a passage that takes in 2:40 opens a list that names 2:47 and 2:122 twice each, the second time as a row with a root's letters, and one of those rows is greyed out with the line that word-level links are coming in a later update. The store release ships without the \"same root\" panel (owner, 2026-12-21), and a line promising a later update is the kind of thing Apple's review turns back. Cause: the panel's button and files are left out of such a build, but its six hand-written links ride inside the look-alike files, and a passage's list shows whatever the files hold. Where it stands, 2026-12-22: the fix is written with its tests on the local branch loop-pass-26 (a build without the panel drops those links as each look-alike file is loaded), not merged. It moves one saved comparison picture (a passage on page 19), because that list is one row shorter; re-taking a saved picture is the owner's yes, the waiting list's row D9. Counted as the owner's until that answer; the merge after it is the agent's. Reach: every build since the panel was switched off on 2026-12-15 has the fault."
     }
   ]
 }
