@@ -7,6 +7,7 @@ import {
   rememberFullScreenTools,
   savedFullScreenTools,
   stillOnThem,
+  lastPointerAt,
 } from "./full-screen-tools";
 
 describe("where the tools go in full screen", () => {
@@ -42,5 +43,10 @@ describe("hidden at the edge", () => {
     expect(stillOnThem(1180, 190, box)).toBe(true);
     expect(stillOnThem(1170, 400, box)).toBe(false);
     expect(stillOnThem(1220, 630, box)).toBe(false);
+  });
+
+  it("remembers where the pointer last was, for a pointer that is already resting there", () => {
+    window.dispatchEvent(new MouseEvent("pointermove", { clientX: 1276, clientY: 400 }));
+    expect(lastPointerAt()).toEqual({ x: 1276, y: 400 });
   });
 });

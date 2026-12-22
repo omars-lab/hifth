@@ -431,6 +431,18 @@ On 2026-12-02 three full runs of the push checks each failed on different Firefo
 
 *What would answer it:* run the Firefox laptop checks with the laptop quiet. If they pass, give the slow steps more time when the load is high, or keep the push checks for quiet hours. If the word's-drawer one still fails, it is a real race between the word setting and the tap, and it gets fixed with its test.
 
+### ⑬ Three browser checks each passed only on a second try, once in the last 20 pushes · **suspected**
+
+**What it changes for a hafiz:** nothing known yet. A check that needs a second try can be hiding a real fault a reader would meet now and then; a fourth one did (the tools hidden at the window's edge in full screen, fixed 2026-12-21).
+
+Read 2026-12-21 from the push's own list of second tries. Each of the three failed its first try once in the last 20 runs, and none failed when run alone many times with no second try, eight at once:
+
+- **Laptop, the look-alike chips with no desk either side of the book.** The bottom row's chips never showed within ten seconds. Alone: 60 of 60.
+- **Android phone, a ribbon on page 549 covering none of the page's heading.** Alone: 40 of 40.
+- **The private pitch build, on a phone, a tap on an initial inside a bracket.** Alone: 20 of 20.
+
+*What would answer it:* the next time one of them needs a second try, keep that run's picture and its error before anything else runs (the pictures from this run were gone by the time it was read). If the chips never loaded, look at whether a look-alike file that fails to arrive is ever asked for again.
+
 ## What else could be considered, and why is it not here?
 
 - **A row of page icons along the bottom, like a Mac app.** It is built and switched off. It costs 52 points of height on every screen, and this plan is about giving height back. It stays a switch.

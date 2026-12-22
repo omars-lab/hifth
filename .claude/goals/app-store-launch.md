@@ -71,6 +71,11 @@ Four facts shape the order:
 
 Built so far, with dates where they were written down:
 
+- **2026-12-21:** one unsteady test led to a real fault, now fixed with its test: tools hidden at
+  the window's edge in full screen missed a pointer already resting there
+  (`edge-tools-miss-a-resting-pointer`). Three more tests each needed a second try once in the
+  last 20 pushes and did not fail alone; they are one backlog row
+  (`three-checks-needed-a-second-try-once`). Neither counts as a launch blocker.
 - **2026-12-21:** the store build is shown to hold nothing made from the licensed word data but
   the root lists it leaves out. One switch stops every reader of that file; the data folders
   rebuild the same with it on (`make etl-check` before every push, `make etl-check-slow` before

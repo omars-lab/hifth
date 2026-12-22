@@ -4,7 +4,7 @@ import { TOUCH_QUERY, useMediaQuery } from "../useMediaQuery";
 import { isMarkAim, MARK_AIMS, type MarkAim } from "../mark-tools";
 import { PENS, type Pen } from "../pen";
 import type { PenSide } from "../pen-side";
-import { nearTheirEdge, stillOnThem, type FullScreenTools } from "../full-screen-tools";
+import { lastPointerAt, nearTheirEdge, stillOnThem, type FullScreenTools } from "../full-screen-tools";
 import { besideTip } from "../pencil";
 import { innerSpot, outerSpots, ringCentre, RING_REACH, spotStyle, type TipPens } from "../pen-ring";
 import { rememberPenFloat, savedPenFloat, snapToEdge, type FloatSpot } from "../pen-home";
@@ -450,6 +450,9 @@ function useFullScreenRail(full: FullScreenTools | undefined, side: PenSide, rai
     };
     window.addEventListener("pointermove", onPointer);
     window.addEventListener("pointerdown", onPointer);
+    // A pointer already resting at their side sends no move: look where it last was.
+    const resting = lastPointerAt();
+    if (resting && nearTheirEdge(resting.x, window.innerWidth, side)) setShown(true);
     return () => {
       window.clearTimeout(linger);
       window.removeEventListener("pointermove", onPointer);

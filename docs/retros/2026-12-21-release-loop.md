@@ -29,3 +29,4 @@ folded: no
 
 ## Didn't work
 - Dropping table rows from the loop page with a prefix filter and no count check. It worked, but nothing would have said if it had not; every other replacement in the same script asserted its count.
+- `.claude/skills/testing/SKILL.md` (second tries): a clean repeat of the test does not prove a fix for a fault met 1 run in 15; thirty clean runs happen by chance about 1 time in 8. Write a run that meets the fault often (mine moved the pointer the instant full screen began: 13 of 60), and prove the fix on that. And read a second try's picture and error straight after the push; a later run empties the folder.
