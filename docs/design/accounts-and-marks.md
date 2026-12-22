@@ -9,7 +9,7 @@
 > **What it would do once on:** Sign in with Apple, with no name and no email asked for. Then one button, "Keep a copy of my marks on hifth.app". Press it on each signed-in device and each one ends with every mark.
 > **Nothing is automatic.** Marks leave a device only when that button is pressed. Sign out and "Delete my account" are in the same section.
 > **The copy is not locked.** The person who runs Hifth could read it, and the button says so. That was decided on purpose.
-> **What this page found:** eleven gaps, each on the backlog. The four that matter most are places where a reader would be told something that is not true: after the copy is switched off again, after an account is deleted on another device, about backups, and on the privacy page the minute sign-in is switched on. The last is fixed: the upload now refuses that switch while the page still says there are no accounts. So is the info panel's own "No account, no server" line.
+> **What this page found:** eleven gaps, each on the backlog. The four that matter most are places where a reader would be told something that is not true: after the copy is switched off again, after an account is deleted on another device, about backups, and on the privacy page the minute sign-in is switched on. The last is fixed: the upload now refuses that switch while the page still says there are no accounts. So is the info panel's own "No account, no server" line, and so is the apps' privacy file: sign-in cannot be switched on while it lists nothing collected.
 
 ```mermaid
 flowchart TD
@@ -230,7 +230,7 @@ Checked the day this page was written: the launch design page still heads two it
 
 ### ⑩ The info panel said "No account, no server" beside its own Account section · **fixed**
 
-The panel has a line about Hifth itself, lower down than the Account section: "No account, no server, no tracking." It is true in a browser and wherever sign-in is off. Once the Account section is drawn it is not. The line is inside the app, so no upload of hifth.app could have changed it. **Fixed 2026-12-22, after this page was first published:** while the Account section is drawn, the section hands the panel its own line to say in its place, and takes it back once sign-in is no longer offered. Three page tests and two tests in a browser; the new ones were seen failing first.
+The panel has a line about Hifth itself, lower down than the Account section: "No account, no server, no tracking." It is true in a browser and wherever sign-in is off. Once the Account section is drawn it is not. The line is inside the app, so no upload of hifth.app could have changed it. **Fixed 2026-12-22, after this page was first published:** while the Account section is drawn, the section hands the panel its own line to say in its place, and takes it back once sign-in is no longer offered. Three page tests and two tests in a browser. The test of the new line was seen failing first, on the page and in a browser; the others are guards that passed before the fix too.
 
 ![The panel's line as it is today: "Hifth is a navigation instrument for the mus'haf: pick an ayah and it takes you to its mutashabihat. No account, no server, no tracking. The pages and the data are loaded onto your device."](accounts-and-marks/line-today.png)
 
@@ -242,9 +242,9 @@ The panel has a line about Hifth itself, lower down than the Account section: "N
 
 Backlog row `sign-in-on-leaves-two-app-sentences-untrue`.
 
-### ⑪ The apps' privacy file lists nothing collected · **open**
+### ⑪ Sign-in could be switched on while the apps' privacy file still lists nothing collected · **fixed**
 
-Each app carries a small file, read by Apple, that lists what the app collects. Today it lists nothing, which is right. Whether an account's number and a kept copy of the marks must be listed there once sign-in is on was not checked: Apple's rules were not read for this page. The file is inside the app, so it would have to be right in a version readers already have before sign-in is switched on. To answer it: read Apple's rule, and if the file must change, have the release check hold the file and the launch file's switch together. Backlog row `privacy-file-when-sign-in-is-on`.
+Each app carries a small file, read by Apple, that lists what the app collects. Today it lists nothing, which fits: nothing a reader writes leaves the device. [Apple counts data as collected](https://developer.apple.com/app-store/app-privacy-details/) when it is sent off the device and kept longer than it takes to answer the request. An account's number kept on hifth.app is that, and so is a kept copy of marks. An earlier draft already says which lines the file gains and when ([the privacy draft](sign-in-privacy-draft.md), not yet a page of its own). What was missing was anything holding the switch and the file together. **Fixed 2026-12-22:** the upload of hifth.app now refuses a launch file that switches sign-in on while the apps' privacy file lists nothing collected. The test was seen failing first. Its limit: it reads the file as it is checked in, so it catches the switch being flipped before the file was changed. It cannot see which version of the app a reader has; the file must be right in a version readers already have, which is one of the owner's switch-on steps. The store listing draft says "no account" too; that is on [the apps page](the-apps.md), question ③. Backlog row `privacy-file-when-sign-in-is-on`.
 
 ### Corrected the day this page was written
 

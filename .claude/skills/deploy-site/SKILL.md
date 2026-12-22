@@ -150,7 +150,7 @@ the first real check of a note is the live site after the owner's upload.
      file (`SignIn.offered` in `native/Hifth/Account/SignIn.swift`). Before the app's switch:
      the account section's button may carry Apple's logo only from Apple's own artwork, which
      is not in the repo yet (an owner question; backlog row `sign-in-apple-logo-artwork`).
-     **Three sentences a reader can read stop being true the day sign-in is on** (found
+     **Four things a reader or Apple can read stop being true the day sign-in is on** (found
      2026-12-22, `docs/design/accounts-and-marks.md`). (1) The privacy page's "Hifth has no
      accounts yet", in both languages: change it in the same release as the app's switch. The
      release refuses a launch file that names `sign-in` while either page still carries that
@@ -159,10 +159,13 @@ the first real check of a note is the live site after the owner's upload.
      Hifth, "No account, no server, no tracking." (`aboutLede`): since 2026-12-22 the account
      section hands the panel its own line (`accountLede`) while it is drawn, so this one
      changes by itself, but only in an app version that has that change. (3) The apps' privacy
-     file, `native/Hifth/Resources/PrivacyInfo.xcprivacy`, which lists nothing collected.
-     Whether it must list anything once sign-in is on was not checked; it is inside the app,
-     so it must be right in a version readers already have before the app's switch (backlog
-     row `privacy-file-when-sign-in-is-on`; no check holds it yet).
+     file, `native/Hifth/Resources/PrivacyInfo.xcprivacy`, which lists nothing collected. An
+     account's number kept on hifth.app counts as collected, so the file gains the lines the
+     privacy draft names, in an app version readers have before the switch. The release
+     refuses a launch file that names `sign-in` while the checked-in file lists nothing
+     (`appListsCollectedData` in `scripts/shipped.mjs`); it cannot see which version a reader
+     has installed. (4) The store listing, drafted in `docs/design/store-listing.md`, which
+     says "no account" (backlog row `store-listing-draft-stale-sentences`; no check holds it).
      Two things first, or readers'
      links with Apple can never be cut and no sign-in can start (sign-in steps 13, 14 and 17):
      - every file in `apps/landing/migrations/` is in the real accounts database, put in with

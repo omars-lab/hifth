@@ -149,7 +149,8 @@ Dark: `APPEARANCE=dark` only colours native chrome. The desk colour is the web a
   a true first open. Never empty the Debug app's folder. A sandboxed app may write only
   inside that folder, so `app-shot` and `app-probe PROBE_SHOT=` write the picture there and
   copy it out. The store's permissions are in `Hifth-macOS-Store.entitlements`: the sandbox,
-  the network, and files the reader picks.
+  the network, files the reader picks, and Sign in with Apple (since 2026-11-18). The laptop's
+  Release copy uses `Hifth-macOS-Laptop.entitlements`, which has the first three only.
 - Trackpad pinch reaches the web app as gesture events; that only works because
   `allowsMagnification` stays off (see the `web-shell-bridge` skill).
 
