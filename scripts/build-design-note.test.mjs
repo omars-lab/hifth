@@ -23,6 +23,32 @@ test("the builder has pages to check", () => {
   assert.ok(built.length > 0);
 });
 
+// A note may hold several boxed sections ("> [!tip] …", "> [!important] …"). Only the
+// first used to become a box; the rest reached the page as a quote that began with the
+// raw marker, "[!important] For a hafiz" (found 2026-12-21 on four pages).
+test("no page shows a boxed section's raw marker", () => {
+  for (const file of built)
+    assert.doesNotMatch(readFileSync(join(DESIGN, file), "utf8"), /\[!\w+\]/, `${file}: a raw "[!…]" marker is on the page`);
+});
+
+// "> [!note]- Title" is a box the reader opens. On the page it is closed until pressed.
+test("a folded boxed section becomes a part the reader opens", () => {
+  const withFold = built.filter((f) => /^> \[!\w+\]- /m.test(readFileSync(join(DESIGN, f.replace(/\.html$/, ".md")), "utf8")));
+  assert.ok(withFold.length > 0, "no built note has a folded section to check");
+  for (const file of withFold) {
+    const html = readFileSync(join(DESIGN, file), "utf8");
+    assert.match(html, /<details class="callout \w+"><summary>/, `${file}: the folded section is not a part that opens`);
+  }
+});
+
+// In the vault each line of a box stands alone. On the page they once ran together
+// into one long paragraph (seen 2026-12-21 on the short version of two pages).
+test("each line of a boxed section is a paragraph of its own", () => {
+  const html = readFileSync(join(DESIGN, "left-out-features.html"), "utf8");
+  const box = html.slice(html.indexOf('<aside class="callout tip">'), html.indexOf("</aside>"));
+  assert.ok((box.match(/<p>/g) ?? []).length >= 4, "the short version's lines ran together");
+});
+
 for (const engine of [chromium, firefox])
 test(`each visible table heading sits over its own column (${engine.name()})`, async () => {
   const browser = await engine.launch();
