@@ -25,7 +25,7 @@ The groups come from the code map, which lists 37 features. "Notes today" are th
 | ① | The two features left out of the store release | the "same root" panel and the tajweed colours | **[written](left-out-features.md)**, with [the review tool](shaykh-review-tool.md) and [what to ask a shaykh](shaykh-consultation-guide.md) | the owner asked for it first |
 | ② | Commentary beside the page | a verse's commentary in a panel, from any source | **[written](commentary-beside-the-page.md)**; also [commentary lettering](commentary-lettering.md), [the knowledge graph](knowledge-graph-commentary.md) | it is the pitch: what a partnership would look like |
 | ③ | Look-alike verses | choose a verse, see and go to the verses that resemble it | **[written](look-alike-verses.md)**; also [look-alike rows](lookalike-rows.md), [confusion jumps](confusion-jumps.md), [jump arrows](jump-arrows-options.md) | the reason the app exists |
-| ④ | Marks, notes and bookmarks | the highlighter, the mistake pen, notes, the eraser, a folded corner | [mark labels](mark-labels.md), [scoped notes](scoped-notes.md), [the mistake ask](mistake-ask.md) | what a hafiz does on every page |
+| ④ | Marks, notes and bookmarks | the highlighter, the mistake pen, notes, the eraser, a folded corner | **[written](marks-notes-bookmarks.md)**; also [scoped notes](scoped-notes.md), [the mistake ask](mistake-ask.md), [tap and hold](verse-tap-and-hold.md) | what a hafiz does on every page |
 | ⑤ | The page and getting around | the printed page, two pages on a wide screen, the page bar, zoom, Arabic and English | [the app's layout](app-layout.md), [the desktop](desktop.md), [page turning](page-turning.md) | everything else sits on it |
 | ⑥ | Where the data comes from | nothing on screen: how each page, word box and verse link is made and checked | [the build steps](etl-pipeline.md), [how marks are placed](mark-registration.md), [checking by eye](robust-validation.md) | a scholar's first question is "how do you know it is right?" |
 | ⑦ | The revision record | what was opened, by day and by page, and the calendar | [the record](revision-record.md), [the calendar's look](calendar-look.md) | |
@@ -51,7 +51,7 @@ Written, merged and published 2026-12-21: [the page](left-out-features.md). Back
 
 ### ④ Marks, notes and bookmarks · **open**
 
-Backlog row `design-page-marks`.
+Written 2026-12-21: [the page](marks-notes-bookmarks.md). It closes when the page answers on the design site. Backlog row `design-page-marks`.
 
 ### ⑤ The page and getting around · **open**
 

@@ -8650,7 +8650,9 @@
       "status": "open",
       "severity": "question",
       "owner": "agent",
-      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, Marks, notes and bookmarks, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ④ on that page."
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, Marks, notes and bookmarks, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ④ on that page. Written 2026-12-21 (docs/design/marks-notes-bookmarks.md): eight real pictures from a copy built like the store release, every way a reader's marks leave the device, a made-up sample of the saved file, the checks a person owes, and three open questions as backlog rows. Stays open until the page answers on the design site.",
+      "useCase": "mark-a-page-to-come-back-to",
+      "feature": "bookmarks"
     },
     {
       "id": "design-page-the-page",
@@ -8789,6 +8791,45 @@
       "useCase": "read-the-commentary-beside-my-verse",
       "feature": "tafsir-seam",
       "note": "Names no goal (2026-12-21): the decision's rule is to bring in our own texts only if a reader shows we need to. The loader for a book the reader owns is built and tested, but no control on screen offers it and no page says what a book's files must look like."
+    },
+    {
+      "id": "highlight-shape-strength-menu",
+      "source": {
+        "file": "docs/design/marks-notes-bookmarks.md",
+        "item": "①"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "useCase": "select-a-whole-passage",
+      "feature": "select-an-ayah",
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. On 2026-09-02 the owner chose a menu for the highlight: swipe, fill or outline, and three strengths (light, medium, firm). The hand-drawn swipe and its texture were built later, and the texture record still counts on the menu, but the app has no such setting and no row asked for it until the marks design page was written. Build it as a setting in the info panel with today's swipe as the default, each option with its test, or have the owner say the hand-drawn swipe replaced it and record that on both decisions."
+    },
+    {
+      "id": "note-kinds-question-and-developers",
+      "source": {
+        "file": "docs/design/marks-notes-bookmarks.md",
+        "item": "②"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "useCase": "mark-a-mistake-in-full-screen",
+      "feature": "page-notes",
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The decision of 2026-09-02 names four kinds of note: a comment, a correction, a note to the developers and a question for scholars. The Note tool makes comments and the Mistake pen makes corrections. Nothing lets a reader mark a note as a question or as one for the developers, and nothing would carry either anywhere. Owed from the owner: who a question for scholars goes to, and how (a file the reader sends, an email they write, or nothing yet). Then a rough build of the picker in the note box, kinds kept in the saved file as they are today."
+    },
+    {
+      "id": "mistake-ask-row-cuts-a-button",
+      "source": {
+        "file": "docs/design/marks-notes-bookmarks.md",
+        "item": "③"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "useCase": "mark-a-mistake-in-full-screen",
+      "feature": "pens-and-pencil",
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page; every button in the question can still be reached by scrolling its row. Found 2026-12-21 in a picture for the marks design page, in a copy built like the store release, at 1180 wide: the Mistake pen's question shows a five-letter word's letters on one row that runs off the question's left edge, so the last button reads \"sure which\" (it says \"A letter, not sure which\" when scrolled). The rows scroll sideways on purpose, to keep the question a strip under the page, but nothing shows there is more, and the first row cuts a vowel-sign card the same way. Three small ways to try on a five-letter and a nine-letter word, at laptop and iPad width: fade the cut edge, narrow the cards so five letters fit, or give that button a line of its own. The Mac and iPad apps show this layout, so it is worth doing before a reviewer sees it."
     }
   ]
 }

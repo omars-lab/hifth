@@ -1240,3 +1240,4 @@ would break. Pictures of this build may be committed; it carries no held text.
   iPhone Safari kept the words at their size inside the grown parts (fixed); the info button is
   pushed off the top bar and the drawer covers the verse (both fixed); the Same roots count dropped
   under its icon in the drawer grown twice over (fixed) · issue: `a11y-larger-text`
+- **The Mistake pen's question on a long word.** Pick the Mistake pen and tap a word of five letters or more (page 7, the last word of 2:39). Right: no button in the question is cut mid-word at its edge, or the edge shows there is more to scroll to. · laptop at 1180 wide, iPad on its side · found 2026-12-21: the row of letters ran off the left edge and the last button read "sure which" · issue: `mistake-ask-row-cuts-a-button`
