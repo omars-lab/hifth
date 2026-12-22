@@ -225,7 +225,9 @@ Two ways to open the app: this laptop, `make pitch` then `http://localhost:7122/
     real iPad, have Xcode hand it a made-up crash report (Debug menu, Simulate MetricKit
     Payloads), reopen the app and open Report a problem; later, once a test build is out, have a
     tester's copy crash and send it. Right: the report shows in Report a problem, and the
-    tester's crash shows in the crash list. Why not a machine: only a real device receives
+    tester's crash shows in the crash list. While there, press **Copy** and paste into Notes:
+    the whole report should arrive (the page has a clipboard inside the apps, measured
+    2026-12-22, but no press has been tried). Why not a machine: only a real device receives
     Apple's reports. Steps in the ledger: `device-crash-report-arrives`.
 30. **Twenty look-alike pairs against a printed mus'haf.** Take 20 of the pairs the app calls
     look-alikes, look each up in a printed King Fahd Complex mus'haf (with a hafiz if you can),

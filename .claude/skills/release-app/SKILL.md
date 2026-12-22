@@ -58,10 +58,12 @@ privacy file.
 ## Apple's privacy file
 
 `native/Hifth/Resources/PrivacyInfo.xcprivacy`, in both apps. It says the app tracks nobody,
-names no tracking address and collects nothing, and lists none of the system features Apple asks
-a reason for, because the shell uses none. When the shell starts using one (saved settings, file
-dates, the time since start-up, free disk space, the keyboard list), add it there with Apple's
-reason code; the release check refuses a listed feature with no reason. When sign-in or the
+names no tracking address and collects nothing. Of the system features Apple asks a reason for,
+it lists the one the shell uses: saved settings, for the notices a reader has closed (Apple's
+reason CA92.1; corrected 2026-12-22, the file used to list none). When the shell starts using
+another (file dates, the time since start-up, free disk space, the keyboard list), add it there
+with Apple's reason code: `scripts/native-privacy-file.test.mjs` fails until it is listed, and
+the release check refuses a listed feature with no reason. When sign-in or the
 reader-sent problem report arrives, the collected-data list changes with it.
 
 ## Not built yet

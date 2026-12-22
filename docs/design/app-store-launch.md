@@ -143,7 +143,11 @@ saying why.
 app tracks nobody, names no tracking address and collects nothing. This page used to say the
 shell uses saved settings; a search of the shell's code found none of the five features, so the
 file lists none. The web part keeps its settings in the web view's own storage, which Apple does
-not count. A store build's release check fails if the file is missing, says the app tracks people,
+not count. *Corrected 2026-12-22:* the shell does use saved settings. The code that remembers a
+notice a reader has closed arrived on 2026-11-17, the day after the file, and the file was not
+changed. It now lists saved settings with [Apple's reason for an app's own
+settings](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api),
+and a test fails when the shell's code uses a feature the file does not list. A store build's release check fails if the file is missing, says the app tracks people,
 names a tracking address, or lists a feature with no reason. Apple's own check of the file runs
 on the first real archive, so it belongs to ⑪.
 

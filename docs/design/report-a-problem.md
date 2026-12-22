@@ -3,6 +3,9 @@
 *Written 2026-11-16 for item ⑱ on the [launch page](app-store-launch.md), "a reader has no way to
 tell us something is wrong". The button is built; this page says what it does and why.*
 
+> [!note] Read against the app on 2026-12-22
+> Read whole that day, for [the apps page](the-apps.md), which links here. Checked: inside the iPad, iPhone and Mac apps the page has a clipboard, so **Copy** shows there too (the app's own probe, in the Mac app and the iPad simulator; a press on a real device is by-hand check 29). Still true: no report has been sent and seen to arrive, and the picture below predates the steps and the crash reports. The lines under "Where it lives in the code" were not rechecked one by one.
+
 ## The short version
 
 - **Where it is:** a "Report a problem" button in the info panel, under "Something not working?",

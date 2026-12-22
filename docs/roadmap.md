@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-22. Running the command again writes over it.*
 
-253 open tasks: 14 now, 173 next, 66 later. 95 name a use case, 13 name only a part of the product, 145 are tied to nothing yet.
+258 open tasks: 14 now, 178 next, 66 later. 102 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
 
-158 of 253 open tasks name nobody they are for.
+156 of 258 open tasks name nobody they are for.
 
 ## Now
 
@@ -95,7 +95,6 @@ Let me sign in with my Apple account, without handing over my email, so the mark
 - **apple-cut-off-keeps-the-copy**: Found 2026-12-22 by reading the code.
 - **account-section-two-sentences-do-not-fit**: Found 2026-12-22.
 - **older-sign-in-records-are-stale**: Found 2026-12-22 while writing the accounts design page.
-- **sign-in-on-leaves-two-app-sentences-untrue**: Found 2026-12-22.
 
 ### mark-a-mistake-in-full-screen
 
@@ -280,6 +279,19 @@ Regenerate the mutashabihat shards and know the output is the same as anyone els
 - **rescore-recipe-cannot-be-followed**: Found 2026-12-22 while writing the design page on where the data comes from.
 - **data-notes-say-the-opposite**: Found 2026-12-22 while writing the design page on where the data comes from; the page links none of these for this reason.
 
+### revise-with-no-network
+
+Open it in a masjid basement, on a plane, a week after I last used it, and have it just work.
+
+- **design-page-apps**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
+- **apps-hand-out-old-site-links**: Found 2026-12-22.
+- **store-listing-draft-stale-sentences**: Found 2026-12-22.
+- **swift-tests-not-in-push-checks**: Found 2026-12-22.
+- **pen-layout-setting-on-iphone**: Found 2026-12-22 by reading the code; not looked at on an iPhone.
+- **ipad-split-view-never-tried**: Found 2026-12-22.
+- **team-number-in-tracked-files**: Found 2026-12-22.
+- **older-app-records-are-stale**: Found 2026-12-22 by reading the older records about the apps against the code.
+
 ### select-a-whole-passage
 
 Drag across several ayahs, because the thing I half-remember spans more than one.
@@ -294,7 +306,7 @@ Ask the same question about a passage, and get one list rather than one per ayah
 
 ### Part of the product: native-shell
 
-The Mac and iPad app: a thin native window around the web build, served from inside the app bundle at a private address, opened at a route from a hifth:// link…
+The Mac, iPad and iPhone app (the feature as it is today, with pictures: docs/design/the-apps.md): a thin native window around the web build, served from…
 
 - **device-list-from-apple**: 2026-11-10: `make app-devices` counts the devices on this laptop's signing profiles, so the slots-left number is only the most that could be left.
 
@@ -329,7 +341,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 
 - **layout-where-losing-options-go**: Most of the 47 groups of settings are options that lost a choice and were kept as a switch, by the owner's rule.
 
-### Tied to nothing yet (86)
+### Tied to nothing yet (84)
 
 - **does-a-real-fore-edge-stack-vary**: Curiosity, not a blocker — SS4.6 fixes it constant here regardless.
 - **check-perf-verdict-on-device**
@@ -367,7 +379,6 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **qul-command-line-tool**: Parked 2026-09-29 when the session task list was cleared; until then it was written down only in that list and the old confusion-points backlog's parked…
 - **swap-to-apple-webview**: iOS 26 / macOS 26 ship a SwiftUI web view; the shell wraps the older one because the new one hides the scroll view and raises the minimum OS.
 - **testflight-after-own-use**: The owner settled the TestFlight question on own devices only (2026-10-11) and plans to move to sending the whole build to named testers once they have used…
-- **recitation-plays-on-silent**: On an iPhone with the ring switch on silent, the verse recitation may not be heard. Tell iOS the app is for listening, as a music app does.
 - **recitation-plays-in-background**: Recitation stops when the screen locks or the reader switches apps.
 - **testflight-licence-reading**: Send docs/design/testflight-licence-brief.md (written 2026-11-08) to a qualified reader; a yes moves native-testflight-licence to A, a no leaves B as the…
 - **paid-features-which**: Owner, 2026-11-08: paid features behind an in-app purchase, a lot of the sharing first; the Qur'an itself (reading, pages, search, recitation) is never gated.
@@ -415,7 +426,6 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **hide-bars-while-reading**: The layout plan first set aside hiding the bars until the page is tapped.
 - **three-checks-needed-a-second-try-once**: Read 2026-12-21 from the push's list of second tries (make second-tries): three browser checks each failed their first try once in the last 20 runs.
 - **influence-catalog**: Owner, 2026-11-16: look at well-used open apps that run on a Mac, an iPhone and the web, keep what we learn as a catalog in docs, and add a skill for carrying…
-- **design-page-apps**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 - **design-page-links**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 
 ## Later, waiting on something
@@ -435,7 +445,7 @@ When a verse puzzles me, show me what a commentary I trust says about it, right 
 
 ### Part of the product: native-shell
 
-The Mac and iPad app: a thin native window around the web build, served from inside the app bundle at a private address, opened at a route from a hifth:// link…
+The Mac, iPad and iPhone app (the feature as it is today, with pictures: docs/design/the-apps.md): a thin native window around the web build, served from…
 
 - **testflight-sign-with-paid-team**: 2026-11-10: the iPad is done.
 
@@ -489,8 +499,8 @@ Typing hifth.app shows what Hifth is for, opens the app, and lets a reader leave
 - **mark-reveal-in-safari**: The wipe animates a clip on the band's group. Unchecked in Safari on a device; failing safe means the mark shows whole.
 - **iphone-own-device-install**: Install on the owner's own iPhone with the paid team, the same way as the iPad.
 - **recitation-lock-screen-controls**: Show the verse and reciter on the lock screen and answer its play, pause and next buttons, and AirPods presses.
-- **recitation-airplay**: An AirPlay button so recitation plays on a HomePod or other speaker. Needs nothing from Apple.
-- **siri-play-recitation**: Answer "Hey Siri, play al-Kahf in Hifth" on the iPhone and iPad. The Siri box on the app's ID allows it.
+- **recitation-airplay**: An AirPlay button so recitation plays on a HomePod or other speaker.
+- **siri-play-recitation**: Answer "Hey Siri, play al-Kahf in Hifth" on the iPhone and iPad.
 - **homepod-siri-request**: Ask Apple, signed in, to let a HomePod pass Siri play requests to Hifth: https://developer.apple.com/contact/request/sirikit-media-intent-for-homepod/ .
 - **testflight-upload-step**: Write the one-command upload once the decision says A and the key exists.
 - **testflight-invite-testers**: External tester group, email invites only, no public link; the agent drafts a short note for testers.

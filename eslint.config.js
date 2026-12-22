@@ -18,6 +18,9 @@ export default tseslint.config(
       "**/dist-native/**",
       "native/WebBundle/**",
       "native/build/**",
+      // Pictures the tools take, and the small page scripts a picture script writes beside
+      // them (scripts/shoot-the-apps.sh). Ignored by git; not ours to lint.
+      "native/shots/**",
       // Obsidian keeps community-plugin code (BRAT, review-md) inside the docs/ vault;
       // it is gitignored there and not ours to lint.
       "docs/.obsidian/**",

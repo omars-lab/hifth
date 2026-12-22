@@ -13,6 +13,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { auditShipped, inlineScriptHashes, isText } from "./shipped.mjs";
+import * as shipped from "./shipped.mjs";
 import { APP_LINKS_FILE, appSiteAssociation } from "./app-links.mjs";
 import { APP_STATUS_FILE } from "./app-status.mjs";
 import { readFileSync } from "node:fs";
@@ -345,6 +346,35 @@ test("sign-in cannot be switched on while the privacy page still says there are 
   assert.deepEqual(paths(both).sort(), ["ar/privacy.html", "privacy.html"]);
   assert.match(both[0].why, /no accounts/);
   assert.deepEqual(paths(refusals(withPages(on, rewritten, saysNone))), ["ar/privacy.html"]);
+});
+
+// Apple counts data as collected when it is sent off the device and kept
+// (https://developer.apple.com/app-store/app-privacy-details/). An account's number kept on
+// hifth.app is that, so the apps' privacy file must list it before a reader can sign in
+// (docs/design/sign-in-privacy-draft.md). The release script reads the file in the repo and
+// tells this check whether it lists anything. It catches the honest slip of switching sign-in
+// on before the file was changed; it cannot see which app version a reader has installed.
+test("sign-in cannot be switched on while the apps' privacy file lists nothing collected", () => {
+  const on = STATUS.replace('"off":[]', '"off":[],"on":["sign-in"]');
+  const withStatus = (status) => cleanFolder().map((f) => (f.path === APP_STATUS_FILE ? { ...f, text: status } : f));
+  // Off, and the file lists nothing: today. It passes.
+  assert.deepEqual(refusals(withStatus(STATUS), { commit: HEAD, appCollects: false }), []);
+  // On, and the file lists what is kept: passes.
+  assert.deepEqual(refusals(withStatus(on), { commit: HEAD, appCollects: true }), []);
+  // On, and the file lists nothing: the launch file is refused, saying why.
+  const refused = refusals(withStatus(on), { commit: HEAD, appCollects: false });
+  assert.deepEqual(paths(refused), [APP_STATUS_FILE]);
+  assert.match(refused[0].why, /privacy file still lists nothing collected/);
+});
+
+test("the apps' privacy file is read for whether it lists anything collected; today it lists nothing", () => {
+  const file = (list) => `<plist><dict><key>NSPrivacyTracking</key><false/><key>NSPrivacyCollectedDataTypes</key>${list}<key>NSPrivacyAccessedAPITypes</key><array><dict><key>NSPrivacyAccessedAPIType</key><string>X</string></dict></array></dict></plist>`;
+  assert.equal(shipped.appListsCollectedData(file("<array/>")), false);
+  assert.equal(shipped.appListsCollectedData(file("<array></array>")), false);
+  assert.equal(shipped.appListsCollectedData(file("<array>\n<dict><key>NSPrivacyCollectedDataType</key><string>Made-up</string></dict>\n</array>")), true);
+  assert.equal(shipped.appListsCollectedData("not the file"), false);
+  // The real file. When it gains its first line, change this to true in the same commit.
+  assert.equal(shipped.appListsCollectedData(readFileSync(join(REPO_ROOT, "native/Hifth/Resources/PrivacyInfo.xcprivacy"), "utf8")), false);
 });
 
 test("the real privacy pages carry the marker while they say there are no accounts", () => {

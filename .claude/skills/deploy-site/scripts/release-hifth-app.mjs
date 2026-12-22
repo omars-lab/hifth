@@ -24,7 +24,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import { tmpdir } from "node:os";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { APP_SCRIPTS_GAP, auditShipped, inlineScriptHashes, readFolder } from "./shipped.mjs";
+import { APP_SCRIPTS_GAP, appListsCollectedData, auditShipped, inlineScriptHashes, readFolder } from "./shipped.mjs";
 import { verifyLiveSettled } from "./live.mjs";
 import { carryPrevious, fetchBytes } from "./carry-previous.mjs";
 import { APP_LINKS_FILE, appSiteAssociation, signingTeam } from "./app-links.mjs";
@@ -270,7 +270,8 @@ function check({ build, release = true }) {
   if (!sitekey) console.log("  No HIFTH_APP_TURNSTILE_SITEKEY loaded, so the front page keeps the spam check's test key (make hifth-app-turnstile ARGS=--make saves the real one).");
   const { files, bytes } = readFolder(out);
   const { version: shipping } = current(readFileSync(join(root, "native", "project.yml"), "utf8"));
-  let { problems } = auditShipped(files, { commit, shipping });
+  const appCollects = appListsCollectedData(readFileSync(join(root, "native", "Hifth", "Resources", "PrivacyInfo.xcprivacy"), "utf8"));
+  let { problems } = auditShipped(files, { commit, shipping, appCollects });
   if (!team) {
     if (release) {
       console.log("\nThis laptop has no Apple signing team, so the file that tells Apple which links open the app could not be written.");

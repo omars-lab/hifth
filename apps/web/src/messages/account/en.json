@@ -1,6 +1,7 @@
 {
   "accountTitle": "Account",
   "accountOptional": "Signing in is optional, and nothing in Hifth needs it yet.",
+  "accountLede": "Hifth is a navigation instrument for the mus'haf: pick an ayah and it takes you to its mutashabihat. No tracking. Signing in is optional, and the Account section above says what hifth.app keeps. The pages and the data are loaded onto your device.",
   "accountLeaves": "Signing in sends hifth.app two things from Apple: a number Apple makes for you, and a one-time code that lets hifth.app ask Apple to remove Hifth from your Apple account if you delete your account. Testers also send their invite code. None of these is your name or your email, and we ask Apple for neither. Only the person who runs Hifth can see what hifth.app keeps. Your marks and notes stay on this device.",
   "accountSignIn": "Sign in with Apple",
   "accountInviteLabel": "Invite code",

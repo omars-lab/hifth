@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What do the iPad, iPhone and Mac apps add to the page?</title>
+<meta name="description" content="What do the iPad, iPhone and Mac apps add to the page?">
+<!-- Built by scripts/build-design-note.mjs from design/the-apps.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; --hafiz: #fff3c4; --flow: #4b5563; --marks: #b4690e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.8rem; }
+a { color: var(--link); }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.callout + .callout, p + .callout, table + .callout { margin-top: 14px; }
+details.callout > summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
+.callout.important, .callout.warning { background: var(--hafiz); border-left-color: var(--marks); }
+img { max-width: 100%; height: auto; }
+pre { overflow-x: auto; max-width: 100%; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+thead:not(:has(th:not(:empty))) { display: none; }
+table:has(thead th:nth-child(5)) { min-width: 35rem; }
+table:has(thead th:nth-child(6)) { min-width: 42rem; }
+table:has(thead th:nth-child(7)) { min-width: 49rem; }
+tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 560px !important; height: auto; }
+.diagram svg .flowchart-link.edge-pattern-solid { stroke: var(--flow) !important; stroke-dasharray: 8 5 !important; animation: note-flow 0.9s linear infinite; }
+.diagram svg .flowchart-link.edge-thickness-thick { stroke: var(--marks) !important; stroke-width: 3.5px !important; }
+.diagram svg .flowchart-link.edge-pattern-dotted { stroke-dasharray: 2 6 !important; stroke-linecap: round; animation: none; }
+@keyframes note-flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .diagram svg .flowchart-link { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>What do the iPad, iPhone and Mac apps add to the page?</h1>
+<p><em>Written 2026-12-22. It is the ninth of the feature design pages the owner asked for on 2026-12-21 (<a href="feature-design-pages.html">the list</a>): pictures of the feature, what it does, what feeds it, a sample of its data, and what a person must still check.</em></p>
+<p><em>This note is the record. Its page is <a href="the-apps.html">the-apps.html</a>, on the site at <a href="https://design.hifth.app/docs/design/the-apps.html">https://design.hifth.app/docs/design/the-apps.html</a>, rebuilt from this note by <code>scripts/build-design-note.mjs</code>. The pictures are retaken by <code>scripts/shoot-the-apps.sh</code>.</em></p>
+<aside class="callout tip"><p class="callout-title">Short version</p>
+
+<p><strong>The apps are the same pages in a window of their own.</strong> One small Apple app holds the web app and shows it edge to edge. Every page of the mus&#39;haf is inside the app, so reading needs no connection.</p>
+<p><strong>No reader has an app today.</strong> No build has ever been uploaded to Apple. The website is the only Hifth a reader can open. Everything below is the apps as built and run on this laptop.</p>
+<p><strong>What an app adds to the website:</strong> the Apple Pencil&#39;s double-tap and squeeze on an iPad, a Page menu on a Mac, links from other apps, the system&#39;s own share and save windows, and a way to answer a bad version without a new one.</p>
+<p><strong>What a store app would leave out today:</strong> the recitation, the tajweed colours, the &quot;same root&quot; panel, and the commentary shown in the private demo.</p>
+<p><strong>What this page found:</strong> eight gaps, each on the backlog. One would have stopped an upload and is fixed: the file that tells Apple what the app uses left out one thing it uses. One a reader would meet: a verse shared from the app carries the old website&#39;s address.</p>
+</aside>
+
+
+<figure class="diagram"><svg id="note-diagram-0" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 360.2px;" viewBox="4 4 360.2 520" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#note-diagram-0{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#note-diagram-0 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#note-diagram-0 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#note-diagram-0 .error-icon{fill:#552222;}#note-diagram-0 .error-text{fill:#552222;stroke:#552222;}#note-diagram-0 .edge-thickness-normal{stroke-width:1px;}#note-diagram-0 .edge-thickness-thick{stroke-width:3.5px;}#note-diagram-0 .edge-pattern-solid{stroke-dasharray:0;}#note-diagram-0 .edge-thickness-invisible{stroke-width:0;fill:none;}#note-diagram-0 .edge-pattern-dashed{stroke-dasharray:3;}#note-diagram-0 .edge-pattern-dotted{stroke-dasharray:2;}#note-diagram-0 .marker{fill:#666;stroke:#666;}#note-diagram-0 .marker.cross{stroke:#666;}#note-diagram-0 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#note-diagram-0 p{margin:0;}#note-diagram-0 .label{font-family:ui-sans-serif,system-ui,sans-serif;color:#000000;}#note-diagram-0 .cluster-label text{fill:#333;}#note-diagram-0 .cluster-label span{color:#333;}#note-diagram-0 .cluster-label span p{background-color:transparent;}#note-diagram-0 .label text,#note-diagram-0 span{fill:#000000;color:#000000;}#note-diagram-0 .node rect,#note-diagram-0 .node circle,#note-diagram-0 .node ellipse,#note-diagram-0 .node polygon,#note-diagram-0 .node path{fill:#eee;stroke:#999;stroke-width:1px;}#note-diagram-0 .rough-node .label text,#note-diagram-0 .node .label text,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-anchor:middle;}#note-diagram-0 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#note-diagram-0 .rough-node .label,#note-diagram-0 .node .label,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-align:center;}#note-diagram-0 .node.clickable{cursor:pointer;}#note-diagram-0 .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}#note-diagram-0 .arrowheadPath{fill:#333333;}#note-diagram-0 .edgePaths .path{stroke:#666;stroke-width:1px;}#note-diagram-0 .flowchart-link{stroke:#666;fill:none;}#note-diagram-0 .edgeLabel{background-color:white;text-align:center;}#note-diagram-0 .edgeLabel p{background-color:white;}#note-diagram-0 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#note-diagram-0 .cluster rect{fill:hsl(0, 0%, 98.9%);stroke:#707070;stroke-width:1px;}#note-diagram-0 .cluster text{fill:#333;}#note-diagram-0 .cluster span{color:#333;}#note-diagram-0 .node .collapsed-indicator{fill:#707070;stroke:none;opacity:0.6;}#note-diagram-0 .node .collapsed-separator{stroke:#707070;stroke-width:0.7px;}#note-diagram-0 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#note-diagram-0 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#note-diagram-0 rect.text{fill:none;stroke-width:0;}#note-diagram-0 .icon-shape,#note-diagram-0 .image-shape{background-color:white;text-align:center;}#note-diagram-0 .icon-shape p,#note-diagram-0 .image-shape p{background-color:white;padding:2px;}#note-diagram-0 .icon-shape .label rect,#note-diagram-0 .image-shape .label rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.1em;}#note-diagram-0 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#note-diagram-0 .node .neo-node{stroke:#999;}#note-diagram-0 [data-look="neo"].node rect,#note-diagram-0 [data-look="neo"].cluster rect,#note-diagram-0 [data-look="neo"].node polygon{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].swimlane.cluster rect{filter:none;}#note-diagram-0 [data-look="neo"].node path{stroke:url(#note-diagram-0-gradient);stroke-width:1px;}#note-diagram-0 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#note-diagram-0 [data-look="neo"].node circle{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node circle .state-start{fill:#000000;}#note-diagram-0 [data-look="neo"].icon-shape .icon{fill:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}</style><g><marker id="note-diagram-0_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="note-diagram-0_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.2" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M184.2,108L184.2,144" id="note-diagram-0-L_web_copy_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_web_copy_0" data-points="W3sieCI6MTg0LjIxMDkzNzUsInkiOjEwOH0seyJ4IjoxODQuMjEwOTM3NSwieSI6MTQ4fV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M184.2,268L184.2,304" id="note-diagram-0-L_copy_app_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_copy_app_0" data-points="W3sieCI6MTg0LjIxMDkzNzUsInkiOjI2OH0seyJ4IjoxODQuMjEwOTM3NSwieSI6MzA4fV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M152.2,404L152.2,416.9Q152.2,424 145.1,424L95.2,424Q88.1,424 88.1,431.0L88.1,440" id="note-diagram-0-L_app_ipad_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 90.7 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_app_ipad_0" data-points="W3sieCI6MTUyLjIxMDkzNzUsInkiOjQwNH0seyJ4IjoxNTIuMjEwOTM3NSwieSI6NDI0fSx7IngiOjg4LjE0MDYyNSwieSI6NDI0fSx7IngiOjg4LjE0MDYyNSwieSI6NDQ0fV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M216.2,404L216.2,416.9Q216.2,424 223.2,424L273.2,424Q280.2,424 280.2,431.0L280.2,440" id="note-diagram-0-L_app_mac_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 90.7 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_app_mac_0" data-points="W3sieCI6MjE2LjIxMDkzNzUsInkiOjQwNH0seyJ4IjoyMTYuMjEwOTM3NSwieSI6NDI0fSx7IngiOjI4MC4yODEyNSwieSI6NDI0fSx7IngiOjI4MC4yODEyNSwieSI6NDQ0fV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"></g><g class="nodes"><g class="node default" id="note-diagram-0-flowchart-web-0" data-look="neo" transform="translate(184.2, 60)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>The web app<br>the same one the website serves</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-copy-1" data-look="neo" transform="translate(184.2, 208)"><rect class="basic label-container" style="" x="-106" y="-60" width="212" height="120"></rect><g class="label" style="" transform="translate(-90, -48)"><rect></rect><foreignObject width="180" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>A copy of it is put inside the app<br>every page of the mus'haf with it</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-app-2" data-look="neo" transform="translate(184.2, 356)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>One small Apple app<br>one window, one web view</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-ipad-3" data-look="neo" transform="translate(88.1, 480)"><rect class="basic label-container" style="" x="-76.1" y="-36" width="152.2" height="72"></rect><g class="label" style="" transform="translate(-60.1, -24)"><rect></rect><foreignObject width="120.2" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>iPad and iPhone<br>one app for both</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-mac-4" data-look="neo" transform="translate(280.2, 480)"><rect class="basic label-container" style="" x="-76" y="-36" width="152" height="72"></rect><g class="label" style="" transform="translate(-60, -24)"><rect></rect><foreignObject width="120" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center; width: 120px;"><span class="nodeLabel"><p>Mac<br>a real Mac app</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="note-diagram-0-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="note-diagram-0-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="note-diagram-0-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<h2>What do the words on this page mean?</h2>
+<ul>
+<li><strong>Mus&#39;haf:</strong> a printed copy of the Qur&#39;an, page for page. The app draws its pages.</li>
+<li><strong>Hafiz:</strong> someone who has memorised the Qur&#39;an and keeps it by revising.</li>
+<li><strong>The web app:</strong> the Hifth a reader opens in a browser. The apps show this same thing.</li>
+<li><strong>Web view:</strong> the part of an Apple app that shows a web page inside the app&#39;s own window.</li>
+<li><strong>The store build:</strong> the copy of the app made for the App Store. The builds run on this laptop are not that copy; where they differ, this page says so.</li>
+<li><strong>The launch file:</strong> a small public file on hifth.app that a store build reads each time it opens.</li>
+<li><strong>Squeeze, double-tap:</strong> two things a hand can do to an Apple Pencil without touching the screen. A squeeze needs the Pencil Pro.</li>
+</ul>
+<h2>What changes for a hafiz?</h2>
+<aside class="callout important"><p class="callout-title">For a hafiz mid-revision</p>
+
+<p><strong>Today, nothing:</strong> no app is in a reader&#39;s hands.</p>
+<p><strong>With the iPad app and a Pencil:</strong> a hafiz marking mistakes stops reaching up to the tool bar. A double-tap swaps between the tool in hand and the last one used. A squeeze opens every pen round the Pencil&#39;s tip.</p>
+<p><strong>With any of the apps:</strong> the mus&#39;haf opens with no connection from the first launch, because its pages are inside the app. A verse sent from another app opens on that verse.</p>
+<p><strong>What the apps do not add:</strong> marks do not follow a reader from one device to another. That is <a href="accounts-and-marks.html">the accounts page</a>, and it is switched off.</p>
+</aside>
+
+<h2>What does a reader have today?</h2>
+<p>The website, and nothing else. This table says which copies of the app exist and who has them.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Copy</th>
+<th>What is inside</th>
+<th>Who has it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The website</td>
+<td>the public web app</td>
+<td>every reader</td>
+</tr>
+<tr>
+<td>The app on this laptop and its simulators</td>
+<td>either web build; the laptop&#39;s own tools for walking and photographing it</td>
+<td>the owner and Claude</td>
+</tr>
+<tr>
+<td>The app on the owner&#39;s own iPad</td>
+<td>the private demo, with the commentary</td>
+<td>the owner only. It is never photographed for a public page</td>
+</tr>
+<tr>
+<td>The store build</td>
+<td>the public web app without the recitation, the tajweed colours and the &quot;same root&quot; panel</td>
+<td>nobody. It can be made and checked on this laptop. The step that sends it to Apple is not written, and no App Store signing certificate is in this laptop&#39;s keychain (looked 2026-12-22)</td>
+</tr>
+</tbody></table></div>
+<p>The owner chose on 2026-12-21 to release without the tajweed colours and the &quot;same root&quot; panel (<a href="store-upload-licence-choice.html">the record</a>). That choice is not a yes to an upload.</p>
+<h2>What do the apps look like?</h2>
+<p>All four pictures are the real apps, taken on 2026-12-22 on this laptop, holding the public web build made the way the store build is made. The iPad and the iPhone are Apple&#39;s simulators, not devices.</p>
+<p><img src="the-apps/mac-two-pages.jpg" alt="The Mac app: two facing pages of the mus'haf on a tan desk, page 42 on the left and 41 on the right, one verse washed in orange, the tool bar above and the chosen verse's name below with Share and Bookmark."></p>
+<p><em>The Mac app. Two pages, because the window is wide.</em></p>
+<p><img src="the-apps/ipad-pens.jpg" alt="The iPad app held upright: one page, magnified, with a ring of nine round pen buttons standing in the middle of the page."></p>
+<p><em>The iPad app, upright, with the pens open as a squeeze of the Pencil would open them. The simulator cannot squeeze, so a script handed the page the same message the app hands it. A real Pencil has not been tried.</em></p>
+<p><img src="the-apps/ipad-update-card.jpg" alt="The iPad app with a small card at the foot of the screen: "This version of Hifth has a problem that a newer version fixes. Please update it from the App Store." and a close button."></p>
+<p><em>The card a reader would see if their version were below the lowest one the launch file allows. Here the launch file is a made-up one on this laptop. The words are the app&#39;s own.</em></p>
+<p><img src="the-apps/iphone-one-page.jpg" alt="The iPhone app: one page of the mus'haf filling the width, the chosen verse washed in orange, its name below with Share and Bookmark."></p>
+<p><em>The iPhone app. One page: a phone is never wide enough for two. The plain strip at the top is where the clock sits; the app photographs only its own page.</em></p>
+<h2>How is an app put together?</h2>
+<p>One Apple app, with one window, holding one web view. The web view shows the web app. The app has two forms made from the same code: one for iPad and iPhone together, one for the Mac. It needs iPadOS or iOS 17, or macOS 14. Its version today is 0.1.0.</p>
+<ul>
+<li><strong>The pages are inside the app.</strong> The web app&#39;s files, and every page of the mus&#39;haf, are copied into the app when it is built. The app answers the page&#39;s requests for them itself, from that folder. There is no web server inside the app, and a page never comes from the internet.</li>
+<li><strong>The page has its own address inside the app.</strong> It is fixed for good: a reader&#39;s bookmarks and notes are kept under it, and a change would leave them behind.</li>
+<li><strong>A link that leaves goes to another app.</strong> A website link or a mail link is handed to the system. Anything else is dropped.</li>
+<li><strong>If the page&#39;s part of the app stops, the app loads the page again</strong> and writes one line in the system&#39;s log.</li>
+</ul>
+<details>
+<summary>What the page and the app say to each other</summary>
+
+<p>The page can tell the app four things:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>The page says</th>
+<th>What the app does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>&quot;I am ready&quot;</td>
+<td>starts what waits on the page: a link that arrived early, the once-a-launch reads</td>
+</tr>
+<tr>
+<td>&quot;this is the place on screen&quot;</td>
+<td>shows it in the Mac window&#39;s title, and answers another app that asked where Hifth is</td>
+</tr>
+<tr>
+<td>&quot;share this&quot;</td>
+<td>opens the system&#39;s own share window</td>
+</tr>
+<tr>
+<td>a question, with a name</td>
+<td>always answers, a &quot;no&quot; included. Only the Account section and its copy of marks ask, and both are switched off</td>
+</tr>
+</tbody></table></div>
+<p>The app can tell the page four things: which platform it is on and its version (before the page starts), &quot;go to this place&quot;, &quot;turn one page&quot; (from the Mac&#39;s menu), and &quot;the Pencil was double-tapped or squeezed&quot;. It also answers each question.</p>
+<p>A check that runs with the others keeps a closed list of the page files allowed to ask the app a question, so a new way for words to leave the page is a deliberate act.</p>
+</details>
+
+<h2>What does the Apple Pencil do?</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>With the Pencil</th>
+<th>What happens, as built</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Tap, drag, hold</td>
+<td>the same as a finger. No code treats the Pencil&#39;s tip differently</td>
+</tr>
+<tr>
+<td>Double-tap its side</td>
+<td>the app hears it and tells the page, with the choice the reader made in the iPad&#39;s own Pencil settings</td>
+</tr>
+<tr>
+<td>Squeeze (Pencil Pro)</td>
+<td>the same, once, when the reader lets go</td>
+</tr>
+<tr>
+<td>Setting &quot;switch to eraser&quot; or &quot;switch to last used&quot;</td>
+<td>swaps between the tool in hand and the last tool used. With no last tool yet, it opens the pens</td>
+</tr>
+<tr>
+<td>Setting &quot;show tool palette&quot;</td>
+<td>opens Hifth&#39;s own pens at the tip</td>
+</tr>
+<tr>
+<td>Setting &quot;show colour palette&quot;</td>
+<td>picks the highlighter, and opens the pens at the tip</td>
+</tr>
+<tr>
+<td>Setting &quot;show ink attributes&quot;</td>
+<td>the same</td>
+</tr>
+<tr>
+<td>Setting &quot;off&quot;, or &quot;run a shortcut&quot;</td>
+<td>nothing in Hifth</td>
+</tr>
+<tr>
+<td>Where the pens open</td>
+<td>at the tip if it is near the screen, else where it last hovered, else the middle of the screen</td>
+</tr>
+<tr>
+<td>Drawing or handwriting</td>
+<td>none. Marks are made with the same tools a finger uses</td>
+</tr>
+</tbody></table></div>
+<p>The pens can stand as rings round the tip (the default) or as a row beside it; the reader picks in the info panel. A page of the info panel shows every pen and what it does, on any device.</p>
+<p>A web page is never told about a double-tap or a squeeze; only an app is. That is why this needs the app. The owner chose this way on 2026-10-12. The research behind it is an older note that is not published as a page (see the end).</p>
+<p><strong>Not checked:</strong> a real Pencil. The simulator cannot send either gesture. It is by-hand check 19.</p>
+<h2>What is different on each device?</h2>
+<p>The web app picks the layout from the window&#39;s size. The Apple app sets the window, the menus and the turning rules.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>iPad</th>
+<th>iPhone</th>
+<th>Mac</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Pages side by side</td>
+<td>two when held on its side, one upright</td>
+<td>one</td>
+<td>two; the window opens wide</td>
+</tr>
+<tr>
+<td>Turning the device</td>
+<td>all four ways</td>
+<td>upright and both sides, not upside down</td>
+<td>does not apply</td>
+</tr>
+<tr>
+<td>Menu of its own</td>
+<td>none</td>
+<td>none</td>
+<td>a Page menu: Next Page and Previous Page</td>
+</tr>
+<tr>
+<td>Pencil double-tap and squeeze</td>
+<td>yes</td>
+<td>no Pencil works with an iPhone</td>
+<td>no</td>
+</tr>
+<tr>
+<td>A hifth.app link opens the app</td>
+<td>asked for; not tried on a device</td>
+<td>the same</td>
+<td>not asked for yet</td>
+</tr>
+<tr>
+<td>A link from another app</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Share</td>
+<td>the system&#39;s share window</td>
+<td>the same</td>
+<td>the system&#39;s share picker</td>
+</tr>
+<tr>
+<td>Recitation with the silent switch on</td>
+<td>plays, in a build that has recitation</td>
+<td>the same</td>
+<td>no such switch</td>
+</tr>
+</tbody></table></div>
+<p>On the Mac, Next Page is Command and the left arrow, because the mus&#39;haf reads to the left.</p>
+<p>What each asks Apple&#39;s permission for: the iPad and iPhone app asks for Sign in with Apple and for hifth.app links to open it, and nothing else. The Mac store build asks for the sandbox, the network, files the reader picks, and Sign in with Apple. No build asks for the camera, the microphone, photos, location, contacts or notifications.</p>
+<h2>What does an app keep, and what leaves it?</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>Where it is kept</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The reader&#39;s marks, notes, bookmarks and settings</td>
+<td>the web view&#39;s own storage, on the device</td>
+<td>as the reader makes them. The Apple app does not read them</td>
+</tr>
+<tr>
+<td>Which notices the reader closed (the last 20)</td>
+<td>the app&#39;s saved settings</td>
+<td>when a notice is closed. Only a build that reads a launch file</td>
+</tr>
+<tr>
+<td>Apple&#39;s reports of a crash or a freeze (the last 5)</td>
+<td>the app&#39;s own folder</td>
+<td>when Apple&#39;s system hands one over</td>
+</tr>
+<tr>
+<td>A sign-in, and a tester&#39;s invite code</td>
+<td>the device&#39;s keychain, this device only</td>
+<td>only once sign-in is on. It is off</td>
+</tr>
+</tbody></table></div>
+<aside class="callout warning"><p class="callout-title">These lines show the shape only. They are written by hand; no reader's device was read.</p>
+
+
+</aside>
+
+<pre><code class="language-text">closed notices:   [&quot;made-up-notice-1&quot;, &quot;made-up-notice-2&quot;]
+a kept report:    2026-12-20 08:30 crash (exception 1, signal 11), app 0.1.0 (1)
+</code></pre>
+<p>What leaves the app, and when:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What goes</th>
+<th>To where</th>
+<th>Carrying</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>One read of the launch file, each time a store build opens</td>
+<td>hifth.app</td>
+<td>nothing about the reader or the device</td>
+</tr>
+<tr>
+<td>A link the reader shares</td>
+<td>wherever the reader sends it</td>
+<td>the place on the page</td>
+</tr>
+<tr>
+<td>An answer to another app that asked where Hifth is</td>
+<td>that app</td>
+<td>the place and its website address</td>
+</tr>
+<tr>
+<td>A problem report</td>
+<td>the reader&#39;s own mail app, and only if they press send</td>
+<td><a href="report-a-problem.html">what the report holds</a></td>
+</tr>
+<tr>
+<td>Sign-in and the copy of marks</td>
+<td>hifth.app</td>
+<td><a href="accounts-and-marks.html">the accounts page</a>. Switched off</td>
+</tr>
+</tbody></table></div>
+<p>The app sends no crash report by itself, and has no analytics. The builds run on this laptop read no launch file at all unless a tool names one.</p>
+<h2>What can be changed without a new version?</h2>
+<p>A store build reads one small file from hifth.app each time it opens. It is how a bad version is answered without waiting for Apple&#39;s review. The file on hifth.app today is the same as the one checked in (compared on 2026-12-22, by reading it):</p>
+<pre><code class="language-json">{&quot;format&quot;:1,&quot;lowest&quot;:{&quot;ios&quot;:&quot;0.1.0&quot;,&quot;macos&quot;:&quot;0.1.0&quot;},&quot;notice&quot;:null,&quot;off&quot;:[]}
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>The file can</th>
+<th>What a reader would see</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>name the lowest version still allowed</td>
+<td>the card in the third picture above</td>
+</tr>
+<tr>
+<td>carry a notice, in English and Arabic</td>
+<td>the same card with the notice&#39;s words; closed once, it stays closed</td>
+</tr>
+<tr>
+<td>switch off the Pencil&#39;s double-tap and squeeze</td>
+<td>those two do nothing. Taps and drags are untouched</td>
+</tr>
+<tr>
+<td>switch off links from other apps</td>
+<td>a link only opens the app</td>
+</tr>
+<tr>
+<td>switch on sign-in</td>
+<td>the Account section offers it</td>
+</tr>
+</tbody></table></div>
+<p>If the file cannot be read, nothing changes: no card, nothing switched off, nothing switched on. Before the file is published, a check refuses one the apps would misread, and one that would tell everyone to update.</p>
+<h2>How does a problem reach us?</h2>
+<p>A &quot;Report a problem&quot; button in the info panel shows the reader the whole report, then opens their own mail app with it filled in. Nothing is sent by the app. In the apps the report also lists the last few crash and freeze reports Apple&#39;s system kept on the device. The full account is <a href="report-a-problem.html">its own page</a>.</p>
+<h2>What checks hold it?</h2>
+<p>Counted on 2026-12-22.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>How many</th>
+<th>Run today?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Tests of the app&#39;s own code, on the Mac</td>
+<td>296, in 33 groups</td>
+<td>yes: every group passed</td>
+</tr>
+<tr>
+<td>Tests that drive the real app</td>
+<td>20</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Script tests of the app&#39;s settings and build steps</td>
+<td>115, in 20 files</td>
+<td>yes, with every commit</td>
+</tr>
+<tr>
+<td>Saved pictures of the app to compare against</td>
+<td>4: three of the iPad, one of the iPhone, none of the Mac</td>
+<td>no</td>
+</tr>
+</tbody></table></div>
+<p>Two things the table hides. The tests of the app&#39;s own code are not part of the checks a push runs; they ran today because this page asked. And they build for the Mac only, so code that exists only on the iPad and iPhone (the part that hears the Pencil, the share window, the silent-switch setting) is in none of them. Both are question ④.</p>
+<h2>What must a person check?</h2>
+<p>The by-hand list has 21 items about the apps, by a researcher&#39;s count that was not rechecked item by item. None has a result yet. The ones that matter most:</p>
+<ul>
+<li><strong>The Pencil</strong> (check 19): double-tap and squeeze on a real iPad, each Pencil setting, both layouts of the pens.</li>
+<li><strong>A hifth.app link opening the app</strong> (check 26): only Apple&#39;s servers and a real device decide.</li>
+<li><strong>The silent switch</strong> (check 28): a recitation heard with the switch on, on a real iPhone or iPad.</li>
+<li><strong>A crash report reaching &quot;Report a problem&quot;</strong> (check 29), and now a press of Copy there.</li>
+<li><strong>The Mac app by hand</strong> (checks 9, 14, 15, 20, 25): a pinch on the trackpad, a dragged window, loading and saving a file.</li>
+<li><strong>The first real sign-in</strong> (check 35).</li>
+</ul>
+<h2>Open questions, and what would answer each</h2>
+<h3>① The apps&#39; privacy file left out the saved settings the app uses · <strong>fixed</strong></h3>
+<p>Each app carries a small file that tells Apple what the app uses and collects. <a href="https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api">Apple asks</a> that it name each of a short list of system features the app uses, with a reason, and does not accept an upload that leaves one out. The file listed none. But the code that remembers a closed notice keeps it in the app&#39;s saved settings, which is on Apple&#39;s list. That code arrived the day after the file. <strong>Fixed 2026-12-22:</strong> the file lists it, with Apple&#39;s reason for an app&#39;s own settings. A test now reads the app&#39;s code for each of the five features and fails when one is used and not listed; it was seen failing first. Apple&#39;s page names iPhone and iPad; whether the rule reaches the Mac was not found there, and listing it does no harm. Backlog row <code>privacy-file-leaves-out-saved-settings</code>.</p>
+<h3>② A verse shared from the apps carries the old website&#39;s address · <strong>open</strong></h3>
+<p>The apps hand out two links for a verse: the app&#39;s own, and a website link. The website link is built on the address the web app lived at before hifth.app (seen in both apps on 2026-12-22). That address still answers. But of website links, the apps open only hifth.app ones, so a link one reader shares from the app cannot open the app for the next. The link to the design pages inside the info panel points at the old copy too. The move to hifth.app is decided; no record says when the apps&#39; links follow. To answer it: change the address in the app, the page and the link contract together, with their tests. Backlog row <code>apps-hand-out-old-site-links</code>.</p>
+<h3>③ The store listing draft has three sentences the store build would not match · <strong>open</strong></h3>
+<p>The draft of the App Store page says &quot;Hear a verse recited&quot;, but the store build has no recitation. It says the app &quot;asks nothing of the internet&quot;, but a store build reads the launch file from hifth.app each time it opens (the same draft says so further down). And it says &quot;no account&quot;, which stops being true the day sign-in is switched on. Nothing has been entered at Apple yet. To answer it: correct the first two now, and hold the third with the release check the way the privacy page is held. Backlog row <code>store-listing-draft-stale-sentences</code>.</p>
+<h3>④ No test of the app&#39;s code runs before a push, and nothing runs the code that hears the Pencil · <strong>open</strong></h3>
+<p>The project&#39;s rule is that checks run on this laptop before the push. The app&#39;s own tests are not among them, though they take seconds. The part that hears the Pencil is in no test at all, because the tests build for the Mac and that part exists only on the iPad. And there is no saved picture of the Mac app. To answer it: run the app&#39;s tests in the push checks when the app&#39;s code changed; build them for the iPad simulator too; add one Mac picture. Backlog row <code>swift-tests-not-in-push-checks</code>.</p>
+<h3>⑤ The setting for the pens at the Pencil&#39;s tip would show on an iPhone · <strong>open</strong></h3>
+<p>The info panel shows &quot;The pens at the pencil&#39;s tip&quot; when the app says it is the iPad and iPhone app. No Pencil works with an iPhone, so there the setting changes nothing. Read from the code; not looked at on an iPhone. To answer it: the app tells the page which of the two devices it is on. Backlog row <code>pen-layout-setting-on-iphone</code>.</p>
+<h3>⑥ Nobody has put the iPad app beside another app · <strong>open</strong></h3>
+<p>The iPad app does not ask for the whole screen, so iPadOS may show it in half the screen or in a narrow strip. No test and no by-hand check tries it. To answer it: try both in the simulator, and add what is found to the walk&#39;s checklist. Backlog row <code>ipad-split-view-never-tried</code>.</p>
+<h3>⑦ One record says the Apple team&#39;s number is never written into the repo, and it is · <strong>open</strong></h3>
+<p>The launch note says so. Ten checked-in files hold the number, a skill that is meant to hold such numbers among them. It is the owner&#39;s call which is right: the number is not a password and is printed inside every signed app, but the project&#39;s rule is that numbers like it are read from saved settings. Backlog row <code>team-number-in-tracked-files</code>. It serves no goal, and waits.</p>
+<h3>⑧ Older records describe the apps as they stood in the autumn · <strong>open</strong></h3>
+<p>Found by reading them against the code on 2026-12-22. They are listed, not fixed, apart from the four under &quot;Corrected&quot; below.</p>
+<ul>
+<li>The first design note says the page tells the app three things and that the app has &quot;no screens of its own, and no data&quot;. Today it is four things, a card of its own, and what the table above lists.</li>
+<li>The same note says &quot;the Mac and iPad app&quot;. The iPhone is the same app as the iPad&#39;s.</li>
+<li>The code map names 13 of the app&#39;s 33 code files.</li>
+<li>The launch note still has the heading &quot;Sign-in is not built yet&quot;, says the Mac app is not archived, and waits on hifth.app&#39;s first upload. All three have happened or are built.</li>
+<li>Three records tie the lock on uploading to a lawyer&#39;s answer or to the two permission emails. The code that holds the lock reads one thing: the owner&#39;s choice of 2026-12-21. Which of these is meant to hold is the owner&#39;s to say; nothing here was changed to agree.</li>
+<li>The by-hand list opens with &quot;nothing here is waiting on the owner today&quot;. Two rows of the waiting list point at its items.</li>
+</ul>
+<p>Backlog row <code>older-app-records-are-stale</code>. It serves no goal, and waits.</p>
+<h3>Corrected the day this page was written</h3>
+<ul>
+<li><strong>Three comments in the page&#39;s code said the page inside the apps has no clipboard and no share call.</strong> The app&#39;s own probe says it has both, in the Mac app and in the iPad simulator. So the Copy button in &quot;Report a problem&quot; shows inside the apps, as the report&#39;s page says. The comments now say what was measured. Whether a press of Copy works on a real device is added to by-hand check 29.</li>
+<li><strong>A backlog row asked for recitation to be heard with the silent switch on.</strong> That was built on 2026-11-16, and its test passed today. The row is closed; the check on a real device stays on the by-hand list.</li>
+<li><strong>The code map called the apps &quot;the Mac and iPad app&quot;.</strong> Its entry now names the iPhone too and points at this page.</li>
+<li><strong>A skill and a backlog row said the Mac store build does not ask for Sign in with Apple.</strong> Its permissions file has asked for it since 2026-11-18. Both now say so. Links from hifth.app opening the Mac app are still not asked for.</li>
+</ul>
+<h3>Already on other pages</h3>
+<ul>
+<li>Sign-in, the copy of marks, and what switches them on: <a href="accounts-and-marks.html">the accounts page</a>.</li>
+<li>Rings or a row for the pens: both are built, and the owner picks with a real Pencil (backlog row <code>pencil-pens-as-rings</code>).</li>
+<li>Recitation with the screen locked, on the lock screen, over AirPlay, and by asking Siri: plans only. None is in the code, none serves a goal today, and each waits.</li>
+</ul>
+<h2>Which older notes is this page built on?</h2>
+<p>Read on 2026-12-22. Only one has a page of its own.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Note</th>
+<th>Linked?</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="report-a-problem.html">How a reader tells us something is wrong</a></td>
+<td>yes</td>
+<td>read whole against the app today. Its picture predates two parts of the report, as the note says</td>
+</tr>
+<tr>
+<td>The first design note for the apps</td>
+<td>no</td>
+<td>its opening says the opposite of the app today (question ⑧). Its long list of fixed faults is history</td>
+</tr>
+<tr>
+<td>The iPhone app note</td>
+<td>no</td>
+<td>it carries the app&#39;s Apple number, and half of it is plans for recitation</td>
+</tr>
+<tr>
+<td>The Pencil research note</td>
+<td>no</td>
+<td>its answers are on this page. Its research half was not rechecked</td>
+</tr>
+<tr>
+<td>The App Store launch note, the tester plan</td>
+<td>no</td>
+<td>written before the owner&#39;s choice of 2026-12-21</td>
+</tr>
+</tbody></table></div>
+<h2>What was decided, and what has no record?</h2>
+<p>Decided, with a record: <a href="native-testflight-options.html">the private demo goes to the owner&#39;s own devices only</a> (2026-10-11), and <a href="store-upload-licence-choice.html">the store release goes out without the two features</a> (2026-12-21).</p>
+<p>No row in the decision index, by a search of its 87 rows: showing the web app in an Apple window at all; the address the page has inside the app; the Pencil&#39;s double-tap and squeeze (the owner&#39;s answer of 2026-10-12 is in the research note); the form of the links other apps send; keeping Apple&#39;s crash reports on the device. Their reasons are in notes and in the code&#39;s comments.</p>
+<h2>What is this not settling?</h2>
+<ul>
+<li>Whether and when anything is uploaded to Apple. That is the owner&#39;s yes.</li>
+<li>Which record of the upload lock is meant to hold.</li>
+<li>How the apps feel in the hand. Every by-hand check is still to do.</li>
+<li>Whether marks follow a reader between devices, by sign-in or through their own iCloud.</li>
+</ul>
+
+</main>
+</body>
+</html>

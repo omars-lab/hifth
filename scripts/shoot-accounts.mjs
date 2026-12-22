@@ -9,6 +9,8 @@
  *   docs/design/accounts-and-marks/signed-in.png   signed in: what hifth.app keeps, the copy of the marks on offer
  *   docs/design/accounts-and-marks/copy-kept.png   after "Keep a copy of my marks on hifth.app"
  *   docs/design/accounts-and-marks/delete-ask.png  "Delete my account" asks once more
+ *   docs/design/accounts-and-marks/line-today.png    the panel's line about Hifth as every reader has it: "No account, no server"
+ *   docs/design/accounts-and-marks/line-offered.png  the same line while an account is offered: the section's own words in its place
  *
  * NO REAL SIGN-IN HAPPENS HERE, and none ever has. The section is drawn only
  * inside the iPad, iPhone and Mac apps, and only once it is switched on, which it
@@ -197,6 +199,28 @@ try {
       await settle(page, section);
       await save(section, "delete-ask", page);
     }
+    await ctx.close();
+  }
+  // The panel's line about Hifth sits lower down than the Account section. In a
+  // plain browser it says "No account, no server"; while the section is drawn,
+  // the section's own line is said in its place.
+  for (const [name, app, says, never] of [
+    ["line-today", null, /No account, no server, no tracking/, /Signing in is optional, and the Account section/],
+    ["line-offered", { start: "signed-out" }, /Signing in is optional, and the Account section/, /No account, no server/],
+  ]) {
+    if (!wanted(name)) continue;
+    const { ctx, page, sheet, section } = await openPanel(app);
+    await page.clock.runFor(600);
+    // The section's words are a download of their own; the line changes once they are in.
+    if (app) await section.waitFor({ state: "visible" });
+    await page.clock.runFor(300);
+    const line = sheet.getByText(/Hifth is a navigation instrument/);
+    await line.waitFor({ state: "attached" });
+    const text = (await line.textContent()) ?? "";
+    if (!says.test(text) || never.test(text)) stop(`the panel's line for ${name} is not what the page says it is: ${text}`);
+    await line.scrollIntoViewIfNeeded();
+    await page.clock.runFor(300);
+    await save(line, name, page);
     await ctx.close();
   }
   log("done", `out=${OUT}`);

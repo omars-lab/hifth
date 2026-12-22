@@ -145,11 +145,23 @@ function switchesSignInOn(text) {
 }
 
 /**
+ * Whether the apps' privacy file (native/Hifth/Resources/PrivacyInfo.xcprivacy) lists anything
+ * under "collected data". Read as text: the list is either the empty mark or holds entries.
+ */
+export function appListsCollectedData(privacyFileText) {
+  const key = "<key>NSPrivacyCollectedDataTypes</key>";
+  const at = String(privacyFileText ?? "").indexOf(key);
+  if (at < 0) return false;
+  return /^\s*<array>\s*<dict>/.test(privacyFileText.slice(at + key.length));
+}
+
+/**
  * @param {{path: string, text: string | null}[]} files  every file in the folder, with the text
  *   of each text file and null for pictures and fonts
- * @param {{commit?: string, shipping?: string}} opts  the commit being released, which the app
- *   must carry, and the apps' version in native/project.yml, which the launch file must not
- *   tell to update
+ * @param {{commit?: string, shipping?: string, appCollects?: boolean}} opts  the commit being
+ *   released, which the app must carry; the apps' version in native/project.yml, which the
+ *   launch file must not tell to update; and whether the apps' privacy file in the repo lists
+ *   anything collected (appListsCollectedData), which it must before sign-in is switched on
  * @returns {{problems: {path: string, why: string}[], files: number}}
  */
 export function auditShipped(files, opts = {}) {
@@ -205,6 +217,15 @@ export function auditShipped(files, opts = {}) {
   // language's page still carries the paragraph that says there are no accounts, a launch file
   // that switches sign-in on is refused. The paragraph is found by its marker, not its words.
   if (switchesSignInOn(files.find((f) => f.path === APP_STATUS_FILE)?.text)) {
+    // Apple counts an account's number kept on hifth.app as collected data, so the apps'
+    // privacy file names it before a reader can sign in. This reads the file in the repo: it
+    // catches switching sign-in on before the file changed, not an older app a reader still has.
+    if (opts.appCollects === false) {
+      problems.push({
+        path: APP_STATUS_FILE,
+        why: "it switches sign-in on, and the apps' privacy file still lists nothing collected; add what an account keeps to native/Hifth/Resources/PrivacyInfo.xcprivacy and to the store's privacy answers first (docs/design/sign-in-privacy-draft.md)",
+      });
+    }
     for (const { path, text } of files) {
       if (/^(ar\/)?privacy\.html$/.test(path) && text?.includes(NO_ACCOUNTS_MARKER)) {
         problems.push({

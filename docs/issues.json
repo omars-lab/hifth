@@ -2287,7 +2287,7 @@
       "blockedBy": [
         "a Mac with a trackpad"
       ],
-      "note": "WebKit forwards the pinch as gesture events the web app already handles, so no code was written and nothing has felt it. On the manual-testing checklist; any fault becomes a test. Owner, 2026-11-08: not tried yet; stays parked."
+      "note": "WebKit forwards the pinch as gesture events the web app already handles, so no code was written and nothing has felt it. On the manual-testing checklist; any fault becomes a test. Owner, 2026-11-08: not tried yet; stays parked. Read against the goals 2026-12-22, with the apps design page: names no goal today (it stops no upload, no walk of the demo and nothing on the front page), so it waits unless the owner asks. It is by-hand check 9."
     },
     {
       "id": "iphone-shell-unseen",
@@ -2347,7 +2347,7 @@
       "status": "open",
       "severity": "question",
       "owner": "agent",
-      "note": "iOS 26 / macOS 26 ship a SwiftUI web view; the shell wraps the older one because the new one hides the scroll view and raises the minimum OS. Try the swap when the deployment target moves."
+      "note": "iOS 26 / macOS 26 ship a SwiftUI web view; the shell wraps the older one because the new one hides the scroll view and raises the minimum OS. Try the swap when the deployment target moves. Read against the goals 2026-12-22, with the apps design page: names no goal today (it stops no upload, no walk of the demo and nothing on the front page), so it waits unless the owner asks."
     },
     {
       "id": "app-store-not-a-target",
@@ -3293,10 +3293,11 @@
         "file": "docs/design/iphone-app.md",
         "item": "⑤"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "risk",
       "owner": "agent",
-      "note": "On an iPhone with the ring switch on silent, the verse recitation may not be heard. Tell iOS the app is for listening, as a music app does."
+      "note": "On an iPhone with the ring switch on silent, the verse recitation may not be heard. Tell iOS the app is for listening, as a music app does. Closed 2026-12-22: this was built on 2026-11-16 (row launch-silent-switch-audio); the app makes the setting as it starts, and its test passed on 2026-12-22. The row had stayed open by oversight. Hearing it on a real iPhone with the switch on stays on the by-hand list (check 28).",
+      "closedBy": "native/HifthTests/SoundTests.swift"
     },
     {
       "id": "recitation-plays-in-background",
@@ -3307,7 +3308,7 @@
       "status": "open",
       "severity": "question",
       "owner": "agent",
-      "note": "Recitation stops when the screen locks or the reader switches apps. Turn on background audio and try it; if the web view still pauses, move playback to the native side."
+      "note": "Recitation stops when the screen locks or the reader switches apps. Turn on background audio and try it; if the web view still pauses, move playback to the native side. Read against the goals 2026-12-22, with the apps design page: names no goal today (it stops no upload, no walk of the demo and nothing on the front page), so it waits unless the owner asks."
     },
     {
       "id": "recitation-lock-screen-controls",
@@ -3321,7 +3322,7 @@
       "blockedBy": [
         "recitation-plays-in-background"
       ],
-      "note": "Show the verse and reciter on the lock screen and answer its play, pause and next buttons, and AirPods presses."
+      "note": "Show the verse and reciter on the lock screen and answer its play, pause and next buttons, and AirPods presses. Read against the goals 2026-12-22, with the apps design page: names no goal today (it stops no upload, no walk of the demo and nothing on the front page), so it waits unless the owner asks."
     },
     {
       "id": "recitation-airplay",
@@ -3335,7 +3336,7 @@
       "blockedBy": [
         "recitation-plays-in-background"
       ],
-      "note": "An AirPlay button so recitation plays on a HomePod or other speaker. Needs nothing from Apple."
+      "note": "An AirPlay button so recitation plays on a HomePod or other speaker. Needs nothing from Apple. Read against the goals 2026-12-22, with the apps design page: names no goal today (it stops no upload, no walk of the demo and nothing on the front page), so it waits unless the owner asks."
     },
     {
       "id": "siri-play-recitation",
@@ -3349,7 +3350,7 @@
       "blockedBy": [
         "recitation-plays-in-background"
       ],
-      "note": "Answer \"Hey Siri, play al-Kahf in Hifth\" on the iPhone and iPad. The Siri box on the app's ID allows it."
+      "note": "Answer \"Hey Siri, play al-Kahf in Hifth\" on the iPhone and iPad. The Siri box on the app's ID allows it. Read against the goals 2026-12-22, with the apps design page: names no goal today (it stops no upload, no walk of the demo and nothing on the front page), so it waits unless the owner asks."
     },
     {
       "id": "homepod-siri-request",
@@ -3363,7 +3364,7 @@
       "blockedBy": [
         "siri-play-recitation"
       ],
-      "note": "Ask Apple, signed in, to let a HomePod pass Siri play requests to Hifth: https://developer.apple.com/contact/request/sirikit-media-intent-for-homepod/ . A separate approval from the Siri box; send it once Siri plays recitation on the phone. The agent drafts the answers."
+      "note": "Ask Apple, signed in, to let a HomePod pass Siri play requests to Hifth: https://developer.apple.com/contact/request/sirikit-media-intent-for-homepod/ . A separate approval from the Siri box; send it once Siri plays recitation on the phone. The agent drafts the answers. Read against the goals 2026-12-22, with the apps design page: names no goal today (it stops no upload, no walk of the demo and nothing on the front page), so it waits unless the owner asks."
     },
     {
       "id": "device-list-from-apple",
@@ -3374,7 +3375,7 @@
       "status": "open",
       "severity": "risk",
       "owner": "agent",
-      "note": "2026-11-10: `make app-devices` counts the devices on this laptop's signing profiles, so the slots-left number is only the most that could be left. It can't see devices removed earlier this year, which still hold a slot. Once the App Store Connect key is on this laptop (app-setup ⑤), ask Apple's device list directly for the exact count, and keep the profile count as the fallback when there is no key."
+      "note": "2026-11-10: `make app-devices` counts the devices on this laptop's signing profiles, so the slots-left number is only the most that could be left. It can't see devices removed earlier this year, which still hold a slot. Once the App Store Connect key is on this laptop (app-setup ⑤), ask Apple's device list directly for the exact count, and keep the profile count as the fallback when there is no key. Read against the goals 2026-12-22, with the apps design page: names no goal today (it stops no upload, no walk of the demo and nothing on the front page), so it waits unless the owner asks."
     },
     {
       "id": "testflight-sign-with-paid-team",
@@ -6511,7 +6512,7 @@
       "owner": "agent",
       "useCase": "pick-a-pen-without-leaving-the-verse",
       "feature": "pens-and-pencil",
-      "note": "Owner, 2026-11-10: the pens at the Apple Pencil's tip laid out as rings around it, with an outer ring for a tool's own choices (the highlighter's four pens; Note, Harakat and Word). Built as a second layout beside today's row, picked in the info panel, rings the default. What to build and how to test it: .claude/plans/open-work-2026-11.md, item 3. Built 2026-11-11, both ways: rings the default, the row the other choice in the iPad app's info panel; the ring's middle is left to the page, and the ring moves in near a screen edge. Tests in Chrome and Firefox (apps/web/e2e/pencil.spec.ts). Left: the owner tries both with a real pencil and says which stays the default, and whether the hand holding the pencil covers the ring; the check is on docs/ipad-walk.md."
+      "note": "Owner, 2026-11-10: the pens at the Apple Pencil's tip laid out as rings around it, with an outer ring for a tool's own choices (the highlighter's four pens; Note, Harakat and Word). Built as a second layout beside today's row, picked in the info panel, rings the default. What to build and how to test it: .claude/plans/open-work-2026-11.md, item 3. Built 2026-11-11, both ways: rings the default, the row the other choice in the iPad app's info panel; the ring's middle is left to the page, and the ring moves in near a screen edge. Tests in Chrome and Firefox (apps/web/e2e/pencil.spec.ts). Left: the owner tries both with a real pencil and says which stays the default, and whether the hand holding the pencil covers the ring; the check is on docs/ipad-walk.md. Read against the goals 2026-12-22, with the apps design page: names no goal today (it stops no upload, no walk of the demo and nothing on the front page), so it waits unless the owner asks. Both layouts are built; it waits on a real Pencil (by-hand check 19)."
     },
     {
       "id": "pencil-pens-settings-page",
@@ -6880,7 +6881,7 @@
       "status": "open",
       "severity": "risk",
       "owner": "agent",
-      "note": "make issues NOGOAL=1 lists the open rows that name no goal (141 on 2026-12-02). A ranked list across the goals cannot see them. Do, twenty or so a pass beside the pass's main task: tag each row for its goal, or leave it untagged with a note saying what it waits on. Named no goal on purpose: it is upkeep for the ranked list that serves all three goals, and tagging it would count it as a fault on each goal's path. 2026-12-21, first slice: the ten sign-in rows (the marks-copy table among them) tagged for the launch, since the launch page's Accounts line already owns that work, and the iPhone walk of the pitch tagged for the pitch. 149 rows named no goal before, 138 after. Next slice: the five older TestFlight rows and the device list, read against the release command first, because some may be finished or replaced. 2026-12-21, second slice: the older TestFlight, iPhone, Mac-shell and licence-question rows were read against the release command and the launch page's own test (would the row stop an upload or a review, and does a newer row already count it). One was already built and is closed with a test (testflight-archive-builds), one is answered by what is built (universal-links-need-paid-team), one is tagged for the launch (testflight-upload-step: nothing else counts building the upload). Ten more stay untagged, each now with a line saying why and what it waits on. A first pass tagged all ten and took the launch count from 38 to 47 with rows that block nothing; a review caught it before the merge. 135 open rows named no goal before, 132 after. 2026-12-21, third slice: the sharing, iCloud-sync and app-layout pages (10, 8 and 10 rows) were read by the same two questions. None is tagged: the pitch page sets sharing aside by name, the launch page names no sharing or sync between devices among what a first release needs, and the new layout is behind a switch that is off. Each of the 28 rows now says so, and what it waits on. So the count of rows with no goal does not fall for an honest reading: most of what is left is work for after the three goals, which the roadmap already shows. 2026-12-22, fourth slice: the first plan's eight rows, the four speed rows, the three rows about how a turn looks, and three single rows (the cost of the second page, Arabic counted nouns, the revision record's colour bands) were read by three questions: would it stop an upload or a review, would a scholar meet it on the walk of the demo, does the front page's done line wait on it. Eighteen rows, none tagged. Six are one on-device speed reading that no goal measures; two wait on a hafiz signing off the tajweed colours, which the first store release leaves out; one is already counted for the launch under another row. One row's work turned out to be built (marking a single vowel sign) and now says so, and one pointed at the wrong item of the by-hand list. 82 open rows had never been read before (this row among them), 64 after. What this row is done when: every page has been read once. Pages left, most rows first: the mark places (10), the marks inside a word (5) and checking by eye (3), all three to be read with the design page for where the data comes from; then the iPhone app (6), and the smaller ones."
+      "note": "make issues NOGOAL=1 lists the open rows that name no goal (141 on 2026-12-02). A ranked list across the goals cannot see them. Do, twenty or so a pass beside the pass's main task: tag each row for its goal, or leave it untagged with a note saying what it waits on. Named no goal on purpose: it is upkeep for the ranked list that serves all three goals, and tagging it would count it as a fault on each goal's path. 2026-12-21, first slice: the ten sign-in rows (the marks-copy table among them) tagged for the launch, since the launch page's Accounts line already owns that work, and the iPhone walk of the pitch tagged for the pitch. 149 rows named no goal before, 138 after. Next slice: the five older TestFlight rows and the device list, read against the release command first, because some may be finished or replaced. 2026-12-21, second slice: the older TestFlight, iPhone, Mac-shell and licence-question rows were read against the release command and the launch page's own test (would the row stop an upload or a review, and does a newer row already count it). One was already built and is closed with a test (testflight-archive-builds), one is answered by what is built (universal-links-need-paid-team), one is tagged for the launch (testflight-upload-step: nothing else counts building the upload). Ten more stay untagged, each now with a line saying why and what it waits on. A first pass tagged all ten and took the launch count from 38 to 47 with rows that block nothing; a review caught it before the merge. 135 open rows named no goal before, 132 after. 2026-12-21, third slice: the sharing, iCloud-sync and app-layout pages (10, 8 and 10 rows) were read by the same two questions. None is tagged: the pitch page sets sharing aside by name, the launch page names no sharing or sync between devices among what a first release needs, and the new layout is behind a switch that is off. Each of the 28 rows now says so, and what it waits on. So the count of rows with no goal does not fall for an honest reading: most of what is left is work for after the three goals, which the roadmap already shows. 2026-12-22, fourth slice: the first plan's eight rows, the four speed rows, the three rows about how a turn looks, and three single rows (the cost of the second page, Arabic counted nouns, the revision record's colour bands) were read by three questions: would it stop an upload or a review, would a scholar meet it on the walk of the demo, does the front page's done line wait on it. Eighteen rows, none tagged. Six are one on-device speed reading that no goal measures; two wait on a hafiz signing off the tajweed colours, which the first store release leaves out; one is already counted for the launch under another row. One row's work turned out to be built (marking a single vowel sign) and now says so, and one pointed at the wrong item of the by-hand list. 82 open rows had never been read before (this row among them), 64 after. What this row is done when: every page has been read once. Pages left, most rows first: the mark places (10), the marks inside a word (5) and checking by eye (3), all three to be read with the design page for where the data comes from; then the iPhone app (6), and the smaller ones. 2026-12-22, fifth slice: the ten rows about the apps were read with their design page (the iPhone's six recitation rows, the Mac trackpad, Apple's newer web view, the device list, the Pencil's pens). One was already built and is closed; nine name no goal and say so. 54 left to read."
     },
     {
       "id": "older-plans-folded-into-goals",
@@ -7737,7 +7738,7 @@
       "owner": "agent",
       "launch": true,
       "useCase": "open-a-link-someone-sent-me",
-      "note": "The Mac half of ⑨: Sign in with Apple and hifth.app links opening the Mac app, in the Mac store build's permissions file, with the release check's Mac list widened to allow them. Waits on the owner adding the Mac to the app's store record, since Apple turns the two on per platform. The site's file already names the app's id, which the Mac app shares."
+      "note": "The Mac half of ⑨: Sign in with Apple and hifth.app links opening the Mac app, in the Mac store build's permissions file, with the release check's Mac list widened to allow them. Waits on the owner adding the Mac to the app's store record, since Apple turns the two on per platform. The site's file already names the app's id, which the Mac app shares. Read against the files 2026-12-22: the Mac store build's permissions file has asked for Sign in with Apple since 2026-11-18, so that half is in; what still waits is hifth.app links opening the Mac app."
     },
     {
       "id": "app-link-it-cannot-place",
@@ -8704,10 +8705,10 @@
         "file": "docs/design/feature-design-pages.md",
         "item": "⑧"
       },
-      "status": "open",
+      "status": "done",
       "severity": "question",
       "owner": "agent",
-      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, Accounts and marks on every device, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑧ on that page. 2026-12-22: named the next most important thing once the page for the record of what was opened merged; its facts are being gathered. Names no goal: the owner asked for these pages. Written 2026-12-22 (docs/design/accounts-and-marks.md): six real pictures (one of today, five with the app's answers played by a script, since no real sign-in has ever happened), what is kept and who could read it, what leaves the device, what switches it on (the two switches looked at on the live site that day), ten gaps found and each given a backlog row, eight of them named for the launch, one of those fixed the same day. This row stays open until the page answers on the design site.",
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, Accounts and marks on every device, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑧ on that page. 2026-12-22: named the next most important thing once the page for the record of what was opened merged; its facts are being gathered. Names no goal: the owner asked for these pages. Written 2026-12-22 (docs/design/accounts-and-marks.md): six real pictures (one of today, five with the app's answers played by a script, since no real sign-in has ever happened), what is kept and who could read it, what leaves the device, what switches it on (the two switches looked at on the live site that day), ten gaps found and each given a backlog row, eight of them named for the launch, one of those fixed the same day. Merged as pull request 725 and published 2026-12-22: the page and its six pictures answer on the design site, which now holds 83 pages.",
       "useCase": "sign-in-so-my-marks-follow-me",
       "feature": "accounts"
     },
@@ -8720,7 +8721,9 @@
       "status": "open",
       "severity": "question",
       "owner": "agent",
-      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, The iPad, iPhone and Mac apps, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑨ on that page."
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, The iPad, iPhone and Mac apps, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑨ on that page. 2026-12-22: started. A read-only gathering of facts is under way; the open rows about the iPhone app, the native window and the Pencil that were never read against the goals are read with it. Written 2026-12-22 (docs/design/the-apps.md): four pictures of the real apps holding the public build, how an app is put together, the Pencil, what differs on each device, what is kept and what leaves, the launch file, the checks, and eight gaps (one fixed the same day). This row closes when the page answers on the design site.",
+      "useCase": "revise-with-no-network",
+      "feature": "native-shell"
     },
     {
       "id": "design-page-links",
@@ -9109,7 +9112,7 @@
       "owner": "agent",
       "useCase": "sign-in-so-my-marks-follow-me",
       "feature": "accounts",
-      "note": "Found 2026-12-22. The minute sign-in is switched on, three things a reader can read become untrue: the privacy page (\"Hifth has no accounts yet\", and a promise to say what an account stores before sign-in opens; read on the live site that day), the info panel's first lines (\"No account, no server, no tracking.\"), and the apps' privacy file, which lists nothing collected. The switch-on steps in the deploy-site skill name none of them. Fixed the same day: the release audit refuses a folder whose launch file switches sign-in on while either language's privacy page still carries the paragraph that says there are no accounts (found by a marker on the paragraph, not its words); two tests, each seen failing first. This row is closed for the privacy page only. The other two sentences are inside the app and are row sign-in-on-leaves-two-app-sentences-untrue. Serves the App Store launch: it is a sentence a store reader would be shown once sign-in is switched on.",
+      "note": "Found 2026-12-22. The minute sign-in is switched on, three things a reader can read become untrue: the privacy page (\"Hifth has no accounts yet\", and a promise to say what an account stores before sign-in opens; read on the live site that day), the info panel's line about Hifth (\"No account, no server, no tracking.\"), and the apps' privacy file, which lists nothing collected. The switch-on steps in the deploy-site skill name none of them. Fixed the same day: the release audit refuses a folder whose launch file switches sign-in on while either language's privacy page still carries the paragraph that says there are no accounts (found by a marker on the paragraph, not its words); two tests, each seen failing first. This row is closed for the privacy page only. The other two are inside the app: the panel's line (row sign-in-on-leaves-two-app-sentences-untrue, fixed the same day) and the privacy file (row privacy-file-when-sign-in-is-on). Serves the App Store launch: it is a sentence a store reader would be shown once sign-in is switched on.",
       "launch": true,
       "closedBy": ".claude/skills/deploy-site/scripts/shipped.test.mjs"
     },
@@ -9187,13 +9190,140 @@
         "file": "docs/design/accounts-and-marks.md",
         "item": "⑩"
       },
-      "status": "open",
-      "severity": "risk",
+      "status": "fixed",
+      "severity": "defect",
       "owner": "agent",
       "useCase": "sign-in-so-my-marks-follow-me",
       "feature": "accounts",
-      "note": "Found 2026-12-22. Two sentences inside the app would be untrue once sign-in is switched on: the info panel's first lines (\"No account, no server, no tracking.\") and the apps' privacy file, which lists nothing collected. Both ship inside the app, so an upload of hifth.app cannot change them; a store app already in a reader's hands would say \"No account\" above its own Account section. The deploy-site skill's switch-on steps name both; no check holds either. To close it: the panel's line depends on whether the Account section is drawn, in both languages, with a page test written first; the privacy file changes in an app version that reaches readers before the switch, and the release check holds the two together. Serves the App Store launch: it is what a store reader and Apple's reviewer would read once sign-in is on.",
+      "note": "Found 2026-12-22. The info panel's line about Hifth (\"No account, no server, no tracking.\", lower down than the Account section) would be untrue once sign-in is switched on, and it ships inside the app, so an upload of hifth.app cannot change it. Fixed the same day: while the Account section is drawn, the section hands the panel its own line to say in its place (from its own word pack, both languages), and takes it back once sign-in is no longer offered. Three page tests (one of them a guard that passed before the fix) and two tests in the built page; the test of the new line was seen failing first in both. The other sentence this row first named, the apps' privacy file, is row privacy-file-when-sign-in-is-on. Serves the App Store launch: it is what a store reader would read once sign-in is on.",
+      "launch": true,
+      "closedBy": "apps/web/e2e/account.spec.ts"
+    },
+    {
+      "id": "privacy-file-when-sign-in-is-on",
+      "source": {
+        "file": "docs/design/accounts-and-marks.md",
+        "item": "⑪"
+      },
+      "status": "fixed",
+      "severity": "defect",
+      "owner": "agent",
+      "useCase": "sign-in-so-my-marks-follow-me",
+      "feature": "accounts",
+      "note": "Found 2026-12-22. Each app carries a privacy file, read by Apple, that lists what the app collects; today it lists nothing, which fits while sign-in is off. Apple counts data as collected when it is sent off the device and kept, so an account's number kept on hifth.app must be listed before a reader can sign in, and the reader's content once the copy of marks is offered; the privacy draft (docs/design/sign-in-privacy-draft.md) already says which lines and when, and a check already holds the store's privacy answer and the file together. What was missing was anything holding the launch file's switch and the file together. Fixed the same day: the release script reads the checked-in file and the upload check refuses a launch file that names sign-in while the file lists nothing collected. Seen failing first. Its limit: it cannot see which app version a reader has installed; the file must be right in a version readers already have, which is among the owner's switch-on steps (waiting-list row T10). An earlier wording of this row said Apple's rules had not been read; they were read that day. Serves the App Store launch.",
+      "launch": true,
+      "closedBy": ".claude/skills/deploy-site/scripts/shipped.test.mjs"
+    },
+    {
+      "id": "privacy-file-leaves-out-saved-settings",
+      "source": {
+        "file": "docs/design/the-apps.md",
+        "item": "①"
+      },
+      "status": "fixed",
+      "severity": "defect",
+      "owner": "agent",
+      "useCase": "revise-with-no-network",
+      "feature": "native-shell",
+      "note": "Found 2026-12-22 while gathering facts for the apps design page. Apple asks every app's privacy file to name each of five system features the app uses, with a reason, and does not accept an upload that leaves one out. The file listed none and said the app uses none; but the code that remembers a notice a reader has closed (added 2026-11-17, the day after the file) keeps it in the app's saved settings, which is one of the five. Fixed the same day: the file lists saved settings with Apple's reason for an app's own settings, and a script test reads the app's own Swift code for each of the five and fails when one is used and not listed, or listed and not used. Seen failing first, naming the two files. Apple's page names iPhone and iPad; whether the rule reaches the Mac was not found there. Serves the App Store launch: the first upload would have been bounced.",
+      "closedBy": "scripts/native-privacy-file.test.mjs",
       "launch": true
+    },
+    {
+      "id": "apps-hand-out-old-site-links",
+      "source": {
+        "file": "docs/design/the-apps.md",
+        "item": "②"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "useCase": "revise-with-no-network",
+      "feature": "native-shell",
+      "note": "Found 2026-12-22. The website link the apps hand out for a verse, the website address in an answer to another app, and the info panel's link to the design pages are all built on the address the web app lived at before hifth.app (seen in the Mac app and the iPad simulator with the app's own probe). That address still answers (read 2026-12-22). But of website links the apps open only hifth.app ones, so a link shared from the app cannot open the app for the person who receives it. The move to hifth.app is decided (row hifth-app-domain); no record says when the apps' own links follow. To close it: change the address in the app, in the page's link builder and in the link contract together, with their tests, before the first store upload. Serves the App Store launch: it is the first link a store reader would share.",
+      "launch": true
+    },
+    {
+      "id": "store-listing-draft-stale-sentences",
+      "source": {
+        "file": "docs/design/the-apps.md",
+        "item": "③"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "useCase": "revise-with-no-network",
+      "feature": "native-shell",
+      "note": "Found 2026-12-22. The App Store listing draft has three sentences the store build would not match. It lists \"Hear a verse recited\" among what a reader can do, but the store build carries no recitation. It says the app asks nothing of the internet, but a store build reads the launch file from hifth.app each time it opens (the same draft says so further down). And it says \"no account\", which stops being true once sign-in is switched on. Nothing has been entered at Apple. To close it: correct the first two in the draft and run its own check; hold the third with the release check, the way the privacy page is held. Serves the App Store launch: Apple's reviewer reads the listing against the app.",
+      "launch": true
+    },
+    {
+      "id": "swift-tests-not-in-push-checks",
+      "source": {
+        "file": "docs/design/the-apps.md",
+        "item": "④"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "useCase": "revise-with-no-network",
+      "feature": "native-shell",
+      "note": "Found 2026-12-22. The app's own tests (296 declared in 33 groups; every group passed that day) are not part of the checks a push runs, though they take seconds; a reminder at the end of a session is all there is. They build for the Mac only, so code that exists only on the iPad and iPhone is in none of them: the part that hears the Pencil, the share window, the save window, the silent-switch setting. And there is no saved comparison picture of the Mac app (there are four: three of the iPad, one of the iPhone). To close it: run the app's tests in the push checks when the app's code changed; build the unit tests for the iPad simulator too, or move what can be moved out of the iPad-only part; add one Mac picture. Serves the App Store launch: the store apps' code is held by tests nothing runs.",
+      "launch": true
+    },
+    {
+      "id": "pen-layout-setting-on-iphone",
+      "source": {
+        "file": "docs/design/the-apps.md",
+        "item": "⑤"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "useCase": "revise-with-no-network",
+      "feature": "native-shell",
+      "note": "Found 2026-12-22 by reading the code; not looked at on an iPhone. The info panel shows the setting \"The pens at the pencil's tip\" when the app says its platform is the iPad and iPhone one. No Apple Pencil works with an iPhone, so there the setting changes nothing. To close it: look at the info panel in the iPhone simulator; if the setting shows, have the app tell the page which of the two devices it is on, and show the setting on an iPad only, with a test. Serves the App Store launch: a store reader on an iPhone would see it.",
+      "launch": true
+    },
+    {
+      "id": "ipad-split-view-never-tried",
+      "source": {
+        "file": "docs/design/the-apps.md",
+        "item": "⑥"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "useCase": "revise-with-no-network",
+      "feature": "native-shell",
+      "note": "Found 2026-12-22. The iPad app does not ask for the whole screen, so iPadOS may show it beside another app in half the screen, or in a narrow strip over one. No test and no by-hand check tries either (searched the app's click-through tests and the by-hand list). To close it: try both in the iPad simulator, add what is found to the walk's checklist, and fix or record each fault. Serves the App Store launch: a store reader on an iPad can do this on the first day.",
+      "launch": true
+    },
+    {
+      "id": "team-number-in-tracked-files",
+      "source": {
+        "file": "docs/design/the-apps.md",
+        "item": "⑦"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "useCase": "revise-with-no-network",
+      "feature": "native-shell",
+      "note": "Found 2026-12-22. The App Store launch note says the Apple team's number is never written into the repo. Ten checked-in files hold it, among them the skill that is meant to hold every such number. The number is not a password (it is printed inside every signed app), but the owner's rule is that account and team numbers are read from saved settings and never written in a skill. Which is right is the owner's call: leave it and correct the launch note's sentence, or move it to saved settings and take it out of the files (the history would still hold it). Names no goal: it stops no upload, walk or page. It waits unless the owner asks."
+    },
+    {
+      "id": "older-app-records-are-stale",
+      "source": {
+        "file": "docs/design/the-apps.md",
+        "item": "⑧"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "useCase": "revise-with-no-network",
+      "feature": "native-shell",
+      "note": "Found 2026-12-22 by reading the older records about the apps against the code. Listed on the apps design page, not fixed: the first design note's opening (\"three things\", \"no screens of its own, and no data\"); \"the Mac and iPad app\" in that note, which leaves the iPhone out (the code map said the same and was corrected that day); the code map naming 13 of the app's 33 code files; the launch note's \"Sign-in is not built yet\", \"the Mac app is not archived yet\" and its wait on hifth.app's first upload; three records that tie the upload lock to a lawyer's answer or the permission emails, while the code that holds the lock reads the owner's choice of 2026-12-21 alone (which is meant to hold is the owner's, waiting-list row D19); and the by-hand list's opening line that nothing waits on the owner. To close it: correct each with a dated line, the code map first. Names no goal: no reader meets these. It waits."
     }
   ]
 }

@@ -43,6 +43,7 @@ export interface Catalog {
   readonly accountInviteLabel: string;
   readonly accountInviteRefused: string;
   readonly accountLeaves: string;
+  readonly accountLede: string;
   readonly accountOffline: string;
   readonly accountOptional: string;
   readonly accountSignIn: string;

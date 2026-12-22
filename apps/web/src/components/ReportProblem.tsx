@@ -11,8 +11,9 @@ import styles from "./ReportProblem.module.css";
  * the latest error is in it) and shows every line of it, says where it goes,
  * and offers two ways out that both leave the choice with the reader: open it
  * in their own mail app, where they still press send, or copy it. Copy shows
- * only where the page may use the clipboard; inside the apps it may not, and
- * the mail link is the way.
+ * only where the page has a clipboard. Inside the apps it has one (measured
+ * with the shell's probe in the Mac app and the iPad simulator, 2026-12-22),
+ * so Copy shows there too. A press on a real device is on the by-hand list.
  *
  * Nothing here reads the reader's notes, marks or pages; `problem-report.ts`
  * says what goes in, and both its test and this one check that made-up notes

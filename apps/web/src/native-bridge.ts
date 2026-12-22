@@ -14,10 +14,12 @@
  *  - `route`: every hash the app shows. The shell mirrors it into a native
  *    label and the window title, which is what screenshots and the native
  *    tests wait on — they cannot read the page's own URL bar, there is none.
- *  - `share`: the shell's own share sheet. Inside a custom-scheme origin the
- *    page is not a secure context, so `navigator.share` and the clipboard are
- *    both missing, and a share button that silently did nothing would be the
- *    first thing a tester pressed.
+ *  - `share`: the shell's own share sheet, so the sheet is the system's own on
+ *    each platform. The page inside the apps is a secure context, and
+ *    `navigator.share` and the clipboard are both there: measured with the
+ *    shell's probe in the Mac app and the iPad simulator on 2026-12-22. (This
+ *    comment used to say both were missing.) Whether the page's own share call
+ *    would open a sheet inside the web view was not tried.
  *  - `ask`: a question the page waits on (`askApp`, in ask-app.ts), for what only the app
  *    can do, such as Apple's sign-in sheet. The app always answers, through
  *    `window.__HIFTH_ANSWER__`, with the question's id; WebKit's own way of
