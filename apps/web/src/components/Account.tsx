@@ -99,7 +99,8 @@ export function Account({
   const [state, setState] = useState<AccountState | null>(null);
   const [kept, setKept] = useState(false);
   const [developer, setDeveloper] = useState<DeveloperState>("off");
-  const [copy, setCopy] = useState<CopyState>({ kind: "off" });
+  // Nothing is said about the marks until hifth.app has answered.
+  const [copy, setCopy] = useState<CopyState>({ kind: "off-unknown" });
   const [busy, setBusy] = useState(false);
   const [wantsCode, setWantsCode] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -120,13 +121,29 @@ export function Account({
     const now = await accountState(ask);
     const keeps = now === "off" ? false : await inviteKept(ask);
     const dev = now === "off" ? "off" : await developerState(ask);
-    // Where the page has no marks to send it offers no keeping, but a copy may still be there.
-    const held: CopyState = now !== "signed-in" ? { kind: "off" } : offersCopy ? await copyState(ask) : await copyHeld(ask);
     if (!shown.current) return;
     setState(now);
     setKept(keeps);
     setDeveloper(dev);
-    setCopy(held);
+    if (now !== "signed-in") {
+      setCopy({ kind: "off-unknown" });
+      return;
+    }
+    // The question about the copy goes to hifth.app and can be slow, so the section is drawn
+    // first: signing out and deleting the account never wait for it. Where the page has no
+    // marks to send it offers no keeping, but a copy may still be there.
+    const held = offersCopy ? await copyState(ask) : await copyHeld(ask);
+    if (!shown.current) return;
+    if (held.kind !== "signed-out") {
+      setCopy(held);
+      return;
+    }
+    // hifth.app no longer knows this sign-in, and the app has dropped it: ask the app again.
+    // That is not "no copy", so if the app still says signed in, nothing is claimed.
+    const again = await accountState(ask);
+    if (!shown.current) return;
+    setState(again);
+    setCopy({ kind: "off-unknown" });
   }, [ask, offersCopy]);
 
   useEffect(() => {
@@ -403,7 +420,7 @@ export function Account({
                 )}
               </div>
             )}
-            {offersCopy && copy.kind !== "off" && copy.kind !== "held-off" && copy.kind !== "off-unknown" && (
+            {offersCopy && (copy.kind === "none" || copy.kind === "kept" || copy.kind === "unknown") && (
               <div className={styles.copy}>
                 <p className={styles.body} id={copyLeaves}>
                   {t.accountCopyLeaves}

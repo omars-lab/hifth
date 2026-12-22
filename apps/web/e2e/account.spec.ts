@@ -29,10 +29,19 @@ async function openPanel(page: Page) {
 /**
  * `invite`: "none" never asks for a code; "kept" says the device keeps one;
  * "needed" refuses a sign-in until a code is sent with it, then keeps it.
+ * `keptBefore`: a time. Keeping a copy of the marks is switched off, and a copy
+ * kept at that time is still on hifth.app; the app says "off" to fetching and
+ * keeping, and still says whether a copy is there and takes it back.
  */
-function standInApp(page: Page, start: "off" | "signed-out" | "signed-in", invite: "none" | "kept" | "needed" = "none") {
-  return page.addInitScript(([first, code]) => {
+function standInApp(
+  page: Page,
+  start: "off" | "signed-out" | "signed-in",
+  invite: "none" | "kept" | "needed" = "none",
+  keptBefore: number | null = null,
+) {
+  return page.addInitScript(([first, code, before]) => {
     let state = first;
+    let copyKeptAt = before;
     let kept = code === "kept";
     let text: string | undefined;
     const asked: string[] = [];
@@ -51,6 +60,15 @@ function standInApp(page: Page, start: "off" | "signed-out" | "signed-in", invit
       },
       "sign-out": () => ((state = "signed-out"), { ok: true, value: "signed-out" }),
       "delete-account": () => ((state = "signed-out"), { ok: true, value: "deleted-cut" }),
+      ...(before === null
+        ? {}
+        : {
+            "marks-fetch": () => ({ ok: false, error: "off" }),
+            "marks-keep": () => ({ ok: false, error: "off" }),
+            "marks-held": () =>
+              copyKeptAt === null ? { ok: false, error: "no-copy" } : { ok: true, value: JSON.stringify({ savedAt: copyKeptAt }) },
+            "marks-drop": () => ((copyKeptAt = null), { ok: true, value: "dropped" }),
+          }),
     };
     Object.assign(window, {
       __HIFTH_NATIVE__: Object.freeze({ platform: "ios", publicBase: "https://example.test/hifth/" }),
@@ -70,7 +88,7 @@ function standInApp(page: Page, start: "off" | "signed-out" | "signed-in", invit
         },
       },
     });
-  }, [start, invite] as const);
+  }, [start, invite, keptBefore] as const);
 }
 
 test("a plain browser shows no account section", async ({ page }) => {
@@ -187,4 +205,41 @@ test("sign in, sign out, sign in again and delete the account after saying yes",
   await expect(sheet.getByRole("status")).toHaveText("حُذف حسابك، وأزالت Apple حِفظ من حسابك لديها.");
   await expect(sheet.getByRole("button", { name: SIGN_IN })).toBeVisible();
   expect((await asked()).filter((n) => n === "delete-account")).toHaveLength(1);
+});
+
+// Keeping a copy was switched off again after the reader kept one (found
+// 2026-12-22, docs/design/accounts-and-marks.md, question 1). The copy is still
+// on hifth.app. The section said it kept none of the reader's marks and drew no
+// way to delete the copy. In English, so the sentences read as the design page
+// quotes them.
+test("with keeping switched off again, a copy still on hifth.app is named and can be deleted, and keeping is not offered", async ({ page }) => {
+  await page.addInitScript(() => window.localStorage.setItem("hifth.lang.v1", "en"));
+  await standInApp(page, "signed-in", "none", Date.UTC(2026, 2, 11, 13));
+  await page.goto("/");
+  await expect(page.locator("svg[role='group']").first()).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: /About Hifth/ }).click();
+  const sheet = page.getByRole("dialog");
+  const section = sheet.locator("section", { has: page.getByRole("heading", { name: "Account", exact: true }) });
+  const keepsNone = section.getByText("It keeps none of your marks or notes.");
+  const drop = section.getByRole("button", { name: "Delete the copy on hifth.app" });
+
+  await expect(section.getByText("You are signed in on this device.")).toBeVisible();
+  await expect(section.getByText(/It also keeps a copy of your marks and notes, last kept /)).toBeVisible();
+  await expect(drop).toBeVisible();
+  await expect(keepsNone).toHaveCount(0);
+  await expect(section.getByRole("button", { name: "Keep a copy of my marks on hifth.app" })).toHaveCount(0);
+  // Signing out and deleting the account are still there beside it.
+  await expect(section.getByRole("button", { name: "Sign out on this device" })).toBeVisible();
+  await expect(section.getByRole("button", { name: "Delete my account" })).toBeVisible();
+
+  await drop.click();
+  const asked = () => page.evaluate(() => (window as unknown as { __standInAsked: string[] }).__standInAsked);
+  expect(await asked()).not.toContain("marks-drop");
+  await section.getByRole("button", { name: "Yes, delete the copy" }).click();
+  await expect(section.getByRole("status")).toHaveText("The copy on hifth.app is deleted. The marks on this device are not touched.");
+  await expect(keepsNone).toBeVisible();
+  await expect(drop).toHaveCount(0);
+  expect((await asked()).filter((n) => n === "marks-drop")).toHaveLength(1);
+  // The marks never went to the app: only questions with no text.
+  expect(await asked()).not.toContain("marks-keep");
 });

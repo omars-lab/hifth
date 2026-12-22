@@ -35,6 +35,10 @@ type Ask = typeof askApp;
  *  - "held-off": a copy is still on hifth.app; the section says when it was kept and offers to
  *    delete it, and nothing else. Pulling keeping back never hides a copy or the way to remove it.
  *  - "off-unknown": the app could not tell; nothing is claimed about the marks, nothing offered.
+ *
+ * Either way:
+ *  - "signed-out": hifth.app no longer knows this device's sign-in, and the app has dropped it.
+ *    That is not "no copy". The section asks the app again whether the reader is signed in.
  */
 export type CopyState =
   | { kind: "off" }
@@ -42,7 +46,8 @@ export type CopyState =
   | { kind: "kept"; savedAt: number }
   | { kind: "unknown" }
   | { kind: "held-off"; savedAt: number }
-  | { kind: "off-unknown" };
+  | { kind: "off-unknown" }
+  | { kind: "signed-out" };
 
 /** "busy": another device kept a copy three times while this one tried; try again. */
 export type KeepOutcome =
@@ -73,7 +78,8 @@ export async function copyHeld(ask: Ask = askApp): Promise<CopyState> {
     return savedAt === null ? { kind: "off-unknown" } : { kind: "held-off", savedAt };
   } catch (e) {
     const reason = why(e);
-    return reason === "no-copy" || reason === "signed-out" ? { kind: "off" } : { kind: "off-unknown" };
+    if (reason === "signed-out") return { kind: "signed-out" };
+    return reason === "no-copy" ? { kind: "off" } : { kind: "off-unknown" };
   }
 }
 
@@ -132,8 +138,9 @@ export async function copyState(ask: Ask = askApp): Promise<CopyState> {
     if (reason === "off") return copyHeld(ask);
     // hifth.app's own sign-in switch is off: it cannot be asked, so nothing is claimed.
     if (reason === "sign-in-off") return { kind: "off-unknown" };
-    // Signed out: the section offers sign-in instead, and says nothing of a copy.
-    if (reason === "not-in-app" || reason === "signed-out") return { kind: "off" };
+    if (reason === "signed-out") return { kind: "signed-out" };
+    // Not inside an app: there is no section at all.
+    if (reason === "not-in-app") return { kind: "off" };
     return { kind: "unknown" };
   }
 }

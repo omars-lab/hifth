@@ -164,6 +164,27 @@ test("delete my account deletes the copy too", async () => {
   assert.equal(rows("marks_copies").length, 1, "only the other reader's copy is left");
 });
 
+/*
+ * "Delete my account" promises that every device is signed out. The reader's other device finds
+ * out the next time its Account section is drawn: the app asks this address whether a copy is
+ * kept, and is told its sign-in is no longer known (accounts design page, question 3). The same
+ * must hold today, while the copy's table is not yet in the real database.
+ */
+for (const [when, database] of [
+  ["with the copy's table in the database", {}],
+  ["before the copy's table is in the database", { without: ["0004_marks_copies.sql"] }],
+]) {
+  test(`after delete my account on one device, the reader's other device is told its sign-in is no longer known (${when})`, async () => {
+    const { env } = setUp({}, database);
+    const phone = await signedIn(env);
+    const tablet = await signedIn(env);
+    assert.equal((await handleDeleteAccount(at("POST", phone, {}), env)).status, 200);
+    const read = await handleReadMarks(at("GET", tablet), env, { log: () => {} });
+    assert.equal(read.status, 401);
+    assert.deepEqual(await read.json(), { reason: "signed-out" });
+  });
+}
+
 test("with sign-in switched off, the marks address answers as if it was not there", async () => {
   const { env, rows } = setUp({ SIGN_IN: "off" });
   assert.equal((await handleReadMarks(at("GET", "s"), env)).status, 404);

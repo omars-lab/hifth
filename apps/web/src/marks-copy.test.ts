@@ -41,7 +41,8 @@ describe("what the section says about the copy", () => {
 
   it.each([
     [{ error: "no-copy" }, { kind: "none" }],
-    [{ error: "signed-out" }, { kind: "off" }],
+    // hifth.app no longer knows this sign-in. That is not "no copy": the section asks the app again.
+    [{ error: "signed-out" }, { kind: "signed-out" }],
     [{ error: "not-in-app" }, { kind: "off" }],
     // hifth.app's own sign-in switch is off: it cannot be asked, so nothing is claimed.
     [{ error: "sign-in-off" }, { kind: "off-unknown" }],
@@ -64,7 +65,7 @@ describe("what the section says about the copy while keeping is switched off", (
   it.each([
     [{ value: JSON.stringify({ savedAt: 7_000 }) }, { kind: "held-off", savedAt: 7_000 }],
     [{ error: "no-copy" }, { kind: "off" }],
-    [{ error: "signed-out" }, { kind: "off" }],
+    [{ error: "signed-out" }, { kind: "signed-out" }],
     [{ error: "offline" }, { kind: "off-unknown" }],
     [{ error: "sign-in-off" }, { kind: "off-unknown" }],
     [{ error: "unknown-question" }, { kind: "off-unknown" }],

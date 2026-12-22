@@ -39,6 +39,12 @@ function app(replies: Record<string, Reply | Reply[]>) {
 }
 
 const button = (name: string) => screen.findByRole("button", { name });
+/** Wait until the app was asked `name`, and the page has had a turn to draw the answer. */
+async function answered(fake: { names: () => string[] }, name: string) {
+  await waitFor(() => expect(fake.names()).toContain(name));
+  await new Promise((r) => setTimeout(r, 0));
+  await new Promise((r) => setTimeout(r, 0));
+}
 const press = async (name: string) => fireEvent.click(await button(name));
 
 /** Everywhere on the page a typed code could have been left behind. */
@@ -390,14 +396,73 @@ describe("the copy of the reader's marks on hifth.app (sign-in step 21c)", () =>
     it.each(["offline", "sign-in-off", "no-answer", "unknown-question"])(
       "when the app cannot tell (%s), nothing is claimed about the marks and nothing is offered",
       async (error) => {
-        render(<Account ask={copyApp({ "marks-fetch": { error: "off" }, "marks-held": { error } }).ask} marks={marksHere()} />);
+        const fake = copyApp({ "marks-fetch": { error: "off" }, "marks-held": { error } });
+        render(<Account ask={fake.ask} marks={marksHere()} />);
         expect(await screen.findByText(AR.accountSignedIn)).toBeTruthy();
         expect(await screen.findByText(AR.accountHeld)).toBeTruthy();
+        await answered(fake, "marks-held");
         expect(screen.queryByText(AR.accountHeldNoMarks)).toBeNull();
         expect(screen.queryByRole("button", { name: AR.accountCopyKeep })).toBeNull();
         expect(screen.queryByRole("button", { name: AR.accountCopyDrop })).toBeNull();
       },
     );
+  });
+
+  /*
+   * hifth.app no longer knows this device's sign-in (it ran out, or the account was deleted on
+   * another device). The app drops it and says "signed-out" to the copy question. That is not
+   * "no copy": the section may not say "You are signed in" and "keeps none" on the strength of it.
+   */
+  describe("when hifth.app no longer knows the sign-in", () => {
+    const expired = (more: Record<string, Reply | Reply[]>) =>
+      app({ account: [{ value: "signed-in" }, { value: "signed-out" }], "invite-kept": { value: "no" }, ...more });
+
+    it.each([
+      ["keeping is off", { "marks-fetch": { error: "off" }, "marks-held": { error: "signed-out" } }],
+      ["keeping is offered", { "marks-fetch": { error: "signed-out" } }],
+    ] as const)("%s: the section asks the app again and offers sign-in, and never says it keeps none", async (_, more) => {
+      const fake = expired(more);
+      const said: string[] = [];
+      const seen = new MutationObserver(() => {
+        if (screen.queryByText(AR.accountHeldNoMarks)) said.push("keeps none");
+      });
+      seen.observe(document.body, { childList: true, subtree: true, characterData: true });
+      render(<Account ask={fake.ask} marks={marksHere()} />);
+      expect(await button(AR.accountSignIn)).toBeTruthy();
+      seen.disconnect();
+      expect(screen.queryByText(AR.accountSignedIn)).toBeNull();
+      expect(said).toEqual([]);
+      expect(fake.names().filter((n) => n === "account")).toHaveLength(2);
+    });
+
+    it("if the app still says signed in, nothing is claimed about the marks and nothing is offered", async () => {
+      const fake = copyApp({ "marks-fetch": { error: "off" }, "marks-held": { error: "signed-out" } });
+      render(<Account ask={fake.ask} marks={marksHere()} />);
+      expect(await screen.findByText(AR.accountSignedIn)).toBeTruthy();
+      await waitFor(() => expect(fake.names().filter((n) => n === "account")).toHaveLength(2));
+      await new Promise((r) => setTimeout(r, 0));
+      expect(screen.queryByText(AR.accountHeldNoMarks)).toBeNull();
+      expect(screen.queryByRole("button", { name: AR.accountCopyKeep })).toBeNull();
+      expect(screen.queryByRole("button", { name: AR.accountCopyDrop })).toBeNull();
+    });
+  });
+
+  /*
+   * The question about the copy goes to hifth.app and can be slow. Signing out and deleting the
+   * account do not wait for it, and nothing is said about the marks until it answers.
+   */
+  it("while hifth.app is still being asked about the copy, sign-out and delete are already there", async () => {
+    const day = Date.UTC(2026, 10, 18, 12);
+    const fake = copyApp({ "marks-fetch": { error: "off" }, "marks-held": { hold: true } });
+    render(<Account ask={fake.ask} marks={marksHere()} />);
+    expect(await button(AR.accountSignOut)).toBeTruthy();
+    expect(screen.getByRole("button", { name: AR.accountDelete })).toBeTruthy();
+    await waitFor(() => expect(fake.names()).toContain("marks-held"));
+    expect(screen.queryByText(AR.accountHeldNoMarks)).toBeNull();
+    expect(screen.queryByRole("button", { name: AR.accountCopyKeep })).toBeNull();
+    fake.release(JSON.stringify({ savedAt: day }));
+    expect(await screen.findByText(AR.accountCopyKept(day))).toBeTruthy();
+    expect(screen.getByRole("button", { name: AR.accountCopyDrop })).toBeTruthy();
   });
 
   it("draws no copy button where the page has no marks to send", async () => {
