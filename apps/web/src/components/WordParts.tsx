@@ -16,6 +16,7 @@ import { loadLetterShard, loadMarkShard, loadWordShard } from "../assets";
 import { useT } from "../i18n";
 import type { WordRect } from "./PageStage";
 import styles from "./WordParts.module.css";
+import { useScrollMore } from "./useScrollMore";
 
 /** One word as the row of parts draws it: its box on the page, and its signs in reading order. */
 export interface WordPartsData {
@@ -330,6 +331,13 @@ export function WordParts({
   }, [data, docked, open]);
 
   const placed = docked ? dockTop !== undefined : at !== null;
+  // Docked, each row scrolls sideways; a row with more to show says on which side, and fades there.
+  useScrollMore(
+    boxRef,
+    `.${styles.row}, .${styles.rules}`,
+    docked && placed,
+    `${ask}:${open}:${mode}:${label}:${data.signs.length}:${data.letters.length}`,
+  );
   useEffect(() => {
     if (placed) boxRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
   }, [placed, open]);
@@ -480,8 +488,8 @@ export function WordParts({
     if (kind === "letter")
       return (
         <div className={styles.row} data-letters={letters.length}>
-          {letters.length > 1 &&
-            letters.map((_, i) => letterButton(i, () => answer({ what: "letter", letter: i }, t.wordPartsLetter(i + 1))))}
+          {/* First, like "The whole word" in the row of signs: the choice for a reader who cannot
+              name the letter is whole even when the row is too long for a docked question. */}
           <button
             type="button"
             className={styles.rule}
@@ -491,6 +499,8 @@ export function WordParts({
           >
             {t.mistakeAnyLetter}
           </button>
+          {letters.length > 1 &&
+            letters.map((_, i) => letterButton(i, () => answer({ what: "letter", letter: i }, t.wordPartsLetter(i + 1))))}
         </div>
       );
     return (

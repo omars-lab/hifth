@@ -1,5 +1,6 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { COACH_STORAGE_KEY } from "../src/coach";
+import { ayahTarget } from "./ayah";
 import { fakePlayer } from "./player";
 import { ROOTS, ROOTS_OFF } from "./roots-in-build";
 
@@ -146,6 +147,41 @@ test.describe("Hifth · on an iPad", () => {
     await expect(bar).toContainText("اضغط قرب علامة تشكيل لتكتب عليها ملاحظة");
     await page.keyboard.press("Escape");
     await expect(page.getByText("المس آية على الصفحة لتحديدها")).toBeVisible();
+  });
+
+  // Found while taking pictures for the marks design page (2026-12-21): on its
+  // side, a word in the middle of the page has no room for the Mistake pen's
+  // question under or over it, so the question becomes a strip under the page
+  // whose rows scroll sideways. A five-letter word's row ran off the strip's
+  // edge and its last button read "sure which", with nothing to say there was
+  // more. Now the choice for a reader who cannot name the letter comes first,
+  // whole, and a row with more to scroll to fades on that side.
+  test("on its side, the Mistake pen's question cuts no \"not sure which\" button, and a row with more to show says on which side", async ({ page }) => {
+    await page.setViewportSize(LANDSCAPE);
+    await page.goto("/#/hafs-kfqc/p7?tool=mistake");
+    await shown(page, 7);
+    const at = await ayahTarget(page, "#verse-46");
+    await page.mouse.click(at.x, at.y);
+    const ask = page.locator('[role="dialog"][data-docked]');
+    await expect(ask).toBeVisible();
+    const letters = ask.locator("[data-letters]");
+    // The premise: this word's letters do not fit the strip. If they ever do, pick a longer word.
+    expect(await letters.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeGreaterThan(1);
+
+    const box = (await ask.boundingBox())!;
+    const unsure = (await ask.locator('[data-part="letter-any"]').boundingBox())!;
+    expect(unsure.x, "the button's left edge is inside the question").toBeGreaterThanOrEqual(box.x);
+    expect(unsure.x + unsure.width, "and so is its right edge").toBeLessThanOrEqual(box.x + box.width);
+
+    // The letters run right to left like the word, so what is hidden is on the left. The rules
+    // follow the app's language: Arabic here, so theirs is on the left too (in English, the right).
+    await expect(letters).toHaveAttribute("data-more", "left");
+    const rules = ask.locator('[data-part="rule"]').first().locator("xpath=..");
+    expect(await rules.evaluate((el) => getComputedStyle(el).direction)).toBe("rtl");
+    await expect(rules).toHaveAttribute("data-more", "left");
+    // Scrolled to its far end, the row says the other side.
+    await letters.evaluate((el) => el.scrollTo({ left: -el.scrollWidth }));
+    await expect(letters).toHaveAttribute("data-more", "right");
   });
 
   // Found in the iPad app held sideways (2026-10-08): each page of the open

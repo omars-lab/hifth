@@ -96,6 +96,20 @@
   flex: none;
 }
 
+/* A row with more to scroll to fades on that side, so a card cut by the edge reads as
+   "there is more" and not as a broken button (useScrollMore writes data-more). */
+.docked [data-more="left"] {
+  mask-image: linear-gradient(to right, transparent, #000 44px);
+}
+
+.docked [data-more="right"] {
+  mask-image: linear-gradient(to left, transparent, #000 44px);
+}
+
+.docked [data-more="both"] {
+  mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent);
+}
+
 @keyframes rise {
   from {
     transform: translateY(100%);
