@@ -7,6 +7,7 @@ import { applyFieldToDocument, fieldFromHash } from "./field";
 import { LangProvider, loadStrings } from "./i18n";
 import { applyLangToDocument, detectLang } from "./lang";
 import { installInputTiming } from "./input-timing";
+import { refreshPacks } from "./packs";
 import { initPwa } from "./pwa";
 import "./styles/global.css";
 // Global for the same reason: it dresses `:root`, which React does not render.
@@ -73,6 +74,9 @@ void loadStrings(lang).then(() => {
     </StrictMode>,
   );
   initPwa();
+  // A juz kept for offline use is brought up to this version's data files, once per version
+  // (packs.ts says why). Two seconds in, so the first page has had its turn at the network.
+  setTimeout(() => void refreshPacks(), 2_000);
 });
 
 /*
