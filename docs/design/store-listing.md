@@ -68,14 +68,23 @@ check, listed after it, so the notes cannot drift from the app.
 > It shows the reader the whole report first (the app's version, the device, recent errors,
 > never their notes or marks), and only then opens their own mail app to send it.
 >
-> The app asks nothing of the internet. Every page, and everything a page needs, is inside the
-> app, so it works the same with no connection.
+> The app makes one request to the internet. Each time it opens, it reads one small public file
+> from hifth.app. The file says the lowest version still supported, any notice to show, and
+> whether to switch off the Apple Pencil gestures or links from other apps. The request carries
+> nothing about the reader or the device. With no connection the app carries on as before: every
+> page, and everything a page needs, is inside the app.
 >
 > The app has no account, no ads, no tracking and no analytics. Nothing the reader writes leaves
 > the device.
 
 *The account sentence changes when sign-in ships (item ㉖ on the launch page): it then names
-the test account for the reviewer.*
+the test account for the reviewer. The listing check refuses "no account" in these boxes from
+the day the apps' privacy file lists what an account keeps.*
+
+*Corrected 2026-12-22: the notes said the app asks nothing of the internet. A store build reads
+the launch file each time it opens, so the notes now say that. The description's line "Hear a
+verse recited" is gone, in English and Arabic: the store build leaves the recitation out. The
+listing check now refuses both sentences.*
 
 ## What holds each claim
 
@@ -86,7 +95,7 @@ the test account for the reviewer.*
 | Answers the Apple Pencil | The shell hands double-tap and squeeze to the page (`native/Hifth/Web/Pencil.swift`), held by `native/HifthTests/PencilTests.swift`. |
 | Other apps can open it and get an answer | The `hifth` link scheme in `native/Hifth/Resources/Info-iOS.plist` and the actions in `native/Hifth/Route/XCallback.swift`, held by `XCallbackTests.swift`, `ShellCallbackTests.swift` and `RouteTests.swift`. |
 | Saves through the system's save window | `native/Hifth/Web/Downloads.swift`, held by `DownloadTests.swift`. |
-| The app asks nothing of the internet | The store build leaves the recitation out (launch item ⑥): `make app-web FLAVOUR=public` builds without it, and the copy into the app refuses any file holding the recitation server's address (`native/Makefile.native`, tested by `scripts/native-golden-public.test.mjs`). With the switch off, no listen control, play setting or recitation credit shows (`apps/web/src/no-recitation.test.tsx`). The website still streams it (item ㊻). |
+| One request at each launch, and nothing while reading | The launch check (launch item ㉑) reads one public file from hifth.app with no cookies and nothing about the reader; every failure means carry on as before (`native/Hifth/App/AppStatus.swift`, held by its own tests). The store build leaves the recitation out (launch item ⑥): `make app-web FLAVOUR=public` builds without it, and the copy into the app refuses any file holding the recitation server's address (`native/Makefile.native`, tested by `scripts/native-golden-public.test.mjs`). With the switch off, no listen control, play setting or recitation credit shows (`apps/web/src/no-recitation.test.tsx`). The website still streams it (item ㊻). |
 | The store fields fit Apple's limits; the name, category, privacy and export answers agree with the app | `make app-store-listing` (`.claude/skills/understanding-processes/scripts/check-store-listing.mjs`), held by its test, which breaks one thing at a time in a made-up copy of this page. |
 | No account, no ads, no tracking, no analytics | The privacy file says the app tracks nobody and collects nothing, and the store build's release check refuses one that says otherwise (launch page item ⑦). |
 | The marks stay on the device | No code sends them, and the problem report leaves them out: a test writes made-up notes and marks to storage and checks the report has none of them (`apps/web/src/problem-report.test.ts`). |
@@ -152,7 +161,6 @@ What you can do:
 - Tap a verse to see the verses that look like it, and turn straight to any of them.
 - Mark your own slips by writing on the page with your finger or an Apple Pencil. On an iPad, double-tap or squeeze the pencil to change tools.
 - Keep bookmarks, and save them as a file to take with you.
-- Hear a verse recited. This is the one thing that needs a connection.
 - Open a verse from another app or from Shortcuts with a link.
 - Use the buttons in English or Arabic. The app follows your device, and one switch changes it.
 
@@ -165,8 +173,11 @@ No account, no ads, no tracking. Nothing you write leaves your device.
 
 Apple shows the store page in the reader's language, so each box above has an Arabic twin. This
 is a first draft, written from the English boxes with the app's own Arabic words (العلامات for
-bookmarks, استمع for listen, احفظ في ملف for saving to a file). **A native reader reads it
+bookmarks, احفظ في ملف for saving to a file). **A native reader reads it
 before it goes in** (the owner's, on the waiting list). The same check holds it to Apple's limits.
+One thing for that reader to settle (2026-12-22): the Arabic keywords keep one word for reciting,
+though the store build plays no recitation. It may name what the reader does, not a sound the app
+plays; if it reads as a promise of sound, it goes.
 
 - **The name stays "Hifth"**, the word under the icon, since the app has no Arabic name under
   its icon. The app's own Arabic calls it حفظ ("ثبّت حفظ ليعمل دون إنترنت"). Writing حفظ on the
@@ -206,7 +217,6 @@ Hifth
 - المس آية لترى الآيات التي تشبهها، وانتقل إلى أيٍّ منها مباشرة.
 - علّم زلّاتك بالكتابة على الصفحة بإصبعك أو بقلم Apple Pencil. وعلى iPad، انقر القلم مرتين أو اضغط عليه لتغيير الأداة.
 - ضع العلامات، واحفظها في ملف تأخذه معك.
-- استمع إلى تلاوة آية. هذا وحده يحتاج إلى اتصال.
 - افتح آية من تطبيق آخر أو من الاختصارات برابط.
 - استخدم الأزرار بالعربية أو الإنجليزية. يتبع التطبيق لغة جهازك، ويغيّرها مفتاح واحد.
 

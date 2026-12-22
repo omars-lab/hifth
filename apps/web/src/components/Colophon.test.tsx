@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/preact";
 import { describe, expect, it, vi } from "vitest";
 import { Colophon } from "./Colophon";
 import { LangProvider, stringsFor } from "../i18n";
-import { SOURCE_COPY, SOURCE_HOME, SOURCE_REPO, isCommit, sourceUrl, urlFor } from "../provenance";
+import { DESIGN_SITE, SOURCE_COPY, SOURCE_HOME, SOURCE_REPO, isCommit, sourceUrl, urlFor } from "../provenance";
 import { CARD_EDGE_KEY } from "../card-edge";
 import { LOOKALIKE_COMPARE_KEY } from "../lookalike-compare";
 import { PASSAGE_ROWS_KEY } from "../passage-rows";
@@ -48,24 +48,27 @@ describe("Colophon", () => {
     expect(link.getAttribute("href")).toContain(SOURCE_REPO);
   });
 
-  it("links the designs and decisions the site serves beside the app", () => {
+  it("links the designs and decisions on the design pages' own site", () => {
     render(<Colophon open onClose={() => {}} fisheye onToggleFisheye={() => {}} />);
-    // Relative: the build stages docs/ next to the app, so the link holds on
-    // any host the app is served from and needs no knowledge of which.
+    // The design pages have had their own site since 2026-12-09. The link was relative
+    // ("./docs/") from the days the pages rode beside the app, and on hifth.app, which
+    // serves no copy of them, it pointed at a page that does not exist (2026-12-22: the link read in the live site's
+    // script, and that address answered "not found").
     const link = screen.getByRole("link", { name: /التصاميم والقرارات/ });
-    expect(link).toHaveAttribute("href", "./docs/");
+    expect(link).toHaveAttribute("href", DESIGN_SITE);
+    expect(DESIGN_SITE).toBe("https://design.hifth.app/docs/");
   });
 
-  it("inside the app, links the designs on the public site, since the app carries no copy", () => {
-    // In the app the page is served from inside the bundle, which holds no docs/,
-    // and the app only hands web addresses to the browser. A relative link there
-    // went nowhere: Apple's reviewer would tap it and nothing would happen.
+  it("inside the app, the designs link is the same address, whatever site the app shares links on", () => {
+    // In the app the page is served from inside the bundle, which holds no docs/, and the
+    // app only hands web addresses to the browser. The link once leaned on the address the
+    // app shares verses on; that is the reader on hifth.app now, which has no design pages.
     const shelled = window as Window & { __HIFTH_NATIVE__?: unknown };
-    shelled.__HIFTH_NATIVE__ = { platform: "ios", publicBase: "https://example.org/hifth/" };
+    shelled.__HIFTH_NATIVE__ = { platform: "ios", publicBase: "https://example.org/read/" };
     try {
       render(<Colophon open onClose={() => {}} fisheye onToggleFisheye={() => {}} />);
       const link = screen.getByRole("link", { name: /التصاميم والقرارات/ });
-      expect(link).toHaveAttribute("href", "https://example.org/hifth/docs/");
+      expect(link).toHaveAttribute("href", DESIGN_SITE);
     } finally {
       delete shelled.__HIFTH_NATIVE__;
     }

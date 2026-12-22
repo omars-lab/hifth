@@ -147,6 +147,42 @@ export function check(page) {
     if (!button || !fields["review-notes"].includes(button)) problems.push("review-notes: does not name the report button by the app's own words");
   }
 
+  // What the listing says must be what the store build does (found 2026-12-22 by the apps
+  // design page). These catch the honest slip of a sentence that outlived the build; they read
+  // the English boxes by a few plain phrases, and the Arabic description by its shape.
+  const said = (key, pattern) => pattern.test(fields[key] ?? "");
+  // The store build is made without the recitation (native/Makefile.native passes
+  // VITE_NO_RECITATION=1), so no box a reader sees may offer it.
+  if (/VITE_NO_RECITATION=1/.test(read("native/Makefile.native"))) {
+    for (const key of ["promotional-text", "description"]) {
+      if (said(key, /\brecit(e|ed|es|ing|ation)\b|\bhear a verse\b/i)) problems.push(`${key}: offers the recitation, which the store build leaves out`);
+    }
+  }
+  // A store build reads one public file from hifth.app each time it opens
+  // (native/Hifth/App/AppStatus.swift), so no box may say it asks nothing of the internet.
+  if (read("native/Hifth/App/AppStatus.swift").includes("app-status.json")) {
+    for (const key of ["review-notes", "promotional-text", "description"]) {
+      if (said(key, /nothing (of|from) the internet/i)) {
+        problems.push(`${key}: says the app asks nothing of the internet, but a store build reads the launch file each time it opens`);
+      }
+    }
+  }
+  // "No account" is true while the apps' privacy file lists nothing collected. The release
+  // check refuses to switch sign-in on until that file lists what an account keeps
+  // (.claude/skills/deploy-site/scripts/shipped.mjs); from that day these boxes must change too.
+  const privacyFile = read("native/Hifth/Resources/PrivacyInfo.xcprivacy");
+  if (privacyFile && plistValue(privacyFile, "NSPrivacyCollectedDataTypes") !== "<array/>") {
+    for (const key of ["review-notes", "promotional-text", "description"]) {
+      if (said(key, /\bno accounts?\b/i)) problems.push(`${key}: says there is no account, but the apps' privacy file lists what an account keeps`);
+    }
+  }
+  // The Arabic description says the same things in the same order, so a line taken out of one
+  // and left in the other shows as a different count.
+  const listLines = (key) => (fields[key] ?? "").split("\n").filter((line) => line.startsWith("- ")).length;
+  if (fields.description && fields["description-ar"] && listLines("description-ar") !== listLines("description")) {
+    problems.push(`description-ar: ${listLines("description-ar")} list lines, the English description has ${listLines("description")}`);
+  }
+
   return { lines, problems };
 }
 

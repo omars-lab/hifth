@@ -257,6 +257,8 @@ h4 { font-size: 0.95rem; margin: 14px 0 4px; }
 p { margin: 8px 0; }
 code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, monospace; background: ${C.sunk}; padding: 1px 4px; border-radius: 4px; }
 code.url { word-break: break-all; }
+/* A long example with no place to break must not widen the page on a phone. */
+td code { overflow-wrap: anywhere; }
 .path code { font-size: 1.05rem; background: ${C.accentTint}; color: ${C.accentStrong}; }
 .faint { color: ${C.inkFaint}; font-size: 0.9em; }
 .req { color: ${C.red}; font-size: 0.8em; }

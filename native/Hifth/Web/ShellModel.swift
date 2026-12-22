@@ -13,8 +13,11 @@ import AppKit
 /// one that arrived early. Both platforms' views are thin wrappers around this.
 @Observable
 final class ShellModel {
-    /// The public site, for links the reader shares out of the shell.
-    static let publicBase = "https://blog.bytesofpurpose.com/hifth/"
+    /// The public site, for links the reader shares out of the shell: the reader on hifth.app,
+    /// which is also the one site whose links the apps open (`Route.siteHost`), so a link shared
+    /// from one reader's app opens the next reader's app. The link contract carries the same
+    /// address (`x-public-site`), and a test holds the two together.
+    static let publicBase = "https://hifth.app/read/"
     static let subsystem = "com.bytesofpurpose.hifth"
 
     /// The hash the page is showing, mirrored for the window title, the

@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-22. Running the command again writes over it.*
 
-262 open tasks: 14 now, 182 next, 66 later. 107 name a use case, 13 name only a part of the product, 142 are tied to nothing yet.
+260 open tasks: 14 now, 180 next, 66 later. 105 name a use case, 13 name only a part of the product, 142 are tied to nothing yet.
 
-155 of 262 open tasks name nobody they are for.
+155 of 260 open tasks name nobody they are for.
 
 ## Now
 
@@ -289,8 +289,6 @@ Regenerate the mutashabihat shards and know the output is the same as anyone els
 Open it in a masjid basement, on a plane, a week after I last used it, and have it just work.
 
 - **design-page-apps**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
-- **apps-hand-out-old-site-links**: Found 2026-12-22.
-- **store-listing-draft-stale-sentences**: Found 2026-12-22.
 - **swift-tests-not-in-push-checks**: Found 2026-12-22.
 - **pen-layout-setting-on-iphone**: Found 2026-12-22 by reading the code; not looked at on an iPhone.
 - **ipad-split-view-never-tried**: Found 2026-12-22.

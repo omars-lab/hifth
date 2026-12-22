@@ -71,11 +71,11 @@ Backlog row `design-page-revision-record`. Written 2026-12-22 ([the page](record
 
 ### ⑨ The iPad, iPhone and Mac apps · **done**
 
-**It answers on the design site since 2026-12-22:** [the page](the-apps.md). No reader has an app, so the four pictures are the apps on this laptop holding the public build; the iPad and iPhone are simulators. It found eight gaps, one fixed the same day. Backlog row `design-page-apps`.
+**It answers on the design site since 2026-12-22:** [the page](the-apps.md). No reader has an app, so the four pictures are the apps on this laptop holding the public build; the iPad and iPhone are simulators. It found eight gaps, three fixed the same day. Backlog row `design-page-apps`.
 
-### ⑩ Links and sharing · **open**
+### ⑩ Links and sharing · **done**
 
-**Written 2026-12-22:** [the page](links-and-sharing.md). One picture is the live website, whose share sheet still offers roots; six are that day's code. It found four gaps, each a backlog row of its own on that page. It stays open until the page answers on the design site. Backlog row `design-page-links`.
+**It answers on the design site since 2026-12-22:** [the page](links-and-sharing.md). One picture is the live website, whose share sheet still offers roots; six are that day's code. It found four gaps, each a backlog row of its own on that page. Backlog row `design-page-links`. It was the last of the ten.
 
 ## What is this not settling?
 

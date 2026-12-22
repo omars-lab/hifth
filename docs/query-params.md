@@ -88,7 +88,7 @@ Each of these is run through the app's own link reader on every commit, so the
 middle column is what the app actually does, not what we hope it does. *opens*
 means the app opens it and writes the same address back; *opens as* shows the
 address it settles on; *refuses* means it opens on its own default view instead.
-Put any of them after `https://blog.bytesofpurpose.com/hifth/` (the live app)
+Put any of them after `https://hifth.app/read/` (the live app)
 or `http://localhost:5173/` (a laptop running it).
 
 | Link | The app | What you see |

@@ -251,7 +251,7 @@ final class SmokeTests: XCTestCase {
         wait(for: [written], timeout: 20)
         let answer = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: current)) as? [String: Any])
         XCTAssertEqual(answer["route"] as? String, "/hafs-kfqc/p7")
-        XCTAssertEqual(answer["url"] as? String, "https://blog.bytesofpurpose.com/hifth/#/hafs-kfqc/p7")
+        XCTAssertEqual(answer["url"] as? String, "https://hifth.app/read/#/hafs-kfqc/p7")
         XCTAssertEqual(app.state, .runningForeground)
     }
 

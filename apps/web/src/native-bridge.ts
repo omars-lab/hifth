@@ -42,7 +42,7 @@
 
 export interface NativeInfo {
   readonly platform: "ios" | "macos";
-  /** The public site's base, e.g. `https://blog.bytesofpurpose.com/hifth/`. */
+  /** The public site's base, e.g. `https://hifth.app/read/`. */
   readonly publicBase: string;
   /**
    * The app's version and build, e.g. `0.1.0 (1)`, for the reader's problem
