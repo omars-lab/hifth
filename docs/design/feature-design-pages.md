@@ -71,7 +71,7 @@ Backlog row `design-page-revision-record`. Written 2026-12-22 ([the page](record
 
 ### ⑨ The iPad, iPhone and Mac apps · **done**
 
-**It answers on the design site since 2026-12-22:** [the page](the-apps.md). No reader has an app, so the four pictures are the apps on this laptop holding the public build; the iPad and iPhone are simulators. It found eight gaps, one fixed the same day. Backlog row `design-page-apps`.
+**It answers on the design site since 2026-12-22:** [the page](the-apps.md). No reader has an app, so the four pictures are the apps on this laptop holding the public build; the iPad and iPhone are simulators. It found eight gaps, three fixed the same day. Backlog row `design-page-apps`.
 
 ### ⑩ Links and sharing · **done**
 

@@ -154,7 +154,7 @@ The link contract lists all of it: 6 forms, 34 worked examples, 9 error codes an
 
 ![A form titled "Build a link": what to open, which mus'haf, how to show it, who to tell; under it three links and a line saying what the app will do.](links-and-sharing/builder.jpg)
 
-*The link builder on the contract's page. Its "site link" still starts with the old website's address (see "Already on other pages").*
+*The link builder on the contract's page. Its "site link" starts with the reader on hifth.app (picture retaken later on 2026-12-22, after the address moved; see "Already on other pages").*
 
 A launch file on hifth.app can switch links from other apps off for one version, if one turns out to be harmful ([the apps page](the-apps.md)).
 
@@ -224,6 +224,7 @@ The check on link keys proves the link reader accepts each key; it does not prov
 ### Already on other pages
 
 - **A link shared from the apps is built on the old website's address**, and the apps open only hifth.app links ([the apps page](the-apps.md), question ②). Seen today in a browser: such a link opens the old site on the right verse, with the "Hifth has moved" card over it. The receiver's app would not open. The link builder and the contract write the same old address, and the contract does not mention hifth.app links at all. They change together, before the first store upload.
+  **Fixed later on 2026-12-22.** The apps, the link builder and the contract now build website links on the reader at hifth.app, which is the one site whose links the apps open. A test holds the app's address to one the app itself opens, and another holds the contract to the app. Run: the apps' own tests on this laptop, and one test in an iPad simulator; not on a device (by-hand check 36). Two links of the new shape, one carrying a hop, opened the right verse on the live hifth.app in a test browser. A link shared before today still lands on the old site under the "moved" card. The contract still does not list hifth.app links as a way to open the app.
 
 ![The old website on a phone: the verse chosen, and over the page a card saying "Hifth has moved to hifth.app" with a button to carry bookmarks and notes across.](links-and-sharing/moved-card.jpg)
 
@@ -238,7 +239,7 @@ Read on 2026-12-22, by a helper and then checked. Two have pages of their own.
 
 | Note | Linked? | Why |
 | --- | --- | --- |
-| [The link contract's page](app-url-scheme.html) | yes | rebuilt from the contract and held to it by a test. It writes the old site address |
+| [The link contract's page](app-url-scheme.html) | yes | rebuilt from the contract and held to it by a test. Its site links start with the reader on hifth.app since 2026-12-22 |
 | [The three shapes of the share sheet](share-sheet-options.html) | yes | it runs the real app three times. Its words still name roots as a choice |
 | The first link note | no | it opens with "Nothing here is built yet"; five link forms were built. It names a key and a check that were never made under those names |
 | The note on mus'haf names and the builder | no | it says the apps refuse a plain link that names a mus'haf they do not have. They open the place in the one they have |

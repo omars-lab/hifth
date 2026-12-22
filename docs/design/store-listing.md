@@ -173,7 +173,7 @@ No account, no ads, no tracking. Nothing you write leaves your device.
 
 Apple shows the store page in the reader's language, so each box above has an Arabic twin. This
 is a first draft, written from the English boxes with the app's own Arabic words (العلامات for
-bookmarks, استمع for listen, احفظ في ملف for saving to a file). **A native reader reads it
+bookmarks, احفظ في ملف for saving to a file). **A native reader reads it
 before it goes in** (the owner's, on the waiting list). The same check holds it to Apple's limits.
 
 - **The name stays "Hifth"**, the word under the icon, since the app has no Arabic name under

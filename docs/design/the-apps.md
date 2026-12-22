@@ -9,7 +9,7 @@
 > **No reader has an app today.** No build has ever been uploaded to Apple. The website is the only Hifth a reader can open. Everything below is the apps as built and run on this laptop.
 > **What an app adds to the website:** the Apple Pencil's double-tap and squeeze on an iPad, a Page menu on a Mac, links from other apps, the system's own share and save windows, and a way to answer a bad version without a new one.
 > **What a store app would leave out today:** the recitation, the tajweed colours, the "same root" panel, and the commentary shown in the private demo.
-> **What this page found:** eight gaps, each on the backlog. One would have stopped an upload and is fixed: the file that tells Apple what the app uses left out one thing it uses. One a reader would meet: a verse shared from the app carries the old website's address.
+> **What this page found:** eight gaps, each on the backlog. One would have stopped an upload and is fixed: the file that tells Apple what the app uses left out one thing it uses. One a reader would meet is fixed too (2026-12-22): a verse shared from the app carried the old website's address. Three of the eight are fixed.
 
 ```mermaid
 flowchart TD
@@ -221,7 +221,9 @@ The by-hand list has 21 items about the apps, by a researcher's count that was n
 
 Each app carries a small file that tells Apple what the app uses and collects. [Apple asks](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api) that it name each of a short list of system features the app uses, with a reason, and does not accept an upload that leaves one out. The file listed none. But the code that remembers a closed notice keeps it in the app's saved settings, which is on Apple's list. That code arrived the day after the file. **Fixed 2026-12-22:** the file lists it, with Apple's reason for an app's own settings. A test now reads the app's code for each of the five features and fails when one is used and not listed; it was seen failing first. Apple's page names iPhone and iPad; whether the rule reaches the Mac was not found there, and listing it does no harm. Backlog row `privacy-file-leaves-out-saved-settings`.
 
-### ② A verse shared from the apps carries the old website's address · **open**
+### ② A verse shared from the apps carries the old website's address · **fixed**
+
+**Fixed 2026-12-22.** The website link the apps hand out, and the address in an answer to another app, now start with the reader on hifth.app, the one site whose links the apps open. The link builder and the link contract changed with it. Two tests, seen failing first: a link the app shares must be one the app itself opens, and the contract must name the app's address. The info panel's link to the design pages now opens the design pages' own site. That link had a second fault, found on the way: in a browser on hifth.app it opened a page that does not exist (read in the live site's script that day). The fix reaches hifth.app with the next upload. Run: the apps' own tests on this laptop and one test in an iPad simulator; not on a device.
 
 The apps hand out two links for a verse: the app's own, and a website link. The website link is built on the address the web app lived at before hifth.app (seen in both apps on 2026-12-22). That address still answers. But of website links, the apps open only hifth.app ones, so a link one reader shares from the app cannot open the app for the next. The link to the design pages inside the info panel points at the old copy too. The move to hifth.app is decided; no record says when the apps' links follow. To answer it: change the address in the app, the page and the link contract together, with their tests. Backlog row `apps-hand-out-old-site-links`.
 

@@ -12,13 +12,15 @@
  * With --live, two more, read-only, from the public sites as a reader has them
  * (a plain page load each; nothing is pressed on the old site, and nothing is sent):
  *   share-today.jpg        the same share sheet on the live reader at hifth.app
- *   moved-card.jpg         an old-address link, as the Apple apps still hand out
+ *   moved-card.jpg         an old-address link, as the Apple apps handed out until 2026-12-22
  *
  * The copy must be outside the repo, so the browser tests' own build is never
  * touched. A plain build is what hifth.app serves:
  *
  *   cp -R apps/web/dist /tmp/hifth-site      (after `make build`)
  *   node scripts/shoot-links.mjs --dist /tmp/hifth-site [--live]
+ *
+ * To retake one picture, write them all to a scratch folder with --out and copy the one over.
  *
  * The pictures are of a test browser (Chromium) at a phone's width, not of a
  * phone. They show the public build only: no held text. Look at each one before
@@ -49,7 +51,7 @@ const OUT = values.out ? resolve(values.out) : join(ROOT, "docs/design/links-and
 mkdirSync(OUT, { recursive: true });
 
 const LIVE = "https://hifth.app/read/";
-/** The address the Apple apps still build their website links on (native/Hifth/Web/ShellModel.swift). */
+/** The web app's address before hifth.app. Links shared before 2026-12-22 start with it and still land there. */
 const OLD = "https://blog.bytesofpurpose.com/hifth/";
 const PHONE = { width: 390, height: 844 };
 
@@ -67,7 +69,7 @@ async function open(address, viewport = PHONE) {
 async function keep(page, name, options = {}) {
   const file = join(OUT, `${name}.jpg`);
   await page.screenshot({ path: file, type: "jpeg", quality: 82, ...options });
-  log("written", `file=docs/design/links-and-sharing/${name}.jpg kb=${Math.round(statSync(file).size / 1024)}`);
+  log("written", `file=${file.startsWith(ROOT + sep) ? file.slice(ROOT.length + 1) : file} kb=${Math.round(statSync(file).size / 1024)}`);
 }
 /** Open the share sheet for the selected verse and wait until it has settled. */
 async function shareSheet(page, label = "Share this ayah as a link") {
