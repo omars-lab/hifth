@@ -9,6 +9,12 @@ researcher B ([findings](../research/sign-in/b/research.md),
 [design](../research/sign-in/b/design.md)). No app code and no Apple, Supabase or Cloudflare
 setting was changed.*
 
+> **Read against the app on 2026-12-22: the short version below is as it stood on 2026-11-15.** It is left as written. Three lines in this note are out of date:
+>
+> - **"None of the sign-in code exists yet":** all of it exists and is merged, switched off. The steps table further down says which step landed when. No reader has signed in. The account of the feature today is the design page `accounts-and-marks.md` beside this note.
+> - **"The account section's 41 English and Arabic sentences":** there are 47 in each language since the developers' key box was added (2026-12-02).
+> - **"add `dev-keys` to the launch file's list beside `sign-in`":** the check on the launch file refuses any name but `sign-in` today (backlog row `launch-file-check-refuses-the-copy`).
+
 > [!tip] Short version
 > **Where we are.** Apple's side is mostly ready: the paid membership (2026-11-08), the app's Apple ID with Sign in with Apple switched on (2026-11-09), and the iPad build signed with the paid team (2026-11-10). hifth.app already runs small server functions on Cloudflare. **None of the sign-in code exists yet**: no build asks Apple for permission to show the sign-in sheet, the page inside the app cannot yet ask the app a question and wait for the answer, and there is no server that checks a sign-in or keeps an account.
 > **What is left.** 5 steps are done. Two answers are needed from you. Then two milestones: a first working sign-in on your own iPad, hidden from everyone else, is **6 steps and about a week** of agent work plus one 5-minute dashboard step. Ready for testers is **11 more steps and about two weeks**, plus about an hour of your dashboard and Xcode time. Website sign-in and an email code come after that.
