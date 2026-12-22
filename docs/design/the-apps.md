@@ -268,7 +268,7 @@ Backlog row `older-app-records-are-stale`. It serves no goal, and waits.
 - **A backlog row asked for recitation to be heard with the silent switch on.** That was built on 2026-11-16, and its test passed today. The row is closed; the check on a real device stays on the by-hand list.
 - **The code map called the apps "the Mac and iPad app".** Its entry now names the iPhone too and points at this page.
 - **A skill and a backlog row said the Mac store build does not ask for Sign in with Apple.** Its permissions file has asked for it since 2026-11-18. Both now say so. Links from hifth.app opening the Mac app are still not asked for.
-- **Added later on 2026-12-22, from [the links page](links-and-sharing.md):** the table of what leaves the app said a shared link and an answer to another app carry the place. Both can also carry the look-alike verses the reader hopped through; the table now says so, and the links page asks whether they should. Three more comments, in two files, that said the page inside the apps has no clipboard were corrected.
+- **Added later on 2026-12-22, from [the links page](links-and-sharing.md):** the table of what leaves the app said a shared link and an answer to another app carry the place. Both can also carry the look-alike verses the reader hopped through; the table now says so, and the links page asks whether they should. (Later the same day the answer to another app stopped carrying them; the table says so.) Three more comments, in two files, that said the page inside the apps has no clipboard were corrected.
 
 ### Already on other pages
 
