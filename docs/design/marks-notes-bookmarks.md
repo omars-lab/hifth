@@ -87,7 +87,7 @@ It is not. The swept passage is held only while the page is open. The pen's colo
 - **Each mistake is also counted in the revision record,** by day. That record is group ⑦ on [the list](feature-design-pages.md).
 
 > [!note]- Why this works in a build with no tajweed colours
-> The seven rule buttons are our own short list of rule names, with our own colours. They do not read the tajweed data the store release leaves out. That data says which letters carry which rule; the buttons only let a reader say which rule they missed.
+> The seven rule buttons are our own short list of rule names, in colours we chose from a published palette made for colour-blind readers. They do not read the tajweed data the store release leaves out. That data says which letters carry which rule; the buttons only let a reader say which rule they missed.
 
 > [!note]- Three layouts are built; the owner picks one
 > The question can ask the kind first, show the kinds as tabs, or show everything at once (today's default). All three are in the info panel. [The three, side by side](mistake-ask.md).
@@ -148,8 +148,8 @@ flowchart TD
 | Carry them to hifth.app | The same file. What the reader has opened goes too only if they tick the box that says so | The same browser, at the new address | Nothing to take back: it never leaves the device |
 | Keep a copy (signed in) | The same file | The reader's own account on hifth.app | Yes: the account section deletes the copy |
 
-- **A check in the build guards the store of marks.** The code that keeps them may not reach the network, and only files on a named list may read it. A new way out fails the check until someone names it there on purpose.
-- **Loading a file never deletes.** It adds what the device lacks.
+- **A check in the build guards the file that stores every mark.** That file may not reach the network, and only files on a named list may use it; a new one fails the check until someone adds it there with a reason. The check was written for the record of jumps, and covers notes, mistakes and bookmarks because they share that file. What the listed files do with a mark after reading it is held by review, not by the check.
+- **Loading a file adds what the device lacks.** The file also lists what was taken away, by id and time only. A mark removed there after its last change goes here too; one changed since stays.
 - **Two things that are not marks also leave only on a press:** Share sends a link that names a passage, and a cut-out is saved or shared as a picture.
 - **The copy on an account is not locked from us.** The button says so before it is pressed ([decided 2026-11-18](sign-in-options.html)). In the store build the button stays off until it is switched on with sign-in, which is group ⑧ on [the list](feature-design-pages.md).
 
@@ -208,9 +208,9 @@ On 2026-09-02 the owner chose a menu: swipe, fill or outline, and three strength
 
 The record of 2026-09-02 names four kinds: a comment, a correction, a note to the developers, and a question for scholars ([the options, drawn](mistake-marking-options.html)). The Note tool makes comments. The Mistake pen makes corrections. Nothing lets a reader mark a note as a question or as one for the developers, and nothing would carry either anywhere. **Answer:** the owner says who a question for scholars goes to and how; then a rough build of the picker. Backlog: `note-kinds-question-and-developers`.
 
-### ③ On a laptop, a long word's row of letters runs off the edge of the mistake question. · **open**
+### ③ Should the mistake question cut a long word's row of letters at its edge? · **open**
 
-In the picture above, the row of letters ends with a button cut to "sure which": it reads "A letter, not sure which" when scrolled. The rows scroll sideways on purpose, to keep the question a strip under the page, but nothing shows there is more. **Answer:** three small ways (fade the cut edge, narrow the cards so five letters fit, or give that button its own line), tried on a five-letter and a nine-letter word. Backlog: `mistake-ask-row-cuts-a-button`.
+In the picture above, at the width of a laptop or an iPad on its side, the row of letters ends with a button cut to "sure which": it reads "A letter, not sure which" when scrolled. The rows scroll sideways on purpose, to keep the question a strip under the page, but nothing shows there is more. **Answer:** three small ways (fade the cut edge, narrow the cards so five letters fit, or give that button its own line), tried on a five-letter and a nine-letter word. Backlog: `mistake-ask-row-cuts-a-button`.
 
 ### Already asked on other pages
 

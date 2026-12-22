@@ -2,7 +2,7 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-22. Running the command again writes over it.*
 
-230 open tasks: 14 now, 150 next, 66 later. 67 name a use case, 13 name only a part of the product, 150 are tied to nothing yet.
+230 open tasks: 15 now, 149 next, 66 later. 67 name a use case, 13 name only a part of the product, 150 are tied to nothing yet.
 
 163 of 230 open tasks name nobody they are for.
 
@@ -60,6 +60,12 @@ Leave my email once, hear when the Mac app is out, and be able to take it off th
 
 - **notify-mail-lands-in-junk**: The first confirm email (2026-12-06, from list@news.hifth.app through Resend) was delivered but landed in the owner's spam folder.
 
+### mark-a-mistake-in-full-screen
+
+When I read in full screen, keep my tools where I can reach them, so I can mark a mistake without leaving it.
+
+- **mistake-ask-row-cuts-a-button**: Serves the pitch: 1180 wide is an iPad on its side, and the iPad walk has a line for the Mistake pen's question.
+
 ### Tied to nothing yet (2)
 
 - **app-reaches-laptop-over-tailscale**: For walking the iPad together: the page inside the app comes from a private address, and it may need extra settings before it may call the laptop's comment…
@@ -82,7 +88,6 @@ When I read in full screen, keep my tools where I can reach them, so I can mark 
 - **full-screen-side-tool-bar**: Owner's page comment of 2026-11-07: in full screen, keep the tool bar down the left or right edge, with a switch to hide and show it like the Mac Dock.
 - **full-screen-keeps-tools**: Owner's page comment of 2026-11-07: 'Where is the side tool bar?' Full screen hides every bar, the tools too, so marking means leaving it.
 - **note-kinds-question-and-developers**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
-- **mistake-ask-row-cuts-a-button**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page; every button in the question can still be reached by…
 
 ### get-back-to-where-i-was
 

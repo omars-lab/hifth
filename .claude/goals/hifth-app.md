@@ -30,7 +30,9 @@ free for Claude to build today.
 - **The one line left is the owner's:** three test sign-ups (a Gmail "+" address, Outlook,
   iCloud Hide My Email), each ended with its leave link; then Google Postmaster Tools.
 - **The "same root" panel is off in every build** since 2026-12-15. How it comes back is item
-  12 under "What comes next".
+  12 under "What comes next". **The live site is not such a build yet:** hifth.app was last
+  uploaded from a commit of 2026-12-08, so it still shows the panel and serves its root files
+  (checked 2026-12-21). One more upload, on the owner's yes, closes that (waiting-list row T9).
 - **The ranked list across all three goals** is on the loop page (`.claude/loop/goals.md`),
   rewritten 2026-12-21. Take work from there.
 - **The sign-up list check** (`make hifth-app-list-door`) now says why it could not reach the

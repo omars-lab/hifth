@@ -100,8 +100,9 @@ try {
   {
     const { ctx, page } = await open(DESK);
     await page.keyboard.press("KeyH");
-    const from = await pointIn(page, "#verse-46");
-    const to = await pointIn(page, "#verse-48");
+    // 2:38 to 2:39: neither carries a hand-written note, so the list is the same in every build.
+    const from = await pointIn(page, "#verse-45");
+    const to = await pointIn(page, "#verse-46");
     await page.mouse.move(from.x, from.y);
     await page.mouse.down();
     await page.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, { steps: 8 });
