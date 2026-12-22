@@ -9,6 +9,7 @@
  *   docs/design/accounts-and-marks/signed-in.png   signed in: what hifth.app keeps, the copy of the marks on offer
  *   docs/design/accounts-and-marks/copy-kept.png   after "Keep a copy of my marks on hifth.app"
  *   docs/design/accounts-and-marks/delete-ask.png  "Delete my account" asks once more
+ *   docs/design/accounts-and-marks/copy-still-there.png  keeping was switched off again after a copy was kept: its day, and the way to delete it
  *   docs/design/accounts-and-marks/line-today.png    the panel's line about Hifth as every reader has it: "No account, no server"
  *   docs/design/accounts-and-marks/line-offered.png  the same line while an account is offered: the section's own words in its place
  *
@@ -19,7 +20,7 @@
  * (native/Hifth/Web/ShellModel.swift), from a made-up state. No Apple account, no
  * server, no code and no key is used, and nothing is sent anywhere. It is the
  * same stand-in the browser test uses (apps/web/e2e/account.spec.ts), with the
- * three questions about the copy of the marks added.
+ * four questions about the copy of the marks added.
  *
  * It needs a built copy outside the repo, so the browser tests' own build is
  * never touched:
@@ -61,16 +62,19 @@ const TODAY = Date.UTC(2026, 2, 20, 13, 0, 0);
 
 /**
  * The app, played by the page. `start` is what the app holds when the page first
- * asks; `invite: "needed"` refuses a sign-in until a code comes with it.
+ * asks; `invite: "needed"` refuses a sign-in until a code comes with it. `keptBefore`
+ * is a time: keeping is switched off, and a copy kept at that time is still on hifth.app.
  */
-function standInApp(page, start, invite = "none") {
+function standInApp(page, start, invite = "none", keptBefore = null) {
   return page.addInitScript(
-    ([first, code, today]) => {
+    ([first, code, today, before]) => {
       let state = first;
       let kept = false;
       let text;
       /** hifth.app's copy of the marks: nothing until the reader keeps one. */
-      let copy = null;
+      let copy = before === null ? null : { marks: null, number: 1, savedAt: before };
+      /** Keeping is switched off: the app says "off" to fetching and keeping, as ShellModel does. */
+      const keepingOff = before !== null;
       const reply = (id, answer) => setTimeout(() => globalThis.__HIFTH_ANSWER__?.(id, answer), 30);
       const answers = {
         account: () => ({ ok: true, value: state }),
@@ -85,8 +89,11 @@ function standInApp(page, start, invite = "none") {
         },
         "sign-out": () => ((state = "signed-out"), { ok: true, value: "signed-out" }),
         "delete-account": () => ((state = "signed-out"), (copy = null), { ok: true, value: "deleted-cut" }),
-        "marks-fetch": () => (copy ? { ok: true, value: JSON.stringify(copy) } : { ok: false, error: "no-copy" }),
+        "marks-fetch": () =>
+          keepingOff ? { ok: false, error: "off" } : copy ? { ok: true, value: JSON.stringify(copy) } : { ok: false, error: "no-copy" },
+        "marks-held": () => (copy ? { ok: true, value: JSON.stringify({ savedAt: copy.savedAt }) } : { ok: false, error: "no-copy" }),
         "marks-keep": () => {
+          if (keepingOff) return { ok: false, error: "off" };
           const sent = JSON.parse(text);
           copy = { marks: sent.marks, number: (copy?.number ?? 0) + 1, savedAt: today };
           return { ok: true, value: JSON.stringify({ number: copy.number, savedAt: copy.savedAt }) };
@@ -108,7 +115,7 @@ function standInApp(page, start, invite = "none") {
         },
       });
     },
-    [start, invite, TODAY],
+    [start, invite, TODAY, keptBefore],
   );
 }
 
@@ -136,7 +143,7 @@ async function openPanel(app) {
   const page = await ctx.newPage();
   await page.addInitScript(() => globalThis.localStorage.setItem("hifth.lang.v1", "en"));
   await page.clock.install({ time: new Date(TODAY) });
-  if (app) await standInApp(page, app.start, app.invite);
+  if (app) await standInApp(page, app.start, app.invite, app.keptBefore);
   await page.goto(`${url}/#/hafs-kfqc/p7`);
   await page.locator('svg[aria-labelledby="page-label-7"]:visible').waitFor({ state: "visible", timeout: 30_000 });
   await page.getByRole("button", { name: /About Hifth/ }).click();
@@ -199,6 +206,21 @@ try {
       await settle(page, section);
       await save(section, "delete-ask", page);
     }
+    await ctx.close();
+  }
+  // Keeping was switched off again after the reader kept a copy, nine days before the made-up
+  // today. The copy is still on hifth.app: the section names its day and offers to delete it,
+  // and does not offer to keep one.
+  if (wanted("copy-still-there")) {
+    const { ctx, page, section } = await openPanel({ start: "signed-in", keptBefore: TODAY - 9 * 24 * 60 * 60 * 1000 });
+    await page.clock.runFor(600);
+    await section.getByRole("button", { name: "Delete the copy on hifth.app" }).waitFor({ state: "visible" });
+    if (await section.getByRole("button", { name: "Keep a copy of my marks on hifth.app" }).count()) {
+      stop("the section offers to keep a copy while keeping is switched off");
+    }
+    if (await section.getByText("It keeps none of your marks or notes.").count()) stop("the section says it keeps none while a copy is there");
+    await settle(page, section);
+    await save(section, "copy-still-there", page);
     await ctx.close();
   }
   // The panel's line about Hifth sits lower down than the Account section. In a

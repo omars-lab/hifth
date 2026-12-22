@@ -74,6 +74,10 @@ Looked at on the live site on 2026-12-22, with two read-only requests: the launc
 
 *After keeping a copy. One press fetches the copy already there, puts the two together, sends the result and loads it here.*
 
+[![The section signed in, with keeping a copy switched off. The paragraph ends "It also keeps a copy of your marks and notes, last kept Mar 11th, 2026." One button about the copy: Delete the copy on hifth.app. No button to keep a copy. Below it, Sign out on this device and Delete my account.](accounts-and-marks/copy-still-there.png)](accounts-and-marks/copy-still-there.png)
+
+*Keeping was switched off again after the reader kept a copy. The section still names the copy and its day, and offers to delete it. It does not offer to keep one. Open question ① below was this state.*
+
 [![The section after Delete my account is pressed. It asks: "Delete your account? Everything hifth.app keeps about you is deleted, and every device is signed out. The marks and notes on this device are not touched." Buttons: Yes, delete it, and Keep my account.](accounts-and-marks/delete-ask.png)](accounts-and-marks/delete-ask.png)
 
 *"Delete my account" asks once more, inside the section. Two of the sentences in this picture are open questions ② and ③ below.*
@@ -157,15 +161,15 @@ As recorded, and not looked at today: Apple's address for telling hifth.app that
 
 ## What checks hold it?
 
-> [!note]- 336 tests, all with stand-ins
+> [!note]- 352 tests, all with stand-ins
 > Counted 2026-12-22 by counting test lines in each file.
 >
 > | Layer | Tests | Ran today? |
 > | --- | --- | --- |
-> | The page (the section, its questions to the app, putting two sets of marks together) | 81 in six files | Yes, in the full check before this morning's push |
+> | The page (the section, its questions to the app, putting two sets of marks together) | 88 in six files | Yes: the two changed files after question ① was fixed, the rest in the full check before the morning's push |
 > | The built page in a browser | 6 | Yes, the same check |
-> | The app (Apple's sheet, the keychain, staying signed in, the launch file's switch, the copy, invite codes, developers' keys) | 106 in six files | Not run today |
-> | hifth.app's server, against a local database built from the real table files | 143 in eight files | Yes, the same check |
+> | The app (Apple's sheet, the keychain, staying signed in, the launch file's switch, the copy, invite codes, developers' keys) | 112 in six files | Yes, after question ① was fixed (all 307 of the apps' unit tests passed, on this Mac) |
+> | hifth.app's server, against a local database built from the real table files | 146 in eight files | Yes, after question ① was fixed |
 >
 > **What no test does.** Every layer plays its neighbours: the page's tests play the app, the app's tests play Apple, the keychain and the server, and the server's tests play the device. No test puts the three together. No browser test presses "Keep a copy" or "Delete the copy". Nothing has run against the real Apple, a real keychain or the real hifth.app.
 >
@@ -180,13 +184,36 @@ As recorded, and not looked at today: Apple's address for telling hifth.app that
 
 ### What stands between today and switching it on?
 
-The owner's steps above, the first real sign-in, and the privacy page: it says today "Hifth has no accounts yet", and promises to say what an account stores before sign-in opens. Its new wording is a draft with questions for the owner. Open questions ①, ② and ③ below should be closed first, because each is a sentence a reader would be shown.
+The owner's steps above, the first real sign-in, and the privacy page: it says today "Hifth has no accounts yet", and promises to say what an account stores before sign-in opens. Its new wording is a draft with questions for the owner. Open questions ② and ③ below should be closed first, because each is a sentence a reader would be shown. Question ① was closed the day this page was written.
 
 ## Open questions, and what would answer each
 
-### ① A reader with a copy is told "It keeps none of your marks" once the copy is switched off again · **open**
+### ① A reader with a copy is told "It keeps none of your marks" once the copy is switched off again · **fixed**
 
-If the copy is switched on, a reader keeps one, and the copy is then switched off in the launch file, the app stops answering the page's question about the copy. The section then says "It keeps none of your marks or notes" and draws no "Delete the copy" button. The copy is still on hifth.app. The app itself would still take the delete: only the page hides it. The reader's one way to remove the copy is "Delete my account". Read in the code; a page test holds the sentence for this state. To answer it: the app tells the page when a copy exists though keeping is off, and the page then shows the "last kept" line and the delete button alone. Backlog row `account-says-no-copy-after-copy-switched-off`.
+```mermaid
+flowchart LR
+  off["Keeping is switched off<br/>in the launch file"] --> ask["The app asks hifth.app:<br/>is a copy there?"]
+  ask -- "yes, kept on a day" --> held["The section names the day.<br/>One button: Delete the copy"]
+  ask -- "no copy" --> none["It keeps none of your<br/>marks or notes"]
+  ask -- "cannot tell" --> quiet["Nothing is said about the marks.<br/>Nothing is offered"]
+```
+
+**The rule, written once.** Pulling a feature back stops new use. It never hides what a reader already has on hifth.app, and never blocks removing it. Question ⑥ is the same rule from the server's end.
+
+> [!note]- What was wrong, what changed, and what checks it
+> **What was wrong.** With keeping switched off in the launch file, the app answered "off" to the page's question about the copy without asking hifth.app. The section then said "It keeps none of your marks or notes" and drew no "Delete the copy" button, while the copy was still there. The reader's one way to remove it was "Delete my account". Found 2026-12-22 by reading the code.
+>
+> **What changed, the same day.**
+> - The app answers one more question, for a signed-in reader only: is a copy there? It asks hifth.app and hands the page the day the copy was kept. None of the marks reach the page.
+> - The page asks it when keeping is off. "It keeps none" is now said only when hifth.app says so.
+> - When the app cannot tell (no connection, hifth.app's own switch off, an older app that does not know the question), the section says nothing about the marks and offers nothing.
+> - Before the copy's table is in the real database, hifth.app answers "no copy" on purpose and writes a log line, and a delete is taken as done. Any other database failure still fails loudly.
+>
+> **What checks it.** Sixteen new tests: seven for the page, six for the app, three for the server. The page's and the app's were seen failing first, and so was the server's test for a read and a delete before the table exists. The server's other two (keeping a copy before the table exists fails loudly; another database failure is not passed off as "no copy") passed when written: they guard the edges. The picture above is the real page with a stand-in app, in a test browser.
+>
+> **Not checked.** No real sign-in has happened, so this state has not been seen in an app, on a device or against the real hifth.app. Readers have none of it: sign-in is switched off, and the app's half needs a new app version.
+>
+> Backlog row `account-says-no-copy-after-copy-switched-off`.
 
 ### ② "Everything hifth.app keeps about you is deleted" leaves out the backups · **open**
 
