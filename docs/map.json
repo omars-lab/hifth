@@ -333,7 +333,7 @@
         {
           "file": "packages/core/src/jump.ts",
           "symbol": "parseJump",
-          "note": "Parses what someone actually types — Arabic or Western digits, Arabic names with or without alif-lam, '2:255', 'p19'. `normalizeArabic` is the reason it tolerates real input."
+          "note": "Parses what someone actually types — Arabic or Western digits, Arabic names with or without alif-lam, '2:255', 'juz 9'. It takes no page number. `normalizeArabic` is the reason it tolerates real input."
         },
         {
           "file": "apps/web/src/components/Jumper.tsx",

@@ -1,8 +1,8 @@
 # Plan: showing page and juz boundaries when the page bar magnifies
 
 *Plan, written 25 September 2026 at the owner's request: "we can show page and juz boundaries
-in the zoomed in view". The steps are in the order they pay off. Steps 1 to 3 were built the
-same day; the rest is still to do.*
+in the zoomed in view". The steps are in the order they pay off. All five steps were built
+the same day; what is left is the open question at the foot of this note.*
 
 ## A few words, defined once
 

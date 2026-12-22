@@ -8663,7 +8663,9 @@
       "status": "open",
       "severity": "question",
       "owner": "agent",
-      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, The page and getting around, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑤ on that page."
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, The page and getting around, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑤ on that page. Written 2026-12-22: docs/design/the-page.md, with seven real pictures (scripts/shoot-the-page.mjs) and pages for two of the notes it links (the layout plan, the magnifier's plan). The two older design notes about the computer layout and about turning a page are out of date and full of code names, so they are not linked or published; each carries a dated box. The row stays open until the page answers on the design site.",
+      "useCase": "turn-the-page",
+      "feature": "wayfinding"
     },
     {
       "id": "design-page-data-sources",
@@ -8846,6 +8848,58 @@
       "useCase": "hop-from-a-passage",
       "feature": "the-hop",
       "note": "Found 2026-12-21 in the copy built the way the first store release is built: sweeping a passage that takes in 2:40 opens a list that names 2:47 and 2:122 twice each, the second time as a row with a root's letters, and one of those rows is greyed out with the line that word-level links are coming in a later update. The store release ships without the \"same root\" panel (owner, 2026-12-21), and a line promising a later update is the kind of thing Apple's review turns back. Cause: the panel's button and files are left out of such a build, but its six hand-written links ride inside the look-alike files, and a passage's list shows whatever the files hold. Where it stands, 2026-12-22: the fix is written with its tests on the local branch loop-pass-26 (a build without the panel drops those links as each look-alike file is loaded), not merged. It moves one saved comparison picture (a passage on page 19), because that list is one row shorter; re-taking a saved picture is the owner's yes, the waiting list's row D9. Counted as the owner's until that answer; the merge after it is the agent's. Reach: every build since the panel was switched off on 2026-12-15 has the fault."
+    },
+    {
+      "id": "go-to-takes-no-page-number",
+      "source": {
+        "file": "docs/design/the-page.md",
+        "item": "①"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "useCase": "move-across-the-whole-mushaf",
+      "feature": "wayfinding",
+      "note": "Found 2026-12-22 while writing the design page for the page and getting around. \"Go to\" takes a surah's name or number, a juz or a verse, and has never taken a page number: tried that day in a store-like copy, \"page 19\" and \"p19\" find nothing, and 19 alone means surah 19. The record of the phone's page bar (2026-09-25) names typing the page number as what a thumb falls back on, and the code map said \"p19\" was read; both now carry a correction. What it changes for a hafiz: a teacher says \"open page 255\", and today that is a drag along the bar and a few presses of the arrows. To answer it: a rough build where \"p255\", \"page 255\" and the Arabic for it go to that page, with unit tests on what is typed and a browser test, tried on a phone. The one thing to settle by hand is a bare number: surah, juz or page first. Names no goal (read 2026-12-22 against each goal page's own test): no upload, review or walk of the demo waits on it. It is free to build."
+    },
+    {
+      "id": "page-view-pick-not-remembered",
+      "source": {
+        "file": "docs/design/the-page.md",
+        "item": "②"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "useCase": "have-it-my-way-and-keep-it",
+      "feature": "wayfinding",
+      "note": "Found 2026-12-22 while writing the design page for the page and getting around. Every other pick a reader makes about the page is kept on the device. Two are not: whether one page or two shows, and how big the page is. A reload starts from the screen's shape and from the whole page. It may be deliberate (a reader should never reopen the app to a page they cannot see the whole of), but no record says so. To answer it: build both ways behind a setting, for the pick of one page or two first, and let the owner use each for a day. Names no goal (read 2026-12-22): no upload, review or walk of the demo waits on it. It is free to build."
+    },
+    {
+      "id": "two-page-rules-have-no-record",
+      "source": {
+        "file": "docs/design/the-page.md",
+        "item": "③"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "useCase": "turn-the-page",
+      "feature": "wayfinding",
+      "note": "Found 2026-12-22 while writing the design page for the page and getting around. Two of the owner's picks are not in the decision list. The first has a write-up of its measures; the second is recorded only beside the code. One: on a screen whose main pointer is a mouse or trackpad, two pages show down to 600 tall (2026-10-23), which lets a page of the open book be narrower than a phone's page, the rule an earlier decision kept; the reasons are in docs/issues/short-screen-keeps-the-book.md. Two: with two pages open, one turn moves a whole opening (2026-09-28). To close: two short records in the decision list, each saying who chose, when, what the other choices were and what was given up, linked both ways to the decisions they touch. The record of where two pages begin now carries a dated line pointing here. Names no goal (read 2026-12-22). It is free to do."
+    },
+    {
+      "id": "desktop-vs-mobile-record-is-stale",
+      "source": {
+        "file": "docs/design/the-page.md",
+        "item": "④"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "useCase": "turn-the-page",
+      "feature": "wayfinding",
+      "note": "Found 2026-12-22 while writing the design page for the page and getting around. The running record of how a computer differs from a phone (docs/decisions/desktop-vs-mobile.md) is out of date in six rows: where two pages begin (it says 740 tall), what an arrow key turns (it says one page), how a turn looks and what turns it with a pointer (three rows), the size buttons with two pages open (it says switched off), and a trackpad pinch (it says nothing happens). A dated box at its top now lists each with what the app does today; the rows are left as written. To close: rewrite each of the six rows against the app, with the test that holds it named in the row. Two older design notes (the computer layout, and turning a page) carry a dated box of the same kind and are not published as pages. Three smaller lines the same read found, left as they are, to fix with it: the record of the wheel and the size still names 740 tall as where two pages begin; the record of how a turn looks keeps an older section saying the options that lost are deleted, though they are a setting; the record of the page bar's magnifier says it names only the juz and the one page under the pointer, and today it also draws page marks and hizb cuts. Names no goal (read 2026-12-22). It is free to do."
     }
   ]
 }

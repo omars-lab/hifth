@@ -50,3 +50,11 @@ The page shape is `aspect-ratio: 345 / 594.85` on a leaf in `PageSpread.module.c
 window is `DESKTOP_QUERY` in `useMediaQuery.ts` and the copies of it in the CSS. Held by
 `e2e/desktop.spec.ts` ("never gives a leaf less scripture than the narrowest phone does", now
 at 1024×775), `e2e/spread-fit.spec.ts` and `e2e/page-labels.spec.ts`.
+
+## A later rule this record does not cover (added 2026-12-22)
+
+On 2026-10-23 the owner asked that a short laptop keep the open book. Since then two pages also
+begin at 1024 wide and 600 tall where the main pointer is a mouse or trackpad. On such a screen
+a page of the open book can be narrower than a phone's page, which is the rule this record kept.
+The reasons are in `docs/issues/short-screen-keeps-the-book.md`. It has no decision record of
+its own; the backlog row `two-page-rules-have-no-record` is to write one.

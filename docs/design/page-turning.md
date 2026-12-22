@@ -7,6 +7,12 @@ Research and measurement are complete; **nothing here is implemented.** The hard
 in §7 is the part with a schedule attached (PLAN follow-up ⑩); the rest waits on the perf
 verdict named in §5.
 
+> **Read against the app on 2026-12-22: this note is a record of the thinking, and no longer
+> describes the app.** Every backlog row it raised is closed. Two things it rules out were
+> built later: a turn that curls (2026-09-26), and a setting for how a turn looks (flat seam,
+> curl or shadow). With two pages open, one turn now moves a whole opening. The current account
+> is the design page [The page and getting around](the-page.md).
+
 ## How to read this, and what it is not
 
 `docs/design/` is the document you consult *before* touching a feature —

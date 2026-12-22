@@ -48,6 +48,11 @@ as its last step, to be tried by hand and chosen rather than slipped in
 Nothing breaks. The phone keeps option A: drag close, let go, then step with the page-turn
 buttons or type the page number.
 
+*Correction, 2026-12-22:* a page number cannot be typed. "Go to" takes a surah, a juz or a
+verse, and has never taken a page number (tried that day: "page 19" and "p19" find nothing).
+The same holds for "the app already has a box for typing a page" further down. Whether "Go to"
+should take one is the backlog row `go-to-takes-no-page-number`.
+
 ## What does the app do today, and what does it cost?
 
 The phone bar is the browser's own slider: a tap on the bar moves the knob there, and the knob
