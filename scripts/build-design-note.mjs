@@ -38,10 +38,15 @@ const { chromium } = createRequire(join(ROOT, "apps", "web", "package.json"))("@
 
 let md = readFileSync(SRC, "utf8");
 
-// A link to another note points at that note's page, when it has one.
-md = md.replace(/\]\(([\w./-]+)\.md(#[^)]*)?\)/g, (whole, path, hash = "") =>
-  existsSync(join(dirname(SRC), `${path}.html`)) ? `](${path}.html${hash})` : whole,
-);
+// A link to another note points at that note's page, when it has one. The site serves
+// pages only, so a link to a note with no page keeps its words and loses the link.
+const noPage = new Set();
+md = md.replace(/\[([^\]\n]+)\]\(([\w./-]+)\.md(#[^)]*)?\)/g, (_, text, path, hash = "") => {
+  if (existsSync(join(dirname(SRC), `${path}.html`))) return `[${text}](${path}.html${hash})`;
+  noPage.add(`${path}.md`);
+  return text;
+});
+if (noPage.size) console.log(`  linked notes with no page (shown as plain words): ${[...noPage].join(", ")}`);
 
 const diagrams = [];
 md = md.replace(/```mermaid\n([\s\S]*?)```/g, (_, src) => {
@@ -113,7 +118,7 @@ h1 { font-size: 1.6rem; line-height: 1.25; }
 h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
 h3 { font-size: 1.05rem; margin-top: 1.8rem; }
 a { color: var(--link); }
-code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
 .callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
 .callout-title { font-weight: 700; margin-bottom: 0; }
 .callout + .callout, p + .callout, table + .callout { margin-top: 14px; }

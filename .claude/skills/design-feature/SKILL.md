@@ -1,0 +1,62 @@
+---
+name: design-feature
+description: Write a feature's design page for the design site — what the feature looks like switched on (real pictures of the app, not sketches), what it does, what feeds it drawn as a diagram, a sample of its data, what a person must check, and what stands between today and shipping it. Use when asked for a design, an architecture page, mocks or "what would it take" for a feature or a group of features; when a feature is left out of a build and someone asks how it comes back; or when a feature in the code map has no design page a stranger could follow. Not for choosing between options (that is decide) or for trying options by hand (design-iterate).
+---
+
+# A feature's design page
+
+A decision page answers "which way?". This page answers "what is this feature, what does it stand on, and what would it take?" for one feature or one group of them. It is a Markdown note under `docs/design/`, built to the page the site serves. First written for the two features left out of the first store release ([left-out-features.md](../../../docs/design/left-out-features.md)); copy its shape.
+
+```mermaid
+flowchart LR
+  goal["Name the goal it serves,<br/>add the backlog row"] --> shots["Take real pictures<br/>from a built copy"]
+  shots --> note["Write the note:<br/>outline below"]
+  note --> build["Build the page,<br/>look at it at 1280 and 390"]
+  build --> rows["Each open question<br/>is a backlog row"]
+```
+
+## The outline
+
+Headings are questions a stranger could answer. Short first; the rest folds.
+
+1. **Title:** the question the page answers.
+2. **Short version** (the first callout): what it is, where it stands, the next step and whose it is.
+3. **One diagram** of the road from today to shipped.
+4. **Words used here:** each domain word once.
+5. **What changes for a hafiz?** Before anything about how it is built.
+6. **For each feature:**
+   - *What does it look like switched on?* A real picture, with one line under it saying which build it is and whose data is on screen.
+   - *What does it do?* Three to five lines, each something a reader does or sees.
+   - *What feeds it?* A Mermaid diagram from source to screen. Say plainly whether anything runs on a server.
+   - *What does the data look like?* A small table of rows.
+   - *What must a person check?* What, how many, and who is qualified.
+   - *What stands between today and shipping?* Steps or roads, each with what it needs and what it leaves open.
+7. **Open questions, and what would answer each.** This heading word for word: the backlog check finds a page's items under it. Numbered items (`### ① … · **open**`), each with its backlog row; an item with no row fails the check.
+8. **What is this not settling?**
+
+## Rules that have bitten
+
+- **Pictures are the real app.** Build a copy to a folder outside the repo (the browser tests serve `apps/web/dist`; never leave a special build there) and take the pictures with a script kept in `scripts/`, named in the note's second line. A dev-server picture shows tools no reader has.
+- **Look at each picture before writing about it.** The app often says something about itself (a label, a caveat) that the page must repeat.
+- **A drawing is labelled a drawing.** If the feature as decided is not built, show today's picture, then the drawing, and say which is which.
+- **Credit beside the picture.** Whose data is on screen goes in the line under it.
+- **Sample rows show the shape only.** Write them by hand, say so in a warning above the table, and never lift rows from a data set the app may not ship. Do not state anything about a verse you are not sure of.
+- **No new licence reasoning.** Link the page where it was decided.
+- **Research that decides something** is two researchers and a checker; the page links the checked result under `docs/research/` and repeats only what the checker confirmed.
+- **Public page:** no Study Quran text, no device or account details.
+
+## Scripts — when to use each
+
+| Script | What it does | When | Command |
+|---|---|---|---|
+| `scripts/build-design-note.mjs` | Turns the note into the page the site serves; draws each Mermaid block | After every edit to the note | `node scripts/build-design-note.mjs --note docs/design/<name>.md --title "<tab title>"` |
+| `scripts/shoot-left-out-features.mjs` | The worked example of a picture script: a store-like copy with features switched on, at computer and phone width | Copy it for a new page's pictures | `node scripts/shoot-left-out-features.mjs --url http://127.0.0.1:5198` |
+
+## Done when
+
+- The page is built, and looked at in a browser at 1280 and 390 wide.
+- Every open question on it is a row in the backlog, and the work names its goal.
+- `pnpm -s gate:issues` passes. After the merge, `make design-site-publish` from main.
+- The page's own row stays **open**, saying "written", until the page answers on the design site. Only then does it go to the done list.
+- A claim about a licence, a patent or what a book covers is on the page only if someone opened the source. What came from a search result stays in the research record, marked as such.
+- A link to another note works only when that note has a page. The builder prints the notes it could not link; build their pages or leave the words plain.

@@ -31,6 +31,16 @@ test("no page shows a boxed section's raw marker", () => {
     assert.doesNotMatch(readFileSync(join(DESIGN, file), "utf8"), /\[!\w+\]/, `${file}: a raw "[!…]" marker is on the page`);
 });
 
+// The site serves pages, not notes. A link to a note that has no page of its own once
+// went out as a link to its ".md" address, which answers "not found" (2026-12-21: seven
+// such links on three pages). The words stay; the link goes.
+test("no page links to a note the site does not serve", () => {
+  for (const file of built) {
+    const dead = [...readFileSync(join(DESIGN, file), "utf8").matchAll(/href="([^"#:]*\.md)[#"]/g)].map((m) => m[1]);
+    assert.deepEqual([...new Set(dead)], [], `${file}: links to notes with no page`);
+  }
+});
+
 // "> [!note]- Title" is a box the reader opens. On the page it is closed until pressed.
 test("a folded boxed section becomes a part the reader opens", () => {
   const withFold = built.filter((f) => /^> \[!\w+\]- /m.test(readFileSync(join(DESIGN, f.replace(/\.html$/, ".md")), "utf8")));
@@ -71,6 +81,22 @@ test(`each visible table heading sits over its own column (${engine.name()})`, a
         }),
       );
       assert.deepEqual(shifted, [], `${file}: headings out of line`);
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
+// A long unbroken word in code type once pushed a page wider than a phone, so the whole
+// page slid sideways (2026-12-21, the database page). Tables scroll inside their own box.
+test("no page is wider than a phone's screen", async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    for (const file of built) {
+      await page.goto(pathToFileURL(join(DESIGN, file)).href);
+      const over = await page.evaluate(() => globalThis.document.documentElement.scrollWidth - globalThis.innerWidth);
+      assert.ok(over <= 1, `${file}: ${over} px wider than the screen`);
     }
   } finally {
     await browser.close();

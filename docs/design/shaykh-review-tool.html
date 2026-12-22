@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A review tool a shaykh could use, and how the answers are checked</title>
+<meta name="description" content="What tool would a shaykh use to check the app's roots and tajweed, and how do we know their answers went in right?">
+<!-- Built by scripts/build-design-note.mjs from design/shaykh-review-tool.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; --hafiz: #fff3c4; --flow: #4b5563; --marks: #b4690e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.8rem; }
+a { color: var(--link); }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.callout + .callout, p + .callout, table + .callout { margin-top: 14px; }
+details.callout > summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
+.callout.important, .callout.warning { background: var(--hafiz); border-left-color: var(--marks); }
+.callout img, td img, p img { max-width: 100%; height: auto; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+thead:not(:has(th:not(:empty))) { display: none; }
+tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 560px !important; height: auto; }
+.diagram svg .flowchart-link.edge-pattern-solid { stroke: var(--flow) !important; stroke-dasharray: 8 5 !important; animation: note-flow 0.9s linear infinite; }
+.diagram svg .flowchart-link.edge-thickness-thick { stroke: var(--marks) !important; stroke-width: 3.5px !important; }
+.diagram svg .flowchart-link.edge-pattern-dotted { stroke-dasharray: 2 6 !important; stroke-linecap: round; animation: none; }
+@keyframes note-flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .diagram svg .flowchart-link { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>What tool would a shaykh use to check the app&#39;s roots and tajweed, and how do we know their answers went in right?</h1>
+<p><em>Written 2026-12-21 for the owner&#39;s ask of that day: &quot;how can we build an annotation tool a shaykh could use, and validate&quot;. It goes with <a href="left-out-features.html">the design for the two left-out features</a> and <a href="shaykh-consultation-guide.html">what to ask a shaykh</a>.</em></p>
+<p><em>This note is the record. Its page is <a href="shaykh-review-tool.html">shaykh-review-tool.html</a>, on the site at <a href="https://design.hifth.app/docs/design/shaykh-review-tool.html">https://design.hifth.app/docs/design/shaykh-review-tool.html</a>, rebuilt from this note by <code>scripts/build-design-note.mjs</code>.</em></p>
+<aside class="callout tip"><p class="callout-title">Short version</p>
+
+<p><strong>A review page for roots exists today.</strong> It was built for the owner, on a laptop, in English. The picture below is the real page.</p>
+<p><strong>A shaykh needs five things it lacks:</strong> the word shown in its verse on the printed page, Arabic on the page, a way to say &quot;not sure&quot; or &quot;both are right&quot; and to name the book relied on, a link they can open on their own phone, and a second reviewer.</p>
+<p><strong>The same page shape works for tajweed:</strong> one case at a time, shown on the printed page, with a small set of answers.</p>
+<p><strong>We know an answer went in right</strong> when three things hold: nothing is changed by hand after the shaykh answers, a second person&#39;s answers agree or the difference goes back to the shaykh, and the public checker passes on the result.</p>
+<p><strong>Recommended first step:</strong> a rough build of the root card for a shaykh, tried by the owner on a phone, before anyone is asked to use it.</p>
+</aside>
+
+
+<figure class="diagram"><svg id="note-diagram-0" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 546.8px;" viewBox="4 4 546.8 1634.3" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#note-diagram-0{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#note-diagram-0 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#note-diagram-0 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#note-diagram-0 .error-icon{fill:#552222;}#note-diagram-0 .error-text{fill:#552222;stroke:#552222;}#note-diagram-0 .edge-thickness-normal{stroke-width:1px;}#note-diagram-0 .edge-thickness-thick{stroke-width:3.5px;}#note-diagram-0 .edge-pattern-solid{stroke-dasharray:0;}#note-diagram-0 .edge-thickness-invisible{stroke-width:0;fill:none;}#note-diagram-0 .edge-pattern-dashed{stroke-dasharray:3;}#note-diagram-0 .edge-pattern-dotted{stroke-dasharray:2;}#note-diagram-0 .marker{fill:#666;stroke:#666;}#note-diagram-0 .marker.cross{stroke:#666;}#note-diagram-0 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#note-diagram-0 p{margin:0;}#note-diagram-0 .label{font-family:ui-sans-serif,system-ui,sans-serif;color:#000000;}#note-diagram-0 .cluster-label text{fill:#333;}#note-diagram-0 .cluster-label span{color:#333;}#note-diagram-0 .cluster-label span p{background-color:transparent;}#note-diagram-0 .label text,#note-diagram-0 span{fill:#000000;color:#000000;}#note-diagram-0 .node rect,#note-diagram-0 .node circle,#note-diagram-0 .node ellipse,#note-diagram-0 .node polygon,#note-diagram-0 .node path{fill:#eee;stroke:#999;stroke-width:1px;}#note-diagram-0 .rough-node .label text,#note-diagram-0 .node .label text,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-anchor:middle;}#note-diagram-0 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#note-diagram-0 .rough-node .label,#note-diagram-0 .node .label,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-align:center;}#note-diagram-0 .node.clickable{cursor:pointer;}#note-diagram-0 .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}#note-diagram-0 .arrowheadPath{fill:#333333;}#note-diagram-0 .edgePaths .path{stroke:#666;stroke-width:1px;}#note-diagram-0 .flowchart-link{stroke:#666;fill:none;}#note-diagram-0 .edgeLabel{background-color:white;text-align:center;}#note-diagram-0 .edgeLabel p{background-color:white;}#note-diagram-0 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#note-diagram-0 .cluster rect{fill:hsl(0, 0%, 98.9%);stroke:#707070;stroke-width:1px;}#note-diagram-0 .cluster text{fill:#333;}#note-diagram-0 .cluster span{color:#333;}#note-diagram-0 .node .collapsed-indicator{fill:#707070;stroke:none;opacity:0.6;}#note-diagram-0 .node .collapsed-separator{stroke:#707070;stroke-width:0.7px;}#note-diagram-0 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#note-diagram-0 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#note-diagram-0 rect.text{fill:none;stroke-width:0;}#note-diagram-0 .icon-shape,#note-diagram-0 .image-shape{background-color:white;text-align:center;}#note-diagram-0 .icon-shape p,#note-diagram-0 .image-shape p{background-color:white;padding:2px;}#note-diagram-0 .icon-shape .label rect,#note-diagram-0 .image-shape .label rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.1em;}#note-diagram-0 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#note-diagram-0 .node .neo-node{stroke:#999;}#note-diagram-0 [data-look="neo"].node rect,#note-diagram-0 [data-look="neo"].cluster rect,#note-diagram-0 [data-look="neo"].node polygon{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].swimlane.cluster rect{filter:none;}#note-diagram-0 [data-look="neo"].node path{stroke:url(#note-diagram-0-gradient);stroke-width:1px;}#note-diagram-0 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#note-diagram-0 [data-look="neo"].node circle{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node circle .state-start{fill:#000000;}#note-diagram-0 [data-look="neo"].icon-shape .icon{fill:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}</style><g><marker id="note-diagram-0_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="note-diagram-0_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.2" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M356.1,156L356.1,168.9Q356.1,176 349.1,176L240.2,176Q233.1,176 233.1,183.0L233.1,192" id="note-diagram-0-L_q_card_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 149.6 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_q_card_0" data-points="W3sieCI6MzU2LjE5NTMxMjUsInkiOjE1Nn0seyJ4IjozNTYuMTk1MzEyNSwieSI6MTc2fSx7IngiOjIzMy4xODk0NTMxMjUsInkiOjE3Nn0seyJ4IjoyMzMuMTg5NDUzMTI1LCJ5IjoxOTZ9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M233.1,268L233.1,304" id="note-diagram-0-L_card_a_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_card_a_0" data-points="W3sieCI6MjMzLjE4OTQ1MzEyNSwieSI6MjY4fSx7IngiOjIzMy4xODk0NTMxMjUsInkiOjMwOH1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M186.8,466.9L186.8,513.2L186.8,526.1Q186.8,533.2 179.8,533.2L84.5,533.2Q77.5,533.2 77.5,540.2L77.5,590.1Q77.5,597.2 84.5,597.2L105.4,597.2Q112.5,597.2 112.5,604.2L112.5,613.2" id="note-diagram-0-L_a_save_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 276.0 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_a_save_0" data-points="W3sieCI6MTg2Ljg4ODY3MTg3NSwieSI6NDY2LjkwMjMwMjk3Mjk3MjR9LHsieCI6MTg2Ljg4ODY3MTg3NSwieSI6NTEzLjIwMzEyNX0seyJ4IjoxODYuODg4NjcxODc1LCJ5Ijo1MzMuMjAzMTI1fSx7IngiOjc3LjUsInkiOjUzMy4yMDMxMjV9LHsieCI6NzcuNSwieSI6NTk3LjIwMzEyNX0seyJ4IjoxMTIuNTYyNSwieSI6NTk3LjIwMzEyNX0seyJ4IjoxMTIuNTYyNSwieSI6NjE3LjIwMzEyNX1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M233.1,513.2L233.1,526.1Q233.1,533.2 226.1,533.2L218.6,533.2Q211.6,533.2 211.6,540.2L211.6,590.1Q211.6,597.2 204.5,597.2L183.6,597.2Q176.5,597.2 176.5,604.2L176.5,613.2" id="note-diagram-0-L_a_save_2" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 141.9 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_a_save_2" data-points="W3sieCI6MjMzLjE4OTQ1MzEyNSwieSI6NTEzLjIwMzEyNX0seyJ4IjoyMzMuMTg5NDUzMTI1LCJ5Ijo1MzMuMjAzMTI1fSx7IngiOjIxMS42MjUsInkiOjUzMy4yMDMxMjV9LHsieCI6MjExLjYyNSwieSI6NTk3LjIwMzEyNX0seyJ4IjoxNzYuNTYyNSwieSI6NTk3LjIwMzEyNX0seyJ4IjoxNzYuNTYyNSwieSI6NjE3LjIwMzEyNX1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M279.4,466.9L279.4,513.2L279.4,526.1Q279.4,533.2 286.5,533.2L376.0,533.2Q383.1,533.2 383.1,540.2L383.1,613.2" id="note-diagram-0-L_a_later_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 240.6 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_a_later_0" data-points="W3sieCI6Mjc5LjQ5MDIzNDM3NSwieSI6NDY2LjkwMjMwMjk3Mjk3MjR9LHsieCI6Mjc5LjQ5MDIzNDM3NSwieSI6NTEzLjIwMzEyNX0seyJ4IjoyNzkuNDkwMjM0Mzc1LCJ5Ijo1MzMuMjAzMTI1fSx7IngiOjM4My4xMzI4MTI1LCJ5Ijo1MzMuMjAzMTI1fSx7IngiOjM4My4xMzI4MTI1LCJ5Ijo2MTcuMjAzMTI1fV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M144.5,713.2L144.5,749.2" id="note-diagram-0-L_save_two_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_save_two_0" data-points="W3sieCI6MTQ0LjU2MjUsInkiOjcxMy4yMDMxMjV9LHsieCI6MTQ0LjU2MjUsInkiOjc1My4yMDMxMjV9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M113.7,927.4L113.7,958.3L113.7,971.2Q113.7,978.3 106.6,978.3L88.1,978.3Q81.0,978.3 81.0,985.4L81.0,1122.3L81.0,1195.2Q81.0,1202.3 88.1,1202.3L107.2,1202.3Q114.3,1202.3 114.3,1209.4L114.3,1218.3" id="note-diagram-0-L_two_table_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 342.1 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_two_table_0" data-points="W3sieCI6MTEzLjcwNTcyOTE2NjY2NjY2LCJ5Ijo5MjcuNDg2OTQ3NTI5MDE3OX0seyJ4IjoxMTMuNzA1NzI5MTY2NjY2NjYsInkiOjk1OC4zNDM3NX0seyJ4IjoxMTMuNzA1NzI5MTY2NjY2NjYsInkiOjk3OC4zNDM3NX0seyJ4Ijo4MS4wNjI0OTk5OTk5OTk5OSwieSI6OTc4LjM0Mzc1fSx7IngiOjgxLjA2MjQ5OTk5OTk5OTk5LCJ5IjoxMTIyLjM0Mzc1fSx7IngiOjgxLjA2MjQ5OTk5OTk5OTk5LCJ5IjoxMjAyLjM0Mzc1fSx7IngiOjExNC4zNDYzNTQxNjY2NjY2NiwieSI6MTIwMi4zNDM3NX0seyJ4IjoxMTQuMzQ2MzU0MTY2NjY2NjYsInkiOjEyMjIuMzQzNzV9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M175.4,927.4L175.4,958.3L175.4,971.2Q175.4,978.3 182.4,978.3L200.9,978.3Q208.0,978.3 208.0,985.4L208.0,1058.3" id="note-diagram-0-L_two_third_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 154.1 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_two_third_0" data-points="W3sieCI6MTc1LjQxOTI3MDgzMzMzMzMxLCJ5Ijo5MjcuNDg2OTQ3NTI5MDE3OX0seyJ4IjoxNzUuNDE5MjcwODMzMzMzMzEsInkiOjk1OC4zNDM3NX0seyJ4IjoxNzUuNDE5MjcwODMzMzMzMzEsInkiOjk3OC4zNDM3NX0seyJ4IjoyMDguMDYyNSwieSI6OTc4LjM0Mzc1fSx7IngiOjIwOC4wNjI1LCJ5IjoxMDYyLjM0Mzc1fV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M208.0,1182.3L208.0,1195.2Q208.0,1202.3 200.9,1202.3L181.8,1202.3Q174.7,1202.3 174.7,1209.4L174.7,1218.3" id="note-diagram-0-L_third_table_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 59.9 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_third_table_0" data-points="W3sieCI6MjA4LjA2MjUsInkiOjExODIuMzQzNzV9LHsieCI6MjA4LjA2MjUsInkiOjEyMDIuMzQzNzV9LHsieCI6MTc0Ljc3ODY0NTgzMzMzMzMxLCJ5IjoxMjAyLjM0Mzc1fSx7IngiOjE3NC43Nzg2NDU4MzMzMzMzMSwieSI6MTIyMi4zNDM3NX1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M144.5,1294.3L144.5,1307.2Q144.5,1314.3 151.6,1314.3L297.7,1314.3Q304.8,1314.3 304.8,1321.4L304.8,1330.3" id="note-diagram-0-L_table_check_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 186.9 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_table_check_0" data-points="W3sieCI6MTQ0LjU2MjUsInkiOjEyOTQuMzQzNzV9LHsieCI6MTQ0LjU2MjUsInkiOjEzMTQuMzQzNzV9LHsieCI6MzA0LjgxMjUsInkiOjEzMTQuMzQzNzV9LHsieCI6MzA0LjgxMjUsInkiOjEzMzQuMzQzNzV9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M368.8,1334.3L368.8,1321.4Q368.8,1314.3 375.8,1314.3L522.6,1314.3Q529.7,1314.3 529.7,1307.2L529.7,1258.3L529.7,1122.3L529.7,1010.3L529.7,855.7L529.7,565.2L529.7,410.6L529.7,232L529.7,183.0Q529.7,176 522.6,176L427.2,176Q420.1,176 420.1,168.9L420.1,160" id="note-diagram-0-L_check_q_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 1430.0 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_check_q_0" data-points="W3sieCI6MzY4LjgxMjUsInkiOjEzMzQuMzQzNzV9LHsieCI6MzY4LjgxMjUsInkiOjEzMTQuMzQzNzV9LHsieCI6NTI5LjcwMzEyNSwieSI6MTMxNC4zNDM3NX0seyJ4Ijo1MjkuNzAzMTI1LCJ5IjoxMjU4LjM0Mzc1fSx7IngiOjUyOS43MDMxMjUsInkiOjExMjIuMzQzNzV9LHsieCI6NTI5LjcwMzEyNSwieSI6MTAxMC4zNDM3NX0seyJ4Ijo1MjkuNzAzMTI1LCJ5Ijo4NTUuNzczNDM3NX0seyJ4Ijo1MjkuNzAzMTI1LCJ5Ijo1NjUuMjAzMTI1fSx7IngiOjUyOS43MDMxMjUsInkiOjQxMC42MDE1NjI1fSx7IngiOjUyOS43MDMxMjUsInkiOjIzMn0seyJ4Ijo1MjkuNzAzMTI1LCJ5IjoxNzZ9LHsieCI6NDIwLjE5NTMxMjUsInkiOjE3Nn0seyJ4Ijo0MjAuMTk1MzEyNSwieSI6MTU2fV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M336.8,1430.3L336.8,1530.3" id="note-diagram-0-L_check_app_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 96 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_check_app_0" data-points="W3sieCI6MzM2LjgxMjUsInkiOjE0MzAuMzQzNzV9LHsieCI6MzM2LjgxMjUsInkiOjE1MzQuMzQzNzV9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(77.3, 565.2)"><g class="label" data-id="L_a_save_0" transform="translate(-65.3, -12)"><foreignObject width="130.6" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>this root / this rule</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(211.6, 565.2)"><g class="label" data-id="L_a_save_2" transform="translate(-48.9, -12)"><foreignObject width="97.9" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>both are right</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(382.7, 565.2)"><g class="label" data-id="L_a_later_0" transform="translate(-29.6, -12)"><foreignObject width="59.3" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>not sure</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(81.0, 1010.3)"><g class="label" data-id="L_two_table_0" transform="translate(-12.4, -12)"><foreignObject width="24.9" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>yes</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(207.6, 1010.3)"><g class="label" data-id="L_two_third_0" transform="translate(-9.0, -12)"><foreignObject width="18.1" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>no</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(529.2, 665.2)"><g class="label" data-id="L_check_q_0" transform="translate(-13.5, -12)"><foreignObject width="27.1" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>flag</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(336.7, 1482.3)"><g class="label" data-id="L_check_app_0" transform="translate(-25.4, -12)"><foreignObject width="50.8" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>passes</p></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default" id="note-diagram-0-flowchart-q-0" data-look="neo" transform="translate(388.1, 84)"><rect class="basic label-container" style="" x="-106" y="-72" width="212" height="144"></rect><g class="label" style="" transform="translate(-90, -60)"><rect></rect><foreignObject width="180" height="120"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Cases to check<br>made by the build: only the ones<br>the open sources could not settle</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-card-1" data-look="neo" transform="translate(233.1, 232)"><rect class="basic label-container" style="" x="-87.0" y="-36" width="174.0" height="72"></rect><g class="label" style="" transform="translate(-71.0, -24)"><rect></rect><foreignObject width="142.0" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>One case at a time,<br>on the printed page</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-a-3" data-look="neo" transform="translate(233.1, 410.6)"><polygon points="102.6,0 205.2,-102.6 102.6,-205.2 0,-102.6" class="label-container" transform="translate(-102.1, 102.6)"></polygon><g class="label" style="" transform="translate(-78.6, -12)"><rect></rect><foreignObject width="157.2" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>The reviewer answers</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-save-5" data-look="neo" transform="translate(144.5, 665.2)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Saved at once, with who,<br>when and which book</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-later-9" data-look="neo" transform="translate(383.1, 653.2)"><rect class="basic label-container" style="" x="-92.5" y="-36" width="185.1" height="72"></rect><g class="label" style="" transform="translate(-76.5, -24)"><rect></rect><foreignObject width="153.1" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>Kept for the shaykh's<br>second pass</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-two-11" data-look="neo" transform="translate(144.5, 855.7)"><polygon points="102.5,0 205.1,-102.5 102.5,-205.1 0,-102.5" class="label-container" transform="translate(-102.0, 102.5)"></polygon><g class="label" style="" transform="translate(-66.5, -24)"><rect></rect><foreignObject width="133.1" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>Second reviewer's<br>answer the same?</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-table-13" data-look="neo" transform="translate(144.5, 1258.3)"><rect class="basic label-container" style="" x="-100.6" y="-36" width="201.2" height="72"></rect><g class="label" style="" transform="translate(-84.6, -24)"><rect></rect><foreignObject width="169.2" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>Into our table.<br>No hand edits after this</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-third-15" data-look="neo" transform="translate(208.0, 1122.3)"><rect class="basic label-container" style="" x="-106" y="-60" width="212" height="120"></rect><g class="label" style="" transform="translate(-90, -48)"><rect></rect><foreignObject width="180" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Back to the shaykh to rule,<br>with both answers shown</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-check-19" data-look="neo" transform="translate(336.8, 1382.3)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>The public checker runs.<br>A flag goes back as a new case</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-app-23" data-look="neo" transform="translate(336.8, 1582.3)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>A build for the shaykh's last look,<br>then the app</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="note-diagram-0-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="note-diagram-0-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="note-diagram-0-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<h2>What does the review page look like today?</h2>
+<p><img src="shaykh-review-tool/today.png" alt="The root review page: word 1 of 1,601, its eight possible roots as buttons, a box for another root, and a "this word has no root" button"></p>
+<p><em>The real page, from the public root validator, as it stands on 2026-12-21. Nothing was answered to take this picture.</em></p>
+<details class="callout note"><summary>The same on a phone</summary>
+
+<p><img src="shaykh-review-tool/today-phone.png" alt="The same page at phone width"></p>
+</details>
+
+<p>It works, and it has taught us the shape: one word at a time, a few buttons, saved at once, keys for speed.</p>
+<h2>What does a shaykh need that it lacks?</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Today</th>
+<th>What a shaykh needs</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The word itself is not on the page. Each place is a link into the reader.</td>
+<td>The word, marked in its verse on the printed page, on the card.</td>
+<td>A root is judged in context. Opening 376 links is not a review.</td>
+</tr>
+<tr>
+<td>English only.</td>
+<td>Arabic first, with English beside it.</td>
+<td>It is their subject, in its own language.</td>
+</tr>
+<tr>
+<td>The answers are: one root, another root, or no root.</td>
+<td>Also: &quot;both can be defended&quot;, &quot;not sure, come back to it&quot;, and a box for the book and page relied on.</td>
+<td>The disputed words are the point of asking a scholar.</td>
+</tr>
+<tr>
+<td>Runs on the owner&#39;s laptop only.</td>
+<td>A link the shaykh opens on their own phone or tablet, with their own name on each answer.</td>
+<td>No one reviews 1,601 words in one sitting at someone else&#39;s desk.</td>
+</tr>
+<tr>
+<td>One reviewer.</td>
+<td>Two reviewers who do not see each other&#39;s answers, and a third who rules where they differ.</td>
+<td>Each project the research read used more than one person, and none says how often they agreed (<a href="../research/2026-12-21-roots-tajweed-sources-consolidated.html">the research</a>). Two reviewers and a third to rule is what both researchers recommend.</td>
+</tr>
+<tr>
+<td>Words in sheet order.</td>
+<td>Grouped: the same spelling together, the most frequent first, and a count of what is left.</td>
+<td>The first hour should settle the most places.</td>
+</tr>
+</tbody></table></div>
+<h2>How would the same page work for tajweed?</h2>
+<p>The case is a letter, not a word.</p>
+<ul>
+<li><strong>The card shows</strong> the line of the printed page, with one letter marked and the rule&#39;s colour on it.</li>
+<li><strong>The question is</strong> &quot;is this rule here?&quot;, with the rule named in Arabic.</li>
+<li><strong>The answers are</strong> yes, no, &quot;a different rule&quot; (pick it), and &quot;not sure&quot;.</li>
+<li><strong>The cases are</strong> not every letter. They are the ones worth a reciter&#39;s time: a sample of each rule, every place where our own working-out and today&#39;s data differ, and the list of known exceptions.</li>
+<li><strong>Then</strong> a plain read: a page with all its colours on, and one button, &quot;this page is right&quot; or &quot;mark what is wrong&quot;.</li>
+</ul>
+<h2>How do we know an answer went in right?</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>What it catches</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Each answer is saved the moment it is given, with who gave it and when.</td>
+<td>A lost sitting.</td>
+</tr>
+<tr>
+<td>The table is built from the saved answers by a command. No row is typed in by hand afterwards.</td>
+<td>A slip between the shaykh&#39;s answer and the app.</td>
+</tr>
+<tr>
+<td>A blind sample: the reviewer answers words whose draft answer is hidden, and the two are compared.</td>
+<td>A draft that is wrong in a way no one would notice by reading it. This exists today for 88 words.</td>
+</tr>
+<tr>
+<td>Two reviewers, and the share of cases where they agree is written down.</td>
+<td>One person&#39;s habit taken for a fact.</td>
+</tr>
+<tr>
+<td>The public checker runs on the finished table. It needs no outside answer key.</td>
+<td>A root whose letters are not in the word, the same stem given two roots, a root the open analyser never proposed, a root that is not a known Arabic root (<a href="own-root-table.html#what-does-the-validator-check">the four checks</a>).</td>
+</tr>
+<tr>
+<td>The shaykh sees their own answers in a build of the app before it ships.</td>
+<td>An answer that was recorded right and drawn wrong.</td>
+</tr>
+</tbody></table></div>
+<h2>What does it take to build?</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Where it lives</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The word in its verse on the card</td>
+<td>the reader already draws any word&#39;s box; the card shows that piece of the page</td>
+<td>small</td>
+</tr>
+<tr>
+<td>Arabic on the page, right-to-left roots, the new answers and the book box</td>
+<td>the review page, in the public root validator</td>
+<td>small</td>
+</tr>
+<tr>
+<td>A link a shaykh can open away from the laptop</td>
+<td><strong>a choice for the owner.</strong> The review page would be hosted, and each reviewer would sign in. Nothing private is in it, but answers must not be open to the world to change</td>
+<td>medium</td>
+</tr>
+<tr>
+<td>A second reviewer and the compare step</td>
+<td>the validator: a second answers file and a command that lists the differences</td>
+<td>small</td>
+</tr>
+<tr>
+<td>The tajweed card</td>
+<td>new. It needs the tajweed rules tied to printed letters first (<a href="left-out-features.html">the design page</a>, open question ①)</td>
+<td>medium, after that step</td>
+</tr>
+</tbody></table></div>
+<h2>Open questions, and what would answer each</h2>
+<h3>① Does a rough build of the root card work for a reviewer on a phone? · <strong>open</strong></h3>
+<p>Build the first three rows of the table above, try it on a phone, and fix what the trying shows. Backlog row <code>shaykh-review-card</code>.</p>
+<h3>② Where does a shaykh open the review page? · <strong>blocked</strong></h3>
+<p>On the owner&#39;s laptop over a private link, or hosted with a sign-in. It waits on knowing who the reviewer is. Backlog row <code>shaykh-review-hosting</code>.</p>
+<h2>What is this not settling?</h2>
+<ul>
+<li><strong>Who reviews,</strong> what they are paid, and whether they are named.</li>
+<li><strong>Which book is the reference.</strong> That is the first question in <a href="shaykh-consultation-guide.html">the guide</a>.</li>
+<li><strong>Any change to the root table&#39;s own steps.</strong> They are on <a href="own-root-table.html">its page</a>.</li>
+</ul>
+
+</main>
+</body>
+</html>

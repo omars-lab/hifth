@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What to ask a shaykh, if one agrees to help shape the app</title>
+<meta name="description" content="What do we ask a shaykh, if one agrees to help shape this app?">
+<!-- Built by scripts/build-design-note.mjs from design/shaykh-consultation-guide.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; --hafiz: #fff3c4; --flow: #4b5563; --marks: #b4690e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.8rem; }
+a { color: var(--link); }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.callout + .callout, p + .callout, table + .callout { margin-top: 14px; }
+details.callout > summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
+.callout.important, .callout.warning { background: var(--hafiz); border-left-color: var(--marks); }
+.callout img, td img, p img { max-width: 100%; height: auto; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+thead:not(:has(th:not(:empty))) { display: none; }
+tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 560px !important; height: auto; }
+.diagram svg .flowchart-link.edge-pattern-solid { stroke: var(--flow) !important; stroke-dasharray: 8 5 !important; animation: note-flow 0.9s linear infinite; }
+.diagram svg .flowchart-link.edge-thickness-thick { stroke: var(--marks) !important; stroke-width: 3.5px !important; }
+.diagram svg .flowchart-link.edge-pattern-dotted { stroke-dasharray: 2 6 !important; stroke-linecap: round; animation: none; }
+@keyframes note-flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .diagram svg .flowchart-link { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>What do we ask a shaykh, if one agrees to help shape this app?</h1>
+<p><em>Written 2026-12-21 for the owner&#39;s ask of that day: &quot;if we were to work with a shaykh to flesh this app out, what should we ask them&quot;. It goes with <a href="left-out-features.html">the design for the two left-out features</a> and <a href="shaykh-review-tool.html">the review tool</a>. The questions were gathered by two researchers working apart and merged by a third (<a href="../research/2026-12-21-roots-tajweed-sources-consolidated.html">the research</a>).</em></p>
+<p><em>This note is the record. Its page is <a href="shaykh-consultation-guide.html">shaykh-consultation-guide.html</a>, on the site at <a href="https://design.hifth.app/docs/design/shaykh-consultation-guide.html">https://design.hifth.app/docs/design/shaykh-consultation-guide.html</a>, rebuilt from this note by <code>scripts/build-design-note.mjs</code>.</em></p>
+<aside class="callout tip"><p class="callout-title">Short version</p>
+
+<p><strong>Ask about the reader first, the data second.</strong> A shaykh knows what a hafiz gets wrong and how a teacher tests it. That shapes the whole app. The roots and the colours are two features.</p>
+<p><strong>Show, do not describe.</strong> Every question below comes with something to put in their hand: the app on an iPad, a page with colours on, a list of words.</p>
+<p><strong>Each answer changes something we build.</strong> If a question has no &quot;what a yes or a no changes&quot;, it is not asked.</p>
+<p><strong>Ask what they would refuse to put their name to.</strong> It is the most useful answer, and the one people forget to ask for.</p>
+<p><strong>Three sittings, not one:</strong> the app as a whole (an hour), then roots, then tajweed. The two review sittings use <a href="shaykh-review-tool.html">the review tool</a>.</p>
+</aside>
+
+
+<figure class="diagram"><svg id="note-diagram-0" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 1234.9px;" viewBox="4 4 1234.9 272" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#note-diagram-0{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#note-diagram-0 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#note-diagram-0 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#note-diagram-0 .error-icon{fill:#552222;}#note-diagram-0 .error-text{fill:#552222;stroke:#552222;}#note-diagram-0 .edge-thickness-normal{stroke-width:1px;}#note-diagram-0 .edge-thickness-thick{stroke-width:3.5px;}#note-diagram-0 .edge-pattern-solid{stroke-dasharray:0;}#note-diagram-0 .edge-thickness-invisible{stroke-width:0;fill:none;}#note-diagram-0 .edge-pattern-dashed{stroke-dasharray:3;}#note-diagram-0 .edge-pattern-dotted{stroke-dasharray:2;}#note-diagram-0 .marker{fill:#666;stroke:#666;}#note-diagram-0 .marker.cross{stroke:#666;}#note-diagram-0 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#note-diagram-0 p{margin:0;}#note-diagram-0 .label{font-family:ui-sans-serif,system-ui,sans-serif;color:#000000;}#note-diagram-0 .cluster-label text{fill:#333;}#note-diagram-0 .cluster-label span{color:#333;}#note-diagram-0 .cluster-label span p{background-color:transparent;}#note-diagram-0 .label text,#note-diagram-0 span{fill:#000000;color:#000000;}#note-diagram-0 .node rect,#note-diagram-0 .node circle,#note-diagram-0 .node ellipse,#note-diagram-0 .node polygon,#note-diagram-0 .node path{fill:#eee;stroke:#999;stroke-width:1px;}#note-diagram-0 .rough-node .label text,#note-diagram-0 .node .label text,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-anchor:middle;}#note-diagram-0 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#note-diagram-0 .rough-node .label,#note-diagram-0 .node .label,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-align:center;}#note-diagram-0 .node.clickable{cursor:pointer;}#note-diagram-0 .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}#note-diagram-0 .arrowheadPath{fill:#333333;}#note-diagram-0 .edgePaths .path{stroke:#666;stroke-width:1px;}#note-diagram-0 .flowchart-link{stroke:#666;fill:none;}#note-diagram-0 .edgeLabel{background-color:white;text-align:center;}#note-diagram-0 .edgeLabel p{background-color:white;}#note-diagram-0 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#note-diagram-0 .cluster rect{fill:hsl(0, 0%, 98.9%);stroke:#707070;stroke-width:1px;}#note-diagram-0 .cluster text{fill:#333;}#note-diagram-0 .cluster span{color:#333;}#note-diagram-0 .node .collapsed-indicator{fill:#707070;stroke:none;opacity:0.6;}#note-diagram-0 .node .collapsed-separator{stroke:#707070;stroke-width:0.7px;}#note-diagram-0 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#note-diagram-0 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#note-diagram-0 rect.text{fill:none;stroke-width:0;}#note-diagram-0 .icon-shape,#note-diagram-0 .image-shape{background-color:white;text-align:center;}#note-diagram-0 .icon-shape p,#note-diagram-0 .image-shape p{background-color:white;padding:2px;}#note-diagram-0 .icon-shape .label rect,#note-diagram-0 .image-shape .label rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.1em;}#note-diagram-0 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#note-diagram-0 .node .neo-node{stroke:#999;}#note-diagram-0 [data-look="neo"].node rect,#note-diagram-0 [data-look="neo"].cluster rect,#note-diagram-0 [data-look="neo"].node polygon{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].swimlane.cluster rect{filter:none;}#note-diagram-0 [data-look="neo"].node path{stroke:url(#note-diagram-0-gradient);stroke-width:1px;}#note-diagram-0 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#note-diagram-0 [data-look="neo"].node circle{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node circle .state-start{fill:#000000;}#note-diagram-0 [data-look="neo"].icon-shape .icon{fill:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}</style><g><marker id="note-diagram-0_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="note-diagram-0_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.2" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M224,134L260,134" id="note-diagram-0-L_before_s1_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_before_s1_0" data-points="W3sieCI6MjI0LCJ5IjoxMzR9LHsieCI6MjY0LCJ5IjoxMzR9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M476,121.3L488.9,121.3Q496,121.3 496,114.2L496,67.0Q496,60 503.0,60L512,60" id="note-diagram-0-L_s1_s2_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 88.0 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_s1_s2_0" data-points="W3sieCI6NDc2LCJ5IjoxMjEuMzMzMzMzMzMzMzMzMzR9LHsieCI6NDk2LCJ5IjoxMjEuMzMzMzMzMzMzMzMzMzR9LHsieCI6NDk2LCJ5Ijo2MH0seyJ4Ijo1MTYsInkiOjYwfV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M476,146.6L488.9,146.6Q496,146.6 496,153.7L496,200.9Q496,208 503.0,208L512,208" id="note-diagram-0-L_s1_s3_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 88.0 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_s1_s3_0" data-points="W3sieCI6NDc2LCJ5IjoxNDYuNjY2NjY2NjY2NjY2Njl9LHsieCI6NDk2LCJ5IjoxNDYuNjY2NjY2NjY2NjY2Njl9LHsieCI6NDk2LCJ5IjoyMDh9LHsieCI6NTE2LCJ5IjoyMDh9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M728,60L740.9,60Q748,60 748,67.0L748,110.2Q748,117.3 755.0,117.3L764,117.3" id="note-diagram-0-L_s2_rec_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 84.0 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_s2_rec_0" data-points="W3sieCI6NzI4LCJ5Ijo2MH0seyJ4Ijo3NDgsInkiOjYwfSx7IngiOjc0OCwieSI6MTE3LjMzMzMzMzMzMzMzMzM0fSx7IngiOjc2OCwieSI6MTE3LjMzMzMzMzMzMzMzMzM0fV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M728,208L740.9,208Q748,208 748,200.9L748,157.7Q748,150.6 755.0,150.6L764,150.6" id="note-diagram-0-L_s3_rec_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 84.0 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_s3_rec_0" data-points="W3sieCI6NzI4LCJ5IjoyMDh9LHsieCI6NzQ4LCJ5IjoyMDh9LHsieCI6NzQ4LCJ5IjoxNTAuNjY2NjY2NjY2NjY2Njl9LHsieCI6NzY4LCJ5IjoxNTAuNjY2NjY2NjY2NjY2Njl9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M980,134L1016,134" id="note-diagram-0-L_rec_back_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_rec_back_0" data-points="W3sieCI6OTgwLCJ5IjoxMzR9LHsieCI6MTAyMCwieSI6MTM0fV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"></g><g class="nodes"><g class="node default" id="note-diagram-0-flowchart-before-0" data-look="neo" transform="translate(118, 134)"><rect class="basic label-container" style="" x="-106" y="-72" width="212" height="144"></rect><g class="label" style="" transform="translate(-90, -60)"><rect></rect><foreignObject width="180" height="120"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Before: send one page.<br>What the app is, what we ask of them,<br>what we will do with the answers</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-s1-1" data-look="neo" transform="translate(370, 134)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Sitting 1: the app as a whole.<br>They use it; we watch</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-s2-3" data-look="neo" transform="translate(622, 60)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Sitting 2: roots.<br>The reference book, the disputed words</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-s3-5" data-look="neo" transform="translate(622, 208)"><rect class="basic label-container" style="" x="-106" y="-60" width="212" height="120"></rect><g class="label" style="" transform="translate(-90, -48)"><rect></rect><foreignObject width="180" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Sitting 3: tajweed.<br>The rule list, the exceptions, sample pages</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-rec-7" data-look="neo" transform="translate(874, 134)"><rect class="basic label-container" style="" x="-106" y="-60" width="212" height="120"></rect><g class="label" style="" transform="translate(-90, -48)"><rect></rect><foreignObject width="180" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>The same day: each answer is written<br>where the work is tracked</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-back-11" data-look="neo" transform="translate(1125.4, 134)"><rect class="basic label-container" style="" x="-105.4" y="-36" width="210.9" height="72"></rect><g class="label" style="" transform="translate(-89.4, -24)"><rect></rect><foreignObject width="178.9" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>They see their answers<br>in the app before it ships</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="note-diagram-0-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="note-diagram-0-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="note-diagram-0-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<h2>What do the words on this page mean?</h2>
+<ul>
+<li><strong>Shaykh:</strong> here, a scholar qualified in the subject asked about. For tajweed that is a reciter who holds an <em>ijazah</em>, a licence to teach recitation passed from teacher to student. For roots it is someone trained in Arabic word structure.</li>
+<li><strong>Hafiz:</strong> a person who has memorised the Qur&#39;an. <em>Huffaz</em> is the plural.</li>
+<li><strong>Root:</strong> the three or four letters a family of Arabic words is built on.</li>
+<li><strong>Tajweed:</strong> the rules of reciting the Qur&#39;an correctly.</li>
+<li><strong>Hafs:</strong> the way of reciting most of the world follows. It has more than one accepted route, and they differ in small ways, such as how long some vowels are held.</li>
+</ul>
+<h2>Sitting 1: the app as a whole</h2>
+<p>Hand them the iPad with the app open on a page they know well. Say little. Watch what they reach for.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+<th>What we show</th>
+<th>What a yes or a no changes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>What does a hafiz get wrong most when revising, and how do you test for it?</td>
+<td>Nothing first. Then the look-alike verses and the mistake pen.</td>
+<td>The order of everything we build. If their list is not what the app marks today, the mistake pen&#39;s kinds change.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>When two verses resemble each other, how do you teach a student to keep them apart?</td>
+<td>A verse and its look-alikes in the app.</td>
+<td>Whether the app shows the differing words, the neighbouring verses, or something we have not built.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>What do apps for huffaz get wrong?</td>
+<td>The app in their hand.</td>
+<td>A list of things to remove. Each is a backlog row the same day.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>What must the app say so that no one takes it for a teacher?</td>
+<td>The app&#39;s own words about itself, in Arabic and English.</td>
+<td>The wording on the first screen and in the store listing.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>What would make you refuse to recommend this app?</td>
+<td>The whole app.</td>
+<td>Whatever they name is fixed, or the feature goes.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>How should a reader report a suspected error, and who rules on it?</td>
+<td>The app&#39;s &quot;report a problem&quot; screen.</td>
+<td>Whether a report about the text or a rule goes to them, to us, or nowhere without a scholar.</td>
+</tr>
+</tbody></table></div>
+<h2>Sitting 2: the roots</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+<th>What we show</th>
+<th>What a yes or a no changes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>7</td>
+<td>Which book should be our reference when two sources differ on a root?</td>
+<td>The short list of concordances and dictionaries from the research.</td>
+<td>The &quot;from which book&quot; column of our table, and what we buy.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>When a word has two roots a scholar could defend, does a hafiz see one family, or both?</td>
+<td>Three such words in the review tool.</td>
+<td>Whether the panel shows a word under two roots. Our table gives each word one.</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Should the names of Allah, the prophets&#39; names and the small joining words appear in the panel at all?</td>
+<td>The panel on a verse that has each.</td>
+<td>Which words the table leaves without a root on purpose.</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Does &quot;same root&quot; wrongly suggest &quot;same meaning&quot;?</td>
+<td>The panel&#39;s heading and a root whose words mean unlike things.</td>
+<td>The panel&#39;s name and the one line under it.</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Here is our list of words with two roots a scholar could defend. Is it right, and what is missing?</td>
+<td>The list, on paper.</td>
+<td>The list becomes a fixed set handled by hand, each with its ruling.</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Will you check a sample, and how large must it be before you trust the rest?</td>
+<td>The blind sample: 88 words whose draft answer is hidden.</td>
+<td>The size of the review, and whether one reviewer is enough.</td>
+</tr>
+</tbody></table></div>
+<h2>Sitting 3: the tajweed colours</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+<th>What we show</th>
+<th>What a yes or a no changes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>13</td>
+<td>Which book should be our written reference for the tajweed rules?</td>
+<td>The short list from the research.</td>
+<td>Each rule in the app cites that book. With no single book, each rule records the reciter&#39;s own ruling.</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Which route of Hafs should the colours follow, and what should the app call it?</td>
+<td>The Madinah print the app shows.</td>
+<td>How long each lengthened vowel is said to be, and one line in the key.</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Which rules help a hafiz who is revising, and which only add noise?</td>
+<td>A page with all seven colour families on.</td>
+<td>Which families are on by default. Fewer may be better.</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Is it right to colour by rule at all, and is our own set of colours acceptable?</td>
+<td>The colour key beside the page.</td>
+<td>The colours, or whether marks other than colour carry the rule.</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Should the colours show the rule for reciting on, or for stopping at the end of a verse?</td>
+<td>The last word of three verses.</td>
+<td>A rule we have not built: what changes at a stop.</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Here is our list of the words no general rule covers. What is missing?</td>
+<td>The exception list, on paper.</td>
+<td>The list itself. Each addition is a test.</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Will you read these sample pages with the colours on and mark every error?</td>
+<td>Twenty pages chosen to hold every rule at least twice.</td>
+<td>The error rate decides whether the colours ship as checked, ship as unchecked, or wait.</td>
+</tr>
+</tbody></table></div>
+<h2>Their name</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+<th>What a yes or a no changes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>20</td>
+<td>May we name you in the app?</td>
+<td>A &quot;reviewed by&quot; line, or none.</td>
+</tr>
+<tr>
+<td>21</td>
+<td>What must you see before we may say &quot;reviewed by&quot;?</td>
+<td>The list of checks that must pass before a release carries their name.</td>
+</tr>
+<tr>
+<td>22</td>
+<td>What wording would you sign?</td>
+<td>The exact line, in their words, in Arabic and English.</td>
+</tr>
+</tbody></table></div>
+<h2>What do we not ask?</h2>
+<ul>
+<li><strong>A ruling on a licence or a contract.</strong> That is a lawyer&#39;s question.</li>
+<li><strong>Whether a publisher&#39;s colours may be copied.</strong> We do not copy them.</li>
+<li><strong>Anything we could look up.</strong> Their time goes on judgement, not on facts a book holds.</li>
+</ul>
+<h2>What happens to each answer?</h2>
+<ul>
+<li>It is written down the same day where the work is tracked: a choice in the decision index, a thing to build in the backlog, a word&#39;s root in the table through the review tool.</li>
+<li>Nothing is typed into the data by hand afterwards. The review tool saves their answer with their name and the date.</li>
+<li>They see their answers in a build of the app before it ships.</li>
+<li>If the app says &quot;reviewed by&quot;, it says what was reviewed and when, and nothing more.</li>
+</ul>
+<h2>What is this not settling?</h2>
+<ul>
+<li><strong>Who the shaykh is,</strong> how they are found, and what they are paid.</li>
+<li><strong>Whether one person can answer all three sittings.</strong> A reciter and a scholar of word structure may be two people.</li>
+<li><strong>The Study Quran team&#39;s own part.</strong> If they join, their scholars may be the ones asked; this guide is the same either way.</li>
+</ul>
+
+</main>
+</body>
+</html>

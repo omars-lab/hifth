@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our own root table: where its roots come from and how the panel comes back</title>
+<meta name="description" content="How do we give every word of the Qur'an a root without the GPL grammar data?">
+<!-- Built by scripts/build-design-note.mjs from design/own-root-table.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; --hafiz: #fff3c4; --flow: #4b5563; --marks: #b4690e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.8rem; }
+a { color: var(--link); }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.callout + .callout, p + .callout, table + .callout { margin-top: 14px; }
+details.callout > summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
+.callout.important, .callout.warning { background: var(--hafiz); border-left-color: var(--marks); }
+.callout img, td img, p img { max-width: 100%; height: auto; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+thead:not(:has(th:not(:empty))) { display: none; }
+tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 560px !important; height: auto; }
+.diagram svg .flowchart-link.edge-pattern-solid { stroke: var(--flow) !important; stroke-dasharray: 8 5 !important; animation: note-flow 0.9s linear infinite; }
+.diagram svg .flowchart-link.edge-thickness-thick { stroke: var(--marks) !important; stroke-width: 3.5px !important; }
+.diagram svg .flowchart-link.edge-pattern-dotted { stroke-dasharray: 2 6 !important; stroke-linecap: round; animation: none; }
+@keyframes note-flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .diagram svg .flowchart-link { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>How do we give every word of the Qur&#39;an a root without the GPL grammar data?</h1>
+<p><em>Written 2026-12-09, on the owner&#39;s direction that day: &quot;what would it take to build a
+replacement ourselves … and build a root validator … the validator is public source, separate
+repo&quot;. It follows the research, which found no
+ready replacement.</em></p>
+<h2>The short version</h2>
+<ul>
+<li><strong>What we are building:</strong> our own table that gives each word of the Qur&#39;an its root (the
+three or four letters a family of words is built on), so the &quot;same root&quot; panel can come back
+in every build and the source can go private.</li>
+<li><strong>Today (since 2026-12-15):</strong> the panel is switched off in every build until the table is
+checked and swapped in. <a href="#the-panel-is-off-for-now-how-does-it-come-back">How it comes back</a>
+lists the steps.</li>
+<li><strong>Where its roots come from:</strong> openly licensed sources only. An open grammar of the Qur&#39;an
+splits each word into its pieces, an open analyser proposes roots, and a person who knows
+Arabic roots settles what the two cannot.</li>
+<li><strong>How we know it is right:</strong> a root validator, published as its own public repository, runs
+checks that need no outside answer key.</li>
+<li><strong>What it never reads:</strong> the Quranic Arabic Corpus, our current root shards, or QUL&#39;s word
+roots. QUL&#39;s roots are the corpus&#39;s own (the same 1,642 roots, and QUL&#39;s code says so), so
+reading them would bring the corpus back in.</li>
+<li><strong>How long:</strong> the first step is a measurement, which takes a day: how many words the open
+sources settle on their own. Everything after it is sized from that number.</li>
+</ul>
+<figure class="diagram"><svg id="note-diagram-0" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 1314.9px;" viewBox="4 4 1314.9 252.5" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#note-diagram-0{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#note-diagram-0 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#note-diagram-0 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#note-diagram-0 .error-icon{fill:#552222;}#note-diagram-0 .error-text{fill:#552222;stroke:#552222;}#note-diagram-0 .edge-thickness-normal{stroke-width:1px;}#note-diagram-0 .edge-thickness-thick{stroke-width:3.5px;}#note-diagram-0 .edge-pattern-solid{stroke-dasharray:0;}#note-diagram-0 .edge-thickness-invisible{stroke-width:0;fill:none;}#note-diagram-0 .edge-pattern-dashed{stroke-dasharray:3;}#note-diagram-0 .edge-pattern-dotted{stroke-dasharray:2;}#note-diagram-0 .marker{fill:#666;stroke:#666;}#note-diagram-0 .marker.cross{stroke:#666;}#note-diagram-0 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#note-diagram-0 p{margin:0;}#note-diagram-0 .label{font-family:ui-sans-serif,system-ui,sans-serif;color:#000000;}#note-diagram-0 .cluster-label text{fill:#333;}#note-diagram-0 .cluster-label span{color:#333;}#note-diagram-0 .cluster-label span p{background-color:transparent;}#note-diagram-0 .label text,#note-diagram-0 span{fill:#000000;color:#000000;}#note-diagram-0 .node rect,#note-diagram-0 .node circle,#note-diagram-0 .node ellipse,#note-diagram-0 .node polygon,#note-diagram-0 .node path{fill:#eee;stroke:#999;stroke-width:1px;}#note-diagram-0 .rough-node .label text,#note-diagram-0 .node .label text,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-anchor:middle;}#note-diagram-0 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#note-diagram-0 .rough-node .label,#note-diagram-0 .node .label,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-align:center;}#note-diagram-0 .node.clickable{cursor:pointer;}#note-diagram-0 .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}#note-diagram-0 .arrowheadPath{fill:#333333;}#note-diagram-0 .edgePaths .path{stroke:#666;stroke-width:1px;}#note-diagram-0 .flowchart-link{stroke:#666;fill:none;}#note-diagram-0 .edgeLabel{background-color:white;text-align:center;}#note-diagram-0 .edgeLabel p{background-color:white;}#note-diagram-0 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#note-diagram-0 .cluster rect{fill:hsl(0, 0%, 98.9%);stroke:#707070;stroke-width:1px;}#note-diagram-0 .cluster text{fill:#333;}#note-diagram-0 .cluster span{color:#333;}#note-diagram-0 .node .collapsed-indicator{fill:#707070;stroke:none;opacity:0.6;}#note-diagram-0 .node .collapsed-separator{stroke:#707070;stroke-width:0.7px;}#note-diagram-0 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#note-diagram-0 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#note-diagram-0 rect.text{fill:none;stroke-width:0;}#note-diagram-0 .icon-shape,#note-diagram-0 .image-shape{background-color:white;text-align:center;}#note-diagram-0 .icon-shape p,#note-diagram-0 .image-shape p{background-color:white;padding:2px;}#note-diagram-0 .icon-shape .label rect,#note-diagram-0 .image-shape .label rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.1em;}#note-diagram-0 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#note-diagram-0 .node .neo-node{stroke:#999;}#note-diagram-0 [data-look="neo"].node rect,#note-diagram-0 [data-look="neo"].cluster rect,#note-diagram-0 [data-look="neo"].node polygon{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].swimlane.cluster rect{filter:none;}#note-diagram-0 [data-look="neo"].node path{stroke:url(#note-diagram-0-gradient);stroke-width:1px;}#note-diagram-0 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#note-diagram-0 [data-look="neo"].node circle{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node circle .state-start{fill:#000000;}#note-diagram-0 [data-look="neo"].icon-shape .icon{fill:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}</style><g><marker id="note-diagram-0_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="note-diagram-0_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.2" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M203.9,153L239.9,153" id="note-diagram-0-L_M_P_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_M_P_0" data-points="W3sieCI6MjAzLjkyMTg3NSwieSI6MTUzfSx7IngiOjI0My45MjE4NzUsInkiOjE1M31d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M455.9,140.3L468.8,140.3Q475.9,140.3 475.9,133.2L475.9,76.0Q475.9,69 482.9,69L592.4,69" id="note-diagram-0-L_P_T_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 198.5 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_P_T_0" data-points="W3sieCI6NDU1LjkyMTg3NSwieSI6MTQwLjMzMzMzMzMzMzMzMzM3fSx7IngiOjQ3NS45MjE4NzUsInkiOjE0MC4zMzMzMzMzMzMzMzMzN30seyJ4Ijo0NzUuOTIxODc1LCJ5Ijo2OX0seyJ4Ijo1OTYuNDM3NSwieSI6Njl9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M455.9,165.6L468.8,165.6Q475.9,165.6 475.9,172.7L475.9,229.9Q475.9,237 482.9,237L526.1,237L915.4,237L1070.4,237L1121.0,237Q1128.0,237 1128.0,229.9L1128.0,76.3Q1128.0,69.2 1135.1,69.2L1144.0,69.2" id="note-diagram-0-L_P_H_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 912.5 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_P_H_0" data-points="W3sieCI6NDU1LjkyMTg3NSwieSI6MTY1LjY2NjY2NjY2NjY2NjY5fSx7IngiOjQ3NS45MjE4NzUsInkiOjE2NS42NjY2NjY2NjY2NjY2OX0seyJ4Ijo0NzUuOTIxODc1LCJ5IjoyMzd9LHsieCI6NTI2LjE3OTY4NzUsInkiOjIzN30seyJ4Ijo5MTUuNDYwOTM3NSwieSI6MjM3fSx7IngiOjEwNzAuNDYwOTM3NSwieSI6MjM3fSx7IngiOjExMjguMDc4MTI1LCJ5IjoyMzd9LHsieCI6MTEyOC4wNzgxMjUsInkiOjY5LjI1fSx7IngiOjExNDguMDc4MTI1LCJ5Ijo2OS4yNX1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M1148.0,55.2L1115.1,55.2Q1108.0,55.2 1108.0,48.1L1108.0,19.0Q1108.0,12 1101.0,12L1070.4,12L915.4,12L805.1,12Q798.0,12 798.0,19.0L798.0,48.9Q798.0,56 791.0,56L782.0,56" id="note-diagram-0-L_H_T_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 438.5 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_H_T_0" data-points="W3sieCI6MTE0OC4wNzgxMjUsInkiOjU1LjI1fSx7IngiOjExMDguMDc4MTI1LCJ5Ijo1NS4yNX0seyJ4IjoxMTA4LjA3ODEyNSwieSI6MTJ9LHsieCI6MTA3MC40NjA5Mzc1LCJ5IjoxMn0seyJ4Ijo5MTUuNDYwOTM3NSwieSI6MTJ9LHsieCI6Nzk4LjA3ODEyNSwieSI6MTJ9LHsieCI6Nzk4LjA3ODEyNSwieSI6NTZ9LHsieCI6Nzc4LjA3ODEyNSwieSI6NTZ9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M778.0,69L823.2,69" id="note-diagram-0-L_T_V_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 41.1 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_T_V_0" data-points="W3sieCI6Nzc4LjA3ODEyNSwieSI6Njl9LHsieCI6ODI3LjI2NTYyNSwieSI6Njl9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M1003.6,69L1104.7,69Q1108.0,69 1108.0,65.6L1108.0,65.6Q1108.0,62.2 1111.4,62.2L1144.0,62.2" id="note-diagram-0-L_V_H_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 140.6 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_V_H_0" data-points="W3sieCI6MTAwMy42NTYyNSwieSI6Njl9LHsieCI6MTEwOC4wNzgxMjUsInkiOjY5fSx7IngiOjExMDguMDc4MTI1LCJ5Ijo2Mi4yNX0seyJ4IjoxMTQ4LjA3ODEyNSwieSI6NjIuMjV9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M778.0,82L791.0,82Q798.0,82 798.0,89.0L798.0,173.9Q798.0,181 805.1,181L814.0,181" id="note-diagram-0-L_T_S_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 125.6 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_T_S_0" data-points="W3sieCI6Nzc4LjA3ODEyNSwieSI6ODJ9LHsieCI6Nzk4LjA3ODEyNSwieSI6ODJ9LHsieCI6Nzk4LjA3ODEyNSwieSI6MTgxfSx7IngiOjgxOC4wNzgxMjUsInkiOjE4MX1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(526.1, 68.5)"><g class="label" data-id="L_P_T_0" transform="translate(-30.2, -12)"><foreignObject width="60.5" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>one root</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(687.2, 236.5)"><g class="label" data-id="L_P_H_0" transform="translate(-55.4, -12)"><foreignObject width="110.9" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>none or several</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(1070.4, 68.5)"><g class="label" data-id="L_V_H_0" transform="translate(-17.6, -12)"><foreignObject width="35.2" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>flags</p></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default" id="note-diagram-0-flowchart-M-0" data-look="neo" transform="translate(107.9, 153)"><rect class="basic label-container" style="" x="-95.9" y="-48" width="191.9" height="96"></rect><g class="label" style="" transform="translate(-79.9, -36)"><rect></rect><foreignObject width="159.9" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>Open grammar<br>MASAQ v5, CC BY 4.0<br>splits each word</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-P-1" data-look="neo" transform="translate(349.9, 153)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Propose roots<br>Camel Morph MSA, CC BY 4.0</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-T-3" data-look="neo" transform="translate(687.2, 69)"><rect class="basic label-container" style="" x="-90.8" y="-36" width="181.6" height="72"></rect><g class="label" style="" transform="translate(-74.8, -24)"><rect></rect><foreignObject width="149.6" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>Our root table<br>word position → root</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-H-5" data-look="neo" transform="translate(1229.4, 62.2)"><rect class="basic label-container" style="" x="-81.4" y="-24" width="162.8" height="48"></rect><g class="label" style="" transform="translate(-65.4, -12)"><rect></rect><foreignObject width="130.8" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>A person settles it</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-V-9" data-look="neo" transform="translate(915.4, 69)"><rect class="basic label-container" style="" x="-88.1" y="-36" width="176.3" height="72"></rect><g class="label" style="" transform="translate(-72.1, -24)"><rect></rect><foreignObject width="144.3" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>Public root validator<br>own repository</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-S-13" data-look="neo" transform="translate(915.4, 181)"><rect class="basic label-container" style="" x="-97.3" y="-36" width="194.7" height="72"></rect><g class="label" style="" transform="translate(-81.3, -24)"><rect></rect><foreignObject width="162.7" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>Root shards in the app<br>replace today's</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="note-diagram-0-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="note-diagram-0-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="note-diagram-0-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<h2>The panel is off for now: how does it come back?</h2>
+<p><strong>2026-12-15, the owner&#39;s call:</strong> &quot;remove root based functionality for now and add plan to get
+the root review done, etc to re-enable the feature&quot;. So the &quot;same root&quot; panel is switched off
+in every build: the website, the store builds and the private pitch build. Off means no ⬡
+button, no &quot;Same roots&quot; line in the verse&#39;s menu, no root files in the build (2.8 MB) and none
+downloaded, and no choice between today&#39;s roots and our draft. A link that asks for the panel
+still opens its verse. The code stays; one build setting, <code>VITE_ROOTS=1</code> (<code>ROOTS=1</code> for the
+apps), puts it all back. Each step below is someone&#39;s, and each says what shows it is done.</p>
+<figure class="diagram"><svg id="note-diagram-1" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 480px;" viewBox="4 4 480 1446.8" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#note-diagram-1{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#note-diagram-1 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#note-diagram-1 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#note-diagram-1 .error-icon{fill:#552222;}#note-diagram-1 .error-text{fill:#552222;stroke:#552222;}#note-diagram-1 .edge-thickness-normal{stroke-width:1px;}#note-diagram-1 .edge-thickness-thick{stroke-width:3.5px;}#note-diagram-1 .edge-pattern-solid{stroke-dasharray:0;}#note-diagram-1 .edge-thickness-invisible{stroke-width:0;fill:none;}#note-diagram-1 .edge-pattern-dashed{stroke-dasharray:3;}#note-diagram-1 .edge-pattern-dotted{stroke-dasharray:2;}#note-diagram-1 .marker{fill:#666;stroke:#666;}#note-diagram-1 .marker.cross{stroke:#666;}#note-diagram-1 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#note-diagram-1 p{margin:0;}#note-diagram-1 .label{font-family:ui-sans-serif,system-ui,sans-serif;color:#000000;}#note-diagram-1 .cluster-label text{fill:#333;}#note-diagram-1 .cluster-label span{color:#333;}#note-diagram-1 .cluster-label span p{background-color:transparent;}#note-diagram-1 .label text,#note-diagram-1 span{fill:#000000;color:#000000;}#note-diagram-1 .node rect,#note-diagram-1 .node circle,#note-diagram-1 .node ellipse,#note-diagram-1 .node polygon,#note-diagram-1 .node path{fill:#eee;stroke:#999;stroke-width:1px;}#note-diagram-1 .rough-node .label text,#note-diagram-1 .node .label text,#note-diagram-1 .image-shape .label,#note-diagram-1 .icon-shape .label{text-anchor:middle;}#note-diagram-1 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#note-diagram-1 .rough-node .label,#note-diagram-1 .node .label,#note-diagram-1 .image-shape .label,#note-diagram-1 .icon-shape .label{text-align:center;}#note-diagram-1 .node.clickable{cursor:pointer;}#note-diagram-1 .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}#note-diagram-1 .arrowheadPath{fill:#333333;}#note-diagram-1 .edgePaths .path{stroke:#666;stroke-width:1px;}#note-diagram-1 .flowchart-link{stroke:#666;fill:none;}#note-diagram-1 .edgeLabel{background-color:white;text-align:center;}#note-diagram-1 .edgeLabel p{background-color:white;}#note-diagram-1 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-1 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#note-diagram-1 .cluster rect{fill:hsl(0, 0%, 98.9%);stroke:#707070;stroke-width:1px;}#note-diagram-1 .cluster text{fill:#333;}#note-diagram-1 .cluster span{color:#333;}#note-diagram-1 .node .collapsed-indicator{fill:#707070;stroke:none;opacity:0.6;}#note-diagram-1 .node .collapsed-separator{stroke:#707070;stroke-width:0.7px;}#note-diagram-1 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#note-diagram-1 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#note-diagram-1 rect.text{fill:none;stroke-width:0;}#note-diagram-1 .icon-shape,#note-diagram-1 .image-shape{background-color:white;text-align:center;}#note-diagram-1 .icon-shape p,#note-diagram-1 .image-shape p{background-color:white;padding:2px;}#note-diagram-1 .icon-shape .label rect,#note-diagram-1 .image-shape .label rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-1 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.1em;}#note-diagram-1 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#note-diagram-1 .node .neo-node{stroke:#999;}#note-diagram-1 [data-look="neo"].node rect,#note-diagram-1 [data-look="neo"].cluster rect,#note-diagram-1 [data-look="neo"].node polygon{stroke:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].swimlane.cluster rect{filter:none;}#note-diagram-1 [data-look="neo"].node path{stroke:url(#note-diagram-1-gradient);stroke-width:1px;}#note-diagram-1 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#note-diagram-1 [data-look="neo"].node circle{stroke:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].node circle .state-start{fill:#000000;}#note-diagram-1 [data-look="neo"].icon-shape .icon{fill:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}</style><g><marker id="note-diagram-1_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="note-diagram-1_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-1_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-1_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.2" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-1_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-1_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="note-diagram-1_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M244.9,132L244.9,144.9Q244.9,152 237.8,152L218.2,152Q211.1,152 211.1,159.0L211.1,168" id="note-diagram-1-L_A_B_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 60.3 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_A_B_0" data-points="W3sieCI6MjQ0LjkwMTA0MTY2NjY2NjY5LCJ5IjoxMzJ9LHsieCI6MjQ0LjkwMTA0MTY2NjY2NjY5LCJ5IjoxNTJ9LHsieCI6MjExLjE5NzkxNjY2NjY2NjY5LCJ5IjoxNTJ9LHsieCI6MjExLjE5NzkxNjY2NjY2NjY5LCJ5IjoxNzJ9XQ==" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M177.3,361.0L177.3,394.8L177.3,407.7Q177.3,414.8 170.3,414.8L125.0,414.8Q118,414.8 118,421.8L118,494.8" id="note-diagram-1-L_B_C_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 183.8 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_B_C_0" data-points="W3sieCI6MTc3LjM5NTgzMzMzMzMzMzMxLCJ5IjozNjEuMDEwMzUxODk2Mjg2fSx7IngiOjE3Ny4zOTU4MzMzMzMzMzMzMSwieSI6Mzk0LjgxMjV9LHsieCI6MTc3LjM5NTgzMzMzMzMzMzMxLCJ5Ijo0MTQuODEyNX0seyJ4IjoxMTgsInkiOjQxNC44MTI1fSx7IngiOjExOCwieSI6NDk4LjgxMjV9XQ==" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M245,361.0L245,394.8L245,407.7Q245,414.8 252.0,414.8L314.1,414.8Q321.1,414.8 321.1,421.8L321.1,471.7Q321.1,478.8 328.2,478.8L330.9,478.8Q338,478.8 338,485.8L338,494.8" id="note-diagram-1-L_B_R_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 212.1 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_B_R_0" data-points="W3sieCI6MjQ1LCJ5IjozNjEuMDEwMzUxODk2Mjg2fSx7IngiOjI0NSwieSI6Mzk0LjgxMjV9LHsieCI6MjQ1LCJ5Ijo0MTQuODEyNX0seyJ4IjozMjEuMTk3OTE2NjY2NjY2NjMsInkiOjQxNC44MTI1fSx7IngiOjMyMS4xOTc5MTY2NjY2NjY2MywieSI6NDc4LjgxMjV9LHsieCI6MzM4LCJ5Ijo0NzguODEyNX0seyJ4IjozMzgsInkiOjQ5OC44MTI1fV0=" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M402,498.8L402,446.8L402,283.4L402,159.0Q402,152 394.9,152L315.9,152Q308.9,152 308.9,144.9L308.9,136" id="note-diagram-1-L_R_A_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 446.5 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_R_A_0" data-points="W3sieCI6NDAyLCJ5Ijo0OTguODEyNX0seyJ4Ijo0MDIsInkiOjQ0Ni44MTI1fSx7IngiOjQwMiwieSI6MjgzLjQwNjI1fSx7IngiOjQwMiwieSI6MTUyfSx7IngiOjMwOC45MDEwNDE2NjY2NjY3LCJ5IjoxNTJ9LHsieCI6MzA4LjkwMTA0MTY2NjY2NjcsInkiOjEzMn1d" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M118,642.8L118,678.8" id="note-diagram-1-L_C_D_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_C_D_0" data-points="W3sieCI6MTE4LCJ5Ijo2NDIuODEyNX0seyJ4IjoxMTgsInkiOjY4Mi44MTI1fV0=" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M118,802.8L118,838.8" id="note-diagram-1-L_D_E_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_D_E_0" data-points="W3sieCI6MTE4LCJ5Ijo4MDIuODEyNX0seyJ4IjoxMTgsInkiOjg0Mi44MTI1fV0=" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M118,938.8L118,974.8" id="note-diagram-1-L_E_F_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_E_F_0" data-points="W3sieCI6MTE4LCJ5Ijo5MzguODEyNX0seyJ4IjoxMTgsInkiOjk3OC44MTI1fV0=" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M118,1098.8L118,1134.8" id="note-diagram-1-L_F_G_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_F_G_0" data-points="W3sieCI6MTE4LCJ5IjoxMDk4LjgxMjV9LHsieCI6MTE4LCJ5IjoxMTM4LjgxMjV9XQ==" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M118,1258.8L118,1294.8" id="note-diagram-1-L_G_H_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_G_H_0" data-points="W3sieCI6MTE4LCJ5IjoxMjU4LjgxMjV9LHsieCI6MTE4LCJ5IjoxMjk4LjgxMjV9XQ==" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(117.6, 446.8)"><g class="label" data-id="L_B_C_0" transform="translate(-43.1, -12)"><foreignObject width="86.3" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>none or one</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(321.0, 446.8)"><g class="label" data-id="L_B_R_0" transform="translate(-25.8, -12)"><foreignObject width="51.6" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>several</p></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default" id="note-diagram-1-flowchart-A-0" data-look="neo" transform="translate(276.9, 72)"><rect class="basic label-container" style="" x="-106" y="-60" width="212" height="120"></rect><g class="label" style="" transform="translate(-90, -48)"><rect></rect><foreignObject width="180" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>① Answer the 88-word blind check<br>owner · page on port 4181</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-B-1" data-look="neo" transform="translate(211.1, 283.4)"><polygon points="111.4,0 222.8,-111.4 111.4,-222.8 0,-111.4" class="label-container" transform="translate(-110.9, 111.4)"></polygon><g class="label" style="" transform="translate(-75.4, -24)"><rect></rect><foreignObject width="150.8" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>How many of the 60<br>differ from the draft?</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-C-3" data-look="neo" transform="translate(118, 570.8)"><rect class="basic label-container" style="" x="-106" y="-72" width="212" height="144"></rect><g class="label" style="" transform="translate(-90, -60)"><rect></rect><foreignObject width="180" height="120"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>② Review the 1,601 words left<br>owner, or someone who knows Arabic roots · port 4180</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-R-5" data-look="neo" transform="translate(370, 558.8)"><rect class="basic label-container" style="" x="-106" y="-60" width="212" height="120"></rect><g class="label" style="" transform="translate(-90, -48)"><rect></rect><foreignObject width="180" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Fix the draft's narrowing rule, re-run the draft<br>Claude · validator</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-D-8" data-look="neo" transform="translate(118, 742.8)"><rect class="basic label-container" style="" x="-106" y="-60" width="212" height="120"></rect><g class="label" style="" transform="translate(-90, -48)"><rect></rect><foreignObject width="180" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>③ Fold the answers into the table<br>Claude · make table, validator passes</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-E-10" data-look="neo" transform="translate(118, 890.8)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>④ Merge the validator's two pull requests<br>owner · #1, then #2</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-F-12" data-look="neo" transform="translate(118, 1038.8)"><rect class="basic label-container" style="" x="-106" y="-60" width="212" height="120"></rect><g class="label" style="" transform="translate(-90, -48)"><rect></rect><foreignObject width="180" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>⑤ A scholar looks at the draft<br>in a build made with VITE_ROOTS=1</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-G-14" data-look="neo" transform="translate(118, 1198.8)"><rect class="basic label-container" style="" x="-106" y="-60" width="212" height="120"></rect><g class="label" style="" transform="translate(-90, -48)"><rect></rect><foreignObject width="180" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>⑥ Swap the app's root files to our table<br>Claude · today's files and their credit go</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-H-16" data-look="neo" transform="translate(118, 1370.8)"><rect class="basic label-container" style="" x="-106" y="-72" width="212" height="144"></rect><g class="label" style="" transform="translate(-90, -60)"><rect></rect><foreignObject width="180" height="120"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>⑦ Switch the panel back on<br>Claude · VITE_ROOTS on by default, its tests run again</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="note-diagram-1-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="note-diagram-1-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="note-diagram-1-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Whose</th>
+<th>Done when</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>① blind check</td>
+<td>owner</td>
+<td>all 88 answered; the page&#39;s count of differences is written here</td>
+</tr>
+<tr>
+<td>② root review</td>
+<td>owner or a helper</td>
+<td><code>make review</code> in the validator lists no word left</td>
+</tr>
+<tr>
+<td>③ fold in</td>
+<td>Claude</td>
+<td><code>make table</code> writes the table and the validator&#39;s checks pass</td>
+</tr>
+<tr>
+<td>④ validator merges</td>
+<td>owner</td>
+<td>both pull requests on main</td>
+</tr>
+<tr>
+<td>⑤ scholar&#39;s look</td>
+<td>a scholar, arranged by the owner</td>
+<td>their notes answered in the table</td>
+</tr>
+<tr>
+<td>⑥ swap</td>
+<td>Claude</td>
+<td>the app&#39;s root files come from our table; nothing shipped reads the corpus&#39;s roots</td>
+</tr>
+<tr>
+<td>⑦ switch on</td>
+<td>Claude</td>
+<td>the switch defaults to on, and every root test runs again in the local checks</td>
+</tr>
+</tbody></table></div>
+<details><summary>What this switch does not change</summary>
+
+<ul>
+<li><strong>The corpus&#39;s credit stays, for now.</strong> With the panel off, no corpus bytes ship. But the
+look-alike verses that repeat word for word are still found with the corpus&#39;s spelling when
+the app is built (only verse numbers ship). Whether that alone still owes a credit and the
+offer of the source code is a question for the licence reader, so both stay; a credit costs
+nothing.</li>
+<li><strong>The review tools still work.</strong> The review pages link to each word by its position in the
+reader, not through the panel.</li>
+<li><strong>Where it lives:</strong> <code>apps/web/src/roots-in-build.ts</code> is the switch; the build leaves out
+<code>assets/roots</code> and the draft&#39;s folder, and the apps&#39; copy step fails if either comes along.
+The in-browser tests about the panel skip themselves unless the build has it.</li>
+</ul>
+</details>
+
+<h2>What does a word need, and what does the panel use?</h2>
+<p>The panel needs one thing per word: its root, keyed by the word&#39;s position (chapter, verse,
+word). The lemma (the word&#39;s dictionary form) is a nice extra for sub-headings and is not
+needed at first. Part of speech and grammar are not needed. The table holds positions and
+root letters only, never the words themselves, so it carries no Qur&#39;an text.</p>
+<h2>How big is the job?</h2>
+<p>Two counts so far, made two different ways:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Count</th>
+<th>What it counts</th>
+<th>How it was got</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>about 7,400 distinct bare stems, 100 with more than one root, about 2,700 places</td>
+<td>the work if splitting is solved</td>
+<td>counted from the corpus&#39;s own splitting and answers (researcher B), so it only shows the shape of the job</td>
+</tr>
+<tr>
+<td>about 19,000 distinct word forms</td>
+<td>the forms to settle</td>
+<td>QuranMorph&#39;s count (researcher A)</td>
+</tr>
+</tbody></table></div>
+<p>The number that sizes the job is still missing: <strong>how many words get exactly one root from the
+open sources alone.</strong> That is step 1, below.</p>
+<h2>What does the validator check?</h2>
+<p>Each check needs only the table, the open grammar&#39;s word pieces and rules about Arabic; none
+needs an answer key.</p>
+<ol>
+<li><strong>The root&#39;s letters are in the word, in order</strong>, allowing for the known changes: a weak
+letter (alif, waw, ya) swapped or dropped, the forms of hamza, a doubled letter written
+once, and the letter changes some verb patterns make.</li>
+<li><strong>The same stem gets the same root everywhere.</strong> A stem with two roots is flagged, so a
+person can confirm the word really does differ.</li>
+<li><strong>The open analyser agrees</strong>: the root is one of its candidates for that word.</li>
+<li><strong>The root is a known root</strong>, from an open list of Arabic roots.</li>
+<li><strong>Totals</strong> (roots, words with a root) are printed for a person to compare. Comparing them
+with the corpus&#39;s totals is a question for the licence reader (question 7 in
+the licence brief); until that is answered, the validator
+does not read the corpus at all.</li>
+</ol>
+<p>A test in the validator fails if any of its code opens the corpus file, our current root
+shards, or QUL&#39;s roots, the way the notices check guards the look-alike builder.</p>
+<h2>Why is the validator a public repository of its own?</h2>
+<p>The owner&#39;s call. It is a tool anyone building a Qur&#39;an app could use, it holds no Qur&#39;an
+text (it downloads the open grammar when run, and its tests use made-up words), and keeping it
+outside the private repository means its checks can be read by the scholars who are asked to
+trust the table.</p>
+<h2>The steps, in order</h2>
+<ol>
+<li><strong>Measure</strong> (a day): run the open grammar&#39;s word forms through the open analyser, and count
+the words that get no root, one root, or several. Backlog row <code>own-root-table</code>.</li>
+<li><strong>Start the validator repository</strong> with checks 1 to 4 and their tests on made-up words.
+<strong>Done 2026-12-09:</strong> <a href="https://github.com/omars-lab/quran-root-validator">https://github.com/omars-lab/quran-root-validator</a> (MIT), eight checks,
+inputs pinned by hash, a test that fails if any file names the GPL data or holds an Arabic
+phrase.</li>
+<li><strong>Build the first table</strong> from the words the open sources settle, and run the validator.
+<strong>First draft 2026-12-09:</strong> 31,840 words get a root (1,407 roots); the validator flags 16,047
+content words still without one, and 115 places where one spelling got two roots. About a
+minute a run.
+<strong>Second draft 2026-12-09:</strong> a word is now its vowelled stem and its word class, and each
+word gets the one root all of its places allow, everywhere it occurs. 40,608 words get a root
+(1,416 roots); no word has two roots; 7,279 content words are still without one, about 1,600
+distinct words: 1,368 where the analyser offers several roots, 216 where it offers none, 17
+whose places disagree. <code>make setup</code>, <code>make draft</code>, <code>make report</code> in the validator.
+How each root was reached: the analyser offered it alone at that place for 31,697 places;
+it offered several and the word&#39;s other places narrowed them to one for 8,906; it offered
+nothing there for 5. The check&#39;s &quot;no word has two roots&quot; uses the same idea of a word as the
+draft, so it cannot fail on the draft; what a person should sample is the 8,906 narrowed
+places and the 12 spellings without vowels that now carry two roots (two different words,
+or a slip).</li>
+<li><strong>A person settles the rest</strong>, with the validator&#39;s flags as the work list: about 1,600
+words, each decided once for all its places. <strong>The review sheet is built (2026-12-10,
+validator d993805):</strong> <code>make review</code> writes one row per word left without a root, 1,601 words
+over 7,279 places, each with its places and candidate roots by position only, so the person
+reads the words in their own copy and the sheet carries no text. <strong>Waits on a person</strong> to go
+through it. <strong>2026-12-12: each place is now a link.</strong> <code>make own-roots-review</code> writes a page
+(in a folder git ignores) with one row per word on the sheet and a numbered link per place,
+which opens hifth.app&#39;s reader at that verse with the word marked. The sheet numbers words
+as the grammar source does and the page as the print does, so the links go through the same
+lining-up as step 5: all 7,279 places land on a printed word. Checked by eye on the first
+one: the print skips a number for a pause mark, and the link still marks the word the sheet
+means. The reviewer reads each word where they know it, instead of counting along a verse.
+<strong>2026-12-14: a page to answer on.</strong> <code>make own-roots-hub</code> opens a page on the laptop (the
+validator&#39;s <code>make hub</code>, on this computer only). It shows one word at a time, with its links,
+the roots offered and why the word was left. Pick one, type another, or say the word has
+none. Each answer is saved at once, per place, in the validator&#39;s <code>out/answers.csv</code>, apart
+from the sheet. A word whose places are two words can take two roots. <code>make table</code> in the
+validator folds the answers into <code>out/table.csv</code>, which <code>make own-roots</code> reads when it exists.
+<code>make review</code> leaves the answered words out. These answers are a first pass, and the
+scholar&#39;s look in step 5 still stands.
+<strong>2026-12-14: a blind check of the draft.</strong> The draft gave 40,608 places a root with no
+person. <code>make own-roots-sample</code> opens the same page on port 4181 with 88 words: the 28 words
+behind the 12 spellings that got two roots, and 60 words, the same each run, from those the
+draft narrowed from several offered roots. The draft&#39;s own root shows only after you answer,
+and the page counts how often you differ. If none of the 60 differ, an error rate above
+about 5% would most likely have shown; if several differ, the narrowing rule needs another
+look before the swap in step 5. Answers go in the same file and win over the draft.</li>
+<li><strong>Swap the app&#39;s root shards</strong> to the new table, and show it to a scholar before it reaches
+readers. <strong>The builder is ready (2026-12-10), the swap is not done:</strong> <code>make own-roots</code> turns
+the table into the app&#39;s two kinds of root file, in a folder git ignores, so nothing shipped
+changes. The table numbers words as MASAQ does, the app as the print does (the print writes
+a joined &quot;and&quot; as a word of its own, and spells about 1 word in 10 differently), so each
+verse&#39;s letters are lined up and a root sits on the print words its stem matched. On the
+second draft: 1,416 roots over 40,608 words on 6,145 verses, every root placed on the page,
+18 print words claimed by two grammar words. MASAQ has no dictionary forms, so the panel
+shows each family without the sub-headings. <strong>The setting for the scholar&#39;s look is built
+(2026-12-11):</strong> <code>make own-roots-try</code> puts the files in the private folder public builds drop,
+and where they answer (the laptop, the pitch build) the info panel offers today&#39;s roots or
+our own table (draft); the draft panel credits the open sources. The scholar looks at the
+draft alone: they do not flip between the two on a verse, and nothing is changed in the
+table because today&#39;s roots say otherwise (question ② below). What is left: step 4, the
+scholar&#39;s look with that switch, then making the draft the only one. Since 2026-12-15 the
+panel is off in every build, so the scholar&#39;s look needs a build made with <code>VITE_ROOTS=1</code>
+(for example <code>VITE_ROOTS=1 make pitch</code>). The files are never compared
+with today&#39;s (question ② below).</li>
+<li><strong>Rebuild the letter dividing lines from an open source</strong>, so nothing shipped reads the
+corpus. They take each word&#39;s spelling and the print-to-corpus word alignment from it today.
+MASAQ numbers words the same way in 6,217 of 6,236 verses but spells about 1 word in 10
+differently (measured 2026-12-09), so this step lines MASAQ up with the print and measures
+how many cuts change before swapping. Backlog row <code>letter-lines-licence-ruling</code>.
+<strong>Done 2026-12-10, without waiting on the table:</strong> the print spells its own words (the
+same ligature files the page drawings come from, a grant that allows derived work), so the
+cut needs neither the corpus&#39;s spelling nor the word map. Whole print: the same lines on
+81,080 of 81,082 words, one changed, one one-letter word left whole, 694 more cut.</li>
+</ol>
+<h2>What is this not deciding?</h2>
+<ul>
+<li>Whether the table itself is published. It carries no Qur&#39;an text, so it could be; that is
+the owner&#39;s call once it exists.</li>
+<li>The licence question for open (CC BY 4.0) data inside an App Store app: it is question 3 in
+the licence brief, and it applies to the tajweed colours
+already.</li>
+</ul>
+<h2>Open questions, and what would answer each</h2>
+<h3>① How many words do the open sources settle on their own? · <strong>answered</strong></h3>
+<p><strong>Measured 2026-12-09</strong> (MASAQ v5 with Camel Morph MSA v1.0, database SHA-256
+<code>110e03ba…0b8f60</code>; 35 seconds a run; nothing from the corpus read):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Content words (verbs, nouns, adjectives)</th>
+<th>Words</th>
+<th>Distinct spellings</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>all</td>
+<td>47,887</td>
+<td>14,119</td>
+</tr>
+<tr>
+<td>no candidate root</td>
+<td>399</td>
+<td>260</td>
+</tr>
+<tr>
+<td>exactly one candidate</td>
+<td>31,882</td>
+<td>9,965</td>
+</tr>
+<tr>
+<td>two or more, after three checks (letters in order, word class, vowels)</td>
+<td><strong>5,652</strong></td>
+<td><strong>1,559</strong></td>
+</tr>
+</tbody></table></div>
+<p>So open sources leave almost no gaps; the work is <strong>choosing between candidates</strong> for about
+1,559 spellings, plus about 300 old words the modern dictionary lacks. Particles and pronouns get
+no root, by their tag. 42 single answers fail the letters-in-order check, which is the
+validator&#39;s first catch. Each count is a candidate count: no allowed answer key exists, so a
+person still checks. Backlog row <code>own-root-table</code>.</p>
+<h3>② May the validator compare totals with the GPL corpus? · <strong>open</strong></h3>
+<p>Our reading is that comparing counts copies nothing, but a person fixing the table from a
+word-by-word comparison would be copying by another route. What answers it: the licence
+reader, question 7 in the brief. The same holds for a person: since 2026-12-11 the app can
+show either set of roots on a verse (step 5), and the scholar&#39;s look is at the draft alone,
+with every fix coming from their own reading and the review sheet, never from today&#39;s panel.</p>
+<h3>③ Does every word have a root a person has checked, with the validator passing? · <strong>open</strong></h3>
+<p>What answers it: steps 2 to 5 done, the validator passing on the whole table, and a scholar&#39;s
+look before it reaches readers. Backlog row <code>own-root-table</code>.</p>
+<h3>④ Does a person&#39;s answer on a blind sample of 88 words agree with the draft? · <strong>open</strong></h3>
+<p>What answers it: the owner goes through the 88 words (<code>make own-roots-sample</code>); the page shows
+the draft&#39;s root only after each answer and counts the differences. None or one of the 60
+sampled words differing sends the 1,601-word review next; several send the draft&#39;s narrowing
+rule back for a fix. Backlog row <code>root-sample-blind-check</code>.</p>
+
+</main>
+</body>
+</html>

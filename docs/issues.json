@@ -6847,10 +6847,10 @@
       },
       "status": "open",
       "severity": "risk",
-      "owner": "agent",
+      "owner": "user",
       "launch": true,
       "useCase": "send-apple-only-the-build-we-checked",
-      "note": "The owner chose on 2026-12-21 to release without the \"same root\" panel and the tajweed colours. What that needs from us before any upload: the upload lock reads this choice and opens only on B; the upload refuses a store copy that holds either data set, looking at the built app and not only at the choice; the release command builds the store copy without them unless told otherwise; and the store notes and the support page say the colours are on the website for now. The website's build is not changed. The upload itself stays the owner's yes at the time, and waits on the store certificates (store-certificates-missing). Built 2026-12-21: the lock reads the choice and opens only on B (scripts/testflight-allowed.mjs, 16 tests, ten seen failing first); the upload step looks inside the archive and refuses a copy that holds the tajweed data or root files (native/Makefile.native, scripts/native-store-flavour.test.mjs); the release command builds without the tajweed colours (release.mjs and its test); the setup check asks the same one rule and says ok. The two lines for readers are drafted on the store listing page. Left before this closes: the store-page line added to the description on upload day, and the support-page line published with the first store release, both the owner's yes."
+      "note": "The owner chose on 2026-12-21 to release without the \"same root\" panel and the tajweed colours. What that needs from us before any upload: the upload lock reads this choice and opens only on B; the upload refuses a store copy that holds either data set, looking at the built app and not only at the choice; the release command builds the store copy without them unless told otherwise; and the store notes and the support page say the colours are on the website for now. The website's build is not changed. The upload itself stays the owner's yes at the time, and waits on the store certificates (store-certificates-missing). Built 2026-12-21: the lock reads the choice and opens only on B (scripts/testflight-allowed.mjs, 16 tests, ten seen failing first); the upload step looks inside the archive and refuses a copy that holds the tajweed data or root files (native/Makefile.native, scripts/native-store-flavour.test.mjs); the release command builds without the tajweed colours (release.mjs and its test); the setup check asks the same one rule and says ok. The two lines for readers are drafted on the store listing page. Left before this closes: the store-page line added to the description on upload day, and the support-page line published with the first store release, both the owner's yes. Tried 2026-12-21 on two older built apps on this laptop that hold both data sets: the lock refused each by name. No archive exists to try, since the store certificates are gone; the upload step looks at the same place inside the archive that the release check already reads."
     },
     {
       "id": "goal-numbers-by-command",
@@ -8524,6 +8524,167 @@
       "launch": true,
       "closedBy": "scripts/settings-save.test.mjs",
       "note": "The save step for the settings file encrypts every plain settings file it finds beside .env, including a dated backup copy made before a risky change (.env.before-<date>). On 2026-12-03 make db-login-enable's save step wrote .env.before-2026-12-03.encrypted from the morning's backup, and .gitignore lets any .env.*.encrypted file be committed, so a backup of old secrets could reach the repo by an ordinary add. It was not committed; deleting it from the agent was refused. Fix: the save step encrypts only the pairs it is meant to keep (named, not found by pattern), with a test that a backup file beside .env is left alone; and .gitignore stops matching backup copies. The owner deletes the stray file. FIXED 2026-12-04, kept found-by-pattern (so a new settings file is still covered the day it is made) but with backup names skipped: .env.before-*, *.backup, *.old and *~ beside the old *.bak and *.orig; a names-only list command; and .gitignore keeps a backup's encrypted copy out. scripts/settings-save.test.mjs failed on the old code for both and passes now. The stray file is now ignored; deleting it stays the owner's."
+    },
+    {
+      "id": "tajweed-colours-on-the-letter",
+      "source": {
+        "file": "docs/design/left-out-features.md",
+        "item": "①"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (a design for bringing the tajweed colours back). The owner chose colours on the exact letter on 2026-08-19 (mark-granularity = B); the app still tints a whole verse. Since 2026-12-10 the build knows where each printed letter ends on all 604 pages. Missing: the step that ties a place in the rule data's typed text to a printed letter, with a test on pages where the answer is known. It is the same step whether the data is today's or our own.",
+      "useCase": "read-with-tajweed-colouring"
+    },
+    {
+      "id": "tajweed-own-rules",
+      "source": {
+        "file": "docs/design/left-out-features.md",
+        "item": "②"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day. Work out each tajweed rule ourselves from the marks the Madinah print already carries, so the colours need no one's permission. A rough build on a few pages first, set beside today's data; the places where the two differ are what a reciter is asked about. The research (docs/research/2026-12-21-roots-tajweed-sources-consolidated.md) lists the open projects that compute the rules and what each one's licence page says.",
+      "useCase": "read-with-tajweed-colouring"
+    },
+    {
+      "id": "shaykh-review-card",
+      "source": {
+        "file": "docs/design/shaykh-review-tool.md",
+        "item": "①"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"how can we build an annotation tool a shaykh could use\"). A rough build of the root review card for a reviewer: the word marked in its verse on the printed page, Arabic first, and the answers \"both can be defended\", \"not sure\" and a box for the book relied on. The review page lives in the public root validator, where merging is the owner's. Try it on a phone before anyone is asked to use it.",
+      "useCase": "find-ayahs-sharing-a-root"
+    },
+    {
+      "id": "shaykh-review-hosting",
+      "source": {
+        "file": "docs/design/shaykh-review-tool.md",
+        "item": "②"
+      },
+      "status": "blocked",
+      "severity": "question",
+      "owner": "user",
+      "blockedBy": [
+        "knowing who the reviewer is"
+      ],
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day. Where a shaykh opens the review page: on the owner's laptop over a private link, or hosted with a sign-in so each answer carries the reviewer's name. Hosting it is a new thing on the internet and so the owner's choice."
+    },
+    {
+      "id": "design-page-commentary",
+      "source": {
+        "file": "docs/design/feature-design-pages.md",
+        "item": "②"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, Commentary beside the page, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ② on that page."
+    },
+    {
+      "id": "design-page-look-alikes",
+      "source": {
+        "file": "docs/design/feature-design-pages.md",
+        "item": "③"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, Look-alike verses, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ③ on that page."
+    },
+    {
+      "id": "design-page-marks",
+      "source": {
+        "file": "docs/design/feature-design-pages.md",
+        "item": "④"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, Marks, notes and bookmarks, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ④ on that page."
+    },
+    {
+      "id": "design-page-the-page",
+      "source": {
+        "file": "docs/design/feature-design-pages.md",
+        "item": "⑤"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, The page and getting around, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑤ on that page."
+    },
+    {
+      "id": "design-page-data-sources",
+      "source": {
+        "file": "docs/design/feature-design-pages.md",
+        "item": "⑥"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, Where the data comes from, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑥ on that page."
+    },
+    {
+      "id": "design-page-revision-record",
+      "source": {
+        "file": "docs/design/feature-design-pages.md",
+        "item": "⑦"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, The revision record, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑦ on that page."
+    },
+    {
+      "id": "design-page-accounts",
+      "source": {
+        "file": "docs/design/feature-design-pages.md",
+        "item": "⑧"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, Accounts and marks on every device, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑧ on that page."
+    },
+    {
+      "id": "design-page-apps",
+      "source": {
+        "file": "docs/design/feature-design-pages.md",
+        "item": "⑨"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, The iPad, iPhone and Mac apps, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑨ on that page."
+    },
+    {
+      "id": "design-page-links",
+      "source": {
+        "file": "docs/design/feature-design-pages.md",
+        "item": "⑩"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, Links and sharing, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑩ on that page."
+    },
+    {
+      "id": "two-features-design-page",
+      "source": {
+        "file": "docs/design/feature-design-pages.md",
+        "item": "①"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day. NEXT (2026-12-21): the top item until it is merged to main and published on the design site, and it closes then. Written 2026-12-21: docs/design/left-out-features.md, with real pictures of each feature switched on in a store-like copy, what each does, what feeds it, a sample of the data's shape, what a person must check and the roads back; beside it the review tool's design, the guide to asking a shaykh, and the checked research on books and data sets. The page builder now turns every boxed section into a box (it left all but the first as a quote with its raw marker), held by three tests.",
+      "useCase": "find-ayahs-sharing-a-root"
     }
   ]
 }

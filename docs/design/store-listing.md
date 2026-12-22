@@ -232,8 +232,8 @@ yet; both go out with the first store release.
 
 | Where | The line (draft) |
 |---|---|
-| The store page, at the end of the description | Tajweed colours are on the website, hifth.app, for now. They will come to this app in an update. |
-| The support page, under "Problems we know about" | **The app from the App Store has no tajweed colours yet.** The colours are on the website, hifth.app/read, and will come to the app in an update. Your marks and bookmarks are not affected. |
+| The store page, at the end of the description | Tajweed colours are on the website, hifth.app, for now. They come to this app in an update once the data's owner agrees, or once our own are checked. |
+| The support page, under "Problems we know about" | **The app from the App Store has no tajweed colours yet.** The colours are on the website, hifth.app/read. They come to the app in an update once the data's owner agrees, or once our own are checked. Your marks and bookmarks are not affected. |
 
 The "same root" panel gets no line: it is off everywhere, the website too, until our own root
 table is checked.
@@ -298,8 +298,9 @@ keeps both set.
 - **"Does the app show content made by others, and do you have the rights?"** Yes, it does: the
   page artwork. Since the owner's choice of 2026-12-21 the store build leaves out the word-root
   data and the tajweed colours, as it already left out the recitation (item ⑥), so the answer
-  "we have the rights" now waits on the artwork question alone (launch item ㊺). Each data set
-  comes back in an update when its owner says yes.
+  "we have the rights" no longer waits on those two. It still waits on the artwork question
+  (launch item ㊺) and on what [the choice page](store-upload-licence-choice.md) lists as not
+  settled. Each data set comes back in an update when its owner says yes.
 - **The listing in Arabic** is drafted (above, 2026-11-20) and checked against Apple's limits.
   Before it goes in, a native reader reads it, and the owner says whether the Arabic store name
   is "Hifth" or حفظ.
