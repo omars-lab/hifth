@@ -57,9 +57,9 @@ Done 2026-12-22: [the page](marks-notes-bookmarks.md) answers on the design site
 
 Done 2026-12-22: [the page](the-page.md) answers on the design site, with pages for two of the notes it links (the layout plan, the magnifier's plan). Backlog row `design-page-the-page`.
 
-### ⑥ Where the data comes from · **open**
+### ⑥ Where the data comes from · **done**
 
-Backlog row `design-page-data-sources`. Written 2026-12-22 ([the page](data-sources.md)); it stays open here until the page answers on the design site.
+Backlog row `design-page-data-sources`. Written and published 2026-12-22: [the page](data-sources.md).
 
 ### ⑦ The revision record · **open**
 
