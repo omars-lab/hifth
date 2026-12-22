@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Look-alike verses</title>
+<meta name="description" content="What does the app show a hafiz about the verses that look like the one they are on, and what is it built from?">
+<!-- Built by scripts/build-design-note.mjs from design/look-alike-verses.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; --hafiz: #fff3c4; --flow: #4b5563; --marks: #b4690e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.8rem; }
+a { color: var(--link); }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.callout + .callout, p + .callout, table + .callout { margin-top: 14px; }
+details.callout > summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
+.callout.important, .callout.warning { background: var(--hafiz); border-left-color: var(--marks); }
+img { max-width: 100%; height: auto; }
+pre { overflow-x: auto; max-width: 100%; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+thead:not(:has(th:not(:empty))) { display: none; }
+tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 560px !important; height: auto; }
+.diagram svg .flowchart-link.edge-pattern-solid { stroke: var(--flow) !important; stroke-dasharray: 8 5 !important; animation: note-flow 0.9s linear infinite; }
+.diagram svg .flowchart-link.edge-thickness-thick { stroke: var(--marks) !important; stroke-width: 3.5px !important; }
+.diagram svg .flowchart-link.edge-pattern-dotted { stroke-dasharray: 2 6 !important; stroke-linecap: round; animation: none; }
+@keyframes note-flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .diagram svg .flowchart-link { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>What does the app show a hafiz about the verses that look like the one they are on, and what is it built from?</h1>
+<p><em>Written 2026-12-21. It is the third of the feature design pages the owner asked for that day (<a href="feature-design-pages.html">the list</a>): pictures of the feature, what it does, what feeds it, a sample of the data, the checking it needs, and what is still open. It serves no goal of its own; it is here because look-alike verses are the reason the app exists.</em></p>
+<p><em>This note is the record. Its page is <a href="look-alike-verses.html">look-alike-verses.html</a>, on the site at <a href="https://design.hifth.app/docs/design/look-alike-verses.html">https://design.hifth.app/docs/design/look-alike-verses.html</a>, rebuilt from this note by <code>scripts/build-design-note.mjs</code>. The pictures are taken by <code>scripts/shoot-look-alikes.mjs</code> from a copy of the app built the way the first App Store release is built.</em></p>
+<aside class="callout tip"><p class="callout-title">Short version</p>
+
+<p><strong>Choose a verse and the app offers the verses a hafiz could slide into from it.</strong> It shows the words the two share, lays both verses side by side as printed, takes you to the other one, and brings you back.</p>
+<p><strong>It is shipped:</strong> in the website today, and in the build for the first App Store release. Nothing on this page waits on a licence or a permission.</p>
+<p><strong>4,158 links join 1,631 verses.</strong> The pairs come from one outside list, built on the work of a qari; the app credits the list. The shared words and the word-for-word twins are worked out from the printed page itself.</p>
+<p><strong>The reader adds their own:</strong> a Jump tool records where their memory really went. That record stays on their device.</p>
+<p><strong>What is still owed:</strong> a person checking 20 pairs against a printed mus&#39;haf (the owner&#39;s), and a search of our own print for close pairs the list still lacks. A larger outside catalogue counts 668 verses of that kind that ours leaves out.</p>
+</aside>
+
+
+<figure class="diagram"><svg id="note-diagram-0" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 704.1px;" viewBox="4 4 704.1 408" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#note-diagram-0{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#note-diagram-0 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#note-diagram-0 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#note-diagram-0 .error-icon{fill:#552222;}#note-diagram-0 .error-text{fill:#552222;stroke:#552222;}#note-diagram-0 .edge-thickness-normal{stroke-width:1px;}#note-diagram-0 .edge-thickness-thick{stroke-width:3.5px;}#note-diagram-0 .edge-pattern-solid{stroke-dasharray:0;}#note-diagram-0 .edge-thickness-invisible{stroke-width:0;fill:none;}#note-diagram-0 .edge-pattern-dashed{stroke-dasharray:3;}#note-diagram-0 .edge-pattern-dotted{stroke-dasharray:2;}#note-diagram-0 .marker{fill:#666;stroke:#666;}#note-diagram-0 .marker.cross{stroke:#666;}#note-diagram-0 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#note-diagram-0 p{margin:0;}#note-diagram-0 .label{font-family:ui-sans-serif,system-ui,sans-serif;color:#000000;}#note-diagram-0 .cluster-label text{fill:#333;}#note-diagram-0 .cluster-label span{color:#333;}#note-diagram-0 .cluster-label span p{background-color:transparent;}#note-diagram-0 .label text,#note-diagram-0 span{fill:#000000;color:#000000;}#note-diagram-0 .node rect,#note-diagram-0 .node circle,#note-diagram-0 .node ellipse,#note-diagram-0 .node polygon,#note-diagram-0 .node path{fill:#eee;stroke:#999;stroke-width:1px;}#note-diagram-0 .rough-node .label text,#note-diagram-0 .node .label text,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-anchor:middle;}#note-diagram-0 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#note-diagram-0 .rough-node .label,#note-diagram-0 .node .label,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-align:center;}#note-diagram-0 .node.clickable{cursor:pointer;}#note-diagram-0 .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}#note-diagram-0 .arrowheadPath{fill:#333333;}#note-diagram-0 .edgePaths .path{stroke:#666;stroke-width:1px;}#note-diagram-0 .flowchart-link{stroke:#666;fill:none;}#note-diagram-0 .edgeLabel{background-color:white;text-align:center;}#note-diagram-0 .edgeLabel p{background-color:white;}#note-diagram-0 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#note-diagram-0 .cluster rect{fill:hsl(0, 0%, 98.9%);stroke:#707070;stroke-width:1px;}#note-diagram-0 .cluster text{fill:#333;}#note-diagram-0 .cluster span{color:#333;}#note-diagram-0 .node .collapsed-indicator{fill:#707070;stroke:none;opacity:0.6;}#note-diagram-0 .node .collapsed-separator{stroke:#707070;stroke-width:0.7px;}#note-diagram-0 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#note-diagram-0 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#note-diagram-0 rect.text{fill:none;stroke-width:0;}#note-diagram-0 .icon-shape,#note-diagram-0 .image-shape{background-color:white;text-align:center;}#note-diagram-0 .icon-shape p,#note-diagram-0 .image-shape p{background-color:white;padding:2px;}#note-diagram-0 .icon-shape .label rect,#note-diagram-0 .image-shape .label rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.1em;}#note-diagram-0 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#note-diagram-0 .node .neo-node{stroke:#999;}#note-diagram-0 [data-look="neo"].node rect,#note-diagram-0 [data-look="neo"].cluster rect,#note-diagram-0 [data-look="neo"].node polygon{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].swimlane.cluster rect{filter:none;}#note-diagram-0 [data-look="neo"].node path{stroke:url(#note-diagram-0-gradient);stroke-width:1px;}#note-diagram-0 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#note-diagram-0 [data-look="neo"].node circle{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node circle .state-start{fill:#000000;}#note-diagram-0 [data-look="neo"].icon-shape .icon{fill:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}</style><g><marker id="note-diagram-0_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="note-diagram-0_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.2" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M196.1,213L209.0,213Q216.1,213 216.1,205.9L216.1,79.0Q216.1,72 223.2,72L232.1,72" id="note-diagram-0-L_today_a_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 167.6 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_today_a_0" data-points="W3sieCI6MTk2LjE0MDYyNSwieSI6MjEzfSx7IngiOjIxNi4xNDA2MjUsInkiOjIxM30seyJ4IjoyMTYuMTQwNjI1LCJ5Ijo3Mn0seyJ4IjoyMzYuMTQwNjI1LCJ5Ijo3Mn1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M448.1,72L484.1,72" id="note-diagram-0-L_a_a2_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_a_a2_0" data-points="W3sieCI6NDQ4LjE0MDYyNSwieSI6NzJ9LHsieCI6NDg4LjE0MDYyNSwieSI6NzJ9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M196.1,232L232.1,232" id="note-diagram-0-L_today_b_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_today_b_0" data-points="W3sieCI6MTk2LjE0MDYyNSwieSI6MjMyfSx7IngiOjIzNi4xNDA2MjUsInkiOjIzMn1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M448.1,232L484.1,232" id="note-diagram-0-L_b_b2_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_b_b2_0" data-points="W3sieCI6NDQ4LjE0MDYyNSwieSI6MjMyfSx7IngiOjQ4OC4xNDA2MjUsInkiOjIzMn1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M196.1,251L209.0,251Q216.1,251 216.1,258.0L216.1,360.9Q216.1,368 223.2,368L258.5,368" id="note-diagram-0-L_today_c_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 170.0 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_today_c_0" data-points="W3sieCI6MTk2LjE0MDYyNSwieSI6MjUxfSx7IngiOjIxNi4xNDA2MjUsInkiOjI1MX0seyJ4IjoyMTYuMTQwNjI1LCJ5IjozNjh9LHsieCI6MjYyLjU0Njg3NSwieSI6MzY4fV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M421.7,368L484.1,368" id="note-diagram-0-L_c_c2_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 58.4 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_c_c2_0" data-points="W3sieCI6NDIxLjczNDM3NSwieSI6MzY4fSx7IngiOjQ4OC4xNDA2MjUsInkiOjM2OH1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"></g><g class="nodes"><g class="node default" id="note-diagram-0-flowchart-today-0" data-look="neo" transform="translate(104.0, 232)"><rect class="basic label-container" style="" x="-92.0" y="-48" width="184.1" height="96"></rect><g class="label" style="" transform="translate(-76.0, -36)"><rect></rect><foreignObject width="152.1" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>TODAY<br>Shipped: the website<br>and the store build</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-a-1" data-look="neo" transform="translate(342.1, 72)"><rect class="basic label-container" style="" x="-106" y="-60" width="212" height="120"></rect><g class="label" style="" transform="translate(-90, -48)"><rect></rect><foreignObject width="180" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>A person checks 20 pairs<br>against a printed mus'haf</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-a2-2" data-look="neo" transform="translate(594.1, 72)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>We can say the pairs are true,<br>not only well-formed</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-b-4" data-look="neo" transform="translate(342.1, 232)"><rect class="basic label-container" style="" x="-106" y="-60" width="212" height="120"></rect><g class="label" style="" transform="translate(-90, -48)"><rect></rect><foreignObject width="180" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Search our own print for phrases<br>only two to four verses share</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-b2-5" data-look="neo" transform="translate(594.1, 232)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>A hafiz marks the real confusions;<br>those join the list</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-c-7" data-look="neo" transform="translate(342.1, 368)"><rect class="basic label-container" style="" x="-79.5" y="-36" width="159.1" height="72"></rect><g class="label" style="" transform="translate(-63.5, -24)"><rect></rect><foreignObject width="127.1" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>The reader marks<br>their own jumps</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-c2-8" data-look="neo" transform="translate(588.5, 368)"><rect class="basic label-container" style="" x="-100.4" y="-36" width="200.8" height="72"></rect><g class="label" style="" transform="translate(-84.4, -24)"><rect></rect><foreignObject width="168.8" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>Their own weak places,<br>kept on their device</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="note-diagram-0-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="note-diagram-0-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="note-diagram-0-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<h2>What do the words on this page mean?</h2>
+<ul>
+<li><strong>Verse (ayah):</strong> one numbered sentence of the Qur&#39;an. 2:48 is verse 48 of surah 2.</li>
+<li><strong>Surah:</strong> a chapter of the Qur&#39;an. There are 114.</li>
+<li><strong>Look-alike (mutashabih):</strong> a verse worded so much like another that a hafiz reciting one can slide into the other.</li>
+<li><strong>Twin:</strong> two verses that are the same word for word, in two places.</li>
+<li><strong>Passage:</strong> a run of verses in a row. Some look-alikes are a whole passage that resembles another passage.</li>
+<li><strong>Mus&#39;haf:</strong> a printed copy of the Qur&#39;an. The app shows the Madinah print page for page.</li>
+<li><strong>Hafiz:</strong> a person who has memorised the Qur&#39;an. <em>Huffaz</em> is the plural.</li>
+<li><strong>Pause sign:</strong> a small sign in the print where a reciter may stop.</li>
+</ul>
+<h2>What changes for a hafiz?</h2>
+<aside class="callout important"><p class="callout-title">For a hafiz mid-revision</p>
+
+<p>A slip between look-alikes is hard to notice: the recitation carries on, fluently, in the wrong place. A printed mus&#39;haf cannot say &quot;this verse has a near-copy 12 pages on&quot;. The app says it on the verse itself, shows exactly which words are shared and which differ, and gets them to the other verse and back in two presses. Their own jumps, marked as they happen, become a map of where to drill.</p>
+</aside>
+
+<h2>The look-alikes of a verse</h2>
+<h3>What does it look like?</h3>
+<p><img src="look-alike-verses/buttons.png" alt="Two pages of the mus'haf side by side with one verse washed in orange, and two small round buttons beside the page, one reading 2 and one reading 1"></p>
+<p><em>The real app: a copy built the way the first App Store release is built (no recitation, no tajweed colours, no &quot;same root&quot; panel). The page artwork is the King Fahd Complex&#39;s Madinah print. Verse 2:48 is chosen. The two buttons beside the page say it has two links in its own surah and one in a later surah.</em></p>
+<p><img src="look-alike-verses/compare.png" alt="The same pages with a list open over the left page: two rows, each naming a verse, with a line of reason under the name and an arrow button; one row is opened and shows both verses cut from the print, shared words washed green and differing words washed ochre"></p>
+<p><em>Same build. One button is opened into its list, and the row for 2:123 is opened. Both verses are shown as the print has them, cut from their own pages: the words they share are green, the words that differ are ochre. The line under the row&#39;s name is a note written by hand for this pair. The look-alike pairs come from <a href="https://github.com/Waqar144/Quran_Mutashabihat_Data">Quran_Mutashabihat_Data</a>, built on the work of Qari Idrees Al Asim.</em></p>
+<p><img src="look-alike-verses/landed.png" alt="Another page of the mus'haf, with verse 2:123 washed in orange, and at the foot of the screen two labels: the verse arrived at, and beside it the verse left behind"></p>
+<p><em>Same build, after the row&#39;s arrow is pressed: the app has turned 12 pages to 2:123 and washed it. The label at the foot on the right, 2:48, is the way back.</em></p>
+<details class="callout note"><summary>A passage that resembles this verse, and a word-for-word twin inside it</summary>
+
+<p><img src="look-alike-verses/list.png" alt="A list of two rows over the page: the first names a run of four verses in another surah and says which verse in it is most alike; the second names that one verse and carries a small label reading twin; both show the shared words cut from the print">
+<em>Same build, verse 15:30. The outside list pairs it with a passage in surah 38. The app adds which verse inside the passage is most alike, shows the shared words before the row is opened, and marks the verse that is the same word for word as a twin.</em></p>
+</details>
+
+<details class="callout note"><summary>The same on a phone, and the other layout a reader can choose</summary>
+
+<p><img src="look-alike-verses/phone.png" alt="A phone: the page above, the chosen verse in sight, and the list in a sheet under it">
+<img src="look-alike-verses/drawer.png" alt="A computer: the look-alikes as a section inside the drawer under the chosen verse, with no buttons beside the page">
+<em>Same build. On a phone the list is a sheet under the page. The second picture is a setting in the info panel: the look-alikes sit in the verse&#39;s own drawer and the buttons beside the page go away.</em></p>
+</details>
+
+<h3>What does it do?</h3>
+<ul>
+<li><strong>Choose a verse.</strong> Buttons appear beside the page, one for each direction: in this surah, in earlier surahs, in later surahs. Each carries a count.</li>
+<li><strong>Open a button.</strong> Each row names a verse or a passage, and says why it is there: the words the two share, cut from the print; or that the shared words come more than once; or that the next verse is what tells them apart.</li>
+<li><strong>Open a row.</strong> Both verses sit one above the other as printed, shared words green, differences ochre. Where two verses differ by a single vowel sign, that one sign is coloured (decided 2026-09-23).</li>
+<li><strong>Press the arrow.</strong> The app turns to the other verse and washes it. The verse you left stays as a label at the foot; one press returns you.</li>
+<li><strong>Send it.</strong> A link to a verse can open with its look-alikes already showing.</li>
+</ul>
+<h3>What feeds it?</h3>
+<figure class="diagram"><svg id="note-diagram-1" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 984px;" viewBox="4 4 984 408" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#note-diagram-1{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#note-diagram-1 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#note-diagram-1 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#note-diagram-1 .error-icon{fill:#552222;}#note-diagram-1 .error-text{fill:#552222;stroke:#552222;}#note-diagram-1 .edge-thickness-normal{stroke-width:1px;}#note-diagram-1 .edge-thickness-thick{stroke-width:3.5px;}#note-diagram-1 .edge-pattern-solid{stroke-dasharray:0;}#note-diagram-1 .edge-thickness-invisible{stroke-width:0;fill:none;}#note-diagram-1 .edge-pattern-dashed{stroke-dasharray:3;}#note-diagram-1 .edge-pattern-dotted{stroke-dasharray:2;}#note-diagram-1 .marker{fill:#666;stroke:#666;}#note-diagram-1 .marker.cross{stroke:#666;}#note-diagram-1 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#note-diagram-1 p{margin:0;}#note-diagram-1 .label{font-family:ui-sans-serif,system-ui,sans-serif;color:#000000;}#note-diagram-1 .cluster-label text{fill:#333;}#note-diagram-1 .cluster-label span{color:#333;}#note-diagram-1 .cluster-label span p{background-color:transparent;}#note-diagram-1 .label text,#note-diagram-1 span{fill:#000000;color:#000000;}#note-diagram-1 .node rect,#note-diagram-1 .node circle,#note-diagram-1 .node ellipse,#note-diagram-1 .node polygon,#note-diagram-1 .node path{fill:#eee;stroke:#999;stroke-width:1px;}#note-diagram-1 .rough-node .label text,#note-diagram-1 .node .label text,#note-diagram-1 .image-shape .label,#note-diagram-1 .icon-shape .label{text-anchor:middle;}#note-diagram-1 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#note-diagram-1 .rough-node .label,#note-diagram-1 .node .label,#note-diagram-1 .image-shape .label,#note-diagram-1 .icon-shape .label{text-align:center;}#note-diagram-1 .node.clickable{cursor:pointer;}#note-diagram-1 .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}#note-diagram-1 .arrowheadPath{fill:#333333;}#note-diagram-1 .edgePaths .path{stroke:#666;stroke-width:1px;}#note-diagram-1 .flowchart-link{stroke:#666;fill:none;}#note-diagram-1 .edgeLabel{background-color:white;text-align:center;}#note-diagram-1 .edgeLabel p{background-color:white;}#note-diagram-1 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-1 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#note-diagram-1 .cluster rect{fill:hsl(0, 0%, 98.9%);stroke:#707070;stroke-width:1px;}#note-diagram-1 .cluster text{fill:#333;}#note-diagram-1 .cluster span{color:#333;}#note-diagram-1 .node .collapsed-indicator{fill:#707070;stroke:none;opacity:0.6;}#note-diagram-1 .node .collapsed-separator{stroke:#707070;stroke-width:0.7px;}#note-diagram-1 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#note-diagram-1 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#note-diagram-1 rect.text{fill:none;stroke-width:0;}#note-diagram-1 .icon-shape,#note-diagram-1 .image-shape{background-color:white;text-align:center;}#note-diagram-1 .icon-shape p,#note-diagram-1 .image-shape p{background-color:white;padding:2px;}#note-diagram-1 .icon-shape .label rect,#note-diagram-1 .image-shape .label rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-1 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.1em;}#note-diagram-1 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#note-diagram-1 .node .neo-node{stroke:#999;}#note-diagram-1 [data-look="neo"].node rect,#note-diagram-1 [data-look="neo"].cluster rect,#note-diagram-1 [data-look="neo"].node polygon{stroke:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].swimlane.cluster rect{filter:none;}#note-diagram-1 [data-look="neo"].node path{stroke:url(#note-diagram-1-gradient);stroke-width:1px;}#note-diagram-1 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#note-diagram-1 [data-look="neo"].node circle{stroke:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].node circle .state-start{fill:#000000;}#note-diagram-1 [data-look="neo"].icon-shape .icon{fill:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}</style><g><marker id="note-diagram-1_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="note-diagram-1_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-1_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-1_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.2" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-1_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-1_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="note-diagram-1_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M224,72L236.9,72Q244,72 244,79.0L244,157.9Q244,165 251.0,165L260,165" id="note-diagram-1-L_list_build_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 119.6 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_list_build_0" data-points="W3sieCI6MjI0LCJ5Ijo3Mn0seyJ4IjoyNDQsInkiOjcyfSx7IngiOjI0NCwieSI6MTY1fSx7IngiOjI2NCwieSI6MTY1fV0=" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M224,208L260,208" id="note-diagram-1-L_seed_build_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_seed_build_0" data-points="W3sieCI6MjI0LCJ5IjoyMDh9LHsieCI6MjY0LCJ5IjoyMDh9XQ==" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M224,344L236.9,344Q244,344 244,336.9L244,258.0Q244,251 251.0,251L260,251" id="note-diagram-1-L_print_build_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 119.6 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_print_build_0" data-points="W3sieCI6MjI0LCJ5IjozNDR9LHsieCI6MjQ0LCJ5IjozNDR9LHsieCI6MjQ0LCJ5IjoyNTF9LHsieCI6MjY0LCJ5IjoyNTF9XQ==" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M476,208L512,208" id="note-diagram-1-L_build_files_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_build_files_0" data-points="W3sieCI6NDc2LCJ5IjoyMDh9LHsieCI6NTE2LCJ5IjoyMDh9XQ==" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M728,208L764,208" id="note-diagram-1-L_files_app_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_files_app_0" data-points="W3sieCI6NzI4LCJ5IjoyMDh9LHsieCI6NzY4LCJ5IjoyMDh9XQ==" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"></g><g class="nodes"><g class="node default" id="note-diagram-1-flowchart-list-0" data-look="neo" transform="translate(118, 72)"><rect class="basic label-container" style="" x="-106" y="-60" width="212" height="120"></rect><g class="label" style="" transform="translate(-90, -48)"><rect></rect><foreignObject width="180" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>An outside list of pairs<br>(a qari's work, pinned to one version)<br>verse numbers only</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-build-1" data-look="neo" transform="translate(370, 208)"><rect class="basic label-container" style="" x="-106" y="-96" width="212" height="192"></rect><g class="label" style="" transform="translate(-90, -84)"><rect></rect><foreignObject width="180" height="168"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>One build step, on this laptop:<br>make every pair work from both ends,<br>find the shared words,<br>find the word-for-word twins</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-seed-2" data-look="neo" transform="translate(128.2, 208)"><rect class="basic label-container" style="" x="-95.7" y="-36" width="191.5" height="72"></rect><g class="label" style="" transform="translate(-79.7, -24)"><rect></rect><foreignObject width="159.5" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>Notes written by hand<br>for eight verses</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-print-4" data-look="neo" transform="translate(118, 344)"><rect class="basic label-container" style="" x="-106" y="-60" width="212" height="120"></rect><g class="label" style="" transform="translate(-90, -48)"><rect></rect><foreignObject width="180" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>The printed page's own words,<br>as numbers: same number, same letters</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-files-7" data-look="neo" transform="translate(622, 208)"><rect class="basic label-container" style="" x="-106" y="-72" width="212" height="144"></rect><g class="label" style="" transform="translate(-90, -60)"><rect></rect><foreignObject width="180" height="120"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>114 small files, one per surah:<br>verse numbers and word positions.<br>No Qur'an text</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-app-9" data-look="neo" transform="translate(874, 208)"><rect class="basic label-container" style="" x="-106" y="-60" width="212" height="120"></rect><g class="label" style="" transform="translate(-90, -48)"><rect></rect><foreignObject width="180" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>The app, on the device:<br>cuts the shared words<br>out of the page's own artwork</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="note-diagram-1-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="note-diagram-1-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="note-diagram-1-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<p>Nothing runs on a server. The files are built once, shipped inside the app, and read on the device. The largest is about 4 KB.</p>
+<details class="callout note"><summary>Where each part comes from, and what each one&#39;s terms are</summary>
+
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Where it comes from</th>
+<th>Terms</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Which verses pair with which</td>
+<td><a href="https://github.com/Waqar144/Quran_Mutashabihat_Data">Quran_Mutashabihat_Data</a> by Waqar144, pinned to one version: 1,344 entries. Its author describes it as the look-alikes that most often confuse huffaz, not an exhaustive list, based on the work of the late Qari Idrees Al Asim and the author&#39;s own memorising</td>
+<td>Free to use; a mention of the project is asked, and the app&#39;s credits give one (③ below)</td>
+</tr>
+<tr>
+<td>The words two verses share</td>
+<td>Worked out by us, from the printed page&#39;s own word list, held as numbers (<a href="adjacency-span-source.html">decided 2026-09-26</a>)</td>
+<td>The print&#39;s word list is released free for any lawful use; credited as a courtesy</td>
+</tr>
+<tr>
+<td>Word-for-word twins</td>
+<td>Worked out by us from the same word list: verses of four words or more that are identical (<a href="similar-ayah-enrichment.html">decided 2026-09-03</a>)</td>
+<td>Same</td>
+</tr>
+<tr>
+<td>Notes on eight verses, and which pairs need the next verse to tell them apart</td>
+<td>Written by hand in the build step</td>
+<td>Ours</td>
+</tr>
+<tr>
+<td>Which thirtieth of the Qur&#39;an a verse is in</td>
+<td>The Tanzil project&#39;s table of where each part begins</td>
+<td>Creative Commons Attribution; credited</td>
+</tr>
+</tbody></table></div>
+<p>The look-alike files rebuild byte for byte with the grammar data the store may not carry locked away, so none of it reaches this feature.</p>
+</details>
+
+<h3>What does the data look like?</h3>
+<aside class="callout warning"><p class="callout-title">These rows show the shape only</p>
+
+<p>Three rows read from the shipped files, for the two verses in the pictures above, and laid out by hand. A row holds numbers and, on a few pairs, a short hand-written note. It never holds a verse&#39;s text.</p>
+</aside>
+
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>From</th>
+<th>To</th>
+<th>Page of the other verse</th>
+<th>Words shared, by position</th>
+<th>Twin?</th>
+<th>Why it is listed</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>2:48</td>
+<td>2:123</td>
+<td>19</td>
+<td>words 1 to 13 here, words 1 to 13 there</td>
+<td>no</td>
+<td>shared words in one place</td>
+<td>a hand-written line on what differs</td>
+</tr>
+<tr>
+<td>15:30</td>
+<td>38:72 to 38:75</td>
+<td>457</td>
+<td>words 1 to 4 here; most alike inside the passage: 38:73</td>
+<td>no</td>
+<td>a passage</td>
+<td>none</td>
+</tr>
+<tr>
+<td>15:30</td>
+<td>38:73</td>
+<td>457</td>
+<td>words 1 to 4 here, words 1 to 4 there</td>
+<td>yes</td>
+<td>same word for word</td>
+<td>none</td>
+</tr>
+</tbody></table></div>
+<p>What ships, counted from the files on 2026-12-21:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Look-alike links, counting each direction</td>
+<td>4,158</td>
+</tr>
+<tr>
+<td>Pairs</td>
+<td>2,079</td>
+</tr>
+<tr>
+<td>Verses with at least one</td>
+<td>1,631 of 6,236</td>
+</tr>
+<tr>
+<td>Surahs with at least one</td>
+<td>88 of 114</td>
+</tr>
+<tr>
+<td>Links that carry the words shared, in one place on each side</td>
+<td>3,744</td>
+</tr>
+<tr>
+<td>Links whose shared words come more than once</td>
+<td>153</td>
+</tr>
+<tr>
+<td>Links that are alike with nothing longer than a word in common</td>
+<td>260</td>
+</tr>
+<tr>
+<td>Links marked word-for-word twins</td>
+<td>1,233</td>
+</tr>
+<tr>
+<td>Links that name a passage</td>
+<td>101</td>
+</tr>
+</tbody></table></div>
+<details class="callout note"><summary>Eight more links come from the hand-written notes, and six of them no reader of the store build sees</summary>
+
+<p><strong>One pair is joined by meaning, not wording</strong> (two links). It shows in the list like any other row, with a hand-written line saying the theme the two share.</p>
+<p><strong>One small family of three verses is joined by a shared root word</strong> (six links). These show only inside the &quot;same root&quot; panel, which the first store release leaves out. The root is one word, typed by hand in the app&#39;s first sketch. Whether these six should leave the files while the panel is off is ② below.</p>
+</details>
+
+<h3>What must a person check?</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>How many</th>
+<th>Who can check it</th>
+<th>Where it stands</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>That a listed pair really is one a hafiz confuses</td>
+<td>20 pairs, drawn so every kind of link is looked at</td>
+<td>Anyone with the same print in their hands; a hafiz or a teacher judges best</td>
+<td><strong>Not done.</strong> It is on the list of checks only a person can make, and it is the owner&#39;s</td>
+</tr>
+<tr>
+<td>That a verse marked &quot;twin&quot; is the same word for word</td>
+<td>74 groups of identical verses</td>
+<td>A machine finds them; a person looked at each pair drawn on <a href="similar-ayah-enrichment.html">the decision&#39;s page</a></td>
+<td>Done for the drawn pairs. That look caught one pair a score alone would have mislabelled</td>
+</tr>
+<tr>
+<td>That the green and ochre land on the right words</td>
+<td>Every pair</td>
+<td>A test compares the shared words with those found from a second word list, on every run of the tests</td>
+<td>Automated</td>
+</tr>
+<tr>
+<td>What the list leaves out</td>
+<td>1,276 verses a larger outside catalogue has and ours lacks</td>
+<td>Someone who can say &quot;a hafiz would slip here&quot;</td>
+<td>Measured, not acted on: ① below</td>
+</tr>
+</tbody></table></div>
+<details class="callout note"><summary>How &quot;what the list leaves out&quot; was measured</summary>
+
+<p>A larger catalogue of repeated phrases, from the Quranic Universal Library, was read once as a ruler. Nothing of it ships. It records every repeated run of words mechanically; our list is hand-picked for what a hafiz confuses. So the two are different kinds of thing, and a close match was never the aim.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Run again on 2026-12-21 for this page</th>
+<th>Verses</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>In the catalogue</td>
+<td>2,232</td>
+</tr>
+<tr>
+<td>In ours</td>
+<td>1,631</td>
+</tr>
+<tr>
+<td>In both</td>
+<td>956</td>
+</tr>
+<tr>
+<td>Only in ours</td>
+<td>675</td>
+</tr>
+<tr>
+<td>Only in the catalogue</td>
+<td>1,276</td>
+</tr>
+<tr>
+<td>of those: its phrase recurs in only 2 to 4 verses</td>
+<td>668</td>
+</tr>
+<tr>
+<td>of those: its phrase recurs in 5 to 10 verses</td>
+<td>314</td>
+</tr>
+<tr>
+<td>of those: every phrase it is in recurs in 11 verses or more</td>
+<td>294</td>
+</tr>
+</tbody></table></div>
+<p>The saved result, and the older pages that quote it, still carry the numbers of 2026-09-03, taken before the twins were added (1,311 only in the catalogue, 677 of them close). They are refreshed together when ① is worked.</p>
+<p>The 294 are left out on purpose: a closing formula that recurs in dozens of verses is not a place a hafiz jumps between two. The 668 are the ones worth a person&#39;s look.</p>
+</details>
+
+<h3>What stands between today and shipping?</h3>
+<p>It is already in the website and in the first store release&#39;s build. No licence or permission is owed. One thing its own record asks for before a release called 1.0 is not done: the check of 20 pairs against a printed mus&#39;haf. It is the owner&#39;s, and whether it holds the store release is the owner&#39;s call.</p>
+<h2>The reader&#39;s own jumps</h2>
+<h3>What does it look like?</h3>
+<p><img src="look-alike-verses/jumps.png" alt="A page of the mus'haf with a small red count beside one verse's number and a thin wavy red arrow by it, and a card listing two other verses, each with how many times and when, and buttons reading Go, Again, Beaten, A mistake, Dismiss and Delete"></p>
+<p><em>Same build. The jumps in this picture are made up for the page: a reader&#39;s real jumps are kept on their own device and are in no build. A small red count sits by the number of verse 2:58: this reader has jumped from it to two other verses. Pressing the count lists them.</em></p>
+<h3>What does it do?</h3>
+<ul>
+<li><strong>Mark a jump.</strong> With the Jump tool, press on the word where your memory left the verse and drag a little. A wavy arrow is drawn and a short list asks where you went, the look-alikes first.</li>
+<li><strong>See it afterwards.</strong> The verse&#39;s number carries a small red count of the different verses you have jumped to from it. The same count can sit at the next pause sign.</li>
+<li><strong>Work on it.</strong> The list says how often and when. From it you can go to the other verse, add one more time, mark the jump beaten, or delete it.</li>
+<li><strong>Keep it private.</strong> The record is stored on the device. It leaves only when the reader presses a button that says what goes and where.</li>
+</ul>
+<p>The design, with the owner&#39;s choices, is in <a href="confusion-jumps.html">the Jump tool&#39;s own note</a>. Whether saved arrows stay on the page or show only when asked is a setting (<a href="jump-arrows-options.html">the two ways, drawn</a>).</p>
+<h3>What feeds it?</h3>
+<p>Only the reader. Each jump is saved as: the verse and word it left from, the verse it went to, and each time it happened. The look-alike links above are used to offer likely answers. Nothing is sent anywhere, and no server is involved.</p>
+<h3>What must a person check?</h3>
+<p>Nothing in the data: it is the reader&#39;s own. Browser tests cover marking a jump, the count by the verse and the list it opens.</p>
+<h3>What stands between today and more?</h3>
+<p>It is built and shipped. What is open is what the record could become. Each of these is already a question in the backlog, on <a href="confusion-points.html">the page about a reader&#39;s own confusion points</a>:</p>
+<ul>
+<li><strong>How are the likely answers ranked</strong> when the app asks where you went? Today the look-alikes come first, twins at the top. Whether that is good enough needs a hafiz marking their own real jumps and saying how often the right verse was missing. The owner&#39;s.</li>
+<li><strong>Sharing a map with a teacher.</strong> The owner said yes, as a feature of its own (2026-08-29): a link the student starts and can switch off, and the page it opens lets the teacher keep a copy (2026-11-08). It needs somewhere online to hold the shared map, and where is settled first. After the demo.</li>
+<li><strong>Learning where most readers slip.</strong> The owner&#39;s direction (2026-11-08): a feature the reader turns on, and turning it on means giving your own jumps in return. What is sent and where it is held are settled first. After the demo.</li>
+<li><strong>Asking the kind of mistake first</strong>, with a jump into another verse as one kind. Built three ways on 2026-11-12, each a setting; it waits on the owner picking one by using them (the three, side by side).</li>
+</ul>
+<h2>Open questions, and what would answer each</h2>
+<h3>① Which pairs a hafiz confuses is our list still missing, and can our own print find them? · <strong>open</strong></h3>
+<p><strong>What it changes for a hafiz:</strong> a pair they do confuse, which the app is silent on today.</p>
+<p><strong>What is known:</strong> a larger outside catalogue holds 668 verses, each sharing a phrase with only one to three others, that our list leaves out. That is a count, and it is all we take from the catalogue: the rule since 2026-09-03 is that nothing of the outside library is copied in, not even its pairs as verse numbers (<a href="similar-ayah-enrichment.html">the twins decision</a>).</p>
+<p><strong>What would answer it:</strong> a search of our own print&#39;s words, at build time, for phrases that only two to four verses share and that no link joins yet. The outside catalogue then only measures how many of its 668 our own search also reaches. A hafiz or a teacher marks which of our own candidates are real confusions, and those are added by hand, as the eight hand-written verses were. Backlog row <code>look-alikes-the-list-lacks</code>.</p>
+<h3>② Should the six &quot;same root&quot; links leave the shipped files while that panel is off? · <strong>open</strong></h3>
+<p><strong>What it changes for a hafiz:</strong> nothing they can see. It decides whether &quot;the release ships no root data&quot; is true without a footnote.</p>
+<p><strong>What would answer it:</strong> take the three hand-written lines out of the build step until the panel returns, with the files rebuilt and the tests that use them moved to the panel&#39;s own build; or leave them and say so in the release notes. Backlog row <code>same-root-links-ship-unseen</code>.</p>
+<h3>③ Should the credits on screen name the qari the look-alike list is based on? · <strong>open</strong></h3>
+<p><strong>What it changes for a hafiz:</strong> nothing on the page. It is about giving credit where the list&#39;s author gives it.</p>
+<p><strong>What is known:</strong> the list&#39;s licence asks for a mention of the project, and the app&#39;s credits give one. The list says it is based on the work of the late Qari Idrees Al Asim. Our own record of the list planned to credit him too; the credit note inside the files does, the credits on screen and on hifth.app do not.</p>
+<p><strong>What would answer it:</strong> his name added to the credit line in both languages, in the app and on the hifth.app sources page, with the Arabic spelling taken from a source and not guessed. Backlog row <code>credits-name-the-qari</code>.</p>
+<h2>What is this not settling?</h2>
+<ul>
+<li><strong>Whether a pair is a true look-alike.</strong> That is the by-hand check above, and it is the owner&#39;s.</li>
+<li><strong>The &quot;same root&quot; panel.</strong> It is a different kind of link with its own page (<a href="left-out-features.html">the two features left out of the store release</a>).</li>
+<li><strong>Who may see a reader&#39;s jumps.</strong> Decided as a rule on 2026-11-12: nobody, until the reader presses a button that says what goes and to whom.</li>
+<li><strong>How the look-alike rows are laid out on each device.</strong> Nineteen questions about that are answered in <a href="lookalike-rows.html">the note on look-alike rows</a>.</li>
+</ul>
+
+</main>
+</body>
+</html>

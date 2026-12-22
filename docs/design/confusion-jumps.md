@@ -16,7 +16,7 @@
 
 <img src="confusion-jumps/arrow.png" width="400" alt="The top of page 9 at phone size. A wavy red arrow runs leftwards under the second line of 2:58 and ends at a small label reading 7:161. Beside the number of 2:58 is a small red pill with the count 2; beside the number of 2:59 one with the count 1.">
 
-*Page 9 at phone size, from the app's own print. The arrow and the icons are drawn by [a sketch script](../../scripts/draw-confusion-jumps.mjs) using the page's real word positions; the place the arrow starts is illustrative.*
+*Page 9 at phone size, from the app's own print. The arrow and the icons are drawn by a sketch script (`scripts/draw-confusion-jumps.mjs`) using the page's real word positions; the place the arrow starts is illustrative.*
 
 ## A few words, defined once
 
