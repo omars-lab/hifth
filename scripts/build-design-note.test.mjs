@@ -41,6 +41,16 @@ test("no page links to a note the site does not serve", () => {
   }
 });
 
+// The notes app lets a line carry a marker of its own (" ^95t7gc") so another note can
+// point at it. It means nothing on a page, and once showed at the end of two pages' titles
+// (2026-12-21).
+test("no page shows a line's own marker from the notes app", () => {
+  for (const file of built) {
+    const shown = readFileSync(join(DESIGN, file), "utf8").match(/ \^[a-z0-9]{6}</g) ?? [];
+    assert.deepEqual(shown, [], `${file}: a line's marker is on the page`);
+  }
+});
+
 // "> [!note]- Title" is a box the reader opens. On the page it is closed until pressed.
 test("a folded boxed section becomes a part the reader opens", () => {
   const withFold = built.filter((f) => /^> \[!\w+\]- /m.test(readFileSync(join(DESIGN, f.replace(/\.html$/, ".md")), "utf8")));
