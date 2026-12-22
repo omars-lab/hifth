@@ -28,7 +28,7 @@ The groups come from the code map, which lists 37 features. "Notes today" are th
 | ④ | Marks, notes and bookmarks | the highlighter, the mistake pen, notes, the eraser, a folded corner | **[written](marks-notes-bookmarks.md)**; also [scoped notes](scoped-notes.md), [the mistake ask](mistake-ask.md), [tap and hold](verse-tap-and-hold.md) | what a hafiz does on every page |
 | ⑤ | The page and getting around | the printed page, two pages on a wide screen, the page bar, zoom, Arabic and English | **[written](the-page.md)**; also [the app's layout](app-layout.md), [the magnifier's plan](page-bar-zoom-plan.md). Two older notes (the computer layout, turning a page) are out of date and are not published | everything else sits on it |
 | ⑥ | Where the data comes from | nothing on screen: how each page, word box and verse link is made and checked | **[written](data-sources.md)**. Three older notes (the build steps, how marks are placed, checking by eye) are not linked from it: parts of each say the opposite of the app today | a scholar's first question is "how do you know it is right?" |
-| ⑦ | The revision record | what was opened, by day and by page, and the calendar | [the record](revision-record.md), [the calendar's look](calendar-look.md) | |
+| ⑦ | The revision record | what was opened, by day and by page, and the calendar | **[written](record-of-what-you-opened.md)**; also [the older note](revision-record.md), [the calendar's look](calendar-look.md) | |
 | ⑧ | Accounts and marks on every device | sign in with Apple; marks follow the reader | [sign-in options](sign-in-options.md), [iCloud sync](icloud-sync.md), [sharing between readers](sharing-between-readers.md) | |
 | ⑨ | The iPad, iPhone and Mac apps | the same pages in a native window, offline, with the Pencil | [the native shell](native-shell.md), [the iPhone app](iphone-app.md), [Pencil gestures](pencil-gestures.md) | |
 | ⑩ | Links and sharing | every view has a link; a link opens the same view | [app links](app-links.md), [the share look](share-look.md) | |
@@ -63,7 +63,7 @@ Backlog row `design-page-data-sources`. Written and published 2026-12-22: [the p
 
 ### ⑦ The revision record · **open**
 
-Backlog row `design-page-revision-record`.
+Backlog row `design-page-revision-record`. Written 2026-12-22 ([the page](record-of-what-you-opened.md)); it stays open here until the page answers on the design site.
 
 ### ⑧ Accounts and marks on every device · **open**
 

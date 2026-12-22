@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-22. Running the command again writes over it.*
 
-240 open tasks: 14 now, 160 next, 66 later. 80 name a use case, 13 name only a part of the product, 147 are tied to nothing yet.
+244 open tasks: 14 now, 164 next, 66 later. 85 name a use case, 13 name only a part of the product, 146 are tied to nothing yet.
 
-160 of 240 open tasks name nobody they are for.
+159 of 244 open tasks name nobody they are for.
 
 ## Now
 
@@ -67,6 +67,18 @@ Leave my email once, hear when the Mac app is out, and be able to take it off th
 
 ## Next
 
+### see-what-i-have-not-opened-lately
+
+Keep a private record of what I have actually opened, see it — which pages, hizb or juz have gone weeks without me — and press the one that has waited longest…
+
+- **icloud-sync-revision-record**: Should the record of what you have opened follow you to your other Apple device through your own iCloud?
+- **calendar-of-each-days-work**: Owner, 2026-11-10: a calendar with numbers for each day (mistakes added, pages they fall on, pages and verses opened).
+- **design-page-revision-record**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
+- **record-has-no-forget-button**: Found 2026-12-22 while writing the design page for the record of what was opened.
+- **record-has-no-save-file**: Found 2026-12-22 while writing the design page for the record of what was opened.
+- **map-key-names-one-colour**: Found 2026-12-22 while writing the design page for the record of what was opened, from a picture of the map with a made-up record.
+- **record-panel-thin-tests**: Found 2026-12-22 while writing the design page for the record of what was opened.
+
 ### sign-in-so-my-marks-follow-me
 
 Let me sign in with my Apple account, without handing over my email, so the marks I make on my iPad are there on my phone too.
@@ -115,13 +127,6 @@ Where the app could work two ways, let me pick the one I like, and remember it n
 When I squeeze my pencil, give me the pens right where I am writing, so I can mark a mistake without looking away from the verse.
 
 - **pencil-pens-as-rings**: Owner, 2026-11-10: the pens at the Apple Pencil's tip laid out as rings around it, with an outer ring for a tool's own choices (the highlighter's four pens…
-
-### see-what-i-have-not-opened-lately
-
-Keep a private record of what I have actually opened, see it — which pages, hizb or juz have gone weeks without me — and press the one that has waited longest…
-
-- **calendar-of-each-days-work**: Owner, 2026-11-10: a calendar with numbers for each day (mistakes added, pages they fall on, pages and verses opened).
-- **design-page-revision-record**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 
 ### see-what-each-change-was-for
 
@@ -304,7 +309,7 @@ What judges a change, and the rule that every gate is reproducible locally.
 
 ### Part of the product: revision-record
 
-What the reader has opened, by day and by page, hizb or juz — the log, and the picture drawn from it. Never leaves the device.
+What the reader has opened, by day and by page, hizb or juz — the log, and the pictures drawn from it: a map, a month and a list of days.
 
 - **calendar-looks-plain**: Owner, 2026-11-12 (page comment t_476e84): the month and day views should look more appealing.
 
@@ -314,7 +319,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 
 - **layout-where-losing-options-go**: Most of the 47 groups of settings are options that lost a choice and were kept as a switch, by the owner's rule.
 
-### Tied to nothing yet (88)
+### Tied to nothing yet (87)
 
 - **does-a-real-fore-edge-stack-vary**: Curiosity, not a blocker — SS4.6 fixes it constant here regardless.
 - **check-perf-verdict-on-device**
@@ -357,7 +362,6 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **testflight-licence-reading**: Send docs/design/testflight-licence-brief.md (written 2026-11-08) to a qualified reader; a yes moves native-testflight-licence to A, a no leaves B as the…
 - **paid-features-which**: Owner, 2026-11-08: paid features behind an in-app purchase, a lot of the sharing first; the Qur'an itself (reading, pages, search, recitation) is never gated.
 - **paid-features-sell-a-text**: Owner, 2026-11-08: maybe an in-app purchase for a specific text, such as a commentary.
-- **icloud-sync-revision-record**: Should the record of what you have opened follow you to your other Apple device through your own iCloud?
 - **icloud-sync-deletions**: When you delete a bookmark or note on one device, should it go from the other too?
 - **icloud-sync-where-left-off**: When you open the Mac, should it offer the page where the iPad left off?
 - **icloud-sync-settings**: Which settings should follow you between iPad and Mac?
