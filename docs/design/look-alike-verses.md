@@ -217,7 +217,7 @@ It is built and shipped. What is open is what the record could become. Each of t
 
 **Fixed 2026-12-21:** a build without the panel drops those links as each look-alike file loads, so no list can show them. A build with the panel is unchanged. Tests first: one on the dropping, and one in a browser that opens the passage and finds each look-alike once. A passage's list is one row shorter, so one saved comparison picture (a passage on page 19) is re-taken with the fix, on the owner's yes. The owner said yes on 2026-12-22. The comparison was run first: of the 16 saved pictures only that one differed, in the band that hides the list's top edge; the page itself is the same. Backlog row `store-build-shows-same-root-rows`.
 
-**Who has it:** the old website address gets the fix when it merges. hifth.app has not had the fault: its reader is older code that still has the panel, and the next upload carries the fix.
+**Who has it:** the old website address since the merge. hifth.app showed the same doubled rows until its upload of 2026-12-22: there they were the panel's own rows, but a reader saw the same list. On a new visit after that upload a passage over 2:40 lists two verses, each once (seen that day in a test browser on the live site).
 
 ## What is this not settling?
 

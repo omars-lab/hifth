@@ -454,3 +454,92 @@ door, the kind a design file draws beside a mobile screen. Done 2026-12-10: each
 page names a device and a part of the screen from a short list, and the front door draws that
 phone with the part filled in and says it in words. The decision check refuses a page without
 one. Backlog row `design-front-door-phones`.
+
+### ㉔ Does a returning reader get a corrected data file, or the copy their browser kept? · **fixed**
+
+They kept the old copy (found 2026-12-22, while checking that day's upload).
+
+```mermaid
+sequenceDiagram
+  participant B as A returning reader's browser
+  participant S as hifth.app
+  Note over B,S: Before the fix
+  B->>S: First visit: the look-alike file, please
+  S-->>B: Here it is. It never changes, keep it a year
+  Note over S: An upload changes the file. Same address.
+  B->>B: Next visit: answers from its own copy
+  Note over B,S: After the fix
+  B->>S: Next visit: is my copy still right?
+  S-->>B: "Not changed" (nothing sent), or the new file
+```
+
+<details><summary>What was wrong, what changed, what was run, who has it</summary>
+
+- **What was wrong.** One rule told browsers every file under the reader's assets folder never
+  changes for a year. That is right for the build's scripts and styles, which get a new name
+  each build. The data files keep their address: the page index, the look-alike links, the
+  letter lines, the marks, the words. 373 letter-line files changed in that upload (counted
+  between the two uploads' commits).
+- **What a hafiz would meet.** A corrected look-alike link or mark would not reach a reader who
+  had opened that page before, for up to a year.
+- **What changed (2026-12-22).** Two halves. The site's header file calls only the build's
+  scripts and styles unchanging; a data file is "ask each time", a page of the print a day, an
+  icon a day. And the app asks for a data file with "check with the server first", which is
+  the half that reaches a browser already holding a year-long copy. The release refuses a folder
+  in which any other file is called unchanging, and the look at the live site after an upload
+  fails when the page index is.
+- **What was run.** A browser test with a stand-in site that sends the old header: on the build
+  before the fix a test Chromium and a test Firefox asked the site nothing on the second visit;
+  with the fix they ask, get the changed file, and on a third visit get "not changed". Unit
+  tests of the app's request, of the release check (one holds it to what Cloudflare's local
+  server answered for a made-up header file) and of the live look, each seen failing first. A
+  real release folder on Cloudflare's local server: each kind of file got its header.
+- **What was not.** The test WebKit keeps no copy between two visits, so it shows neither the
+  fault nor the fix. A real Safari, a real phone and a reader's own browser were not looked at.
+  On the live site only the header was read. Not run in the iPad, iPhone and Mac apps, where
+  the files come from inside the app.
+- **Who has it.** Nobody yet. hifth.app needs another upload, which needs the owner's yes
+  (waiting-list row T11). Until then the live site still says a year.
+- **Left open.** A juz kept for offline use: question ㉖.
+
+Backlog row `data-files-told-never-change`.
+
+</details>
+
+### ㉕ After an upload, how long does hifth.app go on serving the old files? · **open**
+
+For some hours, for some kinds of file (seen 2026-12-22, in the minutes after the upload of
+18:43 UTC). The release's own look passed throughout: it checks the pages and the commit.
+
+| What | The upload's own address | hifth.app, minutes later |
+|---|---|---|
+| The 20 front-page pictures | 20 as the code has them | 2 of 20; the other 18 were the old ones, sent with "keep four hours" |
+| The offline worker's file | "ask each time", as the header file says | the new file, sent with "keep four hours" |
+| A root file the upload no longer holds | not found | one address still answered with the old file; four others said not found. Why was not checked |
+| The 2,044 data files | the code's | all the same as the upload |
+
+So a visitor can see old pictures for a while after an upload, and a returning reader can get
+the app's update late. It was not looked at again after the four hours.
+
+What would answer it:
+
+- **Find where "four hours" comes from**, by reading hifth.app's cache settings at Cloudflare
+  (read only).
+- **Then one of two**, both a change to the live site and so the owner's yes: a setting that
+  makes the site's cache follow the header file, or the release clearing the cache after an
+  upload.
+- **Teach the look after an upload** to compare one picture with the folder it uploaded.
+
+Not done: clearing the site's cache. The owner's yes of 2026-12-22 was for one upload. Backlog
+row `site-cache-holds-files-after-upload`.
+
+### ㉖ Does a juz kept for offline use ever get a corrected data file? · **open**
+
+Not checked by running it. Read in the code (2026-12-22): a kept juz is answered from the kept
+copy before the network is asked, online or not, and nothing found refreshes a kept data file.
+The one re-keep step restores a juz the device lost. The pages of the print never change, so
+only the data files matter: the look-alike links, marks, words and letter lines for that juz.
+
+What would answer it: pin a juz, change one of its data files on a stand-in site, and open the
+app online. If the old file is used, try a rough build in which a kept juz refreshes its data
+files quietly when online, before deciding. Backlog row `pinned-juz-keeps-old-data-files`.

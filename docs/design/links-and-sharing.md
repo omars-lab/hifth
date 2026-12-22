@@ -7,7 +7,7 @@
 > [!tip] Short version
 > **A link is a place.** It names a mus'haf and a page, a verse or a passage. Opening it puts the reader on that place, with the verse chosen.
 > **Share hands over a link and a few words.** Never a picture, never the verse's words, never the sender's marks or notes.
-> **Readers have this today on the website.** hifth.app runs slightly older code than this page describes: its share sheet still offers "Its roots". The next upload drops that choice. The old website address already runs the newer code.
+> **Readers have this today on the website.** hifth.app runs the code this page describes since its upload of 2026-12-22: the share sheet offers two choices and no roots (seen that day in a test browser on a new visit; a reader who had the app open gets it when the app takes its update). The old website address runs the same code.
 > **Other apps can send Hifth a link, and ask it where it is.** That half lives in the iPad, iPhone and Mac apps, which no reader has yet.
 > **Sending your marks to a teacher is not built.** It is a plan, and the front page says "coming next".
 > **What this page found:** four gaps, each on the backlog. The one a reader would care about: a link copied from a verse's menu carries the look-alike verse the sender hopped from, and nothing says so (run in a browser).
@@ -42,9 +42,8 @@ flowchart LR
 
 | Where | What it has | Who has it |
 | --- | --- | --- |
-| The website, hifth.app | links for every place, and the share sheet, from slightly older code: the sheet still offers "Its roots" | every reader |
+| The website, hifth.app | links for every place, and the share sheet with two choices, no roots (seen 2026-12-22 on a new visit, after that day's upload) | every reader |
 | The old website address | newer code, under a "Hifth has moved" card: its sheet offers two choices, no roots (seen 2026-12-22). It still gets a copy on each merge | anyone who opens an old link |
-| Today's code on hifth.app | the same two choices | nobody until the next upload, which waits on the owner's yes |
 | The iPad, iPhone and Mac apps | the same, plus Apple's own share window, app links, and answers to other apps | nobody: no build has been uploaded ([the apps page](the-apps.md)) |
 
 ## What does it look like?
@@ -121,7 +120,7 @@ Four ways a link leaves, and what each carries:
 | Way out | Carries the hops? | Says so? |
 | --- | --- | --- |
 | The Share button on a verse | yes, when there are any | yes: the button and the phrase say "trail" |
-| "Copy" on a verse's menu (it copies the verse's name and the link) | yes, when there are any | yes, in the code since 2026-12-22: the button reads "Copy trail" (question ①). A reader on hifth.app has it after the next upload |
+| "Copy" on a verse's menu (it copies the verse's name and the link) | yes, when there are any | yes, in the code since 2026-12-22: the button reads "Copy trail" (question ①). On hifth.app since its upload of 2026-12-22 (seen in the hold menu on a new visit) |
 | Copy or share from a page's corner (the page, the surah or the juz) | no | does not apply |
 | The answer to another app that asks where Hifth is (apps only) | no, since 2026-12-22: the place only (question ②) | does not apply |
 
@@ -199,7 +198,7 @@ The contract is held from four sides: the apps' tests read it, a JavaScript copy
 
 ### ① "Copy" on a verse's menu carries the hops, and does not say so · **fixed**
 
-**Fixed 2026-12-22, the recommended way: Copy keeps the whole view and says so.** After a hop the button reads "Copy trail", as the Share button reads "Share trail", in the hold menu and in the drawer under the settings that keep Copy there. The spoken message after it says the link carries the trail too. The button had to change, not only the message: the "copied" message is spoken to a screen reader and never shown, so a sighted reader would have been told nothing. Two browser tests, each seen failing first; run in a test browser (Chromium) at laptop width, in English. Looked at: the laptop menu in English and Arabic, and at 390 and 360 wide in English, where the menu stacks and the drawer's label wraps like its neighbours; the Arabic was measured there, and nothing leaves the screen. Not run on a real phone or in the apps. **Who has it:** the old address gets it when this merges; hifth.app gets it with the next upload, which waits on the owner; until then Copy on hifth.app still carries the hops and says nothing.
+**Fixed 2026-12-22, the recommended way: Copy keeps the whole view and says so.** After a hop the button reads "Copy trail", as the Share button reads "Share trail", in the hold menu and in the drawer under the settings that keep Copy there. The spoken message after it says the link carries the trail too. The button had to change, not only the message: the "copied" message is spoken to a screen reader and never shown, so a sighted reader would have been told nothing. Two browser tests, each seen failing first; run in a test browser (Chromium) at laptop width, in English. Looked at: the laptop menu in English and Arabic, and at 390 and 360 wide in English, where the menu stacks and the drawer's label wraps like its neighbours; the Arabic was measured there, and nothing leaves the screen. Not run on a real phone or in the apps. **Who has it:** the old address since the merge, and hifth.app since its upload of 2026-12-22: after a hop the hold menu on the live site reads "Copy trail" (seen that day in a test browser on a new visit; the drawer's button was not looked at there).
 
 After a hop between look-alikes, the Share button says "trail" and the link carries the verse the hop came from. "Copy" on a verse's menu builds its link the same way. Run in a browser on 2026-12-22, on today's code: after a hop from 2:48, a hold on another verse and a press of Copy put that verse's name and a link ending in the hop's verse on the clipboard. Its message, read in the code, says only "Copied a link to" the verse. That a link carries the trail is decided: the record of 2026-07-25 says a link restores the exact view, trail included. What is not settled is the telling. The hops are this sitting's path, not the saved record of slips. No test holds either behaviour. To answer it: Copy's message says "trail" as Share does (recommended), or Copy carries the place only; either way with a test. Backlog row `copy-link-carries-hops-unsaid`.
 
@@ -219,7 +218,7 @@ The check on link keys proves the link reader accepts each key; it does not prov
 
 ### Corrected the day this page was written
 
-- **The front page's share picture and its caption named the roots choice.** The caption is corrected, and all the front page's pictures are retaken from today's code, in English and Arabic (eighteen changed; all twenty were looked at on contact sheets, and the two share pictures at full size). Only the share picture had to change; the rest were retaken so the pictures match one another. The live front page still shows the old ones, which match the live reader; the new ones go up with the next upload, together with the reader that drops the choice.
+- **The front page's share picture and its caption named the roots choice.** The caption is corrected, and all the front page's pictures are retaken from today's code, in English and Arabic (eighteen changed; all twenty were looked at on contact sheets, and the two share pictures at full size). Only the share picture had to change; the rest were retaken so the pictures match one another. The upload of 2026-12-22 holds all twenty new pictures and the corrected caption (the upload's own address was compared with the code, picture by picture, and the live front page is the code's page). Minutes after the upload hifth.app's plain address still served eighteen of the old pictures, and told browsers to keep a picture four hours; it was not looked at again after that (backlog row `site-cache-holds-files-after-upload`).
 - **The catalogue of link keys said the tajweed key turns the colours on.** It now says the key is read and the colours stay off. It also said exactly one key falls back on a bad value; four do, and it and the code map now say so.
 - **Three more comments, in two files, said the page inside the apps has no clipboard**, after the three corrected with the apps page. They now say what was measured. A fourth comment, in the speed probe, says a preview over plain http on the home network has no clipboard. That one is about a different case and was left as it is.
 - **A comment in the apps' code said three requests are for any app.** Two are; three are for this laptop's tools.
