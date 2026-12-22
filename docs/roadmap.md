@@ -2,11 +2,17 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-22. Running the command again writes over it.*
 
-259 open tasks: 17 now, 176 next, 66 later. 102 name a use case, 14 name only a part of the product, 143 are tied to nothing yet.
+259 open tasks: 18 now, 175 next, 66 later. 102 name a use case, 14 name only a part of the product, 143 are tied to nothing yet.
 
 157 of 259 open tasks name nobody they are for.
 
 ## Now
+
+### refuse-a-bundle-that-would-not-load-on-a-phone
+
+Fail a commit that pushes the JS past what a mid-tier phone on a slow connection can afford.
+
+- **size-limit-5-kb-of-room**: Measured 2026-12-22: the app is 219.6 KB against its 225 KB limit, and the first download is 158.4 KB against 161.
 
 ### revise-with-no-network
 
@@ -96,7 +102,6 @@ Let me sign in with my Apple account, without handing over my email, so the mark
 - **marks-copies-table-on-real-database**: Step 21b added a table that keeps one copy of each signed-in reader's marks.
 - **design-page-accounts**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 - **delete-words-leave-out-backups**: Found 2026-12-22.
-- **second-device-still-says-signed-in-after-delete**: Found 2026-12-22 by reading the code; no test, not seen on a device.
 - **launch-file-check-refuses-the-copy**: Found 2026-12-22.
 - **server-switch-off-blocks-deleting**: Found 2026-12-22 by reading the code.
 - **apple-cut-off-keeps-the-copy**: Found 2026-12-22 by reading the code.

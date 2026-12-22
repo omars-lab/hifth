@@ -152,13 +152,6 @@ the first real check of a note is the live site after the owner's upload.
      your own terminal `make hifth-app-apple-key ARGS="--save <that file>"`. It saves three
      secrets, `APPLE_SIGN_IN_KEY`, `APPLE_SIGN_IN_KEY_ID` and `APPLE_TEAM_ID`, and prints none of
      them. Claude checks afterwards with `make hifth-app-apple-key`, which prints set or not set.
-  - **Switching something off again.** Pulling a feature back stops new use. It never hides what a reader already has on hifth.app, and never blocks removing it. So to
-    pull keeping a copy back, take its name out of the launch file: readers who kept a copy still
-    see it named in the Account section and can delete it, in an app version that has the
-    change of 2026-12-22 (the app asks hifth.app whether one is there; an older version says
-    nothing about the marks, and the copy goes with "Delete my account"). Pull sign-in back the same way, through the launch file, not the
-    server's switch: with the server's switch off, deleting is refused too (backlog row
-    `server-switch-off-blocks-deleting`, open).
   5. **Switch sign-in on**, after the first upload: `SIGN_IN=on` and
      `APPLE_APP_IDS=com.bytesofpurpose.hifth` on the project (neither is secret). Until then the
      sign-in addresses answer "not on yet", whatever else is set. That is only the server's
@@ -224,6 +217,14 @@ the first real check of a note is the live site after the owner's upload.
      Never run the command for the owner or read its output: the codes are theirs to hand out.
      To add testers, run it again and add the new copies after a comma. Clearing the setting
      does not close sign-in, it opens it to everyone; `SIGN_IN` is the switch that closes it.
+- **Switching sign-in or the copy off again.** Pulling a feature back stops new use. It never
+  hides what a reader already has on hifth.app, and never blocks removing it. To pull keeping a
+  copy back, take its name out of the launch file: in an app version that has the change of
+  2026-12-22, readers who kept a copy still see it named in the Account section and can delete
+  it (an older version says nothing about the marks, and the copy goes with "Delete my
+  account"). Until the backlog row `server-switch-off-blocks-deleting` closes, pull sign-in back
+  through the launch file too, not the server's switch: with the server's switch off, deleting
+  is refused.
 - **To try the form locally:** `supabase start` (in a scratch copy if the repo's own is busy, named
   by `SUPABASE_WORKDIR`), then `make hifth-app-serve`, and open http://127.0.0.1:7124/ (press C to
   leave a comment on the page). It reads the local list's address and key from `supabase status`

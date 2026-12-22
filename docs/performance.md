@@ -699,6 +699,12 @@ Split out of the launch page's larger-text item (㊾) on 2026-11-19. Building in
 
 *Fixed (2026-11-20):* a fresh start-up timing run gave 2106 ms as built and 2406 ms with 50 KB added, still under the 2.5 s goal, so there is about 50 KB of room. The limit went from 220 to 225 KB, a tenth of that room, and the larger-text build now passes the size check with 4.2 KB spare. The size check fails the push if the app ever passes 225 KB. The cap's history is in the speed guide (the optimizing-performance skill).
 
+### ㉖ The size limit has 5.4 KB of room, and small fixes are spending it · **open**
+
+Measured 2026-12-22: the app is 219.6 KB against its 225 KB limit, and the first download is 158.4 KB against 161. Nothing is failing. The last 1.1 KB went on several small fixes (the data-file fix, new sentences in the Account section, the copy question), each too small to notice alone; the size check stopped the push only when they added up. A feature of more than 5.4 KB would be refused.
+
+To answer it: before the next feature that adds code, either take the next trim on the speed guide's list, or run the start-up timing again and raise the limit only if it shows room (the rule in the optimizing-performance skill). Not started: no feature is waiting on it today. Backlog row `size-limit-5-kb-of-room`.
+
 ## 4. Prefetch
 
 ### ⑧ Shards prefetch by mounted page, not by hop target · **fixed**
