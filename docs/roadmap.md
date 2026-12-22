@@ -229,7 +229,7 @@ Colour the rules while I revise, and take the colour away again without moving a
 When a verse puzzles me, show me what a commentary I trust says about it, right beside the verse, and tell me whose words they are.
 
 - **design-page-commentary**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
-- **live-tafsir-terms-unread**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page; it is one of three roads to commentary in the public app.
+- **live-tafsir-what-it-needs**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 
 ### Part of the product: native-shell
 
@@ -376,8 +376,8 @@ Show me every ayah built on the same Arabic root — the other way ayahs rhyme.
 
 When a verse puzzles me, show me what a commentary I trust says about it, right beside the verse, and tell me whose words they are.
 
-- **commentary-first-public-source**: Names no goal (2026-12-21): it is what ships after the pitch, and it waits on the pitch.
-- **load-your-own-book-control**: Names no goal (2026-12-21): it waits on the choice of which commentary the public app shows first.
+- **commentary-after-the-demo**: Names no goal (2026-12-21): it is what ships after the pitch, and it waits on the pitch.
+- **load-your-own-book-control**: Names no goal (2026-12-21): the decision's rule is to bring in our own texts only if a reader shows we need to.
 
 ### Part of the product: native-shell
 

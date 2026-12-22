@@ -46,7 +46,7 @@ would actually see.
 
 - **2026-12-21:** four hand-written link notes for surah 1 held words of the book's translation in a
   public file (`pitch-link-notes-quote-the-book`); reworded, with a test, and every tracked file
-  measured against the private notes. The public history still holds the old lines (waiting-list D8).
+  measured against the private notes (five words in a row with the translation, eight with the notes). The public history still holds the old lines (waiting-list D8).
 - **2026-12-21:** the last three known differences between the notes and the print, on the pages
   the demo shows, are mended: two commas and a closing quotation mark, each read on its page
   picture. Private build only. The row (`pitch-commentary-differs-from-print`) stays open for the

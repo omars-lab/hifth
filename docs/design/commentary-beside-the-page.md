@@ -8,12 +8,13 @@
 > **The note card is built.** Choose a verse and a scholar's note on it opens beside the page, with the verse still in sight. It works on a computer, an iPad and a phone.
 > **No public build shows it.** The card is left out of any app that has no commentary to show, and the public app has none.
 > **One private build shows it:** the demo for the team behind The Study Quran, with their book's notes. That text never appears on this site. Every word of commentary in the pictures below is made up.
-> **Three sources can feed the same card:** a book held under an agreement, a live public tafsir service, or a book the reader owns and loads. Which one the public app shows first is the owner's choice, after the demo is shown.
+> **Three sources can feed the same card:** a live public tafsir service, a book held under an agreement, or a book the reader owns and loads.
+> **Which comes first was decided on 2026-09-02:** the live service, with no copy kept ([the decision's page](tafseer-options.html)). It is built and switched off. Its terms ask for a signed-in server, which the app does not have yet.
 
 ```mermaid
 flowchart LR
-  today["TODAY<br/>The note card is built.<br/>One private source feeds it"] --> a["A book's publisher<br/>agrees"] --> a2["That book's notes ship,<br/>on the terms agreed"]
-  today --> b["A live public tafsir service:<br/>read its terms, pick one edition"] --> b2["Commentary in the public app,<br/>needs a connection"]
+  today["TODAY<br/>The note card is built.<br/>One private source feeds it"] --> b["The live tafsir service<br/>(decided first, 2026-09-02):<br/>register, a small server for its key,<br/>pick one edition"] --> b2["Commentary in the public app.<br/>Needs a connection"]
+  today --> a["A book's publisher agrees<br/>(the demo is the ask)"] --> a2["That book's notes ship,<br/>on the terms agreed"]
   today --> c["The reader's own book:<br/>add a 'load your book' control"] --> c2["Commentary only on<br/>that reader's device"]
 ```
 
@@ -70,8 +71,8 @@ flowchart LR
 
 ```mermaid
 flowchart LR
+  live["A live public tafsir service<br/>Decided first. Built, switched off"] --> shape
   held["A book held under an agreement<br/>Today: only the private demo"] --> shape
-  live["A live public tafsir service<br/>Built and tested, switched off"] --> shape
   own["A book the reader owns and loads<br/>Built and tested, no control on screen"] --> shape
   shape["One shape for a note:<br/>verse, translation, paragraphs,<br/>the verses it points to, a credit line"] --> card["The note card.<br/>It never learns which source it was"]
 ```
@@ -82,8 +83,8 @@ Whether a server is involved depends on the source:
 
 | Source | Where the words are kept | Needs a connection? | State today |
 |---|---|---|---|
-| A book held under an agreement | In files built into that one build | No | Only in the private demo. The files are kept out of the repository and out of every public build |
 | A live public tafsir service | On the service's own servers. The app asks for one surah at a time and stores nothing | Yes | Built and tested. Switched on by two build settings, which no build sets |
+| A book held under an agreement | In files built into that one build | No | Only in the private demo. The files are kept out of the repository and out of every public build |
 | A book the reader owns | In that reader's own browser storage | No | The loader is built and tested. No control on screen offers it |
 
 ### What does the data look like?
@@ -128,29 +129,35 @@ For a live service or a reader's own book there is nothing of ours to check in t
 
 | Road | What it needs | What it leaves open |
 |---|---|---|
-| **A. A publisher agrees** (the demo is the ask) | The demo shown; a written agreement saying what may ship, where and on what terms | Everything until they answer. Nothing of theirs ships before that |
-| **B. A live public tafsir service** | Its terms of use read for this use (not read yet); one edition picked from the many it serves; two build settings | Works only with a connection. The words are not ours to correct |
-| **C. The reader's own book** | A "load your book" control on the settings page; a plain page saying what a book's files must look like | Useful only to a reader who has such files. Reaches few people |
+| **The live public tafsir service.** Decided as the starting point on 2026-09-02 | What its terms ask for (see the first open question): registration, a small server that holds its key, a privacy policy and terms of use. Then one edition picked from the many it serves | Works only with a connection. The words are not ours to correct |
+| **A publisher agrees.** The demo is the ask | The demo shown; a written agreement saying what may ship, where and on what terms | Everything until they answer. Nothing of theirs ships before that |
+| **The reader's own book** | A "load your book" control on the settings page; a plain page saying what a book's files must look like | Useful only to a reader who has such files. Reaches few people |
 
 The roads do not exclude each other. The card already handles more than one source: a held or loaded book wins over the live service until readers are offered a choice.
 
+The same decision keeps a fallback: one short Arabic commentary under an open licence, copied and kept on the device, if the live service proves too thin or too fragile. It also asked for two things to check when the live source is switched on: each line of commentary set beside the words it explains, where the source allows it, and a link from every verse to the source's own page.
+
 ## Open questions, and what would answer each
 
-### ① Which commentary does the public app show first, if any? · **blocked**
+### ① What must be in place before the live service's commentary is switched on? · **open**
 
-The owner's choice between roads A, B and C, or none for now. It waits on the demo being shown, because road A's answer changes the other two. Backlog row `commentary-first-public-source`.
+**Known,** from [the terms research of 2026-11-17](../research/2026-11-17-store-terms.md), which read the service's terms for the recitation: its developer terms cover what its API returns. They ask for registration, a server that holds a secret key, a cache of a week at most, and a privacy policy and terms of use. Its older address that needs no key is being retired. Its credit wording is spelled out.
 
-### ② May the live tafsir service be shown inside the app? · **open**
+**Not read yet:** whether those terms treat commentary as they treat audio, and what each commentary's own author allows. The service's licence covers only what the service itself owns.
 
-Nobody has read the service's terms of use for this: showing its commentary inside our app, in a store build and on the website. The read is two independent researchers and a checker, as for the roots and tajweed sources. Backlog row `live-tafsir-terms-unread`.
+**What would answer it:** that read, then the same small server the recitation's return needs, then the owner's pick of one edition. Backlog row `live-tafsir-what-it-needs`.
+
+### ② If the book's team says yes, what ships, and on what terms? · **blocked**
+
+Theirs and the owner's to settle. It waits on the demo being shown. Backlog row `commentary-after-the-demo`.
 
 ### ③ How does a reader load a book they own? · **blocked**
 
-The loader exists; the control and its help page do not. It waits on ①: it is built only if road C is chosen. Backlog row `load-your-own-book-control`.
+The loader exists; the control and its help page do not. The decision's rule is to bring in our own texts only if a reader shows we need to, so this waits on a reader who has such a book and asks. Backlog row `load-your-own-book-control`.
 
 ## What is this not settling?
 
-- **Which book or edition.** That is ① and, for the live service, a choice of edition after ②.
-- **Where commentary text may be copied.** Decided already: none is kept in the repository or in a public build ([the decision, and how the sources stay swappable](../decisions/tafseer.md)).
+- **Which edition the live service shows.** The owner picks one after ①.
+- **Whether the app shows commentary, where it sits and which source comes first.** Decided on 2026-09-02, and so is the rule that no commentary text is kept in the repository or in a public build ([the decision's page](tafseer-options.html)).
 - **The wider map of meaning** (verses joined by theme, a surah's structure). That is [the knowledge graph note](knowledge-graph-commentary.md).
 - **How the note's lettering looks.** That is [commentary lettering](commentary-lettering.md).

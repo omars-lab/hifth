@@ -42,6 +42,7 @@ Headings are questions a stranger could answer. Short first; the rest folds.
 - **Credit beside the picture.** Whose data is on screen goes in the line under it.
 - **Sample rows show the shape only.** Write them by hand, say so in a warning above the table, and never lift rows from a data set the app may not ship. Do not state anything about a verse you are not sure of.
 - **No new licence reasoning.** Link the page where it was decided.
+- **Read every decision and research note the page links before writing its open questions.** A question the register already marks decided is not open; say what was decided and ask only what is left. Link a page that answers on the site (a decision's options page), not a note with no page.
 - **Research that decides something** is two researchers and a checker; the page links the checked result under `docs/research/` and repeats only what the checker confirmed.
 - **Public page:** no Study Quran text, no device or account details.
 - **A feature only a private build shows** is pictured from a copy of that build whose held words are swapped for made-up ones first: the notes, and also the book's name and credit, so no picture puts invented words under a real name. The picture script does the swap and refuses to take a picture while anything held is left. The caption says what was swapped and what the private build shows instead.

@@ -5,8 +5,9 @@ import { describe, expect, it } from "vitest";
 import { CURATION } from "./curation.mjs";
 
 // The hand-written link notes are in a public file; the book's words are not
-// public. Three of the nine once quoted its translation (5, 7 and 9 words, in
-// quotation marks) while the file's own comment said none did.
+// public. Three of the nine once held a passage of its translation in quotation
+// marks, and a fourth ran five words alongside it, while the file's own comment
+// said none did.
 
 const notes = Object.entries(CURATION).flatMap(([from, roads]) =>
   roads.map((road) => ({ from, to: road.to.join(":"), note: road.note })),

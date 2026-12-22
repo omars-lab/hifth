@@ -25,7 +25,7 @@ function bundleFiles(): File[] {
     }),
     file("001.json", {
       surah: 1,
-      entries: [{ key: "quran/hafs-kfqc/1:1", translation: "In the Name of God.", refs: [] }],
+      entries: [{ key: "quran/hafs-kfqc/1:1", translation: "The rain came late.", refs: [] }],
     }),
   ];
 }

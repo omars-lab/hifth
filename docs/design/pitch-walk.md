@@ -115,9 +115,13 @@ is meant to be our own line on why two verses belong together. Three held a pass
 translation in quotation marks, and a fourth ran five words alongside it.
 
 All four are reworded in our own words. Every tracked file was then measured against the private
-notes, and two more small places turned up and were reworded: a sample line on the drawer options
-page and a test that used a fragment of a note. Nothing else in the repository shares a run of
-words with the book beyond everyday phrases.
+notes, and five more small places turned up and were reworded: a sample line on the drawer options
+page, a test that used a fragment of a note, and three tests that opened on four or five words of
+the translation.
+
+What the measure covers: runs of five words or more shared with the translation, and runs of eight
+or more shared with the notes. What is left at that bar was read, and is everyday phrases and runs
+of verse numbers. A shorter quote from a note would not be caught by it.
 
 **Proof:** a test reads the nine notes and fails if one holds a quoted passage of three or more
 words. On a laptop that has the private notes it also fails if a note shares five words in a row
