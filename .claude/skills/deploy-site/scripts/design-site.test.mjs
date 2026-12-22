@@ -106,6 +106,38 @@ test("the live check passes only when every page answers", async () => {
   assert.match(out2.text(), /b\.html.*404/);
 });
 
+// Seen 2026-12-21: the check ran in the same second the upload ended, three new pages were not
+// being served yet, and the publish reported a failure though every page answered moments later.
+// Right after an upload, a page that does not answer is asked again, a few times, before it counts.
+test("a page not served yet right after an upload is asked again, and one that stays missing still fails", async () => {
+  const okPage = { ok: true, status: 200, text: async () => "<html>fine</html>" };
+  const missing = { ok: false, status: 404, text: async () => "" };
+  const asked = {};
+  const late = async (url) => {
+    asked[url] = (asked[url] ?? 0) + 1;
+    return url.endsWith("new.html") && asked[url] === 1 ? missing : okPage;
+  };
+  const waits = [];
+  const wait = async (ms) => void waits.push(ms);
+  const pages = ["docs/", "docs/design/new.html"];
+
+  const once = said();
+  assert.equal(await verifyDesignSite({ pages, fetch: late, say: once.say }), false, "asked once, a late page fails, as before");
+
+  for (const k of Object.keys(asked)) delete asked[k];
+  const again = said();
+  assert.equal(await verifyDesignSite({ pages, fetch: late, say: again.say, tries: 3, wait }), true);
+  assert.equal(waits.length, 1, "it waited once, then the page answered");
+  assert.equal(asked["https://design.hifth.app/docs/"], 1, "a page that answered is not asked again");
+
+  const never = async (url) => (url.endsWith("new.html") ? missing : okPage);
+  const waits2 = [];
+  const out = said();
+  assert.equal(await verifyDesignSite({ pages, fetch: never, say: out.say, tries: 3, wait: async (ms) => void waits2.push(ms) }), false);
+  assert.equal(waits2.length, 2, "three asks, two waits between them");
+  assert.match(out.text(), /new\.html.*404/);
+});
+
 test("the live check fails a page Cloudflare rewrote to add its counting script", async () => {
   const fetchBeacon = async () => ({ ok: true, status: 200, text: async () => '<script src="https://static.cloudflareinsights.com/beacon.min.js"></script>' });
   const out = said();

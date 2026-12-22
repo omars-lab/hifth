@@ -48,6 +48,21 @@ test("gate:budget passes a public build with no commentary code", () => {
   assert.match(r.out, /gate:budget — OK/);
 });
 
+// Found 2026-12-21: a design page that links a helper script (for a reader to open) made the
+// build copy that script under docs/, and the size check counted it as app code: 0.9 KB of the
+// app's room spent by a file the app never loads. The limit is about what a phone downloads to
+// start the app, so files under docs/ are not counted.
+test("gate:budget does not count a script a design page links under docs/", () => {
+  const dir = makeFixture({
+    ...build(PLAIN),
+    [`${DIST}/docs/design/some-page/mocks/helper.js`]: `// a helper a design page links\n${"const made = 'up';\n".repeat(400)}${Math.random()}`,
+  });
+  const r = runGate("budget", dir, { VITE_PITCH: "", VITE_TAFSIR_QF_BASE: "", VITE_TAFSIR_QF_ID: "" });
+  dropFixture(dir);
+  assert.equal(r.status, 0, r.out);
+  assert.doesNotMatch(r.out, /helper\.js/);
+});
+
 test("gate:budget refuses the drawer in a build with no commentary source", () => {
   const r = check(DRAWER);
   assert.equal(r.status, 1, r.out);

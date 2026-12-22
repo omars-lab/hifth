@@ -83,10 +83,15 @@ const stable = (name) => name.replace(/-[A-Za-z0-9_-]{8}(?=\.js$)/, "");
 
 // Count all shipped .js (app + workbox + SW). Exclude sourcemaps.
 const jsFiles = walk(DIST).filter((f) => f.endsWith(".js") && !f.endsWith(".map"));
+// The limit is about what a phone downloads to run the app. The build also copies the design
+// pages under docs/, and a page may link a helper script for a reader to open; the app never
+// loads those, so they are not weighed (found 2026-12-21, when one such link spent 0.9 KB of the
+// app's room). The checks further down for code that must not ship still read every script.
+const appFiles = jsFiles.filter((f) => !f.startsWith(join(DIST, "docs") + "/"));
 let totalGz = 0;
 const rows = [];
 const measured = {};
-for (const f of jsFiles) {
+for (const f of appFiles) {
   const gz = gzipSync(readFileSync(f)).length;
   const name = f.replace(DIST + "/", "");
   totalGz += gz;

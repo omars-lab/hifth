@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-22. Running the command again writes over it.*
 
-227 open tasks: 14 now, 147 next, 66 later. 63 name a use case, 13 name only a part of the product, 151 are tied to nothing yet.
+230 open tasks: 15 now, 149 next, 66 later. 67 name a use case, 13 name only a part of the product, 150 are tied to nothing yet.
 
-164 of 227 open tasks name nobody they are for.
+163 of 230 open tasks name nobody they are for.
 
 ## Now
 
@@ -60,6 +60,12 @@ Leave my email once, hear when the Mac app is out, and be able to take it off th
 
 - **notify-mail-lands-in-junk**: The first confirm email (2026-12-06, from list@news.hifth.app through Resend) was delivered but landed in the owner's spam folder.
 
+### mark-a-mistake-in-full-screen
+
+When I read in full screen, keep my tools where I can reach them, so I can mark a mistake without leaving it.
+
+- **mistake-ask-row-cuts-a-button**: Serves the pitch: 1180 wide is an iPad on its side, and the iPad walk has a line for the Mistake pen's question.
+
 ### Tied to nothing yet (2)
 
 - **app-reaches-laptop-over-tailscale**: For walking the iPad together: the page inside the app comes from a private address, and it may need extra settings before it may call the laptop's comment…
@@ -81,6 +87,7 @@ When I read in full screen, keep my tools where I can reach them, so I can mark 
 
 - **full-screen-side-tool-bar**: Owner's page comment of 2026-11-07: in full screen, keep the tool bar down the left or right edge, with a switch to hide and show it like the Mac Dock.
 - **full-screen-keeps-tools**: Owner's page comment of 2026-11-07: 'Where is the side tool bar?' Full screen hides every bar, the tools too, so marking means leaving it.
+- **note-kinds-question-and-developers**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 
 ### get-back-to-where-i-was
 
@@ -93,6 +100,7 @@ After three hops, take me back — I came here from somewhere and I want to fini
 Let me mark this page the way I would mark a mus'haf, with a ribbon I can pull out and push back, and find it there tomorrow.
 
 - **bookmark-pull-by-hand**: Owner's page comment of 2026-11-07: asked how to pull a bookmark down or push it up, in full screen or not.
+- **design-page-marks**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 
 ### find-everything-about-my-verse-in-one-place
 
@@ -240,6 +248,12 @@ Show me the ayahs I keep confusing this one with — the reason I opened this ap
 - **same-root-links-ship-unseen**: Names no goal (2026-12-21): no reader sees it and it blocks no upload.
 - **credits-name-the-qari**: Names no goal (2026-12-21): the licence does not require it and no upload waits on it.
 
+### select-a-whole-passage
+
+Drag across several ayahs, because the thing I half-remember spans more than one.
+
+- **highlight-shape-strength-menu**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
+
 ### Part of the product: native-shell
 
 The Mac and iPad app: a thin native window around the web build, served from inside the app bundle at a private address, opened at a route from a hifth:// link…
@@ -277,7 +291,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 
 - **layout-where-losing-options-go**: Most of the 47 groups of settings are options that lost a choice and were kept as a switch, by the owner's rule.
 
-### Tied to nothing yet (92)
+### Tied to nothing yet (91)
 
 - **does-a-real-fore-edge-stack-vary**: Curiosity, not a blocker — SS4.6 fixes it constant here regardless. But if the reference does vary it, that is a design it got wrong for a memoriser.
 - **check-perf-verdict-on-device**
@@ -364,7 +378,6 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **hide-bars-while-reading**: The layout plan first set aside hiding the bars until the page is tapped.
 - **three-checks-needed-a-second-try-once**: Read 2026-12-21 from the push's list of second tries (make second-tries): three browser checks each failed their first try once in the last 20 runs.
 - **influence-catalog**: Owner, 2026-11-16: look at well-used open apps that run on a Mac, an iPhone and the web, keep what we learn as a catalog in docs, and add a skill for carrying…
-- **design-page-marks**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 - **design-page-the-page**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 - **design-page-data-sources**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 - **design-page-revision-record**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.

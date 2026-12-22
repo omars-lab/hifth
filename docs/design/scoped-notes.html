@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes that gather verses</title>
+<meta name="description" content="Notes that gather verses: how should one note hold many verses from one part of the Qur'an?">
+<!-- Built by scripts/build-design-note.mjs from design/scoped-notes.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; --hafiz: #fff3c4; --flow: #4b5563; --marks: #b4690e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.8rem; }
+a { color: var(--link); }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.callout + .callout, p + .callout, table + .callout { margin-top: 14px; }
+details.callout > summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
+.callout.important, .callout.warning { background: var(--hafiz); border-left-color: var(--marks); }
+img { max-width: 100%; height: auto; }
+pre { overflow-x: auto; max-width: 100%; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+thead:not(:has(th:not(:empty))) { display: none; }
+tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 560px !important; height: auto; }
+.diagram svg .flowchart-link.edge-pattern-solid { stroke: var(--flow) !important; stroke-dasharray: 8 5 !important; animation: note-flow 0.9s linear infinite; }
+.diagram svg .flowchart-link.edge-thickness-thick { stroke: var(--marks) !important; stroke-width: 3.5px !important; }
+.diagram svg .flowchart-link.edge-pattern-dotted { stroke-dasharray: 2 6 !important; stroke-linecap: round; animation: none; }
+@keyframes note-flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .diagram svg .flowchart-link { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Notes that gather verses: how should one note hold many verses from one part of the Qur&#39;an?</h1>
+<blockquote>
+<p>Asked by the owner on 2026-09-30: <em>&quot;I want a robust note system. I want to declare a note
+scope (surah, juz, hizb, page, etc). Scope dictates which ayahs I can add to a note; a note
+can have many ayahs added to it. Based on scope, we can suggest a note to add an ayah to,
+especially recent notes in the same scope.&quot;</em></p>
+</blockquote>
+<p><strong>Status:</strong> steps 1 and 2 of 7 built on 2026-10-01, step 3 on 2026-10-02. Step 1 is the rules (what each scope holds, adding and removing verses, which notes are offered, moving today&#39;s notes across, the saved file&#39;s version 2), with their tests. Step 2 moves today&#39;s notes across on the device the first time the app opens, keeps the old record untouched as a backup, and saves and loads the new kind of note in the file; the pins on the page look exactly as before. Step 3 is the note tool offering existing notes, as question 4 was answered: a tap still makes a new note, its box offers up to three notes that can take the verse (the last used first, the rest behind <em>More notes…</em>), and one tap moves the verse into that note, with an Undo. The choices go away once you start typing, so a tap never throws words away; and on a note of several verses, the box&#39;s Delete takes only that verse out. Three of the seven questions near the end were answered by
+the owner on 2026-09-30; the two about feel will be built as live options and tried.</p>
+<h2>The short version</h2>
+<ul>
+<li><strong>A note becomes something that gathers verses.</strong> Today a note is a few words pinned to one
+word of one verse. Under this design a note is your own words <em>plus a list of verses</em>, and
+you can keep adding verses to it.</li>
+<li><strong>Every note has a scope, chosen when you make it:</strong> a surah, a juz, a hizb, a page, or the
+whole Qur&#39;an. The scope decides which verses the note can take. A note scoped to juz 1 can
+take any verse in juz 1 and nothing else.</li>
+<li><strong>When you add a verse to a note, the app offers the notes that can take it</strong>, the one you
+used most recently first, three at most, then &quot;New note&quot;. A note whose scope does not hold
+the verse is never offered.</li>
+<li><strong>A verse can be in as many notes as you like.</strong> Inside a note, verses are kept in mus&#39;haf
+order, and you can step from one to the next across pages.</li>
+<li><strong>Every note you have today moves across untouched</strong>: each becomes a note holding its one
+verse, pinned where it was. Marked mistakes stay what they are.</li>
+<li><strong>It plugs into the long-press verse menu</strong> already planned: its &quot;Note&quot; action opens the
+&quot;add to a note&quot; sheet. Holding the surah name, the juz or the page number (also planned)
+offers a new note scoped to that surah, juz or page.</li>
+<li><strong>Seven questions need the owner</strong> (the table in <a href="#what-needs-the-owners-call">What needs the owner&#39;s call?</a>).
+Two of them are about how something feels in the hand, so they should be built as live
+options and tried, not chosen from a picture.</li>
+<li><strong>Build order:</strong> the rules first with their tests, then the move-across of today&#39;s notes,
+then the note tool&#39;s box, then the list of notes and stepping through them, then the
+long-press menus. Each step ships on its own.</li>
+</ul>
+<blockquote>
+<p><strong>For a hafiz:</strong> this is how a hafiz keeps <em>a list of trouble spots</em> instead of scattered
+pins. Revising juz 5, you hit three places you keep slipping on; each one is a single tap
+into &quot;Juz 5 — weak spots&quot;, because that note is the first thing offered. Before reciting
+to your teacher you open the note and step through its verses in order, page by page. And
+the most valuable list a hafiz keeps, <strong>look-alike verses that differ by a word</strong> (2:58 and
+7:161, say), spans two surahs, so it needs the whole-Qur&#39;an scope: without it, the scope
+rule would forbid the very note a hafiz needs most.</p>
+</blockquote>
+<h2>A few words, defined once</h2>
+<ul>
+<li><strong>Verse</strong> (ayah) — one numbered verse of the Qur&#39;an. Written surah:verse, so 2:255 is the
+255th verse of the second surah.</li>
+<li><strong>Surah</strong> — one of the 114 chapters.</li>
+<li><strong>Juz</strong> — one of 30 roughly equal parts the Qur&#39;an is divided into; the usual unit for
+planning revision. Juz 1 runs from 1:1 to 2:141, 148 verses.</li>
+<li><strong>Hizb</strong> — half a juz, so 60 in all. Its boundaries are not exactly half-way through the
+juz; the app holds the real ones. Hizb 1 runs from 1:1 to 2:74, 81 verses.</li>
+<li><strong>Page</strong> — a page of the printed mus&#39;haf the app shows (the 604-page Madani print). Page 7
+holds 2:38 to 2:48. A page number belongs to that print; page 7 of another print is
+different verses.</li>
+<li><strong>Scope</strong> — the owner&#39;s word for <em>which part of the Qur&#39;an a note is about</em>: one surah, one
+juz, one hizb, one page, or the whole Qur&#39;an.</li>
+<li><strong>Spot</strong> — the exact place a pin stands on a verse: a word, or a vowel sign on a word.</li>
+</ul>
+<h2>What is being decided?</h2>
+<p>Whether a note should hold many verses inside a scope the reader picks, and if so: what the
+note is made of, how today&#39;s notes become that without losing any, which notes the app
+offers when a verse is added, and what a reader sees on each screen.</p>
+<h2>What does the app do today, and where does it stop?</h2>
+<p>Measured from the app as it is on main, 2026-09-30.</p>
+<ul>
+<li><strong>A note is one pin on one verse.</strong> The note tool (key N on a computer, the tools menu on a
+phone) drops a pin on the word under the tap and opens a small box to type in. Closing it
+empty throws it away; Delete can be undone for a few seconds. The harakat and word tools
+pin a note to one vowel sign, or to several on the same word.</li>
+<li><strong>A note knows</strong> its verse, its page, the word number, where the pin stands, which sign or
+letter it sits on if any, its kind (a comment, a correction, a question for scholars, a
+note to the developers), its text (up to 2,000 characters), and when it was made and last
+changed.</li>
+<li><strong>A marked mistake is stored as a note</strong> of the kind &quot;correction&quot; with no text, one per
+word. It is drawn as a red mark on the word, not as a pin, and it also feeds the revision
+calendar&#39;s red dots.</li>
+<li><strong>There is no list of notes anywhere.</strong> A note can only be found by turning to its page and
+seeing its pin. Ten notes about juz 5 are ten pins on ten pages with nothing tying them
+together.</li>
+<li><strong>The same thought on two verses is two notes</strong>, typed twice, and changing one leaves the
+other behind.</li>
+<li><strong>Notes are kept on the device</strong> in the same private database as the bookmarks, the whole
+list written at once on every change, and they travel in the same saved file as the
+bookmarks. That file is the decided backup.</li>
+</ul>
+<details>
+<summary>Where this lives in the code</summary>
+
+<ul>
+<li>The rules: <code>packages/core/src/notes.ts</code> (<code>Note</code>, <code>addNote</code>, <code>editNote</code>, <code>removeNote</code>,
+<code>notesOnPage</code>, <code>isMistake</code>, <code>markMistake</code>, <code>mergeNotes</code>, <code>isNote</code>), tested in
+<code>notes.test.ts</code>.</li>
+<li>Storage: <code>apps/web/src/bookmark-store.ts</code>. IndexedDB database <code>hifth.bookmarks.v1</code>, object
+store <code>sets</code>, record id <code>notes</code> holding <code>{ id: &quot;notes&quot;, notes: Note[] }</code>. Not localStorage:
+the <code>hifth.</code> localStorage prefix in <code>storage.ts</code> is only for dismissed notices.</li>
+<li>The saved file: <code>toBookmarkFile</code> / <code>parseBookmarkFile</code> in <code>packages/core/src/bookmarks.ts</code>,
+<code>{ kind: &quot;hifth.bookmarks&quot;, version: 1, savedAt, bookmarks, notes? }</code>. A file whose notes
+fail <code>isNote</code> is refused whole. Unknown top-level fields are silently dropped, so an older
+app reading a newer file would lose anything new without saying so.</li>
+<li>The box: <code>apps/web/src/components/NoteBox.tsx</code>. Pins: <code>drawNotePins</code> in <code>PageStage.tsx</code>.
+Wiring: <code>useNotes</code> in <code>useBookmarks.ts</code>, <code>placeNote</code> / <code>closeNote</code> / <code>deleteNote</code> in
+<code>App.tsx</code>.</li>
+<li>Browser tests: <code>apps/web/e2e/notes.spec.ts</code> (pin, type, reload; keyboard; delete and Undo)
+and <code>mistakes.spec.ts</code>.</li>
+<li>The divisions: <code>juzOf</code>, <code>hizbOf</code>, <code>JUZ_STARTS</code>, <code>HIZB_STARTS</code>, <code>AYAH_COUNTS</code> in
+<code>packages/core/src/quran-meta.ts</code>; verse to page in the print&#39;s manifest
+(<code>ayahPages</code>, one page per verse; the manifest refuses a verse on two pages). Pages hold
+1 to 40 verses, 8 in the middle.</li>
+</ul>
+</details>
+
+<h2>What do other Qur&#39;an and reading apps do?</h2>
+<p>Looked at on 2026-09-30. &quot;Read&quot; means the page was opened; &quot;snippet&quot; means only a search
+result&#39;s summary was seen.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>App</th>
+<th>What a note or a collection is</th>
+<th>Seen how</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Quran.com, notes</td>
+<td>A note sits on <strong>one verse</strong>; a verse with notes shows a coloured icon; notes are listed in your profile and sync to your account. No ranges, no grouping. (<a href="https://quran.com/en/take-notes">take notes</a>)</td>
+<td>read</td>
+</tr>
+<tr>
+<td>Quran.com, collections</td>
+<td>Bookmarks gathered into <strong>named collections</strong>; one verse can be in <strong>several</strong> collections; collections sort by recent use or by name; inside one, verses sort by date added or <strong>mus&#39;haf order</strong>. No limit on which verses go in. (<a href="https://quran.com/product-updates/introducing-bookmarks-collections">collections</a>)</td>
+<td>read</td>
+</tr>
+<tr>
+<td>Quran app by GTAF</td>
+<td><strong>Collections</strong> are folders of any number of verses; notes are per verse, &quot;organized by surah&quot;. (<a href="https://gtaf.org/blog/library-bookmarks-notes-in-quran-app/">library</a>)</td>
+<td>read</td>
+</tr>
+<tr>
+<td>Logos Bible Software</td>
+<td><strong>One note can be anchored to many passages</strong> (their example: Genesis 1 and John 1, or a topic like &quot;creation&quot;); notes live in notebooks, and you can set a <strong>default notebook</strong> so new notes go there without asking. (<a href="https://biblestudy.tips/unique-logos-notes-features/">features write-up</a>)</td>
+<td>read (a third-party write-up; Logos&#39;s own help page refused us, seen as a snippet only)</td>
+</tr>
+</tbody></table></div>
+<p>What carries over, and what does not:</p>
+<ul>
+<li><strong>A verse in many groups, and mus&#39;haf order inside a group, are the norm.</strong> Both are taken
+here.</li>
+<li><strong>One note on many passages exists</strong> (Logos), but there it is a study tool for a scholar,
+not a revision aid, and nothing limits which passages.</li>
+<li><strong>Nobody we saw limits a group to a part of the Qur&#39;an.</strong> The scope is new. Its value here
+is that it keeps the &quot;add to which note?&quot; list short and relevant mid-revision; the cost
+is the whole-Qur&#39;an scope this design has to add back for look-alike verses.</li>
+<li><strong>&quot;Default notebook&quot; (Logos) is the nearest thing to our suggestion rule</strong>: a reader rarely
+wants to choose a destination every time. We did not confirm how any app orders a
+&quot;recently used&quot; picker; that rule here is our own.</li>
+<li><strong>Not looked at:</strong> Tarteel, Ayah, Muslim Pro, Kindle collections, and how any hifz tracker
+groups weak verses. Worth a look before the note list&#39;s design is final, not before the
+rules are built.</li>
+</ul>
+<h2>What have we already decided that shapes this?</h2>
+<ul>
+<li><strong>Where a note can be pinned</strong> (<code>mistake-note-anchor</code>, decided 2026-09-02): down to a single
+mark, <em>and also</em> to a whole line, a whole page, or a division such as a juz&#39;s start or a
+hizb quarter. That second half was never built; its open part was &quot;where does the marker
+for a note about a whole page or juz go&quot;. A scoped note is the follow-through: a note about
+juz 5 is a juz-scoped note. Pins on exact spots stay as decided.</li>
+<li><strong>The kinds of note</strong> (<code>mistake-note-kinds</code>): a comment, a correction, a question for
+scholars, a note to the developers, kept in one place and shareable. A scoped note keeps a
+kind.</li>
+<li><strong>How notes leave the device</strong> (<code>note-persistence</code> = a saved file, and an email; cloud on
+sign-in) and <strong>what that file holds</strong> (<code>note-export-shape</code> = the reader&#39;s whole state in one
+file). So scoped notes go into the same file, not a second one.</li>
+<li><strong>One drawer at a time; on a phone, drawers rise from the bottom</strong> (<code>ayah-drawer</code>,
+<code>selection-drawer</code>). The &quot;add to a note&quot; sheet is one of those.</li>
+<li><strong>The page tools reach a phone</strong> (<code>phone-toolbar</code>). The note tool works there too.</li>
+<li><strong>The share tray</strong> (<code>share-sheet-builder</code> = C) is what the long-press menu&#39;s Share opens; a
+note&#39;s own sharing is not settled here.</li>
+<li><strong>Planned, not built</strong> (the plan&#39;s items 25 to 28, asked 2026-09-30): a long-press menu on a
+verse with a &quot;Note&quot; action; the surah name, juz and page number printed on the page; a
+long-press on each of those giving its own menu. This design says what &quot;Note&quot; does in
+those menus.</li>
+<li><strong>A mistake stays one mark per word</strong>, counted on the revision calendar. It is not a note
+that gathers verses, and this design leaves it alone.</li>
+</ul>
+<h2>What is a note made of?</h2>
+<figure class="diagram"><svg id="note-diagram-0" width="100%" xmlns="http://www.w3.org/2000/svg" class="erDiagram" style="max-width: 470.2px;" viewBox="4 4 470.2 672.7" role="graphics-document document" aria-roledescription="er"><style>#note-diagram-0{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#note-diagram-0 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#note-diagram-0 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#note-diagram-0 .error-icon{fill:#552222;}#note-diagram-0 .error-text{fill:#552222;stroke:#552222;}#note-diagram-0 .edge-thickness-normal{stroke-width:1px;}#note-diagram-0 .edge-thickness-thick{stroke-width:3.5px;}#note-diagram-0 .edge-pattern-solid{stroke-dasharray:0;}#note-diagram-0 .edge-thickness-invisible{stroke-width:0;fill:none;}#note-diagram-0 .edge-pattern-dashed{stroke-dasharray:3;}#note-diagram-0 .edge-pattern-dotted{stroke-dasharray:2;}#note-diagram-0 .marker{fill:#666;stroke:#666;}#note-diagram-0 .marker.cross{stroke:#666;}#note-diagram-0 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#note-diagram-0 p{margin:0;}#note-diagram-0 .entityBox{fill:#eee;stroke:#999;}#note-diagram-0 .relationshipLabelBox{fill:hsl(-160, 0%, 93.3%);opacity:0.7;background-color:hsl(-160, 0%, 93.3%);}#note-diagram-0 .relationshipLabelBox rect{opacity:0.5;}#note-diagram-0 .labelBkg{background-color:rgba(237.9, 237.9, 237.9, 0.5);}#note-diagram-0 .edgeLabel{background-color:white;}#note-diagram-0 .edgeLabel .label rect{fill:white;}#note-diagram-0 .edgeLabel .label text{fill:#000000;}#note-diagram-0 .edgeLabel .label{fill:#999;font-size:14px;}#note-diagram-0 .label{font-family:ui-sans-serif,system-ui,sans-serif;color:#000000;}#note-diagram-0 .edge-pattern-dashed{stroke-dasharray:8,8;}#note-diagram-0 .node rect,#note-diagram-0 .node circle,#note-diagram-0 .node ellipse,#note-diagram-0 .node polygon{fill:#eee;stroke:#999;stroke-width:1;}#note-diagram-0 .relationshipLine{stroke:#666;stroke-width:1;fill:none;}#note-diagram-0 .marker{fill:none!important;stroke:#666!important;stroke-width:1;}#note-diagram-0 [data-look=neo].labelBkg{background-color:rgba(237.9, 237.9, 237.9, 0.5);}#note-diagram-0 .cluster rect{fill:hsl(0, 0%, 98.9%);stroke:#707070;stroke-width:1px;}#note-diagram-0 .cluster text{fill:#333;}#note-diagram-0 .cluster-label text{fill:#333;}#note-diagram-0 .node .neo-node{stroke:#999;}#note-diagram-0 [data-look="neo"].node rect,#note-diagram-0 [data-look="neo"].cluster rect,#note-diagram-0 [data-look="neo"].node polygon{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].swimlane.cluster rect{filter:none;}#note-diagram-0 [data-look="neo"].node path{stroke:url(#note-diagram-0-gradient);stroke-width:1px;}#note-diagram-0 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#note-diagram-0 [data-look="neo"].node circle{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node circle .state-start{fill:#000000;}#note-diagram-0 [data-look="neo"].icon-shape .icon{fill:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}</style><g><defs><marker id="note-diagram-0_er-onlyOneStart" class="marker onlyOne er" refX="0" refY="9" markerWidth="18" markerHeight="18" orient="auto" markerUnits="userSpaceOnUse"><path d="M9,0 L9,18 M15,0 L15,18" stroke-width="1"></path></marker></defs><defs><marker id="note-diagram-0_er-onlyOneEnd" class="marker onlyOne er" refX="18" refY="9" markerWidth="18" markerHeight="18" orient="auto" markerUnits="userSpaceOnUse"><path d="M3,0 L3,18 M9,0 L9,18" stroke-width="1"></path></marker></defs><defs><marker id="note-diagram-0_er-zeroOrOneStart" class="marker zeroOrOne er" refX="0" refY="9" markerWidth="30" markerHeight="18" orient="auto" markerUnits="userSpaceOnUse"><circle fill="#eee" cx="21" cy="9" stroke-width="1" r="6"></circle><path d="M9,0 L9,18" stroke-width="1"></path></marker></defs><defs><marker id="note-diagram-0_er-zeroOrOneEnd" class="marker zeroOrOne er" refX="30" refY="9" markerWidth="30" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><circle fill="#eee" cx="9" cy="9" stroke-width="1" r="6"></circle><path d="M21,0 L21,18" stroke-width="1"></path></marker></defs><defs><marker id="note-diagram-0_er-oneOrMoreStart" class="marker oneOrMore er" refX="18" refY="18" markerWidth="45" markerHeight="36" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,18 Q 18,0 36,18 Q 18,36 0,18 M42,9 L42,27" stroke-width="1"></path></marker></defs><defs><marker id="note-diagram-0_er-oneOrMoreEnd" class="marker oneOrMore er" refX="27" refY="18" markerWidth="45" markerHeight="36" markerUnits="userSpaceOnUse" orient="auto"><path d="M3,9 L3,27 M9,18 Q27,0 45,18 Q27,36 9,18" stroke-width="1"></path></marker></defs><defs><marker id="note-diagram-0_er-zeroOrMoreStart" class="marker zeroOrMore er" refX="18" refY="18" markerWidth="57" markerHeight="36" markerUnits="userSpaceOnUse" orient="auto"><circle fill="#eee" cx="45.5" cy="18" r="6" stroke-width="1"></circle><path d="M0,18 Q18,0 36,18 Q18,36 0,18" stroke-width="1"></path></marker></defs><defs><marker id="note-diagram-0_er-zeroOrMoreEnd" class="marker zeroOrMore er" refX="39" refY="18" markerWidth="57" markerHeight="36" orient="auto" markerUnits="userSpaceOnUse"><circle fill="#eee" cx="11" cy="18" r="6" stroke-width="1"></circle><path d="M21,18 Q39,0 57,18 Q39,36 21,18" stroke-width="1"></path></marker></defs><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M239.1,396.7L239.1,497.7" id="note-diagram-0-id_entity-NOTE-0_entity-VERSE_IN_NOTE-1_0" class="edge-thickness-normal edge-pattern-solid relationshipLine" style="stroke-dasharray: 0 0 101 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="id_entity-NOTE-0_entity-VERSE_IN_NOTE-1_0" data-points="W3sieCI6MjM5LjE0ODQzNzUsInkiOjM5Ni43NX0seyJ4IjoyMzkuMTQ4NDM3NSwieSI6NDk3Ljc1fV0=" data-look="neo" marker-start="url(#note-diagram-0_er-onlyOneStart)" marker-end="url(#note-diagram-0_er-zeroOrMoreEnd)"></path></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(238.8, 447.2)"><g class="label" data-id="id_entity-NOTE-0_entity-VERSE_IN_NOTE-1_0" transform="translate(-74.1, -10.5)"><foreignObject width="148.3" height="21"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>holds, in mus'haf order</p></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default" id="note-diagram-0-entity-NOTE-0" data-look="neo" transform="translate(239.1, 204.3)"><g class="outer-path" style=""><path d="M-224.9 -192.3 L224.9 -192.3 L224.9 192.3 L-224.9 192.3" stroke="none" stroke-width="0" fill="#eee"></path><path d="M-224.9 -192.3 C-130.7 -192.3, -36.5 -192.3, 224.9 -192.3 M-224.9 -192.3 C-61.4 -192.3, 101.9 -192.3, 224.9 -192.3 M224.9 -192.3 C224.9 -81.6, 224.9 29.1, 224.9 192.3 M224.9 -192.3 C224.9 -69.9, 224.9 52.5, 224.9 192.3 M224.9 192.3 C113.4 192.3, 2.0 192.3, -224.9 192.3 M224.9 192.3 C80.3 192.3, -64.3 192.3, -224.9 192.3 M-224.9 192.3 C-224.9 106.2, -224.9 20.0, -224.9 -192.3 M-224.9 192.3 C-224.9 103.6, -224.9 14.9, -224.9 -192.3" stroke="#999" stroke-width="1.3" fill="none" stroke-dasharray="0 0"></path></g><g style="" class="row-rect-odd"><path d="M-224.9 -149.6 L224.9 -149.6 L224.9 -106.8 L-224.9 -106.8" stroke="none" stroke-width="0" fill="hsl(0, 0%, 100%)"></path><path d="M-224.9 -149.6 C-74.7 -149.6, 75.4 -149.6, 224.9 -149.6 M-224.9 -149.6 C-51.3 -149.6, 122.1 -149.6, 224.9 -149.6 M224.9 -149.6 C224.9 -136.5, 224.9 -123.4, 224.9 -106.8 M224.9 -149.6 C224.9 -134.7, 224.9 -119.8, 224.9 -106.8 M224.9 -106.8 C91.8 -106.8, -41.2 -106.8, -224.9 -106.8 M224.9 -106.8 C86.5 -106.8, -51.9 -106.8, -224.9 -106.8 M-224.9 -106.8 C-224.9 -123.1, -224.9 -139.3, -224.9 -149.6 M-224.9 -106.8 C-224.9 -120.5, -224.9 -134.2, -224.9 -149.6" stroke="#999" stroke-width="1.3" fill="none" stroke-dasharray="0 0"></path></g><g style="" class="row-rect-even"><path d="M-224.9 -106.8 L224.9 -106.8 L224.9 -64.1 L-224.9 -64.1" stroke="none" stroke-width="0" fill="#f4f4f4"></path><path d="M-224.9 -106.8 C-57.6 -106.8, 109.6 -106.8, 224.9 -106.8 M-224.9 -106.8 C-103.9 -106.8, 17.0 -106.8, 224.9 -106.8 M224.9 -106.8 C224.9 -98.0, 224.9 -89.2, 224.9 -64.1 M224.9 -106.8 C224.9 -92.2, 224.9 -77.7, 224.9 -64.1 M224.9 -64.1 C60.6 -64.1, -103.7 -64.1, -224.9 -64.1 M224.9 -64.1 C55.3 -64.1, -114.2 -64.1, -224.9 -64.1 M-224.9 -64.1 C-224.9 -80.8, -224.9 -97.5, -224.9 -106.8 M-224.9 -64.1 C-224.9 -76.6, -224.9 -89.1, -224.9 -106.8" stroke="#999" stroke-width="1.3" fill="none" stroke-dasharray="0 0"></path></g><g style="" class="row-rect-odd"><path d="M-224.9 -64.1 L224.9 -64.1 L224.9 -21.3 L-224.9 -21.3" stroke="none" stroke-width="0" fill="hsl(0, 0%, 100%)"></path><path d="M-224.9 -64.1 C-132.5 -64.1, -40.0 -64.1, 224.9 -64.1 M-224.9 -64.1 C-133.6 -64.1, -42.2 -64.1, 224.9 -64.1 M224.9 -64.1 C224.9 -51.0, 224.9 -38.0, 224.9 -21.3 M224.9 -64.1 C224.9 -49.9, 224.9 -35.7, 224.9 -21.3 M224.9 -21.3 C88.9 -21.3, -46.9 -21.3, -224.9 -21.3 M224.9 -21.3 C123.3 -21.3, 21.7 -21.3, -224.9 -21.3 M-224.9 -21.3 C-224.9 -35.9, -224.9 -50.6, -224.9 -64.1 M-224.9 -21.3 C-224.9 -31.1, -224.9 -40.9, -224.9 -64.1" stroke="#999" stroke-width="1.3" fill="none" stroke-dasharray="0 0"></path></g><g style="" class="row-rect-even"><path d="M-224.9 -21.3 L224.9 -21.3 L224.9 21.3 L-224.9 21.3" stroke="none" stroke-width="0" fill="#f4f4f4"></path><path d="M-224.9 -21.3 C-52.8 -21.3, 119.2 -21.3, 224.9 -21.3 M-224.9 -21.3 C-103.1 -21.3, 18.7 -21.3, 224.9 -21.3 M224.9 -21.3 C224.9 -12.4, 224.9 -3.5, 224.9 21.3 M224.9 -21.3 C224.9 -5.3, 224.9 10.7, 224.9 21.3 M224.9 21.3 C119.2 21.3, 13.5 21.3, -224.9 21.3 M224.9 21.3 C115.7 21.3, 6.6 21.3, -224.9 21.3 M-224.9 21.3 C-224.9 9.7, -224.9 -1.8, -224.9 -21.3 M-224.9 21.3 C-224.9 5.7, -224.9 -9.8, -224.9 -21.3" stroke="#999" stroke-width="1.3" fill="none" stroke-dasharray="0 0"></path></g><g style="" class="row-rect-odd"><path d="M-224.9 21.3 L224.9 21.3 L224.9 64.1 L-224.9 64.1" stroke="none" stroke-width="0" fill="hsl(0, 0%, 100%)"></path><path d="M-224.9 21.3 C-132.2 21.3, -39.4 21.3, 224.9 21.3 M-224.9 21.3 C-59.7 21.3, 105.4 21.3, 224.9 21.3 M224.9 21.3 C224.9 37.3, 224.9 53.2, 224.9 64.1 M224.9 21.3 C224.9 38.3, 224.9 55.3, 224.9 64.1 M224.9 64.1 C80.3 64.1, -64.1 64.1, -224.9 64.1 M224.9 64.1 C110.7 64.1, -3.5 64.1, -224.9 64.1 M-224.9 64.1 C-224.9 48.8, -224.9 33.6, -224.9 21.3 M-224.9 64.1 C-224.9 51.6, -224.9 39.1, -224.9 21.3" stroke="#999" stroke-width="1.3" fill="none" stroke-dasharray="0 0"></path></g><g style="" class="row-rect-even"><path d="M-224.9 64.1 L224.9 64.1 L224.9 106.8 L-224.9 106.8" stroke="none" stroke-width="0" fill="#f4f4f4"></path><path d="M-224.9 64.1 C-81.9 64.1, 61.0 64.1, 224.9 64.1 M-224.9 64.1 C-51.0 64.1, 122.8 64.1, 224.9 64.1 M224.9 64.1 C224.9 73.0, 224.9 81.9, 224.9 106.8 M224.9 64.1 C224.9 78.2, 224.9 92.3, 224.9 106.8 M224.9 106.8 C88.6 106.8, -47.7 106.8, -224.9 106.8 M224.9 106.8 C116.5 106.8, 8.1 106.8, -224.9 106.8 M-224.9 106.8 C-224.9 90.5, -224.9 74.2, -224.9 64.1 M-224.9 106.8 C-224.9 92.6, -224.9 78.3, -224.9 64.1" stroke="#999" stroke-width="1.3" fill="none" stroke-dasharray="0 0"></path></g><g style="" class="row-rect-odd"><path d="M-224.9 106.8 L224.9 106.8 L224.9 149.6 L-224.9 149.6" stroke="none" stroke-width="0" fill="hsl(0, 0%, 100%)"></path><path d="M-224.9 106.8 C-78.3 106.8, 68.3 106.8, 224.9 106.8 M-224.9 106.8 C-119.9 106.8, -14.9 106.8, 224.9 106.8 M224.9 106.8 C224.9 123.0, 224.9 139.2, 224.9 149.6 M224.9 106.8 C224.9 120.3, 224.9 133.8, 224.9 149.6 M224.9 149.6 C93.6 149.6, -37.6 149.6, -224.9 149.6 M224.9 149.6 C104.1 149.6, -16.6 149.6, -224.9 149.6 M-224.9 149.6 C-224.9 135.8, -224.9 122.0, -224.9 106.8 M-224.9 149.6 C-224.9 136.3, -224.9 123.0, -224.9 106.8" stroke="#999" stroke-width="1.3" fill="none" stroke-dasharray="0 0"></path></g><g style="" class="row-rect-even"><path d="M-224.9 149.6 L224.9 149.6 L224.9 192.3 L-224.9 192.3" stroke="none" stroke-width="0" fill="#f4f4f4"></path><path d="M-224.9 149.6 C-130.0 149.6, -35.0 149.6, 224.9 149.6 M-224.9 149.6 C-94.4 149.6, 35.9 149.6, 224.9 149.6 M224.9 149.6 C224.9 158.9, 224.9 168.2, 224.9 192.3 M224.9 149.6 C224.9 159.0, 224.9 168.4, 224.9 192.3 M224.9 192.3 C119.8 192.3, 14.8 192.3, -224.9 192.3 M224.9 192.3 C72.4 192.3, -80.0 192.3, -224.9 192.3 M-224.9 192.3 C-224.9 179.9, -224.9 167.4, -224.9 149.6 M-224.9 192.3 C-224.9 181.8, -224.9 171.3, -224.9 149.6" stroke="#999" stroke-width="1.3" fill="none" stroke-dasharray="0 0"></path></g><g class="label name" transform="translate(-21.0, -183)" style=""><foreignObject width="42.1" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 142px; text-align: start;"><span class="nodeLabel"><p>NOTE</p></span></div></foreignObject></g><g class="label attribute-type" transform="translate(-212.4, -140.2)" style=""><foreignObject width="27.4" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 127px; text-align: start;"><span class="nodeLabel"><p>text</p></span></div></foreignObject></g><g class="label attribute-name" transform="translate(-131.6, -140.2)" style=""><foreignObject width="13.1" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 113px; text-align: start;"><span class="nodeLabel"><p>id</p></span></div></foreignObject></g><g class="label attribute-keys" transform="translate(-15.6, -140.2)" style=""><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 100px; text-align: start;"><span class="nodeLabel"></span></div></foreignObject></g><g class="label attribute-comment" transform="translate(-15.6, -140.2)" style=""><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 100px; text-align: start;"><span class="nodeLabel"></span></div></foreignObject></g><g class="label attribute-type" transform="translate(-212.4, -97.5)" style=""><foreignObject width="27.4" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 127px; text-align: start;"><span class="nodeLabel"><p>text</p></span></div></foreignObject></g><g class="label attribute-name" transform="translate(-131.6, -97.5)" style=""><foreignObject width="30.5" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 131px; text-align: start;"><span class="nodeLabel"><p>kind</p></span></div></foreignObject></g><g class="label attribute-keys" transform="translate(-15.6, -97.5)" style=""><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 100px; text-align: start;"><span class="nodeLabel"></span></div></foreignObject></g><g class="label attribute-comment" transform="translate(-15.6, -97.5)" style=""><foreignObject width="228.0" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 328px; text-align: start;"><span class="nodeLabel"><p>comment, question, developers</p></span></div></foreignObject></g><g class="label attribute-type" transform="translate(-212.4, -54.7)" style=""><foreignObject width="27.4" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 127px; text-align: start;"><span class="nodeLabel"><p>text</p></span></div></foreignObject></g><g class="label attribute-name" transform="translate(-131.6, -54.7)" style=""><foreignObject width="44.1" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 144px; text-align: start;"><span class="nodeLabel"><p>scope</p></span></div></foreignObject></g><g class="label attribute-keys" transform="translate(-15.6, -54.7)" style=""><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 100px; text-align: start;"><span class="nodeLabel"></span></div></foreignObject></g><g class="label attribute-comment" transform="translate(-15.6, -54.7)" style=""><foreignObject width="220.1" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 320px; text-align: start;"><span class="nodeLabel"><p>surah, juz, hizb, page or whole</p></span></div></foreignObject></g><g class="label attribute-type" transform="translate(-212.4, -12)" style=""><foreignObject width="55.7" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 156px; text-align: start;"><span class="nodeLabel"><p>number</p></span></div></foreignObject></g><g class="label attribute-name" transform="translate(-131.6, -12)" style=""><foreignObject width="91.0" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 191px; text-align: start;"><span class="nodeLabel"><p>scope_value</p></span></div></foreignObject></g><g class="label attribute-keys" transform="translate(-15.6, -12)" style=""><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 100px; text-align: start;"><span class="nodeLabel"></span></div></foreignObject></g><g class="label attribute-comment" transform="translate(-15.6, -12)" style=""><foreignObject width="215.5" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 316px; text-align: start;"><span class="nodeLabel"><p>which surah, juz, hizb or page</p></span></div></foreignObject></g><g class="label attribute-type" transform="translate(-212.4, 30.7)" style=""><foreignObject width="27.4" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 127px; text-align: start;"><span class="nodeLabel"><p>text</p></span></div></foreignObject></g><g class="label attribute-name" transform="translate(-131.6, 30.7)" style=""><foreignObject width="44.0" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 144px; text-align: start;"><span class="nodeLabel"><p>words</p></span></div></foreignObject></g><g class="label attribute-keys" transform="translate(-15.6, 30.7)" style=""><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 100px; text-align: start;"><span class="nodeLabel"></span></div></foreignObject></g><g class="label attribute-comment" transform="translate(-15.6, 30.7)" style=""><foreignObject width="152.9" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 253px; text-align: start;"><span class="nodeLabel"><p>the reader's own text</p></span></div></foreignObject></g><g class="label attribute-type" transform="translate(-212.4, 73.5)" style=""><foreignObject width="31.5" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 132px; text-align: start;"><span class="nodeLabel"><p>time</p></span></div></foreignObject></g><g class="label attribute-name" transform="translate(-131.6, 73.5)" style=""><foreignObject width="40.4" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 140px; text-align: start;"><span class="nodeLabel"><p>made</p></span></div></foreignObject></g><g class="label attribute-keys" transform="translate(-15.6, 73.5)" style=""><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 100px; text-align: start;"><span class="nodeLabel"></span></div></foreignObject></g><g class="label attribute-comment" transform="translate(-15.6, 73.5)" style=""><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 100px; text-align: start;"><span class="nodeLabel"></span></div></foreignObject></g><g class="label attribute-type" transform="translate(-212.4, 116.2)" style=""><foreignObject width="31.5" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 132px; text-align: start;"><span class="nodeLabel"><p>time</p></span></div></foreignObject></g><g class="label attribute-name" transform="translate(-131.6, 116.2)" style=""><foreignObject width="63.0" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 163px; text-align: start;"><span class="nodeLabel"><p>changed</p></span></div></foreignObject></g><g class="label attribute-keys" transform="translate(-15.6, 116.2)" style=""><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 100px; text-align: start;"><span class="nodeLabel"></span></div></foreignObject></g><g class="label attribute-comment" transform="translate(-15.6, 116.2)" style=""><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 100px; text-align: start;"><span class="nodeLabel"></span></div></foreignObject></g><g class="label attribute-type" transform="translate(-212.4, 159)" style=""><foreignObject width="31.5" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 132px; text-align: start;"><span class="nodeLabel"><p>time</p></span></div></foreignObject></g><g class="label attribute-name" transform="translate(-131.6, 159)" style=""><foreignObject width="69.8" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 170px; text-align: start;"><span class="nodeLabel"><p>last_used</p></span></div></foreignObject></g><g class="label attribute-keys" transform="translate(-15.6, 159)" style=""><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 100px; text-align: start;"><span class="nodeLabel"></span></div></foreignObject></g><g class="label attribute-comment" transform="translate(-15.6, 159)" style=""><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 100px; text-align: start;"><span class="nodeLabel"></span></div></foreignObject></g><g class="divider"><path d="M-224.9 -149.6 L-224.9 -149.6 L224.9 -149.6 L224.9 -149.6" stroke="none" stroke-width="0" fill="#eee" fill-rule="evenodd"></path><path d="M-224.9 -149.6 C-224.9 -149.6, -224.9 -149.6, -224.9 -149.6 M-224.9 -149.6 C-224.9 -149.6, -224.9 -149.6, -224.9 -149.6 M-224.9 -149.6 C-54.6 -149.6, 115.6 -149.6, 224.9 -149.6 M-224.9 -149.6 C-119.3 -149.6, -13.6 -149.6, 224.9 -149.6 M224.9 -149.6 C224.9 -149.6, 224.9 -149.6, 224.9 -149.6 M224.9 -149.6 C224.9 -149.6, 224.9 -149.6, 224.9 -149.6 M224.9 -149.6 C54.4 -149.6, -115.9 -149.6, -224.9 -149.6 M224.9 -149.6 C132.5 -149.6, 40.0 -149.6, -224.9 -149.6" stroke="#999" stroke-width="1.3" fill="none" stroke-dasharray="0 0"></path></g><g class="divider"><path d="M-144.1 -149.6 L-144.1 -149.6 L-144.1 192.3 L-144.1 192.3" stroke="none" stroke-width="0" fill="#eee" fill-rule="evenodd"></path><path d="M-144.1 -149.6 C-144.1 -149.6, -144.1 -149.6, -144.1 -149.6 M-144.1 -149.6 C-144.1 -149.6, -144.1 -149.6, -144.1 -149.6 M-144.1 -149.6 C-144.1 -73.3, -144.1 2.9, -144.1 192.3 M-144.1 -149.6 C-144.1 -56.3, -144.1 36.9, -144.1 192.3 M-144.1 192.3 C-144.1 192.3, -144.1 192.3, -144.1 192.3 M-144.1 192.3 C-144.1 192.3, -144.1 192.3, -144.1 192.3 M-144.1 192.3 C-144.1 72.3, -144.1 -47.6, -144.1 -149.6 M-144.1 192.3 C-144.1 98.4, -144.1 4.5, -144.1 -149.6" stroke="#999" stroke-width="1.3" fill="none" stroke-dasharray="0 0"></path></g><g class="divider"><path d="M-28.1 -149.6 L-28.1 -149.6 L-28.1 192.3 L-28.1 192.3" stroke="none" stroke-width="0" fill="#eee" fill-rule="evenodd"></path><path d="M-28.1 -149.6 C-28.1 -149.6, -28.1 -149.6, -28.1 -149.6 M-28.1 -149.6 C-28.1 -149.6, -28.1 -149.6, -28.1 -149.6 M-28.1 -149.6 C-28.1 -66.3, -28.1 16.9, -28.1 192.3 M-28.1 -149.6 C-28.1 -31.4, -28.1 86.6, -28.1 192.3 M-28.1 192.3 C-28.1 192.3, -28.1 192.3, -28.1 192.3 M-28.1 192.3 C-28.1 192.3, -28.1 192.3, -28.1 192.3 M-28.1 192.3 C-28.1 70.5, -28.1 -51.2, -28.1 -149.6 M-28.1 192.3 C-28.1 77.8, -28.1 -36.7, -28.1 -149.6" stroke="#999" stroke-width="1.3" fill="none" stroke-dasharray="0 0"></path></g><g class="divider"><path d="M-224.9 -149.6 L-224.9 -149.6 L224.9 -149.6 L224.9 -149.6" stroke="none" stroke-width="0" fill="#eee" fill-rule="evenodd"></path><path d="M-224.9 -149.6 C-224.9 -149.6, -224.9 -149.6, -224.9 -149.6 M-224.9 -149.6 C-224.9 -149.6, -224.9 -149.6, -224.9 -149.6 M-224.9 -149.6 C-65.5 -149.6, 93.8 -149.6, 224.9 -149.6 M-224.9 -149.6 C-79.2 -149.6, 66.4 -149.6, 224.9 -149.6 M224.9 -149.6 C224.9 -149.6, 224.9 -149.6, 224.9 -149.6 M224.9 -149.6 C224.9 -149.6, 224.9 -149.6, 224.9 -149.6 M224.9 -149.6 C85.6 -149.6, -53.6 -149.6, -224.9 -149.6 M224.9 -149.6 C102.5 -149.6, -19.8 -149.6, -224.9 -149.6" stroke="#999" stroke-width="1.3" fill="none" stroke-dasharray="0 0"></path></g></g><g class="node default" id="note-diagram-0-entity-VERSE_IN_NOTE-1" data-look="neo" transform="translate(239.1, 583.2)"><g class="outer-path" style=""><path d="M-227.1 -85.5 L227.1 -85.5 L227.1 85.5 L-227.1 85.5" stroke="none" stroke-width="0" fill="#eee"></path><path d="M-227.1 -85.5 C-66.1 -85.5, 94.8 -85.5, 227.1 -85.5 M-227.1 -85.5 C-119.3 -85.5, -11.5 -85.5, 227.1 -85.5 M227.1 -85.5 C227.1 -28.1, 227.1 29.2, 227.1 85.5 M227.1 -85.5 C227.1 -39.8, 227.1 5.7, 227.1 85.5 M227.1 85.5 C72.5 85.5, -81.9 85.5, -227.1 85.5 M227.1 85.5 C120.4 85.5, 13.8 85.5, -227.1 85.5 M-227.1 85.5 C-227.1 34.4, -227.1 -16.6, -227.1 -85.5 M-227.1 85.5 C-227.1 24.5, -227.1 -36.4, -227.1 -85.5" stroke="#999" stroke-width="1.3" fill="none" stroke-dasharray="0 0"></path></g><g style="" class="row-rect-odd"><path d="M-227.1 -42.7 L227.1 -42.7 L227.1 0 L-227.1 0" stroke="none" stroke-width="0" fill="hsl(0, 0%, 100%)"></path><path d="M-227.1 -42.7 C-126.2 -42.7, -25.2 -42.7, 227.1 -42.7 M-227.1 -42.7 C-55.7 -42.7, 115.7 -42.7, 227.1 -42.7 M227.1 -42.7 C227.1 -32.4, 227.1 -22.1, 227.1 0 M227.1 -42.7 C227.1 -32.4, 227.1 -22.1, 227.1 0 M227.1 0 C91.8 0, -43.4 0, -227.1 0 M227.1 0 C97.3 0, -32.4 0, -227.1 0 M-227.1 0 C-227.1 -11.5, -227.1 -23.0, -227.1 -42.7 M-227.1 0 C-227.1 -10.3, -227.1 -20.7, -227.1 -42.7" stroke="#999" stroke-width="1.3" fill="none" stroke-dasharray="0 0"></path></g><g style="" class="row-rect-even"><path d="M-227.1 0 L227.1 0 L227.1 42.7 L-227.1 42.7" stroke="none" stroke-width="0" fill="#f4f4f4"></path><path d="M-227.1 0 C-86.1 0, 54.8 0, 227.1 0 M-227.1 0 C-129.7 0, -32.3 0, 227.1 0 M227.1 0 C227.1 11.9, 227.1 23.9, 227.1 42.7 M227.1 0 C227.1 12.1, 227.1 24.3, 227.1 42.7 M227.1 42.7 C61.8 42.7, -103.4 42.7, -227.1 42.7 M227.1 42.7 C60.7 42.7, -105.5 42.7, -227.1 42.7 M-227.1 42.7 C-227.1 31.5, -227.1 20.2, -227.1 0 M-227.1 42.7 C-227.1 31.1, -227.1 19.5, -227.1 0" stroke="#999" stroke-width="1.3" fill="none" stroke-dasharray="0 0"></path></g><g style="" class="row-rect-odd"><path d="M-227.1 42.7 L227.1 42.7 L227.1 85.5 L-227.1 85.5" stroke="none" stroke-width="0" fill="hsl(0, 0%, 100%)"></path><path d="M-227.1 42.7 C-72.4 42.7, 82.1 42.7, 227.1 42.7 M-227.1 42.7 C-57.3 42.7, 112.4 42.7, 227.1 42.7 M227.1 42.7 C227.1 59.1, 227.1 75.5, 227.1 85.5 M227.1 42.7 C227.1 58.1, 227.1 73.5, 227.1 85.5 M227.1 85.5 C86.9 85.5, -53.3 85.5, -227.1 85.5 M227.1 85.5 C58.7 85.5, -109.5 85.5, -227.1 85.5 M-227.1 85.5 C-227.1 70.4, -227.1 55.3, -227.1 42.7 M-227.1 85.5 C-227.1 75.4, -227.1 65.4, -227.1 42.7" stroke="#999" stroke-width="1.3" fill="none" stroke-dasharray="0 0"></path></g><g class="label name" transform="translate(-62.3, -76.1)" style=""><foreignObject width="124.6" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 225px; text-align: start;"><span class="nodeLabel"><p>VERSE_IN_NOTE</p></span></div></foreignObject></g><g class="label attribute-type" transform="translate(-214.6, -33.3)" style=""><foreignObject width="27.4" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 127px; text-align: start;"><span class="nodeLabel"><p>text</p></span></div></foreignObject></g><g class="label attribute-name" transform="translate(-157.4, -33.3)" style=""><foreignObject width="39.3" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 139px; text-align: start;"><span class="nodeLabel"><p>verse</p></span></div></foreignObject></g><g class="label attribute-keys" transform="translate(-86.6, -33.3)" style=""><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 100px; text-align: start;"><span class="nodeLabel"></span></div></foreignObject></g><g class="label attribute-comment" transform="translate(-86.6, -33.3)" style=""><foreignObject width="189.1" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 289px; text-align: start;"><span class="nodeLabel"><p>e.g. 2:40, in a named print</p></span></div></foreignObject></g><g class="label attribute-type" transform="translate(-214.6, 9.3)" style=""><foreignObject width="31.5" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 132px; text-align: start;"><span class="nodeLabel"><p>time</p></span></div></foreignObject></g><g class="label attribute-name" transform="translate(-157.4, 9.3)" style=""><foreignObject width="45.8" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 146px; text-align: start;"><span class="nodeLabel"><p>added</p></span></div></foreignObject></g><g class="label attribute-keys" transform="translate(-86.6, 9.3)" style=""><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 100px; text-align: start;"><span class="nodeLabel"></span></div></foreignObject></g><g class="label attribute-comment" transform="translate(-86.6, 9.3)" style=""><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 100px; text-align: start;"><span class="nodeLabel"></span></div></foreignObject></g><g class="label attribute-type" transform="translate(-214.6, 52.1)" style=""><foreignObject width="32.1" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 132px; text-align: start;"><span class="nodeLabel"><p>spot</p></span></div></foreignObject></g><g class="label attribute-name" transform="translate(-157.4, 52.1)" style=""><foreignObject width="32.1" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 132px; text-align: start;"><span class="nodeLabel"><p>spot</p></span></div></foreignObject></g><g class="label attribute-keys" transform="translate(-86.6, 52.1)" style=""><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 100px; text-align: start;"><span class="nodeLabel"></span></div></foreignObject></g><g class="label attribute-comment" transform="translate(-86.6, 52.1)" style=""><foreignObject width="301.2" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 401px; text-align: start;"><span class="nodeLabel"><p>optional: word, sign, where the pin stands</p></span></div></foreignObject></g><g class="divider"><path d="M-227.1 -42.7 L-227.1 -42.7 L227.1 -42.7 L227.1 -42.7" stroke="none" stroke-width="0" fill="#eee" fill-rule="evenodd"></path><path d="M-227.1 -42.7 C-227.1 -42.7, -227.1 -42.7, -227.1 -42.7 M-227.1 -42.7 C-227.1 -42.7, -227.1 -42.7, -227.1 -42.7 M-227.1 -42.7 C-62.1 -42.7, 102.8 -42.7, 227.1 -42.7 M-227.1 -42.7 C-119.9 -42.7, -12.7 -42.7, 227.1 -42.7 M227.1 -42.7 C227.1 -42.7, 227.1 -42.7, 227.1 -42.7 M227.1 -42.7 C227.1 -42.7, 227.1 -42.7, 227.1 -42.7 M227.1 -42.7 C49.9 -42.7, -127.1 -42.7, -227.1 -42.7 M227.1 -42.7 C51.2 -42.7, -124.7 -42.7, -227.1 -42.7" stroke="#999" stroke-width="1.3" fill="none" stroke-dasharray="0 0"></path></g><g class="divider"><path d="M-169.9 -42.7 L-169.9 -42.7 L-169.9 85.5 L-169.9 85.5" stroke="none" stroke-width="0" fill="#eee" fill-rule="evenodd"></path><path d="M-169.9 -42.7 C-169.9 -42.7, -169.9 -42.7, -169.9 -42.7 M-169.9 -42.7 C-169.9 -42.7, -169.9 -42.7, -169.9 -42.7 M-169.9 -42.7 C-169.9 -15.7, -169.9 11.2, -169.9 85.5 M-169.9 -42.7 C-169.9 7.7, -169.9 58.1, -169.9 85.5 M-169.9 85.5 C-169.9 85.5, -169.9 85.5, -169.9 85.5 M-169.9 85.5 C-169.9 85.5, -169.9 85.5, -169.9 85.5 M-169.9 85.5 C-169.9 36.3, -169.9 -12.8, -169.9 -42.7 M-169.9 85.5 C-169.9 52.3, -169.9 19.2, -169.9 -42.7" stroke="#999" stroke-width="1.3" fill="none" stroke-dasharray="0 0"></path></g><g class="divider"><path d="M-99.1 -42.7 L-99.1 -42.7 L-99.1 85.5 L-99.1 85.5" stroke="none" stroke-width="0" fill="#eee" fill-rule="evenodd"></path><path d="M-99.1 -42.7 C-99.1 -42.7, -99.1 -42.7, -99.1 -42.7 M-99.1 -42.7 C-99.1 -42.7, -99.1 -42.7, -99.1 -42.7 M-99.1 -42.7 C-99.1 -3.5, -99.1 35.5, -99.1 85.5 M-99.1 -42.7 C-99.1 4.8, -99.1 52.4, -99.1 85.5 M-99.1 85.5 C-99.1 85.5, -99.1 85.5, -99.1 85.5 M-99.1 85.5 C-99.1 85.5, -99.1 85.5, -99.1 85.5 M-99.1 85.5 C-99.1 51.8, -99.1 18.2, -99.1 -42.7 M-99.1 85.5 C-99.1 49.3, -99.1 13.2, -99.1 -42.7" stroke="#999" stroke-width="1.3" fill="none" stroke-dasharray="0 0"></path></g><g class="divider"><path d="M-227.1 -42.7 L-227.1 -42.7 L227.1 -42.7 L227.1 -42.7" stroke="none" stroke-width="0" fill="#eee" fill-rule="evenodd"></path><path d="M-227.1 -42.7 C-227.1 -42.7, -227.1 -42.7, -227.1 -42.7 M-227.1 -42.7 C-227.1 -42.7, -227.1 -42.7, -227.1 -42.7 M-227.1 -42.7 C-54.1 -42.7, 118.7 -42.7, 227.1 -42.7 M-227.1 -42.7 C-83.2 -42.7, 60.6 -42.7, 227.1 -42.7 M227.1 -42.7 C227.1 -42.7, 227.1 -42.7, 227.1 -42.7 M227.1 -42.7 C227.1 -42.7, 227.1 -42.7, 227.1 -42.7 M227.1 -42.7 C86.0 -42.7, -55.0 -42.7, -227.1 -42.7 M227.1 -42.7 C133.7 -42.7, 40.2 -42.7, -227.1 -42.7" stroke="#999" stroke-width="1.3" fill="none" stroke-dasharray="0 0"></path></g></g></g></g></g><defs><filter id="note-diagram-0-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="note-diagram-0-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="note-diagram-0-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<p><strong>The rules, in words:</strong></p>
+<ol>
+<li><strong>A note has exactly one scope</strong>, picked when it is made: a surah, a juz, a hizb, a page,
+or the whole Qur&#39;an. A page scope also names the print, because page numbers belong to it.</li>
+<li><strong>A verse can be added only if it lies inside the scope.</strong> Inside means: same surah; in
+that juz or hizb by the app&#39;s own division tables; on that page of that print; or anything
+for the whole Qur&#39;an.</li>
+<li><strong>A verse appears at most once in a note</strong>, and may be in any number of notes.</li>
+<li><strong>A verse in a note may carry a spot</strong> (a word, a sign) when it was added by pinning, and
+the pin is drawn there. A verse added from the verse menu has no spot; it belongs to the
+whole verse.</li>
+<li><strong>Verses are shown in mus&#39;haf order.</strong> When each was added is kept too, so &quot;order added&quot;
+can be offered later at no cost.</li>
+<li><strong>A note can hold no verses.</strong> One made from the juz label, before any verse is added, is
+just words with a scope. Removing the last verse does not delete the note.</li>
+<li><strong>Widening the scope is always allowed</strong> (a page note can become its juz). <strong>Narrowing is
+allowed only if every verse still fits</strong>; otherwise the app names the verses that would
+fall outside and changes nothing until they are removed. The app never drops a verse to
+make a scope fit.</li>
+<li><strong>A verse outside its note&#39;s scope can only arrive from a loaded file</strong> (an edited file,
+or one from a future version). It is kept, marked &quot;outside this note&#39;s scope&quot;, and never
+dropped, matching &quot;loading never deletes&quot;.</li>
+<li><strong>Text is one body per note</strong>, its first line serving as the note&#39;s title in lists. A
+short line per verse is question 5.</li>
+<li><strong>Marked mistakes are not affected.</strong> They keep their own one-per-word record.</li>
+</ol>
+<details>
+<summary>The shape, for whoever builds it</summary>
+
+<pre><code class="language-ts">type NoteScope =
+  | { type: &quot;surah&quot;; surah: number }            // 1..114
+  | { type: &quot;juz&quot;; juz: number }                // 1..30, by JUZ_STARTS
+  | { type: &quot;hizb&quot;; hizb: number }              // 1..60, by HIZB_STARTS
+  | { type: &quot;page&quot;; edition: EditionId; page: number } // by that print&#39;s ayahPages
+  | { type: &quot;whole&quot; };
+
+interface NoteVerse {
+  readonly key: string;            // canonical ayah key, carries the print
+  readonly addedAt: number;
+  readonly spot?: {                // present when pinned; same fields as today&#39;s Note
+    readonly page: number; readonly word: number | null;
+    readonly x: number; readonly y: number;
+    readonly mark?: number | null; readonly marks?: readonly number[];
+    readonly letter?: number; readonly onHarakah: boolean;
+  };
+}
+
+interface ScopedNote {
+  readonly id: string;             // today&#39;s ids are kept as they are
+  readonly kind: &quot;comment&quot; | &quot;question&quot; | &quot;developers&quot;;
+  readonly scope: NoteScope;
+  readonly text: string;           // NOTE_TEXT_MAX still applies
+  readonly verses: readonly NoteVerse[]; // stored in mus&#39;haf order, no repeats
+  readonly createdAt: number;
+  readonly updatedAt: number;      // text or scope changed
+  readonly usedAt: number;         // see the suggestion rule
+}
+</code></pre>
+<p>Pure, clockless functions in core, like the rest of the notes module: <code>scopeContains(scope, key, pageOf)</code>, <code>scopeSize(scope)</code> (verse count: page 7 is 11, hizb 1 is 81, juz 1 is 148,
+Al-Baqarah 286, whole 6,236), <code>addVerse</code>, <code>removeVerse</code>, <code>changeScope</code> (returns the verses
+that would fall out instead of a new note when narrowing fails), <code>suggestNotes</code>,
+<code>migrateV1Notes</code>, <code>isScopedNote</code>, <code>mergeScopedNotes</code>. The page lookup is passed in, since the
+print&#39;s verse-to-page table is loaded by the app, not held in core.</p>
+<p>Stored as a new record (id <code>scoped-notes</code>) in the same database, written whole like the
+others. The saved file becomes <code>version: 2</code> with a <code>scopedNotes</code> field; the app reads both 1
+and 2. An older app refuses a version-2 file out loud instead of quietly losing the notes,
+which is the honest failure.</p>
+</details>
+
+<h2>How do today&#39;s notes move across without losing any?</h2>
+<p>Every comment, question and developer note becomes a note holding one verse, scoped to the
+page it was pinned on (question 1 asks whether page is the right default), with its pin, its
+text, its kind, its id and its times unchanged. Its &quot;last used&quot; time is the time it was last
+changed. Marked mistakes are left exactly where they are.</p>
+<figure class="diagram"><svg id="note-diagram-1" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 642.8px;" viewBox="4 4 642.8 1396" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#note-diagram-1{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#note-diagram-1 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#note-diagram-1 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#note-diagram-1 .error-icon{fill:#552222;}#note-diagram-1 .error-text{fill:#552222;stroke:#552222;}#note-diagram-1 .edge-thickness-normal{stroke-width:1px;}#note-diagram-1 .edge-thickness-thick{stroke-width:3.5px;}#note-diagram-1 .edge-pattern-solid{stroke-dasharray:0;}#note-diagram-1 .edge-thickness-invisible{stroke-width:0;fill:none;}#note-diagram-1 .edge-pattern-dashed{stroke-dasharray:3;}#note-diagram-1 .edge-pattern-dotted{stroke-dasharray:2;}#note-diagram-1 .marker{fill:#666;stroke:#666;}#note-diagram-1 .marker.cross{stroke:#666;}#note-diagram-1 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#note-diagram-1 p{margin:0;}#note-diagram-1 .label{font-family:ui-sans-serif,system-ui,sans-serif;color:#000000;}#note-diagram-1 .cluster-label text{fill:#333;}#note-diagram-1 .cluster-label span{color:#333;}#note-diagram-1 .cluster-label span p{background-color:transparent;}#note-diagram-1 .label text,#note-diagram-1 span{fill:#000000;color:#000000;}#note-diagram-1 .node rect,#note-diagram-1 .node circle,#note-diagram-1 .node ellipse,#note-diagram-1 .node polygon,#note-diagram-1 .node path{fill:#eee;stroke:#999;stroke-width:1px;}#note-diagram-1 .rough-node .label text,#note-diagram-1 .node .label text,#note-diagram-1 .image-shape .label,#note-diagram-1 .icon-shape .label{text-anchor:middle;}#note-diagram-1 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#note-diagram-1 .rough-node .label,#note-diagram-1 .node .label,#note-diagram-1 .image-shape .label,#note-diagram-1 .icon-shape .label{text-align:center;}#note-diagram-1 .node.clickable{cursor:pointer;}#note-diagram-1 .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}#note-diagram-1 .arrowheadPath{fill:#333333;}#note-diagram-1 .edgePaths .path{stroke:#666;stroke-width:1px;}#note-diagram-1 .flowchart-link{stroke:#666;fill:none;}#note-diagram-1 .edgeLabel{background-color:white;text-align:center;}#note-diagram-1 .edgeLabel p{background-color:white;}#note-diagram-1 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-1 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#note-diagram-1 .cluster rect{fill:hsl(0, 0%, 98.9%);stroke:#707070;stroke-width:1px;}#note-diagram-1 .cluster text{fill:#333;}#note-diagram-1 .cluster span{color:#333;}#note-diagram-1 .node .collapsed-indicator{fill:#707070;stroke:none;opacity:0.6;}#note-diagram-1 .node .collapsed-separator{stroke:#707070;stroke-width:0.7px;}#note-diagram-1 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#note-diagram-1 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#note-diagram-1 rect.text{fill:none;stroke-width:0;}#note-diagram-1 .icon-shape,#note-diagram-1 .image-shape{background-color:white;text-align:center;}#note-diagram-1 .icon-shape p,#note-diagram-1 .image-shape p{background-color:white;padding:2px;}#note-diagram-1 .icon-shape .label rect,#note-diagram-1 .image-shape .label rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-1 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.1em;}#note-diagram-1 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#note-diagram-1 .node .neo-node{stroke:#999;}#note-diagram-1 [data-look="neo"].node rect,#note-diagram-1 [data-look="neo"].cluster rect,#note-diagram-1 [data-look="neo"].node polygon{stroke:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].swimlane.cluster rect{filter:none;}#note-diagram-1 [data-look="neo"].node path{stroke:url(#note-diagram-1-gradient);stroke-width:1px;}#note-diagram-1 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#note-diagram-1 [data-look="neo"].node circle{stroke:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].node circle .state-start{fill:#000000;}#note-diagram-1 [data-look="neo"].icon-shape .icon{fill:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}</style><g><marker id="note-diagram-1_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="note-diagram-1_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-1_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-1_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.2" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-1_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-1_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="note-diagram-1_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M315.1,60L315.1,96" id="note-diagram-1-L_A_B_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_A_B_0" data-points="W3sieCI6MzE1LjEwODA3MjkxNjY2NjcsInkiOjYwfSx7IngiOjMxNS4xMDgwNzI5MTY2NjY3LCJ5IjoxMDB9XQ==" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M276.4,313.3L276.4,352L276.4,364.9Q276.4,372 269.3,372L31.5,372Q24.5,372 24.5,379.0L24.5,404L24.5,480L24.5,640L24.5,972L24.5,1108L24.5,1232L24.5,1316.9Q24.5,1324 31.5,1324L182.4,1324Q189.5,1324 189.5,1331.0L189.5,1340" id="note-diagram-1-L_B_Z_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 1428.9 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_B_Z_0" data-points="W3sieCI6Mjc2LjQ0MTQwNjI1LCJ5IjozMTMuMzMzMjQwNTA5MDMzMn0seyJ4IjoyNzYuNDQxNDA2MjUsInkiOjM1Mn0seyJ4IjoyNzYuNDQxNDA2MjUsInkiOjM3Mn0seyJ4IjoyNC41LCJ5IjozNzJ9LHsieCI6MjQuNSwieSI6NDA0fSx7IngiOjI0LjUsInkiOjQ4MH0seyJ4IjoyNC41LCJ5Ijo2NDB9LHsieCI6MjQuNSwieSI6OTcyfSx7IngiOjI0LjUsInkiOjExMDh9LHsieCI6MjQuNSwieSI6MTIzMn0seyJ4IjoyNC41LCJ5IjoxMzI0fSx7IngiOjE4OS41NDQyNzA4MzMzMzMzMSwieSI6MTMyNH0seyJ4IjoxODkuNTQ0MjcwODMzMzMzMzEsInkiOjEzNDR9XQ==" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M353.7,313.3L353.7,352L353.7,364.9Q353.7,372 360.8,372L399.8,372Q406.8,372 406.8,379.0L406.8,452" id="note-diagram-1-L_B_C_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 182.4 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_B_C_0" data-points="W3sieCI6MzUzLjc3NDczOTU4MzMzMzMsInkiOjMxMy4zMzMyNDA1MDkwMzMyfSx7IngiOjM1My43NzQ3Mzk1ODMzMzMzLCJ5IjozNTJ9LHsieCI6MzUzLjc3NDczOTU4MzMzMzMsInkiOjM3Mn0seyJ4Ijo0MDYuODkzMjI5MTY2NjY2NywieSI6MzcyfSx7IngiOjQwNi44OTMyMjkxNjY2NjY3LCJ5Ijo0NTZ9XQ==" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M381.7,504L381.7,516.9Q381.7,524 374.7,524L287.9,524Q280.8,524 280.8,531.0L280.8,540" id="note-diagram-1-L_C_D_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 127.5 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_C_D_0" data-points="W3sieCI6MzgxLjc3NjA0MTY2NjY2NjcsInkiOjUwNH0seyJ4IjozODEuNzc2MDQxNjY2NjY2NywieSI6NTI0fSx7IngiOjI4MC44OTMyMjkxNjY2NjY3LCJ5Ijo1MjR9LHsieCI6MjgwLjg5MzIyOTE2NjY2NjcsInkiOjU0NH1d" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M432.0,504L432.0,516.9Q432.0,524 439.0,524L525.8,524Q532.8,524 532.8,531.0L532.8,540" id="note-diagram-1-L_C_E_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 127.5 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_C_E_0" data-points="W3sieCI6NDMyLjAxMDQxNjY2NjY2NjcsInkiOjUwNH0seyJ4Ijo0MzIuMDEwNDE2NjY2NjY2NywieSI6NTI0fSx7IngiOjUzMi44OTMyMjkxNjY2NjY2LCJ5Ijo1MjR9LHsieCI6NTMyLjg5MzIyOTE2NjY2NjYsInkiOjU0NH1d" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M280.8,736L280.8,772" id="note-diagram-1-L_D_F_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_D_F_0" data-points="W3sieCI6MjgwLjg5MzIyOTE2NjY2NjcsInkiOjczNn0seyJ4IjoyODAuODkzMjI5MTY2NjY2NywieSI6Nzc2fV0=" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M280.8,848L280.8,884" id="note-diagram-1-L_F_G_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_F_G_0" data-points="W3sieCI6MjgwLjg5MzIyOTE2NjY2NjcsInkiOjg0OH0seyJ4IjoyODAuODkzMjI5MTY2NjY2NywieSI6ODg4fV0=" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M256.2,1031.3L256.2,1056L256.2,1068.9Q256.2,1076 249.1,1076L161.9,1076Q154.8,1076 154.8,1083.0L154.8,1156" id="note-diagram-1-L_G_H_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 216.6 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_G_H_0" data-points="W3sieCI6MjU2LjIyNjU2MjUsInkiOjEwMzEuMzMzMjY3MjExOTE0fSx7IngiOjI1Ni4yMjY1NjI1LCJ5IjoxMDU2fSx7IngiOjI1Ni4yMjY1NjI1LCJ5IjoxMDc2fSx7IngiOjE1NC44OTMyMjkxNjY2NjY2OSwieSI6MTA3Nn0seyJ4IjoxNTQuODkzMjI5MTY2NjY2NjYsInkiOjExNjB9XQ==" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M305.5,1031.3L305.5,1056L305.5,1068.9Q305.5,1076 312.6,1076L399.8,1076Q406.8,1076 406.8,1083.0L406.8,1156" id="note-diagram-1-L_G_I_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 216.6 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_G_I_0" data-points="W3sieCI6MzA1LjU1OTg5NTgzMzMzMzMsInkiOjEwMzEuMzMzMjY3MjExOTE0fSx7IngiOjMwNS41NTk4OTU4MzMzMzMzLCJ5IjoxMDU2fSx7IngiOjMwNS41NTk4OTU4MzMzMzMzLCJ5IjoxMDc2fSx7IngiOjQwNi44OTMyMjkxNjY2NjY2MywieSI6MTA3Nn0seyJ4Ijo0MDYuODkzMjI5MTY2NjY2NjMsInkiOjExNjB9XQ==" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M406.8,1304L406.8,1316.9Q406.8,1324 399.8,1324L245.5,1324Q238.4,1324 238.4,1331.0L238.4,1340" id="note-diagram-1-L_I_Z_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 195.1 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_I_Z_0" data-points="W3sieCI6NDA2Ljg5MzIyOTE2NjY2NjYzLCJ5IjoxMzA0fSx7IngiOjQwNi44OTMyMjkxNjY2NjY2MywieSI6MTMyNH0seyJ4IjoyMzguNDU1NzI5MTY2NjY2NjMsInkiOjEzMjR9LHsieCI6MjM4LjQ1NTcyOTE2NjY2NjYzLCJ5IjoxMzQ0fV0=" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(24.4, 812)"><g class="label" data-id="L_B_Z_0" transform="translate(-12.4, -12)"><foreignObject width="24.9" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>yes</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(406.4, 404)"><g class="label" data-id="L_B_C_0" transform="translate(-9.0, -12)"><foreignObject width="18.1" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>no</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(154.4, 1108)"><g class="label" data-id="L_G_H_0" transform="translate(-9.0, -12)"><foreignObject width="18.1" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>no</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(406.8, 1108)"><g class="label" data-id="L_G_I_0" transform="translate(-12.4, -12)"><foreignObject width="24.9" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>yes</p></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default" id="note-diagram-1-flowchart-A-0" data-look="neo" transform="translate(315.1, 36)"><rect class="basic label-container" style="" x="-76" y="-24" width="152" height="48"></rect><g class="label" style="" transform="translate(-60, -12)"><rect></rect><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center; width: 120px;"><span class="nodeLabel"><p>App opens</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-B-1" data-look="neo" transform="translate(315.1, 226)"><polygon points="126,0 252,-126 126,-252 0,-126" class="label-container" transform="translate(-125.5, 126)"></polygon><g class="label" style="" transform="translate(-90, -24)"><rect></rect><foreignObject width="180" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Has the move been done on this device?</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-Z-3" data-look="neo" transform="translate(214, 1368)"><rect class="basic label-container" style="" x="-83.3" y="-24" width="166.7" height="48"></rect><g class="label" style="" transform="translate(-67.3, -12)"><rect></rect><foreignObject width="134.7" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>Use the new notes</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-C-5" data-look="neo" transform="translate(406.8, 480)"><rect class="basic label-container" style="" x="-85.3" y="-24" width="170.7" height="48"></rect><g class="label" style="" transform="translate(-69.3, -12)"><rect></rect><foreignObject width="138.7" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>Read today's notes</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-D-7" data-look="neo" transform="translate(280.8, 640)"><rect class="basic label-container" style="" x="-106" y="-96" width="212" height="192"></rect><g class="label" style="" transform="translate(-90, -84)"><rect></rect><foreignObject width="180" height="168"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Each comment, question or developer note:<br>a new note with its one verse, its pin,<br>same id, text, kind and times</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-E-9" data-look="neo" transform="translate(532.8, 580)"><rect class="basic label-container" style="" x="-106" y="-36" width="212" height="72"></rect><g class="label" style="" transform="translate(-90, -24)"><rect></rect><foreignObject width="180" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Each marked mistake: left as it is</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-F-11" data-look="neo" transform="translate(280.8, 812)"><rect class="basic label-container" style="" x="-106" y="-36" width="212" height="72"></rect><g class="label" style="" transform="translate(-90, -24)"><rect></rect><foreignObject width="180" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Write the new notes record</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-G-13" data-look="neo" transform="translate(280.8, 972)"><polygon points="84,0 168,-84 84,-168 0,-84" class="label-container" transform="translate(-83.5, 84)"></polygon><g class="label" style="" transform="translate(-60, -12)"><rect></rect><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center; width: 120px;"><span class="nodeLabel"><p>Written?</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-H-15" data-look="neo" transform="translate(154.8, 1232)"><rect class="basic label-container" style="" x="-106" y="-72" width="212" height="144"></rect><g class="label" style="" transform="translate(-90, -60)"><rect></rect><foreignObject width="180" height="120"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Keep using today's notes; try again next open;<br>say once that notes were not saved</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-I-17" data-look="neo" transform="translate(406.8, 1232)"><rect class="basic label-container" style="" x="-106" y="-72" width="212" height="144"></rect><g class="label" style="" transform="translate(-90, -60)"><rect></rect><foreignObject width="180" height="120"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Leave the old record untouched as a backup<br>until a later release removes the moved notes from it</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="note-diagram-1-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="note-diagram-1-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="note-diagram-1-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<ul>
+<li><strong>Nothing is deleted on the way.</strong> The old record stays as it was, so going back to an older
+version of the app loses nothing either.</li>
+<li><strong>Running it twice changes nothing</strong>: ids are kept, so a note already moved is skipped.</li>
+<li><strong>An old saved file still loads</strong>: its notes go through the same move, then merge with
+what is on the device by id, the copy changed last winning, as today.</li>
+</ul>
+<h2>Which notes does the app offer when you add a verse?</h2>
+<p>When a reader adds a verse (from the verse menu&#39;s &quot;Note&quot;, or the note tool&#39;s box), the app
+lists notes to add it to. Exactly:</p>
+<ol>
+<li><strong>Take every note that can take the verse:</strong> its scope holds the verse, and the verse is
+not already in it. Marked mistakes are never candidates.</li>
+<li><strong>Order them by when each was last used, most recent first.</strong> A note is <em>used</em> when it is
+made, when its text or scope changes, and when a verse is added to it or removed from it.
+Opening or reading a note does not count (an assumption; reading is not a sign you are
+working on it, and it keeps a glance from reshuffling the list).</li>
+<li><strong>Ties</strong>, which in practice only happen with notes loaded from a file in one moment: the
+note with the <strong>smaller scope</strong> first (fewer verses, so page before hizb before juz before
+a long surah before whole), then the <strong>more recently made</strong>, then by id so the order never
+wobbles.</li>
+<li><strong>Show the first three</strong>, then &quot;More notes…&quot; if there are others (opening the rest in the
+same order), then &quot;New note&quot;. Three keeps the sheet short enough that &quot;New note&quot; stays
+above the thumb on a phone; that number is tuning, not a principle.</li>
+<li><strong>If no note can take it, show only &quot;New note&quot;</strong>, with the scope picker ready.</li>
+<li><strong>Notes that already hold the verse</strong> are not offered; the sheet names them on one quiet
+line (&quot;Already in: Juz 1 — weak spots&quot;) so the reader is not left wondering.</li>
+</ol>
+<p><strong>Worked example.</strong> A reader on page 7 adds 2:40. They have four notes:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Note</th>
+<th>Scope</th>
+<th>Last used</th>
+<th>Offered?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Juz 1 — weak spots</td>
+<td>juz 1</td>
+<td>today 09:12</td>
+<td>yes, 1st</td>
+</tr>
+<tr>
+<td>Look-alikes</td>
+<td>whole Qur&#39;an</td>
+<td>yesterday</td>
+<td>yes, 2nd</td>
+</tr>
+<tr>
+<td>Bani Isra&#39;il passages</td>
+<td>Al-Baqarah</td>
+<td>last week</td>
+<td>yes, 3rd</td>
+</tr>
+<tr>
+<td>Page 7 madd</td>
+<td>page 7</td>
+<td>last month</td>
+<td>under &quot;More notes…&quot;</td>
+</tr>
+<tr>
+<td>Al-Imran weak spots</td>
+<td>Al-Imran</td>
+<td>today 09:30</td>
+<td>no: 2:40 is not in Al-Imran</td>
+</tr>
+</tbody></table></div>
+<p>The owner&#39;s phrase &quot;especially recent notes in the same scope&quot; is read here as <em>recent notes
+whose scope holds this verse</em>. Another reading, <em>prefer notes of the same kind of scope as the
+one you used last</em>, is question 3&#39;s option D.</p>
+<h2>What are the main screens and flows?</h2>
+<figure class="diagram"><svg id="note-diagram-2" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 1207.9px;" viewBox="4 4 1207.9 1144" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#note-diagram-2{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#note-diagram-2 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#note-diagram-2 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#note-diagram-2 .error-icon{fill:#552222;}#note-diagram-2 .error-text{fill:#552222;stroke:#552222;}#note-diagram-2 .edge-thickness-normal{stroke-width:1px;}#note-diagram-2 .edge-thickness-thick{stroke-width:3.5px;}#note-diagram-2 .edge-pattern-solid{stroke-dasharray:0;}#note-diagram-2 .edge-thickness-invisible{stroke-width:0;fill:none;}#note-diagram-2 .edge-pattern-dashed{stroke-dasharray:3;}#note-diagram-2 .edge-pattern-dotted{stroke-dasharray:2;}#note-diagram-2 .marker{fill:#666;stroke:#666;}#note-diagram-2 .marker.cross{stroke:#666;}#note-diagram-2 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#note-diagram-2 p{margin:0;}#note-diagram-2 .label{font-family:ui-sans-serif,system-ui,sans-serif;color:#000000;}#note-diagram-2 .cluster-label text{fill:#333;}#note-diagram-2 .cluster-label span{color:#333;}#note-diagram-2 .cluster-label span p{background-color:transparent;}#note-diagram-2 .label text,#note-diagram-2 span{fill:#000000;color:#000000;}#note-diagram-2 .node rect,#note-diagram-2 .node circle,#note-diagram-2 .node ellipse,#note-diagram-2 .node polygon,#note-diagram-2 .node path{fill:#eee;stroke:#999;stroke-width:1px;}#note-diagram-2 .rough-node .label text,#note-diagram-2 .node .label text,#note-diagram-2 .image-shape .label,#note-diagram-2 .icon-shape .label{text-anchor:middle;}#note-diagram-2 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#note-diagram-2 .rough-node .label,#note-diagram-2 .node .label,#note-diagram-2 .image-shape .label,#note-diagram-2 .icon-shape .label{text-align:center;}#note-diagram-2 .node.clickable{cursor:pointer;}#note-diagram-2 .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}#note-diagram-2 .arrowheadPath{fill:#333333;}#note-diagram-2 .edgePaths .path{stroke:#666;stroke-width:1px;}#note-diagram-2 .flowchart-link{stroke:#666;fill:none;}#note-diagram-2 .edgeLabel{background-color:white;text-align:center;}#note-diagram-2 .edgeLabel p{background-color:white;}#note-diagram-2 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-2 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#note-diagram-2 .cluster rect{fill:hsl(0, 0%, 98.9%);stroke:#707070;stroke-width:1px;}#note-diagram-2 .cluster text{fill:#333;}#note-diagram-2 .cluster span{color:#333;}#note-diagram-2 .node .collapsed-indicator{fill:#707070;stroke:none;opacity:0.6;}#note-diagram-2 .node .collapsed-separator{stroke:#707070;stroke-width:0.7px;}#note-diagram-2 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#note-diagram-2 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#note-diagram-2 rect.text{fill:none;stroke-width:0;}#note-diagram-2 .icon-shape,#note-diagram-2 .image-shape{background-color:white;text-align:center;}#note-diagram-2 .icon-shape p,#note-diagram-2 .image-shape p{background-color:white;padding:2px;}#note-diagram-2 .icon-shape .label rect,#note-diagram-2 .image-shape .label rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-2 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.1em;}#note-diagram-2 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#note-diagram-2 .node .neo-node{stroke:#999;}#note-diagram-2 [data-look="neo"].node rect,#note-diagram-2 [data-look="neo"].cluster rect,#note-diagram-2 [data-look="neo"].node polygon{stroke:url(#note-diagram-2-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-2 [data-look="neo"].swimlane.cluster rect{filter:none;}#note-diagram-2 [data-look="neo"].node path{stroke:url(#note-diagram-2-gradient);stroke-width:1px;}#note-diagram-2 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-2 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#note-diagram-2 [data-look="neo"].node circle{stroke:url(#note-diagram-2-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-2 [data-look="neo"].node circle .state-start{fill:#000000;}#note-diagram-2 [data-look="neo"].icon-shape .icon{fill:url(#note-diagram-2-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-2 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#note-diagram-2-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-2 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}</style><g><marker id="note-diagram-2_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-2_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-2_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-2_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="note-diagram-2_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-2_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-2_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.2" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-2_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-2_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-2_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-2_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="note-diagram-2_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M784.0,108L784.0,144" id="note-diagram-2-L_V_M_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_V_M_0" data-points="W3sieCI6Nzg0LjA5Mzc1LCJ5IjoxMDh9LHsieCI6Nzg0LjA5Mzc1LCJ5IjoxNDh9XQ==" data-look="neo" marker-end="url(#note-diagram-2_flowchart-v2-pointEnd-margin)"></path><path d="M784.0,220L784.0,320" id="note-diagram-2-L_M_S_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 96 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_M_S_0" data-points="W3sieCI6Nzg0LjA5Mzc1LCJ5IjoyMjB9LHsieCI6Nzg0LjA5Mzc1LCJ5IjozMjR9XQ==" data-look="neo" marker-end="url(#note-diagram-2_flowchart-v2-pointEnd-margin)"></path><path d="M752.0,420L752.0,432.9Q752.0,440 745.0,440L665.1,440Q658.0,440 658.0,447.0L658.0,592" id="note-diagram-2-L_S_A_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 256.6 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_S_A_0" data-points="W3sieCI6NzUyLjA5Mzc1LCJ5Ijo0MjB9LHsieCI6NzUyLjA5Mzc1LCJ5Ijo0NDB9LHsieCI6NjU4LjA5Mzc1LCJ5Ijo0NDB9LHsieCI6NjU4LjA5Mzc1LCJ5Ijo1OTZ9XQ==" data-look="neo" marker-end="url(#note-diagram-2_flowchart-v2-pointEnd-margin)"></path><path d="M816.0,420L816.0,432.9Q816.0,440 823.1,440L903.0,440Q910.0,440 910.0,447.0L910.0,592" id="note-diagram-2-L_S_N_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 256.6 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_S_N_0" data-points="W3sieCI6ODE2LjA5Mzc1LCJ5Ijo0MjB9LHsieCI6ODE2LjA5Mzc1LCJ5Ijo0NDB9LHsieCI6OTEwLjA5Mzc1LCJ5Ijo0NDB9LHsieCI6OTEwLjA5Mzc1LCJ5Ijo1OTZ9XQ==" data-look="neo" marker-end="url(#note-diagram-2_flowchart-v2-pointEnd-margin)"></path><path d="M910.0,692L910.0,704.9Q910.0,712 903.0,712L712.9,712Q705.8,712 705.8,719.0L705.8,728" id="note-diagram-2-L_N_W_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 230.8 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_N_W_0" data-points="W3sieCI6OTEwLjA5Mzc1LCJ5Ijo2OTJ9LHsieCI6OTEwLjA5Mzc1LCJ5Ijo3MTJ9LHsieCI6NzA1Ljg4MjgxMjUsInkiOjcxMn0seyJ4Ijo3MDUuODgyODEyNSwieSI6NzMyfV0=" data-look="neo" marker-end="url(#note-diagram-2_flowchart-v2-pointEnd-margin)"></path><path d="M253.8,420L253.8,456" id="note-diagram-2-L_L_LM_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_L_LM_0" data-points="W3sieCI6MjUzLjgzNTkzNzUsInkiOjQyMH0seyJ4IjoyNTMuODM1OTM3NSwieSI6NDYwfV0=" data-look="neo" marker-end="url(#note-diagram-2_flowchart-v2-pointEnd-margin)"></path><path d="M285.8,556L285.8,568.9Q285.8,576 292.9,576L430.6,576Q437.6,576 437.6,583.0L437.6,704.9Q437.6,712 444.7,712L634.8,712Q641.8,712 641.8,719.0L641.8,728" id="note-diagram-2-L_LM_W_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 513.3 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_LM_W_0" data-points="W3sieCI6Mjg1LjgzNTkzNzUsInkiOjU1Nn0seyJ4IjoyODUuODM1OTM3NSwieSI6NTc2fSx7IngiOjQzNy42NzE4NzUsInkiOjU3Nn0seyJ4Ijo0MzcuNjcxODc1LCJ5Ijo3MTJ9LHsieCI6NjQxLjg4MjgxMjUsInkiOjcxMn0seyJ4Ijo2NDEuODgyODEyNSwieSI6NzMyfV0=" data-look="neo" marker-end="url(#note-diagram-2_flowchart-v2-pointEnd-margin)"></path><path d="M221.8,556L221.8,568.9Q221.8,576 214.7,576L77.0,576Q70,576 70,583.0L70,704.9Q70,712 77.0,712L128.5,712Q135.6,712 135.6,719.0L135.6,736" id="note-diagram-2-L_LM_NL_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 382.8 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_LM_NL_0" data-points="W3sieCI6MjIxLjgzNTkzNzUsInkiOjU1Nn0seyJ4IjoyMjEuODM1OTM3NSwieSI6NTc2fSx7IngiOjcwLCJ5Ijo1NzZ9LHsieCI6NzAsInkiOjcxMn0seyJ4IjoxMzUuNjY0MDYyNSwieSI6NzEyfSx7IngiOjEzNS42NjQwNjI1LCJ5Ijo3NDB9XQ==" data-look="neo" marker-end="url(#note-diagram-2_flowchart-v2-pointEnd-margin)"></path><path d="M245.3,692L245.3,704.9Q245.3,712 238.2,712L186.7,712Q179.6,712 179.6,719.0L179.6,736" id="note-diagram-2-L_B_NL_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 100.3 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_B_NL_0" data-points="W3sieCI6MjQ1LjMyODEyNSwieSI6NjkyfSx7IngiOjI0NS4zMjgxMjUsInkiOjcxMn0seyJ4IjoxNzkuNjY0MDYyNSwieSI6NzEyfSx7IngiOjE3OS42NjQwNjI1LCJ5Ijo3NDB9XQ==" data-look="neo" marker-end="url(#note-diagram-2_flowchart-v2-pointEnd-margin)"></path><path d="M157.6,788L157.6,816.9Q157.6,824 164.7,824L559.8,824Q566.8,824 566.8,831.0L566.8,840" id="note-diagram-2-L_NL_NV_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 451.8 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_NL_NV_0" data-points="W3sieCI6MTU3LjY2NDA2MjUsInkiOjc4OH0seyJ4IjoxNTcuNjY0MDYyNSwieSI6ODI0fSx7IngiOjU2Ni44ODI4MTI1LCJ5Ijo4MjR9LHsieCI6NTY2Ljg4MjgxMjUsInkiOjg0NH1d" data-look="neo" marker-end="url(#note-diagram-2_flowchart-v2-pointEnd-margin)"></path><path d="M598.8,940L598.8,1040" id="note-diagram-2-L_NV_F_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 96 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_NV_F_0" data-points="W3sieCI6NTk4Ljg4MjgxMjUsInkiOjk0MH0seyJ4Ijo1OTguODgyODEyNSwieSI6MTA0NH1d" data-look="neo" marker-end="url(#note-diagram-2_flowchart-v2-pointEnd-margin)"></path><path d="M492.8,1080L479.9,1080Q472.8,1080 472.8,1087.0L472.8,1096.9Q472.8,1104 479.9,1104L488.8,1104" id="note-diagram-2-L_F_F_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 50.6 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_F_F_0" data-points="W3sieCI6NDkyLjg4MjgxMjUsInkiOjEwODB9LHsieCI6NDcyLjg4MjgxMjUsInkiOjEwODB9LHsieCI6NDcyLjg4MjgxMjUsInkiOjExMDR9LHsieCI6NDkyLjg4MjgxMjUsInkiOjExMDR9XQ==" data-look="neo" marker-end="url(#note-diagram-2_flowchart-v2-pointEnd-margin)"></path><path d="M1097.9,556L1097.9,740" id="note-diagram-2-L_P_VN_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 180 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_P_VN_0" data-points="W3sieCI6MTA5Ny45NDUzMTI1LCJ5Ijo1NTZ9LHsieCI6MTA5Ny45NDUzMTI1LCJ5Ijo3NDR9XQ==" data-look="neo" marker-end="url(#note-diagram-2_flowchart-v2-pointEnd-margin)"></path><path d="M1097.9,792L1097.9,816.9Q1097.9,824 1090.8,824L637.9,824Q630.8,824 630.8,831.0L630.8,840" id="note-diagram-2-L_VN_NV_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 505.7 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_VN_NV_0" data-points="W3sieCI6MTA5Ny45NDUzMTI1LCJ5Ijo3OTJ9LHsieCI6MTA5Ny45NDUzMTI1LCJ5Ijo4MjR9LHsieCI6NjMwLjg4MjgxMjUsInkiOjgyNH0seyJ4Ijo2MzAuODgyODEyNSwieSI6ODQ0fV0=" data-look="neo" marker-end="url(#note-diagram-2_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(784.0, 272)"><g class="label" data-id="L_M_S_0" transform="translate(-17.4, -12)"><foreignObject width="34.9" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>Note</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(657.8, 508)"><g class="label" data-id="L_S_A_0" transform="translate(-60.2, -12)"><foreignObject width="120.4" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>tap a suggestion</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(909.6, 508)"><g class="label" data-id="L_S_N_0" transform="translate(-34.5, -12)"><foreignObject width="69.0" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>New note</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(437.6, 644)"><g class="label" data-id="L_LM_W_0" transform="translate(-74.4, -12)"><foreignObject width="148.9" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>New note for this juz</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(69.7, 644)"><g class="label" data-id="L_LM_NL_0" transform="translate(-57.7, -12)"><foreignObject width="115.4" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>Notes in this juz</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(598.7, 992)"><g class="label" data-id="L_NV_F_0" transform="translate(-39.8, -12)"><foreignObject width="79.7" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>tap a verse</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(459.9, 1092)"><g class="label" data-id="L_F_F_0" transform="translate(-8.9, -12)"><foreignObject width="17.8" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>‹ ›</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(1097.6, 644)"><g class="label" data-id="L_P_VN_0" transform="translate(-11.7, -12)"><foreignObject width="23.4" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>tap</p></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default" id="note-diagram-2-flowchart-V-0" data-look="neo" transform="translate(784.0, 60)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Hold a verse<br>(or tap it with the note tool)</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-2-flowchart-M-1" data-look="neo" transform="translate(784.0, 184)"><rect class="basic label-container" style="" x="-106" y="-36" width="212" height="72"></rect><g class="label" style="" transform="translate(-90, -24)"><rect></rect><foreignObject width="180" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Verse menu: Play · Note · Share · Copy …</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-2-flowchart-S-3" data-look="neo" transform="translate(784.0, 372)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Add to a note<br>three suggestions · More notes · New note</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-2-flowchart-A-5" data-look="neo" transform="translate(658.0, 632)"><rect class="basic label-container" style="" x="-106" y="-36" width="212" height="72"></rect><g class="label" style="" transform="translate(-90, -24)"><rect></rect><foreignObject width="180" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Verse added; one line says so, with Undo</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-2-flowchart-N-7" data-look="neo" transform="translate(910.0, 644)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Pick a scope: this page · this hizb · this juz · this surah · whole Qur'an</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-2-flowchart-W-9" data-look="neo" transform="translate(673.8, 768)"><rect class="basic label-container" style="" x="-106" y="-36" width="212" height="72"></rect><g class="label" style="" transform="translate(-90, -24)"><rect></rect><foreignObject width="180" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Type the note; the verse is already in it</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-2-flowchart-L-10" data-look="neo" transform="translate(253.8, 384)"><rect class="basic label-container" style="" x="-106" y="-36" width="212" height="72"></rect><g class="label" style="" transform="translate(-90, -24)"><rect></rect><foreignObject width="180" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Hold the juz, surah or page label on the page</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-2-flowchart-LM-11" data-look="neo" transform="translate(253.8, 508)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Its menu: Notes in this juz · New note for this juz</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-2-flowchart-NL-15" data-look="neo" transform="translate(157.6, 764)"><rect class="basic label-container" style="" x="-76" y="-24" width="152" height="48"></rect><g class="label" style="" transform="translate(-60, -12)"><rect></rect><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center; width: 120px;"><span class="nodeLabel"><p>List of notes</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-2-flowchart-B-16" data-look="neo" transform="translate(245.3, 668)"><rect class="basic label-container" style="" x="-77.8" y="-24" width="155.6" height="48"></rect><g class="label" style="" transform="translate(-61.8, -12)"><rect></rect><foreignObject width="123.6" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>Page map: Notes</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-2-flowchart-NV-19" data-look="neo" transform="translate(598.8, 892)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>One note: its words and its verses in mus'haf order</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-2-flowchart-F-21" data-look="neo" transform="translate(598.8, 1092)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Go to its page; a small bar: note name · 2 of 7 · ‹ ›</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-2-flowchart-P-24" data-look="neo" transform="translate(1097.9, 520)"><rect class="basic label-container" style="" x="-106" y="-36" width="212" height="72"></rect><g class="label" style="" transform="translate(-90, -24)"><rect></rect><foreignObject width="180" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Pins and verse markers on the page</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-2-flowchart-VN-25" data-look="neo" transform="translate(1097.9, 768)"><rect class="basic label-container" style="" x="-81.6" y="-24" width="163.3" height="48"></rect><g class="label" style="" transform="translate(-65.6, -12)"><rect></rect><foreignObject width="131.3" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>This verse's notes</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="note-diagram-2-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="note-diagram-2-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="note-diagram-2-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<p><strong>1 · Adding a verse to a note</strong> (the sheet the verse menu&#39;s &quot;Note&quot; opens; on a computer it
+stands beside the verse, on a phone it rises from the bottom).</p>
+<pre><code>┌──────────────────────────────────────┐
+│ Al-Baqarah 40 — add to a note        │
+│                                      │
+│  Juz 1 — weak spots        juz 1   › │
+│  Look-alikes               whole   › │
+│  Bani Isra&#39;il passages  Al-Baqarah › │
+│  More notes… (1)                     │
+│ ──────────────────────────────────── │
+│  + New note                          │
+│  Already in: none                    │
+└──────────────────────────────────────┘
+</code></pre>
+<p><strong>2 · A new note: picking its scope.</strong> Each choice names how many verses it covers, worked
+out from the verse in hand, so the reader sees what they are committing to.</p>
+<pre><code>┌──────────────────────────────────────┐
+│ New note on Al-Baqarah 40            │
+│ What is this note about?             │
+│  ○ This page (7)          11 verses  │
+│  ○ This hizb (1)          81 verses  │
+│  ● This juz (1)          148 verses  │
+│  ○ This surah (Al-Baqarah) 286 verses│
+│  ○ The whole Qur&#39;an                  │
+│ ┌──────────────────────────────────┐ │
+│ │ Juz 1 — weak spots               │ │
+│ └──────────────────────────────────┘ │
+│                     Cancel   Create  │
+└──────────────────────────────────────┘
+</code></pre>
+<p><strong>3 · One note, and stepping through it.</strong></p>
+<pre><code>┌──────────────────────────────────────┐        on the page, while following:
+│ Juz 1 — weak spots          juz 1  ⋯ │        ┌────────────────────────────┐
+│ Watch the madd before the pause in   │        │ Juz 1 — weak spots  2 of 3 │
+│ each of these.                       │        │        ‹      ›      ✕     │
+│ ──────────────────────────────────── │        └────────────────────────────┘
+│  2:40   page 7                     › │
+│  2:58   page 9                     › │
+│  2:124  page 19                    › │
+└──────────────────────────────────────┘
+</code></pre>
+<p><strong>4 · A verse&#39;s notes on the page.</strong> A pinned spot keeps its pin. A verse that is in a note
+without a spot shows one small marker by its verse number, with a count when it is in more
+than one note (question 6). Tapping either lists that verse&#39;s notes.</p>
+<details>
+<summary>How it plugs into the long-press menus and the note tool</summary>
+
+<ul>
+<li><strong>The verse menu (plan item 25).</strong> &quot;Note&quot; opens sheet 1 for that verse. On a phone this is
+the quickest way in, quicker than picking the note tool and tapping a word.</li>
+<li><strong>The labels on the page (items 26 and 27).</strong> Holding the juz label offers &quot;Notes in this
+juz&quot; (the list, filtered to notes whose scope is juz N or lies inside it) and &quot;New note for
+this juz&quot; (sheet 2 with juz N chosen and no verse yet). The surah name and the page number
+do the same for their surah and page. This is also the answer the pin decision left open:
+a note <em>about</em> a juz is reached from the juz&#39;s own label, not from a marker squeezed onto
+the text.</li>
+<li><strong>The note tool (N).</strong> Still pins to the exact word or sign. What the box offers is
+question 4: the recommended answer keeps today&#39;s one tap for a new note and puts the
+suggestions in the box as one-tap choices.</li>
+<li><strong>Following a note</strong> reuses the idea of the trail of visited verses: a small bar names the
+note and where you are in it; Escape or ✕ leaves it. It does not record a revision look,
+for the same reason a hop does not: the app moved you.</li>
+</ul>
+</details>
+
+<h2>What needs the owner&#39;s call?</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+<th>Recommended</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>What scope does each of today&#39;s notes get when it moves across?</td>
+<td>The page it is pinned on</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Which scopes can a note have?</td>
+<td>Surah, juz, hizb, page, and the whole Qur&#39;an</td>
+</tr>
+<tr>
+<td>3</td>
+<td>When several notes could take a verse, which comes first?</td>
+<td>The one used most recently</td>
+</tr>
+<tr>
+<td>4</td>
+<td>When the note tool taps a word, does it start a new note or offer existing ones?</td>
+<td>A new note at once, with the suggestions in its box</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Does each verse in a note get its own line of text?</td>
+<td>Not in the first build</td>
+</tr>
+<tr>
+<td>6</td>
+<td>How does the page show that a verse is in a note?</td>
+<td>A small marker by the verse number, with a count</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Which scope is ready-picked when making a new note?</td>
+<td>The kind you picked last time; the surah the first time</td>
+</tr>
+</tbody></table></div>
+<p><strong>Answered by the owner, 2026-09-30:</strong> 1 (the page it is pinned on), 2 (the four plus the
+whole Qur&#39;an) and 5 (one text per note, for now), each as recommended; the reasons are in
+the decision record. 3 and 7 are being built as recommended,
+since they are easy to change.</p>
+<p>Questions 4 and 6 are about how something feels in the hand, so each option was built on the
+real app on a phone and recorded: <strong><a href="scoped-notes-feel.html">how adding a verse to a note should feel, and how the page
+shows it</a></strong> has the clips and what building them taught us. <strong>Answered by
+the owner, 2026-10-02:</strong> 4 is C and 6 is A, each as recommended.</p>
+<h3>1 · What scope does each of today&#39;s notes get when it moves across?</h3>
+<blockquote>
+<p><strong>For a hafiz:</strong> decides whether an old note shows up as a suggestion while revising
+nearby. Too narrow and it is never offered; too wide and every old note crowds the list.</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Pros</th>
+<th>Cons</th>
+<th>Implications</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A · The page it is pinned on</strong> <em>(recommended)</em></td>
+<td>Matches where the reader wrote it; offered only when they add a verse on that page, so old notes do not crowd the list</td>
+<td>A note that was really about a whole surah is under-scoped until widened</td>
+<td>Widening is one step, so the cost of being wrong is one tap</td>
+</tr>
+<tr>
+<td><strong>B · Its surah</strong></td>
+<td>Old notes stay available while working through the surah</td>
+<td>Long surahs (Al-Baqarah, 48 pages) put every old note in every list</td>
+<td>The suggestion list fills with migrated notes for weeks</td>
+</tr>
+<tr>
+<td><strong>C · The whole Qur&#39;an</strong></td>
+<td>Never blocks adding anything</td>
+<td>Every old note is offered on every verse; the scope means nothing for them</td>
+<td>Makes the list depend entirely on recency</td>
+</tr>
+<tr>
+<td><strong>D · Ask on first open</strong></td>
+<td>The reader decides</td>
+<td>A question about plumbing on a day they came to revise</td>
+<td>Needs a one-off screen nobody sees twice</td>
+</tr>
+</tbody></table></div>
+<p>Recommended A: the narrowest true answer, and widening is cheap.</p>
+<h3>2 · Which scopes can a note have?</h3>
+<blockquote>
+<p><strong>For a hafiz:</strong> look-alike verses, the hafiz&#39;s biggest source of slips, almost always sit
+in different surahs. Without a whole-Qur&#39;an scope they cannot share a note.</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Pros</th>
+<th>Cons</th>
+<th>Implications</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A · Surah, juz, hizb, page</strong> (the four named)</td>
+<td>Exactly what was asked; every note is tied to a part of the book</td>
+<td>No note can hold look-alikes across surahs</td>
+<td>A look-alike list would need a separate feature</td>
+</tr>
+<tr>
+<td><strong>B · The four, plus the whole Qur&#39;an</strong> <em>(recommended)</em></td>
+<td>Covers look-alikes and topic lists; one more choice on the picker</td>
+<td>A whole-Qur&#39;an note is offered on every verse when recently used</td>
+<td>The suggestion rule has to cope with it (it does: recency first, three at most)</td>
+</tr>
+<tr>
+<td><strong>C · B, plus a quarter-hizb and a run of verses you pick</strong></td>
+<td>Finest control; a quarter-hizb is a common daily revision unit</td>
+<td>A bigger picker; a run of verses needs a from-to chooser</td>
+<td>Quarter boundaries exist in the vendored source data but not yet in the app&#39;s tables; another table and its check to add</td>
+</tr>
+</tbody></table></div>
+<p>Recommended B now; C&#39;s quarter-hizb is cheap to add later if revision by quarters is how the
+owner works.</p>
+<h3>3 · When several notes could take a verse, which comes first?</h3>
+<blockquote>
+<p><strong>For a hafiz:</strong> mid-revision the right note should be one tap away without reading a
+list. Getting this wrong costs a scroll on every verse added.</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Pros</th>
+<th>Cons</th>
+<th>Implications</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A · Most recently used</strong> <em>(recommended)</em></td>
+<td>The note you are working on stays on top through a whole session</td>
+<td>A busy whole-Qur&#39;an note can sit above a closer one</td>
+<td>Simple to explain: &quot;the one you used last&quot;</td>
+</tr>
+<tr>
+<td><strong>B · Narrowest scope</strong></td>
+<td>The most specific note always leads</td>
+<td>A stale page note from last year beats today&#39;s juz note</td>
+<td>Recency stops mattering, against what was asked</td>
+</tr>
+<tr>
+<td><strong>C · Used in the last 7 days first, narrowest among those; then the rest by recency</strong></td>
+<td>Balances both</td>
+<td>Harder to predict; the order changes on its own as days pass</td>
+<td>A time window to tune</td>
+</tr>
+<tr>
+<td><strong>D · Same kind of scope as your last note first, then recency</strong></td>
+<td>Keeps a reader working &quot;by juz&quot; in juz notes</td>
+<td>Surprising when switching tasks</td>
+<td>Needs to remember the last scope kind</td>
+</tr>
+</tbody></table></div>
+<p>Recommended A, with the narrower scope breaking ties.</p>
+<h3>4 · When the note tool taps a word, does it start a new note or offer existing ones?</h3>
+<blockquote>
+<p><strong>For a hafiz:</strong> this is the fastest path to recording a weak spot. Every extra tap here is
+paid on every slip.</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Pros</th>
+<th>Cons</th>
+<th>Implications</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A · A new note at once, as today</strong></td>
+<td>Fastest for a new thought; nothing changes</td>
+<td>Adding to an existing note means making one, then moving it</td>
+<td>Suggestions only live in the verse menu</td>
+</tr>
+<tr>
+<td><strong>B · Offer the notes first, then type</strong></td>
+<td>Adding to an existing note is natural</td>
+<td>One more tap for every new note</td>
+<td>The tool feels slower than today</td>
+</tr>
+<tr>
+<td><strong>C · A new note at once, its box showing the suggestions as one-tap choices</strong> <em>(recommended)</em></td>
+<td>Today&#39;s one tap is kept; adding to a note is one more tap, not a detour</td>
+<td>A busier box</td>
+<td>The box needs room for three choices without hiding the text field</td>
+</tr>
+<tr>
+<td><strong>D · &quot;Keep adding&quot; mode: pins go to the last note used until you stop</strong></td>
+<td>Quickest for a run of slips in one sitting</td>
+<td>A pin can land in the wrong note without the reader noticing</td>
+<td>Needs a visible &quot;adding to …&quot; state on the bar</td>
+</tr>
+</tbody></table></div>
+<p><strong>Decided C</strong> (owner, 2026-10-02; the record). All four were built and recorded: <a href="scoped-notes-feel.html#question-1-when-you-tap-a-verse-with-the-note-tool-what-opens--4-options">the clips</a>.</p>
+<h3>5 · Does each verse in a note get its own line of text?</h3>
+<blockquote>
+<p><strong>For a hafiz:</strong> a look-alike note is most useful when it says, verse by verse, which word
+differs. One body of text can say that too, just less neatly.</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Pros</th>
+<th>Cons</th>
+<th>Implications</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A · One text per note</strong> <em>(recommended for the first build)</em></td>
+<td>Simplest; today&#39;s pins move across as they are</td>
+<td>&quot;This one says X&quot; has to name the verse in the text</td>
+<td>Can grow into B later without moving anything</td>
+</tr>
+<tr>
+<td><strong>B · One text per note, plus an optional line per verse</strong></td>
+<td>Look-alike notes read clearly; each pin can carry its own words</td>
+<td>Two places to type; a heavier note view</td>
+<td>The file shape gains a field per verse</td>
+</tr>
+<tr>
+<td><strong>C · A line per verse only, no note-wide text</strong></td>
+<td>Each verse speaks for itself</td>
+<td>Loses the note&#39;s own heading and summary</td>
+<td>Today&#39;s text has to go somewhere; it would land on the one verse</td>
+</tr>
+</tbody></table></div>
+<p>Recommended A now, B as soon as the first look-alike note is written and feels cramped.</p>
+<h3>6 · How does the page show that a verse is in a note?</h3>
+<blockquote>
+<p><strong>For a hafiz:</strong> markers on the page are a reminder &quot;you slipped here before&quot;. Too loud,
+and they distract from recitation; too quiet, and the reminder is lost.</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Pros</th>
+<th>Cons</th>
+<th>Implications</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A · A small marker by the verse number, with a count</strong> <em>(recommended)</em></td>
+<td>One place per verse however many notes; does not cover the words</td>
+<td>The verse number is at the end of the verse, away from the start of the line</td>
+<td>Needs a size that reads at phone size and does not hide the number</td>
+</tr>
+<tr>
+<td><strong>B · A mark in the margin beside the verse&#39;s first line</strong></td>
+<td>Seen as the eye reaches the verse</td>
+<td>Crowds the margin where the page bar and turn strip sit</td>
+<td>Clashes with the page-turn strip on the outer edge</td>
+</tr>
+<tr>
+<td><strong>C · Nothing on the page; only in the verse&#39;s menu</strong></td>
+<td>The cleanest page</td>
+<td>The reminder is gone unless you hold the verse</td>
+<td>The page no longer tells you anything about your notes</td>
+</tr>
+<tr>
+<td><strong>D · A faint wash over the verse</strong></td>
+<td>Unmissable</td>
+<td>Competes with the highlighter and look-alike colours</td>
+<td>Takes a colour the page may need for something else</td>
+</tr>
+</tbody></table></div>
+<p><strong>Decided A</strong> (owner, 2026-10-02; the record). All four were drawn on page 7 at phone size: <a href="scoped-notes-feel.html#question-2-how-does-the-page-show-that-a-verse-is-in-a-note--4-options">the pictures</a>.</p>
+<h3>7 · Which scope is ready-picked when making a new note?</h3>
+<blockquote>
+<p><strong>For a hafiz:</strong> barely matters; one tap either way. Decide quickly.</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Pros</th>
+<th>Cons</th>
+<th>Implications</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A · Always the surah</strong></td>
+<td>Predictable</td>
+<td>Wrong for a reader who works by juz</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>B · Always the page</strong></td>
+<td>The narrowest, safe default</td>
+<td>Most notes are about more than a page</td>
+<td>Many notes widened by hand</td>
+</tr>
+<tr>
+<td><strong>C · The kind you picked last time; the surah the first time</strong> <em>(recommended)</em></td>
+<td>Learns how you work in one go</td>
+<td>Slightly less predictable</td>
+<td>Remembers one small setting on the device</td>
+</tr>
+<tr>
+<td><strong>D · Nothing picked; you must choose</strong></td>
+<td>Deliberate</td>
+<td>One more tap every time</td>
+<td>—</td>
+</tr>
+</tbody></table></div>
+<p>Recommended C.</p>
+<h2>What else was considered, and why is it not here?</h2>
+<ul>
+<li><strong>Tags instead of notes</strong> (label a verse &quot;madd&quot;, &quot;look-alike&quot;). Tags group verses but hold
+no text; the request is for notes that hold words <em>and</em> verses. A note&#39;s scope plus its
+first line covers most of what a tag would.</li>
+<li><strong>Folders of notes.</strong> A second level of grouping before there are enough notes to need one.</li>
+<li><strong>A note made automatically from the app&#39;s own look-alike list</strong> (offer &quot;make a note of
+2:58 and its look-alikes&quot;). Valuable, and a natural next step once whole-Qur&#39;an notes
+exist; a feature of its own.</li>
+<li><strong>Sharing a note with a teacher.</strong> The decided way out is the saved file and an email;
+sending one note on its own is a separate question.</li>
+<li><strong>Putting marked mistakes into notes.</strong> A slip is a fact about one word, counted on the
+calendar; folding it into a gathering note would blur both. A later &quot;add this slip to a
+note&quot; action can link them without merging them.</li>
+</ul>
+<h2>What would change the answer?</h2>
+<ul>
+<li><strong>The owner revising by quarter-hizb</strong> would bring the quarter scope (question 2, C)
+forward.</li>
+<li><strong>A look-alike note feeling cramped</strong> in one body of text would bring per-verse lines
+(question 5, B) forward.</li>
+<li><strong>Suggestions turning out to be wrong more often than right</strong> in real use would point at
+question 3&#39;s C or D.</li>
+<li><strong>A second print</strong> with its own page numbers would mean a page-scoped note cannot move
+between prints; the other scopes can.</li>
+<li><strong>Sign-in and cloud copies</strong> arriving would need merge rules for two devices editing one
+note&#39;s verse list, not only its text.</li>
+</ul>
+<h2>What is this not settling?</h2>
+<ul>
+<li>How the long-press verse menu itself looks, or what else is in it (plan item 25).</li>
+<li>Where the surah name, juz and page number sit on the page (plan item 26).</li>
+<li>The look of the note list in the page map, beyond &quot;most recently used first&quot;.</li>
+<li>Two pins on two different words of the same verse <em>in one note</em> (this design allows one
+entry per verse; two pins on one verse stay two notes, as today).</li>
+<li>Searching notes by their text.</li>
+<li>Anything about The Study Quran&#39;s commentary; these are the reader&#39;s own notes only.</li>
+</ul>
+<h2>How will we know it works?</h2>
+<p>Every test below is written before the code it checks, and watched failing for the right
+reason first.</p>
+<details open>
+<summary>Rule tests (no browser)</summary>
+
+<ul>
+<li><strong>What a scope holds, at its edges:</strong> juz 2 starts at 2:142, so 2:141 is out and 2:142 is
+in; hizb 2 starts at 2:75; page 7 holds 2:38 to 2:48 by the print&#39;s table; a surah holds
+only its own verses; the whole Qur&#39;an holds all 6,236. A verse number past the end of its
+surah is held by nothing.</li>
+<li><strong>How big each scope is:</strong> page 7 is 11, hizb 1 is 81, juz 1 is 148, Al-Baqarah 286,
+whole 6,236.</li>
+<li><strong>Adding a verse:</strong> refused outside the scope; refused twice; kept in mus&#39;haf order
+whatever order it was added in; marks the note used.</li>
+<li><strong>Removing a verse:</strong> the note stays when it is the last.</li>
+<li><strong>Changing scope:</strong> widening always works; narrowing returns the verses that would fall
+out and changes nothing.</li>
+<li><strong>Suggestions:</strong> order by last used; the tie rules in order (smaller scope, newer, id);
+three at most; never a note already holding the verse; never a note whose scope misses it;
+never a mistake; nothing when no note fits.</li>
+<li><strong>Moving today&#39;s notes across:</strong> each comment, question and developer note becomes a note
+of one verse with the same id, text, kind, times and spot; a pin with no word keeps no
+word; mistakes untouched; running it twice adds nothing.</li>
+<li><strong>The saved file:</strong> a version-2 file round-trips; a version-1 file loads and moves across;
+merging never deletes and keeps the copy changed last; a verse outside its scope loads and
+is marked, not dropped; a broken note refuses the file as today.</li>
+</ul>
+</details>
+
+<details open>
+<summary>Browser tests (Playwright)</summary>
+
+<ul>
+<li><strong>Today&#39;s notes survive the upgrade.</strong> Seed the device&#39;s store with two pinned notes and a
+marked mistake as the current app writes them; open the app: both pins are on page 7, the
+note list shows two notes of one verse each, the mistake is still red, and a reload changes
+nothing.</li>
+<li><strong>Adding to a suggested note from the note tool.</strong> Pin and write a note on 2:39; pin on
+2:40: its box offers the first note; take it: that note now holds 2:39 and 2:40; reload;
+still so.</li>
+<li><strong>The scope limits what is offered.</strong> Make a juz 1 note; go to page 22 (juz 2), pin on a
+verse: the juz 1 note is not offered.</li>
+<li><strong>Stepping through a note.</strong> Open a note of three verses on three pages; tap the first;
+the bar says 1 of 3; › turns to the next page and selects the next verse; Escape leaves.</li>
+<li><strong>A verse&#39;s notes from the page.</strong> A verse in two notes shows one marker with 2; tapping
+it lists both by name.</li>
+<li><strong>Save and load.</strong> Save the file, clear the device&#39;s store, load the file: every note and
+every verse is back.</li>
+<li><strong>Phone.</strong> On the phone project, hold a verse, choose Note, add to the suggested note
+(lands with the verse menu, plan item 25).</li>
+<li><strong>Spoken names.</strong> The sheet is a dialog named for the verse; each suggestion is a button
+named with the note&#39;s title and scope.</li>
+</ul>
+</details>
+
+<h2>In what order do we build it?</h2>
+<figure class="diagram"><svg id="note-diagram-3" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 1329.4px;" viewBox="4 4 1329.4 200" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#note-diagram-3{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#note-diagram-3 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#note-diagram-3 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#note-diagram-3 .error-icon{fill:#552222;}#note-diagram-3 .error-text{fill:#552222;stroke:#552222;}#note-diagram-3 .edge-thickness-normal{stroke-width:1px;}#note-diagram-3 .edge-thickness-thick{stroke-width:3.5px;}#note-diagram-3 .edge-pattern-solid{stroke-dasharray:0;}#note-diagram-3 .edge-thickness-invisible{stroke-width:0;fill:none;}#note-diagram-3 .edge-pattern-dashed{stroke-dasharray:3;}#note-diagram-3 .edge-pattern-dotted{stroke-dasharray:2;}#note-diagram-3 .marker{fill:#666;stroke:#666;}#note-diagram-3 .marker.cross{stroke:#666;}#note-diagram-3 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#note-diagram-3 p{margin:0;}#note-diagram-3 .label{font-family:ui-sans-serif,system-ui,sans-serif;color:#000000;}#note-diagram-3 .cluster-label text{fill:#333;}#note-diagram-3 .cluster-label span{color:#333;}#note-diagram-3 .cluster-label span p{background-color:transparent;}#note-diagram-3 .label text,#note-diagram-3 span{fill:#000000;color:#000000;}#note-diagram-3 .node rect,#note-diagram-3 .node circle,#note-diagram-3 .node ellipse,#note-diagram-3 .node polygon,#note-diagram-3 .node path{fill:#eee;stroke:#999;stroke-width:1px;}#note-diagram-3 .rough-node .label text,#note-diagram-3 .node .label text,#note-diagram-3 .image-shape .label,#note-diagram-3 .icon-shape .label{text-anchor:middle;}#note-diagram-3 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#note-diagram-3 .rough-node .label,#note-diagram-3 .node .label,#note-diagram-3 .image-shape .label,#note-diagram-3 .icon-shape .label{text-align:center;}#note-diagram-3 .node.clickable{cursor:pointer;}#note-diagram-3 .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}#note-diagram-3 .arrowheadPath{fill:#333333;}#note-diagram-3 .edgePaths .path{stroke:#666;stroke-width:1px;}#note-diagram-3 .flowchart-link{stroke:#666;fill:none;}#note-diagram-3 .edgeLabel{background-color:white;text-align:center;}#note-diagram-3 .edgeLabel p{background-color:white;}#note-diagram-3 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-3 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#note-diagram-3 .cluster rect{fill:hsl(0, 0%, 98.9%);stroke:#707070;stroke-width:1px;}#note-diagram-3 .cluster text{fill:#333;}#note-diagram-3 .cluster span{color:#333;}#note-diagram-3 .node .collapsed-indicator{fill:#707070;stroke:none;opacity:0.6;}#note-diagram-3 .node .collapsed-separator{stroke:#707070;stroke-width:0.7px;}#note-diagram-3 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#note-diagram-3 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#note-diagram-3 rect.text{fill:none;stroke-width:0;}#note-diagram-3 .icon-shape,#note-diagram-3 .image-shape{background-color:white;text-align:center;}#note-diagram-3 .icon-shape p,#note-diagram-3 .image-shape p{background-color:white;padding:2px;}#note-diagram-3 .icon-shape .label rect,#note-diagram-3 .image-shape .label rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-3 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.1em;}#note-diagram-3 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#note-diagram-3 .node .neo-node{stroke:#999;}#note-diagram-3 [data-look="neo"].node rect,#note-diagram-3 [data-look="neo"].cluster rect,#note-diagram-3 [data-look="neo"].node polygon{stroke:url(#note-diagram-3-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-3 [data-look="neo"].swimlane.cluster rect{filter:none;}#note-diagram-3 [data-look="neo"].node path{stroke:url(#note-diagram-3-gradient);stroke-width:1px;}#note-diagram-3 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-3 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#note-diagram-3 [data-look="neo"].node circle{stroke:url(#note-diagram-3-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-3 [data-look="neo"].node circle .state-start{fill:#000000;}#note-diagram-3 [data-look="neo"].icon-shape .icon{fill:url(#note-diagram-3-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-3 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#note-diagram-3-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-3 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}</style><g><marker id="note-diagram-3_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-3_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-3_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-3_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="note-diagram-3_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-3_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-3_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.2" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-3_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-3_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-3_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-3_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="note-diagram-3_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M164,104L200,104" id="note-diagram-3-L_S1_S2_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_S1_S2_0" data-points="W3sieCI6MTY0LCJ5IjoxMDR9LHsieCI6MjA0LCJ5IjoxMDR9XQ==" data-look="neo" marker-end="url(#note-diagram-3_flowchart-v2-pointEnd-margin)"></path><path d="M399.4,104L435.4,104" id="note-diagram-3-L_S2_S3_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_S2_S3_0" data-points="W3sieCI6Mzk5LjQ2ODc1LCJ5IjoxMDR9LHsieCI6NDM5LjQ2ODc1LCJ5IjoxMDR9XQ==" data-look="neo" marker-end="url(#note-diagram-3_flowchart-v2-pointEnd-margin)"></path><path d="M606.0,104L642.0,104" id="note-diagram-3-L_S3_S4_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_S3_S4_0" data-points="W3sieCI6NjA2LjA3ODEyNSwieSI6MTA0fSx7IngiOjY0Ni4wNzgxMjUsInkiOjEwNH1d" data-look="neo" marker-end="url(#note-diagram-3_flowchart-v2-pointEnd-margin)"></path><path d="M842.9,95.3L855.8,95.3Q862.9,95.3 862.9,88.2L862.9,55.0Q862.9,48 870.0,48L907.7,48" id="note-diagram-3-L_S4_S5_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 102.8 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_S4_S5_0" data-points="W3sieCI6ODQyLjk1MzEyNSwieSI6OTUuMzMzMzMzMzMzMzMzMzR9LHsieCI6ODYyLjk1MzEyNSwieSI6OTUuMzMzMzMzMzMzMzMzMzR9LHsieCI6ODYyLjk1MzEyNSwieSI6NDh9LHsieCI6OTExLjc4OTA2MjUsInkiOjQ4fV0=" data-look="neo" marker-end="url(#note-diagram-3_flowchart-v2-pointEnd-margin)"></path><path d="M1063.7,48L1128.6,48" id="note-diagram-3-L_S5_S6_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 60.8 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_S5_S6_0" data-points="W3sieCI6MTA2My43ODkwNjI1LCJ5Ijo0OH0seyJ4IjoxMTMyLjYyNSwieSI6NDh9XQ==" data-look="neo" marker-end="url(#note-diagram-3_flowchart-v2-pointEnd-margin)"></path><path d="M842.9,112.6L855.8,112.6Q862.9,112.6 862.9,119.7L862.9,152.9Q862.9,160 870.0,160L878.9,160" id="note-diagram-3-L_S4_S7_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 74.0 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_S4_S7_0" data-points="W3sieCI6ODQyLjk1MzEyNSwieSI6MTEyLjY2NjY2NjY2NjY2NjY3fSx7IngiOjg2Mi45NTMxMjUsInkiOjExMi42NjY2NjY2NjY2NjY2N30seyJ4Ijo4NjIuOTUzMTI1LCJ5IjoxNjB9LHsieCI6ODgyLjk1MzEyNSwieSI6MTYwfV0=" data-look="neo" marker-end="url(#note-diagram-3_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"></g><g class="nodes"><g class="node default" id="note-diagram-3-flowchart-S1-0" data-look="neo" transform="translate(88, 104)"><rect class="basic label-container" style="" x="-76" y="-36" width="152" height="72"></rect><g class="label" style="" transform="translate(-60, -24)"><rect></rect><foreignObject width="120" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center; width: 120px;"><span class="nodeLabel"><p>1 · The rules<br>and their tests</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-3-flowchart-S2-1" data-look="neo" transform="translate(301.7, 104)"><rect class="basic label-container" style="" x="-97.7" y="-36" width="195.4" height="72"></rect><g class="label" style="" transform="translate(-81.7, -24)"><rect></rect><foreignObject width="163.4" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>2 · Move today's notes<br>across, file version 2</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-3-flowchart-S3-3" data-look="neo" transform="translate(522.7, 104)"><rect class="basic label-container" style="" x="-83.3" y="-36" width="166.6" height="72"></rect><g class="label" style="" transform="translate(-67.3, -24)"><rect></rect><foreignObject width="134.6" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>3 · Suggestions in<br>the note tool's box</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-3-flowchart-S4-5" data-look="neo" transform="translate(744.5, 104)"><rect class="basic label-container" style="" x="-98.4" y="-36" width="196.8" height="72"></rect><g class="label" style="" transform="translate(-82.4, -24)"><rect></rect><foreignObject width="164.8" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>4 · List of notes,<br>one note, step through</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-3-flowchart-S5-7" data-look="neo" transform="translate(987.7, 48)"><rect class="basic label-container" style="" x="-76" y="-36" width="152" height="72"></rect><g class="label" style="" transform="translate(-60, -24)"><rect></rect><foreignObject width="120" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center; width: 120px;"><span class="nodeLabel"><p>5 · 'Note' in the<br>verse menu</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-3-flowchart-S6-9" data-look="neo" transform="translate(1229.0, 48)"><rect class="basic label-container" style="" x="-96.4" y="-36" width="192.8" height="72"></rect><g class="label" style="" transform="translate(-80.4, -24)"><rect></rect><foreignObject width="160.8" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>6 · Notes from the juz,<br>surah and page labels</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-3-flowchart-S7-11" data-look="neo" transform="translate(987.7, 160)"><rect class="basic label-container" style="" x="-104.8" y="-36" width="209.6" height="72"></rect><g class="label" style="" transform="translate(-88.8, -24)"><rect></rect><foreignObject width="177.6" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>7 · Change scope;<br>per-verse lines if chosen</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="note-diagram-3-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="note-diagram-3-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="note-diagram-3-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<ol>
+<li><strong>The rules, pure, with their tests.</strong> Scopes, what each holds, adding and removing
+verses, the suggestion rule, the move-across, the file&#39;s new version. Nothing on screen
+changes. Ships alone.</li>
+<li><strong>Moving today&#39;s notes across and storing the new notes.</strong> The upgrade test above, written
+first. Pins look exactly as before; the old record is kept as a backup.</li>
+<li><strong>Suggestions in the note tool&#39;s box</strong> (question 4&#39;s answer). The first thing a reader
+sees change: pinning near an existing note offers it.</li>
+<li><strong>The list of notes, one note&#39;s view, and stepping through its verses.</strong> In the page map
+beside the bookmarks. This is where a note stops being invisible.</li>
+<li><strong>&quot;Note&quot; in the long-press verse menu.</strong> Lands with plan item 25; the phone&#39;s quick way
+in.</li>
+<li><strong>Notes from the juz, surah and page labels.</strong> Lands with plan items 26 and 27.</li>
+<li><strong>Changing a note&#39;s scope</strong>, and per-verse lines if question 5 goes that way.</li>
+</ol>
+<p>Steps 1 and 2 can start before any question is answered, using the recommended answers to
+questions 1 and 2. Step 3 waited on question 4 and is built. Step 4&#39;s list of notes and following one are built (2026-10-02): the list sits under the bookmarks in the page map, newest first, and following a note shows a dark bar of its own above the bottom line — floating over the page it covered the tools, so it takes a row instead. The dot by the verse number (question 6) is built too (2026-10-03): it sits on the upper shoulder of the number, in the gap after the verse&#39;s last word, and is left off a verse whose every note already pinned it, since the pin shows it. A tap lists the verse&#39;s notes under its line, or over it when there is no room below, so the list never covers the verse; on a two-page spread it opens beside the dot instead of across both pages. Step 6 is built (2026-10-03): holding the juz name, the surah name or the page number offers &quot;Notes (n)&quot; when any note is about that part, and &quot;New note&quot; always. The list counts a note about the part or about a smaller part inside it (a page note shows under its surah and its juz), and any note holding one of its verses. A new note starts with no verse and is kept only once something is typed; a note with no verse opens its words from a list rather than being followed, and Delete on it has an Undo. Step 5 is built (2026-10-03): &quot;Note&quot; in the menu a hold on a verse opens goes the same way a pin does, so it starts a new note at once and offers the notes the verse could join; a browser test on the computer and both phones holds it. Step 7 is built (2026-10-03): in a pinned note&#39;s box, the part the note is about is a button in the top line, and it lists every part that holds the note&#39;s first verse, narrowest first: its page, hizb, juz, surah, and the whole Qur&#39;an. A wider part applies at once, and the note is then offered to pins anywhere inside it. A narrower one that would leave a verse outside names that verse, says to take it out first, and changes nothing. A note with no verse (one started from a juz, surah or page label) has the same button (2026-10-03): with no verse to start from, it lists the parts around the page open now when that page lies inside the note&#39;s part, or else around where its part starts, and holding no verse it can be widened or narrowed freely. The parts are picked from a small drawing of their own (2026-10-03, the owner&#39;s ask): every part from one harakah, a word and an ayah up to the whole Qur&#39;an, in a fixed order, each with a letter that picks it (H harakah, W word, A ayah, P page, Z hizb, J juz, S surah, Q the whole Qur&#39;an); parts that do not apply are greyed. The drawing has six looks, kept side by side while they are tried and chosen in the about sheet under &quot;Picking what a note is about&quot;: <strong>Sideways</strong>, the default, is short lines in a row, the whole Qur&#39;an the longest on the left down to one harakah on the right (left to right in Arabic too, as asked), the letter showing in a line&#39;s middle when pointed at and its name under the row; <strong>Lines</strong> is the same lines stacked, narrowest on top; <strong>Pyramid</strong> names every part on its slice; <strong>Slim</strong> is a thin pyramid of letters; <strong>Steps</strong> is one row of bars rising from harakah to the whole Qur&#39;an; <strong>One line</strong> is the letters in a row with the current part spelled out. The box moves so all of it, Done too, stays in the window when the drawing opens. Per-verse lines wait on question 5, which stays with one body of text.</p>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tap and hold on a verse</title>
+<meta name="description" content="What should a tap on a verse do, and what should holding your finger on it do?">
+<!-- Built by scripts/build-design-note.mjs from design/verse-tap-and-hold.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; --hafiz: #fff3c4; --flow: #4b5563; --marks: #b4690e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.8rem; }
+a { color: var(--link); }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.callout + .callout, p + .callout, table + .callout { margin-top: 14px; }
+details.callout > summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
+.callout.important, .callout.warning { background: var(--hafiz); border-left-color: var(--marks); }
+img { max-width: 100%; height: auto; }
+pre { overflow-x: auto; max-width: 100%; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+thead:not(:has(th:not(:empty))) { display: none; }
+tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 560px !important; height: auto; }
+.diagram svg .flowchart-link.edge-pattern-solid { stroke: var(--flow) !important; stroke-dasharray: 8 5 !important; animation: note-flow 0.9s linear infinite; }
+.diagram svg .flowchart-link.edge-thickness-thick { stroke: var(--marks) !important; stroke-width: 3.5px !important; }
+.diagram svg .flowchart-link.edge-pattern-dotted { stroke-dasharray: 2 6 !important; stroke-linecap: round; animation: none; }
+@keyframes note-flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .diagram svg .flowchart-link { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>What should a tap on a verse do, and what should holding your finger on it do?</h1>
+<aside class="callout success"><p class="callout-title">Answered 2026-10-01: all three, as a setting</p>
+
+<p>The owner asked for this to be the reader&#39;s choice, in the info panel under <em>Tap and hold on a verse</em>, with <strong>C as the default</strong>. This note still recommends A; making A the default later is a one-line change. On a computer a click always opens the verse menu, and <strong>F</strong> switches full screen in every option.</p>
+<p>What was assumed while building, to correct if wrong: <strong>Mark</strong> paints the one verse as a highlight. <strong>Play to</strong> waits for the next verse you tap and recites from the held verse to that one. <strong>Copy</strong> puts the verse&#39;s name and a link on the clipboard, never its words. A hold is a finger kept still for about a third of a second.</p>
+</aside>
+
+<p><em>Asked 2026-09-30. Two features are waiting on this one answer: a menu that opens when you hold your finger on a verse, and full-screen reading, where a tap on the page hides the bars. Both want the plain tap, and today the tap already has a job. Pictures are from the real app on a phone; where an option adds something new, a short script added it to the live page for the picture.</em></p>
+<aside class="callout tip"><p class="callout-title">Recommended</p>
+
+<p><strong>A — holding a verse opens its menu, and a tap hides or shows the bars.</strong> The page becomes something you read, not something a stray tap paints orange, and on a smaller phone a tap gives you back the last four lines the bars cover today.</p>
+</aside>
+
+<p><strong>3 options</strong> are drawn below. <strong>1 thing surprised us</strong> while taking the pictures, and it changes the case for full-screen: see <em>What does hiding the bars actually give you?</em> below.</p>
+<p>To answer: leave a comment on this note, or tell Claude the letter.</p>
+<hr>
+<h2>A few words, defined once</h2>
+<ul>
+<li><strong>Verse</strong> — one ayah, with its number in the round marker at its end.</li>
+<li><strong>The bars</strong> — the strip at the top (the app&#39;s name, the page number, the tajweed switch) and the two strips at the bottom (the hint line and the page slider).</li>
+<li><strong>The verse menu</strong> — the tray that rises from the bottom when a verse is chosen: the verse&#39;s name, then Listen, Same roots, Share, Bookmark and On QUL. In the private demo it also has the commentary.</li>
+<li><strong>Hold</strong> — keep a finger on one spot for about a third of a second without moving it.</li>
+</ul>
+<h2>What changes for a hafiz?</h2>
+<aside class="callout important"><p class="callout-title">For a hafiz mid-revision</p>
+
+<p>Reciting from memory, you want the page and nothing else. Today a tap meant only to wake the screen or steady the phone <strong>chooses a verse and paints it orange</strong> — a hint you did not ask for, on the very page you are testing yourself on. With A a stray tap only hides the bars; nothing on the page changes colour unless you hold on purpose.</p>
+</aside>
+
+<h2>What does the app do today? — 3 things</h2>
+<ol>
+<li><strong>A tap on a verse</strong> chooses it, paints it, and opens the verse menu.</li>
+<li><strong>Hold, then drag</strong> paints a run of verses or words.</li>
+<li><strong>Hold and let go without moving</strong> does the same as a tap: the verse is painted and the menu opens. (An earlier draft of this note said a hold did nothing; recording it showed otherwise.)</li>
+</ol>
+<p><img src="verse-tap-and-hold/today-tap.png" alt="A tapped verse on a phone today: painted orange, the verse menu open at the bottom"></p>
+<p>The hint line at the bottom says <em>&quot;Tap an ayah on the page to select it&quot;</em>, so a new reader has already been taught the tap.</p>
+<h2>What does hiding the bars actually give you? — 2 phones</h2>
+<p>This is the part the pictures taught us, and no list of pros and cons would have:</p>
+<ul>
+<li><strong>On a tall phone (an iPhone 14 or 15)</strong> the page is as wide as the screen already, so hiding the bars does <strong>not</strong> make the letters any bigger. The page just sits in the middle with paper around it. What you gain is quiet: nothing on screen but the page.</li>
+<li><strong>On a shorter phone (an iPhone SE)</strong> the bars <strong>cover the last four lines of the page</strong> today; you have to scroll to read them. Hiding the bars shows the whole page at once.</li>
+</ul>
+<p><img src="verse-tap-and-hold/se-bars.png" alt="A shorter phone today: the last four lines of the page are under the bottom bars"></p>
+<details class="callout example"><summary>3 more pictures: the short phone with the bars hidden, and the tall phone both ways</summary>
+
+<p><strong>The shorter phone, bars hidden: the whole page fits</strong></p>
+<p><img src="verse-tap-and-hold/se-full.png" alt="The shorter phone with the bars hidden"></p>
+<p><strong>The tall phone today, bars showing</strong></p>
+<p><img src="verse-tap-and-hold/today-page.png" alt="The tall phone with the bars"></p>
+<p><strong>The tall phone, bars hidden: same size page, more paper around it</strong></p>
+<p><img src="verse-tap-and-hold/a-tap.png" alt="The tall phone with the bars hidden"></p>
+</details>
+
+<p>So full-screen is worth most to people on smaller phones, and to anyone who wants a bare page while reciting. It is not a way to make the text bigger on a big phone.</p>
+<h2>What are the options? — 3</h2>
+<p><strong>Watch the three play side by side first.</strong> The grey circle is a finger: a ripple is a tap, and a ring that fills is a hold. The numbered label at the top says what is happening.</p>
+<p><img src="verse-tap-and-hold/clips.gif" alt="The three options playing side by side, each under its letter: A's tap hides the bars, B and C open the menu"></p>
+<p>Each picture and clip is the real app on a phone, with the option&#39;s new parts added to the live page by a short script kept beside this note, so every one can be taken again. The menu pictures are cropped to the lower part of the screen so the buttons can be read.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th><strong>A</strong> <em>(recommended)</em></th>
+<th><strong>B</strong></th>
+<th><strong>C</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Tap a verse</strong></td>
+<td><img src="verse-tap-and-hold/a-tap.png" alt="A, tap: the bars are gone and nothing is painted|190"><br>The bars hide and nothing is painted. Tap again and they come back.</td>
+<td><img src="verse-tap-and-hold/menu-fuller.png" alt="B, tap: the verse menu with four more buttons|190"><br>The verse is painted and the menu opens, now with <strong>Play to, Mark, Note, Copy</strong>.</td>
+<td><img src="verse-tap-and-hold/c-tap.png" alt="C, tap: the verse menu as it is today|190"><br>Exactly as today.</td>
+</tr>
+<tr>
+<td><strong>Hold a verse</strong></td>
+<td><img src="verse-tap-and-hold/menu-fuller.png" alt="A, hold: the verse menu with four more buttons|190"><br>The menu opens, now with <strong>Play to, Mark, Note, Copy</strong>.</td>
+<td>The same menu as a tap.</td>
+<td><img src="verse-tap-and-hold/c-hold.png" alt="C, hold: a second, small menu beside the verse|190"><br>A second, small menu beside the verse.</td>
+</tr>
+<tr>
+<td><strong>Full screen</strong></td>
+<td>A tap, as above. No button needed.</td>
+<td><img src="verse-tap-and-hold/b-button.png" alt="B: a full-screen button in the bottom line|190"><br>A button. The top bar is already full on a phone, so it goes in the bottom line.</td>
+<td>The same button as B.</td>
+</tr>
+<tr>
+<td><strong>Getting the bars back</strong></td>
+<td>Another tap.</td>
+<td><img src="verse-tap-and-hold/b-full.png" alt="B, full screen: a small button left to bring the bars back|190"><br>A small button has to stay on the page.</td>
+<td>The same as B.</td>
+</tr>
+</tbody></table></div>
+<p><strong>The three menus, large enough to read:</strong></p>
+<p><img src="verse-tap-and-hold/menus.png" alt="The three menus side by side: the fuller menu (A's hold, B's tap), today's menu (C's tap), and C's second menu beside the verse"></p>
+<h3>A — Hold opens the verse menu; a tap hides or shows the bars <em>(recommended)</em></h3>
+<p>The verse menu you have today stays the one and only menu. It gains <strong>Play to</strong> (play from here to a verse you pick), <strong>Mark</strong>, <strong>Note</strong> and <strong>Copy</strong>. Holding and <em>dragging</em> still paints a run of verses, as it does now; the menu opens only if you let go without moving.</p>
+<p><img src="verse-tap-and-hold/clip-a.gif" alt="A: tap, the bars hide; tap, they return; hold a verse, the menu opens"></p>
+<details class="callout example"><summary>A, step by step: 4 stills</summary>
+
+<p><img src="verse-tap-and-hold/clip-a-strip.png" alt="A in four stills: the page, the bars hidden with nothing painted, the bars back, the menu"></p>
+</details>
+
+<h3>B — Keep the tap as it is; a hold opens the same menu; full-screen gets a button</h3>
+<p>Nothing anyone has learned changes. Full-screen needs its own button, and the pictures showed that the top bar has no room left on a phone (its six buttons already reach the right edge), so the button sits in the bottom line instead. Once the bars are gone, so is the button, so a second small button has to stay on the page to bring them back. That button sits over the page you are reciting from.</p>
+<p><img src="verse-tap-and-hold/clip-b.gif" alt="B: tap a verse, the menu opens; close it; tap the full-screen button, the bars go and a small button stays"></p>
+<details class="callout example"><summary>B, step by step: 4 stills</summary>
+
+<p><img src="verse-tap-and-hold/clip-b-strip.png" alt="B in four stills: the page with a full-screen button, the menu, the menu closed, full screen with a way back"></p>
+</details>
+
+<h3>C — A tap opens today&#39;s menu; a hold opens a second, separate menu</h3>
+<p>A quick tap for the everyday buttons, a hold for the rest. Full-screen still needs a button, as in B. The recording showed one thing the still did not: the small menu opens over the end of the verse you held, so it hides part of the verse it is about.</p>
+<p><img src="verse-tap-and-hold/clip-c.gif" alt="C: tap a verse, today's menu opens; close it; hold the verse, a second small menu opens beside it"></p>
+<details class="callout example"><summary>C, step by step: 4 stills</summary>
+
+<p><img src="verse-tap-and-hold/clip-c-strip.png" alt="C in four stills: the page, today's menu, the menu closed, the second menu"></p>
+</details>
+
+<h2>How do the three compare? — side by side</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th><strong>A</strong> hold = menu, tap = bars</th>
+<th><strong>B</strong> tap = menu, button = bars</th>
+<th><strong>C</strong> two menus</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>For a hafiz reciting</strong></td>
+<td>A stray tap never paints the page</td>
+<td>A stray tap still paints it</td>
+<td>A stray tap still paints it</td>
+</tr>
+<tr>
+<td><strong>Pros</strong></td>
+<td>One menu, one gesture each. The page is for reading. Short phones get their last four lines back with one tap. Matches the app you shared.</td>
+<td>Nothing to relearn. Smallest change.</td>
+<td>The everyday buttons stay one tap away.</td>
+</tr>
+<tr>
+<td><strong>Cons</strong></td>
+<td>Everyone who learned &quot;tap a verse&quot; must learn &quot;hold&quot;. A hold is harder to discover, so the hint line and first-run tips must teach it.</td>
+<td>Full-screen needs a button that disappears with the bars, then a second way back. A stray tap still paints.</td>
+<td>Two menus for one verse: you have to remember which holds what. The small menu covers part of the verse it is about. Full-screen still needs a button.</td>
+</tr>
+<tr>
+<td><strong>What it commits you to</strong></td>
+<td>Both features ship together. The hint line, the first-run tips and the tests that tap a verse are rewritten.</td>
+<td>Full-screen becomes a small extra; the hold menu adds little, since a tap already opens the same thing.</td>
+<td>Undoes the earlier choice of one verse menu, which would need reopening.</td>
+</tr>
+</tbody></table></div>
+<details class="callout note"><summary>What stays the same whichever you pick</summary>
+
+<ul>
+<li>A link to a verse still opens the app with that verse chosen.</li>
+<li>Holding and dragging still paints a run of verses or words.</li>
+<li>On a computer with a mouse, a click on a verse keeps opening the menu (a mouse has no natural &quot;hold&quot;), and full-screen there would be a key. This is an assumption; say if you want it otherwise.</li>
+<li><strong>Copy copies the verse&#39;s name and a link to it, not its words.</strong> The public app carries no Qur&#39;an text of its own, so it cannot hand you the words to paste. The private demo could copy the words too.</li>
+</ul>
+</details>
+
+<details class="callout note"><summary>What would change the answer</summary>
+
+<ul>
+<li>If you mostly tap a verse to <strong>listen</strong> to it, the tap already earns its place, and B costs you least.</li>
+<li>If reading on a <strong>small phone</strong> or reciting from a bare page matters most, A.</li>
+<li>Nobody outside this project was surveyed beyond the app you shared screenshots of, which does A. We did not look at other apps.</li>
+</ul>
+</details>
+
+<details class="callout note"><summary>What this is not settling</summary>
+
+<ul>
+<li>Where each new button sits in the menu, and its icon.</li>
+<li>What holding the page number, the surah name or the juz does (the next feature after this).</li>
+<li>How the page shows a verse that is already in a note.</li>
+</ul>
+</details>
+
+<h2>What happens next?</h2>
+<p>Once you pick, the two features are built together and the feel is tried on a real phone before it is final: how long a hold must be, whether the bars slide or fade, and whether a hold that turns into a drag ever opens the menu by mistake. Those are things only a thumb can judge.</p>
+<p><strong>To answer:</strong> comment on this note, or tell Claude &quot;A&quot;, &quot;B&quot; or &quot;C&quot;.</p>
+
+</main>
+</body>
+</html>

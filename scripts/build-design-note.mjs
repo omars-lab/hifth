@@ -41,7 +41,12 @@ let md = readFileSync(SRC, "utf8");
 // A link to another note points at that note's page, when it has one. The site serves
 // pages only, so a link to a note with no page keeps its words and loses the link.
 const noPage = new Set();
-md = md.replace(/\[([^\]\n]+)\]\(([\w./-]+)\.md(#[^)]*)?\)/g, (_, text, path, hash = "") => {
+// A line may end with a marker of its own from the notes app (" ^95t7gc"), there so that
+// another note can point at it. It is not for a reader of the page.
+md = md.replace(/ \^[a-z0-9]{6}$/gm, "");
+
+// A link's words may wrap onto the next line of the note (never across a blank line).
+md = md.replace(/\[((?:[^\]\n]|\n(?!\n))+)\]\(([\w./-]+)\.md(#[^)]*)?\)/g, (_, text, path, hash = "") => {
   if (existsSync(join(dirname(SRC), `${path}.html`))) return `[${text}](${path}.html${hash})`;
   noPage.add(`${path}.md`);
   return text;
