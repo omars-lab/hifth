@@ -48,9 +48,9 @@ flowchart TD
 
 | The map by page | The list of days |
 | --- | --- |
-| ![At a phone's width, the panel on its Map view with Page chosen: numbered squares for pages 1 to 132 are in view, eleven to a row, running right to left. Pages 2 to 21 are darkest, 22 to 41 lighter, later pages lighter again, and scattered pages are plain. Five squares carry a red dot and page 7 has a gold ring.](record-of-what-you-opened/map-phone.png) | ![At a phone's width, the panel on its Days view: a list with the newest day first. "Mar 20th, 2026 · 1 mistake marked", then "31 verses · 10 pages · Juz 1", then one red-edged button. Below it March 19th with three mistakes and three buttons, then "Mar 18th, 2026 · no mistake marked".](record-of-what-you-opened/days-phone.png) |
+| [![At a phone's width, the panel on its Map view with Page chosen: numbered squares for pages 1 to 132 are in view, eleven to a row, running right to left. Pages 2 to 21 are darkest, 22 to 41 lighter, later pages lighter again, and scattered pages are plain. Five squares carry a red dot and page 7 has a gold ring.](record-of-what-you-opened/map-phone.png)](record-of-what-you-opened/map-phone.png) | [![At a phone's width, the panel on its Days view: a list with the newest day first. "Mar 20th, 2026 · 1 mistake marked", then "31 verses · 10 pages · Juz 1", then one red-edged button. Below it March 19th with three mistakes and three buttons, then "Mar 18th, 2026 · no mistake marked".](record-of-what-you-opened/days-phone.png)](record-of-what-you-opened/days-phone.png) |
 
-*At a phone's width, in a test browser. Left: the map by page, 604 squares, of which the first 132 are in view. Right: the list of days, each with its counts written out.*
+*At a phone's width, in a test browser. Left: the map by page, 604 squares, of which the first 132 are in view. Right: the list of days, each with its counts written out. Press a picture to open it at full size.*
 
 ## What gets written down, and what does not?
 
@@ -198,7 +198,7 @@ The code's own note, the older design note, the code map and the by-hand check a
 
 ### Corrected the day this page was written
 
-- [The older note on this feature](revision-record.md) has a dated box listing ten lines that are out of date. It is left as written below the box, because it is the record of how the early choices were made.
+- [The older note on this feature](revision-record.md) has a dated box listing eleven lines that are out of date. It is left as written below the box, because it is the record of how the early choices were made.
 - The note on the calendar's looks said the panel opens from "the book icon". It opens from the page number.
 - Two notes said one button forgets this record: the note on the usage counts and the note on sharing between readers. Each now says none does yet.
 - The decision on where a reader's records live said there is no account, and did not list this record. It has a dated box.

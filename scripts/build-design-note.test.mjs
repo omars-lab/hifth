@@ -115,3 +115,27 @@ test("no page is wider than a phone's screen", async () => {
     await browser.close();
   }
 });
+
+// A table of five or six columns once shrank to fit a phone, so each cell held one word
+// to a line and the last column still ran off the edge (2026-12-22, the calendar's four
+// looks). A table that wide keeps columns a reader can read and scrolls inside its own box.
+test("a table of five or more columns keeps columns wide enough to read on a phone", async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    for (const file of built) {
+      await page.goto(pathToFileURL(join(DESIGN, file)).href);
+      const thin = await page.evaluate(() =>
+        [...globalThis.document.querySelectorAll("table")].flatMap((table, t) => {
+          const columns = table.querySelectorAll("thead th").length;
+          if (columns < 5) return [];
+          const each = Math.round(table.offsetWidth / columns);
+          return each >= 100 ? [] : [`table ${t + 1}: ${columns} columns of about ${each} px`];
+        }),
+      );
+      assert.deepEqual(thin, [], `${file}: ${thin.join("; ")}`);
+    }
+  } finally {
+    await browser.close();
+  }
+});
