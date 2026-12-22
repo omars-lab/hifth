@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The page and getting around</title>
+<meta name="description" content="How does a hafiz see the printed page in Hifth, and get to any of its 604 pages?">
+<!-- Built by scripts/build-design-note.mjs from design/the-page.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; --hafiz: #fff3c4; --flow: #4b5563; --marks: #b4690e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.8rem; }
+a { color: var(--link); }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.callout + .callout, p + .callout, table + .callout { margin-top: 14px; }
+details.callout > summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
+.callout.important, .callout.warning { background: var(--hafiz); border-left-color: var(--marks); }
+img { max-width: 100%; height: auto; }
+pre { overflow-x: auto; max-width: 100%; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+thead:not(:has(th:not(:empty))) { display: none; }
+tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 560px !important; height: auto; }
+.diagram svg .flowchart-link.edge-pattern-solid { stroke: var(--flow) !important; stroke-dasharray: 8 5 !important; animation: note-flow 0.9s linear infinite; }
+.diagram svg .flowchart-link.edge-thickness-thick { stroke: var(--marks) !important; stroke-width: 3.5px !important; }
+.diagram svg .flowchart-link.edge-pattern-dotted { stroke-dasharray: 2 6 !important; stroke-linecap: round; animation: none; }
+@keyframes note-flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .diagram svg .flowchart-link { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>How does a hafiz see the printed page in Hifth, and get to any of its 604 pages?</h1>
+<p><em>Written 2026-12-22. It is the fifth of the feature design pages the owner asked for on 2026-12-21 (<a href="feature-design-pages.html">the list</a>): pictures of the feature, what it does, what feeds it, a sample of the data, the checking it needs, and what is still open. It serves no goal of its own; it is here because every other feature sits on top of the page.</em></p>
+<p><em>This note is the record. Its page is <a href="the-page.html">the-page.html</a>, on the site at <a href="https://design.hifth.app/docs/design/the-page.html">https://design.hifth.app/docs/design/the-page.html</a>, rebuilt from this note by <code>scripts/build-design-note.mjs</code>. The pictures are taken by <code>scripts/shoot-the-page.mjs</code> from a copy of the website built the way the first App Store release is, in a test browser on a laptop: a computer window 1280 wide, a phone-sized screen and a tablet-sized screen. None is a picture of a real phone or iPad. The iPad and Mac apps carry a build of the same reader; what only a real device can show is under &quot;What must a person check?&quot;.</em></p>
+<aside class="callout tip"><p class="callout-title">Short version</p>
+
+<p><strong>The page on the screen is the page in the hand.</strong> Hifth shows the Madinah print page for page: 604 pages, the same lines in the same places. On a wide screen it opens like a book, two pages with a fold.</p>
+<p><strong>There are three ways to move, by how far.</strong> Turn to the next page. Drag the bar under the page to anywhere in the book. Or name a place in &quot;Go to&quot;.</p>
+<p><strong>It is shipped:</strong> in the website today and in the build for the first App Store release. It needs no account, and nothing is worked out on a server.</p>
+<p><strong>A page read once opens again with no connection.</strong> The last 32 pages read are kept on the device, and a reader can keep a whole juz for good.</p>
+<p><strong>What this page found:</strong> &quot;Go to&quot; takes no page number, though a decision record says it does. Two of the owner&#39;s picks were never written up as decisions. Four older records said the opposite of what the app does; each now carries a dated correction.</p>
+</aside>
+
+
+<figure class="diagram"><svg id="note-diagram-0" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 1250.5px;" viewBox="4.5 4 1250.5 336" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#note-diagram-0{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#note-diagram-0 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#note-diagram-0 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#note-diagram-0 .error-icon{fill:#552222;}#note-diagram-0 .error-text{fill:#552222;stroke:#552222;}#note-diagram-0 .edge-thickness-normal{stroke-width:1px;}#note-diagram-0 .edge-thickness-thick{stroke-width:3.5px;}#note-diagram-0 .edge-pattern-solid{stroke-dasharray:0;}#note-diagram-0 .edge-thickness-invisible{stroke-width:0;fill:none;}#note-diagram-0 .edge-pattern-dashed{stroke-dasharray:3;}#note-diagram-0 .edge-pattern-dotted{stroke-dasharray:2;}#note-diagram-0 .marker{fill:#666;stroke:#666;}#note-diagram-0 .marker.cross{stroke:#666;}#note-diagram-0 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#note-diagram-0 p{margin:0;}#note-diagram-0 .label{font-family:ui-sans-serif,system-ui,sans-serif;color:#000000;}#note-diagram-0 .cluster-label text{fill:#333;}#note-diagram-0 .cluster-label span{color:#333;}#note-diagram-0 .cluster-label span p{background-color:transparent;}#note-diagram-0 .label text,#note-diagram-0 span{fill:#000000;color:#000000;}#note-diagram-0 .node rect,#note-diagram-0 .node circle,#note-diagram-0 .node ellipse,#note-diagram-0 .node polygon,#note-diagram-0 .node path{fill:#eee;stroke:#999;stroke-width:1px;}#note-diagram-0 .rough-node .label text,#note-diagram-0 .node .label text,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-anchor:middle;}#note-diagram-0 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#note-diagram-0 .rough-node .label,#note-diagram-0 .node .label,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-align:center;}#note-diagram-0 .node.clickable{cursor:pointer;}#note-diagram-0 .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}#note-diagram-0 .arrowheadPath{fill:#333333;}#note-diagram-0 .edgePaths .path{stroke:#666;stroke-width:1px;}#note-diagram-0 .flowchart-link{stroke:#666;fill:none;}#note-diagram-0 .edgeLabel{background-color:white;text-align:center;}#note-diagram-0 .edgeLabel p{background-color:white;}#note-diagram-0 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#note-diagram-0 .cluster rect{fill:hsl(0, 0%, 98.9%);stroke:#707070;stroke-width:1px;}#note-diagram-0 .cluster text{fill:#333;}#note-diagram-0 .cluster span{color:#333;}#note-diagram-0 .node .collapsed-indicator{fill:#707070;stroke:none;opacity:0.6;}#note-diagram-0 .node .collapsed-separator{stroke:#707070;stroke-width:0.7px;}#note-diagram-0 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#note-diagram-0 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#note-diagram-0 rect.text{fill:none;stroke-width:0;}#note-diagram-0 .icon-shape,#note-diagram-0 .image-shape{background-color:white;text-align:center;}#note-diagram-0 .icon-shape p,#note-diagram-0 .image-shape p{background-color:white;padding:2px;}#note-diagram-0 .icon-shape .label rect,#note-diagram-0 .image-shape .label rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.1em;}#note-diagram-0 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#note-diagram-0 .node .neo-node{stroke:#999;}#note-diagram-0 [data-look="neo"].node rect,#note-diagram-0 [data-look="neo"].cluster rect,#note-diagram-0 [data-look="neo"].node polygon{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].swimlane.cluster rect{filter:none;}#note-diagram-0 [data-look="neo"].node path{stroke:url(#note-diagram-0-gradient);stroke-width:1px;}#note-diagram-0 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#note-diagram-0 [data-look="neo"].node circle{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node circle .state-start{fill:#000000;}#note-diagram-0 [data-look="neo"].icon-shape .icon{fill:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}</style><g><marker id="note-diagram-0_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="note-diagram-0_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.2" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M162.4,140.5L205.9,140.5L218.8,140.5Q225.9,140.5 225.9,133.4L225.9,67.0Q225.9,60 232.9,60L450.7,60" id="note-diagram-0-L_far_turn_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 359.5 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_far_turn_0" data-points="W3sieCI6MTYyLjQyOTY0NjY3MDgxODMzLCJ5IjoxNDAuNTIzNDM3NX0seyJ4IjoyMDUuOTA2MjUsInkiOjE0MC41MjM0Mzc1fSx7IngiOjIyNS45MDYyNSwieSI6MTQwLjUyMzQzNzV9LHsieCI6MjI1LjkwNjI1LCJ5Ijo2MH0seyJ4Ijo0NTQuNzY1NjI1LCJ5Ijo2MH1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M205.9,184L451.2,184" id="note-diagram-0-L_far_bar_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 241.3 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_far_bar_0" data-points="W3sieCI6MjA1LjkwNjI1LCJ5IjoxODR9LHsieCI6NDU1LjIxMDkzNzUsInkiOjE4NH1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M162.4,227.4L205.9,227.4L218.8,227.4Q225.9,227.4 225.9,234.5L225.9,288.9Q225.9,296 232.9,296L455.3,296" id="note-diagram-0-L_far_goto_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 352.0 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_far_goto_0" data-points="W3sieCI6MTYyLjQyOTY0NjY3MDgxODMzLCJ5IjoyMjcuNDc2NTYyNX0seyJ4IjoyMDUuOTA2MjUsInkiOjIyNy40NzY1NjI1fSx7IngiOjIyNS45MDYyNSwieSI6MjI3LjQ3NjU2MjV9LHsieCI6MjI1LjkwNjI1LCJ5IjoyOTZ9LHsieCI6NDU5LjMyODEyNSwieSI6Mjk2fV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M666.7,60L679.6,60Q686.7,60 686.7,67.0L686.7,163.9Q686.7,171 693.8,171L722.7,171" id="note-diagram-0-L_turn_page_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 157.6 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_turn_page_0" data-points="W3sieCI6NjY2Ljc2NTYyNSwieSI6NjB9LHsieCI6Njg2Ljc2NTYyNSwieSI6NjB9LHsieCI6Njg2Ljc2NTYyNSwieSI6MTcxfSx7IngiOjcyNi43NjU2MjUsInkiOjE3MX1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M666.3,184L683.7,184Q686.7,184 686.7,181L686.7,181Q686.7,178 689.7,178L722.7,178" id="note-diagram-0-L_bar_page_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 56.1 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_bar_page_0" data-points="W3sieCI6NjY2LjMyMDMxMjUsInkiOjE4NH0seyJ4Ijo2ODYuNzY1NjI1LCJ5IjoxODR9LHsieCI6Njg2Ljc2NTYyNSwieSI6MTc4fSx7IngiOjcyNi43NjU2MjUsInkiOjE3OH1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M662.2,296L699.6,296Q706.7,296 706.7,288.9L706.7,192.0Q706.7,185 713.8,185L722.7,185" id="note-diagram-0-L_goto_page_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 162.2 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_goto_page_0" data-points="W3sieCI6NjYyLjIwMzEyNSwieSI6Mjk2fSx7IngiOjcwNi43NjU2MjUsInkiOjI5Nn0seyJ4Ijo3MDYuNzY1NjI1LCJ5IjoxODV9LHsieCI6NzI2Ljc2NTYyNSwieSI6MTg1fV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M882.7,178L1079.5,178" id="note-diagram-0-L_page_zoom_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 192.8 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_page_zoom_0" data-points="W3sieCI6ODgyLjc2NTYyNSwieSI6MTc4fSx7IngiOjEwODMuNTc4MTI1LCJ5IjoxNzh9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(330.3, 59.5)"><g class="label" data-id="L_far_turn_0" transform="translate(-49.5, -12)"><foreignObject width="99.1" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>the next page</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(330.3, 183.5)"><g class="label" data-id="L_far_bar_0" transform="translate(-84.4, -12)"><foreignObject width="168.8" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>somewhere in the book</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(330.3, 295.5)"><g class="label" data-id="L_far_goto_0" transform="translate(-71.6, -12)"><foreignObject width="143.2" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>a place with a name</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(983.1, 177.5)"><g class="label" data-id="L_page_zoom_0" transform="translate(-60.4, -12)"><foreignObject width="120.8" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>too small to read</p></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default" id="note-diagram-0-flowchart-far-0" data-look="neo" transform="translate(108.9, 184)"><polygon points="96.9,0 193.9,-96.9 96.9,-193.9 0,-96.9" class="label-container" transform="translate(-96.4, 96.9)"></polygon><g class="label" style="" transform="translate(-60.9, -24)"><rect></rect><foreignObject width="121.9" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>How far is<br>the place I want?</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-turn-2" data-look="neo" transform="translate(560.7, 60)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Turn<br>swipe · grab the edge · arrow · key · wheel</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-bar-4" data-look="neo" transform="translate(560.7, 184)"><rect class="basic label-container" style="" x="-105.5" y="-36" width="211.1" height="72"></rect><g class="label" style="" transform="translate(-89.5, -24)"><rect></rect><foreignObject width="179.1" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>The page bar<br>drag, or press a juz mark</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-goto-6" data-look="neo" transform="translate(560.7, 296)"><rect class="basic label-container" style="" x="-101.4" y="-36" width="202.8" height="72"></rect><g class="label" style="" transform="translate(-85.4, -24)"><rect></rect><foreignObject width="170.8" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>Go to<br>a surah, a juz or a verse</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-page-8" data-look="neo" transform="translate(804.7, 178)"><rect class="basic label-container" style="" x="-78" y="-24" width="156" height="48"></rect><g class="label" style="" transform="translate(-62, -12)"><rect></rect><foreignObject width="124" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>The printed page</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-zoom-14" data-look="neo" transform="translate(1165.3, 178)"><rect class="basic label-container" style="" x="-81.7" y="-36" width="163.5" height="72"></rect><g class="label" style="" transform="translate(-65.7, -24)"><rect></rect><foreignObject width="131.5" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>Make it bigger<br>buttons or a pinch</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="note-diagram-0-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="note-diagram-0-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="note-diagram-0-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<h2>What do the words on this page mean?</h2>
+<ul>
+<li><strong>Verse (ayah):</strong> one numbered sentence of the Qur&#39;an. 2:255 is verse 255 of surah 2.</li>
+<li><strong>Surah:</strong> one of the Qur&#39;an&#39;s 114 chapters.</li>
+<li><strong>Hafiz:</strong> a person who has memorised the Qur&#39;an. <em>Huffaz</em> is the plural.</li>
+<li><strong>Mus&#39;haf:</strong> a printed copy of the Qur&#39;an. Here it means the Madinah print of the King Fahd Complex, in the reading of Hafs from &#39;Asim, which has 604 pages.</li>
+<li><strong>Juz:</strong> one of the 30 equal parts the Qur&#39;an is divided into for reading. A <strong>hizb</strong> is half a juz, so there are 60.</li>
+<li><strong>Opening:</strong> the two pages a book shows when it lies open. The 604 pages make 302 openings.</li>
+</ul>
+<h2>What changes for a hafiz?</h2>
+<aside class="callout important"><p class="callout-title">For a hafiz mid-revision</p>
+
+<p><strong>A hafiz remembers a verse by where it sits on the page:</strong> top of the left page, third line. That memory only works if the screen shows the same page they memorised from. So the app never re-flows the text. It shows the print&#39;s own page, and every way of moving lands on a whole page.</p>
+<p><strong>A page number is how huffaz name a place</strong> (&quot;page 255&quot;, &quot;the third page of juz 9&quot;). The page bar and the juz marks serve that. Typing a page number does not work yet (open question ①).</p>
+</aside>
+
+<h2>The printed page</h2>
+<p><img src="the-page/book.png" alt="Two pages of the mus'haf open like a book on a computer: page 7 on the right, page 8 on the left, with the bar of tools above and the page bar below"></p>
+<p><em>A computer window, in English. The page drawings are the King Fahd Complex&#39;s print.</em></p>
+<h3>What does it do?</h3>
+<ul>
+<li><strong>It shows one print, whole.</strong> All 604 pages of the Madinah print ship with the app. Three other prints are listed in the app as not available yet, each with its reason.</li>
+<li><strong>Each page is a drawing, not typed text.</strong> The letters are the print&#39;s own shapes. Nothing on the page is a font the device could swap or a line the screen could re-wrap. A check in the build refuses a page file that holds typed text.</li>
+<li><strong>Every verse can be pressed.</strong> Each page carries an outline for each verse with its number. That outline is what the tools, the look-alike links and the marks hang on (<a href="marks-notes-bookmarks.html">marks</a>, <a href="look-alike-verses.html">look-alike verses</a>).</li>
+<li><strong>The page prints its own surah, juz and page number</strong>, as the paper does.</li>
+<li><strong>The first two pages are larger text in a frame</strong>, as in the print. A setting shows them at the usual size instead.</li>
+</ul>
+<details class="callout note"><summary>What a reader sees when a page cannot be shown</summary>
+
+<ul>
+<li>&quot;Loading…&quot; while the page arrives.</li>
+<li>&quot;Could not load page 7. Try again.&quot; when it did not arrive.</li>
+<li>&quot;The page stopped working&quot; with a button &quot;Open the page again&quot;, if the page&#39;s own code fails.</li>
+<li>&quot;A new version of Hifth is ready. Reload to start using it. Your marks stay as they are.&quot; A new release never replaces a page that is open; the reader presses Reload.</li>
+</ul>
+</details>
+
+<h3>What works with no connection?</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>Kept on the device?</th>
+<th>For how long</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The app itself (its code, its wording, the index of pages)</td>
+<td>Yes, from the first visit</td>
+<td>Until the next release</td>
+</tr>
+<tr>
+<td>A page the reader has opened</td>
+<td>Yes</td>
+<td>The last 32 pages opened</td>
+</tr>
+<tr>
+<td>A juz the reader chose to keep (&quot;Keep juz 3 here&quot;)</td>
+<td>Yes, with its look-alike links</td>
+<td>Until the reader removes it</td>
+</tr>
+<tr>
+<td>A page never opened, in a juz not kept</td>
+<td>No</td>
+<td></td>
+</tr>
+</tbody></table></div>
+<p>All 604 pages are not saved at the first visit on purpose: they are 92 MB.</p>
+<h2>One page or two</h2>
+<p><img src="the-page/phones.png" alt="The same page on a phone-sized screen and on a tablet-sized screen held upright: one page each"></p>
+<p><em>A phone-sized screen (left) and a tablet-sized screen held upright (right), in a test browser.</em></p>
+<h3>What does it do?</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>The screen</th>
+<th>What shows</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A phone</td>
+<td>One page</td>
+</tr>
+<tr>
+<td>A tablet held upright</td>
+<td>One page</td>
+</tr>
+<tr>
+<td>A tablet on its side, 1024 wide and 775 tall or more</td>
+<td>Two pages, like an open book</td>
+</tr>
+<tr>
+<td>A computer window, 1024 wide and 600 tall or more</td>
+<td>Two pages</td>
+</tr>
+<tr>
+<td>Any wide screen, after the reader presses &quot;One&quot;</td>
+<td>One page, with room beside it for a list</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>The odd page is on the right and the even page on the left</strong>, as in the bound book. Page 1 faces page 2.</li>
+<li><strong>The rule for &quot;wide enough&quot; protects the size of the text.</strong> A page of the open book is never narrower than the page on the narrowest phone. A short laptop screen is the one exception, by the owner&#39;s pick on 2026-10-23: it keeps the open book down to 600 tall.</li>
+<li><strong>Turning the device changes it,</strong> until the reader has pressed &quot;One&quot; or &quot;Two&quot; once. After that their pick stands.</li>
+<li><strong>A link can ask for one page or two.</strong></li>
+<li><strong>The pick is not remembered.</strong> After a reload the screen&#39;s shape decides again (open question ②).</li>
+</ul>
+<details class="callout note"><summary>Settings a reader has here, each kept on the device</summary>
+
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting in the info panel</th>
+<th>Choices (the first is the default)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>How big a verse&#39;s page opens</td>
+<td>A little closer · The whole page</td>
+</tr>
+<tr>
+<td>Turning the iPad back upright</td>
+<td>The size it opened at · The whole page</td>
+</tr>
+<tr>
+<td>Where the page goes when a list opens beside it</td>
+<td>Page moves aside · Page stays in the middle</td>
+</tr>
+<tr>
+<td>The first two pages</td>
+<td>Large text · Usual size</td>
+</tr>
+</tbody></table></div>
+</details>
+
+<h2>Turning a page</h2>
+<p><img src="the-page/turn.png" alt="A page lifting from the outer left edge of the open book, with the next pages showing under it"></p>
+<p><em>A computer window: the pointer has grabbed the book&#39;s outer left edge and is pulling the page across.</em></p>
+<h3>What does it do?</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Way to turn</th>
+<th>Where</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Swipe across the page</td>
+<td>A phone or a tablet, one page showing</td>
+<td>A finger moving right goes to the next page, as a leaf travels in the bound book. It does not flip with the app&#39;s language</td>
+</tr>
+<tr>
+<td>Grab the outer edge</td>
+<td>A computer or a tablet, two pages showing</td>
+<td>The left edge goes forward, the right edge goes back. A drag in the middle of a page does not turn</td>
+</tr>
+<tr>
+<td>The two arrow buttons on the page bar</td>
+<td>Everywhere</td>
+<td>&quot;Next page&quot; is on the left, &quot;Previous page&quot; on the right</td>
+</tr>
+<tr>
+<td>Left and Right arrow keys, Page Down and Page Up</td>
+<td>A keyboard</td>
+<td>Left is the next page</td>
+</tr>
+<tr>
+<td>The mouse wheel, or two fingers on a trackpad</td>
+<td>A computer</td>
+<td>Down is the next page, one page for each movement</td>
+</tr>
+<tr>
+<td>Shift with the wheel</td>
+<td>A computer</td>
+<td>Jumps to the next or the previous juz</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>With two pages open, one turn moves a whole opening:</strong> from pages 7 and 8 to pages 9 and 10 (the owner, 2026-09-28).</li>
+<li><strong>At either end nothing moves,</strong> and the app says &quot;First available page&quot; or &quot;Last available page&quot;.</li>
+<li><strong>A swipe has to mean it.</strong> It turns when dragged a quarter of the page&#39;s width, or flicked. A stroke that starts within 24 pixels of the screen&#39;s edge is left for the phone&#39;s own &quot;back&quot; swipe. On a page made bigger than the screen, a sideways drag moves the page and does not turn it.</li>
+<li><strong>The words never move while the page turns,</strong> in any of the three looks below. Letters that slide or bend are harder to trust than letters that stay still.</li>
+<li><strong>With motion turned down on the device, the page just changes.</strong> The edge can still be grabbed; nothing is drawn lifting.</li>
+</ul>
+<details class="callout note"><summary>Three looks for a turn; the reader picks one</summary>
+
+<p>The owner chose on 2026-09-26 to keep three of four as a setting, &quot;Turning the page&quot; (<a href="page-turn-curl-options.html">the options, to try</a>).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Look</th>
+<th>What a reader sees</th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Flat seam</td>
+<td>A band passes over the page</td>
+<td>the default</td>
+</tr>
+<tr>
+<td>Curl</td>
+<td>The leaf curls over carrying grey lines; the words appear once it lies flat</td>
+<td></td>
+</tr>
+<tr>
+<td>Shadow</td>
+<td>A shadow lifts off the edge and the page changes under it</td>
+<td></td>
+</tr>
+</tbody></table></div>
+<p>The fourth, a leaf that curls carrying the real words, was ruled out: it is the only one that moves the letters.</p>
+<p>Two more settings: &quot;Turning a page bigger than the screen&quot; (Start at the top · Keep the same height) and &quot;Turning with a card open&quot; (Grab the edge through the card · Card stops short of the edge · Arrows and keys).</p>
+</details>
+
+<h2>The page bar and &quot;Go to&quot;</h2>
+<p><img src="the-page/bar.png" alt="The page bar under the pointer: the bar spreads open, names the juz on each side and the page under the pointer"></p>
+<p><em>A computer window: the pointer is held on the bar&#39;s round handle and has moved along it. The read-out names the page, the juz and the surah.</em></p>
+<h3>What does the page bar do?</h3>
+<ul>
+<li><strong>It is as long as the book.</strong> Page 1 is at the right end and page 604 at the left, in both languages.</li>
+<li><strong>Thirty marks show where each juz opens.</strong> Each mark is a button: press it and the app goes to that juz. Letting go of a drag near a mark does not pull the page onto it (the owner, 2026-09-02; <a href="page-bar-options.html">the options</a>).</li>
+<li><strong>The page changes when the reader lets go,</strong> not while dragging. While dragging, a read-out says the page, the juz and the surah.</li>
+<li><strong>Four pages belong to two juz,</strong> because a juz begins partway down them: pages 62, 121, 201 and 502. The read-out names both, &quot;Juz 3 → 4&quot;.</li>
+<li><strong>With a mouse, the bar spreads open under the pointer</strong> like a magnifier, and names the juz, the hizb and the page under it (<a href="page-bar-numberline-options.html">the options</a>; <a href="page-bar-zoom-plan.html">the plan it was built to</a>). A setting turns this off.</li>
+<li><strong>With a thumb, sliding up slows the handle:</strong> half speed from 50 pixels above the bar, a quarter from 100, a tenth from 150. A strip of page marks above the thumb zooms in as it slows, so one page out of 604 can be hit (<a href="page-bar-phone-scrub-options.html">the options</a>).</li>
+<li><strong>After a long jump there can be a way back.</strong> A &quot;Back&quot; button beside the bar returns to the page left. It is a setting, off today.</li>
+</ul>
+<h3>What does &quot;Go to&quot; do?</h3>
+<p><img src="the-page/goto.png" alt="The "Go to" panel: a box to type in, and the thirty juz as a grid of buttons"></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Typed</th>
+<th>Goes to</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A surah&#39;s name, in Arabic or in English letters</td>
+<td>The surah&#39;s first verse</td>
+</tr>
+<tr>
+<td>A surah&#39;s number, for example 19</td>
+<td>The surah, and juz 19 is offered beside it</td>
+</tr>
+<tr>
+<td>&quot;juz 9&quot;</td>
+<td>Where juz 9 opens</td>
+</tr>
+<tr>
+<td>2:255</td>
+<td>That verse, on its page</td>
+</tr>
+<tr>
+<td>Nothing</td>
+<td>The thirty juz, as buttons</td>
+</tr>
+<tr>
+<td>&quot;page 19&quot;</td>
+<td><strong>Nothing: a page number is not understood</strong> (open question ①)</td>
+</tr>
+</tbody></table></div>
+<p>The key <code>/</code> opens it on a keyboard.</p>
+<h2>Making the page bigger</h2>
+<p><img src="the-page/zoom.png" alt="The open book at 150%: both pages larger, the same size, joined at the fold"></p>
+<p><em>A computer window after two presses of the &quot;+&quot; button. The read-out says 150%.</em></p>
+<h3>What does it do?</h3>
+<ul>
+<li><strong>Two buttons and a read-out,</strong> on a wide screen: nine steps from 80% to 500%.</li>
+<li><strong>Two fingers on the glass</strong> pinch the page bigger or smaller, within the same limits.</li>
+<li><strong>A pinch on a laptop&#39;s trackpad</strong> does the same, since 2026-11-06.</li>
+<li><strong>The mouse wheel never changes the size.</strong> It turns pages. The owner chose this on 2026-08-06: size on a wheel put the two pages out of step.</li>
+<li><strong>With two pages open, both grow together</strong> to the same size and stay joined at the fold (the owner, 2026-09-01). The open book slides so that the starts of the lines stay in sight.</li>
+<li><strong>A turn keeps the size. A jump does not.</strong> Checked in a browser on 2026-12-22: at 150% with two pages open, two turns later it is still 150%. A link, a hop to a look-alike or a first open starts from the whole page.</li>
+<li><strong>The size is not remembered</strong> after a reload (open question ②).</li>
+<li><strong>&quot;Full screen&quot; hides the app&#39;s own bars</strong> so the page fills the window. The key F switches it and Escape leaves it. It is not the browser&#39;s full-screen mode.</li>
+</ul>
+<details class="callout note"><summary>Settings a reader has here, each kept on the device</summary>
+
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting in the info panel</th>
+<th>Choices (the first is the default)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Zooming with the buttons</td>
+<td>Grow from the chosen verse · Grow from the middle</td>
+</tr>
+<tr>
+<td>Zooming in on the page</td>
+<td>Keep the line starts in sight · Grow from the fold</td>
+</tr>
+<tr>
+<td>In full screen, the tools (a computer)</td>
+<td>Stay down the side · Hide at the edge until the pointer comes · A small dock that opens out · Go away with the bars</td>
+</tr>
+<tr>
+<td>In full screen, the tools (a touch screen)</td>
+<td>A Tools button in the corner · The bottom line stays · Go away with the bars</td>
+</tr>
+<tr>
+<td>Bars while reading</td>
+<td>Always there · Hide while I read</td>
+</tr>
+</tbody></table></div>
+</details>
+
+<h2>Arabic and English</h2>
+<p><img src="the-page/arabic.png" alt="The same open book with the app in Arabic: the buttons and the page number are in Arabic, the page is unchanged"></p>
+<p><em>A computer window with the app in Arabic.</em></p>
+<h3>What does it do?</h3>
+<ul>
+<li><strong>The app&#39;s own wording comes in two languages.</strong> Each holds the same 875 entries, and 47 more for the account section (counted 2026-12-22). A check in the build refuses an entry one language has and the other lacks, and an Arabic plural with a form missing.</li>
+<li><strong>It opens in the device&#39;s language,</strong> and in Arabic when the device&#39;s language is neither. A reader&#39;s own choice is kept on the device and wins.</li>
+<li><strong>The switch changes buttons and menus only.</strong> The app says so under it: &quot;The mus&#39;haf and the verse text are always Arabic.&quot;</li>
+<li><strong>What follows the language:</strong> the words, the digits, how a surah&#39;s name is spelled, the comma.</li>
+<li><strong>What never follows it:</strong> the page, and the direction of the book. The next page is to the left, the page bar runs right to left, and the Left arrow key goes forward, in English as in Arabic.</li>
+</ul>
+<h2>What feeds all of this?</h2>
+<figure class="diagram"><svg id="note-diagram-1" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 1095.6px;" viewBox="4 4 1095.6 112" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#note-diagram-1{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#note-diagram-1 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#note-diagram-1 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#note-diagram-1 .error-icon{fill:#552222;}#note-diagram-1 .error-text{fill:#552222;stroke:#552222;}#note-diagram-1 .edge-thickness-normal{stroke-width:1px;}#note-diagram-1 .edge-thickness-thick{stroke-width:3.5px;}#note-diagram-1 .edge-pattern-solid{stroke-dasharray:0;}#note-diagram-1 .edge-thickness-invisible{stroke-width:0;fill:none;}#note-diagram-1 .edge-pattern-dashed{stroke-dasharray:3;}#note-diagram-1 .edge-pattern-dotted{stroke-dasharray:2;}#note-diagram-1 .marker{fill:#666;stroke:#666;}#note-diagram-1 .marker.cross{stroke:#666;}#note-diagram-1 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#note-diagram-1 p{margin:0;}#note-diagram-1 .label{font-family:ui-sans-serif,system-ui,sans-serif;color:#000000;}#note-diagram-1 .cluster-label text{fill:#333;}#note-diagram-1 .cluster-label span{color:#333;}#note-diagram-1 .cluster-label span p{background-color:transparent;}#note-diagram-1 .label text,#note-diagram-1 span{fill:#000000;color:#000000;}#note-diagram-1 .node rect,#note-diagram-1 .node circle,#note-diagram-1 .node ellipse,#note-diagram-1 .node polygon,#note-diagram-1 .node path{fill:#eee;stroke:#999;stroke-width:1px;}#note-diagram-1 .rough-node .label text,#note-diagram-1 .node .label text,#note-diagram-1 .image-shape .label,#note-diagram-1 .icon-shape .label{text-anchor:middle;}#note-diagram-1 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#note-diagram-1 .rough-node .label,#note-diagram-1 .node .label,#note-diagram-1 .image-shape .label,#note-diagram-1 .icon-shape .label{text-align:center;}#note-diagram-1 .node.clickable{cursor:pointer;}#note-diagram-1 .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}#note-diagram-1 .arrowheadPath{fill:#333333;}#note-diagram-1 .edgePaths .path{stroke:#666;stroke-width:1px;}#note-diagram-1 .flowchart-link{stroke:#666;fill:none;}#note-diagram-1 .edgeLabel{background-color:white;text-align:center;}#note-diagram-1 .edgeLabel p{background-color:white;}#note-diagram-1 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-1 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#note-diagram-1 .cluster rect{fill:hsl(0, 0%, 98.9%);stroke:#707070;stroke-width:1px;}#note-diagram-1 .cluster text{fill:#333;}#note-diagram-1 .cluster span{color:#333;}#note-diagram-1 .node .collapsed-indicator{fill:#707070;stroke:none;opacity:0.6;}#note-diagram-1 .node .collapsed-separator{stroke:#707070;stroke-width:0.7px;}#note-diagram-1 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#note-diagram-1 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#note-diagram-1 rect.text{fill:none;stroke-width:0;}#note-diagram-1 .icon-shape,#note-diagram-1 .image-shape{background-color:white;text-align:center;}#note-diagram-1 .icon-shape p,#note-diagram-1 .image-shape p{background-color:white;padding:2px;}#note-diagram-1 .icon-shape .label rect,#note-diagram-1 .image-shape .label rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-1 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.1em;}#note-diagram-1 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#note-diagram-1 .node .neo-node{stroke:#999;}#note-diagram-1 [data-look="neo"].node rect,#note-diagram-1 [data-look="neo"].cluster rect,#note-diagram-1 [data-look="neo"].node polygon{stroke:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].swimlane.cluster rect{filter:none;}#note-diagram-1 [data-look="neo"].node path{stroke:url(#note-diagram-1-gradient);stroke-width:1px;}#note-diagram-1 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#note-diagram-1 [data-look="neo"].node circle{stroke:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].node circle .state-start{fill:#000000;}#note-diagram-1 [data-look="neo"].icon-shape .icon{fill:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}</style><g><marker id="note-diagram-1_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="note-diagram-1_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-1_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-1_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.2" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-1_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-1_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="note-diagram-1_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M194.1,60L230.1,60" id="note-diagram-1-L_print_build_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_print_build_0" data-points="W3sieCI6MTk0LjE0MDYyNSwieSI6NjB9LHsieCI6MjM0LjE0MDYyNSwieSI6NjB9XQ==" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M422.4,60L458.4,60" id="note-diagram-1-L_build_files_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_build_files_0" data-points="W3sieCI6NDIyLjQ4NDM3NSwieSI6NjB9LHsieCI6NDYyLjQ4NDM3NSwieSI6NjB9XQ==" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M672.9,60L708.9,60" id="note-diagram-1-L_files_reader_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_files_reader_0" data-points="W3sieCI6NjcyLjk2ODc1LCJ5Ijo2MH0seyJ4Ijo3MTIuOTY4NzUsInkiOjYwfV0=" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M866.2,60L902.2,60" id="note-diagram-1-L_reader_device_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_reader_device_0" data-points="W3sieCI6ODY2LjIzNDM3NSwieSI6NjB9LHsieCI6OTA2LjIzNDM3NSwieSI6NjB9XQ==" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"></g><g class="nodes"><g class="node default" id="note-diagram-1-flowchart-print-0" data-look="neo" transform="translate(103.0, 60)"><rect class="basic label-container" style="" x="-91.0" y="-36" width="182.1" height="72"></rect><g class="label" style="" transform="translate(-75.0, -24)"><rect></rect><foreignObject width="150.1" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>The Complex's print,<br>as page drawings</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-build-1" data-look="neo" transform="translate(328.3, 60)"><rect class="basic label-container" style="" x="-94.1" y="-48" width="188.3" height="96"></rect><g class="label" style="" transform="translate(-78.1, -36)"><rect></rect><foreignObject width="156.3" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>Our build checks<br>every drawing:<br>shapes, no typed text</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-files-3" data-look="neo" transform="translate(567.7, 60)"><rect class="basic label-container" style="" x="-105.2" y="-48" width="210.4" height="96"></rect><g class="label" style="" transform="translate(-89.2, -36)"><rect></rect><foreignObject width="178.4" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>604 pages, and an index<br>of which page<br>each verse is on</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-reader-5" data-look="neo" transform="translate(789.6, 60)"><rect class="basic label-container" style="" x="-76.6" y="-48" width="153.2" height="96"></rect><g class="label" style="" transform="translate(-60.6, -36)"><rect></rect><foreignObject width="121.2" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>The reader:<br>a browser, or the<br>iPad or Mac app</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-device-7" data-look="neo" transform="translate(998.9, 60)"><rect class="basic label-container" style="" x="-92.6" y="-48" width="185.3" height="96"></rect><g class="label" style="" transform="translate(-76.6, -36)"><rect></rect><foreignObject width="153.3" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>Kept on the device:<br>the last 32 pages,<br>any kept juz, settings</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="note-diagram-1-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="note-diagram-1-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="note-diagram-1-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<details class="callout note"><summary>What the diagram cannot say</summary>
+
+<ul>
+<li><strong>The page drawings come from an open project that published the Complex&#39;s print.</strong> They were fetched once, and a fingerprint of every file is kept, so the build can tell if one ever changes.</li>
+<li><strong>Nothing is worked out on a server.</strong> The website is a folder of files. Which page a verse is on, where a juz opens and what &quot;Go to&quot; finds are all worked out on the device.</li>
+<li><strong>The print&#39;s licence has two layers</strong> (the project&#39;s sources file has the detail). The outlines that make a verse pressable are released with no rights reserved. The artwork is the Complex&#39;s: free to use on a screen, with commercial printing reserved.</li>
+<li><strong>At most six page drawings are held on screen at once,</strong> four for the page being read and two for the facing page, so a turn has the next page ready without holding the book in memory.</li>
+</ul>
+</details>
+
+<h3>What does the data look like?</h3>
+<p>These three samples are hand-written to show the shape. They are not copied from the app&#39;s files.</p>
+<pre><code class="language-text">The index of pages (one file, 24 KB)
+  the print:        the Madinah print, Hafs
+  a page&#39;s shape:   345 wide by 550 tall (pages 1 and 2: 235 by 235)
+  page of verse:    1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, …   one number for each of 6,236 verses
+
+One page (one drawing; page 300 is 154 KB)
+  the letters:      about 25 drawn shapes, no typed text
+  the verses:       one outline for each verse on the page, carrying &quot;surah:verse&quot;
+
+A link to a place
+  …/read/#/hafs-kfqc/p7             page 7 of this print
+  …/read/#/hafs-kfqc/p7?view=two    the same, asking for two pages
+</code></pre>
+<h2>What must a person check?</h2>
+<p>Everything above is held by tests that run on this laptop before every push, in three browser engines. These are what a test cannot settle. All are parked; none is done.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Why a test cannot do it</th>
+<th>Where it stands</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Moving, pinching and turning on a real mid-range Android phone and an older iPhone</td>
+<td>Speed on a real device is the question</td>
+<td>Pending in the by-hand ledger; it also decides how many pages are held at once</td>
+</tr>
+<tr>
+<td>A kept juz still opening after 8 days with no connection, installed and in a browser tab</td>
+<td>It takes 8 days and a real phone</td>
+<td>Pending in the by-hand ledger</td>
+</tr>
+<tr>
+<td>Choosing a verse and turning with a screen reader&#39;s own gestures</td>
+<td>Only a person can say if it is usable</td>
+<td>Pending in the by-hand ledger; tagged for the App Store launch</td>
+</tr>
+<tr>
+<td>A pinch on a Mac&#39;s trackpad inside the Mac app</td>
+<td>No test can make a real trackpad pinch</td>
+<td>Parked, by-hand list item 9. The owner, 2026-11-08: not tried yet</td>
+</tr>
+<tr>
+<td>Pressing a juz mark with a real mouse while the bar spreads under it</td>
+<td>The mark moves as the pointer nears it</td>
+<td>Parked, by-hand list item 27</td>
+</tr>
+<tr>
+<td>The Arabic wording of counts, read by an Arabic speaker</td>
+<td>Grammar a check cannot judge</td>
+<td>Parked, by-hand list item 4</td>
+</tr>
+<tr>
+<td>Reading with the bars hidden, and the Back button, on a real iPad and phone</td>
+<td>Whether it feels right is the question</td>
+<td>Parked, by-hand list item 24</td>
+</tr>
+<tr>
+<td>Grabbing the page&#39;s edge through a note with a mouse, in the Mac app</td>
+<td>The Mac app&#39;s own window</td>
+<td>Parked, by-hand list item 20</td>
+</tr>
+</tbody></table></div>
+<h3>What stands between today and shipping?</h3>
+<p>Nothing. It is in the website and in the first App Store build as it stands. The by-hand checks above are owed, and the screen-reader walk is the one the launch page names.</p>
+<h2>Open questions, and what would answer each</h2>
+<h3>① &quot;Go to&quot; takes no page number, though a decision record says a reader can type one. Should it? · <strong>open</strong></h3>
+<p><em>What we know.</em> Tried on 2026-12-22: &quot;page 19&quot; and &quot;p19&quot; find nothing, and 19 alone means surah 19. It never did take one. The record of the phone&#39;s page bar (2026-09-25) names &quot;type the page number&quot; as what a thumb can fall back on; it now carries a correction.</p>
+<p><em>What it changes for a hafiz.</em> A teacher says &quot;open page 255&quot;. Today that is a drag along the bar and a few presses of the arrows.</p>
+<p><em>What would answer it.</em> A rough build where &quot;p255&quot;, &quot;page 255&quot; and the Arabic for it go to that page, tried on a phone. The one thing to settle by hand is a bare number: surah, juz or page first.</p>
+<h3>② The pick of one page or two, and the size, are forgotten when the app is reloaded. Should it remember them? · <strong>open</strong></h3>
+<p><em>What we know.</em> Every other pick on this page is kept on the device. These two are not: a reload starts from the screen&#39;s shape and the whole page.</p>
+<p><em>What would answer it.</em> Build both ways behind a setting and let the owner use each for a day. Remembering the size has a cost: a reader could reopen the app to a page they cannot see the whole of.</p>
+<h3>③ Two of the owner&#39;s picks were never written up as decisions. Write them up · <strong>open</strong></h3>
+<p><em>Which two.</em> Two pages on a short laptop screen, down to 600 tall (2026-10-23). One turn moving a whole opening when two pages show (2026-09-28). Each is recorded only beside the code, and the first sets aside a rule an earlier decision kept.</p>
+<p><em>What would answer it.</em> Two short records in the decision list, each saying who chose, when, and what was given up.</p>
+<h3>④ The running record of how a computer differs from a phone is out of date in six rows. Bring it up to date · <strong>open</strong></h3>
+<p><em>What we know.</em> It still says two pages begin at 740 tall, that an arrow key turns one page, that the size buttons are off with two pages open, and that a trackpad pinch does nothing. Since 2026-12-22 a dated box at its top lists the six rows and what the app does today; the rows are left as written.</p>
+<p><em>What would answer it.</em> Rewrite each of the six rows against the app, with a test named for each.</p>
+<h3>Corrected the day this page was written</h3>
+<p>Four more records said the opposite of what the app does. Each now carries a dated line; what was decided is left as written.</p>
+<ul>
+<li><strong>Two pages magnified together:</strong> the record said a magnified open book cannot slide sideways and that the size is dropped at a turn. Both changed later.</li>
+<li><strong>The phone&#39;s page bar:</strong> the record leaned on typing a page number (question ①).</li>
+<li><strong>Where two pages begin:</strong> the record did not know the later rule for a short laptop (question ③).</li>
+<li><strong>The app&#39;s wording:</strong> the record&#39;s counts were of July.</li>
+</ul>
+<p>Two older design notes about the computer layout and about turning a page were written before the app was built. They stay in the repository as a record of the thinking, each with a dated box saying it no longer describes the app. They are not published as pages.</p>
+<h3>Already asked on other pages</h3>
+<ul>
+<li><strong>Where the app&#39;s buttons, settings and help should live,</strong> including moving &quot;Go to&quot;, the size buttons and one page or two onto the page bar: <a href="app-layout.html">the layout plan</a>, thirteen items. A rough build is in the app behind a setting, &quot;The new layout&quot;, off today. Three of its items are the owner&#39;s picks and are on the waiting list.</li>
+<li><strong>Does the magnifier make a juz mark hard to press with a mouse?</strong> <a href="page-bar-zoom-plan.html">The magnifier&#39;s plan</a>, item ①.</li>
+<li><strong>When a reader makes their phone&#39;s text larger, should the bars around the page grow?</strong> <a href="larger-text-options.html">Larger text</a>. The page itself is never touched by that choice; it has its own size control.</li>
+</ul>
+<h2>What is this not settling?</h2>
+<ul>
+<li><strong>Other prints.</strong> Warsh, Qalun and the Indo-Pak print are named in the app as not available. Each waits on a source we may ship.</li>
+<li><strong>The tajweed colours and the &quot;same root&quot; panel.</strong> Both are off in the first App Store build and have <a href="left-out-features.html">their own page</a>.</li>
+<li><strong>How the page bar looks.</strong> Its look was chosen on 2026-09-25 (a thin track cut into thirty pieces, a round handle). The pictures that choice was made from were not kept, and this page did not check the bar against the record.</li>
+<li><strong>The iPad and Mac apps&#39; own windows, menus and links.</strong> They show this reader; what the apps add around it is theirs.</li>
+</ul>
+
+</main>
+</body>
+</html>

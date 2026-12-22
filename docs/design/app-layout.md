@@ -1,6 +1,6 @@
 # Where should the app's buttons, settings and help live?
 
-*Written 2026-11-16, from six comments the owner left on the app's page that day, and three older ones about the mistake picker, the calendar and the share menu. This is a plan, not a build: nothing in the app has changed yet. Each numbered item below has a row in the backlog.*
+*Written 2026-11-16, from six comments the owner left on the app's page that day, and three older ones about the mistake picker, the calendar and the share menu. This is a plan: the layout a reader gets has not changed. Since it was written, rough builds of three of its items were added behind switches that are off ("The new layout", "Back button beside the page slider", "Bars while reading"); each item below says where it stands. Each numbered item has a row in the backlog.*
 
 ## The short version
 
@@ -266,7 +266,7 @@ Moves to the bar: the page number (which becomes the button for Go to), the one-
 
 *What other apps do ([the catalog](../research/influences/catalog.md)):* the best readers put a way back beside the slider, greyed out when there is nowhere to go back to, and keep the reader's place when they jump. So this item now includes a Back button beside the slider, and a rough build of a "return to page N" strip that shows while the reader is away from where they were reading. When the app itself switches between one page and two because the window changed, it says so in a short message.
 
-**What must not change:** the slider itself. Its look, the juz markers, the pull onto a marker and the phone's slow scrub were each chosen by hand and stay as they are.
+**What must not change:** the slider itself. Its look, the juz markers (each one a button; letting go near one does not pull the page onto it) and the phone's slow scrub were each chosen by hand and stay as they are.
 
 *What would answer it:* a rough build behind a switch, tried on the iPad and a laptop, in Chrome and Firefox. Tests: every moved control still does what it did; the arrow keys and the Go-to key still work; the bar fits at phone, iPad and laptop widths with nothing cut off; after a jump, Back returns to the page the reader left, and a second jump does not lose it; in Arabic the bar reads right to left; every control on the bar is 32 to 40 points tall and can be hit across 44. The pitch walk is run again on the iPad afterwards.
 

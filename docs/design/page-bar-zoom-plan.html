@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The page bar's magnifier: the plan</title>
+<meta name="description" content="Plan: showing page and juz boundaries when the page bar magnifies">
+<!-- Built by scripts/build-design-note.mjs from design/page-bar-zoom-plan.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; --hafiz: #fff3c4; --flow: #4b5563; --marks: #b4690e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.8rem; }
+a { color: var(--link); }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.callout + .callout, p + .callout, table + .callout { margin-top: 14px; }
+details.callout > summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
+.callout.important, .callout.warning { background: var(--hafiz); border-left-color: var(--marks); }
+img { max-width: 100%; height: auto; }
+pre { overflow-x: auto; max-width: 100%; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+thead:not(:has(th:not(:empty))) { display: none; }
+tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 560px !important; height: auto; }
+.diagram svg .flowchart-link.edge-pattern-solid { stroke: var(--flow) !important; stroke-dasharray: 8 5 !important; animation: note-flow 0.9s linear infinite; }
+.diagram svg .flowchart-link.edge-thickness-thick { stroke: var(--marks) !important; stroke-width: 3.5px !important; }
+.diagram svg .flowchart-link.edge-pattern-dotted { stroke-dasharray: 2 6 !important; stroke-linecap: round; animation: none; }
+@keyframes note-flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .diagram svg .flowchart-link { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Plan: showing page and juz boundaries when the page bar magnifies</h1>
+<p><em>Plan, written 25 September 2026 at the owner&#39;s request: &quot;we can show page and juz boundaries
+in the zoomed in view&quot;. The steps are in the order they pay off. All five steps were built
+the same day; what is left is the open question at the foot of this note.</em></p>
+<h2>A few words, defined once</h2>
+<ul>
+<li><strong>The page bar</strong>: the control along the bottom of the app that you drag through all 604
+pages. Since the look decision, it is a thin track cut into
+thirty segments, one per juz, with a round knob.</li>
+<li><strong>Juz</strong>: one of the thirty roughly equal parts of the book.</li>
+<li><strong>The magnifier</strong>: on a computer, the stretch of bar near the mouse spreads apart, the way the
+Mac Dock swells under the pointer, and the juz numbers appear above it. The owner chose this
+on 22 September (the landmarks decision).</li>
+</ul>
+<h2>What does the magnifier show today, and what is wrong with it?</h2>
+<p>Seen on a desktop render of the new bar, with the mouse a third of the way along:</p>
+<ul>
+<li>The juz cuts near the mouse spread apart and each one&#39;s number floats above it. That works.</li>
+<li><strong>No single page is marked anywhere.</strong> At about 600 pixels for 604 pages, the bar has
+roughly one pixel per page. Even inside the magnifier, pages next to the mouse sit only about
+one and a half to two pixels apart. So the reader cannot see where one page ends and the
+next begins, which is the thing the owner asked for.</li>
+<li>The page label under the mouse uses Western digits (&quot;426&quot;) while the juz numbers above it use
+Arabic-Indic digits. This turned out to be on purpose: the app shows page numbers in Western
+digits everywhere, because that is the number a reader types into the page jumper. So it
+stays.</li>
+<li>When two juz start close together, their numbers crowd into each other.</li>
+<li>The page label can sit too high and get cut off at the top edge of the bar&#39;s area.</li>
+<li>A phone has no mouse, so it gets none of this.</li>
+</ul>
+<h2>What do other people do about it?</h2>
+<ul>
+<li><strong>Maps and zoomable timelines add finer marks as you zoom in.</strong> At full view you see years;
+zoom in and months appear, then days. Only the marks with room to be read get drawn. NASA&#39;s
+map tool added exactly this to its timeline
+(<a href="https://github.com/NASA-IMPACT/MMGIS/pull/468">MMGIS change #468</a>,
+<a href="https://github.com/NASA-IMPACT/MMGIS/issues/471">follow-up #471</a>). Research on fisheye
+sliders for lecture video used the same idea: coarse structure everywhere, fine structure
+only under the focus
+(<a href="https://www.researchgate.net/publication/221558737_The_Tempo-Structural_Fisheye_Slider_for_Navigation_in_Web_Lectures">Tempo-Structural Fisheye Slider</a>).
+An older study compared a fisheye with a full zoom and found the fisheye keeps you oriented
+as long as the far parts do not move
+(<a href="https://markroseman.com/pubs/fisheyetochi96.pdf">Schaffer et al., via Roseman</a>).</li>
+<li><strong>Video bars with chapters make the hovered chapter thicker and name it in the preview</strong>,
+so you always know which chapter you are in without reading every chapter&#39;s name
+(<a href="https://www.fonearena.com/blog/313703/youtube-video-chapters-progress-bar.html">YouTube chapters</a>).</li>
+<li><strong>The Mac Dock uses a smooth bell shape for how much each icon swells.</strong> A straight-line
+falloff makes icons lurch at the edge of the effect. A bell that never quite reaches zero
+makes far icons drift. The Dock&#39;s curve (a raised cosine) reaches exactly zero at a set
+distance, so nothing outside the effect moves
+(<a href="https://buildui.com/recipes/magnified-dock">Build UI recipe</a>,
+<a href="https://juankproblog.wordpress.com/2011/02/02/the-magnifying-effect-in-the-mac-os-x-dock/">a breakdown of the Dock&#39;s curve</a>,
+<a href="https://dev48v.medium.com/i-rebuilt-the-macos-dock-magnify-effect-in-css-js-9fc2b9ec3b6a">a CSS rebuild</a>).</li>
+<li><strong>Phones slow the scrub down instead of magnifying.</strong> In Apple&#39;s music and video players,
+sliding your finger up and away from the bar while dragging makes the knob move at half
+speed, then a quarter, then a tenth, so you can land on an exact spot with a fat finger
+(<a href="https://www.howtogeek.com/254608/how-to-scrub-through-audio-and-video-slowly-in-ios/">how it behaves</a>,
+<a href="https://arthurhammer.de/2020/03/uislider-with-scrubbing-speeds/">a rebuild with the speeds</a>,
+<a href="https://github.com/reinerspass/OBSlider">an open-source version</a>).</li>
+<li><strong>Slider guidance</strong> asks for a live readout of the value while dragging and marks far enough
+apart to tell apart
+(<a href="https://m3.material.io/components/sliders/guidelines">Material 3</a>,
+<a href="https://www.smashingmagazine.com/2017/07/designing-perfect-slider/">Smashing Magazine</a>).</li>
+</ul>
+<h2>What is the plan?</h2>
+<h3>1. Draw page marks only where they have room (the biggest win) — built 25 September</h3>
+<p><em>What was built:</em> the marks hang like a ruler just under the track, with every 5th one longer.
+The page under the mouse is a short green bar between its own two marks. The magnifier now
+widens the bar about nine times right under the mouse and eases off towards its edge; the
+decision page for the magnifier still shows the gentler curve it was chosen with. Marks are
+kept at least 6 pixels apart, because at 4 they bunched up where the spacing switched from
+every page to every 5th. The knob and the green part of the track at first stayed put while the
+marks around them spread, so near the mouse the knob sat off its own page; since 25 September
+they move with the magnifier too. The magnifier never moves the point right under the mouse,
+so the mouse only ever reaches the knob where it really is, and a press there still grabs it.</p>
+<p>Inside the magnifier, draw a short tick at each page boundary, but only where the spread
+leaves enough room to see it. The rule is the map rule: every page if ticks land at least
+about 4 pixels apart, otherwise every 5th page, otherwise every 10th. Right under the mouse
+you get single pages. A little further out you get fives. Past the magnifier&#39;s edge there are
+no page marks at all, only the juz cuts that are always there.</p>
+<p>To make single pages actually reach 4 pixels apart, the magnifier has to spread more strongly
+right under the mouse than it does now. That is a setting on the spread curve, not a new
+mechanism. Its edge still stays fixed, so nothing outside the magnifier moves.</p>
+<p>The page under the mouse gets its tick drawn in the accent colour and taller than the rest.
+The ticks are paint only. The bar&#39;s single control, and what the keyboard and screen reader
+hear, do not change.</p>
+<h3>2. Make the juz boundary under the mouse unmistakable — built 25 September, with the hizb</h3>
+<p><em>What was built:</em> inside the magnifier, the edge where a juz begins gets a tall green mark
+that crosses the track, named &quot;Juz 30&quot; just under the page marks. The owner also said it was
+unclear where each hizb (half a juz) is, so each hizb start gets a shorter, paler mark and
+its own name, which gives way to a juz name when the two would overlap. The owner also
+reported marks spilling past the end of the bar near page 587. That was the magnifier&#39;s
+reach running past the bar&#39;s end; near an end, the magnifier now only reaches as far as the
+end, so the end stays put. The page tag slides back inside the bar there too. Since 25
+September the juz the mouse is inside is drawn thicker too, from its own green mark to the
+next juz&#39;s, keeping the green of the part already read and the grey of the rest. It shows
+only while the mouse hovers, and goes the moment you press to drag.</p>
+<p>Juz cuts are already there. Inside the magnifier they get taller than page ticks, so a juz
+boundary and a page boundary never look alike. The juz segment the mouse is inside gets
+slightly thicker, the way a video bar thickens the hovered chapter. That answers &quot;which juz
+am I in?&quot; without having to read a number.</p>
+<h3>3. Tidy the labels — built 25 September</h3>
+<p><em>What was built:</em> the overlap rule below, with juz names ranked above hizb names, and the juz
+and hizb names moved under the page marks so the page tag above the bar no longer pushes them
+out.</p>
+<ul>
+<li>When two labels would overlap, keep the one nearer the mouse and drop the other. The page
+label always wins.</li>
+<li>Place the labels inside the bar&#39;s own area so none of them gets cut off.</li>
+</ul>
+<h3>4. Smooth the swell with the Dock&#39;s curve — built 25 September</h3>
+<p>Today each juz mark grows with a curve that comes to a sharp point right on the mark, so the
+size jumps as the mouse passes over it. Swap it for the Dock&#39;s raised cosine, which is rounded
+at the top and eases in and out. This is small, but do it after step 1,
+because the stronger spread in step 1 changes how the edge feels anyway. Judge it by moving the
+mouse across the bar, not from a still picture.</p>
+<p>Measured on one juz mark as the mouse crosses it: two pixels off the mark, the old curve had
+already fallen from 2.4 times the mark&#39;s size to 2.2; the new one is still at 2.38. Halfway out
+it is at 1.7 where the old one was at 1.35, so the mark starts to grow earlier and the top is
+round. The decision page still draws the old curve, since that is what the choice was made on.</p>
+<h3>5. Give the phone its own version: slow down by sliding away — built 25 September</h3>
+<p><em>What was built:</em> the owner&#39;s pick, both together (option D). On a phone, while you drag the
+knob, sliding your thumb up slows it: full speed on the bar, half from 50 pixels up, a quarter
+from 100, a tenth from 150, and it catches back up to your thumb when you come back down. A
+strip of page marks rides above your thumb for the length of the drag and zooms with the
+speed: every fifth page at full and half speed, single pages from a quarter on, with each juz
+opening named. The readout under the strip says the page, the juz and surah, and the speed
+(or, at full speed, that sliding up goes slower). Keyboard, screen reader and the computer&#39;s
+magnifier are unchanged. The other three versions stay on the decision page to try, and the
+app never uses them.</p>
+<p>A phone has no hover, so the magnifier cannot appear before you touch. The phone version is
+the Apple one: while dragging the knob, sliding your finger up and away from the bar slows
+the knob down (full speed on the bar, then half, a quarter, a tenth). The readout above the
+finger already says the page, juz and surah, so the reader can see when they reach the page
+they want.</p>
+<p>This is a real change to how the drag feels, so it is built as options you can try and put to
+the owner as its own decision, not slipped in. A second option to try alongside it: show the
+same page ticks from step 1 in a strip above the finger while dragging.</p>
+<p><em>Built for choosing, 25 September:</em> four versions you can drag, today&#39;s, the slow-down, the
+strip, and both together, are on <a href="https://design.hifth.app/docs/design/page-bar-phone-scrub-options.html">the phone decision&#39;s page</a>,
+with the reasons in the decision record. None is in the
+app until the owner picks one. The owner picked D, both together.</p>
+<h2>How will we know each step worked?</h2>
+<ul>
+<li>A still render at desktop size with the mouse at three spots: near the start, in the middle
+on a juz boundary, and near the end. Single-page ticks should be countable by eye right under
+the mouse.</li>
+<li>The existing automatic checks on the magnifier keep passing: nothing outside the magnifier
+moves, the marks go back to rest when the mouse leaves, and nothing moves while dragging.
+New checks cover the tick spacing rule and the label overlap rule.</li>
+<li>For step 5, a real phone in hand. The automatic browser checks cannot tell whether a slowed
+scrub feels right.</li>
+</ul>
+<h2>Open questions, and what would answer each</h2>
+<h3>① Does the magnifier make a juz mark hard to click with a mouse? · <strong>open</strong></h3>
+<p><strong>What it changes for a hafiz:</strong> whether a quick point-and-click on &quot;Juz 3&quot; opens juz 3, or
+does nothing and has to be tried again.</p>
+<p>Found 2026-11-18, while fixing a test. Near the mouse the magnifier spreads the juz marks
+apart, so a mark moves about nine times as far as the mouse does. A mouse sent straight to
+where a mark rests sees the mark slide about 19 pixels away, and the click lands on the bar
+beside it, which does nothing. A hand that homes in slowly does reach the mark, because the
+mark sits under the mouse once the mouse is on it.</p>
+<p><em>What would answer it:</em> the owner, or a hafiz, clicking a few juz marks with a real mouse
+(parked on the by-hand checklist). If they miss, two fixes to try: a click on the bar near a
+mark under the magnifier opens that juz, or the mark under the mouse stops moving once the
+mouse slows down.</p>
+<h2>What is this plan not settling?</h2>
+<ul>
+<li>Hizb and quarter marks (the finer divisions inside a juz). They could slot into the same
+&quot;draw only where there is room&quot; rule later, but whether the bar shows them at all is a
+separate question.</li>
+<li>Whether the magnifier appears while dragging on a computer. Today it steps aside during a
+drag, on purpose, so the knob never meets a moving mark.</li>
+<li>Which page a tap on a juz mark opens. That is already decided and unchanged.</li>
+</ul>
+
+</main>
+</body>
+</html>
