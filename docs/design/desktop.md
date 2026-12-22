@@ -6,6 +6,12 @@
 **Status:** design of record for the desktop breakpoint. Written before the code, kept in
 step with it.
 
+> **Read against the app on 2026-12-22: this note fell out of step.** Today two pages begin at
+> 1024 wide and 775 tall (600 tall with a mouse or trackpad), one turn moves a whole opening,
+> the size buttons work with two pages open, a magnified open book slides sideways, and the
+> reader's size is kept across a turn. The current account is the design page
+> [The page and getting around](the-page.md).
+
 ## What `docs/design/` is, and how it differs from `docs/decisions/`
 
 `docs/decisions/loop-*.md` are **retrospective**: a loop finishes, and its record says what

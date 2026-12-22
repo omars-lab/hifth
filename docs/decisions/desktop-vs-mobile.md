@@ -2,6 +2,22 @@
 
 **This is a living document. Append to it; do not summarise it.**
 
+> **Read against the app on 2026-12-22: six rows below are out of date.** They are left as
+> written, and the backlog row `desktop-vs-mobile-record-is-stale` is to bring them up to date.
+> The current account is the design page [The page and getting around](../design/the-page.md).
+>
+> - **Where two pages begin** (the line under this box, and row 7): 1024 wide and 775 tall since
+>   2026-09-30, or 600 tall where the main pointer is a mouse or trackpad since 2026-10-23. Not 740.
+> - **Row 14, what an arrow key turns:** with two pages open, one whole opening (two pages), since
+>   2026-09-28. One page only when one page shows.
+> - **Rows 18 to 20, how a turn looks and what turns it with a pointer:** the reader picks one of
+>   three looks (flat seam, curl, shadow) since 2026-09-26. With two pages open, a turn is a grab of
+>   the book's outer edge, and a drag across the middle of a page does not turn.
+> - **Row 26, the size buttons:** they work with two pages open, both pages together, since
+>   2026-09-01 (the spread-zoom record).
+> - **Row 27, a trackpad pinch:** it magnifies, since 2026-11-06. Ctrl with a mouse wheel still
+>   does nothing (the wheel-and-zoom record).
+
 Every time a decision goes differently on a wide window than on a phone, it gets a row
 here: what mobile does, what desktop does, and **why they differ**. The third column is the
 one this file exists for. A table of two behaviours with no reason is a list of

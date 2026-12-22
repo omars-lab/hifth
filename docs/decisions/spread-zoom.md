@@ -177,3 +177,15 @@ Past roughly 170% on a 1440-wide screen the outer edges of both pages are off th
 window and cannot be dragged back into view. Closing to one page gets them back.
 If readers want those edges while keeping two pages, the answer is to slide the
 whole opening together, which is a larger change and is not built.
+
+## Two later changes (read against the app on 2026-12-22)
+
+- **A magnified open book does slide sideways now.** Since 2026-10-13 the whole opening slides
+  as it grows, so the starts of the lines stay in sight. It is the default of the info panel's
+  setting "Zooming in on the page" ("Keep the line starts in sight"); the other choice, "Grow
+  from the fold", is what the section above describes.
+- **Magnification is kept across a page turn, with two pages open as with one.** The question
+  the "not settling" section left open was answered on 2026-09-22: a turn keeps the reader's
+  size; a jump (a link, a hop to a look-alike, a first open) still starts from the whole page.
+  Checked in a browser on 2026-12-22: at 150% with two pages open, two turns later it is still
+  150%.

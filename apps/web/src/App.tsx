@@ -782,7 +782,7 @@ export function App(): JSX.Element {
    * cannot drift from the paper below it.
    *
    * The wrapping is the point. The three landing verbs do not agree on where
-   * they leave the magnification — a turn and a deep link end at 1, a hop frames
+   * they leave the magnification — a turn keeps the reader's level, a deep link ends at 1, a hop frames
    * its target at `DEFAULT_HOP_ZOOM` — and none of them reliably ends where it
    * aimed: a hop whose ayah has no box to frame does not zoom at all, and
    * `clampView` can refuse part of what any of them asks. So the level is read

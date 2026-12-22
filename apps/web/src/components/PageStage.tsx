@@ -4602,13 +4602,12 @@ export const PageStage = forwardRef<PageStageHandle, PageStageProps>(function Pa
    * gesture it models at all.
    *
    * **The wheel navigates and does not magnify.** Bare turns a page, `Shift`
-   * jumps a juz, and `ctrl`/`meta` is swallowed and does nothing. That last one
-   * is the load-bearing line and it is worth being explicit about what it costs:
-   * a trackpad pinch on macOS *is* a `ctrl`+wheel — the OS synthesises the
-   * modifier and the browser cannot tell it from a real `ctrl`+scroll — so
-   * pinch-to-zoom on a laptop is gone here, deliberately. It went because zoom
-   * driven by a gesture is what put three leaves out of sync on the desktop
-   * spread; it now lives on a stepper in the chrome. See `desktop.md` §8 ②.
+   * jumps a juz, and `ctrl`/`meta` with a mouse wheel notch is swallowed and
+   * does nothing. A trackpad pinch on macOS also arrives as a `ctrl`+wheel, and
+   * no browser says which it is; `pinchFactor` tells the two apart by the size
+   * of the step. Since 2026-11-06 a pinch magnifies, through the same path as
+   * the size buttons, so both pages of an open book stay the same size (the
+   * wheel-and-zoom record, "a trackpad pinch zooms again").
    *
    * It is *swallowed* rather than let through to the browser's own page zoom,
    * which would scale the chrome along with the scripture and — since the
