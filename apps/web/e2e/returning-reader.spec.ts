@@ -249,6 +249,27 @@ const asKeptByAnEarlierVersion = (page: Page): Promise<void> =>
       }),
   );
 
+/** The version of the app the kept juz says it was last brought up to, or null when its record names none. */
+const keptVersion = (page: Page): Promise<string | null> =>
+  page.evaluate(
+    () =>
+      new Promise<string | null>((done, fail) => {
+        const open = indexedDB.open("hifth.packs.v1");
+        open.onerror = () => fail(open.error);
+        open.onsuccess = () => {
+          const all = open.result.transaction(["packs"], "readonly").objectStore("packs").getAll();
+          all.onsuccess = () => {
+            open.result.close();
+            done(((all.result as { build?: string }[])[0]?.build as string | undefined) ?? null);
+          };
+          all.onerror = () => fail(all.error);
+        };
+      }),
+  );
+
+/** The app waits two seconds after it draws before it asks about a kept juz. This is past that, with room. */
+const PAST_THE_WAIT = 4_500;
+
 /** A data file of page 60: in juz 3, and far from page 42, where the reader stands. */
 const ofAPageNeverOpened = (paths: string[]): string => {
   const [file] = paths.filter((p) => /\/60\.json$/.test(p)).sort();
@@ -283,12 +304,13 @@ test.describe("a reader who kept a juz, with no offline worker", () => {
       await expect.poll(() => keptCopy(page, unopened), { message: `the kept juz holds the changed ${unopened}` }).toBe(await changedFile(unopened));
       await expect.poll(() => keptCopy(page, INDEX), { message: "the kept juz holds the changed page index" }).toBe(await changedFile(INDEX));
       expect(site.asked(unopened).slice(before), "the site was asked past the browser's own copy").toContainEqual({ withFingerprint: true, status: 200 });
+      await expect.poll(() => keptVersion(page), { message: "the kept juz records the version it was brought up to" }).toBeTruthy();
       await page.close();
 
       // The visit after that asks nothing more for the kept juz: it is at this version already.
       const settled = site.asked(unopened).length;
       page = await visit(context, site.url);
-      await page.waitForTimeout(1_500);
+      await page.waitForTimeout(PAST_THE_WAIT);
       expect(site.asked(unopened), "a kept juz is brought up to date once per version, not on every visit").toHaveLength(settled);
       await page.close();
     } finally {

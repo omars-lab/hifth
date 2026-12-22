@@ -4,14 +4,16 @@
 [launch page](app-store-launch.md), and draws on the [licence brief](testflight-licence-brief.md)
 and the [source register](../../SOURCES.md). Written by someone who is not a lawyer.*
 
+*Updated 2026-12-22: the store release no longer waits on these emails. Since the owner's choice of 2026-12-21 it goes out without the "same root" panel and the tajweed colours, and the store build carries neither source's data. A yes is what would let that data into a store build later.*
+
 ## The short version
 
 - **What:** four emails. The first two go to the rights holders whose licence clashes with Apple's store terms; the other two ask a question and hold nothing up.
 - **What you do:** read each draft, fill in the parts in [square brackets], and send it from your
   own address. About ten minutes each.
-- **What happens next:** a written yes goes into the repository beside its source, and the upload
-  lock can lift once both are in. If either says no, or there is no answer by the date you set,
-  we switch to the fallback below.
+- **What happens next:** a written yes goes into the repository beside its source, and that
+  source's data may then go into a store build. If one says no, or there is no answer by the date
+  you set, that source's feature stays out of the store build, as it is today.
 
 | Email | To | What we ask for |
 |---|---|---|
@@ -187,8 +189,7 @@ one. Check them before sending; I did not look up anyone's personal address.
 
 1. **Free, or free with paid extras later?** Pick one line in each email. Asking for the wider
    one now saves a second email later, but it may make a yes less likely.
-2. **Your name and a web address.** hifth.app has nothing live on it yet. Use the public site if
-   that is still true when you send.
+2. **Your name and a web address.** hifth.app is live since December 2026, so use it.
 3. **The date we stop waiting.** I suggest four weeks after you send. After that we follow the
    fallback below.
 
@@ -196,19 +197,16 @@ one. Check them before sending; I did not look up anyone's personal address.
 
 ```mermaid
 flowchart TD
-  send["You send both emails"] --> wait{"A reply by the date you set?"}
+  send["You send an email"] --> wait{"A reply by the date you set?"}
   wait -- "yes, written" --> keep["Save the reply beside its source<br/>in the source register"]
-  keep --> both{"Both in?"}
-  both -- "yes" --> unlock["The upload lock can lift"]
-  both -- "not yet" --> wait
-  wait -- "no, or no reply" --> fallback["Fallback for that source"]
-  fallback --> unlock
+  keep --> back["That source's data may go into a store build"]
+  wait -- "no, or no reply" --> out["That source's feature stays out of the store build,<br/>as it is today"]
 ```
 
 - **A yes:** save the reply's words, the date and who sent it in the source register, under that
   source. A summary is not enough; keep the words.
-- **A no, or no reply by the date:** leave that source's feature out of the store build. The root
-  feature goes for email 1, the tajweed colours for email 2. Another fallback is to fetch that
+- **A no, or no reply by the date:** that source's feature stays out of the store build, as it is
+  since 2026-12-21: the "same root" panel for email 1, the tajweed colours for email 2. Another fallback is to fetch that
   data from hifth.app after install, so it is not inside the app Apple protects. Whether that is
   enough is its own question, and should be asked before it is built.
 - **A question back:** answer it plainly. If it needs a decision from you, it goes on your list.

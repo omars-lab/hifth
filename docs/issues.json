@@ -9474,7 +9474,7 @@
       "useCase": "send-someone-what-i-am-looking-at",
       "feature": "share-links",
       "next": "Have the design site draw every note under the design folder as a page when it is published, as the local copy of the site already does, and have the waiting list point at site addresses. Then no note needs a page built by hand.",
-      "note": "The owner asked on 2026-12-22 why the drafts opened in a code editor and were not on the design site. A Markdown note is on the site only once someone builds its page; 62 of the 100 notes under the design folder had none, and the waiting list pointed at the notes themselves. Done that day: pages for the three drafts the owner is asked to act on (the permission emails, the privacy wording once a reader can sign in, the store listing), and the waiting list's rows point at them. Names no goal: the notes the owner must act on are covered, and the rest is tidying.",
+      "note": "The owner asked on 2026-12-22 why the drafts opened in a code editor and were not on the design site. A Markdown note is on the site only once someone builds its page; 57 of the 100 notes under the design folder had none (counted from the files that day; 54 after the three below), and the waiting list pointed at the notes themselves. Done that day: pages for the three drafts the owner is asked to act on (the permission emails, the privacy wording once a reader can sign in, the store listing), and the waiting list's rows point at them. Names no goal: the notes the owner must act on are covered, and the rest is tidying.",
       "blockedBy": null,
       "closedBy": null
     }

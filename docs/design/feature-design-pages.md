@@ -79,7 +79,7 @@ Backlog row `design-page-revision-record`. Written 2026-12-22 ([the page](record
 
 ### ⑪ Written notes with no page on the design site · **open**
 
-The owner asked on 2026-12-22 why the drafts opened in a code editor and were not on the design site. The cause: a note written in Markdown is on the site only once someone builds its page, and 62 of the 100 notes under the design folder had none. The waiting list pointed at the notes themselves, and this Mac opens a Markdown file in a code editor.
+The owner asked on 2026-12-22 why the drafts opened in a code editor and were not on the design site. The cause: a note written in Markdown is on the site only once someone builds its page, and 57 of the 100 notes under the design folder had none (counted from the files that day). The waiting list pointed at the notes themselves, and this Mac opens a Markdown file in a code editor.
 
 Done that day: the three drafts the owner is asked to act on have pages (the permission emails, the privacy wording, the store listing), and the waiting list points at them.
 
