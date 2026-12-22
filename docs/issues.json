@@ -6832,12 +6832,25 @@
         "file": "docs/design/release-blockers.md",
         "item": "③"
       },
-      "status": "open",
+      "status": "answered",
       "severity": "question",
       "owner": "user",
       "launch": true,
-      "note": "The owner's choice, once store-build-licensed-data-inventory and lookalikes-without-licensed-data are answered: release to the App Store without the \"same root\" panel now, or wait for the written permission (launch-corpus-permission). Claude draws it as a decision page first: what a reader loses, what a release now gains, and what the licence reader should still be asked. No upload happens before the owner's yes. Drawn 2026-12-21 as the open decision store-upload-licence-choice (docs/design/store-upload-licence-choice.md): the lock names two data sets, the word-root data and the tajweed colour data, and a store copy with neither can be made today. Three ways: keep the lock until both owners say yes; release now without the two, send the emails, add each back in an update (recommended); or send the emails, wait four weeks, then release with whatever has a yes. Follow-up once decided: the release setup check reads the older decision native-testflight-licence for 'the upload is allowed'; it should read this one.",
+      "note": "The owner's choice, once store-build-licensed-data-inventory and lookalikes-without-licensed-data are answered: release to the App Store without the \"same root\" panel now, or wait for the written permission (launch-corpus-permission). Claude draws it as a decision page first: what a reader loses, what a release now gains, and what the licence reader should still be asked. No upload happens before the owner's yes. Drawn 2026-12-21 as the open decision store-upload-licence-choice (docs/design/store-upload-licence-choice.md): the lock names two data sets, the word-root data and the tajweed colour data, and a store copy with neither can be made today. Three ways: keep the lock until both owners say yes; release now without the two, send the emails, add each back in an update (recommended); or send the emails, wait four weeks, then release with whatever has a yes. Follow-up once decided: the release setup check reads the older decision native-testflight-licence for 'the upload is allowed'; it should read this one. Answered 2026-12-21 by the owner: B, release now without the two, and add each back in an update (decision store-upload-licence-choice; waiting-list row D7). Not a yes to an upload: that stays the owner's word at the time. The follow-up is its own row, store-release-without-the-two.",
       "useCase": "send-apple-only-the-build-we-checked"
+    },
+    {
+      "id": "store-release-without-the-two",
+      "source": {
+        "file": "docs/design/release-blockers.md",
+        "item": "⑨"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "launch": true,
+      "useCase": "send-apple-only-the-build-we-checked",
+      "note": "The owner chose on 2026-12-21 to release without the \"same root\" panel and the tajweed colours. What that needs from us before any upload: the upload lock reads this choice and opens only on B; the upload refuses a store copy that holds either data set, looking at the built app and not only at the choice; the release command builds the store copy without them unless told otherwise; and the store notes and the support page say the colours are on the website for now. The website's build is not changed. The upload itself stays the owner's yes at the time, and waits on the store certificates (store-certificates-missing)."
     },
     {
       "id": "goal-numbers-by-command",

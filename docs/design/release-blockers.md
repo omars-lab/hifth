@@ -23,7 +23,7 @@ flowchart TD
   roots --> q1{"① Was anything else in the store copy<br/>made by reading the word-root data?"}
   q1 -- "no: every other folder rebuilds the same<br/>with that data locked away (2026-12-21)" --> choice
   taj --> choice{"③ The owner's choice"}
-  choice -- "release now without the two" --> upload["The lock lifts on the owner's yes"]
+  choice == "release now without the two<br/>(chosen 2026-12-21)" ==> upload["⑨ The lock reads the choice<br/>and the built copy"]
   choice -- "wait" --> email["Two permission emails,<br/>and a date we stop waiting"]
 ```
 
@@ -123,7 +123,9 @@ Yes, since 2026-09-26: the look-alike links are found in the print's own words. 
 byte with the word-root data locked away, before every push. Backlog row
 `lookalikes-without-licensed-data`.
 
-### ③ Does the App Store release go out now, without the "same root" panel and the tajweed colours, or wait for the two written permissions? · **open**
+### ③ Does the App Store release go out now, without the "same root" panel and the tajweed colours, or wait for the two written permissions? · **answered**
+
+**Answered 2026-12-21 by the owner: release now without the two (B).** Each comes back in an update.
 
 The owner's choice, drawn on its own page:
 [store-upload-licence-choice.md](store-upload-licence-choice.md). Recommended there: release
@@ -177,3 +179,25 @@ pin both name it. A whole-book run on a copy that never held the August file gav
 fingerprint (326,515 marks on 604 pages), and the mark places rebuilt from it are byte for byte
 the committed ones. The measuring step ends with "threshold breached" even on a good run: that
 line reports on the boxes before they are corrected, so the command judges by the fingerprint.
+
+### ⑨ Is the store release ready to go out without the two features, the day the owner says yes to an upload? · **open**
+
+The owner chose on 2026-12-21 to release without the "same root" panel and the tajweed colours (③).
+
+```mermaid
+flowchart LR
+  choice["The owner's choice: B"] --> lock{"The upload lock"}
+  built["The built store copy"] --> lock
+  lock -- "choice is B, and the copy holds<br/>neither data set" --> ready["Ready. Waits on the owner's yes<br/>and the store certificates"]
+  lock -- "anything else" --> refused["Refused, with the reason"]
+```
+
+What it needs from us, each with its test:
+
+- The upload lock reads this choice, and opens only on B.
+- The upload refuses a store copy that holds either data set. It looks at the built app, not only at the choice.
+- The release command builds the store copy without the two unless told otherwise. The website's build is not changed.
+- The store notes and the support page say the colours are on the website for now.
+
+Not part of this: the upload itself. It stays the owner's yes at the time, and waits on the store certificates (⑦). Backlog row `store-release-without-the-two`.
+

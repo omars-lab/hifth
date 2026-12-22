@@ -142,7 +142,7 @@ Before publishing, know the GPL source offer resolves for a stranger — not jus
 
 Sign and send to Apple only the archive the release command made and checked, so a build made by hand, an older one, or one changed after its checks never…
 
-- **store-upload-licence-choice**: The owner's choice, once store-build-licensed-data-inventory and lookalikes-without-licensed-data are answered: release to the App Store without the "same…
+- **store-release-without-the-two**: The owner chose on 2026-12-21 to release without the "same root" panel and the tajweed colours.
 - **store-certificates-missing**: Found 2026-12-21: make app-release KEEP_VERSION=1 stops at step 1 of 5 (the setup check) with "missing: App Store certificate".
 - **launch-mac-sandbox**: Half done 2026-11-17, the half that runs on this laptop.
 
