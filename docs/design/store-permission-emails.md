@@ -19,6 +19,8 @@ and the [source register](../../SOURCES.md). Written by someone who is not a law
 | 2 | Collin Fair, author of quran-tajweed | Permission to ship the tajweed colour data in a store app despite Apple's copy protection |
 | 3 | Quran.com, run by Quran Foundation | Written consent to play its recitation files verse by verse in the store app, or which route they would rather we take (added 2026-11-17, launch item ⑥) |
 
+| 4 | The authors of MASAQ, the open grammar our own root table is built with | Which licence covers the version 5 file we hold (added 2026-12-21) |
+
 Email 3 does not hold up the upload: the store build leaves the recitation out until it is
 answered. It only decides whether store readers can listen along later.
 
@@ -155,6 +157,32 @@ one. Check them before sending; I did not look up anyone's personal address.
 >
 > [your name]
 > [a web address for Hifth, for example https://hifth.app]
+
+## Email 4: MASAQ
+
+*Added 2026-12-21. It holds up nothing in the first store release: the "same root" panel is off in every build. It matters before the panel comes back, because our own root table uses MASAQ to split each word into its pieces. What was found, with links: [the research](../research/2026-12-21-roots-tajweed-sources-consolidated.md).*
+
+**Where to send it:** the corresponding author named on the data set's page and in its paper. I did not look up anyone's personal address.
+
+> Subject: Which licence covers MASAQ version 5?
+>
+> Assalamu alaykum,
+>
+> Thank you for MASAQ. I am building Hifth, a free app that helps people who have memorised the Qur'an revise it. I use MASAQ's division of each word into its parts, with credit to you, to help build a table of word roots. The roots themselves come from another open source and from a human reviewer.
+>
+> I downloaded version 5 from Mendeley Data in [month, year], where it is labelled CC BY 4.0. I have since seen that version 6 is labelled CC BY-NC 3.0, and that your papers describe the release as CC BY 3.0. I want to follow your wishes exactly, so may I ask:
+>
+> 1. Which licence do you intend for the version 5 file?
+> 2. May the app, which is [free and carries no advertising], use it and be offered on Apple's App Store and on the web, with the credit you ask for?
+> 3. Was any part of MASAQ taken from, or checked against, the Quranic Arabic Corpus? I ask because that corpus has terms of its own that I must also respect.
+> 4. How would you like to be credited?
+>
+> If the answer to 2 is no, I will stop using MASAQ and tell you so.
+>
+> Jazakum Allahu khayran,
+> [your name]
+
+**What each answer changes:** a yes is saved beside the source and the table goes on as it is. A no means the split of each word must come from somewhere else before the panel returns, which is a real piece of work. An answer to 3 that names the corpus goes to whoever reads the licences for us.
 
 ## Before you send: three things to choose
 

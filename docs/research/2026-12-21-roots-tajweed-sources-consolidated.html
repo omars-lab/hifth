@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roots and tajweed colours: books, data sets and what to ask, checked</title>
+<meta name="description" content="Roots and tajweed colours: the checked answer">
+<!-- Built by scripts/build-design-note.mjs from research/2026-12-21-roots-tajweed-sources-consolidated.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; --hafiz: #fff3c4; --flow: #4b5563; --marks: #b4690e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.8rem; }
+a { color: var(--link); }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.callout + .callout, p + .callout, table + .callout { margin-top: 14px; }
+details.callout > summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
+.callout.important, .callout.warning { background: var(--hafiz); border-left-color: var(--marks); }
+.callout img, td img, p img { max-width: 100%; height: auto; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+thead:not(:has(th:not(:empty))) { display: none; }
+tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 560px !important; height: auto; }
+.diagram svg .flowchart-link.edge-pattern-solid { stroke: var(--flow) !important; stroke-dasharray: 8 5 !important; animation: note-flow 0.9s linear infinite; }
+.diagram svg .flowchart-link.edge-thickness-thick { stroke: var(--marks) !important; stroke-width: 3.5px !important; }
+.diagram svg .flowchart-link.edge-pattern-dotted { stroke-dasharray: 2 6 !important; stroke-linecap: round; animation: none; }
+@keyframes note-flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .diagram svg .flowchart-link { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Roots and tajweed colours: the checked answer</h1>
+<p>Checked on 2026-12-21. Two researchers (A and B) answered the same three questions without seeing each other&#39;s work. This page re-opens the sources behind the claims that matter and says which claims hold.</p>
+<p><strong>How each claim is marked</strong></p>
+<ul>
+<li><strong>Opened</strong>: I downloaded the page or paper and read the sentence myself.</li>
+<li><strong>Archive</strong>: the live page blocked me, so I read a copy kept by the Internet Archive.</li>
+<li><strong>Third-party copy</strong>: someone else&#39;s copy of a licence, not the owner&#39;s own page.</li>
+<li><strong>Snippet</strong>: seen only in a search result. Not proof.</li>
+<li><strong>Not re-checked</strong>: I did not open it; the researchers&#39; mark stands.</li>
+</ul>
+<p>This page reports what licence pages and terms pages say. It is not legal advice, and it draws no legal conclusion.</p>
+<blockquote>
+<p><strong>Added 2026-12-21 by the session that ran this research, after the checker finished.</strong> The checker was not allowed to open the project&#39;s files, and asked for one look. Here it is.</p>
+<ul>
+<li><strong>The MASAQ file this project holds is version 5,</strong> pinned by its fingerprint, so a different file stops the tool. The root validator&#39;s own notes already record that version 6 carries a non-commercial label on the same file.</li>
+<li><strong>It has 19 columns and none is a root:</strong> an id, the chapter, verse, word and piece numbers, the word with and without its marks, the piece, and eleven columns of grammar, ending with an English gloss.</li>
+<li><strong>So our root table takes no root from MASAQ.</strong> MASAQ supplies the split of each word into pieces. Camel Morph proposes the roots. A person settles the rest.</li>
+<li><strong>What stays open</strong> is which licence label covers the version 5 file, and what Camel Morph&#39;s older sources mean for its release. Both are in &quot;What this does not settle&quot;, and the first is on the list of things waiting on the owner.</li>
+<li>The two researchers&#39; files are kept beside this one: A&#39;s findings, A&#39;s answer, B&#39;s findings, B&#39;s answer.</li>
+</ul>
+</blockquote>
+<h2>The short answer</h2>
+<ol>
+<li><strong>Books and data.</strong> No book found gives a right to turn it into app data, and no root concordance was found as licensed data. Books are what a scholar checks against. Data must come from an open licence, a written permission, or our own work.</li>
+<li><strong>Annotation.</strong> Roots need one recorded decision per unsettled word, with the book it rests on. Tajweed needs an agreed rule list, a named route of Hafs, a list of exception words, and a letter-by-letter check of sample pages. No project found says a qualified reciter checked its per-letter tajweed data.</li>
+<li><strong>A shaykh.</strong> Seventeen merged questions are below. Each says what a yes or a no changes in the build.</li>
+<li><strong>Do first: settle MASAQ.</strong> Its newest version (6) is labelled non-commercial. Version 5 is labelled CC BY 4.0. The authors&#39; two papers say CC BY 3.0. The data paper names 18 of the record&#39;s 20 columns, and none is a root. Write to the authors, and read the header of the file we hold.</li>
+<li><strong>Tajweed: build our own rules and our own colours.</strong> Three ready-made data sets name the Dar al-Ma&#39;rifah coloured mushaf as a source. The others forbid bundling, show no licence, or carry a King Fahd Complex label we could not confirm at the Complex.</li>
+</ol>
+<h2>What both found and the source confirms</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Source</th>
+<th>What the page says (Opened unless marked)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MASAQ version 5 is labelled CC BY 4.0</td>
+<td><a href="https://api.datacite.org/dois/10.17632/9yvrzxktmr.5">registry record for v5</a>, <a href="https://data.mendeley.com/datasets/9yvrzxktmr/5">Mendeley v5</a></td>
+<td>Rights field: &quot;Creative Commons Attribution 4.0 International&quot;. Published 11 Nov 2024.</td>
+</tr>
+<tr>
+<td>The MASAQ authors&#39; parser paper says CC BY 3.0</td>
+<td><a href="https://aclanthology.org/2025.clrel-1.7.pdf">MASAQ Parser paper</a></td>
+<td>&quot;We released MASAQ under the Creative Commons Attribution 3.0 License&quot;.</td>
+</tr>
+<tr>
+<td>MASAQ was annotated by postgraduates in Arabic grammar, with no agreement score given</td>
+<td>same paper; <a href="https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11741905/fullTextXML">data paper</a></td>
+<td>Team: one PhD holder, two PhD candidates, one Master&#39;s holder. The data paper claims &quot;improved inter-annotator agreement&quot; but gives no number.</td>
+</tr>
+<tr>
+<td>MASAQ&#39;s authors admit some inconsistency</td>
+<td><a href="https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11741905/fullTextXML">data paper</a></td>
+<td>Its limits section says inconsistencies remain after expert review.</td>
+</tr>
+<tr>
+<td>Camel Morph MSA: data CC BY 4.0, code MIT</td>
+<td><a href="https://github.com/CAMeL-Lab/camel_morph">README</a></td>
+<td>The README asks for the notice &quot;Camel Morph MSA v1.0 © 2024 by New York University Abu Dhabi is licensed under CC BY 4.0&quot;. Code: MIT. The source spreadsheets are &quot;only accessible upon demand&quot;.</td>
+</tr>
+<tr>
+<td>Camel Morph is a general Arabic word analyser, not a Qur&#39;an word list</td>
+<td><a href="https://aclanthology.org/2024.lrec-main.240.pdf">paper</a></td>
+<td>Describes a Modern Standard Arabic analyser with over 100,000 dictionary forms.</td>
+</tr>
+<tr>
+<td>quran-tajweed&#39;s data file is CC BY 4.0</td>
+<td><a href="https://github.com/cpfair/quran-tajweed">README</a></td>
+<td>&quot;This data file is licensed under a Creative Commons Attribution 4.0 International License&quot;. The text file it sits on is under Tanzil&#39;s terms.</td>
+</tr>
+<tr>
+<td>quran-tajweed names the Dar al-Ma&#39;rifah coloured mushaf as a source</td>
+<td>same README</td>
+<td>&quot;This project was built using information from ReciteQuran.com, the Dar al-Maarifah tajweed masaahif, and others.&quot;</td>
+</tr>
+<tr>
+<td>quran-tajweed is made by a program, is not maintained, and describes no checking</td>
+<td>same README</td>
+<td>Rules come from decision trees run over the text. First line: &quot;not actively maintained&quot;. No word about accuracy, review or testing anywhere in the README.</td>
+</tr>
+<tr>
+<td>Dar al-Ma&#39;rifah says the colour idea was patented in 1994 and reserves all rights</td>
+<td><a href="https://almuneerquran.com/engb/">publisher&#39;s device site</a></td>
+<td>&quot;This idea was patented in 1994.&quot; Footer: &quot;All Rights Reserved for Dar Almmarifah&quot;. No number, office or country on this page.</td>
+</tr>
+<tr>
+<td>Al-Azhar&#39;s research academy approved the Dar al-Ma&#39;rifah mushaf in 1999</td>
+<td><a href="http://web.archive.org/web/20221014190657/https://easyquran.com/en/intro.htm">publisher&#39;s page (Archive)</a>; <a href="https://islamqa.info/ar/answers/95430">IslamQA 95430</a></td>
+<td>Publisher: approved and adopted in 1999. IslamQA repeats the approval and quotes three named Syrian scholars; one says the colours do not replace learning from a teacher.</td>
+</tr>
+<tr>
+<td>Quran Foundation&#39;s terms do not allow shipping its content inside the app</td>
+<td><a href="https://api-docs.quran.foundation/legal/developer-terms/">developer terms</a>, updated 2026-11-20</td>
+<td>The licence is revocable. Content may not be stored over one week except through its sync service. The sync exception &quot;does not itself authorize distributing a prepackaged database or build-time bundle&quot;. They may end the terms on 30 days&#39; notice.</td>
+</tr>
+<tr>
+<td>Tanzil&#39;s text: copy unchanged, credit, link</td>
+<td><a href="https://tanzil.net/docs/text_license">text licence</a></td>
+<td>Labelled &quot;License: Creative Commons Attribution 3.0&quot;. Terms: verbatim copies only, &quot;CHANGING IT IS NOT ALLOWED&quot;; name the source and link to tanzil.net.</td>
+</tr>
+<tr>
+<td>QUL says each resource has its own licence</td>
+<td><a href="https://qul.tarteel.ai/faq">QUL FAQ</a></td>
+<td>Resources &quot;vary in their copyright status&quot;. It tells users to review each resource&#39;s licence and to consult qualified scholars.</td>
+</tr>
+<tr>
+<td>QuranMorph has no roots</td>
+<td><a href="https://arxiv.org/html/2506.18148v1">paper</a></td>
+<td>Three expert linguists; dictionary form and word class only; about 400 hours. It reuses the Quranic Arabic Corpus&#39;s word splitting. No licence for the data is named in the paper or on <a href="https://sina.birzeit.edu/quran">its page</a>.</td>
+</tr>
+<tr>
+<td>Egyptian copyright runs for the author&#39;s life plus 50 years</td>
+<td><a href="https://www.wipo.int/wipolex/en/text/190001">Law 82 of 2002, Article 160</a></td>
+<td>Both researchers had this from a snippet. I opened the law&#39;s English text; Article 160 says life plus 50 years.</td>
+</tr>
+</tbody></table></div>
+<h2>Where the two disagree</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>A</th>
+<th>B</th>
+<th>What the source says</th>
+<th>Which side holds</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Licence of QUL&#39;s word-root file</td>
+<td>&quot;Source and licence not shown&quot; (read the list page only)</td>
+<td>&quot;GNU GPL + Corpus terms&quot; (read the resource page)</td>
+<td><a href="https://qul.tarteel.ai/resources/morphology/quran-word-roots">Resource page</a> (Opened): licence &quot;GNU GPL + Corpus terms&quot;. The page&#39;s licence details call it &quot;Open data from the Quranic Arabic Corpus&quot; and say it is based on that corpus with later corrections.</td>
+<td><strong>B.</strong> The page says more than B reported: it names the Quranic Arabic Corpus as the origin outright.</td>
+</tr>
+<tr>
+<td>Patent number and country</td>
+<td>Syrian patent 4474 of 31 May 1994 (snippet of the founder&#39;s memoir)</td>
+<td>No number or country found; &quot;4474&quot; was B&#39;s own guess from memory</td>
+<td><a href="http://web.archive.org/web/20200206210833/http://fliphtml5.com:80/dktw/lfmh/basic/101-150">Memoir, pages 101 to 150 (Archive)</a>: it quotes a Syrian ministry letter giving Syrian patent no. 4474 dated 31 May 1994, and a second patent no. 5274 dated 3 June 2003 for optional pause spaces.</td>
+<td><strong>A</strong> on the number. Caution: this is the founder&#39;s own book quoting a letter. No patent-office record was opened by anyone.</td>
+</tr>
+<tr>
+<td>The 2005 Lebanese court ruling</td>
+<td>Said the memoir reports a ruling &quot;declaring the patent void&quot;, read as the Dar al-Ma&#39;rifah patent</td>
+<td>Did not find it</td>
+<td>Same memoir (Archive): the 2005 Lebanese ruling voided the patent of a <strong>rival publisher</strong> of another coloured mushaf. The memoir says Dar al-Ma&#39;rifah won its own appeals and that its patent was upheld.</td>
+<td><strong>Neither.</strong> A&#39;s snippet reversed whose patent was voided. One side&#39;s account only; no court text opened.</td>
+</tr>
+<tr>
+<td>Later patents</td>
+<td>2000, 2003, 2013 (snippet)</td>
+<td>2006, for a digital pocket Qur&#39;an (snippet)</td>
+<td>Memoir (Archive) confirms 2003 (no. 5274). The archived publisher page mentions a separate patent for its reading devices. 2000, 2006 and 2013 were not found on any page I opened.</td>
+<td>2003 confirmed. The rest stay snippets.</td>
+</tr>
+<tr>
+<td>Where the Quranic Arabic Corpus got its roots</td>
+<td>Imported from the Zekr browser&#39;s root list, not annotated by hand (2010 paper)</td>
+<td>Checked against Lane&#39;s Lexicon (2013 paper)</td>
+<td>Both papers Opened. <a href="https://aclanthology.org/www.mt-archive.info/LREC-2010-Dukes.pdf">2010</a>: &quot;These roots were imported from the open source Zekr Quran browser&quot;. <a href="https://eprints.whiterose.ac.uk/id/eprint/81650/1/SupervisedCollaborationSyntacticAnnotation.pdf">2013</a>: Lane&#39;s Lexicon and Wright&#39;s grammar are used to verify verb forms and roots.</td>
+<td><strong>Both.</strong> Imported first, then checked against Lane. Not a real conflict.</td>
+</tr>
+<tr>
+<td>King Fahd Complex terms</td>
+<td>&quot;Terms conflict: free for software against written approval&quot; (snippets)</td>
+<td>&quot;No copying or change without written approval&quot; (snippet)</td>
+<td>The Complex&#39;s old terms pages are gone. Its <a href="https://fonts.qurancomplex.gov.sa/fonts/hafs">own page for the Hafs font</a> (Opened) shows a download and no usage terms on the page; a licence may sit inside the download, which I did not open. Two third-party copies differ: <a href="https://scancode-licensedb.aboutcode.org/kfgqpc-uthmanic-script-hafs.html">scancode</a> says no reproduction or change without written approval; <a href="https://qul.tarteel.ai/resources/quran-script/qpc-hafs-tajweed">QUL&#39;s copy of a 2010 font licence</a> says use, copy and distribute free of cost, but never sell or modify.</td>
+<td><strong>A&#39;s wording</strong> (&quot;conflict&quot;) is the accurate one. Neither is confirmed from the Complex itself.</td>
+</tr>
+</tbody></table></div>
+<h2>What only one found, or rests on a snippet</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Who</th>
+<th>Verdict and why it is flagged</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>MASAQ version 6 is labelled CC BY-NC 3.0 (non-commercial)</strong></td>
+<td>Neither. Found in this check.</td>
+<td><strong>Opened.</strong> <a href="https://api.datacite.org/dois/10.17632/9yvrzxktmr.6">Registry record for v6</a> and <a href="https://data.mendeley.com/datasets/9yvrzxktmr/6">Mendeley v6</a>, published 9 Dec 2024. Versions 4 and 5 say CC BY 4.0. The data paper points readers to version 6. Both researchers wrote that the deposit&#39;s licence field is the one that goes with the files; that field changed one month after v5.</td>
+</tr>
+<tr>
+<td>The MASAQ data paper says CC BY 3.0</td>
+<td>Both, snippet</td>
+<td><strong>Now Opened</strong> through <a href="https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11741905/fullTextXML">Europe PMC</a>: &quot;made available under the Creative Commons Attribution 3.0 License&quot;. So there are three labels: 4.0 (v5 record), 3.0 (both papers), non-commercial 3.0 (v6 record).</td>
+</tr>
+<tr>
+<td>MASAQ holds a root for each word</td>
+<td>Both, from one phrase in the parser paper</td>
+<td><strong>The authors&#39; two papers differ.</strong> The <a href="https://aclanthology.org/2025.clrel-1.7.pdf">parser paper</a> lists &quot;root&quot; as an example of what the annotations include. The <a href="https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11741905/fullTextXML">data paper</a> says &quot;18 columns&quot; and names them; none is a root, and the word &quot;root&quot; does not appear in it. The <a href="https://data.mendeley.com/datasets/9yvrzxktmr/5">record</a> says 20 columns and names none, so two columns are named nowhere I opened. I did not open the data. <strong>Read the header of the file we hold.</strong></td>
+</tr>
+<tr>
+<td>MASAQ&#39;s roots are independent of the Quranic Arabic Corpus</td>
+<td>B raised it as &quot;not established&quot;; A silent</td>
+<td><strong>Not stated either way.</strong> The <a href="https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11741905/fullTextXML">data paper</a> says annotators reviewed &quot;the automatic morphological analysis output&quot; and does not name the tool. It cites the corpus only as earlier work. Ask the authors.</td>
+</tr>
+<tr>
+<td>Camel Morph&#39;s database holds roots</td>
+<td>Both: &quot;not confirmed&quot;</td>
+<td><strong>Now Opened.</strong> <a href="https://aclanthology.org/2024.lrec-main.240.pdf">Paper</a>: root is one of the extra fields of each dictionary entry, and roots &quot;were manually checked&quot;. Flag: its dictionary forms were first drawn from two older analysers (CALIMA-Star, which extends SAMA). The README still labels the release CC BY 4.0.</td>
+</tr>
+<tr>
+<td>quran-tajweed&#39;s program code has no licence</td>
+<td>A only</td>
+<td><strong>Opened.</strong> GitHub&#39;s <a href="https://api.github.com/repos/cpfair/quran-tajweed">record</a> shows no licence, and the repository has no licence file. The CC BY 4.0 sentence speaks only of &quot;this data file&quot;.</td>
+</tr>
+<tr>
+<td>Quran.com&#39;s tajweed font colours are based on the Dar al-Ma&#39;rifah mushaf</td>
+<td>Neither. Found in this check.</td>
+<td><strong>Opened.</strong> <a href="https://qul.tarteel.ai/resources/quran-script/v4-glyphs-with-tajweed-word-by-word">QUL&#39;s page for that font data</a> says the colours are &quot;based on&quot; the Dar al-Ma&#39;rifah Tajweed Quran, and that the maker allows free non-commercial use; commercial use needs his written permission. <a href="https://quran.com/product-updates/introducing-the-new-tajweed-mushaf">Quran.com&#39;s note</a> (A only, Opened) names the same maker and no reviewer.</td>
+</tr>
+<tr>
+<td>Quran Foundation lets apps bundle font files and page images</td>
+<td>Neither. Found in this check.</td>
+<td><strong>Opened.</strong> Same <a href="https://api-docs.quran.foundation/legal/developer-terms/">terms</a>: fonts and page images may be cached or bundled with credit and an active developer account. This is narrower than &quot;nothing may be bundled&quot;, and it does not settle the font maker&#39;s own terms above.</td>
+</tr>
+<tr>
+<td>Mushaf-Learning tajweed data: &quot;no stated method, text base or review&quot;</td>
+<td>B only</td>
+<td><strong>The source says something else.</strong> <a href="https://github.com/Mushaf-Learning/quran-tajweed">README</a> (Opened): &quot;Primary annotations: cpfair/quran-tajweed (CC BY 4.0)&quot;. It also ships a &quot;Dar Al-Maarifa standard&quot; colour set. Labelled MIT. So it is quran-tajweed&#39;s data under a new label, and it carries the same open question.</td>
+</tr>
+<tr>
+<td>Tanzil credits its root list to a research centre in Qom</td>
+<td>A only</td>
+<td><strong>Opened.</strong> <a href="https://tanzil.net/docs/credits">Credits page</a>: &quot;Quran Roots: Computer Research Center of Islamic Sciences&quot;. Twelve named people verified the text.</td>
+</tr>
+<tr>
+<td>Zekr&#39;s root list is under the GPL</td>
+<td>A only, snippet</td>
+<td><strong>Snippet.</strong> A&#39;s source was a search result for <a href="https://github.com/AbstractThinker0/quran-roots">a repository built on Zekr&#39;s list</a>. Not opened. The <a href="https://aclanthology.org/www.mt-archive.info/LREC-2010-Dukes.pdf">2010 corpus paper</a> (Opened) calls Zekr &quot;open source&quot; and names no licence.</td>
+</tr>
+<tr>
+<td>quranic-phonemizer: MIT code that computes tajweed for Hafs and Warsh, built on QUL&#39;s text</td>
+<td>A only</td>
+<td><strong>Opened.</strong> <a href="https://github.com/QUD-Technologies/quranic-phonemizer">Repository</a>: MIT; credits QUL&#39;s Qur&#39;an script. Its README describes no reciter review; I did not read its paper.</td>
+</tr>
+<tr>
+<td>Basharat and Amin: rules written as a program matched quran-tajweed at 94%</td>
+<td>B only</td>
+<td><strong>Opened.</strong> <a href="https://www.semantic-web-journal.net/system/files/swj2768.pdf">Paper</a>: five tajweed experts, most chosen for their certificates, checked facts about letters. The rule marks were compared only with the quran-tajweed file (overall score 0.94). B&#39;s reading holds: that is two programs agreeing. It is a journal submission; I did not confirm it was published.</td>
+</tr>
+<tr>
+<td>&quot;Where scholars differ, the simplest reading is used&quot; (MASAQ)</td>
+<td>B only</td>
+<td><strong>Opened, but misplaced.</strong> The sentence is about grammatical roles, not roots. B also listed it under roots.</td>
+</tr>
+<tr>
+<td>Abd al-Baqi&#39;s concordance is arranged by root</td>
+<td>Both, from memory</td>
+<td><strong>Opened, one source.</strong> <a href="https://islamonline.net/archive/%D9%85%D8%AD%D9%85%D8%AF-%D9%81%D8%A4%D8%A7%D8%AF-%D8%B9%D8%A8%D8%AF-%D8%A7%D9%84%D8%A8%D8%A7%D9%82%D9%8A-%D9%88%D9%81%D9%87%D8%B1%D8%B3%D8%A9-%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86/">IslamOnline article</a>: words in alphabetical order, each traced to its root; built on Flügel; the Egyptian national library approved its printing. Their agreement was not evidence; this page is.</td>
+</tr>
+<tr>
+<td>Abd al-Baqi leaves out particles and pronouns</td>
+<td>A from memory, B from a snippet</td>
+<td><strong>Snippet.</strong> A search summary of <a href="https://static.tafsir.net/publication/7057.pdf">Jalghum&#39;s introduction</a> says so. The file did not load for me.</td>
+</tr>
+<tr>
+<td>Jalghum&#39;s concordance includes particles and pronouns; 2 volumes, 1,458 pages</td>
+<td>Both, snippet</td>
+<td><strong>Snippet.</strong> <a href="https://static.tafsir.net/publication/7057.pdf">The publisher&#39;s file</a> did not load for me either.</td>
+</tr>
+<tr>
+<td>A 1986 supplement covers the particles and pronouns (Amayra and al-Sayyid)</td>
+<td>B only, snippet</td>
+<td><strong>Snippet.</strong> <a href="https://mala.journals.ekb.eg/article_383111_00a42b832749ea56fef189356816da52.pdf">The article about it</a> refused the request.</td>
+</tr>
+<tr>
+<td>No concordance exists as open data</td>
+<td>Both: &quot;not found&quot;</td>
+<td><strong>Not found</strong> by either, or by me. An absence, not a proof.</td>
+</tr>
+<tr>
+<td>Flügel&#39;s 1842 concordance scan is public domain</td>
+<td>Both, snippet</td>
+<td><strong>Could not open.</strong> <a href="https://opendata.uni-halle.de/">The Halle library&#39;s site</a> answers automated readers with a bot check. Neither researcher gave the record&#39;s address.</td>
+</tr>
+<tr>
+<td>IslamQA 126897: copying the coloured mushaf needs the publisher&#39;s permission</td>
+<td>A only</td>
+<td><strong>Opened.</strong> <a href="https://islamqa.info/en/answers/126897">Page</a>: a religious opinion. It treats the colour method as the makers&#39; right, with an exception where the publisher offers no such format. It also says specialists have pointed out mistakes in that mushaf.</td>
+</tr>
+<tr>
+<td>US copyright does not cover ideas, methods or systems</td>
+<td>A only</td>
+<td><strong>Opened.</strong> <a href="https://www.copyright.gov/circs/circ33.pdf">Circular 33</a> lists &quot;any idea, procedure, process, system, method of operation&quot;. What that means for colour coding is A&#39;s reading, not the circular&#39;s.</td>
+</tr>
+<tr>
+<td>Indonesian colour schemes differed until a 2011 guideline</td>
+<td>A only</td>
+<td><strong>Opened.</strong> <a href="https://jurnalsuhuf.kemenag.go.id/suhuf/article/download/587/219">Journal article</a>, abstract.</td>
+</tr>
+<tr>
+<td>Hafs has routes that differ on pauses and madd length</td>
+<td>B only</td>
+<td><strong>Opened.</strong> <a href="https://islamqa.info/ar/answers/298693">IslamQA 298693</a> says the pause of Hafs differs by route.</td>
+</tr>
+<tr>
+<td>Al-Azhar reviews a printed mushaf in two stages, three checks</td>
+<td>B only</td>
+<td><strong>Opened.</strong> <a href="https://www.youm7.com/story/2019/5/29/%D8%A7%D9%84%D8%A8%D8%AD%D9%88%D8%AB-%D8%A7%D9%84%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D9%8A%D8%A9-%D9%8A%D9%88%D8%B6%D8%AD-%D9%85%D8%B1%D8%A7%D8%AD%D9%84-%D9%85%D8%B1%D8%A7%D8%AC%D8%B9%D8%A9-%D8%A7%D9%84%D9%85%D8%B5%D8%AD%D9%81-%D8%AD%D8%AA%D9%89-%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1-%D8%AA%D8%B5%D8%B1%D9%8A%D8%AD-%D8%A7%D9%84%D8%AA%D8%AF%D8%A7%D9%88%D9%84/4264095">Youm7, 29 May 2019</a>: text, spelling, marks; then a permit. Apps are not mentioned.</td>
+</tr>
+<tr>
+<td>Quran Foundation names one resident scholar</td>
+<td>B only</td>
+<td><strong>Opened.</strong> <a href="https://quran.foundation/">quran.foundation</a>. No checking process for text, roots or tajweed is described.</td>
+</tr>
+<tr>
+<td>alquran.cloud shows 14 colour classes and no licence</td>
+<td>A only</td>
+<td><strong>Opened.</strong> <a href="https://alquran.cloud/tajweed-guide">Page</a>: 14 distinct colours across 17 rule names, so A&#39;s count holds. No licence; footer &quot;© Islamic Network and contributors&quot;.</td>
+</tr>
+<tr>
+<td>An app says it was &quot;checked by prominent Quran scholars who have the Sanad&quot;, unnamed</td>
+<td>B only, snippet</td>
+<td><strong>Snippet.</strong> An app-store listing; self-reported; no names, no scope. No link was recorded.</td>
+</tr>
+<tr>
+<td>The &quot;Quran Majeed&quot; app says it is accredited by the King Fahd Complex and al-Azhar&#39;s mushaf committee</td>
+<td>A only, snippet</td>
+<td><strong>Snippet.</strong> Self-reported in an app-store listing. No link was recorded, and no published approval route for apps was found by either researcher.</td>
+</tr>
+<tr>
+<td>Quran Foundation: &quot;Our scholarly team reviews our content&quot;</td>
+<td>A only</td>
+<td><strong>Opened.</strong> The sentence is in the <a href="https://api-docs.quran.foundation/legal/developer-terms/">developer terms</a>. It names no one and describes no process for tajweed or roots.</td>
+</tr>
+<tr>
+<td>The King Fahd Complex has a scholarly committee and reviews digital copies</td>
+<td>A only</td>
+<td><strong>Not re-checked.</strong> A opened <a href="https://saudipedia.com/en/king-fahd-glorious-quran-printing-complex">Saudipedia</a>, which is not the Complex&#39;s own page.</td>
+</tr>
+<tr>
+<td>arXiv 2509.00094 encodes tajweed rules in a &quot;phonetic script&quot; and uses expert reciters&#39; audio</td>
+<td>A only</td>
+<td><strong>Opened (abstract).</strong> <a href="https://arxiv.org/abs/2509.00094v1">Abstract</a>: recordings come from expert reciters. It does not say who checked the rule encoding.</td>
+</tr>
+<tr>
+<td>obadx/quran-muaalem has its own licence with extra terms</td>
+<td>A only</td>
+<td><strong>Partly opened.</strong> GitHub&#39;s <a href="https://api.github.com/repos/obadx/quran-muaalem">record</a> shows a non-standard licence. I did not read the terms. B could not open the project.</td>
+</tr>
+<tr>
+<td>الجدول في إعراب القرآن وصرفه (al-Jadwal fi I&#39;rab al-Qur&#39;an wa-Sarfih), Mahmud Safi, gives the word form of each word</td>
+<td>A only, snippet</td>
+<td><strong>Not re-checked.</strong> A&#39;s source was a <a href="https://shamela.ws/book/22916">Shamela card</a>. A reference a reviewer might use; not data we may copy.</td>
+</tr>
+<tr>
+<td>A 2013 King Saud University study reports 100% for the tajweed rules it coded</td>
+<td>B only, snippet</td>
+<td><strong>Snippet.</strong> <a href="https://fac.ksu.edu.sa/ar/aalfaries/publication/73021">Listing</a>. Measured against its own answer text.</td>
+</tr>
+<tr>
+<td>A Haifa University analysis of the Qur&#39;an scored about 86%</td>
+<td>B only</td>
+<td><strong>Opened.</strong> The <a href="https://eprints.whiterose.ac.uk/id/eprint/81650/1/SupervisedCollaborationSyntacticAnnotation.pdf">2013 corpus paper</a> cites that figure. The Haifa work itself and its licence were not opened.</td>
+</tr>
+<tr>
+<td>A South Asian &quot;Colour Coded Quran&quot; uses another scheme (red for ghunnah, green for heavy letters)</td>
+<td>B only, snippet</td>
+<td><strong>Snippet.</strong> No link was recorded. It supports &quot;schemes differ&quot;, which is already confirmed from opened pages.</td>
+</tr>
+<tr>
+<td>Al-Azhar&#39;s committee discussed digital copies of the mushaf in July 2026</td>
+<td>B only, snippet</td>
+<td><strong>Could not open</strong> (<a href="https://gate.ahram.org.eg/News/5810693.aspx">Ahram</a> refused B). No approval route for apps was found.</td>
+</tr>
+<tr>
+<td>&quot;A 1994 patent has run out&quot;, &quot;a Syrian patent does not reach the US&quot;, &quot;Abd al-Baqi is free in Egypt since 2019&quot;</td>
+<td>Both, as their own sums</td>
+<td><strong>Inference, not a finding.</strong> See &quot;What this does not settle&quot;.</td>
+</tr>
+<tr>
+<td>Cost and hour estimates (books under $200 to $300; 20 to 100 reviewer hours)</td>
+<td>Both, as their own estimates</td>
+<td><strong>Not checked.</strong> No source.</td>
+</tr>
+<tr>
+<td>Words with two argued roots (ism, insan, shaytan and others)</td>
+<td>Both, from memory; A has one snippet</td>
+<td><strong>Not checked.</strong> A list for the shaykh to confirm, not a finding.</td>
+</tr>
+<tr>
+<td>Titles, dates and publishers of the other books (al-Raghib, Jabal, Cairo Academy, Suwayd, Kassis, Badawi, the teaching poems)</td>
+<td>Both, snippet or memory</td>
+<td><strong>Not re-checked.</strong> Low risk: they are references to buy, not data.</td>
+</tr>
+</tbody></table></div>
+<h2>Could not open</h2>
+<ul>
+<li>The King Fahd Complex&#39;s own usage terms. The old pages (<a href="https://fonts.qurancomplex.gov.sa/wp02/en/?p=19">font introduction</a>, <a href="https://qurancomplex.gov.sa/en/?p=138">digital mushaf</a>) return &quot;not found&quot; and have no archive copy. The <a href="https://fonts.qurancomplex.gov.sa/fonts">new site</a> is in trial launch. Its font list and its <a href="https://fonts.qurancomplex.gov.sa/fonts/hafs">Hafs font page</a> show no terms, and its developer platform is marked &quot;coming soon&quot;. I did not open the font download itself.</li>
+<li>Dar al-Ma&#39;rifah&#39;s live sites (easyquran.com, easyquranstore.com, fliphtml5.com): blocked. Read through archive copies from 2020 and 2022, so they may be out of date.</li>
+<li>The publisher&#39;s Arabic store pages (tajweedquran-store.com, easyquran-lb.com): server error. A&#39;s &quot;28 rules&quot; line is confirmed on <a href="https://almuneerquran.com/engb/">almuneerquran.com</a> instead.</li>
+<li>Jalghum&#39;s concordance on the Tafsir Center site (static.tafsir.net, tafsir.net): did not load.</li>
+<li>The journal article on the particles supplement (mala.journals.ekb.eg): refused.</li>
+<li>The Halle library record for Flügel&#39;s scan: bot check.</li>
+<li>Any patent-office record, and any court text, for the colour-coding patents. Nobody found one.</li>
+</ul>
+<h2>Q1 Books and data sets</h2>
+<h3>Roots</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>What it holds</th>
+<th>Data or print</th>
+<th>Rights (as the page states them)</th>
+<th>Checked how</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>المعجم المفهرس لألفاظ القرآن الكريم (al-Mu&#39;jam al-Mufahras li-Alfaz al-Qur&#39;an al-Karim), Muhammad Fu&#39;ad Abd al-Baqi, Cairo 1945</td>
+<td>Each word traced to its root, with its verses. Said to leave out particles and pronouns.</td>
+<td>Print</td>
+<td>No rights page found. Author died 1968; Egyptian term is life plus 50 years.</td>
+<td>Arrangement Opened (one article). Particles: Snippet.</td>
+</tr>
+<tr>
+<td>المعجم المفهرس الشامل لألفاظ القرآن الكريم (al-Mu&#39;jam al-Mufahras al-Shamil), Abdullah Jalghum, Tafsir Center</td>
+<td>Said to add particles and pronouns and to correct Abd al-Baqi</td>
+<td>Print</td>
+<td>Recent work</td>
+<td>Snippet</td>
+</tr>
+<tr>
+<td>معجم الأدوات والضمائر في القرآن الكريم (Mu&#39;jam al-Adawat wa al-Dama&#39;ir), Amayra and al-Sayyid, 1986</td>
+<td>Said to cover the particles and pronouns</td>
+<td>Print</td>
+<td>Recent work</td>
+<td>Snippet (B only)</td>
+</tr>
+<tr>
+<td>نجوم الفرقان في أطراف القرآن (Nujum al-Furqan), Gustav Flügel, Leipzig 1842</td>
+<td>By root; old verse numbers</td>
+<td>Scan</td>
+<td>Scan said to carry a public-domain mark</td>
+<td>Could not open</td>
+</tr>
+<tr>
+<td>المفردات في غريب القرآن (al-Mufradat fi Gharib al-Qur&#39;an), al-Raghib al-Isfahani</td>
+<td>Meanings by root; not every occurrence</td>
+<td>Print; text copies online</td>
+<td>Old text; modern editions carry their own claims</td>
+<td>Not re-checked</td>
+</tr>
+<tr>
+<td>المعجم الاشتقاقي المؤصل (al-Mu&#39;jam al-Ishtiqaqi al-Mu&#39;assal), Muhammad Hasan Jabal</td>
+<td>Core meaning for each Qur&#39;anic root</td>
+<td>Print</td>
+<td>Recent work</td>
+<td>Not re-checked</td>
+</tr>
+<tr>
+<td>Lane&#39;s Arabic-English Lexicon</td>
+<td>Root dictionary; the Quranic Arabic Corpus team verified roots against it</td>
+<td>Scans</td>
+<td>Not checked</td>
+<td>Use by the corpus: Opened</td>
+</tr>
+<tr>
+<td>MASAQ (University of Jordan)</td>
+<td>Word parts and grammar for every word. <strong>Root column in doubt.</strong></td>
+<td>Data</td>
+<td>v5 CC BY 4.0; v6 CC BY-NC 3.0; papers say CC BY 3.0</td>
+<td>Opened</td>
+</tr>
+<tr>
+<td>Camel Morph MSA (NYU Abu Dhabi)</td>
+<td>General Arabic analyser; entries hold a root</td>
+<td>Data</td>
+<td>Data CC BY 4.0; code MIT</td>
+<td>Opened</td>
+</tr>
+<tr>
+<td>QUL word-root file (Tarteel)</td>
+<td>Root per word</td>
+<td>Data</td>
+<td>&quot;GNU GPL + Corpus terms&quot;; from the Quranic Arabic Corpus</td>
+<td>Opened (page only)</td>
+</tr>
+<tr>
+<td>Quranic Arabic Corpus</td>
+<td>Roots imported from Zekr, then verified against Lane</td>
+<td>Data</td>
+<td><a href="https://corpus.quran.com/license.jsp">Its licence page</a> shows the GNU General Public License</td>
+<td>Opened (papers and licence page only)</td>
+</tr>
+<tr>
+<td>Tanzil root list</td>
+<td>Credited to a research centre in Qom</td>
+<td>Data</td>
+<td>Not stated</td>
+<td>Credit Opened</td>
+</tr>
+<tr>
+<td>QuranMorph (Birzeit)</td>
+<td>Dictionary form and word class. No roots.</td>
+<td>Data</td>
+<td>None named</td>
+<td>Opened</td>
+</tr>
+</tbody></table></div>
+<p><strong>What to buy as a checking reference.</strong> Abd al-Baqi&#39;s concordance is the reference both researchers chose, and the one article I opened supports how it is arranged. Whether it skips particles rests on a snippet, so confirm that with the book in hand before buying a second one. If it does, Jalghum&#39;s concordance or the 1986 supplement fills the gap; neither was opened. For words with two argued roots, both researchers suggest al-Raghib and Jabal; B adds Lane, which the Quranic Arabic Corpus team used for the same job.</p>
+<p><strong>What can power the feature as data.</strong> Only our own table. Camel Morph&#39;s licence is confirmed. MASAQ&#39;s is not settled: three labels, the newest non-commercial, and no root among the 18 columns its data paper names. QUL&#39;s root file and the Quranic Arabic Corpus are under the GPL, which is the problem the project already knew about.</p>
+<p><strong>What must not be copied.</strong> No source says that buying a book gives a right to build data from it. Do not key in or scan a concordance to make the table. Do not take QUL&#39;s root file as &quot;a different source&quot;: its own page says it is the Quranic Arabic Corpus.</p>
+<h3>Tajweed</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>What it holds</th>
+<th>Data or print</th>
+<th>Rights (as the page states them)</th>
+<th>Checked how</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>مصحف التجويد (Mushaf al-Tajwid), Dar al-Ma&#39;rifah, Damascus</td>
+<td>Every letter coloured: reds for length, green, blues, grey; &quot;28 rules&quot;</td>
+<td>Print</td>
+<td>&quot;Patented in 1994&quot;; all rights reserved. Memoir: Syrian patents 4474 (1994) and 5274 (2003).</td>
+<td>Opened; memoir via Archive</td>
+</tr>
+<tr>
+<td>التجويد المصور (al-Tajwid al-Musawwar), Ayman Suwayd</td>
+<td>Teaching book with drawings; not letter by letter</td>
+<td>Print</td>
+<td>Recent work</td>
+<td>Not re-checked</td>
+</tr>
+<tr>
+<td>تحفة الأطفال (Tuhfat al-Atfal) and المقدمة الجزرية (al-Muqaddimah al-Jazariyyah)</td>
+<td>The rules, as teaching poems</td>
+<td>Text</td>
+<td>Old texts</td>
+<td>Not re-checked</td>
+</tr>
+<tr>
+<td>quran-tajweed (Collin Fair)</td>
+<td>Rule spans for Hafs, made by a program</td>
+<td>Data</td>
+<td>Data file CC BY 4.0; code has no licence; built using the Dar al-Ma&#39;rifah mushaf among others</td>
+<td>Opened</td>
+</tr>
+<tr>
+<td>Mushaf-Learning/quran-tajweed</td>
+<td>The same data, relabelled; includes a Dar al-Ma&#39;rifah colour set</td>
+<td>Data</td>
+<td>Labelled MIT</td>
+<td>Opened</td>
+</tr>
+<tr>
+<td>Quran.com tajweed font (on QUL as &quot;V4 Glyphs with Tajweed&quot;)</td>
+<td>Per-page fonts with coloured letters</td>
+<td>Fonts and codes</td>
+<td>Colours based on Dar al-Ma&#39;rifah; non-commercial; commercial use needs the maker&#39;s written permission</td>
+<td>Opened</td>
+</tr>
+<tr>
+<td>QUL &quot;QPC Hafs Tajweed&quot; text</td>
+<td>Text with tajweed marks, for the Complex&#39;s Hafs font</td>
+<td>Data</td>
+<td><a href="https://qul.tarteel.ai/resources/quran-script/qpc-hafs-tajweed">QUL&#39;s page</a> credits it to the King Fahd Complex and labels it with the Complex&#39;s font licence, which QUL sums up as free to use, copy and distribute, including in commercial work, and never to sell or change. It credits no one for the tajweed marks.</td>
+<td>Opened (page only). The Complex&#39;s own terms: could not open.</td>
+</tr>
+<tr>
+<td>Quran Foundation API</td>
+<td>Tajweed-marked text, live</td>
+<td>Live service</td>
+<td>Revocable; one-week storage limit; no prepackaged bundle</td>
+<td>Opened</td>
+</tr>
+<tr>
+<td>alquran.cloud</td>
+<td>17 rule names in 14 colours</td>
+<td>Live service</td>
+<td>No licence shown</td>
+<td>Opened</td>
+</tr>
+<tr>
+<td>quranic-phonemizer</td>
+<td>Program that works out rules for Hafs and Warsh</td>
+<td>Code</td>
+<td>MIT; built on QUL&#39;s text</td>
+<td>Opened</td>
+</tr>
+<tr>
+<td>Tanzil text</td>
+<td>The text the letter positions sit on</td>
+<td>Data</td>
+<td>Unchanged copies, credit, link</td>
+<td>Opened</td>
+</tr>
+<tr>
+<td>King Fahd Complex text and fonts</td>
+<td>The Madinah text</td>
+<td>Data and fonts</td>
+<td>Own terms not found; third-party copies differ</td>
+<td>Could not open</td>
+</tr>
+</tbody></table></div>
+<p><strong>What to buy as a checking reference.</strong> The Dar al-Ma&#39;rifah mushaf, for a reciter to read beside ours, and a teaching book the reciter trusts. Both are for checking by eye, not for copying.</p>
+<p><strong>What can power the feature as data.</strong> Our own rules, written from the classical teaching texts and run over our own page text. Both researchers reach this. The sources support the reason for most ready-made sets: three name Dar al-Ma&#39;rifah as a source (quran-tajweed, its relabelled copy, the Quran.com tajweed font), one forbids bundling (Quran Foundation), one shows no licence (alquran.cloud). One does not fit: QUL&#39;s &quot;QPC Hafs Tajweed&quot; text carries a label that QUL reads as allowing free copying. Neither researcher examined it, and the Complex&#39;s own terms could not be opened, so it is a lead to ask the Complex about, not a source to ship. quran-tajweed and quranic-phonemizer are useful to compare against.</p>
+<p><strong>What must not be copied.</strong> The Dar al-Ma&#39;rifah pages and its exact colour set. The Quran.com tajweed font in a paid or commercial app without its maker&#39;s written yes. Quran Foundation text inside the app bundle.</p>
+<h2>Q2 Annotation</h2>
+<h3>Roots</h3>
+<p><strong>What a qualified person confirms</strong></p>
+<ol>
+<li>The root of each of the roughly 1,600 unsettled words.</li>
+<li>For a word with two argued roots: both roots, and which one the panel shows.</li>
+<li>What to do with words that have no root: particles, pronouns, borrowed names.</li>
+<li>A random sample of the words the two sources agreed on (B suggests 500), to measure how often agreement is still wrong.</li>
+</ol>
+<p><strong>Shape of each record</strong></p>
+<p>Word position (chapter, verse, word) · root chosen · other argued root, if any · book and entry relied on · who decided · date · status (settled, disputed, no root).</p>
+<p><strong>How other projects checked theirs</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Project</th>
+<th>What they did</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Quranic Arabic Corpus</td>
+<td>A program first. Two people in turn: the first changed 28% of words, the second 1.3%. Then over 2,000 approved corrections from volunteers, each reviewed by a linguist. Roots were imported, not typed in.</td>
+<td><a href="https://aclanthology.org/www.mt-archive.info/LREC-2010-Dukes.pdf">2010 paper</a>, Opened</td>
+</tr>
+<tr>
+<td>Quranic Arabic Corpus, later</td>
+<td>About 100 volunteers; a few promoted to supervisors with a veto. No agreement score; they measured against reference books. Accuracy on a fixed sample rose 77.2% → 89.6% → 92.5% → 96.9% → 98.7% over a year. In a dispute each side cites a book; if both do, the reference book wins. Roots are verified against Lane&#39;s Lexicon.</td>
+<td><a href="https://eprints.whiterose.ac.uk/id/eprint/81650/1/SupervisedCollaborationSyntacticAnnotation.pdf">2013 paper</a>, Opened</td>
+</tr>
+<tr>
+<td>MASAQ</td>
+<td>Four postgraduates reviewed a program&#39;s word analysis, then added grammar roles in a custom tool, then an error-correction pass. No score published.</td>
+<td><a href="https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11741905/fullTextXML">data paper</a>, Opened</td>
+</tr>
+<tr>
+<td>QuranMorph</td>
+<td>Three linguists confirmed or replaced a tool&#39;s suggestion for each word. No roots, no score, no dispute rule.</td>
+<td><a href="https://arxiv.org/html/2506.18148v1">paper</a>, Opened</td>
+</tr>
+</tbody></table></div>
+<p>None of the three publishes an agreement score between reviewers. Both researchers suggest the same improvement: two reviewers work apart, a third rules on splits, each ruling cites a book, and the score is published.</p>
+<h3>Tajweed</h3>
+<p><strong>What a qualified reciter confirms</strong></p>
+<ol>
+<li>The rule list and the name of each rule.</li>
+<li>The route of Hafs the colours follow, and so each madd&#39;s length and the pause places. (Routes differ: <a href="https://islamqa.info/ar/answers/298693">IslamQA 298693</a>, Opened.)</li>
+<li>The exception words that no general rule covers. The one study that tested this traced its misses to a few such words it had not coded, and to overlaps between two nasal-sound rules (<a href="https://www.semantic-web-journal.net/system/files/swj2768.pdf">Basharat and Amin</a>, Opened).</li>
+<li>Stopping: the colours assume the reader carries on. Decide what a verse end shows. (B only.)</li>
+<li>A sample of every rule, then whole pages letter by letter.</li>
+<li>The colour key.</li>
+</ol>
+<p><strong>Shape of each record</strong></p>
+<p>Verse · start and end letter position in our own page text · rule · length class where it applies · whether it holds only when continuing or also when stopping · who checked · date.</p>
+<p><strong>How other projects checked theirs</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Project</th>
+<th>What they did</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>quran-tajweed</td>
+<td>A program. No checking described.</td>
+<td><a href="https://github.com/cpfair/quran-tajweed">README</a>, Opened</td>
+</tr>
+<tr>
+<td>Basharat and Amin</td>
+<td>Five tajweed experts checked facts about letters. The rule marks were compared with the quran-tajweed file only.</td>
+<td><a href="https://www.semantic-web-journal.net/system/files/swj2768.pdf">paper</a>, Opened</td>
+</tr>
+<tr>
+<td>Quran.com tajweed font</td>
+<td>Names its developers. Names no reciter.</td>
+<td><a href="https://qul.tarteel.ai/resources/quran-script/v4-glyphs-with-tajweed-word-by-word">QUL page</a>, Opened</td>
+</tr>
+<tr>
+<td>quranic-phonemizer</td>
+<td>A program. Its README describes no review.</td>
+<td><a href="https://github.com/QUD-Technologies/quranic-phonemizer">repository</a>, Opened</td>
+</tr>
+<tr>
+<td>Dar al-Ma&#39;rifah (print)</td>
+<td>Al-Azhar academy approval in 1999, and letters from named Syrian reciters.</td>
+<td><a href="http://web.archive.org/web/20221014190657/https://easyquran.com/en/intro.htm">publisher (Archive)</a>; <a href="https://islamqa.info/ar/answers/95430">IslamQA 95430</a>, Opened</td>
+</tr>
+</tbody></table></div>
+<p><strong>Did any project report a qualified reciter checking per-letter data?</strong> None found for per-letter data. A found none, B found none, and one more search of mine found none. That is three searches, not a proof that none exists. Two apps claim a scholarly check or an accreditation in their store listings; both are self-reported snippets with no names and no scope. The print mushaf is the only item with a named scholarly approval.</p>
+<p>Colour schemes differ between sources (Opened: Dar al-Ma&#39;rifah colours heavy letters and groups by length; alquran.cloud and quran-tajweed colour by rule name). So our key is a choice to put to the reciter, not a standard to look up.</p>
+<h2>Q3 Questions for a shaykh</h2>
+<h3>Roots</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+<th>If yes</th>
+<th>If no</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Which book should settle a root when ours is unsure?</td>
+<td>That book becomes the reference in every record, and we buy it.</td>
+<td>We keep two references and record which one each ruling used.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>When a word has two argued roots, should a hafiz see both families?</td>
+<td>The record holds two roots, and the panel shows both, marked.</td>
+<td>One root is shown; the other is kept in the record only.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Should particles, pronouns and names (of Allah, of prophets) appear in the panel?</td>
+<td>We need the particles reference, and the panel needs a way to handle very common words.</td>
+<td>Those words are marked &quot;no root&quot; and the panel skips them.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Does &quot;same root&quot; risk suggesting a shared meaning where there is none?</td>
+<td>The panel&#39;s wording changes, or it adds a short note.</td>
+<td>The plain label stays.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Is this list of two-root words right, and what is missing?</td>
+<td>The list becomes a fixed set we handle by hand.</td>
+<td>We correct it before any ruling starts.</td>
+</tr>
+</tbody></table></div>
+<h3>Tajweed</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+<th>If yes</th>
+<th>If no</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>6</td>
+<td>Is colouring letters by rule acceptable to you as a revision aid?</td>
+<td>We build it.</td>
+<td>Tajweed colours stay out, or stay a setting that is off.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Which book should be our written reference for the tajweed rules?</td>
+<td>Our rules are written from that book, and each rule cites it.</td>
+<td>We cite the classical teaching poems and record the reciter&#39;s own ruling for each rule.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Which route of Hafs should the colours follow, and what should the app call it?</td>
+<td>One route is named in the app and fixes every madd length and pause.</td>
+<td>We cannot ship lengths; we colour the rule class only.</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Which rules help a hafiz who is revising, and which must not be shown?</td>
+<td>The rule list shrinks to those.</td>
+<td>We show the full list with a way to switch groups off.</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Should colours show continuing recitation only?</td>
+<td>Verse ends keep the &quot;continuing&quot; colour, with a stated note.</td>
+<td>We need a second set of marks for stopping.</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Here is our list of exception words. Is it complete?</td>
+<td>The list is fixed and tested.</td>
+<td>We add the missing words before the sample check.</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Is our own colour key acceptable?</td>
+<td>We ship it.</td>
+<td>We change it to what the reciter can read, still not the publisher&#39;s set.</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Will you read these sample pages letter by letter and mark every error?</td>
+<td>The error count becomes our published accuracy.</td>
+<td>We find another reviewer before saying anything about checking.</td>
+</tr>
+</tbody></table></div>
+<h3>The app as a whole</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+<th>If yes</th>
+<th>If no</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>14</td>
+<td>What do huffaz get wrong most when revising, and what do apps get wrong?</td>
+<td>The answer reorders what we build first.</td>
+<td>No change.</td>
+</tr>
+<tr>
+<td>15</td>
+<td>What wording keeps the app from looking like a replacement for a teacher?</td>
+<td>That wording goes in the app.</td>
+<td>We write our own and show it to them.</td>
+</tr>
+<tr>
+<td>16</td>
+<td>May we name you, and what must you see before we say &quot;reviewed by&quot;?</td>
+<td>A named, dated sign-off with its scope. B found no app that publishes one (search results only).</td>
+<td>We describe the method and name no one.</td>
+</tr>
+<tr>
+<td>17</td>
+<td>How should readers report a suspected error, and who rules on it?</td>
+<td>An in-app report route and a named person to decide.</td>
+<td>Reports come to us and wait for the next review.</td>
+</tr>
+</tbody></table></div>
+<p>A&#39;s question &quot;what would make you refuse to recommend this app?&quot; is kept as the closing question; its answer feeds every row above.</p>
+<h2>What this does not settle</h2>
+<p>These are open. Each needs a written answer from the rights holder, or a lawyer.</p>
+<ul>
+<li><strong>Which MASAQ licence applies to the files we hold.</strong> Version 5 says CC BY 4.0, version 6 says CC BY-NC 3.0, the papers say CC BY 3.0. Whether a version 5 download keeps its label after the newer version changed is a legal question. Ask the authors in writing.</li>
+<li><strong>Whether MASAQ holds roots at all, and where they came from.</strong> The data paper names 18 of 20 columns and none is a root. If our table takes roots from MASAQ, find out which column, and ask the authors whether any of it came from the Quranic Arabic Corpus.</li>
+<li><strong>Whether Camel Morph&#39;s older sources limit its release.</strong> Its paper says entries were first drawn from two earlier analysers. The README labels the release CC BY 4.0. No page says more.</li>
+<li><strong>Whether quran-tajweed&#39;s CC BY 4.0 label can cover data built from the Dar al-Ma&#39;rifah mushaf.</strong> The author&#39;s permission covers what he owns. No page answers the rest.</li>
+<li><strong>Whether any patent on colour coding is in force anywhere.</strong> Only the publisher&#39;s own statements and its founder&#39;s memoir were found. No patent-office record, no country besides Syria, no expiry date. &quot;It has run out&quot; and &quot;it does not reach the US&quot; are the researchers&#39; own inferences.</li>
+<li><strong>Whether the 2005 Lebanese ruling matters to us.</strong> By the memoir it concerned a rival&#39;s patent. No court text was opened.</li>
+<li><strong>Whether copyright in the publisher&#39;s pages reaches a colour scheme or a rule list.</strong> A cites the US Copyright Office on methods and systems. Applying that here is a legal judgement.</li>
+<li><strong>Whether Abd al-Baqi&#39;s concordance is free to use.</strong> The Egyptian term is confirmed. Its status in the US, and any rights in a modern reprint&#39;s layout, are not.</li>
+<li><strong>What the King Fahd Complex allows.</strong> Its own terms could not be opened, and the copies differ. Ask the Complex in writing.</li>
+<li><strong>How far the King Fahd Complex font licence reaches.</strong> QUL puts the tajweed-marked Hafs text under that label. Whether the label covers the marked text, and an app that ships it, is for the Complex to say.</li>
+<li><strong>How Tanzil&#39;s label fits its terms.</strong> The page says &quot;Creative Commons Attribution 3.0&quot; and also forbids changes. Follow the stricter line until Tanzil says otherwise.</li>
+<li><strong>Whether using the Quran.com tajweed font in a free app counts as non-commercial</strong> if the app later charges. Ask its maker.</li>
+<li><strong>The religious question.</strong> IslamQA 126897 is one opinion, and it says to seek the publisher&#39;s permission. A shaykh may answer differently.</li>
+</ul>
+
+</main>
+</body>
+</html>

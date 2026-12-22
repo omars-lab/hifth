@@ -43,7 +43,11 @@ export function steps(opts) {
   const version = versionStep(opts);
   if (version) list.push(version);
   list.push(
-    { id: "web", say: "put the public build in the app", target: "app-web", vars: ["FLAVOUR=public"] },
+    // Without the tajweed colours: the owner chose on 2026-12-21 to release
+    // without them and the "same root" panel (docs/design/store-upload-licence-choice.md).
+    // The root files are left out of every build already. The upload refuses a
+    // copy that holds either (scripts/testflight-allowed.mjs).
+    { id: "web", say: "put the public build in the app, without the tajweed colours", target: "app-web", vars: ["FLAVOUR=public", "NO_TAJWEED=1"] },
     { id: "archive", say: "archive the iPad and iPhone app and check the app inside it", target: "app-archive", vars: [] },
     { id: "export", say: "sign it for the App Store and check the signed app", target: "app-export", vars: [] },
     { id: "check", say: "send it to Apple for its check (no build anyone can install)", target: "app-store-check", vars: [] },
@@ -116,11 +120,11 @@ export function run(opts, io) {
   if (opts.dryRun) {
     io.say("\n  Dry run: nothing was run.");
   } else if (allowed) {
-    io.say("\n  The build passed Apple's check, and the licence answer allows an upload.");
+    io.say("\n  The build passed Apple's check, and the owner's choice allows an upload of a copy without the two data sets.");
     io.say("  The upload step itself is not built yet; see the release-app skill.");
   } else {
     io.say("\n  The build passed Apple's check and is ready on this laptop. It stops here: the upload stays");
-    io.say("  locked until the licence answer allows it (docs/decisions/native-testflight-licence.md).");
+    io.say("  locked until the owner's choice about the store release allows it (docs/design/store-upload-licence-choice.md).");
   }
   if (!opts.dryRun && list.some((s) => s.id === "version")) {
     io.say("  Commit native/project.yml now, so the build number in the repo is the one Apple has.");

@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-21. Running the command again writes over it.*
 
-207 open tasks: 14 now, 130 next, 63 later. 51 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
+221 open tasks: 14 now, 143 next, 64 later. 55 name a use case, 13 name only a part of the product, 153 are tied to nothing yet.
 
-156 of 207 open tasks name nobody they are for.
+166 of 221 open tasks name nobody they are for.
 
 ## Now
 
@@ -142,7 +142,7 @@ Before publishing, know the GPL source offer resolves for a stranger — not jus
 
 Sign and send to Apple only the archive the release command made and checked, so a build made by hand, an older one, or one changed after its checks never…
 
-- **store-upload-licence-choice**: The owner's choice, once store-build-licensed-data-inventory and lookalikes-without-licensed-data are answered: release to the App Store without the "same…
+- **store-release-without-the-two**: The owner chose on 2026-12-21 to release without the "same root" panel and the tajweed colours.
 - **store-certificates-missing**: Found 2026-12-21: make app-release KEEP_VERSION=1 stops at step 1 of 5 (the setup check) with "missing: App Store certificate".
 - **launch-mac-sandbox**: Half done 2026-11-17, the half that runs on this laptop.
 
@@ -152,6 +152,8 @@ Show me every ayah built on the same Arabic root — the other way ayahs rhyme.
 
 - **own-root-table**: Owner, 2026-12-09: build our own root for every word of the Qur'an from openly licensed sources, so the "same root" panel can stay in every build once the GPL…
 - **root-validator-corpus-totals**: 2026-12-09: may the public root validator compare our root table's totals with the GPL corpus's?
+- **shaykh-review-card**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
+- **two-features-design-page**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 
 ### hear-when-the-mac-app-is-out
 
@@ -215,6 +217,13 @@ Get from where I am to somewhere far away in the book by dragging, and know befo
 - **layout-bottom-bar-moving-and-viewing**: Owner, 2026-11-16 (page comments t_3b503f and t_f9e931): Go to, the size buttons and one page or two belong on the page bar at the bottom, and its turn buttons…
 - **pagebar-fisheye-marker-flees**: Found 2026-11-18 while fixing a Back-button test that failed in Firefox.
 
+### read-with-tajweed-colouring
+
+Colour the rules while I revise, and take the colour away again without moving a single glyph.
+
+- **tajweed-colours-on-the-letter**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
+- **tajweed-own-rules**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
+
 ### Part of the product: native-shell
 
 The Mac and iPad app: a thin native window around the web build, served from inside the app bundle at a private address, opened at a route from a hifth:// link…
@@ -252,7 +261,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 
 - **layout-where-losing-options-go**: Most of the 47 groups of settings are options that lost a choice and were kept as a switch, by the owner's rule.
 
-### Tied to nothing yet (85)
+### Tied to nothing yet (94)
 
 - **does-a-real-fore-edge-stack-vary**: Curiosity, not a blocker — SS4.6 fixes it constant here regardless. But if the reference does vary it, that is a design it got wrong for a memoriser.
 - **check-perf-verdict-on-device**
@@ -339,6 +348,15 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **hide-bars-while-reading**: The layout plan first set aside hiding the bars until the page is tapped.
 - **three-checks-needed-a-second-try-once**: Read 2026-12-21 from the push's list of second tries (make second-tries): three browser checks each failed their first try once in the last 20 runs.
 - **influence-catalog**: Owner, 2026-11-16: look at well-used open apps that run on a Mac, an iPhone and the web, keep what we learn as a catalog in docs, and add a skill for carrying…
+- **design-page-commentary**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
+- **design-page-look-alikes**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
+- **design-page-marks**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
+- **design-page-the-page**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
+- **design-page-data-sources**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
+- **design-page-revision-record**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
+- **design-page-accounts**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
+- **design-page-apps**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
+- **design-page-links**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 
 ## Later, waiting on something
 
@@ -364,7 +382,7 @@ Typing hifth.app shows what Hifth is for, opens the app, and lets a reader leave
 - **retire-old-app-address**: Stop serving the app at the old address once readers have carried their marks across; until then the old address offers the carry.
 - **hifth-paid-features**: Hifth will have paid features too (owner, 2026-11-12, a comment on the front page).
 
-### Tied to nothing yet (56)
+### Tied to nothing yet (57)
 
 - **does-the-fold-read-at-all**: A design judgement with no evidence behind it. There is no cheaper instrument than putting it in front of someone and no measurement substitutes for it.
 - **turn-cost-gated-on-the-perf-verdict**
@@ -422,3 +440,4 @@ Typing hifth.app shows what Hifth is for, opens the app, and lets a reader leave
 - **launch-tajweed-permission**: Owner's step (2026-11-29): send email 2, the tajweed colours one, after email 1.
 - **launch-site-undo**: A put-back command in the site-publishing skill, tested by publishing, putting back and checking the live commit.
 - **launch-account-deletion**: Apple requires deletion inside the app for any app with accounts, and it must also cancel the Apple sign-in.
+- **shaykh-review-hosting**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.

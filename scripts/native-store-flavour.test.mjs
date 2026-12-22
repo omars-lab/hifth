@@ -172,6 +172,24 @@ test("the upload runs Apple's check after the export and before sending", () => 
   assert.ok(check > sign && check < send, "the upload does not run Apple's check between the export and the send");
 });
 
+// The owner chose on 2026-12-21 to release without the "same root" panel and the
+// tajweed colours. That choice covers only a copy that holds neither data set,
+// so the upload looks inside the archive, at the app that would be sent.
+test("the upload looks inside the archive for the two left-out data sets, after the last receipt check and before sending", () => {
+  const said = plan("app-testflight", "public");
+  const lastReceipt = said.lastIndexOf("archive-receipt.mjs --check");
+  const look = said.search(/testflight-allowed\.mjs --web [^\n]*Hifth\.xcarchive\/Products\/Applications\/Hifth\.app\/WebBundle/);
+  const send = said.indexOf("upload: not built yet");
+  assert.ok(look >= 0, "the upload never looks inside the archive for the two data sets");
+  assert.ok(look > lastReceipt && look < send, "the look is not between the last receipt check and the send");
+});
+
+test("the licence lock's message names the owner's choice about the store release", () => {
+  const said = plan("app-testflight", "public");
+  assert.match(said, /store-upload-licence-choice\.md/);
+  assert.doesNotMatch(said, /native-testflight-licence/);
+});
+
 test("the upload meets the licence lock before it archives or exports anything", () => {
   const said = plan("app-testflight", "public");
   const lock = said.indexOf("Not yet");

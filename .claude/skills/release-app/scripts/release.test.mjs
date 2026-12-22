@@ -31,7 +31,9 @@ test("the steps run in the order a release needs, the version before the build",
 
 test("the public build is the one put in the app", () => {
   const web = steps({ nextBuild: true }).find((s) => s.id === "web");
-  assert.deepEqual(web.vars, ["FLAVOUR=public"]);
+  // Without the tajweed colours, as the owner chose on 2026-12-21; the root
+  // files are left out of every build already.
+  assert.deepEqual(web.vars, ["FLAVOUR=public", "NO_TAJWEED=1"]);
 });
 
 test("a release must say which version it is, and only one way", () => {
@@ -69,7 +71,7 @@ test("a failed step stops the run there, and nothing after it runs", () => {
   const result = run({ version: "1.0.1" }, io);
   assert.equal(result.ok, false);
   assert.equal(result.stoppedAt, "archive");
-  assert.deepEqual(io.ran, ["app-release-setup", "app-version VERSION=1.0.1", "app-web FLAVOUR=public", "app-archive"]);
+  assert.deepEqual(io.ran, ["app-release-setup", "app-version VERSION=1.0.1", "app-web FLAVOUR=public NO_TAJWEED=1", "app-archive"]);
   assert.ok(io.said.some((s) => s.includes("KEEP_VERSION=1")), "says how to carry on with the number already set");
 });
 

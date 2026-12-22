@@ -2,6 +2,8 @@
 
 *Asked 2026-12-21 by the goals loop, for the owner. Written by someone who is not a lawyer. Nothing has been uploaded, and nothing will be until the owner says yes.*
 
+**Decided 2026-12-21 by the owner: B.** The App Store release goes out without the "same root" panel and the tajweed colours, and each comes back in an update. The owner's words the same day: "i want to prep a release without both those features". What this choice does not do: it is not a yes to an upload. Sending a build to Apple still needs the owner's yes at the time, and the store certificates.
+
 *This note is the record. Its page is [store-upload-licence-choice.html](store-upload-licence-choice.html), on the site at <https://design.hifth.app/docs/design/store-upload-licence-choice.html>, rebuilt from this note by `scripts/build-design-note.mjs`.*
 
 > [!tip] Short version

@@ -2648,7 +2648,7 @@
     {
       "id": "store-upload-licence-choice",
       "question": "Does the App Store release go out now, without the \"same root\" panel and the tajweed colours, or wait for the two written permissions?",
-      "status": "open",
+      "status": "decided",
       "options": [
         {
           "id": "A",
@@ -2671,6 +2671,9 @@
         "zone": "release"
       },
       "doc": "docs/design/store-upload-licence-choice.md",
+      "decided": "B",
+      "by": "omar",
+      "date": "2026-12-21",
       "related": [
         "native-testflight-licence",
         "roots-panel-off-until-own-table"

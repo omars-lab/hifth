@@ -82,9 +82,10 @@ review**,[^review] and a **release in stages** while we watch the first two week
     <https://developer.apple.com/documentation/appstoreconnectapi/creating-api-keys-for-app-store-connect-api>.
     What each access level may do (we use App Manager):
     <https://developer.apple.com/help/app-store-connect/reference/role-permissions>.
-[^licence]: Why the upload waits: `docs/decisions/native-testflight-licence.md`. The two
-    permission emails, drafted and not sent: `docs/design/store-permission-emails.md`. The
-    lock itself: `scripts/testflight-allowed.mjs`.
+[^licence]: What the upload's lock reads: the owner's choice of 2026-12-21 to release without
+    the "same root" panel and the tajweed colours (`docs/design/store-upload-licence-choice.md`),
+    and the built copy, which must hold neither data set. The permission emails, drafted and not
+    sent: `docs/design/store-permission-emails.md`. The lock itself: `scripts/testflight-allowed.mjs`.
 [^testflight]: TestFlight, Apple's way to hand a build to a few testers before release:
     <https://developer.apple.com/testflight/>.
 [^review]: The rules Apple reviews against: <https://developer.apple.com/app-store/review/guidelines/>.
@@ -119,7 +120,7 @@ Do these once per Apple account and once per laptop. The check script reads each
 | The App Store Connect key | you | <https://appstoreconnect.apple.com/access/integrations/api> | made 2026-11-16 (`hifth-upload`, App Manager) | `App Store Connect key file`, `App Store Connect key ID and issuer ID` |
 | The reviews key, for after the release | you | the same keys page | made 2026-11-16 (`hifth-reviews`, Customer Support, Finance and Marketing) | `The reviews key`, reported but never holding a release back |
 | The vendor number, for the download reports | you copy it | <https://appstoreconnect.apple.com/itc/payments_and_financial_reports> (the number at the top) | **not saved yet** | `The vendor number`, reported but never holding a release back |
-| Written permission from the two data owners | they give it; you send the emails | `docs/design/store-permission-emails.md` | **waiting** (launch items ③ and ④) | `The licence answer allows an upload` |
+| The owner's choice about the two licensed data sets | you chose | `docs/design/store-upload-licence-choice.md` | **chosen 2026-12-21:** release without the two; each comes back in an update when its owner says yes (the emails: `docs/design/store-permission-emails.md`) | `The owner's choice allows an upload of a copy without the two data sets` |
 
 ### Setting up the App Store Connect key
 
@@ -334,8 +335,9 @@ The open rows: `make issues LAUNCH=1`. The launch page: `docs/design/app-store-l
 ## Why it is shaped this way
 
 - **Only the upload waits on the licence.** An archive and an export stay on this laptop, so
-  they can be proven now and the upload is the only thing held back (2026-11-16;
-  `docs/decisions/native-testflight-licence.md`).
+  they can be proven now and the upload is the only thing held back (2026-11-16). Since
+  2026-12-21 the lock opens for a copy without the two licensed data sets, the owner's choice
+  (`docs/design/store-upload-licence-choice.md`); it looks inside the archive before sending.
 - **The release check runs twice.** Once on a release build it makes itself, and once on the
   app inside the archive, because the archive is what Apple would get.
 - **The team is never written in the export settings.** Xcode reads it from the archive, which

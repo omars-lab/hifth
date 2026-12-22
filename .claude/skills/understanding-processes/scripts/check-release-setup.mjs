@@ -18,6 +18,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } 
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { uploadAllowed } from "../../../../scripts/testflight-allowed.mjs";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
 const args = process.argv.slice(2);
@@ -226,15 +227,14 @@ const CHECKS = [
   },
   {
     id: "licence",
-    name: "The licence answer allows an upload",
+    name: "The owner's choice allows an upload of a copy without the two data sets",
     needs: "upload",
     test: () => {
       const register = JSON.parse(readFileSync(join(root, "docs/decisions.json"), "utf8"));
-      const row = register.decisions.find((d) => d.id === "native-testflight-licence");
-      const allowed = Boolean(row && row.status === "decided" && ["A", "B"].includes(row.decided));
-      return allowed
+      // One rule, kept in one place: the same one the make steps ask.
+      return uploadAllowed(register)
         ? { state: "ok" }
-        : { state: "later", fix: "locked until the two data owners give written permission (launch page items 3 and 4)" };
+        : { state: "later", fix: "locked until the owner's choice about the store release says to release without the two data sets (docs/design/store-upload-licence-choice.md)" };
     },
   },
 ];

@@ -10,8 +10,8 @@
  * browser, because the site blocks every outside script. Lines in a drawing
  * show what they carry: a solid line is drawn with travelling dashes (still
  * under "reduce motion"), a thick line is the highlighted path, a dotted line
- * stays still. The note's first Obsidian
- * callout becomes a plain highlighted box.
+ * stays still. Each Obsidian callout becomes a plain highlighted box, and a
+ * folded one ("> [!note]- Title") a part the reader opens.
  *
  * Usage: node scripts/build-design-note.mjs --note docs/design/<name>.md --title "<tab title>"
  */
@@ -38,10 +38,15 @@ const { chromium } = createRequire(join(ROOT, "apps", "web", "package.json"))("@
 
 let md = readFileSync(SRC, "utf8");
 
-// A link to another note points at that note's page, when it has one.
-md = md.replace(/\]\(([\w./-]+)\.md(#[^)]*)?\)/g, (whole, path, hash = "") =>
-  existsSync(join(dirname(SRC), `${path}.html`)) ? `](${path}.html${hash})` : whole,
-);
+// A link to another note points at that note's page, when it has one. The site serves
+// pages only, so a link to a note with no page keeps its words and loses the link.
+const noPage = new Set();
+md = md.replace(/\[([^\]\n]+)\]\(([\w./-]+)\.md(#[^)]*)?\)/g, (_, text, path, hash = "") => {
+  if (existsSync(join(dirname(SRC), `${path}.html`))) return `[${text}](${path}.html${hash})`;
+  noPage.add(`${path}.md`);
+  return text;
+});
+if (noPage.size) console.log(`  linked notes with no page (shown as plain words): ${[...noPage].join(", ")}`);
 
 const diagrams = [];
 md = md.replace(/```mermaid\n([\s\S]*?)```/g, (_, src) => {
@@ -49,9 +54,14 @@ md = md.replace(/```mermaid\n([\s\S]*?)```/g, (_, src) => {
   return `\n<div data-diagram="${diagrams.length - 1}"></div>\n`;
 });
 
-md = md.replace(/^> \[!(\w+)\] (.*)\n((?:>.*\n)*)/m, (_, kind, title, body) => {
-  const inner = body.replace(/^> ?/gm, "");
-  return `<aside class="callout ${kind}"><p class="callout-title">${title}</p>\n\n${inner}\n</aside>\n`;
+// Every boxed section becomes a box. "> [!kind]- Title" (with the dash) is one the
+// reader opens: closed on the page until pressed.
+md = md.replace(/^> \[!(\w+)\](-?) (.*)\n((?:>.*\n)*)/gm, (_, kind, folded, title, body) => {
+  // In the vault each line of a box is a line of its own; keep that on the page.
+  const inner = body.replace(/^> ?/gm, "").replace(/^(?![|!#]|[-*] |\d+\. )(.+)\n(?=\S)/gm, "$1\n\n");
+  return folded
+    ? `<details class="callout ${kind}"><summary>${marked.parseInline(title)}</summary>\n\n${inner}\n</details>\n`
+    : `<aside class="callout ${kind}"><p class="callout-title">${title}</p>\n\n${inner}\n</aside>\n`;
 });
 
 let html = marked.parse(md, { gfm: true });
@@ -108,9 +118,13 @@ h1 { font-size: 1.6rem; line-height: 1.25; }
 h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
 h3 { font-size: 1.05rem; margin-top: 1.8rem; }
 a { color: var(--link); }
-code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
 .callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
 .callout-title { font-weight: 700; margin-bottom: 0; }
+.callout + .callout, p + .callout, table + .callout { margin-top: 14px; }
+details.callout > summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
+.callout.important, .callout.warning { background: var(--hafiz); border-left-color: var(--marks); }
+.callout img, td img, p img { max-width: 100%; height: auto; }
 .table-wrap { overflow-x: auto; margin: 1rem 0; }
 table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
 th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }

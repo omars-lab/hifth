@@ -1,5 +1,7 @@
 # hifth.app: a front page, the web app moved under it, a notify-me list, and a plan for signing in
 
+*Folded into the goal pages, 2026-12-21. Steps 0 to 7 are done. Each "later" item in step 7 is a backlog row named on the front-page goal (`.claude/goals/hifth-app.md`): the tapped-link file, the launch email, the store wording, retiring the old address, the domain's registration. Two are settled: the design pages have their own site, and the owner chose to keep uploading from the laptop (waiting-list row D1). Read the goal page for what is open; this file is the record of the plan as approved.*
+
 *Plan written 2026-11-11. Owner's picks the same day: the page says "Mac app — coming soon"
 (no App Store name, no badge); the web app moves to hifth.app/read now; the page collects emails
 for a notify-me list. Hosted on Cloudflare Pages, on the new Cloudflare account that holds

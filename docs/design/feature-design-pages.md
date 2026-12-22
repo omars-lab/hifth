@@ -1,0 +1,83 @@
+# Which groups of features have a design page a stranger could follow, and which is written next?
+
+*Written 2026-12-21 for the owner's ask of that day: "each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub".*
+
+*This note is the record. Its page is [feature-design-pages.html](feature-design-pages.html), on the site at <https://design.hifth.app/docs/design/feature-design-pages.html>, rebuilt from this note by `scripts/build-design-note.mjs`.*
+
+> [!tip] Short version
+> **One page has the full shape today:** [the two features left out of the store release](left-out-features.md). Real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check, and what stands between today and shipping.
+> **Nine more groups cover the rest of the app.** Most have notes already, written to choose between options. None was written to explain the feature to someone new.
+> **Order: what a scholar would be shown first.** The commentary beside the page, then the look-alike verses, then the marks.
+> **How each is written** is now a skill in this repository (`design-feature`), so every page comes out the same shape.
+
+```mermaid
+flowchart LR
+  done["① Written: roots and<br/>tajweed colours"] --> c["② Commentary<br/>beside the page"] --> l["③ Look-alike<br/>verses"] --> m["④ Marks, notes<br/>and bookmarks"] --> p["⑤ The page and<br/>getting around"]
+  d["⑥ Where the data<br/>comes from"] --> r["⑦ The revision<br/>record"] --> a["⑧ Accounts and marks<br/>on every device"] --> n["⑨ The iPad, iPhone<br/>and Mac apps"] --> s["⑩ Links and<br/>sharing"]
+```
+
+## What is in each group, and what exists already?
+
+The groups come from the code map, which lists 37 features. "Notes today" are the pages a new one starts from; each is read against the outline first, and what it already says is linked, not rewritten.
+
+| # | Group | What a reader sees | Notes today | Why here in the order |
+|---|---|---|---|---|
+| ① | The two features left out of the store release | the "same root" panel and the tajweed colours | **[written](left-out-features.md)**, with [the review tool](shaykh-review-tool.md) and [what to ask a shaykh](shaykh-consultation-guide.md) | the owner asked for it first |
+| ② | Commentary beside the page | a verse's commentary in a panel, from any source | [commentary lettering](commentary-lettering.md), [the knowledge graph](knowledge-graph-commentary.md) | it is the pitch: what a partnership would look like |
+| ③ | Look-alike verses | choose a verse, see and go to the verses that resemble it | [look-alike rows](lookalike-rows.md), [confusion jumps](confusion-jumps.md), [jump arrows](jump-arrows-options.md) | the reason the app exists |
+| ④ | Marks, notes and bookmarks | the highlighter, the mistake pen, notes, the eraser, a folded corner | [mark labels](mark-labels.md), [scoped notes](scoped-notes.md), [the mistake ask](mistake-ask.md) | what a hafiz does on every page |
+| ⑤ | The page and getting around | the printed page, two pages on a wide screen, the page bar, zoom, Arabic and English | [the app's layout](app-layout.md), [the desktop](desktop.md), [page turning](page-turning.md) | everything else sits on it |
+| ⑥ | Where the data comes from | nothing on screen: how each page, word box and verse link is made and checked | [the build steps](etl-pipeline.md), [how marks are placed](mark-registration.md), [checking by eye](robust-validation.md) | a scholar's first question is "how do you know it is right?" |
+| ⑦ | The revision record | what was opened, by day and by page, and the calendar | [the record](revision-record.md), [the calendar's look](calendar-look.md) | |
+| ⑧ | Accounts and marks on every device | sign in with Apple; marks follow the reader | [sign-in options](sign-in-options.md), [iCloud sync](icloud-sync.md), [sharing between readers](sharing-between-readers.md) | |
+| ⑨ | The iPad, iPhone and Mac apps | the same pages in a native window, offline, with the Pencil | [the native shell](native-shell.md), [the iPhone app](iphone-app.md), [Pencil gestures](pencil-gestures.md) | |
+| ⑩ | Links and sharing | every view has a link; a link opens the same view | [app links](app-links.md), [the share look](share-look.md) | |
+
+## Open questions, and what would answer each
+
+Each page is done when it is on the design site in the outline's shape, its pictures are the real app, and its own open questions are in the backlog.
+
+### ① The two features left out of the store release · **open**
+
+Written 2026-12-21: [the page](left-out-features.md). It closes when it is merged and on the design site. Backlog row `two-features-design-page`.
+
+### ② Commentary beside the page · **open**
+
+The private build's pictures show the book's text, so this page uses the public build's commentary source for its pictures and describes the private one in words. Backlog row `design-page-commentary`.
+
+### ③ Look-alike verses · **open**
+
+Backlog row `design-page-look-alikes`.
+
+### ④ Marks, notes and bookmarks · **open**
+
+Backlog row `design-page-marks`.
+
+### ⑤ The page and getting around · **open**
+
+Backlog row `design-page-the-page`.
+
+### ⑥ Where the data comes from · **open**
+
+Backlog row `design-page-data-sources`.
+
+### ⑦ The revision record · **open**
+
+Backlog row `design-page-revision-record`.
+
+### ⑧ Accounts and marks on every device · **open**
+
+Backlog row `design-page-accounts`.
+
+### ⑨ The iPad, iPhone and Mac apps · **open**
+
+Backlog row `design-page-apps`.
+
+### ⑩ Links and sharing · **open**
+
+Backlog row `design-page-links`.
+
+## What is this not settling?
+
+- **Whether an older note is replaced or kept.** Each stays; the new page links it.
+- **Any feature's own open choices.** Those stay on their decision pages.

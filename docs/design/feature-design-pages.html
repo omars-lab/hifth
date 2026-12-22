@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which feature groups have a design page, and which is next</title>
+<meta name="description" content="Which groups of features have a design page a stranger could follow, and which is written next?">
+<!-- Built by scripts/build-design-note.mjs from design/feature-design-pages.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; --hafiz: #fff3c4; --flow: #4b5563; --marks: #b4690e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.8rem; }
+a { color: var(--link); }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.callout + .callout, p + .callout, table + .callout { margin-top: 14px; }
+details.callout > summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
+.callout.important, .callout.warning { background: var(--hafiz); border-left-color: var(--marks); }
+.callout img, td img, p img { max-width: 100%; height: auto; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+thead:not(:has(th:not(:empty))) { display: none; }
+tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 560px !important; height: auto; }
+.diagram svg .flowchart-link.edge-pattern-solid { stroke: var(--flow) !important; stroke-dasharray: 8 5 !important; animation: note-flow 0.9s linear infinite; }
+.diagram svg .flowchart-link.edge-thickness-thick { stroke: var(--marks) !important; stroke-width: 3.5px !important; }
+.diagram svg .flowchart-link.edge-pattern-dotted { stroke-dasharray: 2 6 !important; stroke-linecap: round; animation: none; }
+@keyframes note-flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .diagram svg .flowchart-link { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Which groups of features have a design page a stranger could follow, and which is written next?</h1>
+<p><em>Written 2026-12-21 for the owner&#39;s ask of that day: &quot;each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub&quot;.</em></p>
+<p><em>This note is the record. Its page is <a href="feature-design-pages.html">feature-design-pages.html</a>, on the site at <a href="https://design.hifth.app/docs/design/feature-design-pages.html">https://design.hifth.app/docs/design/feature-design-pages.html</a>, rebuilt from this note by <code>scripts/build-design-note.mjs</code>.</em></p>
+<aside class="callout tip"><p class="callout-title">Short version</p>
+
+<p><strong>One page has the full shape today:</strong> <a href="left-out-features.html">the two features left out of the store release</a>. Real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check, and what stands between today and shipping.</p>
+<p><strong>Nine more groups cover the rest of the app.</strong> Most have notes already, written to choose between options. None was written to explain the feature to someone new.</p>
+<p><strong>Order: what a scholar would be shown first.</strong> The commentary beside the page, then the look-alike verses, then the marks.</p>
+<p><strong>How each is written</strong> is now a skill in this repository (<code>design-feature</code>), so every page comes out the same shape.</p>
+</aside>
+
+
+<figure class="diagram"><svg id="note-diagram-0" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 1030.7px;" viewBox="4 4 1030.7 200" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#note-diagram-0{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#note-diagram-0 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#note-diagram-0 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#note-diagram-0 .error-icon{fill:#552222;}#note-diagram-0 .error-text{fill:#552222;stroke:#552222;}#note-diagram-0 .edge-thickness-normal{stroke-width:1px;}#note-diagram-0 .edge-thickness-thick{stroke-width:3.5px;}#note-diagram-0 .edge-pattern-solid{stroke-dasharray:0;}#note-diagram-0 .edge-thickness-invisible{stroke-width:0;fill:none;}#note-diagram-0 .edge-pattern-dashed{stroke-dasharray:3;}#note-diagram-0 .edge-pattern-dotted{stroke-dasharray:2;}#note-diagram-0 .marker{fill:#666;stroke:#666;}#note-diagram-0 .marker.cross{stroke:#666;}#note-diagram-0 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#note-diagram-0 p{margin:0;}#note-diagram-0 .label{font-family:ui-sans-serif,system-ui,sans-serif;color:#000000;}#note-diagram-0 .cluster-label text{fill:#333;}#note-diagram-0 .cluster-label span{color:#333;}#note-diagram-0 .cluster-label span p{background-color:transparent;}#note-diagram-0 .label text,#note-diagram-0 span{fill:#000000;color:#000000;}#note-diagram-0 .node rect,#note-diagram-0 .node circle,#note-diagram-0 .node ellipse,#note-diagram-0 .node polygon,#note-diagram-0 .node path{fill:#eee;stroke:#999;stroke-width:1px;}#note-diagram-0 .rough-node .label text,#note-diagram-0 .node .label text,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-anchor:middle;}#note-diagram-0 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#note-diagram-0 .rough-node .label,#note-diagram-0 .node .label,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-align:center;}#note-diagram-0 .node.clickable{cursor:pointer;}#note-diagram-0 .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}#note-diagram-0 .arrowheadPath{fill:#333333;}#note-diagram-0 .edgePaths .path{stroke:#666;stroke-width:1px;}#note-diagram-0 .flowchart-link{stroke:#666;fill:none;}#note-diagram-0 .edgeLabel{background-color:white;text-align:center;}#note-diagram-0 .edgeLabel p{background-color:white;}#note-diagram-0 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#note-diagram-0 .cluster rect{fill:hsl(0, 0%, 98.9%);stroke:#707070;stroke-width:1px;}#note-diagram-0 .cluster text{fill:#333;}#note-diagram-0 .cluster span{color:#333;}#note-diagram-0 .node .collapsed-indicator{fill:#707070;stroke:none;opacity:0.6;}#note-diagram-0 .node .collapsed-separator{stroke:#707070;stroke-width:0.7px;}#note-diagram-0 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#note-diagram-0 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#note-diagram-0 rect.text{fill:none;stroke-width:0;}#note-diagram-0 .icon-shape,#note-diagram-0 .image-shape{background-color:white;text-align:center;}#note-diagram-0 .icon-shape p,#note-diagram-0 .image-shape p{background-color:white;padding:2px;}#note-diagram-0 .icon-shape .label rect,#note-diagram-0 .image-shape .label rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.1em;}#note-diagram-0 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#note-diagram-0 .node .neo-node{stroke:#999;}#note-diagram-0 [data-look="neo"].node rect,#note-diagram-0 [data-look="neo"].cluster rect,#note-diagram-0 [data-look="neo"].node polygon{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].swimlane.cluster rect{filter:none;}#note-diagram-0 [data-look="neo"].node path{stroke:url(#note-diagram-0-gradient);stroke-width:1px;}#note-diagram-0 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#note-diagram-0 [data-look="neo"].node circle{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node circle .state-start{fill:#000000;}#note-diagram-0 [data-look="neo"].icon-shape .icon{fill:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}</style><g><marker id="note-diagram-0_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="note-diagram-0_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.2" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M192.6,48L228.6,48" id="note-diagram-0-L_done_c_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_done_c_0" data-points="W3sieCI6MTkyLjY0MDYyNSwieSI6NDh9LHsieCI6MjMyLjY0MDYyNSwieSI6NDh9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M384.6,48L443.6,48" id="note-diagram-0-L_c_l_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 55.0 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_c_l_0" data-points="W3sieCI6Mzg0LjY0MDYyNSwieSI6NDh9LHsieCI6NDQ3LjY0ODQzNzUsInkiOjQ4fV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M599.6,48L668.6,48" id="note-diagram-0-L_l_m_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 65.0 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_l_m_0" data-points="W3sieCI6NTk5LjY0ODQzNzUsInkiOjQ4fSx7IngiOjY3Mi42Nzk2ODc1LCJ5Ijo0OH1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M824.6,48L870.7,48" id="note-diagram-0-L_m_p_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 42.0 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_m_p_0" data-points="W3sieCI6ODI0LjY3OTY4NzUsInkiOjQ4fSx7IngiOjg3NC43MDMxMjUsInkiOjQ4fV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M192.6,160L228.6,160" id="note-diagram-0-L_d_r_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_d_r_0" data-points="W3sieCI6MTkyLjY0MDYyNSwieSI6MTYwfSx7IngiOjIzMi42NDA2MjUsInkiOjE2MH1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M384.6,160L420.6,160" id="note-diagram-0-L_r_a_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_r_a_0" data-points="W3sieCI6Mzg0LjY0MDYyNSwieSI6MTYwfSx7IngiOjQyNC42NDA2MjUsInkiOjE2MH1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M622.6,160L658.6,160" id="note-diagram-0-L_a_n_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_a_n_0" data-points="W3sieCI6NjIyLjY1NjI1LCJ5IjoxNjB9LHsieCI6NjYyLjY1NjI1LCJ5IjoxNjB9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M834.7,160L870.7,160" id="note-diagram-0-L_n_s_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_n_s_0" data-points="W3sieCI6ODM0LjcwMzEyNSwieSI6MTYwfSx7IngiOjg3NC43MDMxMjUsInkiOjE2MH1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"></g><g class="nodes"><g class="node default" id="note-diagram-0-flowchart-done-0" data-look="neo" transform="translate(102.3, 48)"><rect class="basic label-container" style="" x="-90.3" y="-36" width="180.6" height="72"></rect><g class="label" style="" transform="translate(-74.3, -24)"><rect></rect><foreignObject width="148.6" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>① Written: roots and<br>tajweed colours</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-c-1" data-look="neo" transform="translate(308.6, 48)"><rect class="basic label-container" style="" x="-76" y="-36" width="152" height="72"></rect><g class="label" style="" transform="translate(-60, -24)"><rect></rect><foreignObject width="120" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center; width: 120px;"><span class="nodeLabel"><p>② Commentary<br>beside the page</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-l-2" data-look="neo" transform="translate(523.6, 48)"><rect class="basic label-container" style="" x="-76" y="-36" width="152" height="72"></rect><g class="label" style="" transform="translate(-60, -24)"><rect></rect><foreignObject width="120" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center; width: 120px;"><span class="nodeLabel"><p>③ Look-alike<br>verses</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-m-3" data-look="neo" transform="translate(748.6, 48)"><rect class="basic label-container" style="" x="-76" y="-36" width="152" height="72"></rect><g class="label" style="" transform="translate(-60, -24)"><rect></rect><foreignObject width="120" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center; width: 120px;"><span class="nodeLabel"><p>④ Marks, notes<br>and bookmarks</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-p-4" data-look="neo" transform="translate(950.7, 48)"><rect class="basic label-container" style="" x="-76" y="-36" width="152" height="72"></rect><g class="label" style="" transform="translate(-60, -24)"><rect></rect><foreignObject width="120" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center; width: 120px;"><span class="nodeLabel"><p>⑤ The page and<br>getting around</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-d-5" data-look="neo" transform="translate(111.6, 160)"><rect class="basic label-container" style="" x="-81.0" y="-36" width="162.0" height="72"></rect><g class="label" style="" transform="translate(-65.0, -24)"><rect></rect><foreignObject width="130.0" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>⑥ Where the data<br>comes from</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-r-6" data-look="neo" transform="translate(308.6, 160)"><rect class="basic label-container" style="" x="-76" y="-36" width="152" height="72"></rect><g class="label" style="" transform="translate(-60, -24)"><rect></rect><foreignObject width="120" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center; width: 120px;"><span class="nodeLabel"><p>⑦ The revision<br>record</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-a-7" data-look="neo" transform="translate(523.6, 160)"><rect class="basic label-container" style="" x="-99.0" y="-36" width="198.0" height="72"></rect><g class="label" style="" transform="translate(-83.0, -24)"><rect></rect><foreignObject width="166.0" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>⑧ Accounts and marks<br>on every device</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-n-8" data-look="neo" transform="translate(748.6, 160)"><rect class="basic label-container" style="" x="-86.0" y="-36" width="172.0" height="72"></rect><g class="label" style="" transform="translate(-70.0, -24)"><rect></rect><foreignObject width="140.0" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>⑨ The iPad, iPhone<br>and Mac apps</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-s-9" data-look="neo" transform="translate(950.7, 160)"><rect class="basic label-container" style="" x="-76" y="-36" width="152" height="72"></rect><g class="label" style="" transform="translate(-60, -24)"><rect></rect><foreignObject width="120" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center; width: 120px;"><span class="nodeLabel"><p>⑩ Links and<br>sharing</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="note-diagram-0-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="note-diagram-0-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="note-diagram-0-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<h2>What is in each group, and what exists already?</h2>
+<p>The groups come from the code map, which lists 37 features. &quot;Notes today&quot; are the pages a new one starts from; each is read against the outline first, and what it already says is linked, not rewritten.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Group</th>
+<th>What a reader sees</th>
+<th>Notes today</th>
+<th>Why here in the order</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>①</td>
+<td>The two features left out of the store release</td>
+<td>the &quot;same root&quot; panel and the tajweed colours</td>
+<td><strong><a href="left-out-features.html">written</a></strong>, with <a href="shaykh-review-tool.html">the review tool</a> and <a href="shaykh-consultation-guide.html">what to ask a shaykh</a></td>
+<td>the owner asked for it first</td>
+</tr>
+<tr>
+<td>②</td>
+<td>Commentary beside the page</td>
+<td>a verse&#39;s commentary in a panel, from any source</td>
+<td>commentary lettering, the knowledge graph</td>
+<td>it is the pitch: what a partnership would look like</td>
+</tr>
+<tr>
+<td>③</td>
+<td>Look-alike verses</td>
+<td>choose a verse, see and go to the verses that resemble it</td>
+<td>look-alike rows, confusion jumps, jump arrows</td>
+<td>the reason the app exists</td>
+</tr>
+<tr>
+<td>④</td>
+<td>Marks, notes and bookmarks</td>
+<td>the highlighter, the mistake pen, notes, the eraser, a folded corner</td>
+<td>mark labels, scoped notes, the mistake ask</td>
+<td>what a hafiz does on every page</td>
+</tr>
+<tr>
+<td>⑤</td>
+<td>The page and getting around</td>
+<td>the printed page, two pages on a wide screen, the page bar, zoom, Arabic and English</td>
+<td>the app&#39;s layout, the desktop, page turning</td>
+<td>everything else sits on it</td>
+</tr>
+<tr>
+<td>⑥</td>
+<td>Where the data comes from</td>
+<td>nothing on screen: how each page, word box and verse link is made and checked</td>
+<td>the build steps, how marks are placed, checking by eye</td>
+<td>a scholar&#39;s first question is &quot;how do you know it is right?&quot;</td>
+</tr>
+<tr>
+<td>⑦</td>
+<td>The revision record</td>
+<td>what was opened, by day and by page, and the calendar</td>
+<td>the record, the calendar&#39;s look</td>
+<td></td>
+</tr>
+<tr>
+<td>⑧</td>
+<td>Accounts and marks on every device</td>
+<td>sign in with Apple; marks follow the reader</td>
+<td><a href="sign-in-options.html">sign-in options</a>, iCloud sync, sharing between readers</td>
+<td></td>
+</tr>
+<tr>
+<td>⑨</td>
+<td>The iPad, iPhone and Mac apps</td>
+<td>the same pages in a native window, offline, with the Pencil</td>
+<td>the native shell, the iPhone app, Pencil gestures</td>
+<td></td>
+</tr>
+<tr>
+<td>⑩</td>
+<td>Links and sharing</td>
+<td>every view has a link; a link opens the same view</td>
+<td>app links, the share look</td>
+<td></td>
+</tr>
+</tbody></table></div>
+<h2>Open questions, and what would answer each</h2>
+<p>Each page is done when it is on the design site in the outline&#39;s shape, its pictures are the real app, and its own open questions are in the backlog.</p>
+<h3>① The two features left out of the store release · <strong>open</strong></h3>
+<p>Written 2026-12-21: <a href="left-out-features.html">the page</a>. It closes when it is merged and on the design site. Backlog row <code>two-features-design-page</code>.</p>
+<h3>② Commentary beside the page · <strong>open</strong></h3>
+<p>The private build&#39;s pictures show the book&#39;s text, so this page uses the public build&#39;s commentary source for its pictures and describes the private one in words. Backlog row <code>design-page-commentary</code>.</p>
+<h3>③ Look-alike verses · <strong>open</strong></h3>
+<p>Backlog row <code>design-page-look-alikes</code>.</p>
+<h3>④ Marks, notes and bookmarks · <strong>open</strong></h3>
+<p>Backlog row <code>design-page-marks</code>.</p>
+<h3>⑤ The page and getting around · <strong>open</strong></h3>
+<p>Backlog row <code>design-page-the-page</code>.</p>
+<h3>⑥ Where the data comes from · <strong>open</strong></h3>
+<p>Backlog row <code>design-page-data-sources</code>.</p>
+<h3>⑦ The revision record · <strong>open</strong></h3>
+<p>Backlog row <code>design-page-revision-record</code>.</p>
+<h3>⑧ Accounts and marks on every device · <strong>open</strong></h3>
+<p>Backlog row <code>design-page-accounts</code>.</p>
+<h3>⑨ The iPad, iPhone and Mac apps · <strong>open</strong></h3>
+<p>Backlog row <code>design-page-apps</code>.</p>
+<h3>⑩ Links and sharing · <strong>open</strong></h3>
+<p>Backlog row <code>design-page-links</code>.</p>
+<h2>What is this not settling?</h2>
+<ul>
+<li><strong>Whether an older note is replaced or kept.</strong> Each stays; the new page links it.</li>
+<li><strong>Any feature&#39;s own open choices.</strong> Those stay on their decision pages.</li>
+</ul>
+
+</main>
+</body>
+</html>
