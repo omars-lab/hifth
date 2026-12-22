@@ -6,7 +6,7 @@
  *
  *   docs/design/the-page/book.png      a computer: the open book, the bar of controls, the page bar
  *   docs/design/the-page/phones.png    a phone-sized and a tablet-sized screen side by side: one page each
- *   docs/design/the-page/bar.png       the page bar under a pointer: it grows and names the place
+ *   docs/design/the-page/bar.png       the page bar with a pointer resting on it: it spreads open and names the juz and the page there
  *   docs/design/the-page/goto.png      "Go to": a surah, a juz or an ayah
  *   docs/design/the-page/zoom.png      the open book magnified
  *   docs/design/the-page/turn.png      a leaf part of the way through a turn
@@ -102,17 +102,15 @@ try {
     log("shot", `file=phones.png kb=${(statSync(file).size / 1024).toFixed(0)}`);
     await ctx.close();
   }
-  // The page bar under a pointer: held down a third of the way along, then moved a little.
+  // The page bar with a pointer resting on it, a little left of the middle: the
+  // bar spreads open there. Nothing is pressed, so the book stays on its page.
   if (wanted("bar")) {
     const { ctx, page } = await open(DESK);
     const bar = (await page.getByRole("slider", { name: "Choose a page" }).boundingBox()) ?? stop("no page bar on the screen");
     const y = bar.y + bar.height / 2;
     await page.mouse.move(bar.x + bar.width * 0.5, y);
-    await page.mouse.down();
-    await page.mouse.move(bar.x + bar.width * 0.42, y, { steps: 10 });
-    await page.mouse.move(bar.x + bar.width * 0.4, y, { steps: 6 });
+    await page.mouse.move(bar.x + bar.width * 0.4, y, { steps: 16 });
     await save(page, "bar", { clip: { x: 0, y: DESK.height - 300, width: DESK.width, height: 300 } });
-    await page.mouse.up();
     await ctx.close();
   }
   if (wanted("goto")) {

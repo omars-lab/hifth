@@ -185,7 +185,7 @@ whole opening together, which is a larger change and is not built.
   setting "Zooming in on the page" ("Keep the line starts in sight"); the other choice, "Grow
   from the fold", is what the section above describes.
 - **Magnification is kept across a page turn, with two pages open as with one.** The question
-  the "not settling" section left open was answered on 2026-09-22: a turn keeps the reader's
-  size; a jump (a link, a hop to a look-alike, a first open) still starts from the whole page.
+  the "not settling" section left open was answered later that month (the project's working
+  rules date the test that holds it to 2026-09-22): a turn keeps the reader's size; a jump (a link, a hop to a look-alike, a first open) still starts from the whole page.
   Checked in a browser on 2026-12-22: at 150% with two pages open, two turns later it is still
   150%.

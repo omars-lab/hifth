@@ -8,15 +8,15 @@
 > **The page on the screen is the page in the hand.** Hifth shows the Madinah print page for page: 604 pages, the same lines in the same places. On a wide screen it opens like a book, two pages with a fold.
 > **There are three ways to move, by how far.** Turn to the next page. Drag the bar under the page to anywhere in the book. Or name a place in "Go to".
 > **It is shipped:** in the website today and in the build for the first App Store release. It needs no account, and nothing is worked out on a server.
-> **A page read once opens again with no connection.** The last 32 pages read are kept on the device, and a reader can keep a whole juz for good.
+> **On the website, a page read once opens again with no connection.** The last 32 pages read are kept on the device, and a reader can keep a whole juz for good.
 > **What this page found:** "Go to" takes no page number, though a decision record says it does. Two of the owner's picks were never written up as decisions. Four older records said the opposite of what the app does; each now carries a dated correction.
 
 ```mermaid
-flowchart LR
-  far{"How far is<br/>the place I want?"}
-  far -- "the next page" --> turn["Turn<br/>swipe · grab the edge · arrow · key · wheel"]
-  far -- "somewhere in the book" --> bar["The page bar<br/>drag, or press a juz mark"]
-  far -- "a place with a name" --> goto["Go to<br/>a surah, a juz or a verse"]
+flowchart TD
+  far{"How far is the<br/>place I want?"}
+  far -- "the next page" --> turn["Turn<br/>swipe · edge · arrow<br/>key · wheel"]
+  far -- "somewhere<br/>in the book" --> bar["The page bar<br/>drag, or press<br/>a juz mark"]
+  far -- "a place<br/>with a name" --> goto["Go to<br/>a surah, a juz<br/>or a verse"]
   turn --> page["The printed page"]
   bar --> page
   goto --> page
@@ -58,7 +58,7 @@ flowchart LR
 > - "The page stopped working" with a button "Open the page again", if the page's own code fails.
 > - "A new version of Hifth is ready. Reload to start using it. Your marks stay as they are." A new release never replaces a page that is open; the reader presses Reload.
 
-### What works with no connection?
+### What works with no connection, on the website?
 
 | What | Kept on the device? | For how long |
 |---|---|---|
@@ -68,6 +68,8 @@ flowchart LR
 | A page never opened, in a juz not kept | No | |
 
 All 604 pages are not saved at the first visit on purpose: they are 92 MB.
+
+This table is the website's. The iPad and Mac apps carry the reader inside the app, and how they hold the pages belongs on the apps' own design page, which is not written yet.
 
 ## One page or two
 
@@ -86,7 +88,7 @@ All 604 pages are not saved at the first visit on purpose: they are 92 MB.
 | Any wide screen, after the reader presses "One" | One page, with room beside it for a list |
 
 - **The odd page is on the right and the even page on the left**, as in the bound book. Page 1 faces page 2.
-- **The rule for "wide enough" protects the size of the text.** A page of the open book is never narrower than the page on the narrowest phone. A short laptop screen is the one exception, by the owner's pick on 2026-10-23: it keeps the open book down to 600 tall.
+- **The rule for "wide enough" protects the size of the text.** A page of the open book is never narrower than the page on the narrowest phone. A short laptop screen is the one exception, by the owner's pick on 2026-10-23: it keeps the open book down to 600 tall. Measured that day, one page was no bigger there than each of two, and its last lines sat under the bars.
 - **Turning the device changes it,** until the reader has pressed "One" or "Two" once. After that their pick stands.
 - **A link can ask for one page or two.**
 - **The pick is not remembered.** After a reload the screen's shape decides again (open question ②).
@@ -136,9 +138,9 @@ All 604 pages are not saved at the first visit on purpose: they are 92 MB.
 
 ## The page bar and "Go to"
 
-![The page bar under the pointer: the bar spreads open, names the juz on each side and the page under the pointer](the-page/bar.png)
+![The page bar with a pointer resting on it: the bar spreads open there, names three juz and the page under the pointer](the-page/bar.png)
 
-*A computer window: the pointer is held on the bar's round handle and has moved along it. The read-out names the page, the juz and the surah.*
+*A computer window: the pointer rests on the bar, a little left of the middle. The bar spreads open under it and names juz 20, 19 and 18 and the page under the pointer, page 364. The round handle at the right has not moved: the book is still on page 7. This picture shows the magnifier, not a drag.*
 
 ### What does the page bar do?
 
@@ -175,7 +177,7 @@ The key `/` opens it on a keyboard.
 
 - **Two buttons and a read-out,** on a wide screen: nine steps from 80% to 500%.
 - **Two fingers on the glass** pinch the page bigger or smaller, within the same limits.
-- **A pinch on a laptop's trackpad** does the same, since 2026-11-06.
+- **A pinch on a laptop's trackpad** does the same, since 2026-11-07.
 - **The mouse wheel never changes the size.** It turns pages. The owner chose this on 2026-08-06: size on a wheel put the two pages out of step.
 - **With two pages open, both grow together** to the same size and stay joined at the fold (the owner, 2026-09-01). The open book slides so that the starts of the lines stay in sight.
 - **A turn keeps the size. A jump does not.** Checked in a browser on 2026-12-22: at 150% with two pages open, two turns later it is still 150%. A link, a hop to a look-alike or a first open starts from the whole page.
@@ -209,16 +211,14 @@ The key `/` opens it on a keyboard.
 
 ```mermaid
 flowchart LR
-  print["The Complex's print,<br/>as page drawings"] --> build["Our build checks<br/>every drawing:<br/>shapes, no typed text"]
-  build --> files["604 pages, and an index<br/>of which page<br/>each verse is on"]
-  files --> reader["The reader:<br/>a browser, or the<br/>iPad or Mac app"]
-  reader --> device["Kept on the device:<br/>the last 32 pages,<br/>any kept juz, settings"]
+  print["The Complex's print<br/>as page drawings,<br/>checked by our build:<br/>shapes, no typed text"] --> files["604 pages, and<br/>an index of which page<br/>each verse is on"]
+  files --> device["The reader's device<br/>draws the page,<br/>and keeps their settings"]
 ```
 
 > [!note]- What the diagram cannot say
 > - **The page drawings come from an open project that published the Complex's print.** They were fetched once, and a fingerprint of every file is kept, so the build can tell if one ever changes.
 > - **Nothing is worked out on a server.** The website is a folder of files. Which page a verse is on, where a juz opens and what "Go to" finds are all worked out on the device.
-> - **The print's licence has two layers** (the project's sources file has the detail). The outlines that make a verse pressable are released with no rights reserved. The artwork is the Complex's: free to use on a screen, with commercial printing reserved.
+> - **Whose print it is, and on what terms we show it,** is in the project's sources file and in the app's own credits (the info panel). This page adds nothing to either.
 > - **At most six page drawings are held on screen at once,** four for the page being read and two for the facing page, so a turn has the next page ready without holding the book in memory.
 
 ### What does the data look like?
@@ -242,7 +242,7 @@ A link to a place
 
 ## What must a person check?
 
-Everything above is held by tests that run on this laptop before every push, in three browser engines. These are what a test cannot settle. All are parked; none is done.
+What a machine can check here is checked by tests in real browsers, on this laptop, before every push. These are what a test cannot settle. All are parked; none is done.
 
 | Check | Why a test cannot do it | Where it stands |
 |---|---|---|
@@ -257,7 +257,7 @@ Everything above is held by tests that run on this laptop before every push, in 
 
 ### What stands between today and shipping?
 
-Nothing. It is in the website and in the first App Store build as it stands. The by-hand checks above are owed, and the screen-reader walk is the one the launch page names.
+Nothing is left to build: it is in the website and in the first App Store build as it stands. One check above is on the App Store launch's own list: the screen-reader walk, whose machine half is done and whose by-hand listen waits on the owner. The other by-hand checks are owed, and hold no release.
 
 ## Open questions, and what would answer each
 
@@ -277,7 +277,7 @@ Nothing. It is in the website and in the first App Store build as it stands. The
 
 ### ③ Two of the owner's picks were never written up as decisions. Write them up · **open**
 
-*Which two.* Two pages on a short laptop screen, down to 600 tall (2026-10-23). One turn moving a whole opening when two pages show (2026-09-28). Each is recorded only beside the code, and the first sets aside a rule an earlier decision kept.
+*Which two.* Two pages on a short laptop screen, down to 600 tall (2026-10-23). One turn moving a whole opening when two pages show (2026-09-28). Neither is in the decision list. The first has a write-up of its measures and sets aside a rule an earlier decision kept; the second is recorded only beside the code.
 
 *What would answer it.* Two short records in the decision list, each saying who chose, when, and what was given up.
 

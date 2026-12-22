@@ -15,7 +15,7 @@
 >   the book's outer edge, and a drag across the middle of a page does not turn.
 > - **Row 26, the size buttons:** they work with two pages open, both pages together, since
 >   2026-09-01 (the spread-zoom record).
-> - **Row 27, a trackpad pinch:** it magnifies, since 2026-11-06. Ctrl with a mouse wheel still
+> - **Row 27, a trackpad pinch:** it magnifies, since 2026-11-07. Ctrl with a mouse wheel still
 >   does nothing (the wheel-and-zoom record).
 
 Every time a decision goes differently on a wide window than on a phone, it gets a row

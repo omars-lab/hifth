@@ -4605,7 +4605,7 @@ export const PageStage = forwardRef<PageStageHandle, PageStageProps>(function Pa
    * jumps a juz, and `ctrl`/`meta` with a mouse wheel notch is swallowed and
    * does nothing. A trackpad pinch on macOS also arrives as a `ctrl`+wheel, and
    * no browser says which it is; `pinchFactor` tells the two apart by the size
-   * of the step. Since 2026-11-06 a pinch magnifies, through the same path as
+   * of the step. Since 2026-11-07 a pinch magnifies, through the same path as
    * the size buttons, so both pages of an open book stay the same size (the
    * wheel-and-zoom record, "a trackpad pinch zooms again").
    *
