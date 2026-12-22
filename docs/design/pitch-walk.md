@@ -99,3 +99,11 @@ all, the note waits with it until the reader moves.
 **Proof:** a browser test holds the list's file back and checks the note never shows before the
 list, and that closing the list still brings the note back. It was seen failing first. The demo
 step then passed 20 runs of 20 with no second try.
+
+### ④ Are the six passages ready when walked on the owner's own iPad? · **open**
+
+Moved here 2026-12-21 from the commentary page, whose item about differences from the print is
+closed. In the iPad simulator all six passages are ready, each note read against the printed
+pages. What is left is the owner's walk on the real iPad ([the walk sheet](../ipad-walk.md)): the
+simulator once missed a fault only the real device showed. Every fault the walk finds gets a
+test with made-up text. Backlog row `pitch-first-passage-ready`.
