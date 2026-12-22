@@ -29,6 +29,14 @@ export function isMarksFile(x) {
   return true;
 }
 
+/**
+ * True for the one failure that means the copy's table is not in this database yet. The table
+ * reaches the real database only on the owner's yes (sign-in page, item 21). Until then no
+ * reader has a copy, so reading answers "no copy" and deleting is fine; any other database
+ * failure is left to fail.
+ */
+export const tableMissing = (e) => /no such table: marks_copies/.test(String(e?.message ?? e));
+
 /** The reader's copy as { marks, number, savedAt }, or null when they have none. */
 export async function readCopy(db, accountId) {
   const row = await db.prepare("SELECT marks, number, saved_at FROM marks_copies WHERE account_id = ?").bind(accountId).first();

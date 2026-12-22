@@ -42,7 +42,7 @@ import { APPLE_KEYS, checkAppleNote } from "./apple-signin.mjs";
 import { appleConfig, checkAppleNotice, openTicket, revokeTicket, sealTicket, tradeCode } from "./apple-link.mjs";
 import { inviteHash, tidyInvite } from "./invites.mjs";
 import { WORD_SECONDS, actOnAppleNotice, deleteAccount, handOutWord, isDevAccount, signIn, signInAsDev, signOut, whoIs } from "./accounts.mjs";
-import { MOST_COPY_BYTES, dropCopy, isMarksFile, keepCopy, readCopy } from "./marks-copy.mjs";
+import { MOST_COPY_BYTES, dropCopy, isMarksFile, keepCopy, readCopy, tableMissing } from "./marks-copy.mjs";
 
 /** A sign-in body is a note of a few kilobytes and a 64-letter word; anything far bigger is not one. */
 const MOST_BYTES = 16 * 1024;
@@ -278,11 +278,26 @@ async function reader(request, env) {
 }
 
 /** GET /api/marks: the reader's copy of their marks, for another of their devices to merge in. */
-export async function handleReadMarks(request, env) {
+export async function handleReadMarks(request, env, { log = console.log } = {}) {
   const { stop, accountId } = await reader(request, env);
   if (stop) return stop;
-  const copy = await readCopy(env.ACCOUNTS, accountId);
+  const copy = await beforeTheTable(() => readCopy(env.ACCOUNTS, accountId), "read", log);
   return copy ? reply(200, copy) : reply(404, { reason: "no-copy" });
+}
+
+/**
+ * Runs a question about a reader's copy. While the copy's table is not in the database yet
+ * (marks-copy.mjs, tableMissing) nobody has a copy: the answer is "none", with one log line
+ * that says which question met it. Every other failure is thrown on.
+ */
+async function beforeTheTable(ask, name, log) {
+  try {
+    return await ask();
+  } catch (e) {
+    if (!tableMissing(e)) throw e;
+    log(`ev=marks_table_missing ask=${name}`);
+    return null;
+  }
 }
 
 /**
@@ -315,10 +330,10 @@ export async function handleKeepMarks(request, env) {
 }
 
 /** DELETE /api/marks. The copy goes; the account and the reader's sign-ins stay. Fine when there is none. */
-export async function handleDropMarks(request, env) {
+export async function handleDropMarks(request, env, { log = console.log } = {}) {
   const { stop, accountId } = await reader(request, env);
   if (stop) return stop;
-  await dropCopy(env.ACCOUNTS, accountId);
+  await beforeTheTable(() => dropCopy(env.ACCOUNTS, accountId), "drop", log);
   return reply(204);
 }
 
