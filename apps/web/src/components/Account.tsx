@@ -114,14 +114,18 @@ export function Account({
   const box = useRef<HTMLInputElement | null>(null);
   const devBox = useRef<HTMLInputElement | null>(null);
   const shown = useRef(true);
+  /** Which look is the newest. An older one still waiting on hifth.app writes nothing. */
+  const looks = useRef(0);
   const id = useId();
   const offersCopy = marks !== undefined;
 
   const look = useCallback(async () => {
+    const mine = ++looks.current;
+    const stale = () => !shown.current || mine !== looks.current;
     const now = await accountState(ask);
     const keeps = now === "off" ? false : await inviteKept(ask);
     const dev = now === "off" ? "off" : await developerState(ask);
-    if (!shown.current) return;
+    if (stale()) return;
     setState(now);
     setKept(keeps);
     setDeveloper(dev);
@@ -133,7 +137,7 @@ export function Account({
     // first: signing out and deleting the account never wait for it. Where the page has no
     // marks to send it offers no keeping, but a copy may still be there.
     const held = offersCopy ? await copyState(ask) : await copyHeld(ask);
-    if (!shown.current) return;
+    if (stale()) return;
     if (held.kind !== "signed-out") {
       setCopy(held);
       return;
@@ -141,7 +145,7 @@ export function Account({
     // hifth.app no longer knows this sign-in, and the app has dropped it: ask the app again.
     // That is not "no copy", so if the app still says signed in, nothing is claimed.
     const again = await accountState(ask);
-    if (!shown.current) return;
+    if (stale()) return;
     setState(again);
     setCopy({ kind: "off-unknown" });
   }, [ask, offersCopy]);

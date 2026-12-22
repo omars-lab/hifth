@@ -465,6 +465,29 @@ describe("the copy of the reader's marks on hifth.app (sign-in step 21c)", () =>
     expect(screen.getByRole("button", { name: AR.accountCopyDrop })).toBeTruthy();
   });
 
+  // The section does not wait for the answer about the copy, so an old question can be
+  // answered after the reader has signed out and in again. Its answer is no longer theirs to show.
+  it("a late answer to an earlier question about the copy is not drawn after signing out and in again", async () => {
+    const day = Date.UTC(2026, 10, 18, 12);
+    const fake = app({
+      account: [{ value: "signed-in" }, { value: "signed-out" }, { value: "signed-in" }],
+      "invite-kept": { value: "no" },
+      "sign-out": { value: "signed-out" },
+      "sign-in": { value: "signed-in" },
+      "marks-fetch": { error: "off" },
+      "marks-held": [{ hold: true }, { hold: true }],
+    });
+    render(<Account ask={fake.ask} marks={marksHere()} />);
+    await press(AR.accountSignOut);
+    await button(AR.accountSignIn);
+    fake.release(JSON.stringify({ savedAt: day }));
+    await press(AR.accountSignIn);
+    expect(await screen.findByText(AR.accountSignedIn)).toBeTruthy();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(screen.queryByText(AR.accountCopyKept(day))).toBeNull();
+    expect(screen.queryByRole("button", { name: AR.accountCopyDrop })).toBeNull();
+  });
+
   it("draws no copy button where the page has no marks to send", async () => {
     render(<Account ask={copyApp({ "marks-fetch": { error: "no-copy" } }).ask} />);
     expect(await screen.findByText(AR.accountSignedIn)).toBeTruthy();
