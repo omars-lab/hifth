@@ -9111,7 +9111,7 @@
       "owner": "agent",
       "useCase": "sign-in-so-my-marks-follow-me",
       "feature": "accounts",
-      "note": "Found 2026-12-22. The minute sign-in is switched on, three things a reader can read become untrue: the privacy page (\"Hifth has no accounts yet\", and a promise to say what an account stores before sign-in opens; read on the live site that day), the info panel's first lines (\"No account, no server, no tracking.\"), and the apps' privacy file, which lists nothing collected. The switch-on steps in the deploy-site skill name none of them. Fixed the same day: the release audit refuses a folder whose launch file switches sign-in on while either language's privacy page still carries the paragraph that says there are no accounts (found by a marker on the paragraph, not its words); two tests, each seen failing first. This row is closed for the privacy page only. The other two sentences are inside the app and are row sign-in-on-leaves-two-app-sentences-untrue. Serves the App Store launch: it is a sentence a store reader would be shown once sign-in is switched on.",
+      "note": "Found 2026-12-22. The minute sign-in is switched on, three things a reader can read become untrue: the privacy page (\"Hifth has no accounts yet\", and a promise to say what an account stores before sign-in opens; read on the live site that day), the info panel's line about Hifth (\"No account, no server, no tracking.\"), and the apps' privacy file, which lists nothing collected. The switch-on steps in the deploy-site skill name none of them. Fixed the same day: the release audit refuses a folder whose launch file switches sign-in on while either language's privacy page still carries the paragraph that says there are no accounts (found by a marker on the paragraph, not its words); two tests, each seen failing first. This row is closed for the privacy page only. The other two are inside the app: the panel's line (row sign-in-on-leaves-two-app-sentences-untrue, fixed the same day) and the privacy file (row privacy-file-when-sign-in-is-on). Serves the App Store launch: it is a sentence a store reader would be shown once sign-in is switched on.",
       "launch": true,
       "closedBy": ".claude/skills/deploy-site/scripts/shipped.test.mjs"
     },
@@ -9189,12 +9189,27 @@
         "file": "docs/design/accounts-and-marks.md",
         "item": "⑩"
       },
-      "status": "open",
-      "severity": "risk",
+      "status": "fixed",
+      "severity": "defect",
       "owner": "agent",
       "useCase": "sign-in-so-my-marks-follow-me",
       "feature": "accounts",
-      "note": "Found 2026-12-22. Two sentences inside the app would be untrue once sign-in is switched on: the info panel's first lines (\"No account, no server, no tracking.\") and the apps' privacy file, which lists nothing collected. Both ship inside the app, so an upload of hifth.app cannot change them; a store app already in a reader's hands would say \"No account\" above its own Account section. The deploy-site skill's switch-on steps name both; no check holds either. To close it: the panel's line depends on whether the Account section is drawn, in both languages, with a page test written first; the privacy file changes in an app version that reaches readers before the switch, and the release check holds the two together. Serves the App Store launch: it is what a store reader and Apple's reviewer would read once sign-in is on.",
+      "note": "Found 2026-12-22. The info panel's line about Hifth (\"No account, no server, no tracking.\", lower down than the Account section) would be untrue once sign-in is switched on, and it ships inside the app, so an upload of hifth.app cannot change it. Fixed the same day: while the Account section is drawn, the section hands the panel its own line to say in its place (from its own word pack, both languages), and takes it back once sign-in is no longer offered. Three page tests (one of them a guard that passed before the fix) and two tests in the built page; the test of the new line was seen failing first in both. The other sentence this row first named, the apps' privacy file, is row privacy-file-when-sign-in-is-on. Serves the App Store launch: it is what a store reader would read once sign-in is on.",
+      "launch": true,
+      "closedBy": "apps/web/e2e/account.spec.ts"
+    },
+    {
+      "id": "privacy-file-when-sign-in-is-on",
+      "source": {
+        "file": "docs/design/accounts-and-marks.md",
+        "item": "⑪"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "useCase": "sign-in-so-my-marks-follow-me",
+      "feature": "accounts",
+      "note": "Found 2026-12-22. Each app carries a privacy file, read by Apple, that lists what the app collects; today it lists nothing, which is right while sign-in is off. Whether an account's number and a kept copy of the marks must be listed once sign-in is on was not checked (Apple's rules were not read). The file ships inside the app, so it must be right in a version readers already have before the launch file switches sign-in on; the deploy-site skill's switch-on steps name it, and no check holds it. To close it: read Apple's rule and link it; if the file must change, change it and have the release check refuse a launch file that names sign-in while the shipping app's file still lists nothing; the same answer goes into the store's privacy answers, which are the owner's to enter. Serves the App Store launch: Apple's reviewer reads this file.",
       "launch": true
     }
   ]

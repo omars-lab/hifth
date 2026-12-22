@@ -95,7 +95,7 @@ Let me sign in with my Apple account, without handing over my email, so the mark
 - **apple-cut-off-keeps-the-copy**: Found 2026-12-22 by reading the code.
 - **account-section-two-sentences-do-not-fit**: Found 2026-12-22.
 - **older-sign-in-records-are-stale**: Found 2026-12-22 while writing the accounts design page.
-- **sign-in-on-leaves-two-app-sentences-untrue**: Found 2026-12-22.
+- **privacy-file-when-sign-in-is-on**: Found 2026-12-22.
 
 ### mark-a-mistake-in-full-screen
 

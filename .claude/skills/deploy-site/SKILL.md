@@ -155,12 +155,14 @@ the first real check of a note is the live site after the owner's upload.
      accounts yet", in both languages: change it in the same release as the app's switch. The
      release refuses a launch file that names `sign-in` while either page still carries that
      paragraph (its marker is `NO_ACCOUNTS_MARKER` in `scripts/shipped.mjs`); the new wording
-     is drafted in `docs/design/sign-in-privacy-draft.md`. (2) The info panel's first lines,
-     "No account, no server, no tracking." (`aboutLede` in the app's words, both languages),
-     and (3) the apps' privacy file, `native/Hifth/Resources/PrivacyInfo.xcprivacy`, which
-     lists nothing collected. These two are inside the app, so no upload of the site changes
-     them: they must be right in an app version readers already have before the app's switch
-     (backlog row `sign-in-on-leaves-two-app-sentences-untrue`; no check holds them yet).
+     is drafted in `docs/design/sign-in-privacy-draft.md`. (2) The info panel's line about
+     Hifth, "No account, no server, no tracking." (`aboutLede`): since 2026-12-22 the account
+     section hands the panel its own line (`accountLede`) while it is drawn, so this one
+     changes by itself, but only in an app version that has that change. (3) The apps' privacy
+     file, `native/Hifth/Resources/PrivacyInfo.xcprivacy`, which lists nothing collected.
+     Whether it must list anything once sign-in is on was not checked; it is inside the app,
+     so it must be right in a version readers already have before the app's switch (backlog
+     row `privacy-file-when-sign-in-is-on`; no check holds it yet).
      Two things first, or readers'
      links with Apple can never be cut and no sign-in can start (sign-in steps 13, 14 and 17):
      - every file in `apps/landing/migrations/` is in the real accounts database, put in with
