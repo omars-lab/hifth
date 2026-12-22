@@ -111,8 +111,8 @@ Each step's start and end is logged in `native/build/release/release.log`.
 
 ### 5. Upload and send for review
 
-The upload is not built yet, and while the licence question is open it stays locked
-(`docs/decisions/native-testflight-licence.md`). Once both are in place, this step is
+The upload is not built yet. Its lock opens only for a copy without the two licensed data sets,
+the owner's choice of 2026-12-21 (`docs/design/store-upload-licence-choice.md`). Once both are in place, this step is
 `make app-testflight` and then sending the version for review in App Store Connect.
 
 ### 6. Ask for the faster review

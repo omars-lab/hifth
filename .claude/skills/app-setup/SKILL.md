@@ -103,8 +103,10 @@ before a HomePod will pass "Hey Siri, play …" to Hifth. In order:
 | Ask Apple for HomePod | you, signed in | the request form; send it only once the step above works | <https://developer.apple.com/contact/request/sirikit-media-intent-for-homepod/> | `homepod-siri-request` |
 
 Then the agent: set the team in `native/project.yml`, sign, and install on your devices
-(`testflight-sign-with-paid-team`), then the archive (`testflight-archive-builds`). The upload
-stays locked until the TestFlight licence decision moves to A
+(`testflight-sign-with-paid-team`), then the archive (`testflight-archive-builds`). The upload's
+lock opens only for a store copy without the two licensed data sets, the owner's choice of
+2026-12-21 ([store-upload-licence-choice.md](../../../docs/design/store-upload-licence-choice.md));
+the private build's own question stays as decided
 ([native-testflight-licence.md](../../../docs/decisions/native-testflight-licence.md)). The whole
 road is [testflight-plan.md](../../../docs/design/testflight-plan.md); the iPhone's own questions
 are [iphone-app.md](../../../docs/design/iphone-app.md).

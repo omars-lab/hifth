@@ -79,9 +79,11 @@ STORE_SHOTS_JS := .claude/skills/release-app/scripts/store-shots.mjs
 # Which web build goes in: `pitch` (private, with the held commentary) or
 # `public` (what the site ships).
 FLAVOUR      ?= pitch
-# NO_TAJWEED=1 makes the store build without the tajweed colours: the fallback
-# if their data's permission does not come (app-store-launch ㊲). Unset, the
-# colours stay in, with the reader's own switch, as the owner chose 2026-11-20.
+# NO_TAJWEED=1 makes the store build without the tajweed colours. The release
+# command sets it, since the owner chose on 2026-12-21 to release without them
+# until their data's owner says yes (store-upload-licence-choice), and the
+# upload refuses a copy that holds them. Unset, as for the builds on our own
+# devices, the colours stay in with the reader's own switch.
 NO_TAJWEED   ?=
 # ROOTS=1 puts the "same root" panel and its root files back. Unset, every build
 # leaves them out until our own root table is checked (owner, 2026-12-15;
@@ -597,12 +599,15 @@ app-version: ## Say the app's version and build number; VERSION=1.0.0 sets the v
 #    build stops in a second; checked again on the built app by the release
 #    check below, because that is what would be uploaded. If a private build
 #    is ever sent to named testers, it gets a target of its own, not this one.
-# 2. The licence. Even the public build carries data whose licence may not
-#    allow the App Store, so the upload refuses until docs/decisions.json
-#    settles `native-testflight-licence` on an upload option (A or B). Settled
-#    on C, own devices only, it still refuses. The archive and the export stay
-#    on this laptop, so they do not wait on it (2026-11-16): the store build
-#    can be made and checked while the rights holders are asked.
+# 2. The licence. Two data sets in the public build have licences that clash
+#    with the App Store's terms: the word-root data and the tajweed colour
+#    data. The owner chose on 2026-12-21 to release without the two
+#    (`store-upload-licence-choice` in docs/decisions.json, option B). So the
+#    upload refuses unless that choice stands, and unless the app inside the
+#    archive holds neither data set (scripts/testflight-allowed.mjs looks).
+#    The archive and the export stay on this laptop, so they do not wait on
+#    it (2026-11-16). Opening this lock sends nothing: the upload is its own
+#    step and needs the owner's yes at the time.
 .PHONY: app-store-flavour
 app-store-flavour: ## Fail unless the web build in the app is the public one (the only build that may be archived)
 	@test "$$(cat $(WEB_BUNDLE)/.hifth-web-flavour 2>/dev/null)" = public || { \
@@ -613,8 +618,9 @@ app-store-flavour: ## Fail unless the web build in the app is the public one (th
 TESTFLIGHT_SETTLED = $(shell node scripts/testflight-allowed.mjs 2>/dev/null && echo yes || echo no)
 define TESTFLIGHT_GATE
 	@test "$(TESTFLIGHT_SETTLED)" = yes || { echo ""; \
-	  echo "  Not yet. A build goes to anyone outside only once the licence question is settled:"; \
-	  echo "  docs/decisions/native-testflight-licence.md must say A or B; today it does not."; echo ""; exit 1; }
+	  echo "  Not yet. A build goes to Apple only under the owner's choice about the store release:"; \
+	  echo "  docs/design/store-upload-licence-choice.md must say B, release now without the two data sets;"; \
+	  echo "  today it does not."; echo ""; exit 1; }
 endef
 
 ARCHIVE_PATH   ?= $(DERIVED)/store/Hifth.xcarchive
@@ -704,6 +710,9 @@ app-testflight: app-store-flavour ## Upload the archive to TestFlight with an Ap
 	@# upload, so nothing swapped in between is sent.
 	$(MAKE) --no-print-directory app-store-check
 	@node $(ARCHIVE_RECEIPT) --check $(ARCHIVE_PATH)
+	@# The owner's choice covers only a copy without the two data sets, so look
+	@# inside the archive, at the app that would be sent.
+	node scripts/testflight-allowed.mjs --web $(ARCHIVE_PATH)/Products/Applications/Hifth.app/WebBundle
 	@echo "  upload: not built yet"; exit 1
 
 # ---- The Mac App Store build (launch item 8; the owner's yes, 2026-11-17).

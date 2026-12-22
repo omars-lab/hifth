@@ -234,7 +234,6 @@ same commit that writes its line in `docs/tasks/done.md`.
 
 | # | Task | Goal | Backlog row | Done when |
 |---|---|---|---|---|
-| 1 | **The store release is ready to go out without the "same root" panel and the tajweed colours** (the owner's choice of 2026-12-21). The upload lock reads that choice and opens only on it; the upload refuses a store copy that holds either data set; the release command builds without them; the store notes and the support page say where the colours are. No upload: that is the owner's yes at the time. | launch | `store-release-without-the-two` | Each of the four has its test, and `make app-release-setup` says the licence line is ok |
 | 2 | **A design page for the two features left out**: what each looks like switched on, what it does, what feeds it, a sample of the data, the annotation it needs, and a tool a shaykh could use to check it; with the research on books and data sets, and a guide to what to ask a shaykh (the owner's asks of 2026-12-21). | launch, pitch | `two-features-design-page` | The page is on the design site and the owner has read it |
 | 9 | **A slice per pass, beside the main task, never the whole pass:** give twenty or so open backlog rows a goal (`make issues NOGOAL=1`), and fold one older plan from `.claude/plans/` into the goal pages. | all three | `backlog-rows-name-a-goal`, `older-plans-folded-into-goals` | The no-goal count falls each pass |
 

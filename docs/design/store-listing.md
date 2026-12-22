@@ -222,6 +222,22 @@ Education, and a test keeps the two the same.)
 `https://hifth.app/privacy.html` · **Website:** `https://hifth.app`. A test checks both pages
 are in the site's files.
 
+## What do we tell a reader about the tajweed colours?
+
+The owner chose on 2026-12-21 to release the store app without the tajweed colours and the
+"same root" panel until each data set's owner says yes
+([the choice](store-upload-licence-choice.md)). The website keeps the colours. A reader who
+knows the website should not be left guessing, so two lines are drafted. Neither is published
+yet; both go out with the first store release.
+
+| Where | The line (draft) |
+|---|---|
+| The store page, at the end of the description | Tajweed colours are on the website, hifth.app, for now. They will come to this app in an update. |
+| The support page, under "Problems we know about" | **The app from the App Store has no tajweed colours yet.** The colours are on the website, hifth.app/read, and will come to the app in an update. Your marks and bookmarks are not affected. |
+
+The "same root" panel gets no line: it is off everywhere, the website too, until our own root
+table is checked.
+
 ## What does the app tell Apple about the reader's data?
 
 Apple's form asks whether the app "collects" data, which Apple defines as sending it off the
@@ -280,9 +296,10 @@ keeps both set.
 - **Price** (assumed free; the app has nothing to buy) and the **copyright line**, which shows
   the owner's name on the store page.
 - **"Does the app show content made by others, and do you have the rights?"** Yes, it does: the
-  page artwork, the word-root data and the tajweed colours (the store build leaves the
-  recitation out, item ⑥). The answer "we have the rights" waits on the two permission emails
-  and the artwork question (launch items ③ ④ ㊺); it is the same lock as the upload.
+  page artwork. Since the owner's choice of 2026-12-21 the store build leaves out the word-root
+  data and the tajweed colours, as it already left out the recitation (item ⑥), so the answer
+  "we have the rights" now waits on the artwork question alone (launch item ㊺). Each data set
+  comes back in an update when its owner says yes.
 - **The listing in Arabic** is drafted (above, 2026-11-20) and checked against Apple's limits.
   Before it goes in, a native reader reads it, and the owner says whether the Arabic store name
   is "Hifth" or حفظ.

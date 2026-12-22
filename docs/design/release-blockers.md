@@ -199,5 +199,7 @@ What it needs from us, each with its test:
 - The release command builds the store copy without the two unless told otherwise. The website's build is not changed.
 - The store notes and the support page say the colours are on the website for now.
 
+**Built 2026-12-21:** the first three, each with its tests. The two lines for readers are drafted on [the store listing page](store-listing.md); they are published with the first store release.
+
 Not part of this: the upload itself. It stays the owner's yes at the time, and waits on the store certificates (⑦). Backlog row `store-release-without-the-two`.
 
