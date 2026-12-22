@@ -77,6 +77,14 @@ Backlog row `design-page-revision-record`. Written 2026-12-22 ([the page](record
 
 **It answers on the design site since 2026-12-22:** [the page](links-and-sharing.md). One picture is the live website, whose share sheet still offers roots; six are that day's code. It found four gaps, each a backlog row of its own on that page. Backlog row `design-page-links`. It was the last of the ten.
 
+### ⑪ Written notes with no page on the design site · **open**
+
+The owner asked on 2026-12-22 why the drafts opened in a code editor and were not on the design site. The cause: a note written in Markdown is on the site only once someone builds its page, and 62 of the 100 notes under the design folder had none. The waiting list pointed at the notes themselves, and this Mac opens a Markdown file in a code editor.
+
+Done that day: the three drafts the owner is asked to act on have pages (the permission emails, the privacy wording, the store listing), and the waiting list points at them.
+
+To answer it for the rest: have the design site draw every note as a page when it is published, as the local copy of the site already does, so no note needs a page built by hand. Backlog row `written-notes-have-no-hub-page`.
+
 ## What is this not settling?
 
 - **Whether an older note is replaced or kept.** Each stays; the new page links it.

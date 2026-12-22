@@ -12,14 +12,13 @@
 
 Fail a commit that pushes the JS past what a mid-tier phone on a slow connection can afford.
 
-- **size-limit-5-kb-of-room**: Measured 2026-12-22: the first download is 158.4 KB against its 161 KB limit (2.6 KB of room, the tighter of the two), and the whole app is 219.6 KB against…
+- **size-limit-5-kb-of-room**: Measured 2026-12-22, after the kept-juz fix took another 0.5 KB: the first download is 159.0 KB against its 161 KB limit (2.0 KB of room, the tighter of the…
 
 ### revise-with-no-network
 
 Open it in a masjid basement, on a plane, a week after I last used it, and have it just work.
 
 - **check-offline-survival**
-- **pinned-juz-keeps-old-data-files**: Read in the code 2026-12-22, not run.
 
 ### read-the-commentary-beside-my-verse
 
@@ -66,6 +65,12 @@ Show me every ayah built on the same Arabic root — the other way ayahs rhyme.
 Leave my email once, hear when the Mac app is out, and be able to take it off the list.
 
 - **notify-mail-lands-in-junk**: The first confirm email (2026-12-06, from list@news.hifth.app through Resend) was delivered but landed in the owner's spam folder.
+
+### send-someone-what-i-am-looking-at
+
+Send this exact view to someone else, and have them see what I see.
+
+- **written-notes-have-no-hub-page**: The owner asked on 2026-12-22 why the drafts opened in a code editor and were not on the design site.
 
 ### Part of the product: hifth-app-site
 

@@ -6,7 +6,7 @@ and the [source register](../../SOURCES.md). Written by someone who is not a law
 
 ## The short version
 
-- **What:** two emails, one to each rights holder whose licence clashes with Apple's store terms.
+- **What:** four emails. The first two go to the rights holders whose licence clashes with Apple's store terms; the other two ask a question and hold nothing up.
 - **What you do:** read each draft, fill in the parts in [square brackets], and send it from your
   own address. About ten minutes each.
 - **What happens next:** a written yes goes into the repository beside its source, and the upload
@@ -18,7 +18,6 @@ and the [source register](../../SOURCES.md). Written by someone who is not a law
 | 1 | Kais Dukes, author of the Quranic Arabic Corpus | An added permission under the GPL to ship data built from the corpus in a store app |
 | 2 | Collin Fair, author of quran-tajweed | Permission to ship the tajweed colour data in a store app despite Apple's copy protection |
 | 3 | Quran.com, run by Quran Foundation | Written consent to play its recitation files verse by verse in the store app, or which route they would rather we take (added 2026-11-17, launch item ⑥) |
-
 | 4 | The authors of MASAQ, the open grammar our own root table is built with | Which licence covers the version 5 file we hold (added 2026-12-21) |
 
 Email 3 does not hold up the upload: the store build leaves the recitation out until it is
