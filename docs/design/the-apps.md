@@ -225,7 +225,9 @@ Each app carries a small file that tells Apple what the app uses and collects. [
 
 The apps hand out two links for a verse: the app's own, and a website link. The website link is built on the address the web app lived at before hifth.app (seen in both apps on 2026-12-22). That address still answers. But of website links, the apps open only hifth.app ones, so a link one reader shares from the app cannot open the app for the next. The link to the design pages inside the info panel points at the old copy too. The move to hifth.app is decided; no record says when the apps' links follow. To answer it: change the address in the app, the page and the link contract together, with their tests. Backlog row `apps-hand-out-old-site-links`.
 
-### ③ The store listing draft has three sentences the store build would not match · **open**
+### ③ The store listing draft has three sentences the store build would not match · **fixed**
+
+**Fixed 2026-12-22.** The draft no longer offers recitation, in English or Arabic, and its notes for Apple's reviewer now say what the app reads at each launch. The listing's own check refuses both sentences if they come back, and refuses "no account" from the day the apps' privacy file lists what an account keeps. Four tests, seen failing first. The Arabic boxes are checked by shape only (the two descriptions have the same number of list lines), not by their words.
 
 The draft of the App Store page says "Hear a verse recited", but the store build has no recitation. It says the app "asks nothing of the internet", but a store build reads the launch file from hifth.app each time it opens (the same draft says so further down). And it says "no account", which stops being true the day sign-in is switched on. Nothing has been entered at Apple yet. To answer it: correct the first two now, and hold the third with the release check the way the privacy page is held. Backlog row `store-listing-draft-stale-sentences`.
 

@@ -8731,10 +8731,10 @@
         "file": "docs/design/feature-design-pages.md",
         "item": "⑩"
       },
-      "status": "open",
+      "status": "done",
       "severity": "question",
       "owner": "agent",
-      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, Links and sharing, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑩ on that page. 2026-12-22: the links design page is written (docs/design/links-and-sharing.md): seven pictures (one of the live website, six of that day's code), what a link can say, what Share hands over, how other apps open Hifth, what a link reveals, and four gaps with rows of their own. The row closes when the page answers on the design site.",
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, Links and sharing, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑩ on that page. 2026-12-22: the links design page is written (docs/design/links-and-sharing.md): seven pictures (one of the live website, six of that day's code), what a link can say, what Share hands over, how other apps open Hifth, what a link reveals, and four gaps with rows of their own. Merged in pull request 727; the page and its seven pictures answer on the design site (2026-12-22).",
       "useCase": "send-someone-what-i-am-looking-at",
       "feature": "share-links"
     },
@@ -9251,13 +9251,14 @@
         "file": "docs/design/the-apps.md",
         "item": "③"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "defect",
       "owner": "agent",
       "useCase": "revise-with-no-network",
       "feature": "native-shell",
-      "note": "Found 2026-12-22. The App Store listing draft has three sentences the store build would not match. It lists \"Hear a verse recited\" among what a reader can do, but the store build carries no recitation. It says the app asks nothing of the internet, but a store build reads the launch file from hifth.app each time it opens (the same draft says so further down). And it says \"no account\", which stops being true once sign-in is switched on. Nothing has been entered at Apple. To close it: correct the first two in the draft and run its own check; hold the third with the release check, the way the privacy page is held. Serves the App Store launch: Apple's reviewer reads the listing against the app.",
-      "launch": true
+      "note": "Found 2026-12-22. The App Store listing draft has three sentences the store build would not match. It lists \"Hear a verse recited\" among what a reader can do, but the store build carries no recitation. It says the app asks nothing of the internet, but a store build reads the launch file from hifth.app each time it opens (the same draft says so further down). And it says \"no account\", which stops being true once sign-in is switched on. Nothing has been entered at Apple. To close it: correct the first two in the draft and run its own check; hold the third with the release check, the way the privacy page is held. Serves the App Store launch: Apple's reviewer reads the listing against the app. Fixed 2026-12-22: the description no longer offers recitation (English and Arabic), and the notes for Apple's reviewer say what the app reads at each launch. The listing's check now refuses both sentences, and refuses \"no account\" once the apps' privacy file lists what an account keeps; four tests, seen failing first. The Arabic boxes are checked by shape only (same number of list lines as the English), not by their words.",
+      "launch": true,
+      "closedBy": ".claude/skills/understanding-processes/scripts/check-store-listing.test.mjs"
     },
     {
       "id": "swift-tests-not-in-push-checks",
