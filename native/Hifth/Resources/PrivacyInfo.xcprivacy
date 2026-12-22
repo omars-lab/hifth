@@ -4,15 +4,24 @@
   Apple's privacy file for the iPad, iPhone and Mac app.
 
   The app tracks nobody, talks to no tracking address and collects nothing
-  about the reader: notes, marks and progress stay on the device. It uses
-  none of the system features Apple asks a reason for (saved settings, file
-  dates, the time since start-up, free disk space, the keyboard list); the
-  web part keeps its settings in the web view's own storage, which is not one
-  of them. If the shell starts using one, add it below with Apple's reason
-  code, and the release check will refuse the build until it has one.
+  about the reader: notes, marks and progress stay on the device.
 
-  When sign-in or the reader-sent problem report arrives, the collected-data
-  list changes with it.
+  System features Apple asks a reason for (saved settings, file dates, the
+  time since start-up, free disk space, the keyboard list): the app uses one.
+  It keeps the ids of the notices a reader has closed in its own saved
+  settings, so a closed notice stays closed. Apple's reason CA92.1 is "read
+  and write information that is only accessible to the app itself". The web
+  part keeps its settings in the web view's own storage, which is not one of
+  the features. A test (scripts/native-privacy-file.test.mjs) fails when the
+  app's code uses a feature this file does not list, and the release check
+  refuses a feature listed with no reason. Apple's list:
+  https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api
+
+  The collected-data list is empty because nothing a reader writes leaves the
+  device while sign-in is switched off. Apple counts data as collected when it
+  is sent off the device and kept. Before sign-in is switched on for readers,
+  this list must name what hifth.app keeps (backlog row
+  privacy-file-when-sign-in-is-on).
 -->
 <plist version="1.0">
 <dict>
@@ -23,6 +32,15 @@
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array/>
 	<key>NSPrivacyAccessedAPITypes</key>
-	<array/>
+	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>CA92.1</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>
