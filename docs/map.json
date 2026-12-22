@@ -295,7 +295,7 @@
         {
           "file": "packages/core/src/field.ts",
           "symbol": "FIELDS",
-          "note": "The one query key that does not describe the view, and the only one that falls back instead of refusing a bad value. This list is the source of truth for the CSS blocks, the contrast rows and the catalog table."
+          "note": "The one query key that does not describe the view, and the first of the four that fall back instead of refusing a bad value (`view`, `tool` and `open` came after). This list is the source of truth for the CSS blocks, the contrast rows and the catalog table."
         },
         {
           "file": "apps/web/src/field.ts",

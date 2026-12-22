@@ -7,10 +7,10 @@
 > [!tip] Short version
 > **A link is a place.** It names a mus'haf and a page, a verse or a passage. Opening it puts the reader on that place, with the verse chosen.
 > **Share hands over a link and a few words.** Never a picture, never the verse's words, never the sender's marks or notes.
-> **Readers have this today on the website.** The website runs slightly older code than this page describes: its share sheet still offers "Its roots". The next upload drops that choice.
+> **Readers have this today on the website.** hifth.app runs slightly older code than this page describes: its share sheet still offers "Its roots". The next upload drops that choice. The old website address already runs the newer code.
 > **Other apps can send Hifth a link, and ask it where it is.** That half lives in the iPad, iPhone and Mac apps, which no reader has yet.
 > **Sending your marks to a teacher is not built.** It is a plan, and the front page says "coming next".
-> **What this page found:** four gaps, each on the backlog. The one a reader would care about: a link copied from a verse's menu carries the look-alike verses the sender hopped through, and nothing says so.
+> **What this page found:** four gaps, each on the backlog. The one a reader would care about: a link copied from a verse's menu carries the look-alike verse the sender hopped from, and nothing says so (run in a browser).
 
 ```mermaid
 flowchart LR
@@ -43,7 +43,8 @@ flowchart LR
 | Where | What it has | Who has it |
 | --- | --- | --- |
 | The website, hifth.app | links for every place, and the share sheet, from slightly older code: the sheet still offers "Its roots" | every reader |
-| Today's code | the same, without the roots choice | nobody until the next upload, which waits on the owner's yes |
+| The old website address | newer code, under a "Hifth has moved" card: its sheet offers two choices, no roots (seen 2026-12-22). It still gets a copy on each merge | anyone who opens an old link |
+| Today's code on hifth.app | the same two choices | nobody until the next upload, which waits on the owner's yes |
 | The iPad, iPhone and Mac apps | the same, plus Apple's own share window, app links, and answers to other apps | nobody: no build has been uploaded ([the apps page](the-apps.md)) |
 
 ## What does it look like?
@@ -86,7 +87,7 @@ A link is the site's address, then the mus'haf's short name, then the place. A f
 | One page or two on a wide screen | `view` | no: read once |
 | Words inside the verse to mark on arrival | `w` | no: read once |
 
-A link holds nothing else. There is no place in it for marks, notes, bookmarks, mistakes, zoom or the app's language.
+A link holds nothing else of the reader's. There is no place in it for marks, notes, bookmarks, mistakes or zoom. Share never writes the app's language into a link; a link written by hand can ask for one, before the `#`.
 
 > [!warning] These lines show the shape only. They are written by hand.
 
@@ -100,7 +101,7 @@ hifth:///hafs-kfqc/2:255
 
 The part after the `#` stays in the browser. A browser does not send it to the site ([MDN on the part after the `#`](https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Fragment)), so hifth.app's server is asked for the reader page, not for a verse.
 
-**A link that cannot be read** leaves the reader where they were and shows one line saying so (the fifth picture). A link that names a mus'haf the app does not have opens the same place in the one it has, and the address is rewritten to match (run in a browser on 2026-12-22; in the apps, not run).
+**A link that cannot be read** changes nothing and shows one line saying so (the fifth picture). A reader mid-sitting stays on their page; a fresh opening lands on the app's usual page. Run in a browser on 2026-12-22 for three kinds: a place that is no place, a verse past the end of its surah, and a bad value for a key that must be exact. A link that names a mus'haf the app does not have opens the same place in the one it has, and the address is rewritten to match (run in a browser on 2026-12-22). In the apps, the link contract says such a plain link is ignored; not run.
 
 **One key is read and then ignored.** A link can carry a key for the tajweed colours. The link reader checks it and the app does nothing with it. A note in the code gives the reason: the colours are chosen afresh each sitting, so that they cannot arrive by someone else's shared link. Run in a browser on 2026-12-22: the colours stayed off and the key left the address. Three records still say the key works (question ③).
 
@@ -120,7 +121,7 @@ Four ways a link leaves, and what each carries:
 | Way out | Carries the hops? | Says so? |
 | --- | --- | --- |
 | The Share button on a verse | yes, when there are any | yes: the button and the phrase say "trail" |
-| "Copy" on a verse's menu | yes, when there are any | **no** (question ①) |
+| "Copy" on a verse's menu (it copies the verse's name and the link) | yes, when there are any | **no** (question ①) |
 | Copy or share from a page's corner (the page, the surah or the juz) | no | does not apply |
 | The answer to another app that asks where Hifth is (apps only) | yes | **no** (question ②) |
 
@@ -173,7 +174,7 @@ A check that runs with the others guards the reader's three private records (wha
 
 No. Nothing built does it. The app's code was searched on 2026-12-22 for a teacher's view and for iCloud sharing: the words appear only in comments. A locked link and a share server were searched for by a helper; not checked again.
 
-It is a plan. An older note proposes it in steps: a file sent by hand first, then a live link locked with a key only the two people hold, and accounts last. The owner's rule already governs it: the reader decides who sees their data, by a button that says what goes and to whom, with a place to see who has it and take it back. The owner said it comes after the Study Quran demo. The front page lists it under "Coming next". That note is not linked here: its other half is behind the code, since marks following a reader between their own devices were later built another way, by signing in ([the accounts page](accounts-and-marks.md), switched off).
+It is a plan. An older note lays out three ways: a file sent by hand, a live link locked with a key only the two people hold, and accounts. Which comes first is an open question there. The owner's rule already governs it: the reader decides who sees their data, by a button that says what goes and to whom, with a place to see who has it and take it back. The owner said it comes after the Study Quran demo. The front page lists it under "Coming next". That note is not linked here: its other half is behind the code, since marks following a reader between their own devices were later built another way, by signing in ([the accounts page](accounts-and-marks.md), switched off).
 
 ## What checks hold it?
 
@@ -198,7 +199,7 @@ The contract is held from four sides: the apps' tests read it, a JavaScript copy
 
 ### ① "Copy" on a verse's menu carries the hops, and does not say so · **open**
 
-After a hop between look-alikes, the Share button says "trail" and the link carries the verse the hop came from. "Copy" on a verse's menu builds its link the same way and says only "Copied a link to" the verse. So a reader who hopped and then copied hands over the verses they walked through without being told. The hops are this sitting's path, not the saved record of slips; whether a reader would mind is a judgment. Read in the code; no test holds either behaviour. To answer it: pick one of two small changes, with a test: Copy carries the place only, or its message says "trail" as Share does. Backlog row `copy-link-carries-hops-unsaid`.
+After a hop between look-alikes, the Share button says "trail" and the link carries the verse the hop came from. "Copy" on a verse's menu builds its link the same way. Run in a browser on 2026-12-22, on today's code: after a hop from 2:48, a hold on another verse and a press of Copy put that verse's name and a link ending in the hop's verse on the clipboard. Its message, read in the code, says only "Copied a link to" the verse. That a link carries the trail is decided: the record of 2026-07-25 says a link restores the exact view, trail included. What is not settled is the telling. The hops are this sitting's path, not the saved record of slips. No test holds either behaviour. To answer it: Copy's message says "trail" as Share does (recommended), or Copy carries the place only; either way with a test. Backlog row `copy-link-carries-hops-unsaid`.
 
 ### ② Another app that asks where Hifth is gets the hops too · **open**
 
@@ -214,9 +215,9 @@ The check on link keys proves the link reader accepts each key; it does not prov
 
 ### Corrected the day this page was written
 
-- **The front page's share picture and its caption named the roots choice.** The caption is corrected, and all the front page's pictures are retaken from today's code, in English and Arabic (eighteen changed; each was looked at). The live front page still shows the old ones, which match the live reader; the new ones go up with the next upload, together with the reader that drops the choice.
-- **The catalogue of link keys said the tajweed key turns the colours on.** It now says the key is read and the colours stay off.
-- **Three more comments, in two files, said the page inside the apps has no clipboard**, after the three corrected with the apps page. They now say what was measured.
+- **The front page's share picture and its caption named the roots choice.** The caption is corrected, and all the front page's pictures are retaken from today's code, in English and Arabic (eighteen changed; all twenty were looked at on contact sheets, and the two share pictures at full size). Only the share picture had to change; the rest were retaken so the pictures match one another. The live front page still shows the old ones, which match the live reader; the new ones go up with the next upload, together with the reader that drops the choice.
+- **The catalogue of link keys said the tajweed key turns the colours on.** It now says the key is read and the colours stay off. It also said exactly one key falls back on a bad value; four do, and it and the code map now say so.
+- **Three more comments, in two files, said the page inside the apps has no clipboard**, after the three corrected with the apps page. They now say what was measured. A fourth comment, in the speed probe, says a preview over plain http on the home network has no clipboard. That one is about a different case and was left as it is.
 - **A comment in the apps' code said three requests are for any app.** Two are; three are for this laptop's tools.
 - **The apps page's table of what leaves the app** said an answer to another app carries "the place and its website address". It now says the hops too.
 
@@ -247,7 +248,7 @@ Read on 2026-12-22, by a helper and then checked. Two have pages of their own.
 
 ## What was decided, and what has no record?
 
-Decided, with a record: the Share button asks one question first and then offers two links ([the options](share-sheet-options.html), 2026-09-30, the owner's pick with one condition: the verse stays in sight). An earlier record (2026-07-25) settled that a teacher can send a link that opens exactly what they were looking at.
+Decided, with a record: the Share button asks one question first and then offers two links ([the options](share-sheet-options.html), 2026-09-30, the owner's pick with one condition: the verse stays in sight). An earlier record (2026-07-25) settled that a teacher can send a link that opens exactly what they were looking at, the trail of hops included.
 
 No row in the decision index, by a search of its 87 questions for links, sharing and teachers (two rows found, both above): the app link's form and the requests between apps; which mus'haf names a link may use and where the builder lives (three picks by the owner on 2026-09-29, written in a note); the look of the share sheet; sending marks to a teacher. Their reasons are in notes.
 
