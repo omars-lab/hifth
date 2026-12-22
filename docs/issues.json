@@ -8632,7 +8632,7 @@
       "owner": "agent",
       "useCase": "hop-to-something-that-resembles-it",
       "feature": "the-hop",
-      "note": "Names no goal (2026-12-21): no reader sees it and it blocks no upload. Found while writing the look-alike design page. The hand-written notes in the build step for look-alike links hold one family of three verses joined by a shared root word: six links, each carrying that one root. They show only inside the \"same root\" panel, which the first store release leaves out, so no reader of the store build sees them; but the files ship. The root is one word typed by hand in the app's first sketch, and the link files rebuild byte for byte with the licensed grammar data locked away, so it is not from that data. Choose: take the three hand-written lines out of the build step until the panel returns (the files change, and the tests that use those links move to the panel's own build), or leave them and say so in the release notes."
+      "note": "Names no goal (2026-12-21): no reader sees it and it blocks no upload. Found while writing the look-alike design page. The hand-written notes in the build step for look-alike links hold one family of three verses joined by a shared root word: six links, each carrying that one root. They show only inside the \"same root\" panel, which the first store release leaves out, so no reader of the store build sees them; but the files ship. The root is one word typed by hand in the app's first sketch, and the link files rebuild byte for byte with the licensed grammar data locked away, so it is not from that data. Choose: take the three hand-written lines out of the build step until the panel returns (the files change, and the tests that use those links move to the panel's own build), or leave them and say so in the release notes. Corrected 2026-12-21: \"no reader sees them\" was wrong. A passage's list showed them in a build without the panel, as rows naming a root; found while taking pictures for the marks design page and fixed the same day (row store-build-shows-same-root-rows: such a build drops them as each file loads). The question left here is only whether the three lines leave the build step, so the files themselves hold no root."
     },
     {
       "id": "credits-name-the-qari",
@@ -8857,13 +8857,14 @@
         "file": "docs/design/look-alike-verses.md",
         "item": "④"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "defect",
-      "owner": "user",
+      "owner": "agent",
       "launch": true,
       "useCase": "hop-from-a-passage",
       "feature": "the-hop",
-      "note": "Found 2026-12-21 in the copy built the way the first store release is built: sweeping a passage that takes in 2:40 opens a list that names 2:47 and 2:122 twice each, the second time as a row with a root's letters, and one of those rows is greyed out with the line that word-level links are coming in a later update. The store release ships without the \"same root\" panel (owner, 2026-12-21), and a line promising a later update is the kind of thing Apple's review turns back. Cause: the panel's button and files are left out of such a build, but its six hand-written links ride inside the look-alike files, and a passage's list shows whatever the files hold. Where it stands, 2026-12-22: the fix is written with its tests on the local branch loop-pass-26 (a build without the panel drops those links as each look-alike file is loaded), not merged. It moves one saved comparison picture (a passage on page 19), because that list is one row shorter; re-taking a saved picture is the owner's yes, the waiting list's row D9. Counted as the owner's until that answer; the merge after it is the agent's. Reach: every build since the panel was switched off on 2026-12-15 has the fault."
+      "closedBy": "apps/web/e2e/range.spec.ts",
+      "note": "Found 2026-12-21 in the copy built the way the first store release is built: sweeping a passage that takes in 2:40 opened a list that named 2:47 and 2:122 twice each, the second time as a row with a root's letters, and one of those rows was greyed out with the line that word-level links are coming in a later update. The store release ships without the \"same root\" panel (owner, 2026-12-21), and a line promising a later update is the kind of thing Apple's review turns back. Cause: the panel's button and files are left out of such a build, but its six hand-written links ride inside the look-alike files, and a passage's list showed whatever the files held; an older browser test expected the row. Fixed 2026-12-21: a build without the panel drops those links as each look-alike file is loaded (apps/web/src/roots-in-build.ts, withoutRootLinks), so no list, a passage's or a word's, can show them; a build with the panel is unchanged. Tests, each seen failing first: apps/web/src/roots-in-build.test.ts, and in apps/web/e2e/range.spec.ts a passage over 2:40 lists each look-alike once and no word-level line."
     },
     {
       "id": "go-to-takes-no-page-number",

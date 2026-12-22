@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-22. Running the command again writes over it.*
 
-258 open tasks: 14 now, 178 next, 66 later. 103 name a use case, 13 name only a part of the product, 142 are tied to nothing yet.
+257 open tasks: 14 now, 177 next, 66 later. 102 name a use case, 13 name only a part of the product, 142 are tied to nothing yet.
 
-155 of 258 open tasks name nobody they are for.
+155 of 257 open tasks name nobody they are for.
 
 ## Now
 
@@ -298,12 +298,6 @@ Open it in a masjid basement, on a plane, a week after I last used it, and have 
 Drag across several ayahs, because the thing I half-remember spans more than one.
 
 - **highlight-shape-strength-menu**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
-
-### hop-from-a-passage
-
-Ask the same question about a passage, and get one list rather than one per ayah.
-
-- **store-build-shows-same-root-rows**: Found 2026-12-21 in the copy built the way the first store release is built: sweeping a passage that takes in 2:40 opens a list that names 2:47 and 2:122 twice…
 
 ### Part of the product: native-shell
 
