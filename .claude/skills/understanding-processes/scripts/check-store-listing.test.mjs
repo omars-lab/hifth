@@ -140,3 +140,50 @@ test("an Arabic keyword that repeats a subtitle word is refused, whatever its vo
   assert.equal(code, 1);
   assert.match(out, /keywords-ar: 1 keyword\(s\) repeat a word already in the name or subtitle/);
 });
+
+// What the listing says must be what the store build does. These four came from the apps
+// design page (2026-12-22): the draft offered recitation the store build leaves out, and said
+// the app asks nothing of the internet while a store build reads one file each time it opens.
+test("a description that offers the recitation is refused while the store build leaves it out", () => {
+  const { code, out } = run(withField("description", "Made-up words about the app.\n\n- Hear a verse recited."));
+  assert.equal(code, 1);
+  assert.match(out, /problem: description: offers the recitation, which the store build leaves out/);
+});
+
+test("review notes that say the app asks nothing of the internet are refused, since a store build reads the launch file", () => {
+  const marker = "<!-- field: review-notes -->\n";
+  assert.ok(real.includes(marker), "the real page has the review notes box");
+  const { code, out } = run(real.replace(marker, `${marker}> The app asks nothing of the internet.\n>\n`));
+  assert.equal(code, 1);
+  assert.match(out, /problem: review-notes: says the app asks nothing of the internet, but a store build reads the launch file each time it opens/);
+});
+
+test("\"no account\" is refused once the apps' privacy file lists what an account keeps", () => {
+  const root = mkdtempSync(join(tmpdir(), "listing-root-"));
+  for (const path of ["native/Hifth/Resources", "apps/landing", "apps/web/src/messages"]) {
+    cpSync(join(repo, path), join(root, path), { recursive: true });
+  }
+  const privacy = join(root, "native/Hifth/Resources/PrivacyInfo.xcprivacy");
+  const before = readFileSync(privacy, "utf8");
+  const after = before.replace(
+    /(<key>NSPrivacyCollectedDataTypes<\/key>\s*)<array\/>/,
+    "$1<array><dict><key>NSPrivacyCollectedDataType</key><string>Made-up</string></dict></array>");
+  assert.notEqual(after, before, "the stand-in privacy file now lists something");
+  writeFileSync(privacy, after);
+  const { code, out } = run(real, root);
+  assert.equal(code, 1);
+  assert.match(out, /problem: description: says there is no account, but the apps' privacy file lists what an account keeps/);
+  // Today the file lists nothing, so the same words pass.
+  assert.doesNotMatch(run(real).out, /says there is no account/);
+});
+
+test("the Arabic description has as many list lines as the English one", () => {
+  const box = real.match(/<!-- field: description-ar -->\n```text\n([\s\S]*?)\n```/)?.[1];
+  assert.ok(box, "the real page has an Arabic description box");
+  const lines = box.split("\n");
+  const last = lines.findLastIndex((line) => line.startsWith("- "));
+  assert.ok(last > 0, "the Arabic description has list lines");
+  const { code, out } = run(withField("description-ar", lines.filter((_, i) => i !== last).join("\n")));
+  assert.equal(code, 1);
+  assert.match(out, /problem: description-ar: \d+ list lines, the English description has \d+/);
+});
