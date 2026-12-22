@@ -41,9 +41,9 @@ Each page is done when it is on the design site in the outline's shape, its pict
 
 Written, merged and published 2026-12-21: [the page](left-out-features.md). Backlog row `two-features-design-page`.
 
-### ② Commentary beside the page · **open**
+### ② Commentary beside the page · **done**
 
-**Written 2026-12-21:** [the page](commentary-beside-the-page.md). No public build shows commentary, so its pictures come from a copy of the private build whose notes, book name and credit the picture script swaps for made-up ones before any picture is taken. Open until the page answers on the design site. Backlog row `design-page-commentary`.
+**Written 2026-12-21:** [the page](commentary-beside-the-page.md). No public build shows commentary, so its pictures come from a copy of the private build whose notes, book name and credit the picture script swaps for made-up ones before any picture is taken. It answers on the design site since 2026-12-21. Its three open questions are rows of their own on that page. Backlog row `design-page-commentary`.
 
 ### ③ Look-alike verses · **open**
 

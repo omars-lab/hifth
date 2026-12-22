@@ -8581,10 +8581,10 @@
         "file": "docs/design/feature-design-pages.md",
         "item": "②"
       },
-      "status": "open",
+      "status": "done",
       "severity": "question",
       "owner": "agent",
-      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, Commentary beside the page, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ② on that page. Written 2026-12-21: docs/design/commentary-beside-the-page.md, with six real pictures from a copy of the private demo build whose notes, book name and credit the picture script swaps for made-up ones before any picture (scripts/shoot-commentary-page.mjs; it refuses to take a picture while the copy holds a notes file without the made-up mark or still names the book; tests beside it). The page says what the card does, the three sources that can feed it, the data's shape in invented words, what a person checks, and three roads to shipping, the first of them the one already decided on 2026-09-02 (the live tafsir service). Stays open until the page answers on the design site.",
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, Commentary beside the page, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ② on that page. Written 2026-12-21: docs/design/commentary-beside-the-page.md, with six real pictures from a copy of the private demo build whose notes, book name and credit the picture script swaps for made-up ones before any picture (scripts/shoot-commentary-page.mjs; it refuses to take a picture while the copy holds a notes file without the made-up mark or still names the book; tests beside it). The page says what the card does, the three sources that can feed it, the data's shape in invented words, what a person checks, and three roads to shipping, the first of them the one already decided on 2026-09-02 (the live tafsir service). Stays open until the page answers on the design site. Done 2026-12-21: merged (pull request 718) and published; the page and its pictures answer on the design site.",
       "useCase": "read-the-commentary-beside-my-verse",
       "feature": "tafsir-seam"
     },
@@ -8597,7 +8597,9 @@
       "status": "open",
       "severity": "question",
       "owner": "agent",
-      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, Look-alike verses, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ③ on that page."
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, Look-alike verses, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ③ on that page.",
+      "useCase": "hop-to-something-that-resembles-it",
+      "feature": "the-hop"
     },
     {
       "id": "design-page-marks",
