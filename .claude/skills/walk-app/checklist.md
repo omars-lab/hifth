@@ -93,6 +93,11 @@ one of them. *Pitch* means the private build (`make pitch`); everything else is 
   other two in settings ("Turning with a card open"): "stops short" leaves the edge bare; "arrows
   and keys" leaves the edge dead. test: pitch spec, "by default, a drag at the edge"
 
+- [ ] After a hop to a look-alike verse, hold another verse: the menu's button reads "Copy trail",
+  not "Copy", and the link it copies ends with the verse you hopped from. Before any hop it
+  reads "Copy". · any · found 2026-12-22: Copy carried the hops and said nothing (issue:
+  `copy-link-carries-hops-unsaid`, fixed that day).
+
 ## The page bar
 
 - [ ] With "The new layout" on in the info panel, everything on the bottom bar is in reach and

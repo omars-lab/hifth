@@ -121,7 +121,7 @@ Four ways a link leaves, and what each carries:
 | Way out | Carries the hops? | Says so? |
 | --- | --- | --- |
 | The Share button on a verse | yes, when there are any | yes: the button and the phrase say "trail" |
-| "Copy" on a verse's menu (it copies the verse's name and the link) | yes, when there are any | **no** (question ①) |
+| "Copy" on a verse's menu (it copies the verse's name and the link) | yes, when there are any | yes, since 2026-12-22: the button reads "Copy trail" (question ①) |
 | Copy or share from a page's corner (the page, the surah or the juz) | no | does not apply |
 | The answer to another app that asks where Hifth is (apps only) | yes | **no** (question ②) |
 
@@ -197,7 +197,9 @@ The contract is held from four sides: the apps' tests read it, a JavaScript copy
 
 ## Open questions, and what would answer each
 
-### ① "Copy" on a verse's menu carries the hops, and does not say so · **open**
+### ① "Copy" on a verse's menu carries the hops, and does not say so · **fixed**
+
+**Fixed 2026-12-22, the recommended way: Copy keeps the whole view and says so.** After a hop the button reads "Copy trail", as the Share button reads "Share trail", in the hold menu and in the drawer under the settings that keep Copy there. The spoken message after it says the link carries the trail too. The button had to change, not only the message: the "copied" message is spoken to a screen reader and never shown, so a sighted reader would have been told nothing. Two browser tests, each seen failing first; run in a test browser (Chromium) at laptop width, in English, and looked at in Arabic. Not run on a phone or in the apps.
 
 After a hop between look-alikes, the Share button says "trail" and the link carries the verse the hop came from. "Copy" on a verse's menu builds its link the same way. Run in a browser on 2026-12-22, on today's code: after a hop from 2:48, a hold on another verse and a press of Copy put that verse's name and a link ending in the hop's verse on the clipboard. Its message, read in the code, says only "Copied a link to" the verse. That a link carries the trail is decided: the record of 2026-07-25 says a link restores the exact view, trail included. What is not settled is the telling. The hops are this sitting's path, not the saved record of slips. No test holds either behaviour. To answer it: Copy's message says "trail" as Share does (recommended), or Copy carries the place only; either way with a test. Backlog row `copy-link-carries-hops-unsaid`.
 
@@ -255,7 +257,7 @@ No row in the decision index, by a search of its 87 questions for links, sharing
 
 ## What is this not settling?
 
-- Whether Copy should carry the hops. That is question ①.
+- Whether Copy should carry the hops. That was question ①: it does, and since 2026-12-22 its button says so.
 - Which look of the share sheet stays the default. That is the owner's.
 - Whether, when and how marks go to a teacher.
 - When the apps' links move to hifth.app. That is on the apps page.
