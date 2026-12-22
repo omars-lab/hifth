@@ -22,8 +22,10 @@ go live with that upload (see `app-store-launch.md`, "Blockers, Open", item 5).
 Yes, and it is nearly done. hifth.app is live from this laptop's uploads, the email form keeps
 addresses (1 on the list, 0 still to confirm), and the daily clean-up has run every morning
 through 2026-12-21. Four of the five "done looks like" lines hold on the live site. The fifth,
-a sign-up that leaves again, waits on the owner's three test sign-ups. Nothing on this goal is
-free for Claude to build today.
+a sign-up that leaves again, waits on the owner's three test sign-ups. Two rows are free for
+Claude since 2026-12-22, both found while checking that day's upload: old files served for
+some hours after an upload, and whether a kept juz ever gets a corrected data file (items 14
+and 15 under "What comes next").
 
 ### Where the work stands, for the next session (2026-12-21)
 

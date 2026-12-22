@@ -144,7 +144,9 @@ export async function verifyLive(base, { commit, fetch = globalThis.fetch }) {
     if (res.status !== 200) {
       problems.push({ path: index, why: `answered ${res.status}, not 200; the app cannot start without its page index` });
     } else if (/\bimmutable\b/i.test(cache) || Number(/max-age=(\d+)/i.exec(cache)?.[1] ?? 0) > 86400) {
-      problems.push({ path: index, why: "browsers are told this data file never changes, and it keeps its address when its content changes, so a returning reader keeps the old one; the site's header file must give data files no-cache (apps/landing/_headers)" });
+      // Named: every release from before 2026-12-22 has this, and a put-back to one must not
+      // read as failed for it (put-back.mjs, judgeLook).
+      problems.push({ path: index, kind: "data-file-unchanging", why: "browsers are told this data file never changes, and it keeps its address when its content changes, so a returning reader keeps the old one; the site's header file must give data files no-cache (apps/landing/_headers)" });
     }
   } catch (error) {
     problems.push({ path: index, why: `could not reach it (${error.message})` });

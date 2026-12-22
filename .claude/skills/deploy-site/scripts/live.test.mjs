@@ -236,6 +236,8 @@ test("a live data file that browsers are told never changes is reported", async 
   const problems = await verifyLive(BASE, { commit: HEAD, fetch: network(site).fetch });
   assert.deepEqual(problems.map((p) => p.path), [INDEX]);
   assert.match(problems[0].why, /never changes/);
+  // Named, so the put-back tool can tell this known fault of an older release from a bad put-back.
+  assert.equal(problems[0].kind, "data-file-unchanging");
 });
 
 test("a live site with no page index is reported, since the app cannot start without it", async () => {
