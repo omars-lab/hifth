@@ -264,7 +264,7 @@
     },
     {
       "id": "share-links",
-      "what": "Every view has a URL, and every URL restores its view — offline, from a cold start.",
+      "what": "Every view has a URL, and every URL restores its view — offline, from a cold start. (The feature as it is today, with pictures: docs/design/links-and-sharing.md.)",
       "layer": "L1 core",
       "entry": [
         {

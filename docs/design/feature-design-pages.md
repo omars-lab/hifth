@@ -31,7 +31,7 @@ The groups come from the code map, which lists 37 features. "Notes today" are th
 | ⑦ | The revision record | what was opened, by day and by page, and the calendar | **[written](record-of-what-you-opened.md)**; also [the older note](revision-record.md), [the calendar's look](calendar-look.md) | |
 | ⑧ | Accounts and marks on every device | sign in with Apple; marks follow the reader | **[written](accounts-and-marks.md)**; also [sign-in options](sign-in-options.md), [iCloud sync](icloud-sync.md), [sharing between readers](sharing-between-readers.md) | |
 | ⑨ | The iPad, iPhone and Mac apps | the same pages in a native window, offline, with the Pencil | **[written](the-apps.md)**; also [how a reader reports a problem](report-a-problem.md). Four older notes (the first design note, the iPhone app, the Pencil research, the launch note) are not linked from it: the page says why for each | |
-| ⑩ | Links and sharing | every view has a link; a link opens the same view | [app links](app-links.md), [the share look](share-look.md) | |
+| ⑩ | Links and sharing | every view has a link; a link opens the same view | **[written](links-and-sharing.md)**; also [the link contract's page](app-url-scheme.html), [the three shapes of the share sheet](share-sheet-options.html). Five older notes (the first link note, the mus'haf names and the builder, the share look, sharing between readers, links for testing) are not linked from it: the page says why for each | |
 
 ## Open questions, and what would answer each
 
@@ -75,7 +75,7 @@ Backlog row `design-page-revision-record`. Written 2026-12-22 ([the page](record
 
 ### ⑩ Links and sharing · **open**
 
-Backlog row `design-page-links`.
+**Written 2026-12-22:** [the page](links-and-sharing.md). One picture is the live website, whose share sheet still offers roots; six are that day's code. It found four gaps, each a backlog row of its own on that page. It stays open until the page answers on the design site. Backlog row `design-page-links`.
 
 ## What is this not settling?
 

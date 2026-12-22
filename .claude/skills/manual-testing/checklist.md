@@ -271,6 +271,13 @@ Two ways to open the app: this laptop, `make pitch` then `http://localhost:7122/
     the server with stand-ins; only a real Apple account on a real device proves it (15
     minutes). Owed by the sign-in note's question 14 and the accounts design page; backlog row
     `sign-in-stays-signed-in-on-devices`.
+36. **Sharing a verse from the app on a real device.** In a build on your iPad or iPhone: select
+    a verse, press Share, then Website link. Right: Apple's share window opens and shows the link
+    and the short phrase ("An ayah"); send it to yourself in Messages; the message arrives; a tap
+    on it opens the verse, selected. Then hop to a look-alike and share again: the window says
+    "A mutashabihat trail". Why not a machine: no test can open Apple's share window; the tests
+    stop at the message the page hands the app (5 minutes). Owed by the links design page;
+    backlog row `link-checks-three-holes`.
 
 ## Done
 
