@@ -93,8 +93,8 @@ Each look holds the verse, the page it was read on, the time to the millisecond,
 | **Where** | In the browser's own database on the device. In the iPad, iPhone and Mac apps, in the app's own web storage | The code, and the test browser |
 | **How long** | 400 days. A day older than that is dropped, and the record's start date moves forward to match | The code; three unit tests |
 | **Who sees it** | Only the reader, on that device. It is not sent to us and we hold no copy | A check at every commit lists the six files allowed to read the record and refuses any way out inside them |
-| **Signing in** | Does not touch it. The copy of marks a signed-in reader may keep on hifth.app holds marks, notes and marked mistakes, not this record | The code; the same check |
-| **Deleting the account** | Does not touch it. It clears the sign-in and the invite code on the device | The code, read; no test |
+| **Signing in** (built, switched off in every build a reader has; no reader has signed in) | Would not touch it. The copy of marks a signed-in reader could keep on hifth.app holds marks, notes and marked mistakes, not this record; the server refuses a file with any other part | The code; the same check |
+| **Deleting the account** (the same: built, switched off) | Would not touch it. It clears the sign-in and the invite code on the device | The code, read; no test |
 | **Other devices** | It does not sync. Each device has its own record | The code |
 | **Saving to a file** | Not possible. The marks file does not carry it | The code |
 | **Deleting it** | **Not possible from the app** (open question ①). Clearing the browser's data for the site removes it. What deleting the iPad, iPhone or Mac app does to it was not checked | A search of the app's code for every caller, and for any general wipe |

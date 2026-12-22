@@ -6,8 +6,12 @@ each feature adopts it, and do not summarise it away.**
 > **Read against the app on 2026-12-22: two things below are out of date.** They are left as
 > written.
 >
-> - **"There is no account today":** the store apps have had sign-in since November 2026 (the
->   decisions `sign-in-first-unlock`, `sign-in-accounts-home` and `sign-in-locked-copy`).
+> - **"There is no account today":** still true for every reader (corrected later on
+>   2026-12-22: this line first said the store apps "have had sign-in since November 2026").
+>   The sign-in code has been in the apps since November 2026, switched off: hifth.app's launch
+>   file names nothing to switch on, and the server's sign-in addresses answer "not found"
+>   (both looked at on the live site that day). No reader has signed in. The choices are the
+>   decisions `sign-in-first-unlock`, `sign-in-accounts-home` and `sign-in-locked-copy`.
 > - **"The shape every private reader record now takes":** the record of what a reader has opened
 >   is not in the table below. It lives on the device like the others, but it has no file to save
 >   or load. Whether it should is backlog row `record-has-no-save-file`.
