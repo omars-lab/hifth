@@ -473,6 +473,23 @@ sequenceDiagram
   S-->>B: "Not changed" (nothing sent), or the new file
 ```
 
+Most returning readers also have the app's offline worker, which keeps its own store. For them
+the corrected file arrives one visit later:
+
+```mermaid
+sequenceDiagram
+  participant P as The app's page
+  participant W as The offline worker
+  participant S as hifth.app
+  P->>W: The look-alike file, please
+  W-->>P: Here is the one in my store (the old one, this visit)
+  Note over W,S: Before the fix: the browser's year-long copy answered here, so the store never changed
+  W->>S: Behind: is my copy still right?
+  S-->>W: The new file. The store now holds it
+  P->>W: Next visit: the look-alike file, please
+  W-->>P: The new one
+```
+
 <details><summary>What was wrong, what changed, what was run, who has it</summary>
 
 - **What was wrong.** One rule told browsers every file under the reader's assets folder never
@@ -491,7 +508,10 @@ sequenceDiagram
   fails when the page index is.
 - **What was run.** A browser test with a stand-in site that sends the old header: on the build
   before the fix a test Chromium and a test Firefox asked the site nothing on the second visit;
-  with the fix they ask, get the changed file, and on a third visit get "not changed". Unit
+  with the fix they ask, get the changed file, and on a third visit get "not changed". A
+  second case plays the reader who has the offline worker (test Chromium only): on a build
+  without the fix the worker's refresh of surah 2's look-alike file never reached the site;
+  with the fix it does, and the worker's store then holds the changed file. Unit
   tests of the app's request, of the release check (one holds it to what Cloudflare's local
   server answered for a made-up header file) and of the live look, each seen failing first. A
   real release folder on Cloudflare's local server: each kind of file got its header. That
@@ -501,7 +521,8 @@ sequenceDiagram
 - **What was not.** The test WebKit keeps no copy between two visits, so it shows neither the
   fault nor the fix. A real Safari, a real phone and a reader's own browser were not looked at.
   On the live site only the header was read. In the apps, where the files come from inside
-  the app, one iPad simulator test opened a build with the new request at a verse and passed.
+  the app, one iPad simulator test opened a build with the new request at a verse and passed;
+  its saved picture shows page 42 drawn with the verse's card open, so the page index loaded.
   It opened no look-alike list, and no app on a real device was tried.
 - **Who has it.** Nobody yet. hifth.app needs another upload, which needs the owner's yes
   (waiting-list row T11). Until then the live site still says a year, and the look at the
@@ -531,8 +552,8 @@ the app's update late. It was not looked at again after the four hours.
 
 What would answer it:
 
-- **Look again**, now that four hours have passed: the pictures, the worker's file, the one
-  root address.
+- **Look again** after 22:45 UTC on 2026-12-22, four hours after the upload: the pictures,
+  the worker's file, the one root address.
 - **Find where "four hours" comes from**, by reading hifth.app's cache settings at Cloudflare
   (read only), the browser-cache time first.
 - **Then one of two**, both a change to the live site and so the owner's yes: a setting that
