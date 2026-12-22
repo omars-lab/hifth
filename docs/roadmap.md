@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-22. Running the command again writes over it.*
 
-257 open tasks: 14 now, 177 next, 66 later. 102 name a use case, 13 name only a part of the product, 142 are tied to nothing yet.
+260 open tasks: 17 now, 177 next, 66 later. 103 name a use case, 14 name only a part of the product, 143 are tied to nothing yet.
 
-155 of 257 open tasks name nobody they are for.
+157 of 260 open tasks name nobody they are for.
 
 ## Now
 
@@ -13,6 +13,7 @@
 Open it in a masjid basement, on a plane, a week after I last used it, and have it just work.
 
 - **check-offline-survival**
+- **pinned-juz-keeps-old-data-files**: Read in the code 2026-12-22, not run.
 
 ### read-the-commentary-beside-my-verse
 
@@ -60,10 +61,17 @@ Leave my email once, hear when the Mac app is out, and be able to take it off th
 
 - **notify-mail-lands-in-junk**: The first confirm email (2026-12-06, from list@news.hifth.app through Resend) was delivered but landed in the owner's spam folder.
 
-### Tied to nothing yet (2)
+### Part of the product: hifth-app-site
+
+Typing hifth.app shows what Hifth is for, opens the app, and lets a reader leave an email to hear when the Mac app ships.
+
+- **site-cache-holds-files-after-upload**: Seen 2026-12-22, in the minutes after that day's upload (18:43 UTC).
+
+### Tied to nothing yet (3)
 
 - **app-reaches-laptop-over-tailscale**: For walking the iPad together: the page inside the app comes from a private address, and it may need extra settings before it may call the laptop's comment…
 - **walk-the-ipad-together**: Owner's ask of 2026-11-12: while he holds the iPad, Claude opens pages and marks spots for him to look at, and he leaves comments with a button.
+- **pitch-note-close-glide-test-flaky**: In the full check of 2026-12-22 the pitch test "an iPad held upright, closing the note glides the page back down rather than jumping" failed once and passed on…
 
 ## Next
 

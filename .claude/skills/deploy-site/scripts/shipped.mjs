@@ -201,6 +201,20 @@ export function auditShipped(files, opts = {}) {
     }
   }
   const headers = files.find((f) => f.path === "_headers")?.text ?? "";
+  // A file that keeps its address when its content changes must not be called unchanging: a
+  // returning reader's browser would keep the old one for as long as the rule says, and the
+  // offline worker's refresh would be answered from that same copy (found 2026-12-22, when 373
+  // data files had changed under a rule that said "a year").
+  const rules = headerRules(headers);
+  const kept = files
+    .map((f) => f.path)
+    .filter((path) => !BUILD_FILE.test(path) && /\bimmutable\b/i.test(applyRules(rules, `/${path}`)["cache-control"] ?? ""));
+  if (kept.length) {
+    problems.push({
+      path: "_headers",
+      why: `it tells browsers ${kept.length} file(s) never change, and each keeps its address when its content changes, so a returning reader would keep the old one (${kept.slice(-3).join(", ")}); only the build's own scripts and styles directly under read/assets/, which get a new name each build, may say immutable`,
+    });
+  }
   // Cloudflare rewrites a page to add its visitor-counting script unless its Cache-Control says
   // no-transform (its Web Analytics FAQ). A page rule is one with a script rule.
   for (const block of headers.split(/\n(?=\S)/)) {
@@ -265,6 +279,66 @@ export function auditShipped(files, opts = {}) {
     }
   }
   return { problems, files: files.length };
+}
+
+/**
+ * The build's own scripts and styles: each gets a new name when its content changes, so a
+ * browser may keep one without asking again. No other file may be called unchanging.
+ */
+const BUILD_FILE = /^read\/assets\/[^/]+\.(js|css)$/;
+
+/** One address line of a header file as a pattern: a star takes anything, a :name stops at a slash. */
+function addressPattern(address) {
+  if (!address.startsWith("/")) return null; // a rule for another host's name; the site has none
+  const escaped = address.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`^${escaped.replace(/\*/g, ".*").replace(/:[A-Za-z]\w*/g, "[^/]+")}$`);
+}
+
+function headerRules(text) {
+  const rules = [];
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) continue;
+    if (!/^\s/.test(raw)) {
+      rules.push({ re: addressPattern(line), lines: [] });
+    } else if (rules.length) {
+      const at = line.indexOf(":");
+      if (line.startsWith("!")) rules.at(-1).lines.push({ drop: line.slice(1).trim().toLowerCase() });
+      else if (at > 0) rules.at(-1).lines.push({ name: line.slice(0, at).trim().toLowerCase(), value: line.slice(at + 1).trim() });
+    }
+  }
+  return rules;
+}
+
+function applyRules(rules, address) {
+  const sent = {};
+  for (const rule of rules) {
+    if (!rule.re?.test(address)) continue;
+    for (const line of rule.lines) {
+      if (line.drop) delete sent[line.drop];
+      else sent[line.name] = sent[line.name] ? `${sent[line.name]}, ${line.value}` : line.value;
+    }
+  }
+  return sent;
+}
+
+/**
+ * The headers a Cloudflare Pages header file gives one address, read the way the host reads it:
+ * every matching rule in file order, the same header from two rules joined with a comma, and
+ * "! Name" dropping what earlier rules set. Checked against what wrangler pages dev answered
+ * on 2026-12-22 (shipped.test.mjs holds the file and the answers).
+ *
+ * @param {string} text  the header file
+ * @param {string} address  such as /read/assets/manifest.json
+ * @returns {Record<string, string>}  header names in lower case
+ */
+export function headersFor(text, address) {
+  return applyRules(headerRules(text), address);
+}
+
+/** The Cache-Control a header file gives one address, or undefined when no rule sets one. */
+export function cacheControlFor(text, address) {
+  return headersFor(text, address)["cache-control"];
 }
 
 /** Every file under a folder, as auditShipped takes them, with the total size. */

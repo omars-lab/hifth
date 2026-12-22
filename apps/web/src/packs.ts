@@ -202,7 +202,13 @@ export async function pinPack(
         const url = queue.shift();
         if (url === undefined) return;
         try {
-          const res = await fetch(url, { headers: { [PIN_HEADER]: "1" } });
+          // A data file is asked for past the browser's own copy (assets.ts says why): kept
+          // from that copy, an old file would go into the juz and answer first ever after.
+          // A page of the print never changes, so it is asked for plainly.
+          const res = await fetch(url, {
+            headers: { [PIN_HEADER]: "1" },
+            ...(url.includes("/assets/pages/") ? {} : { cache: "no-cache" as const }),
+          });
           if (res.ok) {
             // Measured off a clone rather than trusting Content-Length, which a
             // compressed response does not report in the units this counts in.

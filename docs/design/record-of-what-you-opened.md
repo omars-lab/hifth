@@ -194,7 +194,7 @@ The Month and Days views are held only by browser tests. No test reloads the app
 
 ### ⑤ The record's start date was not written when the app opened · **fixed**
 
-The code's own note, the older design note, the code map and the by-hand check all said the date is written when the app opens. It was written by the first tap or the first look at the map instead. So a reader who opened the app for a week and then opened the map was told the record began that day, the very line an emptied record shows. Found by running a built copy in a test browser on two made-up dates. The app now starts the record's clock a beat after it opens, with a browser test and a unit test, each seen failing first for want of the date. The live website gets the fix at its next upload. Backlog row `record-start-date-not-written-at-start`.
+The code's own note, the older design note, the code map and the by-hand check all said the date is written when the app opens. It was written by the first tap or the first look at the map instead. So a reader who opened the app for a week and then opened the map was told the record began that day, the very line an emptied record shows. Found by running a built copy in a test browser on two made-up dates. The app now starts the record's clock a beat after it opens, with a browser test and a unit test, each seen failing first for want of the date. The upload of 2026-12-22 carries the fix (the live app carries that day's commit); the date itself was not looked at on the live site. Backlog row `record-start-date-not-written-at-start`.
 
 ### Corrected the day this page was written
 

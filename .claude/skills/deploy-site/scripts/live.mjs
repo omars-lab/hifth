@@ -133,6 +133,25 @@ export async function verifyLive(base, { commit, fetch = globalThis.fetch }) {
     problems.push({ path: links, why: `could not reach it (${error.message})` });
   }
 
+  // The page index stands for every data file: each keeps its address when its content
+  // changes, so the host must not tell browsers it never changes. The release check reads the
+  // header file; this reads what the host really sends (found 2026-12-22: a year, for all of
+  // them, and a returning reader kept old files).
+  const index = "/read/assets/manifest.json";
+  try {
+    const res = await fetch(new URL(index, base).href, { redirect: "follow" });
+    const cache = res.headers?.get?.("cache-control") ?? "";
+    if (res.status !== 200) {
+      problems.push({ path: index, why: `answered ${res.status}, not 200; the app cannot start without its page index` });
+    } else if (/\bimmutable\b/i.test(cache) || Number(/max-age=(\d+)/i.exec(cache)?.[1] ?? 0) > 86400) {
+      // Named: every release from before 2026-12-22 has this, and a put-back to one must not
+      // read as failed for it (put-back.mjs, judgeLook).
+      problems.push({ path: index, kind: "data-file-unchanging", why: "browsers are told this data file never changes, and it keeps its address when its content changes, so a returning reader keeps the old one; the site's header file must give data files no-cache (apps/landing/_headers)" });
+    }
+  } catch (error) {
+    problems.push({ path: index, why: `could not reach it (${error.message})` });
+  }
+
   // What the host answers for an address that cannot exist, at the top and under /read/. A
   // development address that answers the same way is serving nothing, whatever the host does
   // with unknown addresses (Cloudflare Pages without a 404 page answers 200 with the front

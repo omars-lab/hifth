@@ -71,6 +71,28 @@ async function ask(fetch, env, path, method = "GET") {
   return { ok: r.ok && body?.success === true, body, status: r.status };
 }
 
+/**
+ * What the look at the live site means for a put-back, and the lines to print.
+ *
+ * The look reports a page index that browsers are told never changes. Every release from
+ * before 2026-12-22 has that header, so a put-back to one would always be reported. A put-back
+ * is for an emergency, and that older release's own fault does not make the put-back wrong:
+ * it is printed as known and does not fail it. Anything else still does.
+ *
+ * @param {{path: string, why: string, kind?: string}[]} problems  from verifyLive
+ * @returns {{ok: boolean, lines: string[]}}
+ */
+export function judgeLook(problems) {
+  const known = (p) => p.kind === "data-file-unchanging";
+  return {
+    ok: problems.every(known),
+    lines: problems.map((p) =>
+      known(p)
+        ? `  · ${p.path}: known in every release from before 2026-12-22, and no fault of this put-back (${p.why})`
+        : `  ✗ ${p.path}: ${p.why}`),
+  };
+}
+
 /** The whole put-back, with the network, the live look and the printing handed in, so it can be tested. */
 export async function putBack({
   env = process.env,
@@ -80,8 +102,9 @@ export async function putBack({
   to,
   fetch = globalThis.fetch,
   verify = (commit) => verifyLiveSettled(SITE, { commit }).then((problems) => {
-    for (const p of problems) console.log(`  ✗ ${p}`);
-    return problems.length === 0;
+    const { ok, lines } = judgeLook(problems);
+    for (const line of lines) console.log(line);
+    return ok;
   }),
   say = console.log,
 } = {}) {

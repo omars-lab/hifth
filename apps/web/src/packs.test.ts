@@ -159,6 +159,21 @@ describe("pinPack", () => {
     }
   });
 
+  it("asks for each data file past the browser's own copy, and each page plainly", async () => {
+    // A data file keeps its address when its content changes, and hifth.app once told browsers
+    // to keep each for a year (2026-12-22). Kept from the browser's own copy, an old file would
+    // go into the juz, and the kept copy answers before the network ever after.
+    const spy = vi.fn(async () => new Response(BODY, { status: 200 }));
+    vi.stubGlobal("fetch", spy);
+
+    await pinPack(EDITION, 30, URLS, 0);
+
+    const asked = new Map((spy.mock.calls as unknown as [string, RequestInit][]).map(([url, init]) => [url, init?.cache]));
+    expect(asked.get("/assets/manifest.json")).toBe("no-cache");
+    expect(asked.get("/assets/adj/hafs-kfqc/78.json")).toBe("no-cache");
+    expect(asked.get("/assets/pages/hafs-kfqc/582.svg")).toBeUndefined();
+  });
+
   it("records the urls it meant to hold, not the ones it managed to get", async () => {
     // The pin that recorded only its successes is a pin that can never be found
     // wanting: `checkPack` would call a half-downloaded juz whole, and the

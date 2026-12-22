@@ -129,3 +129,15 @@ with the translation of either verse it joins. It was seen failing on all four f
 
 **Left for the owner:** the old lines stay in the repository's public history (waiting-list D8).
 Backlog row `pitch-link-notes-quote-the-book`.
+
+### ⑥ Does the pitch's own browser check pass first time, every time? · **open**
+
+Not on 2026-12-22. In that day's full check, the test that closes a note on an iPad held upright
+and watches the page glide back down failed once and passed on its second try. The page fell
+82 px in all, and one frame moved 58.5 px; the test allows 40% of the fall in one frame.
+Another browser was busy on the same laptop at the time, driving a look at the live site.
+
+What would answer it: run the one test twenty times alone, and again while another browser is
+busy. Either the glide really jumps under load, and the app is fixed, or the test's limit is
+too tight for a busy laptop, and it measures the longest frame against time instead. Backlog
+row `pitch-note-close-glide-test-flaky`.

@@ -7,7 +7,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pickTarget, productionReleases, putBack } from "./put-back.mjs";
+import { judgeLook, pickTarget, productionReleases, putBack } from "./put-back.mjs";
 
 const C1 = "1111111111111111111111111111111111111111";
 const C2 = "2222222222222222222222222222222222222222";
@@ -141,4 +141,26 @@ test("the list command marks the live release and prints no key", async () => {
   assert.match(text, /11111111/);
   assert.ok(!text.includes(MADE_UP_TOKEN));
   assert.equal(cf.calls.filter((c) => c.method === "POST").length, 0);
+});
+
+// The look at the live site reports a page index that browsers are told never changes
+// (2026-12-22). Every release from before that day's fix has that header. A put-back is for
+// an emergency: going back to such a release must not read as a failed put-back because of
+// the older release's own, known fault. Anything else the look finds still fails it.
+test("a put-back to a release from before the data-file fix is not called failed for that release's own header", () => {
+  const known = { path: "/read/assets/manifest.json", kind: "data-file-unchanging", why: "browsers are told this data file never changes" };
+  const { ok, lines } = judgeLook([known]);
+  assert.equal(ok, true);
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], /known/);
+  assert.match(lines[0], /manifest\.json/);
+});
+
+test("anything else the look finds still fails a put-back, and is printed in words", () => {
+  const known = { path: "/read/assets/manifest.json", kind: "data-file-unchanging", why: "browsers are told this data file never changes" };
+  const wrong = { path: "/read/assets/index-abc.js", why: "the live app does not carry commit 01234567" };
+  const { ok, lines } = judgeLook([known, wrong]);
+  assert.equal(ok, false);
+  assert.ok(lines.some((l) => /✗ \/read\/assets\/index-abc\.js: the live app does not carry commit/.test(l)));
+  assert.ok(!lines.some((l) => /object Object/.test(l)));
 });

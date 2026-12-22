@@ -14,6 +14,7 @@ import { DEV_PATHS, verifyLive, verifyLiveSettled } from "./live.mjs";
 import { APP_LINKS_FILE, appSiteAssociation } from "./app-links.mjs";
 
 const LINKS = `/${APP_LINKS_FILE}`;
+const INDEX = "/read/assets/manifest.json";
 const MADE_UP_TEAM = "Q9Z8Y7X6W5";
 
 const BASE = "https://hifth.app";
@@ -33,6 +34,8 @@ function goodSite() {
     "/read/assets/index-abc.js": [200, 'const s=()=>import("./rarely-used-xyz.js");'],
     "/read/assets/rarely-used-xyz.js": [200, `const c="${HEAD}";`],
     [LINKS]: [200, appSiteAssociation(MADE_UP_TEAM), "application/json"],
+    // The page index: a data file that keeps its address, so browsers must ask each time.
+    [INDEX]: [200, '{"made":"up"}', "application/json", "no-transform, no-cache"],
   };
 }
 
@@ -48,7 +51,8 @@ function network(site, unknown = () => [404, "Not found"]) {
     asked.push(path);
     const hit = site[path] ?? unknown(site, path);
     const type = hit[2] ?? "text/html; charset=utf-8";
-    return { status: hit[0], headers: { get: (name) => (name.toLowerCase() === "content-type" ? type : null) }, text: async () => hit[1] };
+    const sent = { "content-type": type, "cache-control": hit[3] ?? null };
+    return { status: hit[0], headers: { get: (name) => sent[name.toLowerCase()] ?? null }, text: async () => hit[1] };
   };
   return { fetch, asked };
 }
@@ -221,4 +225,25 @@ test("the release check gives up after its tries and reports the old app", async
   const problems = await verifyLiveSettled(BASE, { commit: HEAD, fetch: network(site).fetch, sleep: async (ms) => waits.push(ms), tries: 3, pause: 1 });
   assert.equal(waits.length, 2);
   assert.ok(problems.some((p) => /does not carry commit/.test(p.why)));
+});
+
+// Found 2026-12-22 after an upload: hifth.app told browsers every data file never changes for a
+// year, though each keeps its address when its content changes. The release check reads the
+// header file; this looks at what the live host really sends for one such file.
+test("a live data file that browsers are told never changes is reported", async () => {
+  const site = goodSite();
+  site[INDEX] = [200, '{"made":"up"}', "application/json", "no-transform, public, max-age=31536000, immutable"];
+  const problems = await verifyLive(BASE, { commit: HEAD, fetch: network(site).fetch });
+  assert.deepEqual(problems.map((p) => p.path), [INDEX]);
+  assert.match(problems[0].why, /never changes/);
+  // Named, so the put-back tool can tell this known fault of an older release from a bad put-back.
+  assert.equal(problems[0].kind, "data-file-unchanging");
+});
+
+test("a live site with no page index is reported, since the app cannot start without it", async () => {
+  const site = goodSite();
+  delete site[INDEX];
+  const problems = await verifyLive(BASE, { commit: HEAD, fetch: network(site).fetch });
+  assert.deepEqual(problems.map((p) => p.path), [INDEX]);
+  assert.match(problems[0].why, /404/);
 });
