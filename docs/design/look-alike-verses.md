@@ -78,7 +78,7 @@ flowchart LR
   files --> app["The app, on the device:<br/>cuts the shared words<br/>out of the page's own artwork"]
 ```
 
-Nothing runs on a server. The files are built once, shipped inside the app, and read on the device. The largest is about 4 KB.
+Nothing runs on a server. The files are built once, shipped inside the app, and read on the device. The largest is about 4 KB once squeezed for sending, and 384 KB on disk (2026-12-22: this line gave the 4 KB and did not say which size it was).
 
 > [!note]- Where each part comes from, and what each one's terms are
 > | Part | Where it comes from | Terms |

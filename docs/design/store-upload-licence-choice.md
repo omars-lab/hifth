@@ -63,7 +63,7 @@ Way A, by default, and without its emails. The two permission emails were drafte
 - **A thank-you.** The app's credits still thank the word-root data's project and link to it. That is a credit, not data. Whether it stays in a store copy that holds none of the data is a small follow-up.
 - **Three hand-typed links.** The look-alike list's hand-written starting examples hold three "same root" links (between 2:40, 2:47 and 2:122). They were typed by hand, not read from the data, and they are hidden while the panel is off.
 - **One list used only for checking.** The data build still makes a list of verses that repeat word for word from the word-root data. Only a test and a measuring script read it. The app's own list is found from the print's words, and the test holds the two equal.
-- **The lock reads the wrong decision.** The release steps open the upload when an older decision, about sending the private demo to testers, says so. That is a different question. If this one is decided, the release steps should read this one instead. That change is not made yet.
+- **The lock reads the wrong decision.** The release steps open the upload when an older decision, about sending the private demo to testers, says so. That is a different question. If this one is decided, the release steps should read this one instead. That change is not made yet. *(2026-12-22: it is made. The check that opens the upload now reads this choice, and the older question opens nothing there.)*
 
 </details>
 

@@ -7,6 +7,12 @@ was first written to weigh — reopening that boundary to take the ruler's pairs
 be unnecessary; see "What else could be considered" and the pivot note in
 `docs/issues/verbatim-twins-found-in-house.md`.
 
+> **Later change, 2026-12-22 note.** Where this record says the twins are found in the word-grammar
+> data, read: found from the print's own words, held as numbers. That changed on 2026-09-26, when the
+> look-alike build stopped reading the word-grammar data (the decision on which words look-alikes line
+> up on). The same 74 groups come out, and a test holds the two ways equal. What was decided here is
+> left as written.
+
 **Picture:** <https://design.hifth.app/docs/design/similar-ayah-enrichment.html> — the
 twins drawn on the real printed pages, at the size the app shows them, with the counts computed
 from the checked-in measurement. Checked in as `similar-ayah-enrichment.html`, rebuilt by
