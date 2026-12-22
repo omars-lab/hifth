@@ -28,7 +28,7 @@ struct ShellCallbackTests {
         #expect(opened.urls.isEmpty)
         model.receive(.route("#/hafs-kfqc/2:255"))
         #expect(opened.urls.map(\.absoluteString) == [
-            "a://ok?route=/hafs-kfqc/2:255&url=https://blog.bytesofpurpose.com/hifth/%23/hafs-kfqc/2:255"
+            "a://ok?route=/hafs-kfqc/2:255&url=https://hifth.app/read/%23/hafs-kfqc/2:255"
         ])
         // Only once: the page reporting the same route again is not a second answer.
         model.receive(.route("#/hafs-kfqc/2:255"))
@@ -74,7 +74,7 @@ struct ShellCallbackTests {
         model.receive(.route("#/hafs-kfqc/2:47-48"))
         model.open(try url("hifth://x-callback-url/current?x-success=a://ok"))
         #expect(opened.urls.map(\.absoluteString) == [
-            "a://ok?route=/hafs-kfqc/2:47-48&url=https://blog.bytesofpurpose.com/hifth/%23/hafs-kfqc/2:47-48"
+            "a://ok?route=/hafs-kfqc/2:47-48&url=https://hifth.app/read/%23/hafs-kfqc/2:47-48"
         ])
     }
 
@@ -87,7 +87,7 @@ struct ShellCallbackTests {
         #expect(opened.urls.isEmpty)
         model.receive(.route("#/hafs-kfqc/p1"))
         #expect(opened.urls.map(\.absoluteString) == [
-            "a://ok?route=/hafs-kfqc/p1&url=https://blog.bytesofpurpose.com/hifth/%23/hafs-kfqc/p1"
+            "a://ok?route=/hafs-kfqc/p1&url=https://hifth.app/read/%23/hafs-kfqc/p1"
         ])
     }
 
@@ -135,5 +135,25 @@ struct ShellCallbackTests {
         model.open(try url("hifth://open"))
         model.open(try url("https://hifth.app/read/"))
         #expect(scripts.isEmpty)
+    }
+
+    // A website link the app hands out starts with the app's public address. The apps open
+    // links to the reader on hifth.app and no other site (Route.siteHost), so a link shared
+    // from one reader's app must be one the next reader's app opens. Until 2026-12-22 the
+    // address was the old website's, and such a link opened a browser there.
+    @Test("a link the app shares is one the app itself opens")
+    func sharedLinkOpensTheApp() throws {
+        let shared = try url(ShellModel.publicBase + "#/hafs-kfqc/2:255")
+        #expect(Route.parse(shared) != nil, "\(shared) is not a link the apps open")
+        #expect(Route.parse(shared) == Route.parse(try url("hifth:///hafs-kfqc/2:255")))
+    }
+
+    // The link contract names the public site once (x-public-site); the page's link builder
+    // writes its site links from it. It must be the address the app itself uses.
+    @Test("the link contract names the same public site as the app")
+    func contractNamesTheAppsSite() throws {
+        let data = try Data(contentsOf: XCallbackTests.specURL)
+        let spec = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        #expect(spec["x-public-site"] as? String == ShellModel.publicBase)
     }
 }

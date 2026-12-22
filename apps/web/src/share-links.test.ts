@@ -16,7 +16,7 @@ const spec = JSON.parse(
   readFileSync(resolve(process.cwd(), "../../docs/design/app-url-scheme.openapi.json"), "utf8"),
 );
 const lists = listsFromSpec(spec);
-const base = "https://blog.bytesofpurpose.com/hifth/";
+const base = "https://hifth.app/read/";
 const ayah: AppState = { edition: "hafs-kfqc", select: { surah: 2, ayah: 48 } };
 
 describe("the links the share sheet writes", () => {

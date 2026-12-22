@@ -80,3 +80,10 @@ test("the readable page and the Swagger UI page link each other", () => {
   assert.match(render(spec), /href="app-url-scheme\.swagger\.html"/);
   assert.match(swagger(), /href="app-url-scheme\.html"/);
 });
+
+test("a long example in a table cell may wrap, so the page stays as wide as a phone", () => {
+  // One example value is 40 letters with no place to break. In a table cell it pushed the
+  // whole page to 504 px on a 390 px phone (seen 2026-12-22 in a test browser).
+  const html = readFileSync(OUT, "utf8");
+  assert.match(html, /td code\s*\{[^}]*overflow-wrap:\s*anywhere/, "code inside a table cell can break anywhere");
+});

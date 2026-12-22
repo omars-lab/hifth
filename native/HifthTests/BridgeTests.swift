@@ -33,9 +33,9 @@ struct BridgeTests {
 
     @Test("the boot script hands the page its platform and the public site")
     func boot() {
-        let script = Bridge.bootScript(platform: "ios", publicBase: "https://blog.bytesofpurpose.com/hifth/")
+        let script = Bridge.bootScript(platform: "ios", publicBase: "https://hifth.app/read/")
         #expect(script.source.contains("\"platform\":\"ios\""))
-        #expect(script.source.contains("\"publicBase\":\"https:\\/\\/blog.bytesofpurpose.com\\/hifth\\/\"") || script.source.contains("\"publicBase\":\"https://blog.bytesofpurpose.com/hifth/\""))
+        #expect(script.source.contains("\"publicBase\":\"https:\\/\\/hifth.app\\/read\\/\"") || script.source.contains("\"publicBase\":\"https://hifth.app/read/\""))
         #expect(script.injectionTime == .atDocumentStart)
         #expect(script.isForMainFrameOnly)
     }

@@ -95,7 +95,7 @@ struct CaptureLinkTests {
         try await settle()
         #expect(seen.captured == ["note-tool"])
         #expect(seen.opened.map(\.absoluteString) == [
-            "a://ok?capture=20270115-080000&route=/hafs-kfqc/p7&url=https://blog.bytesofpurpose.com/hifth/%23/hafs-kfqc/p7"
+            "a://ok?capture=20270115-080000&route=/hafs-kfqc/p7&url=https://hifth.app/read/%23/hafs-kfqc/p7"
         ])
     }
 
@@ -185,10 +185,10 @@ struct CaptureLinkTests {
         let data = try Data(contentsOf: folder.appendingPathComponent("current.json"))
         let object = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
         #expect(object["route"] as? String == "/hafs-kfqc/2:255")
-        #expect(object["url"] as? String == "https://blog.bytesofpurpose.com/hifth/#/hafs-kfqc/2:255")
+        #expect(object["url"] as? String == "https://hifth.app/read/#/hafs-kfqc/2:255")
         #expect((object["at"] as? String)?.hasSuffix("Z") == true)
         #expect(seen.opened.map(\.absoluteString) == [
-            "a://ok?route=/hafs-kfqc/2:255&url=https://blog.bytesofpurpose.com/hifth/%23/hafs-kfqc/2:255"
+            "a://ok?route=/hafs-kfqc/2:255&url=https://hifth.app/read/%23/hafs-kfqc/2:255"
         ])
     }
 

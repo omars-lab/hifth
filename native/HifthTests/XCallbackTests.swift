@@ -224,10 +224,10 @@ struct XCallbackTests {
             error: nil,
             cancel: nil
         )
-        let answer = callbacks.successURL(route: "#/hafs-kfqc/2:255?w=3-7", publicBase: "https://blog.bytesofpurpose.com/hifth/")
+        let answer = callbacks.successURL(route: "#/hafs-kfqc/2:255?w=3-7", publicBase: "https://hifth.app/read/")
         #expect(
             answer?.absoluteString
-                == "shortcuts://x-callback-url/run-shortcut?name=Log%20verse&route=/hafs-kfqc/2:255?w%3D3-7&url=https://blog.bytesofpurpose.com/hifth/%23/hafs-kfqc/2:255?w%3D3-7"
+                == "shortcuts://x-callback-url/run-shortcut?name=Log%20verse&route=/hafs-kfqc/2:255?w%3D3-7&url=https://hifth.app/read/%23/hafs-kfqc/2:255?w%3D3-7"
         )
         // The caller's own parameters are kept exactly.
         #expect(answer?.query?.hasPrefix("name=Log%20verse&") == true)

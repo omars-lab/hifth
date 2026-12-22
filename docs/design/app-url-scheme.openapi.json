@@ -12,7 +12,7 @@
       "description": "The installed Mac or iPad app. The scheme is registered by the app; nothing is sent over a network."
     }
   ],
-  "x-public-site": "https://blog.bytesofpurpose.com/hifth/",
+  "x-public-site": "https://hifth.app/read/",
   "tags": [
     {
       "name": "Plain links",
@@ -631,7 +631,7 @@
                   "type": "string",
                   "format": "uri",
                   "examples": [
-                    "https://blog.bytesofpurpose.com/hifth/#/hafs-kfqc/2:255"
+                    "https://hifth.app/read/#/hafs-kfqc/2:255"
                   ]
                 }
               },

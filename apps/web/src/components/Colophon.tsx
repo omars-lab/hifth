@@ -4,7 +4,7 @@ import { useT } from "../i18n";
 import { PenGuide } from "./PenGuide";
 import { LOCALES } from "../lang";
 import { LOCALE_IDS } from "../messages/locales.gen";
-import { SOURCE_HOME, hasCommit, shortCommit, sourceUrl } from "../provenance";
+import { DESIGN_SITE, SOURCE_HOME, hasCommit, shortCommit, sourceUrl } from "../provenance";
 import { TURN_STYLES, type TurnStyle } from "../turn-style";
 import { VERSE_GESTURES, type VerseGestures } from "../verse-gestures";
 import { DRAWER_TOOLS, type DrawerTools } from "../drawer-tools";
@@ -65,7 +65,6 @@ import { UsageReadout } from "./UsageReadout";
 import { RecitationShelf } from "./RecitationShelf";
 import { Account, type CopyMarks } from "./Account";
 import { ReportProblem } from "./ReportProblem";
-import { isNative, shareBase } from "../native-bridge";
 import { sitePageUrl, type SitePage } from "../site-pages";
 import styles from "./Colophon.module.css";
 
@@ -1173,13 +1172,13 @@ export function Colophon({
           {/* Every page this project drew to decide something, served from this
               site so a reader can see the reasoning and not only the result —
               the CLAUDE.md tenet that a design is public or it is not published.
-              Relative on purpose in a browser: the build stages docs/ beside the
-              app (scripts/stage-docs.mjs), whichever host serves it. Inside the
-              app the bundle carries no docs/ and only web addresses leave it, so
-              there the link names the public site. */}
+              The pages have their own site (DESIGN_SITE). The link was relative
+              once, and on hifth.app, which serves no copy of the pages, it opened
+              a page that does not exist; inside the apps it leaned on the address
+              verses are shared on, which has none either. */}
           <a
             className={styles.source}
-            href={isNative() ? `${shareBase()}docs/` : "./docs/"}
+            href={DESIGN_SITE}
             target="_blank"
             rel="noopener noreferrer"
           >

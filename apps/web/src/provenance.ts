@@ -84,3 +84,11 @@ export function shortCommit(): string {
 export function sourceUrl(): string {
   return urlFor(SOURCE_COMMIT);
 }
+
+/**
+ * Where the design pages live: their own site since 2026-12-09, at the same path each page
+ * has in the repository. The info panel's "designs and decisions" link opens it, in a browser
+ * and inside the apps alike. Neither the reader on hifth.app nor an app's bundle carries a
+ * copy of the pages, so a link relative to the app goes nowhere there.
+ */
+export const DESIGN_SITE = "https://design.hifth.app/docs/";

@@ -45,7 +45,7 @@ describe("ShareSheet in the native shell", () => {
     const sent: unknown[] = [];
     w.__HIFTH_NATIVE__ = {
       platform: "ios",
-      publicBase: "https://blog.bytesofpurpose.com/hifth/",
+      publicBase: "https://hifth.app/read/",
     };
     w.webkit = {
       messageHandlers: { hifth: { postMessage: (m) => sent.push(m) } },
@@ -70,7 +70,7 @@ describe("ShareSheet in the native shell", () => {
     await waitFor(() => expect(sent).toHaveLength(1));
     expect(sent[0]).toMatchObject({
       type: "share",
-      url: "https://blog.bytesofpurpose.com/hifth/#/hafs-kfqc/2:255",
+      url: "https://hifth.app/read/#/hafs-kfqc/2:255",
     });
     // And never a "copy failed" complaint: the shell took it.
     expect(screen.getByRole("status")).toBeEmptyDOMElement();

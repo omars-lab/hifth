@@ -27,7 +27,7 @@ type Shelled = Window & {
 const w = window as Shelled;
 
 function inShell(
-  publicBase = "https://blog.bytesofpurpose.com/hifth/",
+  publicBase = "https://hifth.app/read/",
 ): NativeMessage[] {
   const sent: NativeMessage[] = [];
   w.__HIFTH_NATIVE__ = { platform: "ios", publicBase };
@@ -64,13 +64,13 @@ describe("shareBase", () => {
     expect(shareBase()).toBe(window.location.origin + window.location.pathname);
   });
   it("is the public site inside the shell, never the shell's private origin", () => {
-    inShell("https://blog.bytesofpurpose.com/hifth/");
-    expect(shareBase()).toBe("https://blog.bytesofpurpose.com/hifth/");
+    inShell("https://hifth.app/read/");
+    expect(shareBase()).toBe("https://hifth.app/read/");
     expect(shareBase()).not.toContain(window.location.origin);
   });
   it("always ends in a slash so a hash can be appended directly", () => {
-    inShell("https://blog.bytesofpurpose.com/hifth");
-    expect(shareBase()).toBe("https://blog.bytesofpurpose.com/hifth/");
+    inShell("https://hifth.app/read");
+    expect(shareBase()).toBe("https://hifth.app/read/");
   });
 });
 

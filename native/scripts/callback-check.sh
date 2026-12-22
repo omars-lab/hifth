@@ -53,7 +53,7 @@ HIFTH_ROUTE=/hafs-kfqc/p1 open -a "$app" || exit 1
 # cold launch racing the request is not the path being proven.
 sleep 4
 
-leg success "page=45" /answer "route=/hafs-kfqc/p45" "url=https://blog.bytesofpurpose.com/hifth/#/hafs-kfqc/p45"
+leg success "page=45" /answer "route=/hafs-kfqc/p45" "url=https://hifth.app/read/#/hafs-kfqc/p45"
 leg refused "page=0" /error "errorCode=bad-route"
 
 quit_app
