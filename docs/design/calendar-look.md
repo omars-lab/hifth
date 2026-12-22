@@ -29,11 +29,31 @@ The same made-up month on a phone, in each look from left to right: today, shade
 
 | | Today | Shades | Rings | Cards | Dots |
 | --- | --- | --- | --- | --- | --- |
-| Phone | ![Today](calendar-look/phone-before-month.png) | ![Shades](calendar-look/phone-shades-month.png) | ![Rings](calendar-look/phone-rings-month.png) | ![Cards](calendar-look/phone-cards-month.png) | ![Dots](calendar-look/phone-dots-month.png) |
 | How much was opened | Not shown; every day is the same colour | The deeper the teal, the more you opened | A ring round the date fills; full at two pages | A bar along the bottom grows; full at two pages | One to three dots under the date; a green tick at two pages |
 | Mistakes | A red number under the date | A red number in the corner | A red number under the ring | A red number in the corner | A small red ring after the dots; no number |
 | Height on a phone | Same as today | Same as today | One row taller | A little taller | A little taller, plus a one-line key under the month |
 | *For a hafiz* | A light day hides among full ones. | Light days stand out at a glance; the exact amount is four steps, not a count. | The most exact at a glance, and the most like a phone's activity rings. Busier to look at. | Calm and tidy; the bar is small, so how much is the last thing you notice. | Plain paper with small marks: the month reads like the calendar on your Mac or phone, and a mistake day stands out by its red ring. The count waits for a tap. |
+
+Each look on a phone, one at a time (laid out this way on 2026-12-22, so the pictures can be read on a phone):
+
+**A. Shades** (today's default)
+
+![The month in shades: each day with work on it is tinted, deeper for more](calendar-look/phone-shades-month.png)
+
+**B. Rings**
+
+![The month in rings: a ring round each date fills as more is opened](calendar-look/phone-rings-month.png)
+
+**C. Cards**
+
+![The month in cards: each day a tile with the date in its corner and a bar along the bottom](calendar-look/phone-cards-month.png)
+
+**D. Dots**
+
+![The month in dots: the date on plain paper with one to three small dots under it, a tick on a full day and a red ring on a day with mistakes](calendar-look/phone-dots-month.png)
+
+> [!note]- Before any of them
+> ![The month as it was: every day with work on it in the same flat colour](calendar-look/phone-before-month.png)
 
 > [!note]- The whole sheet, on an iPad and a computer
 > | | Shades | Rings | Cards | Dots |

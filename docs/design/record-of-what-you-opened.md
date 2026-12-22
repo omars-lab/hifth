@@ -9,7 +9,7 @@
 > **One panel shows it three ways:** a map of the whole mus'haf coloured by how long ago each part was last opened, a calendar month, and a list of days.
 > **It stays on the device.** It is kept for 400 days in the browser's or the app's own storage. No account, no copy for us, no sync. One way out exists: a tick box on the card at the old web address, which hands it to hifth.app in the same browser.
 > **It says "opened", never "revised".** A tap proves you looked at a verse. It cannot prove you recited it.
-> **What this page found:** one fault, fixed the same day with a test, and four gaps, each now on the backlog. The fault: the date under the map, "Active since", was not written when the app opened, so it could not do its one job. The largest gap: **a reader cannot delete this record.** The code to forget it exists and no button calls it.
+> **What this page found:** one fault, fixed the same day with two tests, and four gaps, each now on the backlog. The fault: the date under the map, "Active since", was not written when the app opened, so a record nobody had looked at yet read the same as one the phone had just emptied. The largest gap: **a reader cannot delete this record.** The code to forget it exists and no button calls it.
 
 ```mermaid
 flowchart TD
@@ -97,7 +97,7 @@ Each look holds the verse, the page it was read on, the time to the millisecond,
 | **Deleting the account** | Does not touch it. It clears the sign-in and the invite code on the device | The code, read; no test |
 | **Other devices** | It does not sync. Each device has its own record | The code |
 | **Saving to a file** | Not possible. The marks file does not carry it | The code |
-| **Deleting it** | **Not possible from the app** (open question ①). Clearing the browser's data for the site, or deleting the app, removes it | A search of the app's code for every caller, and for any general wipe |
+| **Deleting it** | **Not possible from the app** (open question ①). Clearing the browser's data for the site removes it. What deleting the iPad, iPhone or Mac app does to it was not checked | A search of the app's code for every caller, and for any general wipe |
 
 > [!note]- The one way out, and what happens after it
 > Hifth moved from an older web address to hifth.app. At the old address only, in a browser only, a card offers to carry the reader's marks across. The card has a second, unticked box: "Also send what I have opened: which ayahs, when, and where I marked a mistake. It goes to hifth.app in this browser, and nowhere else." Only with that box ticked is the record read and handed to the new tab. It is a message between two tabs in the same browser, not an upload. A browser test holds this end to end.
@@ -107,7 +107,9 @@ Each look holds the verse, the page it was read on, the time to the millisecond,
 > The card never shows in the iPad, iPhone or Mac apps, so there the record has no way out at all.
 
 > [!note]- What can make the record vanish, and how the reader would know
-> Safari on an iPhone is documented to delete a website's stored data after seven days without a visit. We have not seen this happen to the record: the by-hand check for it has never been run. A record emptied that way does not shrink, it resets to nothing, which would read as "you have opened nothing".
+> Safari's makers say it deletes everything a website has stored by script, the kind of storage this record uses included, "after seven days of Safari use without user interaction on the site" ([WebKit, 24 March 2020](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/), read 2026-12-22). The seven days are days Safari was used, not days on the calendar. The same page says a web app added to the home screen has a counter of its own, which its own use resets, and that they do not expect its data to be deleted. It does not speak of web pages shown inside an app, which is how the iPad, iPhone and Mac apps show Hifth; whether their storage can be cleared this way was not checked.
+>
+> We have not seen this happen to the record: the by-hand check for it has never been run. A record emptied that way does not shrink, it resets to nothing, which would read as "you have opened nothing".
 >
 > The defence is the date under the map, "Active since". A record that began a month ago and holds nothing means the reader did not tap. A record that began this morning and holds nothing means it was lost. No words in the panel explain this; the date is the only sign.
 >
@@ -190,9 +192,9 @@ The key under the map has an entry for "Opened recently", drawn in the darkest c
 
 The Month and Days views are held only by browser tests. No test reloads the app to prove the chosen view was saved. No test checks that the month's arrows stop at the record's first month and at this month. Every clock in the automated tests is on world time, so a look on another clock has never been run in a browser. Nothing in the iPad or Mac app's own tests names the record. And whether Page, Hizb or Juz and the time range *should* be remembered is not written down anywhere. What would answer it: those tests, and one line saying which choices are remembered on purpose. Backlog row `record-panel-thin-tests`.
 
-### Fixed the day this page was written
+### ⑤ The record's start date was not written when the app opened · **fixed**
 
-- **The record's start date was not written when the app opened.** The code's own note, the older design note, the code map and the by-hand check all said it was. It was written by the first tap or the first look at the map instead. So a reader who opened the app for a week and then opened the map was told the record began that day, the very line an emptied record shows. Found by running a built copy in a test browser on two made-up dates. The app now starts the record's clock a beat after it opens, with a browser test and a unit test that failed first. The live website gets the fix at its next upload.
+The code's own note, the older design note, the code map and the by-hand check all said the date is written when the app opens. It was written by the first tap or the first look at the map instead. So a reader who opened the app for a week and then opened the map was told the record began that day, the very line an emptied record shows. Found by running a built copy in a test browser on two made-up dates. The app now starts the record's clock a beat after it opens, with a browser test and a unit test, each seen failing first for want of the date. The live website gets the fix at its next upload. Backlog row `record-start-date-not-written-at-start`.
 
 ### Corrected the day this page was written
 

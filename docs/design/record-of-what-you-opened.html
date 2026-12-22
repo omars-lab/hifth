@@ -51,7 +51,7 @@ tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 <p><strong>One panel shows it three ways:</strong> a map of the whole mus&#39;haf coloured by how long ago each part was last opened, a calendar month, and a list of days.</p>
 <p><strong>It stays on the device.</strong> It is kept for 400 days in the browser&#39;s or the app&#39;s own storage. No account, no copy for us, no sync. One way out exists: a tick box on the card at the old web address, which hands it to hifth.app in the same browser.</p>
 <p><strong>It says &quot;opened&quot;, never &quot;revised&quot;.</strong> A tap proves you looked at a verse. It cannot prove you recited it.</p>
-<p><strong>What this page found:</strong> one fault, fixed the same day with a test, and four gaps, each now on the backlog. The fault: the date under the map, &quot;Active since&quot;, was not written when the app opened, so it could not do its one job. The largest gap: <strong>a reader cannot delete this record.</strong> The code to forget it exists and no button calls it.</p>
+<p><strong>What this page found:</strong> one fault, fixed the same day with two tests, and four gaps, each now on the backlog. The fault: the date under the map, &quot;Active since&quot;, was not written when the app opened, so a record nobody had looked at yet read the same as one the phone had just emptied. The largest gap: <strong>a reader cannot delete this record.</strong> The code to forget it exists and no button calls it.</p>
 </aside>
 
 
@@ -205,7 +205,7 @@ tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 </tr>
 <tr>
 <td><strong>Deleting it</strong></td>
-<td><strong>Not possible from the app</strong> (open question ①). Clearing the browser&#39;s data for the site, or deleting the app, removes it</td>
+<td><strong>Not possible from the app</strong> (open question ①). Clearing the browser&#39;s data for the site removes it. What deleting the iPad, iPhone or Mac app does to it was not checked</td>
 <td>A search of the app&#39;s code for every caller, and for any general wipe</td>
 </tr>
 </tbody></table></div>
@@ -218,7 +218,8 @@ tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 
 <details class="callout note"><summary>What can make the record vanish, and how the reader would know</summary>
 
-<p>Safari on an iPhone is documented to delete a website&#39;s stored data after seven days without a visit. We have not seen this happen to the record: the by-hand check for it has never been run. A record emptied that way does not shrink, it resets to nothing, which would read as &quot;you have opened nothing&quot;.</p>
+<p>Safari&#39;s makers say it deletes everything a website has stored by script, the kind of storage this record uses included, &quot;after seven days of Safari use without user interaction on the site&quot; (<a href="https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/">WebKit, 24 March 2020</a>, read 2026-12-22). The seven days are days Safari was used, not days on the calendar. The same page says a web app added to the home screen has a counter of its own, which its own use resets, and that they do not expect its data to be deleted. It does not speak of web pages shown inside an app, which is how the iPad, iPhone and Mac apps show Hifth; whether their storage can be cleared this way was not checked.</p>
+<p>We have not seen this happen to the record: the by-hand check for it has never been run. A record emptied that way does not shrink, it resets to nothing, which would read as &quot;you have opened nothing&quot;.</p>
 <p>The defence is the date under the map, &quot;Active since&quot;. A record that began a month ago and holds nothing means the reader did not tap. A record that began this morning and holds nothing means it was lost. No words in the panel explain this; the date is the only sign.</p>
 <p>Whether the iPad or Mac app&#39;s stored data rides along in a device backup was not checked.</p>
 </details>
@@ -346,10 +347,8 @@ tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 <p>The key under the map has an entry for &quot;Opened recently&quot;, drawn in the darkest colour. The three paler colours have no entry, and the numbers of days behind them are shown nowhere. A reader who uses a screen reader does hear each square&#39;s day count. Only one of the colour steps has a test: two days ago. What would answer it: a rough build of a key with all four steps and their days, looked at on a phone, and tests at each edge (0, 1, 2, 6, 7, 29, 30 days). Backlog row <code>map-key-names-one-colour</code>.</p>
 <h3>④ Some of what the panel does has no test. Add the missing ones · <strong>open</strong></h3>
 <p>The Month and Days views are held only by browser tests. No test reloads the app to prove the chosen view was saved. No test checks that the month&#39;s arrows stop at the record&#39;s first month and at this month. Every clock in the automated tests is on world time, so a look on another clock has never been run in a browser. Nothing in the iPad or Mac app&#39;s own tests names the record. And whether Page, Hizb or Juz and the time range <em>should</em> be remembered is not written down anywhere. What would answer it: those tests, and one line saying which choices are remembered on purpose. Backlog row <code>record-panel-thin-tests</code>.</p>
-<h3>Fixed the day this page was written</h3>
-<ul>
-<li><strong>The record&#39;s start date was not written when the app opened.</strong> The code&#39;s own note, the older design note, the code map and the by-hand check all said it was. It was written by the first tap or the first look at the map instead. So a reader who opened the app for a week and then opened the map was told the record began that day, the very line an emptied record shows. Found by running a built copy in a test browser on two made-up dates. The app now starts the record&#39;s clock a beat after it opens, with a browser test and a unit test that failed first. The live website gets the fix at its next upload.</li>
-</ul>
+<h3>⑤ The record&#39;s start date was not written when the app opened · <strong>fixed</strong></h3>
+<p>The code&#39;s own note, the older design note, the code map and the by-hand check all said the date is written when the app opens. It was written by the first tap or the first look at the map instead. So a reader who opened the app for a week and then opened the map was told the record began that day, the very line an emptied record shows. Found by running a built copy in a test browser on two made-up dates. The app now starts the record&#39;s clock a beat after it opens, with a browser test and a unit test, each seen failing first for want of the date. The live website gets the fix at its next upload. Backlog row <code>record-start-date-not-written-at-start</code>.</p>
 <h3>Corrected the day this page was written</h3>
 <ul>
 <li><a href="revision-record.html">The older note on this feature</a> has a dated box listing ten lines that are out of date. It is left as written below the box, because it is the record of how the early choices were made.</li>

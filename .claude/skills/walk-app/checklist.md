@@ -768,6 +768,10 @@ the mini upright and the 13-inch on its side, in Arabic): nothing wrong.
 - [ ] Open the record of what you have opened and try Page, Hizb and Juz: every square sits in its
   own place with a gap round it, and none runs past the sheet's edge. · phone, desktop · tests:
   revision spec, desktop spec ("stays a map") · issue: `map-squares-overlap`
+- [ ] On a fresh install, open the app, tap nothing and leave the record shut. The next day open
+  the record: "Active since" names the day of the install, not today. · phone, iPad · test:
+  revision spec ("the record is dated from the day the app was first opened…") · issue:
+  `record-start-date-not-written-at-start`
 - [ ] Open the record and pick Month: the whole month fits the sheet with no square past its
   edge; days before the record began and days still to come have a dashed edge and do nothing
   when pressed; a day with mistakes carries their number; pressing it lists them underneath, and

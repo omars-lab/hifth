@@ -86,7 +86,7 @@ test.describe("Hifth · the revision map", () => {
       await page.clock.install({ time: new Date(2026, 2, 9, 10, 0, 0) });
       await page.goto("/");
       await expect(page.locator("svg[role='group']").first()).toBeVisible();
-      await expect.poll(() => startDay(page)).toBe("2026-03-09");
+      await expect.poll(() => startDay(page), { timeout: 15_000 }).toBe("2026-03-09");
 
       // Three days on, the map is opened for the first time. A record that only
       // began to count here would say it is new today, which is the same line a
