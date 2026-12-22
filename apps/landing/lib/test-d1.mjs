@@ -9,10 +9,11 @@ import { fileURLToPath } from "node:url";
 
 const MIGRATIONS = fileURLToPath(new URL("../migrations/", import.meta.url));
 
-export function localD1() {
+/** `without`: migration files to leave out, to play a database that has not had them yet. */
+export function localD1({ without = [] } = {}) {
   const sqlite = new DatabaseSync(":memory:");
   sqlite.exec("PRAGMA foreign_keys = ON;");
-  for (const file of readdirSync(MIGRATIONS).filter((f) => f.endsWith(".sql")).sort()) {
+  for (const file of readdirSync(MIGRATIONS).filter((f) => f.endsWith(".sql") && !without.includes(f)).sort()) {
     sqlite.exec(readFileSync(MIGRATIONS + file, "utf8"));
   }
   const plain = (row) => (row === undefined ? null : { ...row });

@@ -22,8 +22,32 @@ import { askApp } from "./ask-app";
 
 type Ask = typeof askApp;
 
-/** What the account section says about the copy. "off": nothing at all. "unknown": no line, the button still works. */
-export type CopyState = { kind: "off" } | { kind: "none" } | { kind: "kept"; savedAt: number } | { kind: "unknown" };
+/**
+ * What the account section says about the copy.
+ *
+ * While keeping is offered:
+ *  - "none": no copy yet; the section says none is kept and offers to keep one.
+ *  - "kept": a copy, and when it was last kept; keep again, or delete it.
+ *  - "unknown": the app could not say; no line about the marks, the keep button still works.
+ *
+ * While keeping is not offered (never switched on, or switched off again):
+ *  - "off": known that none is kept (or signed out); the section says so and offers nothing.
+ *  - "held-off": a copy is still on hifth.app; the section says when it was kept and offers to
+ *    delete it, and nothing else. Pulling keeping back never hides a copy or the way to remove it.
+ *  - "off-unknown": the app could not tell; nothing is claimed about the marks, nothing offered.
+ *
+ * Either way:
+ *  - "signed-out": hifth.app no longer knows this device's sign-in, and the app has dropped it.
+ *    That is not "no copy". The section asks the app again whether the reader is signed in.
+ */
+export type CopyState =
+  | { kind: "off" }
+  | { kind: "none" }
+  | { kind: "kept"; savedAt: number }
+  | { kind: "unknown" }
+  | { kind: "held-off"; savedAt: number }
+  | { kind: "off-unknown" }
+  | { kind: "signed-out" };
 
 /** "busy": another device kept a copy three times while this one tried; try again. */
 export type KeepOutcome =
@@ -42,6 +66,21 @@ const why = (e: unknown): string => (e instanceof Error ? e.message : "");
 /** The app's words for "there is no copy to offer here", as one. */
 function offWord(reason: string): boolean {
   return reason === "off" || reason === "sign-in-off" || reason === "not-in-app";
+}
+
+/**
+ * Keeping is not offered: is a copy still on hifth.app? The app asks hifth.app and hands back
+ * only when the copy was kept, never the marks. "Keeps none" is said only on a plain "no copy".
+ */
+export async function copyHeld(ask: Ask = askApp): Promise<CopyState> {
+  try {
+    const savedAt = savedAtOf(await ask("marks-held", { waitMs: COPY_MS }));
+    return savedAt === null ? { kind: "off-unknown" } : { kind: "held-off", savedAt };
+  } catch (e) {
+    const reason = why(e);
+    if (reason === "signed-out") return { kind: "signed-out" };
+    return reason === "no-copy" ? { kind: "off" } : { kind: "off-unknown" };
+  }
 }
 
 type Held = { marks: BookmarkFile; number: number; savedAt: number };
@@ -95,8 +134,13 @@ export async function copyState(ask: Ask = askApp): Promise<CopyState> {
   } catch (e) {
     const reason = why(e);
     if (reason === "no-copy") return { kind: "none" };
-    // Signed out: the section offers sign-in instead, and says nothing of a copy.
-    if (offWord(reason) || reason === "signed-out") return { kind: "off" };
+    // The app does not offer keeping here. A copy kept before it was pulled back may still be there.
+    if (reason === "off") return copyHeld(ask);
+    // hifth.app's own sign-in switch is off: it cannot be asked, so nothing is claimed.
+    if (reason === "sign-in-off") return { kind: "off-unknown" };
+    if (reason === "signed-out") return { kind: "signed-out" };
+    // Not inside an app: there is no section at all.
+    if (reason === "not-in-app") return { kind: "off" };
     return { kind: "unknown" };
   }
 }

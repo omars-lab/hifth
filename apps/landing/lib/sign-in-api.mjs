@@ -42,7 +42,7 @@ import { APPLE_KEYS, checkAppleNote } from "./apple-signin.mjs";
 import { appleConfig, checkAppleNotice, openTicket, revokeTicket, sealTicket, tradeCode } from "./apple-link.mjs";
 import { inviteHash, tidyInvite } from "./invites.mjs";
 import { WORD_SECONDS, actOnAppleNotice, deleteAccount, handOutWord, isDevAccount, signIn, signInAsDev, signOut, whoIs } from "./accounts.mjs";
-import { MOST_COPY_BYTES, dropCopy, isMarksFile, keepCopy, readCopy } from "./marks-copy.mjs";
+import { MOST_COPY_BYTES, dropCopy, isMarksFile, keepCopy, readCopy, tableMissing } from "./marks-copy.mjs";
 
 /** A sign-in body is a note of a few kilobytes and a 64-letter word; anything far bigger is not one. */
 const MOST_BYTES = 16 * 1024;
@@ -66,11 +66,41 @@ const appIds = (env) =>
     .map((id) => id.trim())
     .filter(Boolean);
 
+const notFound = () => reply(404, { reason: "not-found" });
+
 /** null when the address may go ahead, or the reply that stops it. */
 function closed(env) {
-  if (env?.SIGN_IN !== "on") return reply(404, { reason: "not-found" });
+  if (env?.SIGN_IN !== "on") return notFound();
   if (!env.ACCOUNTS || appIds(env).length === 0) return reply(503, { reason: "not-set-up" });
   return null;
+}
+
+/*
+ * Pulling sign-in back (the switch turned off again) stops new use: starting a sign-in, keeping
+ * a copy. It never hides what a reader already has here, and never blocks removing it. So the
+ * addresses that only show a reader their own copy or take something away (read the copy, delete
+ * it, sign out, delete the account) use `signedInReader` below, not `closed`: with the switch
+ * off, a reader who signed in before still gets through, and everyone else hears "not found",
+ * exactly as a stranger does at any address that is not there.
+ */
+
+/** Is the switch off? Then a request gets through only on a live sign-in. */
+const pulledBack = (env) => env?.SIGN_IN !== "on";
+
+/**
+ * The account behind the request's session, or the reply that stops it. Only ever the reader's
+ * own: the account is the one their session belongs to, never one named in the request.
+ */
+async function signedInReader(request, env) {
+  const session = sessionFrom(request);
+  if (pulledBack(env)) {
+    const accountId = env?.ACCOUNTS && session ? await whoIs(env.ACCOUNTS, session) : null;
+    return accountId ? { accountId, session } : { stop: notFound() };
+  }
+  const stop = closed(env);
+  if (stop) return { stop };
+  const accountId = await whoIs(env.ACCOUNTS, session);
+  return accountId ? { accountId, session } : { stop: reply(401, { reason: "signed-out" }) };
 }
 
 // Apple's published keys, fetched when first needed and kept for the life of the worker.
@@ -215,16 +245,20 @@ export async function handleSignIn(request, env, { check, fetch } = {}) {
  * leaves from Apple's side. The reply is the same whether or not we know the reader.
  */
 export async function handleAppleNotice(request, env, { keys } = {}) {
-  const stop = closed(env);
+  // With the switch off, Apple's word that a reader left is still acted on (it takes away, it
+  // starts nothing). Anything that is not a notice Apple signed for this app hears "not found".
+  const off = pulledBack(env);
+  if (off && (!env?.ACCOUNTS || appIds(env).length === 0)) return notFound();
+  const stop = off ? null : closed(env);
   if (stop) return stop;
 
   const body = await readBody(request);
-  if (body.stop) return body.stop;
+  if (body.stop) return off ? notFound() : body.stop;
   const { payload } = body.fields;
-  if (typeof payload !== "string" || !payload) return reply(400, { reason: "bad-request" });
+  if (typeof payload !== "string" || !payload) return off ? notFound() : reply(400, { reason: "bad-request" });
 
   const notice = await checkAppleNotice(payload, { keys: keys ?? applePublishedKeys(), audiences: appIds(env) });
-  if (!notice.ok) return reply(401, { reason: notice.reason });
+  if (!notice.ok) return off ? notFound() : reply(401, { reason: notice.reason });
   await actOnAppleNotice(env.ACCOUNTS, notice);
   return reply(200, { ok: true });
 }
@@ -256,33 +290,35 @@ function ticketCut(env, fetch) {
  * dropped its side too ("cut") or the reader should remove Hifth in their Apple settings ("left").
  */
 export async function handleDeleteAccount(request, env, { fetch } = {}) {
-  const stop = closed(env);
+  const { stop, accountId } = await signedInReader(request, env);
   if (stop) return stop;
-  const accountId = await whoIs(env.ACCOUNTS, sessionFrom(request));
-  if (!accountId) return reply(401, { reason: "signed-out" });
   // The shared dev account belongs to every developer at once; one of them must not wipe it.
   if (await isDevAccount(env.ACCOUNTS, accountId)) return reply(403, { reason: "shared-account" });
   const { appleLink } = await deleteAccount(env.ACCOUNTS, accountId, { cut: ticketCut(env, fetch) });
   return reply(200, { deleted: true, appleLink });
 }
 
-/**
- * The account behind the request's session, or the reply that stops it. Only ever the reader's
- * own: the account is the one their session belongs to, never one named in the request.
- */
-async function reader(request, env) {
-  const stop = closed(env);
-  if (stop) return { stop };
-  const accountId = await whoIs(env.ACCOUNTS, sessionFrom(request));
-  return accountId ? { accountId } : { stop: reply(401, { reason: "signed-out" }) };
+/** GET /api/marks: the reader's copy of their marks, for another of their devices to merge in. Answered to a signed-in reader with the switch off too. */
+export async function handleReadMarks(request, env, { log = console.log } = {}) {
+  const { stop, accountId } = await signedInReader(request, env);
+  if (stop) return stop;
+  const copy = await beforeTheTable(() => readCopy(env.ACCOUNTS, accountId), "read", log);
+  return copy ? reply(200, copy) : reply(404, { reason: "no-copy" });
 }
 
-/** GET /api/marks: the reader's copy of their marks, for another of their devices to merge in. */
-export async function handleReadMarks(request, env) {
-  const { stop, accountId } = await reader(request, env);
-  if (stop) return stop;
-  const copy = await readCopy(env.ACCOUNTS, accountId);
-  return copy ? reply(200, copy) : reply(404, { reason: "no-copy" });
+/**
+ * Runs a question about a reader's copy. While the copy's table is not in the database yet
+ * (marks-copy.mjs, tableMissing) nobody has a copy: the answer is "none", with one log line
+ * that says which question met it. Every other failure is thrown on.
+ */
+async function beforeTheTable(ask, name, log) {
+  try {
+    return await ask();
+  } catch (e) {
+    if (!tableMissing(e)) throw e;
+    log(`ev=marks_table_missing ask=${name}`);
+    return null;
+  }
 }
 
 /**
@@ -291,7 +327,10 @@ export async function handleReadMarks(request, env) {
  * written and the reply names the newer number, so the device fetches, merges and sends again.
  */
 export async function handleKeepMarks(request, env) {
-  const { stop, accountId } = await reader(request, env);
+  // New use: closed while the switch is off, to a signed-in reader as well.
+  const closedNow = closed(env);
+  if (closedNow) return closedNow;
+  const { stop, accountId } = await signedInReader(request, env);
   if (stop) return stop;
   // The file's own size, plus room for the few letters around it.
   const most = MOST_COPY_BYTES + 64;
@@ -314,16 +353,23 @@ export async function handleKeepMarks(request, env) {
   return kept.ok ? reply(200, { number: kept.number, savedAt: now }) : reply(409, { reason: "newer-copy", number: kept.number });
 }
 
-/** DELETE /api/marks. The copy goes; the account and the reader's sign-ins stay. Fine when there is none. */
-export async function handleDropMarks(request, env) {
-  const { stop, accountId } = await reader(request, env);
+/** DELETE /api/marks. The copy goes; the account and the reader's sign-ins stay. Fine when there is none. Works with the switch off too. */
+export async function handleDropMarks(request, env, { log = console.log } = {}) {
+  const { stop, accountId } = await signedInReader(request, env);
   if (stop) return stop;
-  await dropCopy(env.ACCOUNTS, accountId);
+  await beforeTheTable(() => dropCopy(env.ACCOUNTS, accountId), "drop", log);
   return reply(204);
 }
 
 /** POST /api/sign-out. Quietly fine with no session or an unknown one: the device is signed out either way. */
 export async function handleSignOut(request, env) {
+  if (pulledBack(env)) {
+    // Still ends a live sign-in; anyone else hears what a stranger hears.
+    const { stop, session } = await signedInReader(request, env);
+    if (stop) return stop;
+    await signOut(env.ACCOUNTS, session);
+    return reply(204);
+  }
   const stop = closed(env);
   if (stop) return stop;
   const session = sessionFrom(request);

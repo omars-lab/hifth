@@ -20,8 +20,8 @@ const check = async (note) =>
     ? { ok: true, appleUser: note.slice("apple:".length), appId: "app.example.hifth" }
     : { ok: false, reason: "bad-signature" };
 
-function setUp(extra = {}) {
-  const { db, rows } = localD1();
+function setUp(extra = {}, database = {}) {
+  const { db, rows } = localD1(database);
   return { db, rows, env: { SIGN_IN: "on", ACCOUNTS: db, APPLE_APP_IDS: "app.example.hifth", ...extra } };
 }
 
@@ -164,10 +164,100 @@ test("delete my account deletes the copy too", async () => {
   assert.equal(rows("marks_copies").length, 1, "only the other reader's copy is left");
 });
 
+/*
+ * "Delete my account" promises that every device is signed out. The reader's other device finds
+ * out the next time its Account section is drawn: the app asks this address whether a copy is
+ * kept, and is told its sign-in is no longer known (accounts design page, question 3). The same
+ * must hold today, while the copy's table is not yet in the real database.
+ */
+for (const [when, database] of [
+  ["with the copy's table in the database", {}],
+  ["before the copy's table is in the database", { without: ["0004_marks_copies.sql"] }],
+]) {
+  test(`after delete my account on one device, the reader's other device is told its sign-in is no longer known (${when})`, async () => {
+    const { env } = setUp({}, database);
+    const phone = await signedIn(env);
+    const tablet = await signedIn(env);
+    assert.equal((await handleDeleteAccount(at("POST", phone, {}), env)).status, 200);
+    const read = await handleReadMarks(at("GET", tablet), env, { log: () => {} });
+    assert.equal(read.status, 401);
+    assert.deepEqual(await read.json(), { reason: "signed-out" });
+  });
+}
+
 test("with sign-in switched off, the marks address answers as if it was not there", async () => {
   const { env, rows } = setUp({ SIGN_IN: "off" });
   assert.equal((await handleReadMarks(at("GET", "s"), env)).status, 404);
   assert.equal((await handleKeepMarks(at("PUT", "s", { marks: marks(), after: 0 }), env)).status, 404);
   assert.equal((await handleDropMarks(at("DELETE", "s"), env)).status, 404);
   assert.equal(rows("marks_copies").length, 0);
+});
+
+/*
+ * Turning the server's switch off again stops new copies. It never hides the copy a reader
+ * already kept, and never blocks deleting it (accounts design page, question 6, found 2026-12-22).
+ */
+test("with sign-in switched off again, a reader who signed in before still sees their copy and can delete it; keeping a new one is closed", async () => {
+  const { env, rows } = setUp();
+  const session = await signedIn(env);
+  const other = await signedIn(env, "000002.made-up.0002");
+  await handleKeepMarks(at("PUT", session, { marks: marks(), after: 0 }), env);
+  await handleKeepMarks(at("PUT", other, { marks: marks("other"), after: 0 }), env);
+  env.SIGN_IN = "off";
+
+  const read = await handleReadMarks(at("GET", session), env);
+  assert.equal(read.status, 200);
+  assert.deepEqual((await read.json()).marks, marks());
+
+  const keep = await handleKeepMarks(at("PUT", session, { marks: marks("newer"), after: 1 }), env);
+  assert.equal(keep.status, 404, "no new copy while sign-in is off");
+  assert.deepEqual(await keep.json(), { reason: "not-found" });
+
+  assert.equal((await handleDropMarks(at("DELETE", session), env)).status, 204);
+  assert.deepEqual(rows("marks_copies").map((r) => JSON.parse(r.marks).bookmarks[0].label), ["other"], "only their own copy went");
+  const gone = await handleReadMarks(at("GET", session), env);
+  assert.equal(gone.status, 404);
+  assert.deepEqual(await gone.json(), { reason: "no-copy" });
+});
+
+/*
+ * The copy's table reaches the real database only on the owner's yes (sign-in page, item 21).
+ * Until then a signed-in reader has no copy, and the server must say exactly that: the app asks
+ * whether a copy is there so the account section never says "keeps none of your marks" while
+ * one is (found 2026-12-22). Tried first: with the table missing, reading and deleting threw.
+ */
+test("before the copy's table is in the database, a reader has no copy: reading says so, and deleting is fine", async () => {
+  const { env } = setUp({}, { without: ["0004_marks_copies.sql"] });
+  const session = await signedIn(env);
+  const lines = [];
+  const log = (line) => lines.push(line);
+
+  const read = await handleReadMarks(at("GET", session), env, { log });
+  assert.equal(read.status, 404);
+  assert.deepEqual(await read.json(), { reason: "no-copy" });
+  assert.equal((await handleDropMarks(at("DELETE", session), env, { log })).status, 204);
+  assert.deepEqual(lines, ["ev=marks_table_missing ask=read", "ev=marks_table_missing ask=drop"]);
+
+  // Deleting the account still works: there is no copy to take with it.
+  assert.equal((await handleDeleteAccount(at("POST", session, {}), env)).status, 200);
+});
+
+test("before the copy's table is in the database, keeping a copy fails loudly: nothing is said to be kept", async () => {
+  const { env } = setUp({}, { without: ["0004_marks_copies.sql"] });
+  const session = await signedIn(env);
+  await assert.rejects(handleKeepMarks(at("PUT", session, { marks: marks(), after: 0 }), env), /no such table: marks_copies/);
+});
+
+test("any other database failure while reading or deleting a copy is not passed off as 'no copy'", async () => {
+  const { env, db } = setUp();
+  const session = await signedIn(env);
+  const prepare = db.prepare;
+  db.prepare = (sql) => {
+    if (sql.includes("marks_copies")) throw new Error("D1_ERROR: database is locked");
+    return prepare(sql);
+  };
+  const lines = [];
+  await assert.rejects(handleReadMarks(at("GET", session), env, { log: (l) => lines.push(l) }), /database is locked/);
+  await assert.rejects(handleDropMarks(at("DELETE", session), env, { log: (l) => lines.push(l) }), /database is locked/);
+  assert.deepEqual(lines, []);
 });

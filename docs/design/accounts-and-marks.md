@@ -74,9 +74,13 @@ Looked at on the live site on 2026-12-22, with two read-only requests: the launc
 
 *After keeping a copy. One press fetches the copy already there, puts the two together, sends the result and loads it here.*
 
+[![The section signed in, with keeping a copy switched off. The paragraph ends "It also keeps a copy of your marks and notes, last kept Mar 11th, 2026." One button about the copy: Delete the copy on hifth.app. No button to keep a copy. Below it, Sign out on this device and Delete my account.](accounts-and-marks/copy-still-there.png)](accounts-and-marks/copy-still-there.png)
+
+*Keeping was switched off again after the reader kept a copy. The section still names the copy and its day, and offers to delete it. It does not offer to keep one. Open question ① below was this state.*
+
 [![The section after Delete my account is pressed. It asks: "Delete your account? Everything hifth.app keeps about you is deleted, and every device is signed out. The marks and notes on this device are not touched." Buttons: Yes, delete it, and Keep my account.](accounts-and-marks/delete-ask.png)](accounts-and-marks/delete-ask.png)
 
-*"Delete my account" asks once more, inside the section. Two of the sentences in this picture are open questions ② and ③ below.*
+*"Delete my account" asks once more, inside the section. Two of the sentences in this picture are questions ② and ③ below.*
 
 ## What is kept, where, and who could read it?
 
@@ -117,7 +121,7 @@ The copy's number goes up by one each time it is kept. A device that built on an
 | Each time a store app opens | A plain request for the launch file. Nothing about the reader | hifth.app |
 | You press "Sign in with Apple" | The invite code if there is one; then Apple's signed note and a one-time code | hifth.app and Apple |
 | Each time the app opens while signed in | A question to Apple, on the device: is this reader still allowed? | Apple |
-| The Account section is drawn while signed in, where the copy is on | The sign-in, to ask when the copy was last kept. The reply carries the copy back | hifth.app |
+| The Account section is drawn while signed in | The sign-in, to ask whether a copy is kept and when. The reply carries the copy back to the app. Where keeping is on, the app hands it to the page; where it is off, the page is told only the day | hifth.app |
 | You press "Keep a copy of my marks on hifth.app" | Every mark on this device, put together with the copy already there | hifth.app |
 | You press "Delete the copy", "Sign out" or "Delete my account" | The sign-in only | hifth.app |
 
@@ -132,7 +136,7 @@ Four things, each off today. They are the owner's steps, in this order:
 
 | Step | What it does | Today |
 | --- | --- | --- |
-| **The server's switch** | Opens hifth.app's sign-in addresses. Until then each answers "not found" | Off (looked at on the live site, 2026-12-22) |
+| **The server's switch** | Opens hifth.app's sign-in addresses. Until then each answers "not found" to anyone who has not signed in before (question ⑥) | Off (looked at on the live site, 2026-12-22) |
 | **The launch file names sign-in** | The store apps draw the Account section | Off (the live file, the same day) |
 | **The copy's table is added to the real database** | "Keep a copy" has somewhere to keep it | Not done, as recorded in the sign-in note's open question (the table was built on 2026-11-19). Waits on the owner's yes |
 | **The launch file names the copy too** | The store apps draw the "Keep a copy" button | Off. The check on the launch file refuses that name today: open question ⑤ |
@@ -157,17 +161,17 @@ As recorded, and not looked at today: Apple's address for telling hifth.app that
 
 ## What checks hold it?
 
-> [!note]- 336 tests, all with stand-ins
+> [!note]- 366 tests, all with stand-ins
 > Counted 2026-12-22 by counting test lines in each file.
 >
 > | Layer | Tests | Ran today? |
 > | --- | --- | --- |
-> | The page (the section, its questions to the app, putting two sets of marks together) | 81 in six files | Yes, in the full check before this morning's push |
-> | The built page in a browser | 6 | Yes, the same check |
-> | The app (Apple's sheet, the keychain, staying signed in, the launch file's switch, the copy, invite codes, developers' keys) | 106 in six files | Not run today |
-> | hifth.app's server, against a local database built from the real table files | 143 in eight files | Yes, the same check |
+> | The page (the section, its questions to the app, putting two sets of marks together) | 92 in six files | Yes: the two changed files after questions ① and ③ were fixed, the rest in the full check before the morning's push |
+> | The built page in a browser | 9 | Yes, after questions ① and ③ were fixed, in four test browsers. (This row said 6 before; it was two short) |
+> | The app (Apple's sheet, the keychain, staying signed in, the launch file's switch, the copy, invite codes, developers' keys) | 112 in six files | Yes, after question ① was fixed (all 307 of the apps' unit tests passed, on this Mac) |
+> | hifth.app's server, against a local database built from the real table files | 153 in eight files | Yes, after questions ①, ③ and ⑥ were fixed |
 >
-> **What no test does.** Every layer plays its neighbours: the page's tests play the app, the app's tests play Apple, the keychain and the server, and the server's tests play the device. No test puts the three together. No browser test presses "Keep a copy" or "Delete the copy". Nothing has run against the real Apple, a real keychain or the real hifth.app.
+> **What no test does.** Every layer plays its neighbours: the page's tests play the app, the app's tests play Apple, the keychain and the server, and the server's tests play the device. No test puts the three together. One browser test presses "Delete the copy"; none presses "Keep a copy". Nothing has run against the real Apple, a real keychain or the real hifth.app.
 >
 > The privacy check lists the three files that may ask the app an account question, and refuses any other.
 
@@ -180,13 +184,39 @@ As recorded, and not looked at today: Apple's address for telling hifth.app that
 
 ### What stands between today and switching it on?
 
-The owner's steps above, the first real sign-in, and the privacy page: it says today "Hifth has no accounts yet", and promises to say what an account stores before sign-in opens. Its new wording is a draft with questions for the owner. Open questions ①, ② and ③ below should be closed first, because each is a sentence a reader would be shown.
+The owner's steps above, the first real sign-in, and the privacy page: it says today "Hifth has no accounts yet", and promises to say what an account stores before sign-in opens. Its new wording is a draft with questions for the owner. Open question ② below should be closed first, because it is a sentence a reader would be shown. Questions ①, ③ and ⑥ were closed the day this page was written.
 
 ## Open questions, and what would answer each
 
-### ① A reader with a copy is told "It keeps none of your marks" once the copy is switched off again · **open**
+### ① A reader with a copy is told "It keeps none of your marks" once the copy is switched off again · **fixed**
 
-If the copy is switched on, a reader keeps one, and the copy is then switched off in the launch file, the app stops answering the page's question about the copy. The section then says "It keeps none of your marks or notes" and draws no "Delete the copy" button. The copy is still on hifth.app. The app itself would still take the delete: only the page hides it. The reader's one way to remove the copy is "Delete my account". Read in the code; a page test holds the sentence for this state. To answer it: the app tells the page when a copy exists though keeping is off, and the page then shows the "last kept" line and the delete button alone. Backlog row `account-says-no-copy-after-copy-switched-off`.
+```mermaid
+flowchart LR
+  off["Keeping is switched off<br/>in the launch file"] --> ask["The app asks hifth.app:<br/>is a copy there?"]
+  ask -- "yes, kept on a day" --> held["The section names the day.<br/>One button: Delete the copy"]
+  ask -- "no copy" --> none["It keeps none of your<br/>marks or notes"]
+  ask -- "cannot tell" --> quiet["Nothing is said about the marks.<br/>Nothing is offered"]
+```
+
+**The rule, written once.** Pulling a feature back stops new use. It never hides what a reader already has on hifth.app, and never blocks removing it. Question ⑥ is the same rule from the server's end.
+
+> [!note]- What was wrong, what changed, and what checks it
+> **What was wrong.** With keeping switched off in the launch file, the app answered "off" to the page's question about the copy without asking hifth.app. The section then said "It keeps none of your marks or notes" and drew no "Delete the copy" button, while the copy was still there. The reader's one way to remove it was "Delete my account". Found 2026-12-22 by reading the code.
+>
+> **What changed, the same day.**
+> - The app answers one more question, for a signed-in reader only: is a copy there? It asks hifth.app and hands the page the day the copy was kept. None of the marks reach the page.
+> - The page asks it when keeping is off. "It keeps none" is now said only when hifth.app says so.
+> - When the app cannot tell (no connection, hifth.app's own switch off, an older app that does not know the question), the section says nothing about the marks and offers nothing.
+> - The section no longer waits for that answer. It is drawn at once, with "Sign out" and "Delete my account", and the line about the marks is added when hifth.app answers.
+> - When hifth.app says it no longer knows this device's sign-in, that is not read as "no copy". The section asks the app again and shows signed out. This is what closed question ③.
+> - An answer that arrives late, after the reader signed out and in again, is not drawn.
+> - Before the copy's table is in the real database, hifth.app answers "no copy" on purpose and writes a log line, and a delete is taken as done. Any other database failure still fails loudly.
+>
+> **What checks it.** Twenty-two new tests for this question and question ③: eleven for the page, one for the built page in a browser, six for the app, four for the server. Seen failing first, each for its real reason: ten of the page's eleven, the browser test (on a build of the page as it was), the app's six, and the server's test for a read and a delete before the table exists. Passed when written, so they only guard an edge: one page test (the new question is not asked while keeping is offered) and three server tests (keeping before the table exists fails loudly; another database failure is not passed off as "no copy"; a deleted account's other device is refused). The picture above is the real page with a stand-in app, in a test browser.
+>
+> **Not checked.** No real sign-in has happened, so this state has not been seen in an app, on a device or against the real hifth.app. Readers have none of it: sign-in is switched off, and the app's half needs a new app version.
+>
+> Backlog row `account-says-no-copy-after-copy-switched-off`.
 
 ### ② "Everything hifth.app keeps about you is deleted" leaves out the backups · **open**
 
@@ -200,9 +230,31 @@ The backups hold the account, the ticket and the copy for 30 days. The words on 
 
 Recommended: A. Backlog row `delete-words-leave-out-backups`.
 
-### ③ After "Delete my account" on one device, another device still says "You are signed in" · **open**
+### ③ After "Delete my account" on one device, another device still says "You are signed in" · **fixed**
 
-The words promise "every device is signed out". On the server that is true at once. But the app answers "signed in" from what its own keychain holds and does not ask the server. The other device finds out when it next asks the server for something, or when Apple says the link was cut, or after its 60 days. Until then it shows "You are signed in on this device", and keeps the tester's invite code. Read in the code; no test. To answer it: the app asks the server once when the section is opened. Backlog row `second-device-still-says-signed-in-after-delete`.
+```mermaid
+sequenceDiagram
+  participant A as iPad
+  participant S as hifth.app
+  participant B as iPhone
+  A->>S: Delete my account
+  Note over S: every sign-in of this account is forgotten
+  Note over B: the Account section is opened
+  B->>S: is a copy of my marks kept?
+  S-->>B: this sign-in is no longer known
+  Note over B: the app drops its sign-in.<br/>The section offers "Sign in with Apple"
+```
+
+> [!note]- What was wrong, what changed, what is left as it is
+> **What was wrong.** The words promise "every device is signed out". On the server that was true at once. But the app answered "signed in" from its own keychain and did not ask the server, so the other device went on saying "You are signed in on this device".
+>
+> **What changed (2026-12-22, with question ①).** While signed in, the section now asks hifth.app about the copy each time it is drawn, whether keeping is on or off. A refusal makes the app drop its sign-in, and the section asks the app again and shows signed out. It never says "keeps none" on the strength of a refusal.
+>
+> **Left as it is.** The other device finds out when its Account section is next opened, not before. Nothing else in the app says "signed in". A tester's invite code stays on that device, with its "Forget the invite code" button.
+>
+> **What checks it.** Three page tests and one app test, each seen failing first. One server test in two cases (with and without the copy's table): a deleted account's other device is refused. It passed when written, because the server already did this. No test puts the two devices and the server together, and it has never been seen on real devices. It needs an app version with this change; no reader has one.
+>
+> Backlog row `second-device-still-says-signed-in-after-delete`.
 
 ### ④ The minute sign-in is switched on, the privacy page would say there are no accounts · **fixed**
 
@@ -212,9 +264,32 @@ The privacy page says "Hifth has no accounts yet", and promises to say what an a
 
 The apps wait for the launch file to name the copy, and to name the developers' keys. The check that guards the launch file accepts one name, sign-in, and its test asserts that the copy's name is refused. The check last changed on 2026-11-18; the app learned the copy's name the next day. Nothing says whether the short list is a lock kept on purpose until the copy's table has the owner's yes, or was never widened. It is left as it is. The pick is the owner's: widen it when the copy's table is approved, or now. Backlog row `launch-file-check-refuses-the-copy`.
 
-### ⑥ Turning the server's switch off would lock signed-in readers out of deleting · **open**
+### ⑥ Turning the server's switch off would lock signed-in readers out of deleting · **fixed**
 
-With the server's switch off, every address answers "not found", the delete addresses included. A signed-in reader pressing "Delete my account" would be told "Your account could not be deleted just now. Try again, or write to us from “Help and support” below." The launch file's switch is kinder: with it off, a signed-in reader still has the section and can sign out or delete. No record says which switch is meant for pulling sign-in back. To answer it: write down that the launch file is the one to use, or let sign-out and the two deletes answer whatever the server's switch says. Backlog row `server-switch-off-blocks-deleting`.
+```mermaid
+flowchart TD
+  off["The server's switch is turned off again"] --> who{"Who is asking?"}
+  who -- "a reader who signed in before" --> take["Still works: see my copy, delete my copy,<br/>sign out, delete my account"]
+  who -- "a reader who signed in before" --> stop["Closed: keep a new copy"]
+  who -- "anyone else" --> nf["Not found, at every address"]
+  off --> apple["Apple says a reader left:<br/>still acted on"]
+  off --> new["Nobody can start a new sign-in"]
+```
+
+The same rule as question ①, from the server's end.
+
+> [!note]- What was wrong, what changed, what is left as it is
+> **What was wrong.** With the server's switch off, every address answered "not found", the deleting ones included. A signed-in reader pressing "Delete my account" would have been told it could not be deleted just now. Found 2026-12-22 by reading the code.
+>
+> **What changed, the same day.** With the switch off, a request that carries a live sign-in still gets through the four addresses that show a reader their copy or take something away. Keeping a new copy and starting a sign-in stay closed to everyone. Apple's signed word that a reader left is still acted on. Anything else hears "not found", so nothing changes for a stranger, or for today's live site, where nobody has signed in.
+>
+> **Left as it is.** With the switch off, a device whose sign-in hifth.app no longer knows (it ran out, or the account was deleted on another device) also hears "not found". Its section goes on saying "signed in" and says nothing about the marks, until the switch is on again. With Apple's settings taken away as well, deleting still deletes everything here and tells the reader to remove Hifth in their Apple settings.
+>
+> **What checks it.** Eight server tests. Five were seen failing first: see and delete the copy, delete the account, delete it without Apple's settings, sign out, Apple's notice. Three passed when written and guard the edges: a stranger still hears "not found" at the delete address, a notice Apple did not sign hears "not found", and nobody can start a new sign-in. Two of the eight replaced older tests that pinned "not found" for everyone.
+>
+> **Not checked.** Never run against the real hifth.app. The live site gets this with its next upload; it has no accounts, so nothing changes there until sign-in has been on.
+>
+> Backlog row `server-switch-off-blocks-deleting`.
 
 ### ⑦ Stopping Sign in with Apple from Apple's settings leaves the copy of the marks on hifth.app · **open**
 

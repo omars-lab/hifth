@@ -2,11 +2,17 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-22. Running the command again writes over it.*
 
-260 open tasks: 17 now, 177 next, 66 later. 103 name a use case, 14 name only a part of the product, 143 are tied to nothing yet.
+258 open tasks: 18 now, 174 next, 66 later. 101 name a use case, 14 name only a part of the product, 143 are tied to nothing yet.
 
-157 of 260 open tasks name nobody they are for.
+157 of 258 open tasks name nobody they are for.
 
 ## Now
+
+### refuse-a-bundle-that-would-not-load-on-a-phone
+
+Fail a commit that pushes the JS past what a mid-tier phone on a slow connection can afford.
+
+- **size-limit-5-kb-of-room**: Measured 2026-12-22: the first download is 158.4 KB against its 161 KB limit (2.6 KB of room, the tighter of the two), and the whole app is 219.6 KB against…
 
 ### revise-with-no-network
 
@@ -95,11 +101,8 @@ Let me sign in with my Apple account, without handing over my email, so the mark
 - **launch-sign-in**: The owner chose sign-in at launch on 2026-11-15, and on 2026-11-17 chose what it unlocks first: the reader's marks follow them.
 - **marks-copies-table-on-real-database**: Step 21b added a table that keeps one copy of each signed-in reader's marks.
 - **design-page-accounts**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
-- **account-says-no-copy-after-copy-switched-off**: Found 2026-12-22 while writing the accounts design page, by reading the code; not seen on a device, because sign-in is switched off everywhere.
 - **delete-words-leave-out-backups**: Found 2026-12-22.
-- **second-device-still-says-signed-in-after-delete**: Found 2026-12-22 by reading the code; no test, not seen on a device.
 - **launch-file-check-refuses-the-copy**: Found 2026-12-22.
-- **server-switch-off-blocks-deleting**: Found 2026-12-22 by reading the code.
 - **apple-cut-off-keeps-the-copy**: Found 2026-12-22 by reading the code.
 - **account-section-two-sentences-do-not-fit**: Found 2026-12-22.
 - **older-sign-in-records-are-stale**: Found 2026-12-22 while writing the accounts design page.

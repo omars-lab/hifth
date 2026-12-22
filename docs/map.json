@@ -2797,7 +2797,7 @@
         {
           "file": "native/Hifth/Web/ShellModel.swift",
           "symbol": "answerCopy",
-          "note": "The app is only the go-between for the copy: marks-fetch, marks-keep and marks-drop carry the marks file to /api/marks with the reader's session and back, answering off where sign-in is off. The calls are in SignIn.swift; MarksCopyTests.swift plays the server."
+          "note": "The app is only the go-between for the copy: marks-fetch, marks-keep and marks-drop carry the marks file to /api/marks with the reader's session and back, answering off where sign-in is off. marks-held asks whether a copy is there and hands the page only the day it was kept; it and marks-drop are answered even when keeping is not offered, so a copy is never hidden or out of reach. The calls are in SignIn.swift; MarksCopyTests.swift plays the server."
         }
       ],
       "extend": [

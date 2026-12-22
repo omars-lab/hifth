@@ -13,7 +13,7 @@ import {
   type AccountState,
   type DeveloperState,
 } from "../account";
-import { copyState, dropCopy, keepCopy, type CopyState } from "../marks-copy";
+import { copyHeld, copyState, dropCopy, keepCopy, type CopyState } from "../marks-copy";
 import styles from "./Account.module.css";
 
 /** This device's marks file, and how to load one back (the page's "Save to a file" and "Load a file"). */
@@ -99,7 +99,8 @@ export function Account({
   const [state, setState] = useState<AccountState | null>(null);
   const [kept, setKept] = useState(false);
   const [developer, setDeveloper] = useState<DeveloperState>("off");
-  const [copy, setCopy] = useState<CopyState>({ kind: "off" });
+  // Nothing is said about the marks until hifth.app has answered.
+  const [copy, setCopy] = useState<CopyState>({ kind: "off-unknown" });
   const [busy, setBusy] = useState(false);
   const [wantsCode, setWantsCode] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -113,19 +114,40 @@ export function Account({
   const box = useRef<HTMLInputElement | null>(null);
   const devBox = useRef<HTMLInputElement | null>(null);
   const shown = useRef(true);
+  /** Which look is the newest. An older one still waiting on hifth.app writes nothing. */
+  const looks = useRef(0);
   const id = useId();
   const offersCopy = marks !== undefined;
 
   const look = useCallback(async () => {
+    const mine = ++looks.current;
+    const stale = () => !shown.current || mine !== looks.current;
     const now = await accountState(ask);
     const keeps = now === "off" ? false : await inviteKept(ask);
     const dev = now === "off" ? "off" : await developerState(ask);
-    const held: CopyState = now === "signed-in" && offersCopy ? await copyState(ask) : { kind: "off" };
-    if (!shown.current) return;
+    if (stale()) return;
     setState(now);
     setKept(keeps);
     setDeveloper(dev);
-    setCopy(held);
+    if (now !== "signed-in") {
+      setCopy({ kind: "off-unknown" });
+      return;
+    }
+    // The question about the copy goes to hifth.app and can be slow, so the section is drawn
+    // first: signing out and deleting the account never wait for it. Where the page has no
+    // marks to send it offers no keeping, but a copy may still be there.
+    const held = offersCopy ? await copyState(ask) : await copyHeld(ask);
+    if (stale()) return;
+    if (held.kind !== "signed-out") {
+      setCopy(held);
+      return;
+    }
+    // hifth.app no longer knows this sign-in, and the app has dropped it: ask the app again.
+    // That is not "no copy", so if the app still says signed in, nothing is claimed.
+    const again = await accountState(ask);
+    if (stale()) return;
+    setState(again);
+    setCopy({ kind: "off-unknown" });
   }, [ask, offersCopy]);
 
   useEffect(() => {
@@ -282,6 +304,33 @@ export function Account({
 
   const leaves = `${id}-leaves`;
   const copyLeaves = `${id}-copy-leaves`;
+  /** "Delete the copy on hifth.app", and the question it asks first. Drawn while keeping is offered and after it is pulled back. */
+  const dropButton = (
+    <button
+      type="button"
+      className={styles.quiet}
+      disabled={busy}
+      onClick={() => {
+        setLine(null);
+        setDropping(true);
+      }}
+    >
+      {t.accountCopyDrop}
+    </button>
+  );
+  const dropAsk = (
+    <div className={styles.confirm}>
+      <p className={styles.ask}>{t.accountCopyDropAsk}</p>
+      <div className={styles.actions}>
+        <button type="button" className={styles.danger} disabled={busy} onClick={onDropCopy}>
+          {t.accountCopyDropYes}
+        </button>
+        <button type="button" className={styles.quiet} disabled={busy} onClick={() => setDropping(false)}>
+          {t.accountCopyDropNo}
+        </button>
+      </div>
+    </div>
+  );
 
   return (
     <section className={sectionClass} aria-labelledby={`${id}-title`} data-account={state}>
@@ -359,29 +408,29 @@ export function Account({
                 While the app cannot say, nothing is claimed either way. */}
             <p className={styles.body}>
               <span>{t.accountHeld}</span>{" "}
-              {copy.kind === "kept" ? (
+              {copy.kind === "kept" || copy.kind === "held-off" ? (
                 <span>{t.accountCopyKept(copy.savedAt)}</span>
-              ) : copy.kind === "unknown" ? null : (
+              ) : copy.kind === "unknown" || copy.kind === "off-unknown" ? null : (
                 <span>{t.accountHeldNoMarks}</span>
               )}
             </p>
-            {copy.kind !== "off" && (
+            {/* Keeping is not offered, and a copy is still there: the way to delete it, and nothing else. */}
+            {copy.kind === "held-off" && (
+              <div className={styles.copy}>
+                {dropping ? (
+                  dropAsk
+                ) : (
+                  <div className={styles.actions}>{dropButton}</div>
+                )}
+              </div>
+            )}
+            {offersCopy && (copy.kind === "none" || copy.kind === "kept" || copy.kind === "unknown") && (
               <div className={styles.copy}>
                 <p className={styles.body} id={copyLeaves}>
                   {t.accountCopyLeaves}
                 </p>
                 {dropping ? (
-                  <div className={styles.confirm}>
-                    <p className={styles.ask}>{t.accountCopyDropAsk}</p>
-                    <div className={styles.actions}>
-                      <button type="button" className={styles.danger} disabled={busy} onClick={onDropCopy}>
-                        {t.accountCopyDropYes}
-                      </button>
-                      <button type="button" className={styles.quiet} disabled={busy} onClick={() => setDropping(false)}>
-                        {t.accountCopyDropNo}
-                      </button>
-                    </div>
-                  </div>
+                  dropAsk
                 ) : (
                   <div className={styles.actions}>
                     <button
@@ -393,19 +442,7 @@ export function Account({
                     >
                       {t.accountCopyKeep}
                     </button>
-                    {copy.kind === "kept" && (
-                      <button
-                        type="button"
-                        className={styles.quiet}
-                        disabled={busy}
-                        onClick={() => {
-                          setLine(null);
-                          setDropping(true);
-                        }}
-                      >
-                        {t.accountCopyDrop}
-                      </button>
-                    )}
+                    {copy.kind === "kept" && dropButton}
                   </div>
                 )}
               </div>

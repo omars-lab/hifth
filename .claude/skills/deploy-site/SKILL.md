@@ -217,6 +217,16 @@ the first real check of a note is the live site after the owner's upload.
      Never run the command for the owner or read its output: the codes are theirs to hand out.
      To add testers, run it again and add the new copies after a comma. Clearing the setting
      does not close sign-in, it opens it to everyone; `SIGN_IN` is the switch that closes it.
+- **Switching sign-in or the copy off again.** Pulling a feature back stops new use. It never
+  hides what a reader already has on hifth.app, and never blocks removing it. Either switch can
+  be used (2026-12-22):
+  - The launch file: take `marks-copy` out, and readers who kept a copy still see it named in
+    the Account section and can delete it, in an app version that has that day's change (an
+    older version says nothing about the marks, and the copy goes with "Delete my account").
+  - The server's switch (`SIGN_IN` not `on`): nobody can start a sign-in or keep a new copy. A
+    reader who signed in before can still see their copy, delete it, sign out and delete their
+    account, and Apple's notice that a reader left is still acted on. Everyone else hears "not
+    found". This needs a release of hifth.app that has that day's change.
 - **To try the form locally:** `supabase start` (in a scratch copy if the repo's own is busy, named
   by `SUPABASE_WORKDIR`), then `make hifth-app-serve`, and open http://127.0.0.1:7124/ (press C to
   leave a comment on the page). It reads the local list's address and key from `supabase status`

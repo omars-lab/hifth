@@ -88,7 +88,7 @@ struct MarksCopyTests {
         #expect(!SignIn.copyOffered(server: false, on: [.signIn, .marksCopy], storeBuild: false))
     }
 
-    @Test("in a store build whose launch file does not name the copy, every copy question says 'off' and hifth.app is not asked")
+    @Test("in a store build whose launch file does not name the copy, fetching and keeping say 'off' and hifth.app is not asked")
     func offInStore() async {
         let server = FakeServer()
         let (model, ran) = model(server: server, storeBuild: true, on: #"{"format": 1, "on": ["sign-in"]}"#)
@@ -105,6 +105,87 @@ struct MarksCopyTests {
         let (model, ran) = model(server: server, storeBuild: true, on: #"{"format": 1}"#)
         #expect(await ask(model, ran, "marks-drop")?["value"] as? String == "dropped")
         #expect(server.asked.first?.method == "DELETE")
+    }
+
+    // MARK: - Is a copy still there, while keeping is not offered?
+    //
+    // Keeping can be pulled back after a reader kept a copy. The copy is then still on
+    // hifth.app, and the account section must not say "keeps none of your marks" (found
+    // 2026-12-22). So the page may ask whether one is there. The app asks hifth.app, read
+    // only, and hands back when the copy was kept and nothing of the marks.
+
+    /// A store build whose launch file names sign-in and not the copy.
+    private func keepingOff(_ server: FakeServer, store: FakeStore = FakeStore(MarksCopyTests.session)) -> (ShellModel, Ran) {
+        model(store: store, server: server, storeBuild: true, on: #"{"format": 1, "on": ["sign-in"]}"#)
+    }
+
+    @Test("with keeping not offered, a copy still on hifth.app is told by its date alone: none of the marks reach the page")
+    func heldWhileOff() async throws {
+        let server = FakeServer()
+        server.body = #"{"marks":\#(Self.file),"number":3,"savedAt":7000}"#
+        let (model, ran) = keepingOff(server)
+        let answer = await ask(model, ran, "marks-held")
+        #expect(answer?["ok"] as? Bool == true)
+        let value = try #require(answer?["value"] as? String)
+        let reply = try #require(try JSONSerialization.jsonObject(with: Data(value.utf8)) as? [String: Any])
+        #expect(reply.keys.sorted() == ["savedAt"])
+        #expect(reply["savedAt"] as? Int == 7000)
+        #expect(!ran.scripts.contains { "\($0.source) \($0.arguments)".contains("hifth.bookmarks") })
+        #expect(server.asked.count == 1)
+        #expect(server.asked.first?.method == "GET")
+        #expect(server.asked.first?.path == "/api/marks")
+        #expect(server.asked.first?.authorization == "Bearer made-up-session")
+        #expect(!leaks(ran))
+    }
+
+    @Test("with keeping not offered and no copy on hifth.app, the page hears 'no-copy'")
+    func heldNone() async {
+        let server = FakeServer()
+        server.status = 404
+        server.body = #"{"reason":"no-copy"}"#
+        let (model, ran) = keepingOff(server)
+        #expect(await ask(model, ran, "marks-held")?["error"] as? String == "no-copy")
+    }
+
+    @Test("asked whether a copy is there, a reader who is not signed in hears 'signed-out', and hifth.app is not asked")
+    func heldSignedOut() async {
+        let server = FakeServer()
+        let (model, ran) = keepingOff(server, store: FakeStore())
+        #expect(await ask(model, ran, "marks-held")?["error"] as? String == "signed-out")
+        #expect(server.asked.isEmpty)
+    }
+
+    @Test("asked whether a copy is there with no connection, or with hifth.app's sign-in switched off, the page hears which")
+    func heldCannotTell() async {
+        let offline = FakeServer()
+        offline.offline = true
+        let (first, firstRan) = keepingOff(offline)
+        #expect(await ask(first, firstRan, "marks-held")?["error"] as? String == "offline")
+
+        let closed = FakeServer()
+        closed.status = 404
+        closed.body = #"{"reason":"not-found"}"#
+        let (second, secondRan) = keepingOff(closed)
+        #expect(await ask(second, secondRan, "marks-held")?["error"] as? String == "sign-in-off")
+    }
+
+    @Test("asked whether a copy is there, a reply with no date is a bad reply, not a copy")
+    func heldGarbled() async {
+        let server = FakeServer()
+        server.body = #"{"marks":\#(Self.file),"number":3}"#
+        let (model, ran) = keepingOff(server)
+        #expect(await ask(model, ran, "marks-held")?["error"] as? String == "bad-reply")
+    }
+
+    @Test("asked whether a copy is there, a session hifth.app no longer knows signs this device out")
+    func heldRefused() async {
+        let store = FakeStore(Self.session)
+        let server = FakeServer()
+        server.status = 401
+        server.body = #"{"reason":"signed-out"}"#
+        let (model, ran) = keepingOff(server, store: store)
+        #expect(await ask(model, ran, "marks-held")?["error"] as? String == "signed-out")
+        #expect(store.kept == nil)
     }
 
     @Test("a reader who is not signed in hears 'signed-out', and hifth.app is not asked")

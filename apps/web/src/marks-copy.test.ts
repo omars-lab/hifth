@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dropBookmark, parseBookmarkFile, toBookmarkFile } from "@hifth/core";
-import { copyState, dropCopy, keepCopy } from "./marks-copy";
+import { copyHeld, copyState, dropCopy, keepCopy } from "./marks-copy";
 
 /*
  * Sign-in step 21c: the button "Keep a copy of my marks on hifth.app". The app
@@ -41,16 +41,52 @@ describe("what the section says about the copy", () => {
 
   it.each([
     [{ error: "no-copy" }, { kind: "none" }],
-    [{ error: "off" }, { kind: "off" }],
-    [{ error: "signed-out" }, { kind: "off" }],
-    [{ error: "sign-in-off" }, { kind: "off" }],
+    // hifth.app no longer knows this sign-in. That is not "no copy": the section asks the app again.
+    [{ error: "signed-out" }, { kind: "signed-out" }],
     [{ error: "not-in-app" }, { kind: "off" }],
+    // hifth.app's own sign-in switch is off: it cannot be asked, so nothing is claimed.
+    [{ error: "sign-in-off" }, { kind: "off-unknown" }],
     [{ error: "offline" }, { kind: "unknown" }],
     [{ error: "no-answer" }, { kind: "unknown" }],
     [{ value: "not json" }, { kind: "unknown" }],
     [{ value: JSON.stringify({ marks: { kind: "something-else" }, number: 1, savedAt: 1 }) }, { kind: "unknown" }],
   ] as const)("the app says %j, the section shows %j", async (reply, shown) => {
     expect(await copyState(app({ "marks-fetch": reply }).ask)).toEqual(shown);
+  });
+});
+
+/*
+ * Keeping can be switched off again after a reader kept a copy. The copy is then still on
+ * hifth.app, so the section may not say "keeps none of your marks", and the reader must still
+ * be able to delete it (found 2026-12-22). The app says "off" to the fetch, and the page then
+ * asks only whether a copy is there.
+ */
+describe("what the section says about the copy while keeping is switched off", () => {
+  it.each([
+    [{ value: JSON.stringify({ savedAt: 7_000 }) }, { kind: "held-off", savedAt: 7_000 }],
+    [{ error: "no-copy" }, { kind: "off" }],
+    [{ error: "signed-out" }, { kind: "signed-out" }],
+    [{ error: "offline" }, { kind: "off-unknown" }],
+    [{ error: "sign-in-off" }, { kind: "off-unknown" }],
+    [{ error: "unknown-question" }, { kind: "off-unknown" }],
+    [{ error: "no-answer" }, { kind: "off-unknown" }],
+    [{ value: "not json" }, { kind: "off-unknown" }],
+  ] as const)("asked whether a copy is there, the app says %j: the section shows %j", async (reply, shown) => {
+    const fake = app({ "marks-fetch": { error: "off" }, "marks-held": reply });
+    expect(await copyState(fake.ask)).toEqual(shown);
+    expect(fake.asked.map((a) => a.name)).toEqual(["marks-fetch", "marks-held"]);
+  });
+
+  it("is not asked while keeping is offered", async () => {
+    const fake = app({ "marks-fetch": { error: "no-copy" }, "marks-held": { value: JSON.stringify({ savedAt: 1 }) } });
+    await copyState(fake.ask);
+    expect(fake.asked.map((a) => a.name)).toEqual(["marks-fetch"]);
+  });
+
+  it("where the page has no marks to send, only whether a copy is there is asked", async () => {
+    const fake = app({ "marks-held": { value: JSON.stringify({ savedAt: 9_000 }) } });
+    expect(await copyHeld(fake.ask)).toEqual({ kind: "held-off", savedAt: 9_000 });
+    expect(fake.asked.map((a) => a.name)).toEqual(["marks-held"]);
   });
 });
 
