@@ -288,8 +288,9 @@ export function markUpdateReady(): void {
 
 export function initPwa(): void {
   // Inside the Mac / iPad shell the app is served from its own bundle: there
-  // is nothing to cache, nothing to install into, and a custom-scheme origin
-  // is not a secure context, so a registration would only fail out loud.
+  // is nothing to cache and nothing to install into, so nothing is registered.
+  // (The page there is a secure context, measured 2026-12-22; whether a
+  // registration under the app's own address would succeed was not tried.)
   if (isNative()) return;
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
