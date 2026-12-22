@@ -259,7 +259,7 @@ import {
 } from "./pitch/pitch";
 import { RECITATION } from "./recitation";
 import { TAJWEED } from "./tajweed-in-build";
-import { ROOTS } from "./roots-in-build";
+import { ROOTS, withoutRootLinks } from "./roots-in-build";
 // The one commentary drawer and its sources (decision `tafsir-provider`): the
 // pitch's book is one source, a live public service another, and the drawer
 // draws whichever is on without knowing which.
@@ -1157,7 +1157,10 @@ export function App(): JSX.Element {
     const surahs = new Set<number>(shards.keys());
     if (PITCH) for (const s of pitchSurahs.keys()) surahs.add(s);
     for (const surah of surahs) {
-      const base = shards.get(surah);
+      // A build without the same-root panel drops that panel's few hand-written
+      // links here, so no list (a passage's, a word's) can show them.
+      const loaded = shards.get(surah);
+      const base = loaded ? withoutRootLinks(loaded) : undefined;
       const pitch = PITCH ? pitchSurahs.get(surah)?.shard : undefined;
       const merged = pitch ? mergeShard(base, pitch) : base;
       if (merged) adj.addShard(surah, merged);

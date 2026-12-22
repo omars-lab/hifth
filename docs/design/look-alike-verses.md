@@ -118,7 +118,7 @@ What ships, counted from the files on 2026-12-21:
 
 > [!note]- Eight more links come from the hand-written notes, and six of them no reader of the store build sees
 > **One pair is joined by meaning, not wording** (two links). It shows in the list like any other row, with a hand-written line saying the theme the two share.
-> **One small family of three verses is joined by a shared root word** (six links). They belong to the "same root" panel, which the first store release leaves out. **A passage's list still shows them in a build without the panel** (found 2026-12-21, ④ below); this page had said no reader sees them. The root is one word, typed by hand in the app's first sketch. Whether these six should leave the files while the panel is off is ② below.
+> **One small family of three verses is joined by a shared root word** (six links). They belong to the "same root" panel, which the first store release leaves out. Until 2026-12-21 a passage's list still showed them in a build without the panel; that is mended (④ below), and such a build now drops them as it loads each file. The root is one word, typed by hand in the app's first sketch. Whether these six should leave the files while the panel is off is ② below.
 
 ### What must a person check?
 
@@ -197,7 +197,7 @@ It is built and shipped. What is open is what the record could become. Each of t
 
 ### ② Should the six "same root" links leave the shipped files while that panel is off? · **open**
 
-**What it changes for a hafiz:** nothing they can see. It decides whether "the release ships no root data" is true without a footnote.
+**What it changes for a hafiz:** nothing they can see, now that a build without the panel drops these links as it loads (④). It decides whether "the release ships no root data" is true without a footnote.
 
 **What would answer it:** take the three hand-written lines out of the build step until the panel returns, with the files rebuilt and the tests that use them moved to the panel's own build; or leave them and say so in the release notes. Backlog row `same-root-links-ship-unseen`.
 
@@ -209,13 +209,15 @@ It is built and shipped. What is open is what the record could become. Each of t
 
 **What would answer it:** his name added to the credit line in both languages, in the app and on the hifth.app sources page, with the Arabic spelling taken from a source and not guessed. Backlog row `credits-name-the-qari`.
 
-### ④ Does a build without the "same root" panel show any "same root" row? · **open**
+### ④ Does a build without the "same root" panel show any "same root" row? · **fixed**
 
-**What it changes for a hafiz:** sweep a passage that takes in 2:40, and the list names two verses twice, the second time as a row with a root's letters. One of those rows cannot be followed and says word-level links are coming in a later update. The store release is meant to ship without that feature.
+**What it changed for a hafiz:** sweep a passage that takes in 2:40, and the list named two verses twice, the second time as a row with a root's letters. One of those rows could not be followed and said word-level links were coming in a later update. The store release is meant to ship without that feature.
 
-**What is wrong:** the panel's button and files are gone from such a build, but its six hand-written links ride inside the look-alike files, and a passage's list shows whatever the files hold. Found 2026-12-21 while taking pictures for the next design page.
+**What was wrong:** the panel's button and files were gone from such a build, but its six hand-written links ride inside the look-alike files, and a passage's list showed whatever the files held. An older test even expected the row. Found 2026-12-21 while taking pictures for the next design page; this page had said no reader sees those links.
 
-**Where it stands:** the fix is written, with its tests, on a branch of its own. It makes a passage's list one row shorter, so one saved comparison picture (a passage on page 19) moves, and re-taking a saved picture needs the owner's yes (the waiting list's row D9). It merges after that. Backlog row `store-build-shows-same-root-rows`.
+**Fixed 2026-12-21:** a build without the panel drops those links as each look-alike file loads, so no list can show them. A build with the panel is unchanged. Tests first: one on the dropping, and one in a browser that opens the passage and finds each look-alike once. A passage's list is one row shorter, so one saved comparison picture (a passage on page 19) is re-taken with the fix, on the owner's yes. The owner said yes on 2026-12-22. The comparison was run first: of the 16 saved pictures only that one differed, in the band that hides the list's top edge; the page itself is the same. Backlog row `store-build-shows-same-root-rows`.
+
+**Who has it:** the old website address gets the fix when it merges. hifth.app has not had the fault: its reader is older code that still has the panel, and the next upload carries the fix.
 
 ## What is this not settling?
 

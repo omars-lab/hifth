@@ -3,6 +3,7 @@ import { tapAyah } from "./ayah";
 import { inkToken } from "./ink";
 import { contextWithout } from "./inventory";
 import { pageNumber } from "./page-number";
+import { ROOTS } from "./roots-in-build";
 
 // Loop 5, the range half of the exit criterion (PLAN §Loop 5):
 //   highlight 2:47–2:48 → merged, deduped hop list → leap, with the URL in the
@@ -100,11 +101,28 @@ test.describe("Hifth · the highlighted range", () => {
       await expect(menu.getByText(/هذه الصفحة غير متوفّرة بعد/).first()).toBeVisible();
       // …while the shared-root row anchored to a word (2:122#w3) blames the right
       // thing, and blames it in a build where the page reason is also on screen:
-      // its page IS vendored; word granularity is what is missing.
-      await expect(menu.getByText(/الربط على مستوى الكلمة/).first()).toBeVisible();
+      // its page IS vendored; word granularity is what is missing. Only a build
+      // with the same-root panel carries that row at all (see the next test).
+      if (ROOTS) await expect(menu.getByText(/الربط على مستوى الكلمة/).first()).toBeVisible();
+      else await expect(menu.getByText(/الربط على مستوى الكلمة/)).toHaveCount(0);
     } finally {
       await context.close();
     }
+  });
+
+  test("a build without the same-root panel shows no same-root row in a passage's list", async ({ page }) => {
+    // Found 2026-12-21 in the build made for the first store release: a passage
+    // that takes in 2:40 listed 2:47 and 2:122 twice each, the second time as a
+    // row naming a root, one of them promising word-level links "in a later
+    // update". The panel is off in that build; its links must be off with it.
+    test.skip(ROOTS, "this build carries the same-root panel, so its links belong in the list");
+    await page.goto("/#/hafs-kfqc/2:40-2:41");
+    const menu = page.getByRole("dialog");
+    await expect(menu).toBeVisible();
+    // The look-alike rows are still there, once each.
+    await expect(menu.getByRole("button", { name: /انتقل إلى البقرة، ٢:٤٧/ })).toHaveCount(1);
+    await expect(menu.getByRole("button", { name: /انتقل إلى البقرة، ٢:١٢٢/ })).toHaveCount(1);
+    await expect(menu.getByText(/الربط على مستوى الكلمة/)).toHaveCount(0);
   });
 
   test("a merged row hops from the range member that produced it", async ({ page }) => {

@@ -1,3 +1,5 @@
+import type { AdjacencyShard, AyahAdjacency, Edge } from "@hifth/core";
+
 /**
  * Whether this build carries the "same root" panel.
  *
@@ -9,7 +11,8 @@
  * are in docs/design/own-root-table.md ("How does the panel come back?").
  *
  * Off leaves out the ⬡ button, its verse-menu entry, the root files and their
- * download, and the root-source choice and credit. A link asking for the panel
+ * download, the root-source choice and credit, and the few hand-written
+ * "same root" links inside the look-alike files (see `withoutRootLinks`). A link asking for the panel
  * (`?open=roots`) still opens its verse.
  *
  * Set by `VITE_ROOTS=1`. A literal, like the tajweed and recitation switches,
@@ -19,3 +22,27 @@ declare const __ROOTS__: boolean;
 
 /** True only in a build made with VITE_ROOTS=1, and in unit tests (no build switch there). */
 export const ROOTS: boolean = typeof __ROOTS__ !== "boolean" || __ROOTS__;
+
+const notRoot = (e: Edge): boolean => e.type !== "shared-root";
+
+/**
+ * A surah's look-alike file as this build shows it.
+ *
+ * The look-alike files carry a few hand-written "same root" links. Only the
+ * panel shows them properly; a passage's list showed them too, as rows naming a
+ * root, in a build that has no panel (found 2026-12-21 in the store release's
+ * build). So a build without the panel drops them here, once, as the file is
+ * loaded, and no list can show them. The file itself is not changed.
+ */
+export function withoutRootLinks(shard: AdjacencyShard, roots: boolean = ROOTS): AdjacencyShard {
+  if (roots) return shard;
+  const out: Record<string, AyahAdjacency> = {};
+  for (const [ayah, adj] of Object.entries(shard)) {
+    out[ayah] = {
+      ...adj,
+      edges: adj.edges.filter(notRoot),
+      ...(adj.more ? { more: adj.more.filter(notRoot) } : {}),
+    };
+  }
+  return out;
+}

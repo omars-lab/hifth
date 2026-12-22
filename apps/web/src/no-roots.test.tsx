@@ -1,6 +1,8 @@
 import "fake-indexeddb/auto";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/preact";
+import type { AdjacencyShard } from "@hifth/core";
+import type * as RootsInBuild from "./roots-in-build";
 
 /*
  * The "same root" panel is switched off in every build until our own root
@@ -11,11 +13,16 @@ import { act, render, screen, waitFor } from "@testing-library/preact";
  * switch is on, so the test cannot pass by the verse never being selected.
  */
 const build = vi.hoisted(() => ({ roots: true }));
-vi.mock("./roots-in-build", () => ({
-  get ROOTS() {
-    return build.roots;
-  },
-}));
+vi.mock("./roots-in-build", async (importOriginal) => {
+  const real = await importOriginal<typeof RootsInBuild>();
+  return {
+    get ROOTS() {
+      return build.roots;
+    },
+    // The build's own rule for the panel's hand-written links, read from the stand-in switch.
+    withoutRootLinks: (shard: AdjacencyShard) => real.withoutRootLinks(shard, build.roots),
+  };
+});
 
 const { App } = await import("./App");
 
