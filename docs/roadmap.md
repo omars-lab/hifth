@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-22. Running the command again writes over it.*
 
-258 open tasks: 14 now, 178 next, 66 later. 102 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
+258 open tasks: 14 now, 178 next, 66 later. 103 name a use case, 13 name only a part of the product, 142 are tied to nothing yet.
 
-156 of 258 open tasks name nobody they are for.
+155 of 258 open tasks name nobody they are for.
 
 ## Now
 
@@ -198,6 +198,7 @@ Fail the commit that renames a symbol out from under a document, on the commit t
 Send this exact view to someone else, and have them see what I see.
 
 - **share-menu-too-plain**: Owner, 2026-11-12 (page comment t_bffcd4): the share menu looks too plain.
+- **design-page-links**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 
 ### know-where-this-text-came-from
 
@@ -341,7 +342,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 
 - **layout-where-losing-options-go**: Most of the 47 groups of settings are options that lost a choice and were kept as a switch, by the owner's rule.
 
-### Tied to nothing yet (84)
+### Tied to nothing yet (83)
 
 - **does-a-real-fore-edge-stack-vary**: Curiosity, not a blocker — SS4.6 fixes it constant here regardless.
 - **check-perf-verdict-on-device**
@@ -426,7 +427,6 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **hide-bars-while-reading**: The layout plan first set aside hiding the bars until the page is tapped.
 - **three-checks-needed-a-second-try-once**: Read 2026-12-21 from the push's list of second tries (make second-tries): three browser checks each failed their first try once in the last 20 runs.
 - **influence-catalog**: Owner, 2026-11-16: look at well-used open apps that run on a Mac, an iPhone and the web, keep what we learn as a catalog in docs, and add a skill for carrying…
-- **design-page-links**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 
 ## Later, waiting on something
 

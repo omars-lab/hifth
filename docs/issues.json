@@ -8718,10 +8718,10 @@
         "file": "docs/design/feature-design-pages.md",
         "item": "⑨"
       },
-      "status": "open",
+      "status": "done",
       "severity": "question",
       "owner": "agent",
-      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, The iPad, iPhone and Mac apps, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑨ on that page. 2026-12-22: started. A read-only gathering of facts is under way; the open rows about the iPhone app, the native window and the Pencil that were never read against the goals are read with it. Written 2026-12-22 (docs/design/the-apps.md): four pictures of the real apps holding the public build, how an app is put together, the Pencil, what differs on each device, what is kept and what leaves, the launch file, the checks, and eight gaps (one fixed the same day). This row closes when the page answers on the design site.",
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, The iPad, iPhone and Mac apps, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑨ on that page. 2026-12-22: started. A read-only gathering of facts is under way; the open rows about the iPhone app, the native window and the Pencil that were never read against the goals are read with it. Written 2026-12-22 (docs/design/the-apps.md): four pictures of the real apps holding the public build, how an app is put together, the Pencil, what differs on each device, what is kept and what leaves, the launch file, the checks, and eight gaps (one fixed the same day). This row closes when the page answers on the design site. Done 2026-12-22: merged (pull request 726) and the page answers on the design site, with its four pictures; the note on reporting a problem answers there too. All 85 design pages answered after the publish.",
       "useCase": "revise-with-no-network",
       "feature": "native-shell"
     },
@@ -8734,7 +8734,9 @@
       "status": "open",
       "severity": "question",
       "owner": "agent",
-      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, Links and sharing, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑩ on that page."
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, Links and sharing, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑩ on that page.",
+      "useCase": "send-someone-what-i-am-looking-at",
+      "feature": "share-links"
     },
     {
       "id": "two-features-design-page",
