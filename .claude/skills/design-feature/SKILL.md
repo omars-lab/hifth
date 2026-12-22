@@ -44,6 +44,7 @@ Headings are questions a stranger could answer. Short first; the rest folds.
 - **No new licence reasoning.** Link the page where it was decided.
 - **Research that decides something** is two researchers and a checker; the page links the checked result under `docs/research/` and repeats only what the checker confirmed.
 - **Public page:** no Study Quran text, no device or account details.
+- **A feature only a private build shows** is pictured from a copy of that build whose held words are swapped for made-up ones first: the notes, and also the book's name and credit, so no picture puts invented words under a real name. The picture script does the swap and refuses to take a picture while anything held is left. The caption says what was swapped and what the private build shows instead.
 
 ## Scripts — when to use each
 
@@ -51,6 +52,7 @@ Headings are questions a stranger could answer. Short first; the rest folds.
 |---|---|---|---|
 | `scripts/build-design-note.mjs` | Turns the note into the page the site serves; draws each Mermaid block | After every edit to the note | `node scripts/build-design-note.mjs --note docs/design/<name>.md --title "<tab title>"` |
 | `scripts/shoot-left-out-features.mjs` | The worked example of a picture script: a store-like copy with features switched on, at computer and phone width | Copy it for a new page's pictures | `node scripts/shoot-left-out-features.mjs --url http://127.0.0.1:5198` |
+| `scripts/shoot-commentary-page.mjs` | The worked example for a feature only a private build shows: it swaps a copy's held notes, book name and credit for made-up ones, refuses to go on if any is left, then takes the pictures | Copy it when the only build that shows the feature holds text the site may not show | `node scripts/shoot-commentary-page.mjs --dist <a pitch copy outside the repo>` (its header has the build command) |
 
 ## Done when
 
