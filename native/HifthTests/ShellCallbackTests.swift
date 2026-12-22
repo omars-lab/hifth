@@ -91,6 +91,53 @@ struct ShellCallbackTests {
         ])
     }
 
+    // Any app may ask where the reader is, and the reader is not asked first. So the answer
+    // is the place on screen and how it is shown, and never the look-alike verses the reader
+    // hopped through this sitting ("via" and "trail" in a link). Those leave only by a button
+    // the reader presses that says so: Share trail, Copy trail. Until 2026-12-22 the answer
+    // carried them.
+    private func answered(_ url: URL) -> [String: String] {
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        return Dictionary(items.map { ($0.name, $0.value ?? "") }, uniquingKeysWith: { first, _ in first })
+    }
+
+    @Test("current answers with the place alone, never the hops of this sitting", arguments: [
+        ("#/hafs-kfqc/2:123?via=2:48", "#/hafs-kfqc/2:123"),
+        ("#/hafs-kfqc/2:123?via=2:48&open=lookalikes", "#/hafs-kfqc/2:123?open=lookalikes"),
+        ("#/hafs-kfqc/2:123?open=lookalikes&trail=2:48,3:10&via=3:10", "#/hafs-kfqc/2:123?open=lookalikes"),
+        ("#/hafs-kfqc/2:255?w=3-7", "#/hafs-kfqc/2:255?w=3-7"),
+    ])
+    func currentLeavesTheHopsOut(_ onScreen: String, _ told: String) throws {
+        let (model, opened) = model()
+        model.receive(.ready)
+        model.receive(.route(onScreen))
+        model.open(try url("hifth://x-callback-url/current?x-success=a://ok"))
+        let answer = answered(try #require(opened.urls.first))
+        #expect(answer["route"] == String(told.dropFirst()))
+        #expect(answer["url"] == ShellModel.publicBase + told)
+    }
+
+    @Test("current that had to wait for the first route leaves the hops out too")
+    func currentWaitingLeavesTheHopsOut() throws {
+        let (model, opened) = model()
+        model.open(try url("hifth://x-callback-url/current?x-success=a://ok"))
+        model.receive(.ready)
+        model.receive(.route("#/hafs-kfqc/2:123?via=2:48"))
+        let answer = answered(try #require(opened.urls.first))
+        #expect(answer["route"] == "/hafs-kfqc/2:123")
+        #expect(answer["url"] == ShellModel.publicBase + "#/hafs-kfqc/2:123")
+    }
+
+    @Test("open still answers with the route the caller asked for, hops and all")
+    func openEchoesWhatWasAsked() throws {
+        let (model, opened) = model()
+        model.receive(.ready)
+        model.open(try url("hifth://x-callback-url/open?route=/hafs-kfqc/2:123?via%3D2:48&x-success=a://ok"))
+        model.receive(.route("#/hafs-kfqc/2:123?via=2:48"))
+        let answer = answered(try #require(opened.urls.first))
+        #expect(answer["route"] == "/hafs-kfqc/2:123?via=2:48")
+    }
+
     @Test("a request with no addresses still does the action, quietly")
     func noAddresses() throws {
         let (model, opened) = model()

@@ -132,7 +132,7 @@ button { font: inherit; font-size: 0.85em; padding: 2px 8px; border: 1px solid #
 <section id="xCurrent">
 <h2>Ask what the app is showing</h2>
 <p class="path"><code>hifth://x-callback-url/current</code></p>
-<p>Opens <code>x-success</code> with the <code>route</code> on screen and its public <code>url</code>. If nothing is on screen yet (the app was just launched by this request), the answer waits for the first page to show. There is no error case beyond a missing <code>x-success</code>, which means no answer.</p>
+<p>Opens <code>x-success</code> with the <code>route</code> on screen and its public <code>url</code>. The answer names the place and how it is shown. It leaves out the look-alike verses the reader hopped through this sitting (<code>via</code> and <code>trail</code>): the reader is not asked before this answer goes, so those leave only by a button the reader presses. If nothing is on screen yet (the app was just launched by this request), the answer waits for the first page to show. There is no error case beyond a missing <code>x-success</code>, which means no answer.</p>
 <h3>Parameters</h3>
 <table><thead><tr><th>key</th><th>where</th><th>values</th><th>what it does</th></tr></thead><tbody>
 <tr><td><code>x-success</code></td><td>query</td><td>string, uri</td><td><p>Where to answer when the action worked. Any app's address (<code>shortcuts://…</code>, <code>drafts://…</code>, <code>https://…</code>). The answer's parameters are added to its query. Ignored if it points back into this app, or at a file or a script.</p></td></tr>
