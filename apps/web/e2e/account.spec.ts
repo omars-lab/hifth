@@ -79,6 +79,27 @@ test("a plain browser shows no account section", async ({ page }) => {
   await expect(sheet.getByRole("button", { name: SIGN_IN })).toHaveCount(0);
 });
 
+// The panel's line about Hifth says "No account, no server". It is true in a
+// browser and wherever sign-in is off. While the account section is drawn it is
+// not, so the section's own line is said in its place (found 2026-12-22,
+// docs/design/accounts-and-marks.md, question 10).
+const NO_ACCOUNT = "لا حساب ولا خادم";
+const ACCOUNT_OPTIONAL = "تسجيل الدخول اختياري، وقسم";
+
+test("a plain browser's panel says there is no account and no server", async ({ page }) => {
+  const sheet = await openPanel(page);
+  await expect(sheet.getByText(NO_ACCOUNT)).toHaveCount(1);
+  await expect(sheet.getByText(ACCOUNT_OPTIONAL)).toHaveCount(0);
+});
+
+test("with sign-in offered, the panel no longer says there is no account or server", async ({ page }) => {
+  await standInApp(page, "signed-out");
+  const sheet = await openPanel(page);
+  await expect(sheet.getByRole("button", { name: SIGN_IN })).toBeVisible();
+  await expect(sheet.getByText(ACCOUNT_OPTIONAL)).toHaveCount(1);
+  await expect(sheet.getByText(NO_ACCOUNT)).toHaveCount(0);
+});
+
 test("inside an app with sign-in off, there is no account section either", async ({ page }) => {
   await standInApp(page, "off");
   const sheet = await openPanel(page);

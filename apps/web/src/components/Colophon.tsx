@@ -545,6 +545,8 @@ export function Colophon({
   // The page that explains the pencil's pens stands in the panel's place
   // until Back; the panel is kept under it, so it comes back where it was.
   const [penGuide, setPenGuide] = useState(false);
+  // What the account section asks the panel to say about Hifth while an account is offered.
+  const [accountLede, setAccountLede] = useState<string | null>(null);
   const penGuideOpener = useRef<HTMLButtonElement>(null);
   const scrolledTo = useRef(0);
   const openPenGuide = () => {
@@ -1102,7 +1104,7 @@ export function Colophon({
             app whether sign-in is offered and draws nothing at all when it is
             not, so a browser and a build with sign-in off look as before. Above
             the report section, which its failure lines point the reader down to. */}
-        <Account sectionClass={styles.block} headingClass={styles.subhead} marks={marks} />
+        <Account sectionClass={styles.block} headingClass={styles.subhead} marks={marks} onLede={setAccountLede} />
 
         {/* Report a problem (launch item 18, docs/design/report-a-problem.md):
             the reader sees the whole report before their own mail app sends it. */}
@@ -1140,7 +1142,9 @@ export function Colophon({
 
         {!asPage && (
           <>
-        <p className={styles.lede}>{t.aboutLede}</p>
+        {/* "No account, no server" is said only where no account is offered:
+            while the account section is drawn, it hands over the line to say. */}
+        <p className={styles.lede}>{accountLede ?? t.aboutLede}</p>
         <p className={styles.caveat}>{t.aboutCaveat}</p>
 
         <section className={styles.block}>

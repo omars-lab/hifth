@@ -82,12 +82,19 @@ export function Account({
   sectionClass,
   headingClass,
   marks,
+  onLede,
 }: {
   ask?: Ask;
   sectionClass?: string | undefined;
   headingClass?: string | undefined;
   /** Where this device's marks come from and go back to; without it, no copy is offered. */
   marks?: CopyMarks | undefined;
+  /**
+   * The panel's line about Hifth says "No account, no server". While an account
+   * is offered that is not true, so the section hands the panel the line to say
+   * in its place, and null once sign-in is no longer offered.
+   */
+  onLede?: ((lede: string | null) => void) | undefined;
 }): JSX.Element | null {
   const [state, setState] = useState<AccountState | null>(null);
   const [kept, setKept] = useState(false);
@@ -101,6 +108,8 @@ export function Account({
   // The words come in their own small download (account-words.ts), fetched
   // only once the app says there is something to draw.
   const t = useAccountWords(state !== null && (state !== "off" || line !== null));
+  const lede = state !== null && state !== "off" && t !== null ? t.accountLede : null;
+  useEffect(() => onLede?.(lede), [lede, onLede]);
   const box = useRef<HTMLInputElement | null>(null);
   const devBox = useRef<HTMLInputElement | null>(null);
   const shown = useRef(true);

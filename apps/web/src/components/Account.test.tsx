@@ -414,3 +414,47 @@ describe("the copy of the reader's marks on hifth.app (sign-in step 21c)", () =>
     expect(whereACodeCouldStay()).not.toContain("made-up");
   });
 });
+
+/*
+ * The info panel has a line about Hifth itself that says "No account, no
+ * server". That stops being true the moment this section is drawn, so the
+ * section hands the panel a line to say in its place, from its own word pack
+ * (found 2026-12-22, docs/design/accounts-and-marks.md, question 10).
+ */
+describe("the panel's line about Hifth, while an account is offered", () => {
+  const signedIn = (more: Record<string, Reply | Reply[]>, then: Reply = { value: "signed-out" }) =>
+    app({ account: [{ value: "signed-in" }, then], "invite-kept": { value: "no" }, ...more });
+
+  it("hands the panel a line that does not say there is no account or server", async () => {
+    const said: (string | null)[] = [];
+    render(
+      <Account ask={app({ account: { value: "signed-out" }, "invite-kept": { value: "no" } }).ask} onLede={(l) => said.push(l)} />,
+    );
+    await button(AR.accountSignIn);
+    await waitFor(() => expect(said.at(-1)).toBe(AR.accountLede));
+    expect(AR.accountLede).not.toContain("لا حساب");
+    expect(AR.accountLede).not.toContain("خادم");
+    const EN = await loadAccountWords("en");
+    expect(EN.accountLede).not.toMatch(/no account|no server/i);
+  });
+
+  it("hands the panel nothing where sign-in is not offered", async () => {
+    const said: (string | null)[] = [];
+    const fake = app({ account: { value: "off" } });
+    render(<Account ask={fake.ask} onLede={(l) => said.push(l)} />);
+    await waitFor(() => expect(fake.names()).toContain("account"));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(said.filter((l) => l !== null)).toEqual([]);
+  });
+
+  it("takes the line back once the account is deleted and sign-in is no longer offered", async () => {
+    const said: (string | null)[] = [];
+    const fake = signedIn({ "delete-account": { value: "deleted-left" } }, { value: "off" });
+    render(<Account ask={fake.ask} onLede={(l) => said.push(l)} />);
+    await press(AR.accountDelete);
+    expect(said.at(-1)).toBe(AR.accountLede);
+    await press(AR.accountDeleteYes);
+    expect((await screen.findByRole("status")).textContent).toBe(AR.accountDeletedLeft);
+    await waitFor(() => expect(said.at(-1)).toBeNull());
+  });
+});
