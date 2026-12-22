@@ -1013,7 +1013,7 @@ export function Colophon({
           <Choice id="mistake-ask" title={t.mistakeAskTitle} note={t.mistakeAskNote} value={mistakeAsk} options={MISTAKE_ASKS} label={(c) => MISTAKE_ASK_NAME[c](t)} data="mistake-ask-choice" onPick={onMistakeAsk} />
         )}
         {/* How the record's month draws a day (front-page comment, 2026-11-12:
-            the calendar should be more appealing): three ways, kept while the
+            the calendar should be more appealing): four ways, kept while the
             owner tries them. */}
         {calendarLook && onCalendarLook && (
           <Choice id="calendar-look" title={t.calendarLookTitle} note={t.calendarLookNote} value={calendarLook} options={CALENDAR_LOOKS} label={(c) => CALENDAR_LOOK_NAME[c](t)} data="calendar-look-choice" onPick={onCalendarLook} />

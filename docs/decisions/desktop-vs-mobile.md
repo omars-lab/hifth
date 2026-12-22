@@ -2,7 +2,7 @@
 
 **This is a living document. Append to it; do not summarise it.**
 
-> **Read against the app on 2026-12-22: six rows below are out of date.** They are left as
+> **Read against the app on 2026-12-22: seven rows below are out of date.** They are left as
 > written, and the backlog row `desktop-vs-mobile-record-is-stale` is to bring them up to date.
 > The current account is the design page [The page and getting around](../design/the-page.md).
 >
@@ -13,6 +13,7 @@
 > - **Rows 18 to 20, how a turn looks and what turns it with a pointer:** the reader picks one of
 >   three looks (flat seam, curl, shadow) since 2026-09-26. With two pages open, a turn is a grab of
 >   the book's outer edge, and a drag across the middle of a page does not turn.
+> - **Row 22, the revision map's grid by page:** 21 squares across and about 29 down, not 25 by 25.
 > - **Row 26, the size buttons:** they work with two pages open, both pages together, since
 >   2026-09-01 (the spread-zoom record).
 > - **Row 27, a trackpad pinch:** it magnifies, since 2026-11-07. Ctrl with a mouse wheel still

@@ -8,6 +8,7 @@ import {
   readRecord,
   recordLook,
   revisionStoreSupported,
+  startRecord,
   takeRecord,
 } from "./revision-store.js";
 
@@ -109,6 +110,17 @@ describe("recordLook", () => {
 });
 
 describe("since — how the record proves it is young", () => {
+  it("starts its clock when the app opens, before any look and before anything reads it", async () => {
+    // What the app does at start. A week later the map is opened for the first
+    // time: the record must say it began on the day the app was opened, because
+    // "began today" is what a record the phone has just emptied says.
+    await startRecord(NOW);
+    const aWeekOn = NOW + 7 * 86_400_000;
+    const record = await readRecord(aWeekOn);
+    expect(record.events).toHaveLength(0);
+    expect(record.since).toBe(dayOf({ key: "", page: 0, at: NOW, tz: -new Date(NOW).getTimezoneOffset() }));
+  });
+
   it("knows its own age before a single look is recorded", async () => {
     // The whole defence against iOS's seven-day wipe. A record that has existed
     // for a month and holds nothing means the reader did not tap; one that has

@@ -161,9 +161,10 @@ button.mistake {
 }
 
 /*
- * Three looks for a day, chosen in the info panel (calendar-look.ts). Each says
+ * Four looks for a day, chosen in the info panel (calendar-look.ts). Each says
  * how much was opened that day from `data-level` (1 to 4, by verses) or `--fill`
- * (0 to 1), and keeps the mistake count as a number.
+ * (0 to 1). Shades, rings and cards keep the mistake count as a number; dots
+ * draws a red ring instead.
  */
 
 /* Shades: the more you opened, the deeper the teal. */

@@ -3740,7 +3740,9 @@
       "status": "open",
       "severity": "question",
       "owner": "user",
-      "note": "Should the record of what you have opened follow you to your other Apple device through your own iCloud? A copy there would bring it back if the phone's system clears it after a week unopened, but it is a log of when you read, and Apple can read it unless Advanced Data Protection is on. Recommended: yes, off until you turn it on, in an encrypted field. Names no goal (read 2026-12-21 against each goal page's own test): the launch page names no sync between a reader's own devices among what a first release needs (its only iCloud line is the backups), and the pitch is shown on one iPad, so no upload, review or demo waits on it. It waits on the owner's answer."
+      "note": "Should the record of what you have opened follow you to your other Apple device through your own iCloud? A copy there would bring it back if the phone's system clears it after a week unopened, but it is a log of when you read, and Apple can read it unless Advanced Data Protection is on. Recommended: yes, off until you turn it on, in an encrypted field. Names no goal (read 2026-12-21 against each goal page's own test): the launch page names no sync between a reader's own devices among what a first release needs (its only iCloud line is the backups), and the pitch is shown on one iPad, so no upload, review or demo waits on it. It waits on the owner's answer. 2026-12-22: on the waiting list as D15, with the question of a save file (row record-has-no-save-file).",
+      "feature": "revision-record",
+      "useCase": "see-what-i-have-not-opened-lately"
     },
     {
       "id": "icloud-sync-deletions",
@@ -6536,7 +6538,7 @@
       "owner": "user",
       "useCase": "see-what-i-have-not-opened-lately",
       "feature": "revision-record",
-      "note": "Owner, 2026-11-10: a calendar with numbers for each day (mistakes added, pages they fall on, pages and verses opened). Each look and mistake already keeps its day and the hizb boundaries are in our data, so the new part is the by-day layout and the mistake counts, beside today's picture. Built two ways, a month grid and a list of days; the owner picks and the other stays as a setting. What to build and how to test it: .claude/plans/open-work-2026-11.md, item 4. 2026-11-11: built both ways. The record sheet has Map, Month and Days along its top, remembered on the device; a day shows verses, pages and juz opened, mistakes by kind and the pages they fall on, and each mistake opens its verse. Tests: revision.test.ts (daysOf), revision-store.test.ts, e2e record-days.spec.ts; in the apps, the walk-app script record-days-walk.js. Waiting on the owner: use Month and Days and say which the sheet should favour, or that both should stay beside the map as they are. My suggestion is to leave all three as they are, since the map answers what has been neglected and the month answers what was done on a day. Not built: hizb per day."
+      "note": "Owner, 2026-11-10: a calendar with numbers for each day (mistakes added, pages they fall on, pages and verses opened). Each look and mistake already keeps its day and the hizb boundaries are in our data, so the new part is the by-day layout and the mistake counts, beside today's picture. Built two ways, a month grid and a list of days; the owner picks and the other stays as a setting. What to build and how to test it: .claude/plans/open-work-2026-11.md, item 4. 2026-11-11: built both ways. The record sheet has Map, Month and Days along its top, remembered on the device; a day shows verses, pages and juz opened, mistakes by kind and the pages they fall on, and each mistake opens its verse. Tests: revision.test.ts (daysOf), revision-store.test.ts, e2e record-days.spec.ts; in the apps, the walk-app script record-days-walk.js. Waiting on the owner: use Month and Days and say which the sheet should favour, or that both should stay beside the map as they are. My suggestion is to leave all three as they are, since the map answers what has been neglected and the month answers what was done on a day. Not built: hizb per day. 2026-12-22: on the waiting list as D14."
     },
     {
       "id": "label-commits-with-what-they-are-for",
@@ -7286,7 +7288,7 @@
       "severity": "question",
       "owner": "agent",
       "feature": "revision-record",
-      "note": "Owner, 2026-11-12 (page comment t_476e84): the month and day views should look more appealing. Look at how good habit and streak calendars draw a day's status, build two or three versions into the record sheet, the owner picks, the others stay as a setting. Built 2026-11-12 as three looks in the info panel (shades, the default; rings; cards), drawn in docs/design/calendar-look.md. A fourth look, dots, added 2026-11-13 from the owner's picture of the Mac's menu-bar calendar: one to three dots for how much was opened, a tick at two pages, a red ring for a day with mistakes, and a key under the month. Waiting on the owner's pick."
+      "note": "Owner, 2026-11-12 (page comment t_476e84): the month and day views should look more appealing. Look at how good habit and streak calendars draw a day's status, build two or three versions into the record sheet, the owner picks, the others stay as a setting. Built 2026-11-12 as three looks in the info panel (shades, the default; rings; cards), drawn in docs/design/calendar-look.md. A fourth look, dots, added 2026-11-13 from the owner's picture of the Mac's menu-bar calendar: one to three dots for how much was opened, a tick at two pages, a red ring for a day with mistakes, and a key under the month. Waiting on the owner's pick. 2026-12-22: the pick is in the decision index as calendar-day-look (open), its page is docs/design/calendar-look.html, and it is on the waiting list as D13."
     },
     {
       "id": "notify-function-on-d1",
@@ -8676,10 +8678,10 @@
         "file": "docs/design/feature-design-pages.md",
         "item": "⑥"
       },
-      "status": "open",
+      "status": "done",
       "severity": "question",
       "owner": "agent",
-      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, Where the data comes from, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑥ on that page. 2026-12-22: the page is written (docs/design/data-sources.md): three real pictures from a copy built like the store release, two tables of where each kind of data comes from and how it is checked, six gaps found and each given a backlog row, three records it links corrected with a dated line. This row stays open until the page answers on the design site.",
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, Where the data comes from, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑥ on that page. 2026-12-22: the page is written (docs/design/data-sources.md): three real pictures from a copy built like the store release, two tables of where each kind of data comes from and how it is checked, six gaps found and each given a backlog row, three records it links corrected with a dated line. Merged in pull request 723 and published the same day: the page and its pictures answer on the design site.",
       "useCase": "rebuild-the-hop-edges-from-the-dataset",
       "feature": "provenance"
     },
@@ -8692,7 +8694,9 @@
       "status": "open",
       "severity": "question",
       "owner": "agent",
-      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, The revision record, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑦ on that page."
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, The revision record, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ⑦ on that page. Written 2026-12-22: docs/design/record-of-what-you-opened.md, four real pictures of the panel from a copy built with the first store release's settings, holding a made-up record; what is written down and what is not; where it is kept and who can see it; what the colours mean; the checks; four gaps found and put on the backlog (rows record-has-no-forget-button, record-has-no-save-file, map-key-names-one-colour, record-panel-thin-tests); one fault fixed with tests (the start date was not written when the app opened); nine older records and three code comments corrected; the older note and the calendar-look note given pages. This row stays open until the page answers on the design site.",
+      "useCase": "see-what-i-have-not-opened-lately",
+      "feature": "revision-record"
     },
     {
       "id": "design-page-accounts",
@@ -8904,7 +8908,7 @@
       "owner": "agent",
       "useCase": "turn-the-page",
       "feature": "wayfinding",
-      "note": "Found 2026-12-22 while writing the design page for the page and getting around. The running record of how a computer differs from a phone (docs/decisions/desktop-vs-mobile.md) is out of date in six rows: where two pages begin (it says 740 tall), what an arrow key turns (it says one page), how a turn looks and what turns it with a pointer (three rows), the size buttons with two pages open (it says switched off), and a trackpad pinch (it says nothing happens). A dated box at its top now lists each with what the app does today; the rows are left as written. To close: rewrite each of the six rows against the app, with the test that holds it named in the row. Two older design notes (the computer layout, and turning a page) carry a dated box of the same kind and are not published as pages. Three smaller lines the same read found, left as they are, to fix with it: the record of the wheel and the size still names 740 tall as where two pages begin; the record of how a turn looks keeps an older section saying the options that lost are deleted, though they are a setting; the record of the page bar's magnifier says it names only the juz and the one page under the pointer, and today it also draws page marks and hizb cuts. Names no goal (read 2026-12-22). It is free to do."
+      "note": "Found 2026-12-22 while writing the design page for the page and getting around. The running record of how a computer differs from a phone (docs/decisions/desktop-vs-mobile.md) is out of date in seven rows (the seventh, row 22, the revision map's grid by page, was added to its dated box on 2026-12-22): where two pages begin (it says 740 tall), what an arrow key turns (it says one page), how a turn looks and what turns it with a pointer (three rows), the size buttons with two pages open (it says switched off), and a trackpad pinch (it says nothing happens). A dated box at its top now lists each with what the app does today; the rows are left as written. To close: rewrite each of the six rows against the app, with the test that holds it named in the row. Two older design notes (the computer layout, and turning a page) carry a dated box of the same kind and are not published as pages. Three smaller lines the same read found, left as they are, to fix with it: the record of the wheel and the size still names 740 tall as where two pages begin; the record of how a turn looks keeps an older section saying the options that lost are deleted, though they are a setting; the record of the page bar's magnifier says it names only the juz and the one page under the pointer, and today it also draws page marks and hizb cuts. Names no goal (read 2026-12-22). It is free to do."
     },
     {
       "id": "source-fingerprints-compared-by-nothing",
@@ -8983,6 +8987,72 @@
       "useCase": "rebuild-the-hop-edges-from-the-dataset",
       "feature": "provenance",
       "note": "Found 2026-12-22 while writing the design page on where the data comes from; the page links none of these for this reason. (1) docs/design/mark-registration.md opens by saying its remedy is not applied and nothing in the app changes; the fix is applied, 604 vowel-sign files ship and a check guards them. (2) docs/design/sub-word-marks.md and the older rows diacritic-shards-need-a-caller, skins-says-the-glyphs-are-anonymous and diacritic-ids-are-an-unversioned-wire-format still say the sign files do not ship; read each against the app and close or correct it. (3) docs/design/etl-pipeline.md counts 15 scripts and 23 checks (125 and 36 today), says the word-for-word twins file feeds the look-alike build (the build finds twins from the print's own words; a test holds the two equal), and gives the app's size limit as 150 KB (225 KB in the check). (4) The page-repair count is written three ways: 23 in the sources record, 33 in the copy script's header, and the script's own list. (5) Comments and headers in several checks and the sources record say CI for checks that have run on this laptop since 2026-09-27; some comments say tajweed is kept in the store build; the shipping data source's comment says four steps and runs five; two size comments are old. (6) Two fingerprints are written and never read (the word-grammar file's in the word-number map's file, and the digest of the word pages in the list of the print's words). (7) A by-hand look at page 62 of a printed mus'haf, to see which juz its heading names, was owed by the page-bar decision record and on no list; parked 2026-12-22 as item 34 of the manual-testing list. Do: a dated correction at the top of each note with what was decided left as written, the comments fixed, the three older rows closed or corrected. Names no goal (2026-12-22): no upload, no walk of the demo and nothing on the front page waits on it."
+    },
+    {
+      "id": "record-has-no-forget-button",
+      "source": {
+        "file": "docs/design/record-of-what-you-opened.md",
+        "item": "①"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "useCase": "see-what-i-have-not-opened-lately",
+      "feature": "revision-record",
+      "note": "Found 2026-12-22 while writing the design page for the record of what was opened. A reader cannot delete that record from the app. The code that forgets it exists (forgetRecord in apps/web/src/revision-store.ts) and only tests call it; a search of the app for every caller and for any general wipe found none, and the iPad and Mac apps clear web data only in a screenshot run. The owner's rule of 2026-11-12 is that the reader decides who sees their data and can take it back. Two notes said one button forgets this record (feature-usage.md, sharing-between-readers.md); both now say none does. The usage counts beside it do have a Forget the counts button. After the record is carried from the old web address to hifth.app, the old address keeps its own copy and nothing there forgets it either. hifth.app's privacy page promises no delete for this record, so no published promise is broken. Do: a button in the panel that says what it deletes, asks once and empties the record on that device; a line on the old address's card that a copy stays there until forgotten; a test for each. Names no goal (2026-12-22): no upload, no walk of the demo and nothing on the front page waits on it. It is the owner's own privacy rule, so it is the first of this page's findings to name to the owner."
+    },
+    {
+      "id": "record-has-no-save-file",
+      "source": {
+        "file": "docs/design/record-of-what-you-opened.md",
+        "item": "②"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "useCase": "see-what-i-have-not-opened-lately",
+      "feature": "revision-record",
+      "note": "Found 2026-12-22 while writing the design page for the record of what was opened. Every other private record follows the storage decision (docs/decisions/storage-model.md): kept on the device, with a file to save and load. The record of what was opened has no file and is not in that decision's table; the marks file leaves it out on purpose, by the privacy check. It is also the record a phone is most likely to empty (Safari is documented to clear a site's data after seven days without a visit; never observed here). The owner's choice: a save file of its own, the reader's own iCloud (already asked, row icloud-sync-revision-record), both, or write it down as an exception on purpose. Waiting-list row D15. Names no goal (2026-12-22): no upload, no walk of the demo and nothing on the front page waits on it."
+    },
+    {
+      "id": "map-key-names-one-colour",
+      "source": {
+        "file": "docs/design/record-of-what-you-opened.md",
+        "item": "③"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "useCase": "see-what-i-have-not-opened-lately",
+      "feature": "revision-record",
+      "note": "Found 2026-12-22 while writing the design page for the record of what was opened, from a picture of the map with a made-up record. The key under the map has an entry for Opened recently, drawn in the darkest colour. The three paler colours have no entry, and the days behind them (2, 7 and 30) are shown nowhere on screen; each square's spoken name does give its day count. One colour step is tested (two days ago, RevisionMap.test.tsx); 0, 1, 6, 7, 29 and 30 days are not. Whether 2, 7 and 30 are the right days is a different row (warmth-thresholds, waits on a hafiz). Do: a rough build of a key with all four steps and their days, looked at on a phone; tests at each edge. Names no goal (2026-12-22): no upload, no walk of the demo and nothing on the front page waits on it."
+    },
+    {
+      "id": "record-panel-thin-tests",
+      "source": {
+        "file": "docs/design/record-of-what-you-opened.md",
+        "item": "④"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "useCase": "see-what-i-have-not-opened-lately",
+      "feature": "revision-record",
+      "note": "Found 2026-12-22 while writing the design page for the record of what was opened. The Month and Days views have no unit test (no RevisionDays.test.tsx); browser tests hold them. No test reloads the app to prove the chosen view was saved: one reopens the panel in the same page load, another writes the saved key by hand. No test checks that the month's arrows stop at the record's first month and at this month. Every clock in the automated tests is on world time, so a look on another clock has not been run in a browser (the picture script for the design page does run one, three hours ahead, by eye only). Nothing in the iPad or Mac app's tests names the record. No test makes a write fail for lack of room. And Page, Hizb or Juz and the time range go back to Hizb and All time on a reload; nothing says whether that is on purpose. Do: those tests, and one line saying which choices are remembered on purpose. Names no goal (2026-12-22): no upload, no walk of the demo and nothing on the front page waits on it."
+    },
+    {
+      "id": "record-start-date-not-written-at-start",
+      "source": {
+        "file": "docs/design/record-of-what-you-opened.md",
+        "item": "⑤"
+      },
+      "status": "fixed",
+      "severity": "defect",
+      "owner": "agent",
+      "useCase": "see-what-i-have-not-opened-lately",
+      "feature": "revision-record",
+      "note": "Found and fixed 2026-12-22 while writing the design page for the record of what was opened. The date under the map (Active since) is there so a record the phone has emptied can be told from one the reader has not used. The store's own note, the older design note, the code map and the by-hand check all said the date is written when the app opens. Nothing opened the store at start: the date was written by the first tap or the first look at the map, so a reader who opened the app for a week and then opened the map was told the record began that day. Seen by running a built copy in a test browser on two made-up dates. The app now starts the record's clock a beat after it opens (startRecord in apps/web/src/revision-store.ts, called once from App.tsx). Tests, each seen failing first for want of the date: a browser test that opens the app on one day and the map three days later, and a unit test of the store. The live website gets the fix at its next upload (waiting-list row T9). Names no goal.",
+      "closedBy": "apps/web/e2e/revision.spec.ts"
     }
   ]
 }

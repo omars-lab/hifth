@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What does the app remember about what you opened?</title>
+<meta name="description" content="What does the app remember about what you opened, and who can see it?">
+<!-- Built by scripts/build-design-note.mjs from design/record-of-what-you-opened.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; --hafiz: #fff3c4; --flow: #4b5563; --marks: #b4690e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.8rem; }
+a { color: var(--link); }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.callout + .callout, p + .callout, table + .callout { margin-top: 14px; }
+details.callout > summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
+.callout.important, .callout.warning { background: var(--hafiz); border-left-color: var(--marks); }
+img { max-width: 100%; height: auto; }
+pre { overflow-x: auto; max-width: 100%; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+thead:not(:has(th:not(:empty))) { display: none; }
+tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 560px !important; height: auto; }
+.diagram svg .flowchart-link.edge-pattern-solid { stroke: var(--flow) !important; stroke-dasharray: 8 5 !important; animation: note-flow 0.9s linear infinite; }
+.diagram svg .flowchart-link.edge-thickness-thick { stroke: var(--marks) !important; stroke-width: 3.5px !important; }
+.diagram svg .flowchart-link.edge-pattern-dotted { stroke-dasharray: 2 6 !important; stroke-linecap: round; animation: none; }
+@keyframes note-flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .diagram svg .flowchart-link { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>What does the app remember about what you opened, and who can see it?</h1>
+<p><em>Written 2026-12-22. It is the seventh of the feature design pages the owner asked for on 2026-12-21 (<a href="feature-design-pages.html">the list</a>): pictures of the feature, what it does, what feeds it, a sample of the data, the checking it needs, and what is still open.</em></p>
+<p><em>This note is the record. Its page is <a href="record-of-what-you-opened.html">record-of-what-you-opened.html</a>, on the site at <a href="https://design.hifth.app/docs/design/record-of-what-you-opened.html">https://design.hifth.app/docs/design/record-of-what-you-opened.html</a>, rebuilt from this note by <code>scripts/build-design-note.mjs</code>. The pictures are taken by <code>scripts/shoot-revision-record.mjs</code> from a copy of the app built with the first App Store release&#39;s settings, in a test browser on a laptop. They are not pictures of a phone or an iPad. The record in them is made up.</em></p>
+<aside class="callout tip"><p class="callout-title">Short version</p>
+
+<p><strong>The app keeps a private record of what you opened.</strong> Each verse you pick, each passage you drag across and each mistake you mark is written down with its page and its time. Turning a page writes nothing.</p>
+<p><strong>One panel shows it three ways:</strong> a map of the whole mus&#39;haf coloured by how long ago each part was last opened, a calendar month, and a list of days.</p>
+<p><strong>It stays on the device.</strong> It is kept for 400 days in the browser&#39;s or the app&#39;s own storage. No account, no copy for us, no sync. One way out exists: a tick box on the card at the old web address, which hands it to hifth.app in the same browser.</p>
+<p><strong>It says &quot;opened&quot;, never &quot;revised&quot;.</strong> A tap proves you looked at a verse. It cannot prove you recited it.</p>
+<p><strong>What this page found:</strong> one fault, fixed the same day with two tests, and four gaps, each now on the backlog. The fault: the date under the map, &quot;Active since&quot;, was not written when the app opened, so a record nobody had looked at yet read the same as one the phone had just emptied. The largest gap: <strong>a reader cannot delete this record.</strong> The code to forget it exists and no button calls it.</p>
+</aside>
+
+
+<figure class="diagram"><svg id="note-diagram-0" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 480px;" viewBox="4 4 480 640" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#note-diagram-0{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#note-diagram-0 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#note-diagram-0 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#note-diagram-0 .error-icon{fill:#552222;}#note-diagram-0 .error-text{fill:#552222;stroke:#552222;}#note-diagram-0 .edge-thickness-normal{stroke-width:1px;}#note-diagram-0 .edge-thickness-thick{stroke-width:3.5px;}#note-diagram-0 .edge-pattern-solid{stroke-dasharray:0;}#note-diagram-0 .edge-thickness-invisible{stroke-width:0;fill:none;}#note-diagram-0 .edge-pattern-dashed{stroke-dasharray:3;}#note-diagram-0 .edge-pattern-dotted{stroke-dasharray:2;}#note-diagram-0 .marker{fill:#666;stroke:#666;}#note-diagram-0 .marker.cross{stroke:#666;}#note-diagram-0 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#note-diagram-0 p{margin:0;}#note-diagram-0 .label{font-family:ui-sans-serif,system-ui,sans-serif;color:#000000;}#note-diagram-0 .cluster-label text{fill:#333;}#note-diagram-0 .cluster-label span{color:#333;}#note-diagram-0 .cluster-label span p{background-color:transparent;}#note-diagram-0 .label text,#note-diagram-0 span{fill:#000000;color:#000000;}#note-diagram-0 .node rect,#note-diagram-0 .node circle,#note-diagram-0 .node ellipse,#note-diagram-0 .node polygon,#note-diagram-0 .node path{fill:#eee;stroke:#999;stroke-width:1px;}#note-diagram-0 .rough-node .label text,#note-diagram-0 .node .label text,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-anchor:middle;}#note-diagram-0 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#note-diagram-0 .rough-node .label,#note-diagram-0 .node .label,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-align:center;}#note-diagram-0 .node.clickable{cursor:pointer;}#note-diagram-0 .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}#note-diagram-0 .arrowheadPath{fill:#333333;}#note-diagram-0 .edgePaths .path{stroke:#666;stroke-width:1px;}#note-diagram-0 .flowchart-link{stroke:#666;fill:none;}#note-diagram-0 .edgeLabel{background-color:white;text-align:center;}#note-diagram-0 .edgeLabel p{background-color:white;}#note-diagram-0 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#note-diagram-0 .cluster rect{fill:hsl(0, 0%, 98.9%);stroke:#707070;stroke-width:1px;}#note-diagram-0 .cluster text{fill:#333;}#note-diagram-0 .cluster span{color:#333;}#note-diagram-0 .node .collapsed-indicator{fill:#707070;stroke:none;opacity:0.6;}#note-diagram-0 .node .collapsed-separator{stroke:#707070;stroke-width:0.7px;}#note-diagram-0 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#note-diagram-0 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#note-diagram-0 rect.text{fill:none;stroke-width:0;}#note-diagram-0 .icon-shape,#note-diagram-0 .image-shape{background-color:white;text-align:center;}#note-diagram-0 .icon-shape p,#note-diagram-0 .image-shape p{background-color:white;padding:2px;}#note-diagram-0 .icon-shape .label rect,#note-diagram-0 .image-shape .label rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.1em;}#note-diagram-0 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#note-diagram-0 .node .neo-node{stroke:#999;}#note-diagram-0 [data-look="neo"].node rect,#note-diagram-0 [data-look="neo"].cluster rect,#note-diagram-0 [data-look="neo"].node polygon{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].swimlane.cluster rect{filter:none;}#note-diagram-0 [data-look="neo"].node path{stroke:url(#note-diagram-0-gradient);stroke-width:1px;}#note-diagram-0 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#note-diagram-0 [data-look="neo"].node circle{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node circle .state-start{fill:#000000;}#note-diagram-0 [data-look="neo"].icon-shape .icon{fill:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}</style><g><marker id="note-diagram-0_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="note-diagram-0_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.2" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M244,180L244,216" id="note-diagram-0-L_act_look_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_act_look_0" data-points="W3sieCI6MjQ0LCJ5IjoxODB9LHsieCI6MjQ0LCJ5IjoyMjB9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M244,316L244,352" id="note-diagram-0-L_look_store_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_look_store_0" data-points="W3sieCI6MjQ0LCJ5IjozMTZ9LHsieCI6MjQ0LCJ5IjozNTZ9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M212,452L212,464.9Q212,472 204.9,472L125.0,472Q118,472 118,479.0L118,488" id="note-diagram-0-L_store_panel_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 120.6 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_store_panel_0" data-points="W3sieCI6MjEyLCJ5Ijo0NTJ9LHsieCI6MjEyLCJ5Ijo0NzJ9LHsieCI6MTE4LCJ5Ijo0NzJ9LHsieCI6MTE4LCJ5Ijo0OTJ9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M276,452L276,464.9Q276,472 283.0,472L362.9,472Q370,472 370,479.0L370,488" id="note-diagram-0-L_store_out_0" class="edge-thickness-normal edge-pattern-dotted edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_store_out_0" data-points="W3sieCI6Mjc2LCJ5Ijo0NTJ9LHsieCI6Mjc2LCJ5Ijo0NzJ9LHsieCI6MzcwLCJ5Ijo0NzJ9LHsieCI6MzcwLCJ5Ijo0OTJ9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"></g><g class="nodes"><g class="node default" id="note-diagram-0-flowchart-act-0" data-look="neo" transform="translate(244, 96)"><rect class="basic label-container" style="" x="-106" y="-84" width="212" height="168"></rect><g class="label" style="" transform="translate(-90, -72)"><rect></rect><foreignObject width="180" height="144"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>What you do on the page<br>pick a verse · drag across a passage<br>hold a verse · mark a mistake</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-look-1" data-look="neo" transform="translate(244, 268)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>One line in the record<br>the verse, its page, the time</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-store-2" data-look="neo" transform="translate(244, 404)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Kept on this device only<br>one row a day, for 400 days</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-panel-3" data-look="neo" transform="translate(118, 540)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>The panel: What you have opened<br>Map · Month · Days</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-out-4" data-look="neo" transform="translate(370, 564)"><rect class="basic label-container" style="" x="-106" y="-72" width="212" height="144"></rect><g class="label" style="" transform="translate(-90, -60)"><rect></rect><foreignObject width="180" height="120"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>One way out, only if you tick its box<br>the old web address hands it to hifth.app<br>in the same browser</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="note-diagram-0-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="note-diagram-0-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="note-diagram-0-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<h2>What do the words on this page mean?</h2>
+<ul>
+<li><strong>Verse (ayah):</strong> one numbered sentence of the Qur&#39;an. 2:255 is verse 255 of surah 2.</li>
+<li><strong>Mus&#39;haf:</strong> a printed copy of the Qur&#39;an. Here it means the Madinah print, which has 604 pages.</li>
+<li><strong>Juz and hizb:</strong> the 30 equal parts the Qur&#39;an is divided into for reading, and their 60 halves.</li>
+<li><strong>Hafiz:</strong> someone who has memorised the Qur&#39;an and keeps it by revising.</li>
+<li><strong>A look:</strong> our word, used only on this page, for one line in the record: one verse picked, one passage dragged across, or one mistake marked.</li>
+<li><strong>The panel:</strong> the sheet titled &quot;What you have opened&quot;. It opens from the page number at the top of the screen.</li>
+</ul>
+<h2>What changes for a hafiz?</h2>
+<aside class="callout important"><p class="callout-title">For a hafiz mid-revision</p>
+
+<p>Revision fails quietly: a part of the book goes weeks without being opened and nobody notices until it is recited badly. The map answers one question at a glance, &quot;which part have I left longest?&quot;, and a press on a pale square opens it. The month and the list of days answer a second one: &quot;what did I do on Tuesday, and where did I slip?&quot; Each mistake listed there opens its verse.</p>
+</aside>
+
+<h2>What does a reader see?</h2>
+<p><img src="record-of-what-you-opened/map.png" alt="The panel "What you have opened" in a test browser, on its Map view. Under the title is the line "A tap is evidence you opened an ayah, not that you revised it." Three rows of choices follow: Map, Month, Days; Page, Hizb, Juz; All time, This month, Last month. Below is a grid of 60 numbered squares running right to left. Squares 1 and 2 are darkest, 3 and 4 a little lighter, 5 to 12 lighter again, 59 and 60 palest, and the rest plain. Four squares carry a small red dot. Under the grid: "60 of 60 hizb available", a key with three entries, and "Active since Feb 8th, 2026"."></p>
+<p><em>The map by hizb, with a made-up record of six weeks. Darker means opened more recently. A red dot means a mistake was marked there. The square with the gold ring holds the page the reader is on. The key under the grid names only the darkest colour; that is open question ③. Below the record, the same panel also lists bookmarks, notes and jumps, which are other features.</em></p>
+<p><img src="record-of-what-you-opened/month.png" alt="The same panel on its Month view, showing March 2026 with arrows to earlier and later months. Days 8 to 20 are tinted in three strengths, day 13 is plain, and days after the 20th have dashed edges. Four days carry a small red number. Day 19 is ringed, and under the month it is spelled out: "Mar 19th, 2026 · 3 mistakes marked", "33 verses · 8 pages · Juz 1", a line counting the mistakes by kind and page, and three red-edged buttons, each naming a verse and what went wrong."></p>
+<p><em>The month. A deeper tint means more different verses were opened that day. A red number counts the mistakes marked that day. Days still to come have dashed edges and cannot be pressed. Pressing a day spells it out underneath, and each mistake there is a button that opens its verse.</em></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>The map by page</th>
+<th>The list of days</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><img src="record-of-what-you-opened/map-phone.png" alt="At a phone's width, the panel on its Map view with Page chosen: numbered squares for pages 1 to 132 are in view, eleven to a row, running right to left. Pages 2 to 21 are darkest, 22 to 41 lighter, later pages lighter again, and scattered pages are plain. Five squares carry a red dot and page 7 has a gold ring."></td>
+<td><img src="record-of-what-you-opened/days-phone.png" alt="At a phone's width, the panel on its Days view: a list with the newest day first. "Mar 20th, 2026 · 1 mistake marked", then "31 verses · 10 pages · Juz 1", then one red-edged button. Below it March 19th with three mistakes and three buttons, then "Mar 18th, 2026 · no mistake marked"."></td>
+</tr>
+</tbody></table></div>
+<p><em>At a phone&#39;s width, in a test browser. Left: the map by page, 604 squares, of which the first 132 are in view. Right: the list of days, each with its counts written out.</em></p>
+<h2>What gets written down, and what does not?</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What you do</th>
+<th>Written down?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Pick a verse (a tap or click, its number, or the keyboard)</td>
+<td>Yes: one look</td>
+</tr>
+<tr>
+<td>Drag across a passage</td>
+<td>Yes: one look for the whole passage, first verse to last</td>
+</tr>
+<tr>
+<td>Hold a verse</td>
+<td>Yes: one look</td>
+</tr>
+<tr>
+<td>Mark a mistake with the Mistake pen</td>
+<td>Yes: one look, flagged as a mistake, with its kind when you said it</td>
+</tr>
+<tr>
+<td>Tap the same verse again to put the selection out</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Arrive at a verse by a look-alike jump or a shared link</td>
+<td>No. The verse you jumped <em>from</em> was your choice; the one the app took you to was not</td>
+</tr>
+<tr>
+<td>Turn a page, stay on a page, zoom, listen</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Press a square on the map</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Clear a mistake&#39;s mark from the page later</td>
+<td>The mistake stays in the record: clearing says &quot;I have it now&quot;, not &quot;I never slipped&quot;</td>
+</tr>
+</tbody></table></div>
+<details class="callout note"><summary>Three things a reader might not expect</summary>
+
+<ul>
+<li><strong>One setting changes what a tap does.</strong> The app has three choices for what a tap on a verse does on a touch screen. With the first, a tap only hides or shows the bars, so it writes nothing; a hold still does. The default choice writes a look on a tap.</li>
+<li><strong>Nothing switches the record off.</strong> No setting stops it being written.</li>
+<li><strong>A tap with a tool other than Select or Highlight in hand writes nothing,</strong> except the Mistake pen, which writes a mistake.</li>
+</ul>
+</details>
+
+<h3>What does one day of the record look like?</h3>
+<aside class="callout warning"><p class="callout-title">These rows are written by hand to show the shape. They are not copied from anyone's record.</p>
+
+
+</aside>
+
+<pre><code class="language-json">{ &quot;day&quot;: &quot;2026-03-19&quot;,
+  &quot;events&quot;: [
+    { &quot;key&quot;: &quot;quran/hafs-kfqc/2:40&quot;, &quot;page&quot;: 7, &quot;at&quot;: 1773900000000, &quot;tz&quot;: 180 },
+    { &quot;key&quot;: &quot;quran/hafs-kfqc/2:58&quot;, &quot;endKey&quot;: &quot;quran/hafs-kfqc/2:61&quot;, &quot;page&quot;: 9, &quot;at&quot;: 1773900240000, &quot;tz&quot;: 180 },
+    { &quot;key&quot;: &quot;quran/hafs-kfqc/2:60&quot;, &quot;page&quot;: 9, &quot;at&quot;: 1773903600000, &quot;tz&quot;: 180, &quot;slip&quot;: true, &quot;what&quot;: &quot;sign&quot; }
+  ] }
+</code></pre>
+<p>Each look holds the verse, the page it was read on, the time to the millisecond, and how far the reader&#39;s clock was from world time at that moment. A passage holds its last verse too. A mistake holds a flag and, when the reader said it, its kind: a vowel sign, a letter, a tajweed rule, or going into another verse. A mistake with no kind is &quot;the whole word&quot;. One more row holds the day the record began.</p>
+<h2>Where is it kept, for how long, and who can see it?</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>What is true today</th>
+<th>Checked how</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Where</strong></td>
+<td>In the browser&#39;s own database on the device. In the iPad, iPhone and Mac apps, in the app&#39;s own web storage</td>
+<td>The code, and the test browser</td>
+</tr>
+<tr>
+<td><strong>How long</strong></td>
+<td>400 days. A day older than that is dropped, and the record&#39;s start date moves forward to match</td>
+<td>The code; three unit tests</td>
+</tr>
+<tr>
+<td><strong>Who sees it</strong></td>
+<td>Only the reader, on that device. It is not sent to us and we hold no copy</td>
+<td>A check at every commit lists the six files allowed to read the record and refuses any way out inside them</td>
+</tr>
+<tr>
+<td><strong>Signing in</strong></td>
+<td>Does not touch it. The copy of marks a signed-in reader may keep on hifth.app holds marks, notes and marked mistakes, not this record</td>
+<td>The code; the same check</td>
+</tr>
+<tr>
+<td><strong>Deleting the account</strong></td>
+<td>Does not touch it. It clears the sign-in and the invite code on the device</td>
+<td>The code, read; no test</td>
+</tr>
+<tr>
+<td><strong>Other devices</strong></td>
+<td>It does not sync. Each device has its own record</td>
+<td>The code</td>
+</tr>
+<tr>
+<td><strong>Saving to a file</strong></td>
+<td>Not possible. The marks file does not carry it</td>
+<td>The code</td>
+</tr>
+<tr>
+<td><strong>Deleting it</strong></td>
+<td><strong>Not possible from the app</strong> (open question ①). Clearing the browser&#39;s data for the site removes it. What deleting the iPad, iPhone or Mac app does to it was not checked</td>
+<td>A search of the app&#39;s code for every caller, and for any general wipe</td>
+</tr>
+</tbody></table></div>
+<details class="callout note"><summary>The one way out, and what happens after it</summary>
+
+<p>Hifth moved from an older web address to hifth.app. At the old address only, in a browser only, a card offers to carry the reader&#39;s marks across. The card has a second, unticked box: &quot;Also send what I have opened: which ayahs, when, and where I marked a mistake. It goes to hifth.app in this browser, and nowhere else.&quot; Only with that box ticked is the record read and handed to the new tab. It is a message between two tabs in the same browser, not an upload. A browser test holds this end to end.</p>
+<p>The new address checks every look, drops what does not fit the shape or is older than 400 days, and skips what it already has. The old address keeps its own copy, and keeps the date it sent. Nothing at either address lets the reader see that it went, or forget either copy (open question ①).</p>
+<p>The card never shows in the iPad, iPhone or Mac apps, so there the record has no way out at all.</p>
+</details>
+
+<details class="callout note"><summary>What can make the record vanish, and how the reader would know</summary>
+
+<p>Safari&#39;s makers say it deletes everything a website has stored by script, the kind of storage this record uses included, &quot;after seven days of Safari use without user interaction on the site&quot; (<a href="https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/">WebKit, 24 March 2020</a>, read 2026-12-22). The seven days are days Safari was used, not days on the calendar. The same page says a web app added to the home screen has a counter of its own, which its own use resets, and that they do not expect its data to be deleted. It does not speak of web pages shown inside an app, which is how the iPad, iPhone and Mac apps show Hifth; whether their storage can be cleared this way was not checked.</p>
+<p>We have not seen this happen to the record: the by-hand check for it has never been run. A record emptied that way does not shrink, it resets to nothing, which would read as &quot;you have opened nothing&quot;.</p>
+<p>The defence is the date under the map, &quot;Active since&quot;. A record that began a month ago and holds nothing means the reader did not tap. A record that began this morning and holds nothing means it was lost. No words in the panel explain this; the date is the only sign.</p>
+<p>Whether the iPad or Mac app&#39;s stored data rides along in a device backup was not checked.</p>
+</details>
+
+<h2>What do the colours mean?</h2>
+<p><strong>On the map,</strong> a square&#39;s colour says how many days ago that page, hizb or juz was last opened. It never says how often.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Last opened</th>
+<th>Colour</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Today or yesterday</td>
+<td>Darkest</td>
+</tr>
+<tr>
+<td>2 to 6 days ago</td>
+<td>Second</td>
+</tr>
+<tr>
+<td>7 to 29 days ago</td>
+<td>Third</td>
+</tr>
+<tr>
+<td>30 days ago or more</td>
+<td>Palest</td>
+</tr>
+<tr>
+<td>Never</td>
+<td>Plain paper</td>
+</tr>
+<tr>
+<td>Not in this copy of the app</td>
+<td>No fill, dashed edge (all 604 pages ship today, so this does not show)</td>
+</tr>
+</tbody></table></div>
+<p>The numbers 2, 7 and 30 were a first guess by the person who wrote the map. The code says so itself. They wait on a hafiz&#39;s judgement (see &quot;Already asked on other pages&quot;).</p>
+<p><strong>In the month,</strong> a day&#39;s tint says how many different verses were opened that day.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Different verses that day</th>
+<th>Step</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 to 4</td>
+<td>A few verses</td>
+</tr>
+<tr>
+<td>5 to 14</td>
+<td>About a page</td>
+</tr>
+<tr>
+<td>15 to 29</td>
+<td>Up to two pages</td>
+</tr>
+<tr>
+<td>30 or more</td>
+<td>More</td>
+</tr>
+</tbody></table></div>
+<p>The month can draw these steps in four looks, chosen in the info panel: shades (today&#39;s default), rings, cards and dots. Which should be the default is an open decision for the owner: <a href="calendar-look.html">How should the calendar show a day?</a></p>
+<details class="callout note"><summary>How a day is counted</summary>
+
+<ul>
+<li>A look belongs to the day it was on the reader&#39;s own clock when it happened. A look at 23:40 and one at 00:20 are two days. Travelling later does not move old looks.</li>
+<li>A passage dragged across is one look, however many verses it covers. It counts in every hizb and juz it crosses.</li>
+<li>The calendar is the Gregorian one. The week starts on Sunday in English and Saturday in Arabic.</li>
+<li>There is no streak, no goal and no percentage, on purpose: a count of days in a row rewards opening something every day over revising well.</li>
+<li>The panel remembers which of Map, Month and Days was last chosen. It does not remember Page, Hizb or Juz, or the time range; those go back to Hizb and All time when the app is reloaded.</li>
+</ul>
+</details>
+
+<h2>What checks hold it?</h2>
+<details class="callout note"><summary>By machine, at every commit or push</summary>
+
+<ul>
+<li><strong>What becomes a look.</strong> Tests through the real screen: a tap is recorded on the page it was read on; the tap that puts a selection out is not; a look-alike jump credits the verse jumped from and never the one arrived at; a passage reached by a shared link records nothing.</li>
+<li><strong>Days.</strong> A late-night session and the small hours after it are two days; the clock offset used is the one in force when the look happened.</li>
+<li><strong>The 400 days.</strong> A day is kept to the edge of the window and dropped after; the start date moves to match.</li>
+<li><strong>The start date.</strong> The record knows its age before any look is written, and from the day the app was first opened (new on 2026-12-22, see below).</li>
+<li><strong>In a browser.</strong> A tap is still on the map after a reload; a record wiped from the browser reads as a young record with a date, not as an empty one; a day&#39;s counts in the month and in the list; mistakes on two days counted by kind, each opening its verse; in Arabic the month&#39;s arrows sit the right way round.</li>
+<li><strong>Privacy.</strong> One check lists the only files allowed to read the record, forbids anything that reaches the network inside the record&#39;s own files, and names each way out. Today it names one.</li>
+<li><strong>The way out.</strong> The record goes only when its own box is ticked.</li>
+</ul>
+</details>
+
+<h2>What must a person check?</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Where it stands</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Two days of real revision on a phone:</strong> are both days in the record, on the right dates, and does a tap survive the app being swiped away at once?</td>
+<td><strong>Never run.</strong> On the by-hand list (item 5, four phone checks)</td>
+</tr>
+<tr>
+<td><strong>Leave the phone alone for eight days:</strong> is the record whole, or empty <em>and</em> dated today? Never empty with an old date</td>
+<td><strong>Never run.</strong> Part of the same check</td>
+</tr>
+<tr>
+<td><strong>Are 2, 7 and 30 days the right places for the map&#39;s colours to change?</strong></td>
+<td>Waits on a hafiz</td>
+</tr>
+<tr>
+<td><strong>The panel in the iPad app, both ways up</strong></td>
+<td>Recorded as walked on 2026-11-11, when the month and the list of days were built. Not walked again for this page</td>
+</tr>
+</tbody></table></div>
+<p>The first check&#39;s first step would have caught the fault this page found. It was never run.</p>
+<h3>What stands between today and shipping?</h3>
+<p>Nothing. The record is in the first App Store release as it is in the website; the two left-out features do not touch it. The gaps below are about what a reader can do with the record, not about whether it works.</p>
+<h2>Open questions, and what would answer each</h2>
+<h3>① A reader cannot delete the record of what they opened. Give the panel a button that forgets it · <strong>open</strong></h3>
+<p>The project&#39;s rule is that the reader decides who sees their data, and can take it back. Two older notes say a button forgets this record. None does: the code that forgets it exists and only tests call it. The neighbouring usage counts do have a &quot;Forget the counts&quot; button. After the record is carried from the old address, the old address still holds its copy too. What would answer it: a button in the panel that says what it deletes, asks once, and empties the record on that device; a line on the old address&#39;s card saying a copy stays there until forgotten; a test for each. Backlog row <code>record-has-no-forget-button</code>.</p>
+<h3>② The record cannot be saved to a file, and the phone can clear it. Should it be savable? · <strong>open</strong></h3>
+<p>Every other private record in the app follows one model: kept on the device, with a file the reader can save and load. This record is the exception, and the record of that model does not list it. Leaving it out of the marks file was deliberate: a log of when someone read is more private than their bookmarks. But it is also the record a phone is most likely to empty. What would answer it: the owner&#39;s choice between a save file of its own, the reader&#39;s own iCloud (already asked, see below), or writing down that it is an exception on purpose. Backlog row <code>record-has-no-save-file</code>.</p>
+<h3>③ The map&#39;s key explains one colour of four. Say what the paler colours mean · <strong>open</strong></h3>
+<p>The key under the map has an entry for &quot;Opened recently&quot;, drawn in the darkest colour. The three paler colours have no entry, and the numbers of days behind them are shown nowhere. A reader who uses a screen reader does hear each square&#39;s day count. Only one of the colour steps has a test: two days ago. What would answer it: a rough build of a key with all four steps and their days, looked at on a phone, and tests at each edge (0, 1, 2, 6, 7, 29, 30 days). Backlog row <code>map-key-names-one-colour</code>.</p>
+<h3>④ Some of what the panel does has no test. Add the missing ones · <strong>open</strong></h3>
+<p>The Month and Days views are held only by browser tests. No test reloads the app to prove the chosen view was saved. No test checks that the month&#39;s arrows stop at the record&#39;s first month and at this month. Every clock in the automated tests is on world time, so a look on another clock has never been run in a browser. Nothing in the iPad or Mac app&#39;s own tests names the record. And whether Page, Hizb or Juz and the time range <em>should</em> be remembered is not written down anywhere. What would answer it: those tests, and one line saying which choices are remembered on purpose. Backlog row <code>record-panel-thin-tests</code>.</p>
+<h3>⑤ The record&#39;s start date was not written when the app opened · <strong>fixed</strong></h3>
+<p>The code&#39;s own note, the older design note, the code map and the by-hand check all said the date is written when the app opens. It was written by the first tap or the first look at the map instead. So a reader who opened the app for a week and then opened the map was told the record began that day, the very line an emptied record shows. Found by running a built copy in a test browser on two made-up dates. The app now starts the record&#39;s clock a beat after it opens, with a browser test and a unit test, each seen failing first for want of the date. The live website gets the fix at its next upload. Backlog row <code>record-start-date-not-written-at-start</code>.</p>
+<h3>Corrected the day this page was written</h3>
+<ul>
+<li><a href="revision-record.html">The older note on this feature</a> has a dated box listing ten lines that are out of date. It is left as written below the box, because it is the record of how the early choices were made.</li>
+<li>The note on the calendar&#39;s looks said the panel opens from &quot;the book icon&quot;. It opens from the page number.</li>
+<li>Two notes said one button forgets this record: the note on the usage counts and the note on sharing between readers. Each now says none does yet.</li>
+<li>The decision on where a reader&#39;s records live said there is no account, and did not list this record. It has a dated box.</li>
+<li>The decision that put the offline shelf in this panel refused a dot on the map&#39;s squares, saying a third meaning on a square is one too many. Since 2026-09-26 a square carries a red dot for a mistake. It has a dated line.</li>
+<li>The record of how a computer differs from a phone gave the wrong grid for the map by page.</li>
+<li>The by-hand phone check said the app has no picture of the record yet.</li>
+<li>The code map&#39;s entry said the record never leaves the device and named two acts that write to it. There are six, and one way out.</li>
+<li>Three comments in the code said the calendar has three looks. It has four.</li>
+</ul>
+<h3>Already asked on other pages</h3>
+<ul>
+<li><strong>Are 2, 7 and 30 days the right steps for the map?</strong> Waits on a hafiz. <a href="revision-record.html">The older note</a>, item ①.</li>
+<li><strong>Which should the panel favour, the month or the list of days?</strong> Both are built, since 2026-11-11. Waits on the owner. <a href="revision-record.html">The older note</a>, item ⑤.</li>
+<li><strong>Which of the four calendar looks is the default?</strong> Waits on the owner. <a href="calendar-look.html">How should the calendar show a day?</a></li>
+<li><strong>Should the record follow a reader to their other Apple devices through their own iCloud?</strong> Waits on the owner. The note on iCloud sync asks it.</li>
+<li><strong>Where does a reader see who has their data, and take it back?</strong> The note on sharing between readers, item ⑮. It waits on the first way out to another person; question ① above covers the copies the reader&#39;s own browser holds.</li>
+</ul>
+<h2>What is this not settling?</h2>
+<ul>
+<li><strong>Whether a tap should count as revision.</strong> It does not, and the panel says so in its first line. A record of real recitation would need the app to listen, which it does not do.</li>
+<li><strong>Sharing the record with a teacher.</strong> Named once as a possible paid extra; nothing is built.</li>
+<li><strong>The bookmarks, notes and jumps lists and the offline shelf</strong> that sit in the same panel. They are other features with their own pages.</li>
+</ul>
+
+</main>
+</body>
+</html>

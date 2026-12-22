@@ -2,7 +2,7 @@
  * How the record's month draws each day (the owner, 2026-11-12, on the front
  * page: the calendar should be more appealing to look at). Today every day you
  * opened anything is the same flat colour, so a day of two verses and a day of
- * forty-five look alike. Three ways to show how much, built to be chosen by hand;
+ * forty-five look alike. Four ways to show how much, built to be chosen by hand;
  * the one the owner picks becomes the default and the others stay as this setting.
  *
  *   shades  the more you opened, the deeper the day's colour (the default until

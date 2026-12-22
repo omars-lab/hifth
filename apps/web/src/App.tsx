@@ -124,7 +124,7 @@ import {
   loadTajweedVocabulary,
 } from "./assets";
 import { applyFieldToDocument, fieldFromHash } from "./field";
-import { readRecord, recordLook, takeRecord } from "./revision-store";
+import { readRecord, recordLook, startRecord, takeRecord } from "./revision-store";
 import { countUse } from "./usage-store";
 import { useCountChange, useCountUse } from "./use-count";
 import { USE_PENS } from "./usage";
@@ -432,6 +432,14 @@ export function App(): JSX.Element {
   );
   // The book's key to its commentators' initials, so a note can say who they are.
   const [pitchKey, setPitchKey] = useState<ReadonlyMap<string, Commentator>>(() => new Map());
+  // The record of what was opened dates itself from the day the app was first
+  // opened on this device, not from the first tap or the first look at the map
+  // (the store's own note says why that date matters). A beat after start, so
+  // it never stands in front of the first page.
+  useEffect(() => {
+    const id = window.setTimeout(() => void startRecord(), 1_500);
+    return () => window.clearTimeout(id);
+  }, []);
   useEffect(() => {
     if (PITCH) void loadPitchKey().then(setPitchKey);
   }, []);

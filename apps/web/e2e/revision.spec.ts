@@ -78,6 +78,27 @@ test.describe("Hifth · the revision map", () => {
         expect(spill.slice(0, 5), `${scope}: squares bigger than their place`).toEqual([]);
       }
     });
+
+    test("the record is dated from the day the app was first opened, not from the first look at the map", async ({
+      page,
+    }) => {
+      // Day one: the app is opened, nothing is tapped and the map stays shut.
+      await page.clock.install({ time: new Date(2026, 2, 9, 10, 0, 0) });
+      await page.goto("/");
+      await expect(page.locator("svg[role='group']").first()).toBeVisible();
+      await expect.poll(() => startDay(page), { timeout: 15_000 }).toBe("2026-03-09");
+
+      // Three days on, the map is opened for the first time. A record that only
+      // began to count here would say it is new today, which is the same line a
+      // record the phone has just emptied would say: the two could not be told
+      // apart, and telling them apart is what the date is for.
+      await page.clock.setSystemTime(new Date(2026, 2, 12, 10, 0, 0));
+      await page.reload();
+      await expect(page.locator("svg[role='group']").first()).toBeVisible();
+      await page.getByRole("button", { name: /what you have opened$/ }).click();
+      const sheet = page.getByRole("dialog", { name: "What you have opened" });
+      await expect(sheet.getByText("Active since Mar 9th, 2026")).toBeVisible();
+    });
   });
 
   test("a tap on an ayah is still on the map after a reload", async ({ page }) => {
@@ -277,4 +298,37 @@ async function wipe(page: Page, context: BrowserContext): Promise<void> {
     origin: new URL(page.url()).origin,
     storageTypes: "indexeddb",
   });
+}
+
+/**
+ * The day the device's record says it began, or null while it has not said.
+ *
+ * Read without making anything: if the app has not made its stores yet, the
+ * creation this open would start is rolled back, as in `recorded` above.
+ */
+function startDay(page: Page): Promise<string | null> {
+  return page.evaluate(
+    () =>
+      new Promise<string | null>((resolve) => {
+        const req = indexedDB.open("hifth.revision.v1");
+        req.onupgradeneeded = () => req.transaction?.abort();
+        req.onerror = () => resolve(null);
+        req.onsuccess = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains("meta")) {
+            db.close();
+            return resolve(null);
+          }
+          const got = db.transaction("meta").objectStore("meta").get("since");
+          got.onerror = () => {
+            db.close();
+            resolve(null);
+          };
+          got.onsuccess = () => {
+            db.close();
+            resolve((got.result as { day: string } | undefined)?.day ?? null);
+          };
+        };
+      }),
+  );
 }
