@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-21. Running the command again writes over it.*
 
-206 open tasks: 14 now, 129 next, 63 later. 51 name a use case, 13 name only a part of the product, 142 are tied to nothing yet.
+207 open tasks: 14 now, 130 next, 63 later. 51 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
 
-155 of 206 open tasks name nobody they are for.
+156 of 207 open tasks name nobody they are for.
 
 ## Now
 
@@ -252,7 +252,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 
 - **layout-where-losing-options-go**: Most of the 47 groups of settings are options that lost a choice and were kept as a switch, by the owner's rule.
 
-### Tied to nothing yet (84)
+### Tied to nothing yet (85)
 
 - **does-a-real-fore-edge-stack-vary**: Curiosity, not a blocker — SS4.6 fixes it constant here regardless. But if the reference does vary it, that is a design it got wrong for a memoriser.
 - **check-perf-verdict-on-device**
@@ -337,6 +337,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **layout-tour-starts-by-itself**: On 2026-09-25 the owner chose that tips wait until asked for.
 - **layout-messages-in-app-or-device**: "Notices like a Mac's" can mean a card the app draws, or the device's own notifications, which need permission and suit reminders more than "Bookmark kept".
 - **hide-bars-while-reading**: The layout plan first set aside hiding the bars until the page is tapped.
+- **three-checks-needed-a-second-try-once**: Read 2026-12-21 from the push's list of second tries (make second-tries): three browser checks each failed their first try once in the last 20 runs.
 - **influence-catalog**: Owner, 2026-11-16: look at well-used open apps that run on a Mac, an iPhone and the web, keep what we learn as a catalog in docs, and add a skill for carrying…
 
 ## Later, waiting on something

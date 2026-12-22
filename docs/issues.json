@@ -3736,7 +3736,7 @@
       "status": "open",
       "severity": "question",
       "owner": "user",
-      "note": "Should the record of what you have opened follow you to your other Apple device through your own iCloud? A copy there would bring it back if the phone's system clears it after a week unopened, but it is a log of when you read, and Apple can read it unless Advanced Data Protection is on. Recommended: yes, off until you turn it on, in an encrypted field."
+      "note": "Should the record of what you have opened follow you to your other Apple device through your own iCloud? A copy there would bring it back if the phone's system clears it after a week unopened, but it is a log of when you read, and Apple can read it unless Advanced Data Protection is on. Recommended: yes, off until you turn it on, in an encrypted field. Names no goal (read 2026-12-21 against each goal page's own test): the launch page names no sync between a reader's own devices among what a first release needs (its only iCloud line is the backups), and the pitch is shown on one iPad, so no upload, review or demo waits on it. It waits on the owner's answer."
     },
     {
       "id": "icloud-sync-deletions",
@@ -3747,7 +3747,7 @@
       "status": "open",
       "severity": "question",
       "owner": "user",
-      "note": "When you delete a bookmark or note on one device, should it go from the other too? Today loading a file never deletes, so under sync a removed bookmark would come back. Recommended: a small removal mark kept for 400 days. The same answer decides what happens to a note edited on both devices while offline."
+      "note": "When you delete a bookmark or note on one device, should it go from the other too? Today loading a file never deletes, so under sync a removed bookmark would come back. Recommended: a small removal mark kept for 400 days. The same answer decides what happens to a note edited on both devices while offline. Names no goal (read 2026-12-21 against each goal page's own test): the launch page names no sync between a reader's own devices among what a first release needs (its only iCloud line is the backups), and the pitch is shown on one iPad, so no upload, review or demo waits on it. It waits on the owner's answer."
     },
     {
       "id": "icloud-sync-where-left-off",
@@ -3758,7 +3758,7 @@
       "status": "open",
       "severity": "question",
       "owner": "user",
-      "note": "When you open the Mac, should it offer the page where the iPad left off? Recommended: offer it one tap away, rather than jumping there or keeping each device's own."
+      "note": "When you open the Mac, should it offer the page where the iPad left off? Recommended: offer it one tap away, rather than jumping there or keeping each device's own. Names no goal (read 2026-12-21 against each goal page's own test): the launch page names no sync between a reader's own devices among what a first release needs (its only iCloud line is the backups), and the pitch is shown on one iPad, so no upload, review or demo waits on it. It waits on the owner's answer."
     },
     {
       "id": "icloud-sync-settings",
@@ -3769,7 +3769,7 @@
       "status": "open",
       "severity": "question",
       "owner": "user",
-      "note": "Which settings should follow you between iPad and Mac? Recommended: reading choices only (language, pens, tools, how the page turns); where the pens and rail sit and the sizes stay per device. The page has a first sort to check."
+      "note": "Which settings should follow you between iPad and Mac? Recommended: reading choices only (language, pens, tools, how the page turns); where the pens and rail sit and the sizes stay per device. The page has a first sort to check. Names no goal (read 2026-12-21 against each goal page's own test): the launch page names no sync between a reader's own devices among what a first release needs (its only iCloud line is the backups), and the pitch is shown on one iPad, so no upload, review or demo waits on it. It waits on the owner's answer."
     },
     {
       "id": "icloud-sync-road",
@@ -3780,7 +3780,7 @@
       "status": "open",
       "severity": "question",
       "owner": "user",
-      "note": "Should every record take the same road the usage counts take: Apple's ready-made sync loop, one copy per device per kind, carrying the same text the saved file uses? Recommended: yes. It keeps one road to build and a small database layout, and Apple's database mirror is already out for the iCloud space the usage counts use."
+      "note": "Should every record take the same road the usage counts take: Apple's ready-made sync loop, one copy per device per kind, carrying the same text the saved file uses? Recommended: yes. It keeps one road to build and a small database layout, and Apple's database mirror is already out for the iCloud space the usage counts use. Names no goal (read 2026-12-21 against each goal page's own test): the launch page names no sync between a reader's own devices among what a first release needs (its only iCloud line is the backups), and the pitch is shown on one iPad, so no upload, review or demo waits on it. It waits on the owner's answer."
     },
     {
       "id": "icloud-sync-build-unsigned",
@@ -3791,7 +3791,7 @@
       "status": "open",
       "severity": "question",
       "owner": "agent",
-      "note": "Build the parts that do not touch Apple, each with its test: the fold-in rules with removal marks, the record each device hands over, the two new bridge messages, a stand-in iCloud on the app side, the info-panel setting, and the privacy check's named exception. Can start now for the usage counts; the other records follow as questions ② to ⑤ are answered."
+      "note": "Build the parts that do not touch Apple, each with its test: the fold-in rules with removal marks, the record each device hands over, the two new bridge messages, a stand-in iCloud on the app side, the info-panel setting, and the privacy check's named exception. Can start now for the usage counts; the other records follow as questions ② to ⑤ are answered. Names no goal (read 2026-12-21 against each goal page's own test): the launch page names no sync between a reader's own devices among what a first release needs (its only iCloud line is the backups), and the pitch is shown on one iPad, so no upload, review or demo waits on it. It is free to build once sync becomes a goal."
     },
     {
       "id": "icloud-sync-try-signed",
@@ -3805,7 +3805,7 @@
       "blockedBy": [
         "the paid team signing the app (testflight-plan ③)"
       ],
-      "note": "Turn on iCloud for the iPad and Mac apps and try sync on the owner's own devices: make the app's iCloud container, add the iCloud and push-notice permissions, move the Mac app to the team's signature, then run against the test copy of the database."
+      "note": "Turn on iCloud for the iPad and Mac apps and try sync on the owner's own devices: make the app's iCloud container, add the iCloud and push-notice permissions, move the Mac app to the team's signature, then run against the test copy of the database. Names no goal (read 2026-12-21 against each goal page's own test): the launch page names no sync between a reader's own devices among what a first release needs (its only iCloud line is the backups), and the pitch is shown on one iPad, so no upload, review or demo waits on it. It waits on the paid-team signing."
     },
     {
       "id": "icloud-sync-publish-layout",
@@ -3819,7 +3819,7 @@
       "blockedBy": [
         "icloud-sync ⑦, sync working on the owner's own iPad and Mac"
       ],
-      "note": "Publish the database's layout in Apple's CloudKit console before the first TestFlight upload, because testers use the live database. A one-way step: published fields can be added to but never removed."
+      "note": "Publish the database's layout in Apple's CloudKit console before the first TestFlight upload, because testers use the live database. A one-way step: published fields can be added to but never removed. Names no goal (read 2026-12-21 against each goal page's own test): the launch page names no sync between a reader's own devices among what a first release needs (its only iCloud line is the backups), and the pitch is shown on one iPad, so no upload, review or demo waits on it. It waits on sync working on the owner's own devices, and it is a one-way step that is the owner's."
     },
     {
       "id": "sharing-b-own-icloud",
@@ -3918,7 +3918,7 @@
       "status": "open",
       "severity": "question",
       "owner": "user",
-      "note": "Say yes or no to your mistakes, notes and bookmarks following you between your own iPad and Mac through your own private iCloud; the build rides on the usage-count sync (usage-sync-own-icloud) once the apps are signed with the paid team."
+      "note": "Say yes or no to your mistakes, notes and bookmarks following you between your own iPad and Mac through your own private iCloud; the build rides on the usage-count sync (usage-sync-own-icloud) once the apps are signed with the paid team. Names no goal (read 2026-12-21 against each goal page's own test): the pitch page sets sharing between readers aside by name, and the launch page names no sharing among what a first release needs, so no upload or review waits on it. It waits on the owner's yes or no."
     },
     {
       "id": "sharing-consent",
@@ -3929,7 +3929,7 @@
       "status": "open",
       "severity": "question",
       "owner": "user",
-      "note": "Decide whether a student's mistakes may be sent to another person at all, and what the student sees before saying yes; a new decision record, since sharing between two people starts its own; feeds should-a-student-share-a-map-with-a-teacher."
+      "note": "Decide whether a student's mistakes may be sent to another person at all, and what the student sees before saying yes; a new decision record, since sharing between two people starts its own; feeds should-a-student-share-a-map-with-a-teacher. Names no goal (read 2026-12-21 against each goal page's own test): the pitch page sets sharing between readers aside by name, and the launch page names no sharing among what a first release needs, so no upload or review waits on it. It waits on the owner's decision."
     },
     {
       "id": "sharing-which-way",
@@ -3940,7 +3940,7 @@
       "status": "open",
       "severity": "question",
       "owner": "user",
-      "note": "Pick how mistakes first reach a teacher; recommended: the teacher's view fed by the saved file first, then the live locked link with no accounts, accounts only when a teacher needs all their students; choose from a rough build."
+      "note": "Pick how mistakes first reach a teacher; recommended: the teacher's view fed by the saved file first, then the live locked link with no accounts, accounts only when a teacher needs all their students; choose from a rough build. Names no goal (read 2026-12-21 against each goal page's own test): the pitch page sets sharing between readers aside by name, and the launch page names no sharing among what a first release needs, so no upload or review waits on it. It waits on the owner's pick, from a rough build."
     },
     {
       "id": "sharing-reading-times",
@@ -3962,7 +3962,7 @@
       "status": "open",
       "severity": "question",
       "owner": "user",
-      "note": "Decide whether a shared link stops working by itself after a while, and whether the teacher sees new mistakes live or on reopening."
+      "note": "Decide whether a shared link stops working by itself after a while, and whether the teacher sees new mistakes live or on reopening. Names no goal (read 2026-12-21 against each goal page's own test): the pitch page sets sharing between readers aside by name, and the launch page names no sharing among what a first release needs, so no upload or review waits on it. It waits on the owner's decision."
     },
     {
       "id": "sharing-store",
@@ -4006,7 +4006,7 @@
       "status": "open",
       "severity": "question",
       "owner": "agent",
-      "note": "Set up hifth.app/share on Cloudflare with its free database behind it: a small server at /share on the account that holds hifth.app, a placeholder page with no Qur'an text. What it shows waits on ③ and ⑫; nothing goes live before ②. The name is settled (2026-11-11): hifth.app, not hifth.bytesofpurpose.com."
+      "note": "Set up hifth.app/share on Cloudflare with its free database behind it: a small server at /share on the account that holds hifth.app, a placeholder page with no Qur'an text. What it shows waits on ③ and ⑫; nothing goes live before ②. The name is settled (2026-11-11): hifth.app, not hifth.bytesofpurpose.com. Names no goal (read 2026-12-21 against each goal page's own test): the pitch page sets sharing between readers aside by name, and the launch page names no sharing among what a first release needs, so no upload or review waits on it. It waits on the owner's answers to ② and ③ on the sharing page."
     },
     {
       "id": "hifth-app-domain",
@@ -4046,7 +4046,7 @@
       "blockedBy": [
         "sharing-which-way"
       ],
-      "note": "If accounts come: try Sign in with Apple and an email link inside the iPad and Mac apps on a throwaway test project; Google later through the system browser. The live locked link needs no sign-in. 2026-11-11: what is known about Sign in with Apple is written into ⑨ (where it lives, the server it needs, Apple's rules, the trial); still blocked on ③. 2026-11-15: the owner asked for proper sign-in, especially once testers use the app. This is the next thing for this stretch of work: two researchers and a checker are writing docs/design/sign-in.md (what sign-in would unlock first, Apple's sign-in in the apps and on the web, where accounts live, a second way in, and what testers need beyond the button). That page then asks the owner to choose, which may answer ③ too. Later on 2026-11-15: the page is written, docs/design/sign-in.md, and is ready for the owner to choose from. It merges both researchers' work and re-checks their sources, and it splits what is left into a first real sign-in on the owner's own iPad and being ready for testers. The owner's questions are its ① (what sign-in unlocks first), ② (where accounts live) and ③ (whether the copy on our server is locked so we cannot read it)."
+      "note": "If accounts come: try Sign in with Apple and an email link inside the iPad and Mac apps on a throwaway test project; Google later through the system browser. The live locked link needs no sign-in. 2026-11-11: what is known about Sign in with Apple is written into ⑨ (where it lives, the server it needs, Apple's rules, the trial); still blocked on ③. 2026-11-15: the owner asked for proper sign-in, especially once testers use the app. This is the next thing for this stretch of work: two researchers and a checker are writing docs/design/sign-in.md (what sign-in would unlock first, Apple's sign-in in the apps and on the web, where accounts live, a second way in, and what testers need beyond the button). That page then asks the owner to choose, which may answer ③ too. Later on 2026-11-15: the page is written, docs/design/sign-in.md, and is ready for the owner to choose from. It merges both researchers' work and re-checks their sources, and it splits what is left into a first real sign-in on the owner's own iPad and being ready for testers. The owner's questions are its ① (what sign-in unlocks first), ② (where accounts live) and ③ (whether the copy on our server is locked so we cannot read it). Names no goal (read 2026-12-21 against each goal page's own test): the pitch page sets sharing between readers aside by name, and the launch page names no sharing among what a first release needs, so no upload or review waits on it. Sign-in for a reader's own marks is counted by the launch's own sign-in rows; this row is about accounts for sharing, and waits on sharing-which-way."
     },
     {
       "id": "sign-in-first-unlock",
@@ -4325,7 +4325,7 @@
       "blockedBy": [
         "paid-features-which"
       ],
-      "note": "Whether sending a share is a paid extra and opening one always free waits on the list of what is paid."
+      "note": "Whether sending a share is a paid extra and opening one always free waits on the list of what is paid. Names no goal (read 2026-12-21 against each goal page's own test): the pitch page sets sharing between readers aside by name, and the launch page names no sharing among what a first release needs, so no upload or review waits on it. It waits on the list of what is paid (paid-features-which)."
     },
     {
       "id": "sharing-icloud-non-apple",
@@ -4339,7 +4339,7 @@
       "blockedBy": [
         "testflight-sign-with-paid-team"
       ],
-      "note": "Test whether a teacher with no Apple device can open an iCloud share, and whether Apple's web library works in Firefox; only worth doing if iCloud sharing is picked."
+      "note": "Test whether a teacher with no Apple device can open an iCloud share, and whether Apple's web library works in Firefox; only worth doing if iCloud sharing is picked. Names no goal (read 2026-12-21 against each goal page's own test): the pitch page sets sharing between readers aside by name, and the launch page names no sharing among what a first release needs, so no upload or review waits on it. It waits on the paid-team signing, and matters only if iCloud sharing is picked."
     },
     {
       "id": "sharing-who-has-my-data",
@@ -4350,7 +4350,7 @@
       "status": "open",
       "severity": "question",
       "owner": "agent",
-      "note": "The reader decides who sees their data (owner, 2026-11-12), so every way out needs one place listing who has what since when, with a way to stop each, and a plain word that a sent file cannot be called back. Build it rough in the info panel beside the first live way out."
+      "note": "The reader decides who sees their data (owner, 2026-11-12), so every way out needs one place listing who has what since when, with a way to stop each, and a plain word that a sent file cannot be called back. Build it rough in the info panel beside the first live way out. Names no goal (read 2026-12-21 against each goal page's own test): the pitch page sets sharing between readers aside by name, and the launch page names no sharing among what a first release needs, so no upload or review waits on it. The launch's sign-in rows (launch-sign-in, launch-account-deletion) count the account section and deleting the copy kept for a signed-in reader; this row is for the first way out to another person, and waits on that being built."
     },
     {
       "id": "sharing-teacher-view",
@@ -4361,7 +4361,7 @@
       "status": "open",
       "severity": "question",
       "owner": "agent",
-      "note": "Build the teacher's view two rough ways, mistakes on the real page and as a list, open both on an iPad, and keep the loser as a setting."
+      "note": "Build the teacher's view two rough ways, mistakes on the real page and as a list, open both on an iPad, and keep the loser as a setting. Names no goal (read 2026-12-21 against each goal page's own test): the pitch page sets sharing between readers aside by name, and the launch page names no sharing among what a first release needs, so no upload or review waits on it. It is free to build once sharing becomes a goal."
     },
     {
       "id": "note-left-open-stays-empty",
@@ -6295,7 +6295,7 @@
       "severity": "defect",
       "owner": "agent",
       "useCase": "mark-a-mistake-in-full-screen",
-      "note": "Found 2026-12-21 from a browser test that passed only on a second try (full-screen-tools.spec.ts, 1 failure in 15 runs with no retry; a probe that moved the pointer at once failed 13 of 60). With the tools set to hide at the window's edge in full screen, they came back only on a pointer move seen after full screen was set up. A pointer already resting at that side sent none, so the tools stayed away until the hand moved again. The app now remembers where the pointer last was (apps/web/src/full-screen-tools.ts) and the hidden tools look there as full screen begins (components/PenHomes.tsx). Tests: a browser test that rests the pointer at the edge and then enters full screen, seen failing first; 60 runs of 60 with no second try. The other test that needed a second try in the same push (desktop.spec.ts, the look-alike chips with no desk either side) passed 15 of 15 alone and is left to the second-tries count.",
+      "note": "Found 2026-12-21 from a browser test that passed only on a second try (full-screen-tools.spec.ts, 1 failure in 15 runs with no retry; a probe that moved the pointer at once failed 13 of 60). With the tools set to hide at the window's edge in full screen, they came back only on a pointer move seen after full screen was set up. A pointer already resting at that side sent none, so the tools stayed away until the hand moved again. The app now remembers where the pointer last was (apps/web/src/full-screen-tools.ts) and the hidden tools look there as full screen begins (components/PenHomes.tsx). Tests: a browser test that rests the pointer at the edge and then enters full screen, seen failing first. The probe that failed 13 of 60 before the fix failed 0 of 60 after. Both tests: 60 of 60 on the laptop's Chrome, 20 of 20 in Firefox, no second try. It serves the launch page's unsteady-tests measure and names no goal, since it would not stop an upload or a review. The three other tests that once needed a second try are the row three-checks-needed-a-second-try-once.",
       "closedBy": "apps/web/e2e/full-screen-tools.spec.ts"
     },
     {
@@ -6861,7 +6861,7 @@
       "status": "open",
       "severity": "risk",
       "owner": "agent",
-      "note": "make issues NOGOAL=1 lists the open rows that name no goal (141 on 2026-12-02). A ranked list across the goals cannot see them. Do, twenty or so a pass beside the pass's main task: tag each row for its goal, or leave it untagged with a note saying what it waits on. Named no goal on purpose: it is upkeep for the ranked list that serves all three goals, and tagging it would count it as a fault on each goal's path. 2026-12-21, first slice: the ten sign-in rows (the marks-copy table among them) tagged for the launch, since the launch page's Accounts line already owns that work, and the iPhone walk of the pitch tagged for the pitch. 149 rows named no goal before, 138 after. Next slice: the five older TestFlight rows and the device list, read against the release command first, because some may be finished or replaced. 2026-12-21, second slice: the older TestFlight, iPhone, Mac-shell and licence-question rows were read against the release command and the launch page's own test (would the row stop an upload or a review, and does a newer row already count it). One was already built and is closed with a test (testflight-archive-builds), one is answered by what is built (universal-links-need-paid-team), one is tagged for the launch (testflight-upload-step: nothing else counts building the upload). Ten more stay untagged, each now with a line saying why and what it waits on. A first pass tagged all ten and took the launch count from 38 to 47 with rows that block nothing; a review caught it before the merge. 135 open rows named no goal before, 132 after. Next slice: the sharing, iCloud and app-layout pages (10, 8 and 10 rows), by the same two questions."
+      "note": "make issues NOGOAL=1 lists the open rows that name no goal (141 on 2026-12-02). A ranked list across the goals cannot see them. Do, twenty or so a pass beside the pass's main task: tag each row for its goal, or leave it untagged with a note saying what it waits on. Named no goal on purpose: it is upkeep for the ranked list that serves all three goals, and tagging it would count it as a fault on each goal's path. 2026-12-21, first slice: the ten sign-in rows (the marks-copy table among them) tagged for the launch, since the launch page's Accounts line already owns that work, and the iPhone walk of the pitch tagged for the pitch. 149 rows named no goal before, 138 after. Next slice: the five older TestFlight rows and the device list, read against the release command first, because some may be finished or replaced. 2026-12-21, second slice: the older TestFlight, iPhone, Mac-shell and licence-question rows were read against the release command and the launch page's own test (would the row stop an upload or a review, and does a newer row already count it). One was already built and is closed with a test (testflight-archive-builds), one is answered by what is built (universal-links-need-paid-team), one is tagged for the launch (testflight-upload-step: nothing else counts building the upload). Ten more stay untagged, each now with a line saying why and what it waits on. A first pass tagged all ten and took the launch count from 38 to 47 with rows that block nothing; a review caught it before the merge. 135 open rows named no goal before, 132 after. 2026-12-21, third slice: the sharing, iCloud-sync and app-layout pages (10, 8 and 10 rows) were read by the same two questions. None is tagged: the pitch page sets sharing aside by name, the launch page names no sharing or sync between devices among what a first release needs, and the new layout is behind a switch that is off. Each of the 28 rows now says so, and what it waits on. So the count of rows with no goal does not fall for an honest reading: most of what is left is work for after the three goals, which the roadmap already shows. What this row is done when: every page has been read once. Pages left, most rows first: the mark places (10), the first plan (8), the iPhone app (7), the marks inside a word (5), then the smaller ones."
     },
     {
       "id": "older-plans-folded-into-goals",
@@ -8294,7 +8294,7 @@
       "status": "open",
       "severity": "question",
       "owner": "agent",
-      "note": "Owner, 2026-11-16 (page comment t_13550d): all 604 pages are always there, so why print the count. Plan: draw the line only when pages are missing, and keep it as what a screen reader hears for the slider. Test first: no line with every page present, the line with one page missing."
+      "note": "Owner, 2026-11-16 (page comment t_13550d): all 604 pages are always there, so why print the count. Plan: draw the line only when pages are missing, and keep it as what a screen reader hears for the slider. Test first: no line with every page present, the line with one page missing. Names no goal (read 2026-12-21 against each goal page's own test): the new layout is built behind a switch that is off and the app keeps today's layout, so no upload, review or demo waits on it. It is free to build."
     },
     {
       "id": "layout-bottom-bar-moving-and-viewing",
@@ -8306,7 +8306,7 @@
       "severity": "question",
       "owner": "agent",
       "useCase": "move-across-the-whole-mushaf",
-      "note": "Owner, 2026-11-16 (page comments t_3b503f and t_f9e931): Go to, the size buttons and one page or two belong on the page bar at the bottom, and its turn buttons should look like the keyboard keys drawn in the top bar. Those two keys are pictures, not buttons. Plan: a rough build behind one switch, \"The new layout\"; the slider itself does not change. Tried on the iPad and a laptop, in Chrome and Firefox, before anything is chosen. Built 2026-11-16 behind the info panel's switch \"The new layout\" (e2e/new-layout.spec.ts); waiting on the owner to try it on the iPad."
+      "note": "Owner, 2026-11-16 (page comments t_3b503f and t_f9e931): Go to, the size buttons and one page or two belong on the page bar at the bottom, and its turn buttons should look like the keyboard keys drawn in the top bar. Those two keys are pictures, not buttons. Plan: a rough build behind one switch, \"The new layout\"; the slider itself does not change. Tried on the iPad and a laptop, in Chrome and Firefox, before anything is chosen. Built 2026-11-16 behind the info panel's switch \"The new layout\" (e2e/new-layout.spec.ts); waiting on the owner to try it on the iPad. Names no goal (read 2026-12-21 against each goal page's own test): the new layout is built behind a switch that is off and the app keeps today's layout, so no upload, review or demo waits on it. It waits on the owner trying it on the iPad, which the launch page already lists among the owner's steps."
     },
     {
       "id": "pagebar-fisheye-marker-flees",
@@ -8329,7 +8329,7 @@
       "status": "open",
       "severity": "question",
       "owner": "agent",
-      "note": "Follows the bottom-bar row: once the top bar is emptied, the pens fit in it and the page gains a row of height on a computer and an iPad. Built under the same switch. To check by hand: the pens are still easy to hit with the pencil."
+      "note": "Follows the bottom-bar row: once the top bar is emptied, the pens fit in it and the page gains a row of height on a computer and an iPad. Built under the same switch. To check by hand: the pens are still easy to hit with the pencil. Names no goal (read 2026-12-21 against each goal page's own test): the new layout is built behind a switch that is off and the app keeps today's layout, so no upload, review or demo waits on it. It waits on the owner trying it on the iPad, with the row before it."
     },
     {
       "id": "layout-settings-sorted-by-subject",
@@ -8342,7 +8342,7 @@
       "owner": "agent",
       "useCase": "have-it-my-way-and-keep-it",
       "feature": "settings",
-      "note": "Owner, 2026-11-16 (page comment t_1fe0f7): one settings button like the phone's own Settings, for which mus'haf, tajweed on or off, language and the rest. Measured that day: the info panel holds 47 groups of settings and 118 controls and is about eleven screens tall. Plan: one list sorted by subject with those three first, built on the settings page that already exists (the row app-pages-settings-and-developer), with one way in instead of three. A test counts that no setting was lost."
+      "note": "Owner, 2026-11-16 (page comment t_1fe0f7): one settings button like the phone's own Settings, for which mus'haf, tajweed on or off, language and the rest. Measured that day: the info panel holds 47 groups of settings and 118 controls and is about eleven screens tall. Plan: one list sorted by subject with those three first, built on the settings page that already exists (the row app-pages-settings-and-developer), with one way in instead of three. A test counts that no setting was lost. Names no goal (read 2026-12-21 against each goal page's own test): the new layout is built behind a switch that is off and the app keeps today's layout, so no upload, review or demo waits on it. It is free to build, and leans on the owner's pick in layout-where-losing-options-go."
     },
     {
       "id": "layout-messages-not-a-help-row",
@@ -8353,7 +8353,7 @@
       "status": "open",
       "severity": "question",
       "owner": "agent",
-      "note": "Owner, 2026-11-16 (page comment t_21e97a): is the row above the page bar adding value, and could its lines be notices like a Mac's. Plan: the row shows only while there is a way back after a jump; on a phone the pen switch and Full screen stay; what the app has to say becomes a short message that leaves by itself. First step is a list of every line the app prints, each marked as a message, a first-use tip, or dropped."
+      "note": "Owner, 2026-11-16 (page comment t_21e97a): is the row above the page bar adding value, and could its lines be notices like a Mac's. Plan: the row shows only while there is a way back after a jump; on a phone the pen switch and Full screen stay; what the app has to say becomes a short message that leaves by itself. First step is a list of every line the app prints, each marked as a message, a first-use tip, or dropped. Names no goal (read 2026-12-21 against each goal page's own test): the new layout is built behind a switch that is off and the app keeps today's layout, so no upload, review or demo waits on it. It is free to build, and leans on the owner's pick in layout-messages-in-app-or-device."
     },
     {
       "id": "layout-tour-with-a-link-per-step",
@@ -8364,7 +8364,7 @@
       "status": "open",
       "severity": "question",
       "owner": "agent",
-      "note": "Owner, 2026-11-16 (page comment t_a03692): a guided tour of the menus and pens that can be turned off, each step reachable by one of the app's links. Plan: two shapes built rough, a spotlight in order and a checklist in any order, over the real page; each step gets a web link and an app link, which adds a kind of link to the list kept in step in four places. Built after the controls have stopped moving."
+      "note": "Owner, 2026-11-16 (page comment t_a03692): a guided tour of the menus and pens that can be turned off, each step reachable by one of the app's links. Plan: two shapes built rough, a spotlight in order and a checklist in any order, over the real page; each step gets a web link and an app link, which adds a kind of link to the list kept in step in four places. Built after the controls have stopped moving. Names no goal (read 2026-12-21 against each goal page's own test): the new layout is built behind a switch that is off and the app keeps today's layout, so no upload, review or demo waits on it. It is free to build, and leans on the owner's pick in layout-tour-starts-by-itself."
     },
     {
       "id": "layout-where-losing-options-go",
@@ -8376,7 +8376,7 @@
       "severity": "question",
       "owner": "user",
       "feature": "settings",
-      "note": "Most of the 47 groups of settings are options that lost a choice and were kept as a switch, by the owner's rule. A short settings list needs a place for them. Three choices are set out on the page; folded under each subject is assumed until the owner picks."
+      "note": "Most of the 47 groups of settings are options that lost a choice and were kept as a switch, by the owner's rule. A short settings list needs a place for them. Three choices are set out on the page; folded under each subject is assumed until the owner picks. Names no goal (read 2026-12-21 against each goal page's own test): the new layout is built behind a switch that is off and the app keeps today's layout, so no upload, review or demo waits on it. It waits on the owner's pick."
     },
     {
       "id": "layout-tour-starts-by-itself",
@@ -8387,7 +8387,7 @@
       "status": "open",
       "severity": "question",
       "owner": "user",
-      "note": "On 2026-09-25 the owner chose that tips wait until asked for. A tour that starts by itself reverses that. Three choices are set out on the page; offered once and not started is assumed until the owner picks."
+      "note": "On 2026-09-25 the owner chose that tips wait until asked for. A tour that starts by itself reverses that. Three choices are set out on the page; offered once and not started is assumed until the owner picks. Names no goal (read 2026-12-21 against each goal page's own test): the new layout is built behind a switch that is off and the app keeps today's layout, so no upload, review or demo waits on it. It waits on the owner's pick."
     },
     {
       "id": "layout-messages-in-app-or-device",
@@ -8398,7 +8398,7 @@
       "status": "open",
       "severity": "question",
       "owner": "user",
-      "note": "\"Notices like a Mac's\" can mean a card the app draws, or the device's own notifications, which need permission and suit reminders more than \"Bookmark kept\". Drawn inside the app is assumed until the owner picks."
+      "note": "\"Notices like a Mac's\" can mean a card the app draws, or the device's own notifications, which need permission and suit reminders more than \"Bookmark kept\". Drawn inside the app is assumed until the owner picks. Names no goal (read 2026-12-21 against each goal page's own test): the new layout is built behind a switch that is off and the app keeps today's layout, so no upload, review or demo waits on it. It waits on the owner's pick."
     },
     {
       "id": "front-page-comments-of-nov-12",
@@ -8423,7 +8423,18 @@
       "status": "open",
       "severity": "question",
       "owner": "agent",
-      "note": "The layout plan first set aside hiding the bars until the page is tapped. The research on other open apps (docs/research/influences/catalog.md, findings 1, 2, 8 and 10) found it in four reading apps, three of them by both researchers, so it is now a rough build to try: bars hide while reading, stay while a pen is in hand, behind a switch. Answered by trying it on an iPad and a phone."
+      "note": "The layout plan first set aside hiding the bars until the page is tapped. The research on other open apps (docs/research/influences/catalog.md, findings 1, 2, 8 and 10) found it in four reading apps, three of them by both researchers, so it is now a rough build to try: bars hide while reading, stay while a pen is in hand, behind a switch. Answered by trying it on an iPad and a phone. Names no goal (read 2026-12-21 against each goal page's own test): the new layout is built behind a switch that is off and the app keeps today's layout, so no upload, review or demo waits on it. It is a rough build to try, free to build."
+    },
+    {
+      "id": "three-checks-needed-a-second-try-once",
+      "source": {
+        "file": "docs/design/app-layout.md",
+        "item": "⑬"
+      },
+      "status": "suspected",
+      "severity": "defect",
+      "owner": "agent",
+      "note": "Read 2026-12-21 from the push's list of second tries (make second-tries): three browser checks each failed their first try once in the last 20 runs. The laptop's look-alike chips with no desk either side of the book (desktop.spec.ts; the bottom row's chips never showed in ten seconds), the Android ribbon on page 549 (bookmarks.spec.ts) and, in the private pitch build, a tap on an initial inside a bracket on a phone (pitch.spec.ts). Run alone with no second try, eight at once, none failed: 60 of 60, 40 of 40 and 20 of 20. A fourth test on that list did hide a real fault (edge-tools-miss-a-resting-pointer), so these are not waved off. Next: when one needs a second try again, keep that run's picture and error before anything else runs. It serves the launch page's unsteady-tests measure and names no goal, since it would not stop an upload or a review."
     },
     {
       "id": "hifth-app-csp-for-the-app",

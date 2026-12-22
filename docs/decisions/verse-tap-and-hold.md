@@ -146,6 +146,11 @@ The app now remembers where the pointer last was, and the hidden tools look ther
 begins.
 
 **Proof:** a browser test rests the pointer at the edge, then enters full screen, and expects the
-tools. It was seen failing first. With the older test beside it, 60 runs of 60 passed with no
-second try.
+tools. It was seen failing first. A run that moves the pointer the instant full screen begins
+failed 13 of 60 before the fix and 0 of 60 after. Both tests passed 60 of 60 on the laptop's
+Chrome and 20 of 20 in Firefox, with no second try.
+
+**Accepted as it is:** the remembered place never grows old. A pointer moved to that side long
+before full screen began still counts as resting there. Inside full screen the tools already
+treated the last place the pointer was the same way.
 
