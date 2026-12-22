@@ -96,6 +96,23 @@ nonisolated enum Route {
         rawRoute(url).flatMap(hash(from:))
     }
 
+    /// The keys in a link that carry the look-alike verses the reader hopped
+    /// through this sitting (the web app writes them; docs/query-params.md).
+    static let hopKeys: Set<String> = ["via", "trail"]
+
+    /// The same place and the same way of showing it, without the hops of
+    /// this sitting: `#/hafs-kfqc/2:123?via=2:48&open=lookalikes` gives
+    /// `#/hafs-kfqc/2:123?open=lookalikes`. For an answer to another app that
+    /// asked where the reader is: the reader was not asked, so the path they
+    /// followed stays here. It leaves only by a button that says so.
+    static func withoutHops(_ hash: String) -> String {
+        guard let mark = hash.firstIndex(of: "?") else { return hash }
+        let kept = hash[hash.index(after: mark)...]
+            .split(separator: "&", omittingEmptySubsequences: true)
+            .filter { !hopKeys.contains(String($0.prefix { $0 != "=" })) }
+        return kept.isEmpty ? String(hash[..<mark]) : hash[..<mark] + "?" + kept.joined(separator: "&")
+    }
+
     /// The hash a plain link hands the web app for a place the app cannot
     /// find. The web app cannot read it either, so it shows its one line saying
     /// the link goes nowhere. A fixed address, so nothing the link said reaches

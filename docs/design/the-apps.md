@@ -163,7 +163,7 @@ What leaves the app, and when:
 | --- | --- | --- |
 | One read of the launch file, each time a store build opens | hifth.app | nothing about the reader or the device |
 | A link the reader shares | wherever the reader sends it | the place on the page, and the look-alike verses hopped through this sitting, if any |
-| An answer to another app that asked where Hifth is | that app | the place, its website address, and the look-alike verses hopped through this sitting, if any |
+| An answer to another app that asked where Hifth is | that app | the place and its website address. Not the look-alike verses hopped through this sitting (since 2026-12-22) |
 | A problem report | the reader's own mail app, and only if they press send | [what the report holds](report-a-problem.md) |
 | Sign-in and the copy of marks | hifth.app | [the accounts page](accounts-and-marks.md). Switched off |
 
@@ -268,7 +268,7 @@ Backlog row `older-app-records-are-stale`. It serves no goal, and waits.
 - **A backlog row asked for recitation to be heard with the silent switch on.** That was built on 2026-11-16, and its test passed today. The row is closed; the check on a real device stays on the by-hand list.
 - **The code map called the apps "the Mac and iPad app".** Its entry now names the iPhone too and points at this page.
 - **A skill and a backlog row said the Mac store build does not ask for Sign in with Apple.** Its permissions file has asked for it since 2026-11-18. Both now say so. Links from hifth.app opening the Mac app are still not asked for.
-- **Added later on 2026-12-22, from [the links page](links-and-sharing.md):** the table of what leaves the app said a shared link and an answer to another app carry the place. Both can also carry the look-alike verses the reader hopped through; the table now says so, and the links page asks whether they should. Three more comments, in two files, that said the page inside the apps has no clipboard were corrected.
+- **Added later on 2026-12-22, from [the links page](links-and-sharing.md):** the table of what leaves the app said a shared link and an answer to another app carry the place. Both can also carry the look-alike verses the reader hopped through; the table now says so, and the links page asks whether they should. (Later the same day the answer to another app stopped carrying them; the table says so.) Three more comments, in two files, that said the page inside the apps has no clipboard were corrected.
 
 ### Already on other pages
 

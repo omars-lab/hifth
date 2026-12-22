@@ -277,7 +277,7 @@
           "x-callback-url"
         ],
         "summary": "Ask what the app is showing",
-        "description": "Opens `x-success` with the `route` on screen and its public `url`. If nothing is on screen yet (the app was just launched by this request), the answer waits for the first page to show. There is no error case beyond a missing `x-success`, which means no answer.",
+        "description": "Opens `x-success` with the `route` on screen and its public `url`. The answer names the place and how it is shown. It leaves out the look-alike verses the reader hopped through this sitting (`via` and `trail`): the reader is not asked before this answer goes, so those leave only by a button the reader presses. If nothing is on screen yet (the app was just launched by this request), the answer waits for the first page to show. There is no error case beyond a missing `x-success`, which means no answer.",
         "parameters": [
           {
             "$ref": "#/components/parameters/xSuccess"

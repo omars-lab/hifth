@@ -119,6 +119,7 @@ export interface Catalog {
   readonly commentaryTitle: string;
   readonly copied: string;
   readonly copiedLink: (d: { readonly label: string | number }) => string;
+  readonly copiedLinkTrail: (d: { readonly label: string | number }) => string;
   readonly copyFailed: string;
   readonly cornerNewNote: string;
   readonly cornerNotes: (d: { readonly nText: string | number }) => string;
@@ -832,6 +833,8 @@ export interface Catalog {
   readonly vdCommentary: string;
   readonly vdCopy: string;
   readonly vdCopyAria: (d: { readonly label: string | number }) => string;
+  readonly vdCopyTrail: string;
+  readonly vdCopyTrailAria: (d: { readonly label: string | number }) => string;
   readonly vdJump: string;
   readonly vdJumpAria: (d: { readonly label: string | number }) => string;
   readonly vdListen: string;

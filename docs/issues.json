@@ -9335,13 +9335,14 @@
         "file": "docs/design/links-and-sharing.md",
         "item": "①"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "question",
       "owner": "agent",
       "useCase": "send-someone-what-i-am-looking-at",
       "feature": "share-links",
       "launch": true,
-      "note": "Found 2026-12-22 for the links design page, and run in a test browser that day on that day's code: after a hop from 2:48, a hold on another verse and a press of Copy put that verse's name and a link ending in the hop's verse on the clipboard. That a link carries the trail is decided (the record of 2026-07-25: a link restores the exact view, trail included); what is open is the telling. After a hop between look-alike verses, the Share button on a verse says \"trail\" and its link carries the verse the hop came from. \"Copy\" on a verse's menu builds its link from the same view, so it carries the hops too, and its message says only \"Copied a link to\" the verse. The hops are this sitting's path, not the saved record of slips. No test holds either behaviour. To close it: pick one, with a browser test seen failing first: Copy's message says \"trail\" when the link carries one, as Share does (recommended: one rule, a link is the whole view, and the reader is told), or Copy carries the place only. Serves the App Store launch: the store listing's privacy answers and the apps design page's table of what leaves rest on a link carrying what the reader was told."
+      "note": "Found 2026-12-22 for the links design page, and run in a test browser that day on that day's code: after a hop from 2:48, a hold on another verse and a press of Copy put that verse's name and a link ending in the hop's verse on the clipboard. That a link carries the trail is decided (the record of 2026-07-25: a link restores the exact view, trail included); what is open is the telling. After a hop between look-alike verses, the Share button on a verse says \"trail\" and its link carries the verse the hop came from. \"Copy\" on a verse's menu builds its link from the same view, so it carries the hops too, and its message says only \"Copied a link to\" the verse. The hops are this sitting's path, not the saved record of slips. No test holds either behaviour. To close it: pick one, with a browser test seen failing first: Copy's message says \"trail\" when the link carries one, as Share does (recommended: one rule, a link is the whole view, and the reader is told), or Copy carries the place only. Serves the App Store launch: the store listing's privacy answers and the apps design page's table of what leaves rest on a link carrying what the reader was told. Fixed 2026-12-22, the recommended way: after a hop the button reads \"Copy trail\" (as Share reads \"Share trail\"), in the hold menu and in the drawer under the settings that keep Copy there, and the spoken message says the link carries the trail. The button changed, not only the message, because the \"copied\" message is spoken to a screen reader and never shown. Two browser tests, each seen failing first (Chromium, laptop width, English; the Arabic button looked at). Looked at 390 and 360 wide too: the menu stacks, the drawer's label wraps like its neighbours, nothing leaves the screen. Not run on a real phone or in the apps. The old address gets it at merge; hifth.app gets it with the next upload (waiting-list row T9). My assumption, said out loud: the recommended option was taken without asking, since it changes two labels and is easy to reverse.",
+      "closedBy": "apps/web/e2e/verse-gestures.spec.ts"
     },
     {
       "id": "current-answer-carries-hops",
@@ -9349,13 +9350,14 @@
         "file": "docs/design/links-and-sharing.md",
         "item": "②"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "question",
       "owner": "agent",
       "useCase": "send-someone-what-i-am-looking-at",
       "feature": "native-shell",
       "launch": true,
-      "note": "Found 2026-12-22 by reading the apps' code for the links design page; not run. Any other app may ask the iPad, iPhone or Mac app where it is, and the app answers at once with the place on screen and its website link. The place includes the look-alike verses hopped through this sitting. The reader is not asked. Whether iOS itself asks before one app opens another was not checked. The launch file can switch requests from other apps off for a version. To close it: answer with the place alone (drop the hops from the answer), with a test in the apps' own tests, or record why the hops belong in the answer. Serves the App Store launch: no reader has an app yet, so this is free to change before the first upload."
+      "note": "Found 2026-12-22 by reading the apps' code for the links design page; not run. Any other app may ask the iPad, iPhone or Mac app where it is, and the app answers at once with the place on screen and its website link. The place includes the look-alike verses hopped through this sitting. The reader is not asked. Whether iOS itself asks before one app opens another was not checked. The launch file can switch requests from other apps off for a version. To close it: answer with the place alone (drop the hops from the answer), with a test in the apps' own tests, or record why the hops belong in the answer. Serves the App Store launch: no reader has an app yet, so this is free to change before the first upload. Fixed 2026-12-22: the answer is the place alone. An app that asks where Hifth is gets the place on screen and how it is shown, and never the look-alike verses hopped through this sitting; those leave only by a button the reader presses. An app that asks Hifth to open a place still gets back the place it sent. Six cases in the apps' own tests (301 tests in 33 suites, the runner's total), the three that carry hops seen failing first; run on this laptop, not on a device. The two laptop-only requests (keep a capture, write the place to a file) still record the whole view; a release build ignores them. My assumption, said out loud: the place-only option was taken without asking, because the reader is not asked before this answer goes and no reader has an app yet, so it is free to change.",
+      "closedBy": "native/HifthTests/ShellCallbackTests.swift"
     },
     {
       "id": "tajweed-link-key-read-and-ignored",

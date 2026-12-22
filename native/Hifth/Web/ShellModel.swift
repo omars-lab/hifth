@@ -297,7 +297,7 @@ final class ShellModel {
             if currentHash.isEmpty {
                 awaitingCurrent.append(request.callbacks)
             } else {
-                answer(request.callbacks.successURL(route: currentHash, publicBase: Self.publicBase))
+                answer(request.callbacks.successURL(route: Route.withoutHops(currentHash), publicBase: Self.publicBase))
             }
         case .check(let check):
             #if DEBUG
@@ -485,8 +485,11 @@ final class ShellModel {
 
     /// The page now shows `hash`: answer everyone who was waiting for it.
     private func settle(_ hash: String) {
+        // Someone who asked where the reader is gets the place, not the hops
+        // of this sitting (Route.withoutHops). A caller who asked to open a
+        // route, below, gets back the route they sent.
         for callbacks in awaitingCurrent {
-            answer(callbacks.successURL(route: hash, publicBase: Self.publicBase))
+            answer(callbacks.successURL(route: Route.withoutHops(hash), publicBase: Self.publicBase))
         }
         awaitingCurrent.removeAll()
         let shown = awaitingRoute.filter { $0.hash == hash }

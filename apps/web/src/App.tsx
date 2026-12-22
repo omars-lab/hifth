@@ -3835,18 +3835,21 @@ export function App(): JSX.Element {
     },
     [placeNote, resolver],
   );
-  // The verse's name and its link; never its words.
+  // The verse's name and its link; never its words. The link is the whole view, so after
+  // a hop between look-alikes it carries the verses hopped through, and the message says
+  // so, as the Share button does ("trail"). It said only "Copied a link" until 2026-12-22.
   const copyVerse = useCallback(
     (key: string) => {
       if (!currentState) return;
       const name = t.ayahLabel(key) ?? key;
       const text = `${name}: ${linksFor(currentState, "", shareBase()).site}`;
+      const said = trail.length > 0 ? t.copiedLinkTrail(name) : t.copiedLink(name);
       void navigator.clipboard?.writeText(text).then(
-        () => announce(t.copiedLink(name)),
+        () => announce(said),
         () => undefined,
       );
     },
-    [announce, currentState, t],
+    [announce, currentState, t, trail.length],
   );
 
   // Restore a parsed deep link through the SAME select/navigateTo path a live
@@ -5713,7 +5716,7 @@ export function App(): JSX.Element {
             )}
             <DrawerTool glyph="✎" caption={t.vdMark} label={t.vdMarkAria(t.ayahLabel(selectedKey) ?? selectedKey)} onClick={() => markVerse(selectedKey)} />
             <DrawerTool glyph={"✍\uFE0E"} caption={t.vdNote} label={t.vdNoteAria(t.ayahLabel(selectedKey) ?? selectedKey)} onClick={() => noteOnVerse(selectedKey)} />
-            <DrawerTool glyph="⧉" caption={t.vdCopy} label={t.vdCopyAria(t.ayahLabel(selectedKey) ?? selectedKey)} onClick={() => copyVerse(selectedKey)} />
+            <DrawerTool glyph="⧉" caption={trail.length > 0 ? t.vdCopyTrail : t.vdCopy} label={(trail.length > 0 ? t.vdCopyTrailAria : t.vdCopyAria)(t.ayahLabel(selectedKey) ?? selectedKey)} onClick={() => copyVerse(selectedKey)} />
             <DrawerTool glyph="↝" caption={t.vdJump} label={t.vdJumpAria(t.ayahLabel(selectedKey) ?? selectedKey)} onClick={() => askJumpFrom(selectedKey)} />
           </>
         )}
@@ -5730,7 +5733,8 @@ export function App(): JSX.Element {
             ...(RECITATION ? [{ caption: t.vdPlayTo, onPick: () => startPlayTo(verseMenu.key) }] : []),
             { caption: t.vdMark, onPick: () => markVerse(verseMenu.key) },
             { caption: t.vdNote, onPick: () => noteOnVerse(verseMenu.key) },
-            { caption: t.vdCopy, onPick: () => copyVerse(verseMenu.key) },
+            // After a hop the link carries the hops, and the button says so before it is pressed.
+            { caption: trail.length > 0 ? t.vdCopyTrail : t.vdCopy, onPick: () => copyVerse(verseMenu.key) },
             // Straight to "where did it take you?", with no arrow to draw: the
             // phone's way in, where a finger is already resting on the verse.
             // A link noticed, not a mistake: mistakes are the Mistake pen's.

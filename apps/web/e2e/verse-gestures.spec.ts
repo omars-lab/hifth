@@ -658,6 +658,44 @@ test.describe("Hifth · the four new verse buttons", () => {
     await expect(page.locator('[role="status"][aria-live="polite"]')).toHaveText("Copied a link to Al-Baqarah · 2:39");
   });
 
+  test("Copy says so when its link carries the look-alike hops you followed", async ({ page }) => {
+    // A link is the whole view, the hops through look-alike verses included (decided
+    // 2026-07-25). Share says "trail" when its link carries them; Copy wrote the same link
+    // and said only "Copied a link to" the verse (run 2026-12-22). The reader is told.
+    await page.addInitScript(() => {
+      (window as unknown as { copied: string[] }).copied = [];
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: { writeText: async (s: string) => void (window as unknown as { copied: string[] }).copied.push(s) },
+      });
+    });
+    await openWith(page, null);
+    // Arrive as a reader does after one hop from 2:48 to its look-alike 2:123.
+    await page.evaluate(() => void (location.hash = "#/hafs-kfqc/2:123?via=2:48"));
+    await expect(page.locator("svg[aria-labelledby='page-label-19']:visible")).toBeVisible({ timeout: 20_000 });
+    await hold(page, "#verse-128");
+    // The button names what goes before it is pressed, as the Share button does ("Share
+    // trail"): the "copied" message is only spoken to a screen reader, never shown.
+    await small(page).getByRole("menuitem", { name: "Copy trail", exact: true }).click();
+    await expect(small(page)).toHaveCount(0);
+    const copied = await page.evaluate(() => (window as unknown as { copied: string[] }).copied);
+    expect(copied).toHaveLength(1);
+    expect(copied[0]).toMatch(/^Al-Baqarah · 2:121: http.*#\/hafs-kfqc\/2:121\?via=2:48$/);
+    await expect(page.locator('[role="status"][aria-live="polite"]')).toHaveText(
+      "Copied a link to Al-Baqarah · 2:121, with your mutashabihat trail",
+    );
+  });
+
+  test("the drawer's Copy button says so too, under the settings that keep it there", async ({ page }) => {
+    // Options A and B keep Copy in the drawer; the button is named for what it copies.
+    await openWith(page, "b");
+    await page.evaluate(() => void (location.hash = "#/hafs-kfqc/2:123?via=2:48"));
+    await expect(page.locator("svg[aria-labelledby='page-label-19']:visible")).toBeVisible({ timeout: 20_000 });
+    const copy = drawer(page).getByRole("button", { name: /^Copy/ });
+    await expect(copy).toHaveAccessibleName("Copy trail · Copy a link to Al-Baqarah · 2:123, with your mutashabihat trail");
+    await expect(copy).toContainText("Copy trail");
+  });
+
   test("Note pins a note on the verse and opens the box", async ({ page }) => {
     await openWith(page, null);
     await hold(page, "#verse-46");
