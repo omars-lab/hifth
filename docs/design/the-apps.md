@@ -50,7 +50,7 @@ The website, and nothing else. This table says which copies of the app exist and
 | The website | the public web app | every reader |
 | The app on this laptop and its simulators | either web build; the laptop's own tools for walking and photographing it | the owner and Claude |
 | The app on the owner's own iPad | the private demo, with the commentary | the owner only. It is never photographed for a public page |
-| The store build | the public web app without the recitation, the tajweed colours and the "same root" panel | nobody. It can be made and checked on this laptop. The step that sends it to Apple is not written, and the two signing certificates it needs are gone from this laptop |
+| The store build | the public web app without the recitation, the tajweed colours and the "same root" panel | nobody. It can be made and checked on this laptop. The step that sends it to Apple is not written, and no App Store signing certificate is in this laptop's keychain (looked 2026-12-22) |
 
 The owner chose on 2026-12-21 to release without the tajweed colours and the "same root" panel ([the record](store-upload-licence-choice.md)). That choice is not a yes to an upload.
 
@@ -93,7 +93,7 @@ The page can tell the app four things:
 | "I am ready" | starts what waits on the page: a link that arrived early, the once-a-launch reads |
 | "this is the place on screen" | shows it in the Mac window's title, and answers another app that asked where Hifth is |
 | "share this" | opens the system's own share window |
-| a question, with a name | always answers, a "no" included. Only the Account section asks today |
+| a question, with a name | always answers, a "no" included. Only the Account section and its copy of marks ask, and both are switched off |
 
 The app can tell the page four things: which platform it is on and its version (before the page starts), "go to this place", "turn one page" (from the Mac's menu), and "the Pencil was double-tapped or squeezed". It also answers each question.
 
@@ -108,10 +108,10 @@ A check that runs with the others keeps a closed list of the page files allowed 
 | Tap, drag, hold | the same as a finger. No code treats the Pencil's tip differently |
 | Double-tap its side | the app hears it and tells the page, with the choice the reader made in the iPad's own Pencil settings |
 | Squeeze (Pencil Pro) | the same, once, when the reader lets go |
-| Setting "switch to eraser" or "switch to last used" | swaps between the tool in hand and the last tool used |
+| Setting "switch to eraser" or "switch to last used" | swaps between the tool in hand and the last tool used. With no last tool yet, it opens the pens |
 | Setting "show tool palette" | opens Hifth's own pens at the tip |
-| Setting "show colour palette" | opens the highlighter's pens |
-| Setting "show ink attributes" | the same: the highlighter's pens |
+| Setting "show colour palette" | picks the highlighter, and opens the pens at the tip |
+| Setting "show ink attributes" | the same |
 | Setting "off", or "run a shortcut" | nothing in Hifth |
 | Where the pens open | at the tip if it is near the screen, else where it last hovered, else the middle of the screen |
 | Drawing or handwriting | none. Marks are made with the same tools a finger uses |
@@ -247,10 +247,10 @@ The launch note says so. Ten checked-in files hold the number, a skill that is m
 
 ### ⑧ Older records describe the apps as they stood in the autumn · **open**
 
-Found by reading them against the code on 2026-12-22. They are listed, not fixed, apart from the three under "Corrected" below.
+Found by reading them against the code on 2026-12-22. They are listed, not fixed, apart from the four under "Corrected" below.
 
 - The first design note says the page tells the app three things and that the app has "no screens of its own, and no data". Today it is four things, a card of its own, and what the table above lists.
-- The same note and the code map say "the Mac and iPad app". The iPhone is the same app as the iPad's.
+- The same note says "the Mac and iPad app". The iPhone is the same app as the iPad's.
 - The code map names 13 of the app's 33 code files.
 - The launch note still has the heading "Sign-in is not built yet", says the Mac app is not archived, and waits on hifth.app's first upload. All three have happened or are built.
 - Three records tie the lock on uploading to a lawyer's answer or to the two permission emails. The code that holds the lock reads one thing: the owner's choice of 2026-12-21. Which of these is meant to hold is the owner's to say; nothing here was changed to agree.
@@ -262,6 +262,7 @@ Backlog row `older-app-records-are-stale`. It serves no goal, and waits.
 
 - **Three comments in the page's code said the page inside the apps has no clipboard and no share call.** The app's own probe says it has both, in the Mac app and in the iPad simulator. So the Copy button in "Report a problem" shows inside the apps, as the report's page says. The comments now say what was measured. Whether a press of Copy works on a real device is added to by-hand check 29.
 - **A backlog row asked for recitation to be heard with the silent switch on.** That was built on 2026-11-16, and its test passed today. The row is closed; the check on a real device stays on the by-hand list.
+- **The code map called the apps "the Mac and iPad app".** Its entry now names the iPhone too and points at this page.
 - **A skill and a backlog row said the Mac store build does not ask for Sign in with Apple.** Its permissions file has asked for it since 2026-11-18. Both now say so. Links from hifth.app opening the Mac app are still not asked for.
 
 ### Already on other pages

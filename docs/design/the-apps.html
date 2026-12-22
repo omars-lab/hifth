@@ -108,7 +108,7 @@ tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 <tr>
 <td>The store build</td>
 <td>the public web app without the recitation, the tajweed colours and the &quot;same root&quot; panel</td>
-<td>nobody. It can be made and checked on this laptop. The step that sends it to Apple is not written, and the two signing certificates it needs are gone from this laptop</td>
+<td>nobody. It can be made and checked on this laptop. The step that sends it to Apple is not written, and no App Store signing certificate is in this laptop&#39;s keychain (looked 2026-12-22)</td>
 </tr>
 </tbody></table></div>
 <p>The owner chose on 2026-12-21 to release without the tajweed colours and the &quot;same root&quot; panel (<a href="store-upload-licence-choice.html">the record</a>). That choice is not a yes to an upload.</p>
@@ -155,7 +155,7 @@ tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 </tr>
 <tr>
 <td>a question, with a name</td>
-<td>always answers, a &quot;no&quot; included. Only the Account section asks today</td>
+<td>always answers, a &quot;no&quot; included. Only the Account section and its copy of marks ask, and both are switched off</td>
 </tr>
 </tbody></table></div>
 <p>The app can tell the page four things: which platform it is on and its version (before the page starts), &quot;go to this place&quot;, &quot;turn one page&quot; (from the Mac&#39;s menu), and &quot;the Pencil was double-tapped or squeezed&quot;. It also answers each question.</p>
@@ -184,7 +184,7 @@ tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 </tr>
 <tr>
 <td>Setting &quot;switch to eraser&quot; or &quot;switch to last used&quot;</td>
-<td>swaps between the tool in hand and the last tool used</td>
+<td>swaps between the tool in hand and the last tool used. With no last tool yet, it opens the pens</td>
 </tr>
 <tr>
 <td>Setting &quot;show tool palette&quot;</td>
@@ -192,11 +192,11 @@ tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 </tr>
 <tr>
 <td>Setting &quot;show colour palette&quot;</td>
-<td>opens the highlighter&#39;s pens</td>
+<td>picks the highlighter, and opens the pens at the tip</td>
 </tr>
 <tr>
 <td>Setting &quot;show ink attributes&quot;</td>
-<td>the same: the highlighter&#39;s pens</td>
+<td>the same</td>
 </tr>
 <tr>
 <td>Setting &quot;off&quot;, or &quot;run a shortcut&quot;</td>
@@ -443,10 +443,10 @@ a kept report:    2026-12-20 08:30 crash (exception 1, signal 11), app 0.1.0 (1)
 <h3>⑦ One record says the Apple team&#39;s number is never written into the repo, and it is · <strong>open</strong></h3>
 <p>The launch note says so. Ten checked-in files hold the number, a skill that is meant to hold such numbers among them. It is the owner&#39;s call which is right: the number is not a password and is printed inside every signed app, but the project&#39;s rule is that numbers like it are read from saved settings. Backlog row <code>team-number-in-tracked-files</code>. It serves no goal, and waits.</p>
 <h3>⑧ Older records describe the apps as they stood in the autumn · <strong>open</strong></h3>
-<p>Found by reading them against the code on 2026-12-22. They are listed, not fixed, apart from the three under &quot;Corrected&quot; below.</p>
+<p>Found by reading them against the code on 2026-12-22. They are listed, not fixed, apart from the four under &quot;Corrected&quot; below.</p>
 <ul>
 <li>The first design note says the page tells the app three things and that the app has &quot;no screens of its own, and no data&quot;. Today it is four things, a card of its own, and what the table above lists.</li>
-<li>The same note and the code map say &quot;the Mac and iPad app&quot;. The iPhone is the same app as the iPad&#39;s.</li>
+<li>The same note says &quot;the Mac and iPad app&quot;. The iPhone is the same app as the iPad&#39;s.</li>
 <li>The code map names 13 of the app&#39;s 33 code files.</li>
 <li>The launch note still has the heading &quot;Sign-in is not built yet&quot;, says the Mac app is not archived, and waits on hifth.app&#39;s first upload. All three have happened or are built.</li>
 <li>Three records tie the lock on uploading to a lawyer&#39;s answer or to the two permission emails. The code that holds the lock reads one thing: the owner&#39;s choice of 2026-12-21. Which of these is meant to hold is the owner&#39;s to say; nothing here was changed to agree.</li>
@@ -457,6 +457,7 @@ a kept report:    2026-12-20 08:30 crash (exception 1, signal 11), app 0.1.0 (1)
 <ul>
 <li><strong>Three comments in the page&#39;s code said the page inside the apps has no clipboard and no share call.</strong> The app&#39;s own probe says it has both, in the Mac app and in the iPad simulator. So the Copy button in &quot;Report a problem&quot; shows inside the apps, as the report&#39;s page says. The comments now say what was measured. Whether a press of Copy works on a real device is added to by-hand check 29.</li>
 <li><strong>A backlog row asked for recitation to be heard with the silent switch on.</strong> That was built on 2026-11-16, and its test passed today. The row is closed; the check on a real device stays on the by-hand list.</li>
+<li><strong>The code map called the apps &quot;the Mac and iPad app&quot;.</strong> Its entry now names the iPhone too and points at this page.</li>
 <li><strong>A skill and a backlog row said the Mac store build does not ask for Sign in with Apple.</strong> Its permissions file has asked for it since 2026-11-18. Both now say so. Links from hifth.app opening the Mac app are still not asked for.</li>
 </ul>
 <h3>Already on other pages</h3>
