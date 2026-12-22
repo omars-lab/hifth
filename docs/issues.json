@@ -8584,7 +8584,9 @@
       "status": "open",
       "severity": "question",
       "owner": "agent",
-      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, Commentary beside the page, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ② on that page."
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (\"each of the main buckets of our features should have these sorts of designs with mocks and arch diagram, in the hub\"). A design page for this group of features, Commentary beside the page, in the shape the design-feature skill sets out: real pictures of the feature on, what it does, what feeds it as a diagram, a sample of its data, what a person must check. Read the notes that exist against the outline first and link what they already say. Order: ② on that page. Written 2026-12-21: docs/design/commentary-beside-the-page.md, with six real pictures from a copy of the private demo build whose notes, book name and credit the picture script swaps for made-up ones before any picture (scripts/shoot-commentary-page.mjs; it refuses to take a picture while the copy holds a notes file without the made-up mark or still names the book; tests beside it). The page says what the card does, the three sources that can feed it, the data's shape in invented words, what a person checks, and three roads to shipping, the first of them the one already decided on 2026-09-02 (the live tafsir service). Stays open until the page answers on the design site.",
+      "useCase": "read-the-commentary-beside-my-verse",
+      "feature": "tafsir-seam"
     },
     {
       "id": "design-page-look-alikes",
@@ -8685,6 +8687,66 @@
       "owner": "agent",
       "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day. Written 2026-12-21: docs/design/left-out-features.md, with real pictures of each feature switched on in a store-like copy, what each does, what feeds it, a sample of the data's shape, what a person must check and the roads back; beside it the review tool's design, the guide to asking a shaykh, and the checked research on books and data sets. The page builder now turns every boxed section into a box (it left all but the first as a quote with its raw marker), held by three tests. Merged 2026-12-21 (pull request 716) and published: the page answers on the design site.",
       "useCase": "find-ayahs-sharing-a-root"
+    },
+    {
+      "id": "pitch-link-notes-quote-the-book",
+      "pitch": true,
+      "source": {
+        "file": "docs/design/pitch-walk.md",
+        "item": "⑤"
+      },
+      "status": "fixed",
+      "severity": "defect",
+      "owner": "agent",
+      "useCase": "read-the-commentary-beside-my-verse",
+      "feature": "tafsir-seam",
+      "note": "Found 2026-12-21 while drafting the commentary design page. The nine hand-written link notes for surah 1 live in a public file, and its comment said none quotes the book. Measured against the private notes, printing no text: three held a passage of the book's translation in quotation marks (5, 6 and 9 words; the links from 1:6 to 6:153 and to 36:61, and from 1:7 to 4:69), and a fourth (1:4 to 82:19) ran five words alongside it unquoted. Fixed the same day, test first: the four notes are reworded in our own words and moved to a file of their own with a test (no note holds a quoted passage of three or more words; and, on a laptop that has the private notes, none shares five words in a row with the translation of either verse it joins). The test was seen failing on all four. After the rebuild only those four link notes changed. A one-off measure of every tracked file against the private notes then found five more small places, all reworded: one sample line on the drawer options page (its nine sample notes now pass the same two measures), one test in the core package that used a fragment of a note, and three tests of the commentary sources that opened on four or five words of the translation, where made-up words belong. What the measure covers, so nobody reads more into it: runs of five words or more shared with the translation (35 kinds of run were left, each read and each an everyday phrase such as \"at the start of the\"), and runs of eight words or more shared with the notes (none left but runs of verse numbers). A shorter quote from a note would not be caught by it. Left for the owner (waiting-list D8): the old lines stay in the public history.",
+      "closedBy": "packages/etl/tools/pitch/curation.test.mjs"
+    },
+    {
+      "id": "commentary-after-the-demo",
+      "source": {
+        "file": "docs/design/commentary-beside-the-page.md",
+        "item": "②"
+      },
+      "status": "blocked",
+      "severity": "question",
+      "owner": "user",
+      "blockedBy": [
+        "the demo shown to the book's team"
+      ],
+      "useCase": "read-the-commentary-beside-my-verse",
+      "feature": "tafsir-seam",
+      "note": "Names no goal (2026-12-21): it is what ships after the pitch, and it waits on the pitch. If the book's team says yes, what of theirs ships in the public app, where, and on what terms. Theirs and the owner's to settle once the demo has been shown. Which source the public app starts with is already decided (2026-09-02: the live tafsir service, no copy kept); this is what a partnership would add to it."
+    },
+    {
+      "id": "live-tafsir-what-it-needs",
+      "source": {
+        "file": "docs/design/commentary-beside-the-page.md",
+        "item": "①"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "useCase": "read-the-commentary-beside-my-verse",
+      "feature": "tafsir-seam",
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The live tafsir service was decided as the public app's first commentary source on 2026-09-02; it is built and switched off. Known, from the terms research of 2026-11-17 (docs/research/2026-11-17-store-terms.md), which read the service's terms for the recitation: its developer terms cover what its API returns, and ask for registration, a server that holds a secret key, a cache of a week at most, and a privacy policy and terms of use; its older address that needs no key is being retired. Not read yet: whether those terms treat commentary as they treat audio, and what each commentary's own author allows (the service's licence covers only what it owns). Next: that read; then the same small server the recitation's return needs (launch-recitation-permission); then the owner picks one edition."
+    },
+    {
+      "id": "load-your-own-book-control",
+      "source": {
+        "file": "docs/design/commentary-beside-the-page.md",
+        "item": "③"
+      },
+      "status": "blocked",
+      "severity": "question",
+      "owner": "agent",
+      "blockedBy": [
+        "a reader who has such a book and asks"
+      ],
+      "useCase": "read-the-commentary-beside-my-verse",
+      "feature": "tafsir-seam",
+      "note": "Names no goal (2026-12-21): the decision's rule is to bring in our own texts only if a reader shows we need to. The loader for a book the reader owns is built and tested, but no control on screen offers it and no page says what a book's files must look like."
     }
   ]
 }

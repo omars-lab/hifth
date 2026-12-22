@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-21. Running the command again writes over it.*
 
-221 open tasks: 14 now, 143 next, 64 later. 55 name a use case, 13 name only a part of the product, 153 are tied to nothing yet.
+224 open tasks: 14 now, 144 next, 66 later. 59 name a use case, 13 name only a part of the product, 152 are tied to nothing yet.
 
-166 of 221 open tasks name nobody they are for.
+165 of 224 open tasks name nobody they are for.
 
 ## Now
 
@@ -224,6 +224,13 @@ Colour the rules while I revise, and take the colour away again without moving a
 - **tajweed-colours-on-the-letter**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 - **tajweed-own-rules**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 
+### read-the-commentary-beside-my-verse
+
+When a verse puzzles me, show me what a commentary I trust says about it, right beside the verse, and tell me whose words they are.
+
+- **design-page-commentary**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
+- **live-tafsir-what-it-needs**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
+
 ### Part of the product: native-shell
 
 The Mac and iPad app: a thin native window around the web build, served from inside the app bundle at a private address, opened at a route from a hifth:// link…
@@ -261,7 +268,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 
 - **layout-where-losing-options-go**: Most of the 47 groups of settings are options that lost a choice and were kept as a switch, by the owner's rule.
 
-### Tied to nothing yet (94)
+### Tied to nothing yet (93)
 
 - **does-a-real-fore-edge-stack-vary**: Curiosity, not a blocker — SS4.6 fixes it constant here regardless. But if the reference does vary it, that is a design it got wrong for a memoriser.
 - **check-perf-verdict-on-device**
@@ -348,7 +355,6 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **hide-bars-while-reading**: The layout plan first set aside hiding the bars until the page is tapped.
 - **three-checks-needed-a-second-try-once**: Read 2026-12-21 from the push's list of second tries (make second-tries): three browser checks each failed their first try once in the last 20 runs.
 - **influence-catalog**: Owner, 2026-11-16: look at well-used open apps that run on a Mac, an iPhone and the web, keep what we learn as a catalog in docs, and add a skill for carrying…
-- **design-page-commentary**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 - **design-page-look-alikes**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 - **design-page-marks**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 - **design-page-the-page**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
@@ -365,6 +371,13 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 Show me every ayah built on the same Arabic root — the other way ayahs rhyme.
 
 - **roots-panel-back-on**: Switch the "same root" panel back on, once our own root table is checked and swapped in (owner, 2026-12-15).
+
+### read-the-commentary-beside-my-verse
+
+When a verse puzzles me, show me what a commentary I trust says about it, right beside the verse, and tell me whose words they are.
+
+- **commentary-after-the-demo**: Names no goal (2026-12-21): it is what ships after the pitch, and it waits on the pitch.
+- **load-your-own-book-control**: Names no goal (2026-12-21): the decision's rule is to bring in our own texts only if a reader shows we need to.
 
 ### Part of the product: native-shell
 

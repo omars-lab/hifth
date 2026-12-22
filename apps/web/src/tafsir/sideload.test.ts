@@ -47,7 +47,7 @@ function bundle(): ParsedBundle {
           entries: [
             {
               key: "quran/hafs-kfqc/1:1",
-              translation: { text: "In the Name of God…", page: 3, png: "p3.png", sha: "abc" },
+              translation: { text: "The rain came late…", page: 3, png: "p3.png", sha: "abc" },
               commentary: [
                 { lemma: [1, 1], blocks: [{ text: "The Basmalah…", channel: "ax" }] },
                 { lemma: [1, 1], blocks: [{ text: "recovered head", channel: "ocr" }] },
@@ -64,8 +64,8 @@ function bundle(): ParsedBundle {
           entries: [
             {
               key: "quran/hafs-kfqc/2:30",
-              translation: "And when thy Lord said…",
-              commentary: [{ lemma: [30, 30], blocks: [{ text: "khalīfah, vicegerent…", channel: "ocr" }] }],
+              translation: "The well ran dry…",
+              commentary: [{ lemma: [30, 30], blocks: [{ text: "a made-up word, explained…", channel: "ocr" }] }],
               refs: ["quran/hafs-kfqc/7:69"],
             },
           ],

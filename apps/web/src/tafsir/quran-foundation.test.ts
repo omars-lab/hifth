@@ -98,7 +98,7 @@ describe("makeLiveTafsirProvider", () => {
   it("maps a reply to entries: stripped text, live channel, grammar keys, no refs", async () => {
     const fetchImpl = fakeFetch(
       chapterReply([
-        { verse_key: "1:1", text: "<p>In the Name of <b>God</b>.</p>" },
+        { verse_key: "1:1", text: "<p>The rain came <b>late</b>.</p>" },
         { verse_key: "1:2", text: "Praise be to God." },
       ]),
     );
@@ -108,7 +108,7 @@ describe("makeLiveTafsirProvider", () => {
       {
         key: "tafsir/quran-foundation/1:1",
         refs: [],
-        commentary: [{ text: "In the Name of God.", channel: "live" }],
+        commentary: [{ text: "The rain came late.", channel: "live" }],
       },
       {
         key: "tafsir/quran-foundation/1:2",

@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commentary beside the page</title>
+<meta name="description" content="What does a verse's commentary look like beside its page, and what would it take to ship it?">
+<!-- Built by scripts/build-design-note.mjs from design/commentary-beside-the-page.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; --hafiz: #fff3c4; --flow: #4b5563; --marks: #b4690e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.8rem; }
+a { color: var(--link); }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.callout + .callout, p + .callout, table + .callout { margin-top: 14px; }
+details.callout > summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
+.callout.important, .callout.warning { background: var(--hafiz); border-left-color: var(--marks); }
+.callout img, td img, p img { max-width: 100%; height: auto; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+thead:not(:has(th:not(:empty))) { display: none; }
+tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 560px !important; height: auto; }
+.diagram svg .flowchart-link.edge-pattern-solid { stroke: var(--flow) !important; stroke-dasharray: 8 5 !important; animation: note-flow 0.9s linear infinite; }
+.diagram svg .flowchart-link.edge-thickness-thick { stroke: var(--marks) !important; stroke-width: 3.5px !important; }
+.diagram svg .flowchart-link.edge-pattern-dotted { stroke-dasharray: 2 6 !important; stroke-linecap: round; animation: none; }
+@keyframes note-flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .diagram svg .flowchart-link { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>What does a verse&#39;s commentary look like beside its page, and what would it take to ship it?</h1>
+<p><em>Written 2026-12-21. It is the second of the feature design pages the owner asked for that day (<a href="feature-design-pages.html">the list</a>): pictures of the feature switched on, what it does, what feeds it, a sample of the data, the checking it needs, and what stands between today and shipping.</em></p>
+<p><em>This note is the record. Its page is <a href="commentary-beside-the-page.html">commentary-beside-the-page.html</a>, on the site at <a href="https://design.hifth.app/docs/design/commentary-beside-the-page.html">https://design.hifth.app/docs/design/commentary-beside-the-page.html</a>, rebuilt from this note by <code>scripts/build-design-note.mjs</code>. The pictures are retaken by <code>scripts/shoot-commentary-page.mjs</code>.</em></p>
+<aside class="callout tip"><p class="callout-title">Short version</p>
+
+<p><strong>The note card is built.</strong> Choose a verse and a scholar&#39;s note on it opens beside the page, with the verse still in sight. It works on a computer, an iPad and a phone.</p>
+<p><strong>No public build shows it.</strong> The card is left out of any app that has no commentary to show, and the public app has none.</p>
+<p><strong>One private build shows it:</strong> the demo for the team behind The Study Quran, with their book&#39;s notes. That text never appears on this site. Every word of commentary in the pictures below is made up.</p>
+<p><strong>Three sources can feed the same card:</strong> a live public tafsir service, a book held under an agreement, or a book the reader owns and loads.</p>
+<p><strong>Which comes first was decided on 2026-09-02:</strong> the live service, with no copy kept (<a href="tafseer-options.html">the decision&#39;s page</a>). It is built and switched off. Its terms ask for a signed-in server, which the app does not have yet.</p>
+</aside>
+
+
+<figure class="diagram"><svg id="note-diagram-0" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 732px;" viewBox="4 4 732 456" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#note-diagram-0{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#note-diagram-0 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#note-diagram-0 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#note-diagram-0 .error-icon{fill:#552222;}#note-diagram-0 .error-text{fill:#552222;stroke:#552222;}#note-diagram-0 .edge-thickness-normal{stroke-width:1px;}#note-diagram-0 .edge-thickness-thick{stroke-width:3.5px;}#note-diagram-0 .edge-pattern-solid{stroke-dasharray:0;}#note-diagram-0 .edge-thickness-invisible{stroke-width:0;fill:none;}#note-diagram-0 .edge-pattern-dashed{stroke-dasharray:3;}#note-diagram-0 .edge-pattern-dotted{stroke-dasharray:2;}#note-diagram-0 .marker{fill:#666;stroke:#666;}#note-diagram-0 .marker.cross{stroke:#666;}#note-diagram-0 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#note-diagram-0 p{margin:0;}#note-diagram-0 .label{font-family:ui-sans-serif,system-ui,sans-serif;color:#000000;}#note-diagram-0 .cluster-label text{fill:#333;}#note-diagram-0 .cluster-label span{color:#333;}#note-diagram-0 .cluster-label span p{background-color:transparent;}#note-diagram-0 .label text,#note-diagram-0 span{fill:#000000;color:#000000;}#note-diagram-0 .node rect,#note-diagram-0 .node circle,#note-diagram-0 .node ellipse,#note-diagram-0 .node polygon,#note-diagram-0 .node path{fill:#eee;stroke:#999;stroke-width:1px;}#note-diagram-0 .rough-node .label text,#note-diagram-0 .node .label text,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-anchor:middle;}#note-diagram-0 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#note-diagram-0 .rough-node .label,#note-diagram-0 .node .label,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-align:center;}#note-diagram-0 .node.clickable{cursor:pointer;}#note-diagram-0 .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}#note-diagram-0 .arrowheadPath{fill:#333333;}#note-diagram-0 .edgePaths .path{stroke:#666;stroke-width:1px;}#note-diagram-0 .flowchart-link{stroke:#666;fill:none;}#note-diagram-0 .edgeLabel{background-color:white;text-align:center;}#note-diagram-0 .edgeLabel p{background-color:white;}#note-diagram-0 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#note-diagram-0 .cluster rect{fill:hsl(0, 0%, 98.9%);stroke:#707070;stroke-width:1px;}#note-diagram-0 .cluster text{fill:#333;}#note-diagram-0 .cluster span{color:#333;}#note-diagram-0 .node .collapsed-indicator{fill:#707070;stroke:none;opacity:0.6;}#note-diagram-0 .node .collapsed-separator{stroke:#707070;stroke-width:0.7px;}#note-diagram-0 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#note-diagram-0 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#note-diagram-0 rect.text{fill:none;stroke-width:0;}#note-diagram-0 .icon-shape,#note-diagram-0 .image-shape{background-color:white;text-align:center;}#note-diagram-0 .icon-shape p,#note-diagram-0 .image-shape p{background-color:white;padding:2px;}#note-diagram-0 .icon-shape .label rect,#note-diagram-0 .image-shape .label rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.1em;}#note-diagram-0 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#note-diagram-0 .node .neo-node{stroke:#999;}#note-diagram-0 [data-look="neo"].node rect,#note-diagram-0 [data-look="neo"].cluster rect,#note-diagram-0 [data-look="neo"].node polygon{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].swimlane.cluster rect{filter:none;}#note-diagram-0 [data-look="neo"].node path{stroke:url(#note-diagram-0-gradient);stroke-width:1px;}#note-diagram-0 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#note-diagram-0 [data-look="neo"].node circle{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node circle .state-start{fill:#000000;}#note-diagram-0 [data-look="neo"].icon-shape .icon{fill:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}</style><g><marker id="note-diagram-0_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="note-diagram-0_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.2" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M224,243L236.9,243Q244,243 244,235.9L244,103.0Q244,96 251.0,96L260,96" id="note-diagram-0-L_today_b_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 173.6 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_today_b_0" data-points="W3sieCI6MjI0LCJ5IjoyNDN9LHsieCI6MjQ0LCJ5IjoyNDN9LHsieCI6MjQ0LCJ5Ijo5Nn0seyJ4IjoyNjQsInkiOjk2fV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M476,96L512,96" id="note-diagram-0-L_b_b2_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_b_b2_0" data-points="W3sieCI6NDc2LCJ5Ijo5Nn0seyJ4Ijo1MTYsInkiOjk2fV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M224,268L260,268" id="note-diagram-0-L_today_a_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_today_a_0" data-points="W3sieCI6MjI0LCJ5IjoyNjh9LHsieCI6MjY0LCJ5IjoyNjh9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M476,268L512,268" id="note-diagram-0-L_a_a2_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_a_a2_0" data-points="W3sieCI6NDc2LCJ5IjoyNjh9LHsieCI6NTE2LCJ5IjoyNjh9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M224,293L236.9,293Q244,293 244,300.0L244,396.9Q244,404 251.0,404L260,404" id="note-diagram-0-L_today_c_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 137.6 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_today_c_0" data-points="W3sieCI6MjI0LCJ5IjoyOTN9LHsieCI6MjQ0LCJ5IjoyOTN9LHsieCI6MjQ0LCJ5Ijo0MDR9LHsieCI6MjY0LCJ5Ijo0MDR9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M476,404L512,404" id="note-diagram-0-L_c_c2_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_c_c2_0" data-points="W3sieCI6NDc2LCJ5Ijo0MDR9LHsieCI6NTE2LCJ5Ijo0MDR9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"></g><g class="nodes"><g class="node default" id="note-diagram-0-flowchart-today-0" data-look="neo" transform="translate(118, 268)"><rect class="basic label-container" style="" x="-106" y="-60" width="212" height="120"></rect><g class="label" style="" transform="translate(-90, -48)"><rect></rect><foreignObject width="180" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>TODAY<br>The note card is built.<br>One private source feeds it</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-b-1" data-look="neo" transform="translate(370, 96)"><rect class="basic label-container" style="" x="-106" y="-84" width="212" height="168"></rect><g class="label" style="" transform="translate(-90, -72)"><rect></rect><foreignObject width="180" height="144"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>The live tafsir service<br>(decided first, 2026-09-02):<br>register, a small server for its key,<br>pick one edition</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-b2-2" data-look="neo" transform="translate(622, 96)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Commentary in the public app.<br>Needs a connection</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-a-4" data-look="neo" transform="translate(370, 268)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>A book's publisher agrees<br>(the demo is the ask)</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-a2-5" data-look="neo" transform="translate(616.5, 268)"><rect class="basic label-container" style="" x="-100.5" y="-36" width="201.1" height="72"></rect><g class="label" style="" transform="translate(-84.5, -24)"><rect></rect><foreignObject width="169.1" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>That book's notes ship,<br>on the terms agreed</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-c-7" data-look="neo" transform="translate(370, 404)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>The reader's own book:<br>add a 'load your book' control</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-c2-8" data-look="neo" transform="translate(607.2, 404)"><rect class="basic label-container" style="" x="-91.2" y="-36" width="182.4" height="72"></rect><g class="label" style="" transform="translate(-75.2, -24)"><rect></rect><foreignObject width="150.4" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>Commentary only on<br>that reader's device</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="note-diagram-0-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="note-diagram-0-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="note-diagram-0-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<h2>What do the words on this page mean?</h2>
+<ul>
+<li><strong>Verse (ayah):</strong> one numbered sentence of the Qur&#39;an. 2:255 is verse 255 of surah 2.</li>
+<li><strong>Surah:</strong> a chapter of the Qur&#39;an. There are 114.</li>
+<li><strong>Commentary (tafsir):</strong> a scholar&#39;s explanation of what a verse means.</li>
+<li><strong>Surah introduction:</strong> a short essay at the head of a surah: when it was revealed and what it is about.</li>
+<li><strong>Cross-reference:</strong> a pointer a note makes from its verse to another verse.</li>
+<li><strong>Mus&#39;haf:</strong> a printed copy of the Qur&#39;an. The app shows the Madinah print page for page.</li>
+<li><strong>Hafiz:</strong> a person who has memorised the Qur&#39;an. <em>Huffaz</em> is the plural.</li>
+</ul>
+<h2>What changes for a hafiz?</h2>
+<aside class="callout important"><p class="callout-title">For a hafiz mid-revision</p>
+
+<p><strong>With commentary beside the page,</strong> a hafiz who slips between two verses that sound alike can read what each one is about without leaving the page. Meaning is a second anchor for memory, beside sound and place.</p>
+<p><strong>The verses a note points to are a second kind of road.</strong> Look-alike verses are joined because they read alike. A note joins verses because they are about the same thing, even when they share no words.</p>
+<p><strong>Without it,</strong> nothing else is lost: the pages, the look-alike verses, the marks, the bookmarks and the revision record are the same.</p>
+</aside>
+
+<h2>The note beside the page</h2>
+<h3>What does it look like switched on?</h3>
+<p><img src="commentary-beside-the-page/note-desk.png" alt="Two pages of the mus'haf side by side, a verse chosen, and a card over the facing page holding a note in several paragraphs"></p>
+<p><em>The real app: a copy of the private demo build. Before any picture, the picture script swapped the copy&#39;s notes for made-up ones, and the book&#39;s name and credit for made-up ones too. Every word in the card was invented for this page. In the private build the card is headed &quot;The Study Quran&quot;, shows that book&#39;s translation and commentary, and ends with its editor&#39;s credit and the line &quot;Shown privately, with the rights-holders, for a collaboration.&quot;</em></p>
+<details class="callout note"><summary>The same on an iPad held upright, and on a phone</summary>
+
+<p><img src="commentary-beside-the-page/note-ipad.png" alt="An iPad held upright: one page, the note in a card under the chosen verse">
+<img src="commentary-beside-the-page/note-phone.png" alt="A phone: the chosen verse lifted into sight, the note in a sheet under it">
+<em>Same build, same made-up notes.</em></p>
+</details>
+
+<details class="callout note"><summary>Who a commentator&#39;s initials stand for</summary>
+
+<p><img src="commentary-beside-the-page/key.png" alt="The note card with a small panel open, naming the commentator each pair of initials stands for and the work cited">
+<em>The names here are made up too.</em></p>
+</details>
+
+<details class="callout note"><summary>The verses a note points to, and a surah&#39;s introduction</summary>
+
+<p><img src="commentary-beside-the-page/related.png" alt="The foot of the note: under the heading "Related verses", two cards, each naming a verse and saying in one line why the note points there, then the credit line">
+<img src="commentary-beside-the-page/intro.png" alt="The note card opening on the surah's introduction, in a tinted box above the verse's translation">
+<em>Same build, same made-up notes.</em></p>
+</details>
+
+<h3>What does it do?</h3>
+<ul>
+<li>Choose a verse. Its note opens beside the page: over the facing page when two pages show, under the verse on a phone or an upright iPad. The verse stays in sight.</li>
+<li>The note reads as the printed book sets it: the same paragraphs, the same slanted words.</li>
+<li>A verse named in the note is a link. Pressing it goes to that verse.</li>
+<li>Commentators cited by their initials can be pressed. A small panel says who they are and which work is cited.</li>
+<li>Under the note, the verses it points to are listed as cards. Each says in one line why the note points there, and pressing one goes to that verse. When a note points to more verses than the cards hold, the rest are one press away.</li>
+<li>A surah&#39;s introduction opens from a badge beside the surah&#39;s name, in the same card.</li>
+<li>The foot of the card says whose words these are: the book, its editor, its publisher and year.</li>
+</ul>
+<h3>What feeds it?</h3>
+<figure class="diagram"><svg id="note-diagram-1" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 732px;" viewBox="4 4 732 456" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#note-diagram-1{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#note-diagram-1 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#note-diagram-1 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#note-diagram-1 .error-icon{fill:#552222;}#note-diagram-1 .error-text{fill:#552222;stroke:#552222;}#note-diagram-1 .edge-thickness-normal{stroke-width:1px;}#note-diagram-1 .edge-thickness-thick{stroke-width:3.5px;}#note-diagram-1 .edge-pattern-solid{stroke-dasharray:0;}#note-diagram-1 .edge-thickness-invisible{stroke-width:0;fill:none;}#note-diagram-1 .edge-pattern-dashed{stroke-dasharray:3;}#note-diagram-1 .edge-pattern-dotted{stroke-dasharray:2;}#note-diagram-1 .marker{fill:#666;stroke:#666;}#note-diagram-1 .marker.cross{stroke:#666;}#note-diagram-1 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#note-diagram-1 p{margin:0;}#note-diagram-1 .label{font-family:ui-sans-serif,system-ui,sans-serif;color:#000000;}#note-diagram-1 .cluster-label text{fill:#333;}#note-diagram-1 .cluster-label span{color:#333;}#note-diagram-1 .cluster-label span p{background-color:transparent;}#note-diagram-1 .label text,#note-diagram-1 span{fill:#000000;color:#000000;}#note-diagram-1 .node rect,#note-diagram-1 .node circle,#note-diagram-1 .node ellipse,#note-diagram-1 .node polygon,#note-diagram-1 .node path{fill:#eee;stroke:#999;stroke-width:1px;}#note-diagram-1 .rough-node .label text,#note-diagram-1 .node .label text,#note-diagram-1 .image-shape .label,#note-diagram-1 .icon-shape .label{text-anchor:middle;}#note-diagram-1 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#note-diagram-1 .rough-node .label,#note-diagram-1 .node .label,#note-diagram-1 .image-shape .label,#note-diagram-1 .icon-shape .label{text-align:center;}#note-diagram-1 .node.clickable{cursor:pointer;}#note-diagram-1 .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}#note-diagram-1 .arrowheadPath{fill:#333333;}#note-diagram-1 .edgePaths .path{stroke:#666;stroke-width:1px;}#note-diagram-1 .flowchart-link{stroke:#666;fill:none;}#note-diagram-1 .edgeLabel{background-color:white;text-align:center;}#note-diagram-1 .edgeLabel p{background-color:white;}#note-diagram-1 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-1 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#note-diagram-1 .cluster rect{fill:hsl(0, 0%, 98.9%);stroke:#707070;stroke-width:1px;}#note-diagram-1 .cluster text{fill:#333;}#note-diagram-1 .cluster span{color:#333;}#note-diagram-1 .node .collapsed-indicator{fill:#707070;stroke:none;opacity:0.6;}#note-diagram-1 .node .collapsed-separator{stroke:#707070;stroke-width:0.7px;}#note-diagram-1 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#note-diagram-1 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#note-diagram-1 rect.text{fill:none;stroke-width:0;}#note-diagram-1 .icon-shape,#note-diagram-1 .image-shape{background-color:white;text-align:center;}#note-diagram-1 .icon-shape p,#note-diagram-1 .image-shape p{background-color:white;padding:2px;}#note-diagram-1 .icon-shape .label rect,#note-diagram-1 .image-shape .label rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-1 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.1em;}#note-diagram-1 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#note-diagram-1 .node .neo-node{stroke:#999;}#note-diagram-1 [data-look="neo"].node rect,#note-diagram-1 [data-look="neo"].cluster rect,#note-diagram-1 [data-look="neo"].node polygon{stroke:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].swimlane.cluster rect{filter:none;}#note-diagram-1 [data-look="neo"].node path{stroke:url(#note-diagram-1-gradient);stroke-width:1px;}#note-diagram-1 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#note-diagram-1 [data-look="neo"].node circle{stroke:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].node circle .state-start{fill:#000000;}#note-diagram-1 [data-look="neo"].icon-shape .icon{fill:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}</style><g><marker id="note-diagram-1_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="note-diagram-1_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-1_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-1_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.2" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-1_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-1_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-1_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="note-diagram-1_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M224,72L236.9,72Q244,72 244,79.0L244,193.9Q244,201 251.0,201L260,201" id="note-diagram-1-L_live_shape_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 155.6 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_live_shape_0" data-points="W3sieCI6MjI0LCJ5Ijo3Mn0seyJ4IjoyNDQsInkiOjcyfSx7IngiOjI0NCwieSI6MjAxfSx7IngiOjI2NCwieSI6MjAxfV0=" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M224,232L260,232" id="note-diagram-1-L_held_shape_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_held_shape_0" data-points="W3sieCI6MjI0LCJ5IjoyMzJ9LHsieCI6MjY0LCJ5IjoyMzJ9XQ==" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M224,392L236.9,392Q244,392 244,384.9L244,270.0Q244,263 251.0,263L260,263" id="note-diagram-1-L_own_shape_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 155.6 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_own_shape_0" data-points="W3sieCI6MjI0LCJ5IjozOTJ9LHsieCI6MjQ0LCJ5IjozOTJ9LHsieCI6MjQ0LCJ5IjoyNjN9LHsieCI6MjY0LCJ5IjoyNjN9XQ==" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M476,232L512,232" id="note-diagram-1-L_shape_card_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_shape_card_0" data-points="W3sieCI6NDc2LCJ5IjoyMzJ9LHsieCI6NTE2LCJ5IjoyMzJ9XQ==" data-look="neo" marker-end="url(#note-diagram-1_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"></g><g class="nodes"><g class="node default" id="note-diagram-1-flowchart-live-0" data-look="neo" transform="translate(118, 72)"><rect class="basic label-container" style="" x="-106" y="-60" width="212" height="120"></rect><g class="label" style="" transform="translate(-90, -48)"><rect></rect><foreignObject width="180" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>A live public tafsir service<br>Decided first. Built, switched off</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-shape-1" data-look="neo" transform="translate(370, 232)"><rect class="basic label-container" style="" x="-106" y="-72" width="212" height="144"></rect><g class="label" style="" transform="translate(-90, -60)"><rect></rect><foreignObject width="180" height="120"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>One shape for a note:<br>verse, translation, paragraphs,<br>the verses it points to, a credit line</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-held-2" data-look="neo" transform="translate(118, 232)"><rect class="basic label-container" style="" x="-106" y="-60" width="212" height="120"></rect><g class="label" style="" transform="translate(-90, -48)"><rect></rect><foreignObject width="180" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>A book held under an agreement<br>Today: only the private demo</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-own-4" data-look="neo" transform="translate(118, 392)"><rect class="basic label-container" style="" x="-106" y="-60" width="212" height="120"></rect><g class="label" style="" transform="translate(-90, -48)"><rect></rect><foreignObject width="180" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>A book the reader owns and loads<br>Built and tested, no control on screen</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-flowchart-card-7" data-look="neo" transform="translate(622, 232)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>The note card.<br>It never learns which source it was</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="note-diagram-1-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="note-diagram-1-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="note-diagram-1-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<p>The card asks for a verse&#39;s note and is handed one in a single shape, whoever wrote it. Adding a source adds one file, and the card does not change.</p>
+<p>Whether a server is involved depends on the source:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Where the words are kept</th>
+<th>Needs a connection?</th>
+<th>State today</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A live public tafsir service</td>
+<td>On the service&#39;s own servers. The app asks for one surah at a time and stores nothing</td>
+<td>Yes</td>
+<td>Built and tested. Switched on by two build settings, which no build sets</td>
+</tr>
+<tr>
+<td>A book held under an agreement</td>
+<td>In files built into that one build</td>
+<td>No</td>
+<td>Only in the private demo. The files are kept out of the repository and out of every public build</td>
+</tr>
+<tr>
+<td>A book the reader owns</td>
+<td>In that reader&#39;s own browser storage</td>
+<td>No</td>
+<td>The loader is built and tested. No control on screen offers it</td>
+</tr>
+</tbody></table></div>
+<h3>What does the data look like?</h3>
+<aside class="callout warning"><p class="callout-title">These rows show the shape only</p>
+
+<p>They were written by hand for this page, with invented words. They are not taken from any book or service.</p>
+</aside>
+
+<p>One note:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>What it holds</th>
+<th>Example (invented)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Verse</td>
+<td>Which verse the note is for</td>
+<td>2:255</td>
+</tr>
+<tr>
+<td>Translation</td>
+<td>The source&#39;s own translation of the verse</td>
+<td>&quot;A made-up line standing in for the translation.&quot;</td>
+</tr>
+<tr>
+<td>Paragraphs</td>
+<td>The note, one entry per printed paragraph. Slanted words are marked</td>
+<td>&quot;A made-up paragraph. It cites two commentators (Aa, Bb) and points to 3:2.&quot;</td>
+</tr>
+<tr>
+<td>Credit</td>
+<td>Who wrote it, shown at the foot of the card</td>
+<td>&quot;A made-up book, its editor, its publisher and year&quot;</td>
+</tr>
+</tbody></table></div>
+<p>One of the verses a note points to:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>What it holds</th>
+<th>Example (invented)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>To</td>
+<td>The verse pointed to</td>
+<td>3:2</td>
+</tr>
+<tr>
+<td>Page</td>
+<td>That verse&#39;s page in the mus&#39;haf, so the card can show which way it lies and how far</td>
+<td>50</td>
+</tr>
+<tr>
+<td>Why</td>
+<td>One line saying why the note points there</td>
+<td>&quot;A made-up line saying why.&quot;</td>
+</tr>
+<tr>
+<td>Kind</td>
+<td>Whose link it is: the book&#39;s own, or one we chose by hand</td>
+<td>the book&#39;s own</td>
+</tr>
+</tbody></table></div>
+<p>And the key to the initials: for each pair of initials, the commentator&#39;s name, the year they died, and the work cited.</p>
+<h3>What must a person check?</h3>
+<p>The private demo&#39;s notes were read from pictures of the printed pages, so they are checked against the print. Nobody on this project edits what a note says.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>How much</th>
+<th>Who can check it</th>
+<th>Where it stands</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Each note reads as the print does: paragraphs, slanted words, punctuation</td>
+<td>6,194 notes in 9,029 paragraphs, with about 33,000 slanted runs</td>
+<td>Anyone holding the printed book</td>
+<td>Read by hand on every page the demo shows and one page turn either side. Far from the demo, about 6 slanted words in 100 still show upright (the measure)</td>
+</tr>
+<tr>
+<td>Each verse a note points to is the verse the print names</td>
+<td>About 38,000 links</td>
+<td>Anyone holding the printed book</td>
+<td>Read on the demo&#39;s six passages</td>
+</tr>
+<tr>
+<td>The whole demo, on a real iPad</td>
+<td>Six passages</td>
+<td>The owner</td>
+<td>Ready in the simulator; the owner&#39;s walk is open (the walk)</td>
+</tr>
+<tr>
+<td>That a note is sound</td>
+<td>Every note</td>
+<td>The book&#39;s own editors. Not us</td>
+<td>Theirs already: the notes are their published work</td>
+</tr>
+</tbody></table></div>
+<p>For a live service or a reader&#39;s own book there is nothing of ours to check in the words: they arrive as the source wrote them. What is checked is that the card shows them whole, in the right direction for their language.</p>
+<h3>What stands between today and shipping?</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Road</th>
+<th>What it needs</th>
+<th>What it leaves open</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>The live public tafsir service.</strong> Decided as the starting point on 2026-09-02</td>
+<td>What its terms ask for (see the first open question): registration, a small server that holds its key, a privacy policy and terms of use. Then one edition picked from the many it serves</td>
+<td>Works only with a connection. The words are not ours to correct</td>
+</tr>
+<tr>
+<td><strong>A publisher agrees.</strong> The demo is the ask</td>
+<td>The demo shown; a written agreement saying what may ship, where and on what terms</td>
+<td>Everything until they answer. Nothing of theirs ships before that</td>
+</tr>
+<tr>
+<td><strong>The reader&#39;s own book</strong></td>
+<td>A &quot;load your book&quot; control on the settings page; a plain page saying what a book&#39;s files must look like</td>
+<td>Useful only to a reader who has such files. Reaches few people</td>
+</tr>
+</tbody></table></div>
+<p>The roads do not exclude each other. The card already handles more than one source: a held or loaded book wins over the live service until readers are offered a choice.</p>
+<p>The same decision keeps a fallback: one short Arabic commentary under an open licence, copied and kept on the device, if the live service proves too thin or too fragile. It also asked for two things to check when the live source is switched on: each line of commentary set beside the words it explains, where the source allows it, and a link from every verse to the source&#39;s own page.</p>
+<h2>Open questions, and what would answer each</h2>
+<h3>① What must be in place before the live service&#39;s commentary is switched on? · <strong>open</strong></h3>
+<p><strong>Known,</strong> from <a href="../research/2026-11-17-store-terms.html">the terms research of 2026-11-17</a>, which read the service&#39;s terms for the recitation: its developer terms cover what its API returns. They ask for registration, a server that holds a secret key, a cache of a week at most, and a privacy policy and terms of use. Its older address that needs no key is being retired. Its credit wording is spelled out.</p>
+<p><strong>Not read yet:</strong> whether those terms treat commentary as they treat audio, and what each commentary&#39;s own author allows. The service&#39;s licence covers only what the service itself owns.</p>
+<p><strong>What would answer it:</strong> that read, then the same small server the recitation&#39;s return needs, then the owner&#39;s pick of one edition. Backlog row <code>live-tafsir-what-it-needs</code>.</p>
+<h3>② If the book&#39;s team says yes, what ships, and on what terms? · <strong>blocked</strong></h3>
+<p>Theirs and the owner&#39;s to settle. It waits on the demo being shown. Backlog row <code>commentary-after-the-demo</code>.</p>
+<h3>③ How does a reader load a book they own? · <strong>blocked</strong></h3>
+<p>The loader exists; the control and its help page do not. The decision&#39;s rule is to bring in our own texts only if a reader shows we need to, so this waits on a reader who has such a book and asks. Backlog row <code>load-your-own-book-control</code>.</p>
+<h2>What is this not settling?</h2>
+<ul>
+<li><strong>Which edition the live service shows.</strong> The owner picks one after ①.</li>
+<li><strong>Whether the app shows commentary, where it sits and which source comes first.</strong> Decided on 2026-09-02, and so is the rule that no commentary text is kept in the repository or in a public build (<a href="tafseer-options.html">the decision&#39;s page</a>).</li>
+<li><strong>The wider map of meaning</strong> (verses joined by theme, a surah&#39;s structure). That is the knowledge graph note.</li>
+<li><strong>How the note&#39;s lettering looks.</strong> That is commentary lettering.</li>
+</ul>
+
+</main>
+</body>
+</html>

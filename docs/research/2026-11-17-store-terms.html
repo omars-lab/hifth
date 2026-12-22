@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>May the store app show the page artwork and play the recitation?</title>
+<meta name="description" content="May the store app show the page artwork and play the recitation?">
+<!-- Built by scripts/build-design-note.mjs from research/2026-11-17-store-terms.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; --hafiz: #fff3c4; --flow: #4b5563; --marks: #b4690e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.8rem; }
+a { color: var(--link); }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.callout + .callout, p + .callout, table + .callout { margin-top: 14px; }
+details.callout > summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
+.callout.important, .callout.warning { background: var(--hafiz); border-left-color: var(--marks); }
+.callout img, td img, p img { max-width: 100%; height: auto; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+thead:not(:has(th:not(:empty))) { display: none; }
+tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 560px !important; height: auto; }
+.diagram svg .flowchart-link.edge-pattern-solid { stroke: var(--flow) !important; stroke-dasharray: 8 5 !important; animation: note-flow 0.9s linear infinite; }
+.diagram svg .flowchart-link.edge-thickness-thick { stroke: var(--marks) !important; stroke-width: 3.5px !important; }
+.diagram svg .flowchart-link.edge-pattern-dotted { stroke-dasharray: 2 6 !important; stroke-linecap: round; animation: none; }
+@keyframes note-flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .diagram svg .flowchart-link { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>May the store app show the page artwork and play the recitation?</h1>
+<p><em>Consolidated 2026-11-17. This is the doc to act on.</em> Two researchers looked at the same two
+questions on their own, and a third pass re-opened the sources behind every claim that decides
+something. Their raw work stays as the record:
+researcher A,
+researcher B&#39;s findings and
+B&#39;s design.</p>
+<p>It answers launch items ⑤ (the page artwork&#39;s own terms) and ⑥ (the recitation audio) on
+the launch page.</p>
+<h2>The short answers</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+<th>How sure</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>May a free App Store app show the Madinah mus&#39;haf pages, from the King Fahd Complex by way of quran-svg?</td>
+<td><strong>Yes, with a fairer credit and corrected records</strong></td>
+<td>Fairly sure, about 75%. One open point could flip it (see &quot;Could the artwork answer flip?&quot;)</td>
+</tr>
+<tr>
+<td>May the app stream the Minshawi recitation verse by verse from Quran.com&#39;s audio server, with no account?</td>
+<td><strong>Not without permission.</strong> The credit line &quot;free to listen&quot; must go now</td>
+<td>Sure about the host&#39;s terms, about 80%. Who owns the recording itself is unclear for every source</td>
+</tr>
+</tbody></table></div>
+<p><strong>What it changes for a hafiz:</strong> nothing on the page; the same mus&#39;haf stays, credited more
+fairly. Recitation is the real cost: until a route below is in place, the store app may have to
+ship without listening along.</p>
+<h2>Where the two researchers agree</h2>
+<ul>
+<li>The Complex&#39;s terms allow free use in websites and computer programs, inside and outside Saudi
+Arabia. The only limit in the footnote is printing in the Kingdom, and importing for commercial
+sale.</li>
+<li>The Complex&#39;s terms say nothing about changing the artwork, asking for approval, or the exact
+credit wording.</li>
+<li>quran-svg&#39;s own licence covers only what it added (the tap areas, the data files and the
+tooling). The artwork stays the Complex&#39;s.</li>
+<li>Quran.com&#39;s terms allow personal, non-commercial use only. Other public display needs written
+consent.</li>
+<li>Quran Foundation&#39;s developer terms cover audio. They need registration, a server that holds
+the secret key, a cache of a week at most, and a privacy policy and terms of use.</li>
+<li>The Minshawi files trace back to QuranicAudio.com, which allows personal use only.</li>
+</ul>
+<h2>Where they disagree, and which side the source supports</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Point</th>
+<th>A says</th>
+<th>B says</th>
+<th>The source supports</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Quran.com §2.2 items (vi), (vii), (xi) as a ban on streaming</td>
+<td>They apply</td>
+<td>Weak: they sit in old app-install wording</td>
+<td><strong>B.</strong> The list mentions Palm and BlackBerry and is about installing Quran.com&#39;s own app. The answer rests on §1.4 and §2.3 instead</td>
+</tr>
+<tr>
+<td>Field names in the audio file&#39;s tag</td>
+<td>artist / album / comment</td>
+<td>title / artist / album</td>
+<td><strong>A.</strong> The tag reads artist &quot;Minshawy (Murattal)&quot;, album &quot;VerseByVerseQuran.com Minshawy&quot;, comment &quot;MP3s from QuranicAudio.com&quot;</td>
+</tr>
+<tr>
+<td>The Complex&#39;s own recitation licence</td>
+<td>Covers five full reciters</td>
+<td>Covers translation recordings</td>
+<td><strong>Both, about their own page.</strong> Same licence wording on both. Neither covers Minshawi</td>
+</tr>
+<tr>
+<td>Hifth&#39;s record that quran-svg is CC0</td>
+<td>Change it to CC BY 4.0</td>
+<td>Change it to CC BY 4.0</td>
+<td><strong>Neither, as stated.</strong> See the first new finding</td>
+</tr>
+<tr>
+<td>How quran-svg made the pages</td>
+<td>&quot;Traced to vector&quot;</td>
+<td>&quot;Converted to SVG&quot;</td>
+<td><strong>B.</strong> The source is already vector, so nothing was traced</td>
+</tr>
+</tbody></table></div>
+<h2>What neither researcher found</h2>
+<ol>
+<li><strong>At the commit Hifth pins, quran-svg&#39;s licence was CC0.</strong> Hifth pins commit 5fbcb1d4
+(2026-07-13), whose notice says &quot;CC0 1.0 (public domain) ... no attribution required&quot;. The
+move to CC BY 4.0 (credit waived inside an app) came later, on 2026-09-12. CC0 cannot be
+withdrawn, so Hifth&#39;s record is right for the files it ships. It changes only if the pin moves.</li>
+<li><strong>The pinned pages are not today&#39;s upstream pages.</strong> Four later commits changed them (tap
+areas rebuilt, verse-marker rings re-centred, verse markers replaced twice), and quran-svg&#39;s
+note naming the Complex&#39;s Illustrator files as its source was written after the pin. So both
+researchers&#39; claims about where the pages came from describe a later version than Hifth ships.</li>
+<li><strong>The Complex&#39;s rights page is now only on archive.org.</strong> The live address returns 404 as of
+2026-11-17. The last archive copy is from 2026-01-19, and it matches the 2024 copies word for
+word.</li>
+<li><strong>alquran.cloud serves the same Minshawi audio</strong> (same audio bytes for 2:255; only the tag
+differs). Its terms: no account or key; &quot;You may stream, embed and download the recitations
+for personal and educational use&quot;; &quot;If you put them in a commercial product, the reciters may
+ask you to remove them&quot;. One verse compared.</li>
+<li><strong>Quran.com&#39;s old keyless audio and data address is being retired.</strong> Quran Foundation&#39;s
+migration guide calls it &quot;the older unauthenticated API&quot; and tells developers to move to a
+signed-in server.</li>
+<li><strong>Quran Foundation&#39;s credit wording</strong>, for apps that use it: &quot;Quran data provided by
+Quran.Foundation&quot;, plus a credit for each recitation by name.</li>
+</ol>
+<h2>The deciding claims, re-checked</h2>
+<p>&quot;Full&quot; means the whole saved or archived page was read; &quot;snippet&quot; means only a search result or
+a page-reader summary.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Result</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The Complex allows free use in &quot;websites and computer programs ... inside and outside the Kingdom&quot;</td>
+<td>Confirmed</td>
+<td>Full: Arabic copies 2024-05-18, 2024-12-02, 2026-01-19 (identical); English 2021-12-06</td>
+</tr>
+<tr>
+<td>The footnote limits only printing in the Kingdom and importing for commercial sale</td>
+<td>Confirmed</td>
+<td>Full, same copies</td>
+</tr>
+<tr>
+<td>The Complex disclaims technical and software errors</td>
+<td>Confirmed</td>
+<td>Full</td>
+</tr>
+<tr>
+<td>The terms say nothing on changes, approval or credit wording</td>
+<td>Confirmed</td>
+<td>Full</td>
+</tr>
+<tr>
+<td>The project page says the release is for &quot;many computer applications&quot;</td>
+<td>Confirmed</td>
+<td>Full, 2024-12</td>
+</tr>
+<tr>
+<td>The Complex&#39;s font licence forbids reproducing or modifying &quot;without the express written approval&quot;</td>
+<td>Confirmed</td>
+<td>Full</td>
+</tr>
+<tr>
+<td>quran-svg is now CC BY 4.0, credit waived &quot;inside an application ... free or commercial&quot;</td>
+<td>Confirmed</td>
+<td>Full, current notice</td>
+</tr>
+<tr>
+<td>quran-svg was CC0 until 2026-09-12, including at Hifth&#39;s pin</td>
+<td>Confirmed</td>
+<td>Full, notice at the pin and the commit list</td>
+</tr>
+<tr>
+<td>Quran.com §1.4 &quot;personal, non-commercial use only&quot;; §2.3 written consent for other distribution or public display</td>
+<td>Confirmed</td>
+<td>Full, terms updated 2026-07-28</td>
+</tr>
+<tr>
+<td>Quran Foundation&#39;s content includes audio; no redistribution; no keeping it over a week except through its sync; a privacy policy and terms of use are needed</td>
+<td>Confirmed</td>
+<td>Full, developer terms 2026-10-11</td>
+</tr>
+<tr>
+<td>Quran Foundation&#39;s audio needs a server with a client id and secret</td>
+<td>Confirmed</td>
+<td>Full, audio docs</td>
+</tr>
+<tr>
+<td>Quran Foundation promises nothing about the recording&#39;s own rights, and the developer covers third-party claims</td>
+<td>Confirmed</td>
+<td>Full, developer terms</td>
+</tr>
+<tr>
+<td>The audio file&#39;s tag points to QuranicAudio.com, and the same file is on both Quran.com hosts</td>
+<td>Confirmed for 2:255 and 114:6</td>
+<td>Full (the files)</td>
+</tr>
+<tr>
+<td>QuranicAudio: personal use only, no commercial use, files &quot;hand ripped from cds&quot;</td>
+<td>Confirmed</td>
+<td>Full, about page</td>
+</tr>
+<tr>
+<td>Apple 5.2.1: no protected third-party material without permission</td>
+<td>Confirmed</td>
+<td>Full, live page, updated 2026-10-16</td>
+</tr>
+<tr>
+<td>Apple 5.2.2: an app that &quot;accesses ... or displays content from a third-party service&quot; must be &quot;specifically permitted ... under the service&#39;s terms&quot;; &quot;Authorization must be provided upon request&quot;</td>
+<td>Confirmed</td>
+<td>Full, same</td>
+</tr>
+<tr>
+<td>Apple 5.2.3: &quot;Streaming of audio/video content may also violate Terms of Use&quot;</td>
+<td>Confirmed</td>
+<td>Full, same</td>
+</tr>
+</tbody></table></div>
+<h2>Flagged: rests on one researcher, a snippet or a page-reader summary</h2>
+<ul>
+<li>Who owns the Minshawi recording (Egyptian Radio, 1965; Sono Cairo). <strong>Snippet only.</strong></li>
+<li>Egyptian law 82 of 2002 and its 50-year term for recordings. <strong>Snippet only.</strong></li>
+<li>The Complex&#39;s own App Store apps, and a 2017 news piece. <strong>Snippets.</strong></li>
+<li>A request on Quran.com&#39;s feedback board that got no reply. <strong>Page reader only (B).</strong></li>
+<li>Whether the reciters the Complex licenses exist as one file per verse. <strong>Not checked.</strong></li>
+</ul>
+<h2>Could the artwork answer flip?</h2>
+<p>One thing could. Hifth&#39;s pin file calls the pages &quot;QCF V2 glyph outlines&quot;, shapes taken from the
+Complex&#39;s font, and the Complex&#39;s fonts carry a stricter licence: no modifying without written
+approval. The pinned files do not name their source. If the pinned pages were built from the
+font&#39;s shapes, the answer becomes &quot;needs permission&quot;. If they came from the Complex&#39;s
+Illustrator files of the digital mus&#39;haf, it stands.</p>
+<p>Cheapest way to settle it: compare one pinned page with the same page in the Complex&#39;s
+Illustrator bundle (a free download), or read quran-svg&#39;s history before 2026-07-13. Moving the
+pin to a version whose source note names the Illustrator files would also settle it, and moves
+the licence to CC BY 4.0 with credit waived, which is still fine.</p>
+<h2>The artwork: what to change</h2>
+<ul>
+<li><strong>The credit row</strong> (the app&#39;s Arabic sources list):<ul>
+<li>what: صفحات مصحف المدينة النبوية (الإصدار الرقمي)</li>
+<li>who: مجمع الملك فهد لطباعة المصحف الشريف · حوّلها إلى SVG وعدّلها مشروع quran-svg (Quranpedia)</li>
+<li>licence: متاح مجانًا للاستعمال في البرامج الحاسوبية وفق شروط المجمع · لا يعني ذلك اعتماد المجمع لهذا التطبيق</li>
+<li>In English: &quot;Pages of the Madinah Mus&#39;haf, digital edition: King Fahd Glorious Qur&#39;an
+Printing Complex. Converted to SVG and adapted by quran-svg (Quranpedia). Free to use in
+software under the Complex&#39;s terms. This does not mean the Complex has approved this app.&quot;</li>
+<li>Drop &quot;commercial printing reserved to the Complex&quot;: it says more than the footnote does.</li>
+</ul>
+</li>
+<li><strong>The records:</strong> quran-svg&#39;s licence reads &quot;CC0 1.0 at the pinned commit; upstream is CC BY 4.0
+(credit waived inside an app) since 2026-09-12&quot;. The status paragraph says the rights page is
+now only on archive.org, and links the copies. The pin file&#39;s licence pointer names the right
+file.</li>
+</ul>
+<h2>The recitation: what to change</h2>
+<p><strong>Now, whatever route is chosen:</strong> remove &quot;free to listen, streamed from the Quran.com library&quot;
+from the credits. It claims a permission nobody gave. Two lines of reasoning in the sources
+record also go: &quot;Qul allows open access&quot; was about a different resource, and &quot;we only link it,
+so there is nothing to license&quot; does not hold under Apple 5.2.2 or Quran.com §2.3.</p>
+<p><strong>Routes, side by side</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Pros</th>
+<th>Cons</th>
+<th>What it commits you to</th>
+<th>For a hafiz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>1. Recitation off in the store build until a route is approved; kept in the private build</strong> (do now)</td>
+<td>Clean for review today; no spend</td>
+<td>The store app ships with no recitation at first</td>
+<td>A switch per build, and a test that the store build carries no audio address</td>
+<td>Store readers cannot listen along yet</td>
+</tr>
+<tr>
+<td><strong>2. Register with Quran Foundation</strong> (recommended next)</td>
+<td>Written terms that cover audio; the supported path; its credit line is spelled out</td>
+<td>Needs a server holding the secret key; cache a week or less; QF promises nothing about the recording&#39;s own rights</td>
+<td>A small server or a scheduled sync, the credit line, the policy pages</td>
+<td>The same Minshawi, verse by verse, once built</td>
+</tr>
+<tr>
+<td><strong>3. Ask Quran.com in writing</strong></td>
+<td>A direct yes satisfies Apple&#39;s &quot;authorization on request&quot;</td>
+<td>Only the owner can send it; an earlier request reportedly got no reply; may point to route 2</td>
+<td>Waiting on a reply</td>
+<td>The same Minshawi, if they say yes</td>
+</tr>
+<tr>
+<td><strong>4. alquran.cloud</strong></td>
+<td>No account or key; written terms allow streaming</td>
+<td>&quot;Personal and educational use&quot; may not cover a store app; reciters &quot;may ask you to remove them&quot;</td>
+<td>Its credit, caching on our side, a plan for a removal request</td>
+<td>The same Minshawi, with a risk of removal later</td>
+</tr>
+<tr>
+<td><strong>5. A reciter the Complex licenses</strong></td>
+<td>Licensed for free use in apps, worldwide</td>
+<td>Not Minshawi; one file per verse not checked</td>
+<td>Finding a per-verse source, its own credit</td>
+<td>A different voice; some huffaz revise with one reciter&#39;s pacing</td>
+</tr>
+<tr>
+<td><strong>6. Other mirrors</strong></td>
+<td>Easy</td>
+<td>No clear written permission; the same chain of copies</td>
+<td>The same open questions as today</td>
+<td>No safer</td>
+</tr>
+</tbody></table></div>
+<p>Recommended: route 1 now, route 2 as the way to ship recitation. Who owns the recording itself
+stays an open question under every route.</p>
+
+</main>
+</body>
+</html>

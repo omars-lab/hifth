@@ -45,6 +45,7 @@ import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from 
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { joinPageBreaks } from "./blocks.mjs";
+import { CURATION } from "./curation.mjs";
 import { dropRaisedEndings, seamPrint, seams } from "./breaks.mjs";
 import { dropVerseHeading } from "./heading.mjs";
 import { cleanIntro } from "./intro.mjs";
@@ -148,75 +149,6 @@ function dropSectionBreak(text) {
 function trimSelfLabel(text, ayah) {
   return text.replace(new RegExp(`^${ayah}[\\s\\u00a0]+`), "");
 }
-
-/**
- * Al-Fātiḥah's hand-written roads — the demo's centrepiece, kept by hand because
- * every `note` is our own plain-language line about WHY the two verses connect,
- * never a quote of the held translation. The rest of the Qur'an takes its roads
- * from the source's own cross-references instead (see `refShard`).
- */
-const CURATION = {
-  "1:1": [
-    {
-      to: [27, 30],
-      kind: "xref",
-      twin: true,
-      note: "The one other place these exact words open a text in the whole Qur'an — Solomon's letter to the Queen of Sheba.",
-    },
-  ],
-  "1:2": [
-    {
-      to: [10, 10],
-      kind: "meaning",
-      note: "The last words of the people of Paradise are this same praise — the opening of the Book becomes the close of the journey.",
-    },
-    {
-      to: [6, 45],
-      kind: "xref",
-      note: "Study Quran cross-reference: the same praise seals the account of the wrongdoers.",
-    },
-  ],
-  "1:3": [
-    {
-      to: [2, 163],
-      kind: "meaning",
-      note: "The two Names paired here — the Compassionate, the Merciful — name the one God alone.",
-    },
-  ],
-  "1:4": [
-    {
-      to: [82, 19],
-      kind: "meaning",
-      note: "What the Day of Judgment is: a Day when no soul can do a thing for another, and the command is God's alone.",
-    },
-  ],
-  "1:5": [
-    {
-      to: [51, 56],
-      kind: "meaning",
-      note: "Why we worship at all: humankind and jinn were created for nothing else. No words shared — the link is the meaning.",
-    },
-  ],
-  "1:6": [
-    {
-      to: [6, 153],
-      kind: "meaning",
-      note: "The straight path, named again as God's own — 'so follow it, and follow not the many ways.'",
-    },
-    {
-      to: [36, 61],
-      kind: "meaning",
-      note: "The straight path as the covenant: 'that you worship Me — this is a straight path.'",
-    },
-  ],
-  "1:7": [
-    {
-      to: [4, 69],
-      kind: "xref",
-      note: "Study Quran cross-reference: who 'those whom Thou hast blessed' are — the prophets, the truthful, the witnesses, and the righteous.",
-    },
-  ],
-};
 
 /** Build one edge in the exact shape the app's Adjacency table ingests. */
 function edge(sourceSurah, sourceAyah, targetSurah, targetAyah, note, kind) {

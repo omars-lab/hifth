@@ -14,9 +14,9 @@ describe("verse citations in the commentary prose", () => {
   });
 
   it("keeps every word of the prose, in order, around the links", () => {
-    const parts = splitCitations("See also 5:15–16: There has come");
+    const parts = splitCitations("See also 5:15–16: The well ran dry");
     expect(parts.map((p) => (typeof p === "string" ? p : p.text)).join("")).toBe(
-      "See also 5:15–16: There has come",
+      "See also 5:15–16: The well ran dry",
     );
   });
 
