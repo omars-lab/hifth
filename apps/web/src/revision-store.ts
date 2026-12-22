@@ -228,11 +228,40 @@ async function stampSince(meta: IDBObjectStore, day: DayStamp): Promise<void> {
 }
 
 /**
+ * Start the record's clock, without reading or writing a look.
+ *
+ * The app calls this once each time it opens. That call is what makes "written
+ * the first time the store is opened" true: until 2026-12-22 nothing touched the
+ * store at start, so `since` was stamped by the first tap or the first look at
+ * the map, and a reader who opened the app for a week before opening the map
+ * was told the record began that day. That is the very line an emptied record
+ * shows, so the two could not be told apart.
+ *
+ * Never throws and never rejects, for the same reason `recordLook` does not.
+ */
+export async function startRecord(now: number = Date.now()): Promise<void> {
+  if (!revisionStoreSupported()) return;
+  let db: IDBDatabase | null = null;
+  try {
+    db = await openDb();
+    const tx = db.transaction([DAYS, META], "readwrite");
+    const meta = tx.objectStore(META);
+    await stampSince(meta, today(now));
+    await pruneOnce(tx.objectStore(DAYS), meta, today(now));
+    await done(tx);
+  } catch {
+    // No record today; never a reason to interrupt the reader.
+  } finally {
+    db?.close();
+  }
+}
+
+/**
  * Read the whole record, oldest look first.
  *
- * Opening the store is itself what starts the clock on `since` — so a reader who
- * opens the app and taps nothing still ends the day with a record that knows it
- * has been watching, and an emptied record can be told apart from an idle one.
+ * A read stamps `since` too, so a store that `startRecord` could not reach when
+ * the app opened still knows its age by the time anything is shown from it, and
+ * an emptied record can be told apart from an idle one.
  */
 export async function readRecord(now: number = Date.now()): Promise<RevisionRecord> {
   if (!revisionStoreSupported()) return EMPTY;
