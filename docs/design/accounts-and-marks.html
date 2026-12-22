@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What does signing in do, and where would your marks go?</title>
+<meta name="description" content="What does signing in do, and where would your marks go?">
+<!-- Built by scripts/build-design-note.mjs from design/accounts-and-marks.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; --hafiz: #fff3c4; --flow: #4b5563; --marks: #b4690e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.8rem; }
+a { color: var(--link); }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.callout + .callout, p + .callout, table + .callout { margin-top: 14px; }
+details.callout > summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
+.callout.important, .callout.warning { background: var(--hafiz); border-left-color: var(--marks); }
+img { max-width: 100%; height: auto; }
+pre { overflow-x: auto; max-width: 100%; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+thead:not(:has(th:not(:empty))) { display: none; }
+table:has(thead th:nth-child(5)) { min-width: 35rem; }
+table:has(thead th:nth-child(6)) { min-width: 42rem; }
+table:has(thead th:nth-child(7)) { min-width: 49rem; }
+tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 560px !important; height: auto; }
+.diagram svg .flowchart-link.edge-pattern-solid { stroke: var(--flow) !important; stroke-dasharray: 8 5 !important; animation: note-flow 0.9s linear infinite; }
+.diagram svg .flowchart-link.edge-thickness-thick { stroke: var(--marks) !important; stroke-width: 3.5px !important; }
+.diagram svg .flowchart-link.edge-pattern-dotted { stroke-dasharray: 2 6 !important; stroke-linecap: round; animation: none; }
+@keyframes note-flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .diagram svg .flowchart-link { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>What does signing in do, and where would your marks go?</h1>
+<p><em>Written 2026-12-22. It is the eighth of the feature design pages the owner asked for on 2026-12-21 (<a href="feature-design-pages.html">the list</a>): pictures of the feature, what it does, what feeds it, a sample of its data, and what a person must still check.</em></p>
+<p><em>This note is the record. Its page is <a href="accounts-and-marks.html">accounts-and-marks.html</a>, on the site at <a href="https://design.hifth.app/docs/design/accounts-and-marks.html">https://design.hifth.app/docs/design/accounts-and-marks.html</a>, rebuilt from this note by <code>scripts/build-design-note.mjs</code>. The pictures are retaken by <code>scripts/shoot-accounts.mjs</code>.</em></p>
+<aside class="callout tip"><p class="callout-title">Short version</p>
+
+<p><strong>Signing in is built, and switched off.</strong> No reader can sign in today, in any build. No reader ever has. The website cannot show it at all: the Account section is drawn only inside the iPad, iPhone and Mac apps.</p>
+<p><strong>What it would do once on:</strong> Sign in with Apple, with no name and no email asked for. Then one button, &quot;Keep a copy of my marks on hifth.app&quot;. Press it on each signed-in device and each one ends with every mark.</p>
+<p><strong>Nothing is automatic.</strong> Marks leave a device only when that button is pressed. Sign out and &quot;Delete my account&quot; are in the same section.</p>
+<p><strong>The copy is not locked.</strong> The person who runs Hifth could read it, and the button says so. That was decided on purpose.</p>
+<p><strong>What this page found:</strong> nine gaps, each on the backlog. The four that matter most are places where a reader would be told something that is not true: after the copy is switched off again, after an account is deleted on another device, about backups, and on the privacy page the minute sign-in is switched on. The last is fixed: the upload now refuses that switch while the page still says there are no accounts.</p>
+</aside>
+
+
+<figure class="diagram"><svg id="note-diagram-0" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 228px;" viewBox="4 4 228 936" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#note-diagram-0{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#note-diagram-0 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#note-diagram-0 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#note-diagram-0 .error-icon{fill:#552222;}#note-diagram-0 .error-text{fill:#552222;stroke:#552222;}#note-diagram-0 .edge-thickness-normal{stroke-width:1px;}#note-diagram-0 .edge-thickness-thick{stroke-width:3.5px;}#note-diagram-0 .edge-pattern-solid{stroke-dasharray:0;}#note-diagram-0 .edge-thickness-invisible{stroke-width:0;fill:none;}#note-diagram-0 .edge-pattern-dashed{stroke-dasharray:3;}#note-diagram-0 .edge-pattern-dotted{stroke-dasharray:2;}#note-diagram-0 .marker{fill:#666;stroke:#666;}#note-diagram-0 .marker.cross{stroke:#666;}#note-diagram-0 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#note-diagram-0 p{margin:0;}#note-diagram-0 .label{font-family:ui-sans-serif,system-ui,sans-serif;color:#000000;}#note-diagram-0 .cluster-label text{fill:#333;}#note-diagram-0 .cluster-label span{color:#333;}#note-diagram-0 .cluster-label span p{background-color:transparent;}#note-diagram-0 .label text,#note-diagram-0 span{fill:#000000;color:#000000;}#note-diagram-0 .node rect,#note-diagram-0 .node circle,#note-diagram-0 .node ellipse,#note-diagram-0 .node polygon,#note-diagram-0 .node path{fill:#eee;stroke:#999;stroke-width:1px;}#note-diagram-0 .rough-node .label text,#note-diagram-0 .node .label text,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-anchor:middle;}#note-diagram-0 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#note-diagram-0 .rough-node .label,#note-diagram-0 .node .label,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-align:center;}#note-diagram-0 .node.clickable{cursor:pointer;}#note-diagram-0 .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}#note-diagram-0 .arrowheadPath{fill:#333333;}#note-diagram-0 .edgePaths .path{stroke:#666;stroke-width:1px;}#note-diagram-0 .flowchart-link{stroke:#666;fill:none;}#note-diagram-0 .edgeLabel{background-color:white;text-align:center;}#note-diagram-0 .edgeLabel p{background-color:white;}#note-diagram-0 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#note-diagram-0 .cluster rect{fill:hsl(0, 0%, 98.9%);stroke:#707070;stroke-width:1px;}#note-diagram-0 .cluster text{fill:#333;}#note-diagram-0 .cluster span{color:#333;}#note-diagram-0 .node .collapsed-indicator{fill:#707070;stroke:none;opacity:0.6;}#note-diagram-0 .node .collapsed-separator{stroke:#707070;stroke-width:0.7px;}#note-diagram-0 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#note-diagram-0 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#note-diagram-0 rect.text{fill:none;stroke-width:0;}#note-diagram-0 .icon-shape,#note-diagram-0 .image-shape{background-color:white;text-align:center;}#note-diagram-0 .icon-shape p,#note-diagram-0 .image-shape p{background-color:white;padding:2px;}#note-diagram-0 .icon-shape .label rect,#note-diagram-0 .image-shape .label rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.1em;}#note-diagram-0 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#note-diagram-0 .node .neo-node{stroke:#999;}#note-diagram-0 [data-look="neo"].node rect,#note-diagram-0 [data-look="neo"].cluster rect,#note-diagram-0 [data-look="neo"].node polygon{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].swimlane.cluster rect{filter:none;}#note-diagram-0 [data-look="neo"].node path{stroke:url(#note-diagram-0-gradient);stroke-width:1px;}#note-diagram-0 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#note-diagram-0 [data-look="neo"].node circle{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node circle .state-start{fill:#000000;}#note-diagram-0 [data-look="neo"].icon-shape .icon{fill:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}</style><g><marker id="note-diagram-0_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="note-diagram-0_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.2" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M118,132L118,168" id="note-diagram-0-L_press_apple_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_press_apple_0" data-points="W3sieCI6MTE4LCJ5IjoxMzJ9LHsieCI6MTE4LCJ5IjoxNzJ9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M118,292L118,328" id="note-diagram-0-L_apple_site_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_apple_site_0" data-points="W3sieCI6MTE4LCJ5IjoyOTJ9LHsieCI6MTE4LCJ5IjozMzJ9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M118,452L118,488" id="note-diagram-0-L_site_dev_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_site_dev_0" data-points="W3sieCI6MTE4LCJ5Ijo0NTJ9LHsieCI6MTE4LCJ5Ijo0OTJ9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M118,612L118,648" id="note-diagram-0-L_dev_copy_0" class="edge-thickness-normal edge-pattern-dotted edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_dev_copy_0" data-points="W3sieCI6MTE4LCJ5Ijo2MTJ9LHsieCI6MTE4LCJ5Ijo2NTJ9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M118,772L118,808" id="note-diagram-0-L_copy_other_0" class="edge-thickness-normal edge-pattern-dotted edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_copy_other_0" data-points="W3sieCI6MTE4LCJ5Ijo3NzJ9LHsieCI6MTE4LCJ5Ijo4MTJ9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"></g><g class="nodes"><g class="node default" id="note-diagram-0-flowchart-press-0" data-look="neo" transform="translate(118, 72)"><rect class="basic label-container" style="" x="-106" y="-60" width="212" height="120"></rect><g class="label" style="" transform="translate(-90, -48)"><rect></rect><foreignObject width="180" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>You press Sign in with Apple<br>in the iPad, iPhone or Mac app</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-apple-1" data-look="neo" transform="translate(118, 232)"><rect class="basic label-container" style="" x="-106" y="-60" width="212" height="120"></rect><g class="label" style="" transform="translate(-90, -48)"><rect></rect><foreignObject width="180" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Apple's own sheet asks you<br>no name and no email are asked for</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-site-2" data-look="neo" transform="translate(118, 392)"><rect class="basic label-container" style="" x="-106" y="-60" width="212" height="120"></rect><g class="label" style="" transform="translate(-90, -48)"><rect></rect><foreignObject width="180" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>hifth.app checks Apple's note<br>and makes an account: two numbers and a date</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-dev-3" data-look="neo" transform="translate(118, 552)"><rect class="basic label-container" style="" x="-106" y="-60" width="212" height="120"></rect><g class="label" style="" transform="translate(-90, -48)"><rect></rect><foreignObject width="180" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>This device keeps the sign-in<br>in its keychain, for 60 days</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-copy-4" data-look="neo" transform="translate(118, 712)"><rect class="basic label-container" style="" x="-106" y="-60" width="212" height="120"></rect><g class="label" style="" transform="translate(-90, -48)"><rect></rect><foreignObject width="180" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>One button, only if you press it<br>a copy of your marks goes to hifth.app</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-other-5" data-look="neo" transform="translate(118, 872)"><rect class="basic label-container" style="" x="-106" y="-60" width="212" height="120"></rect><g class="label" style="" transform="translate(-90, -48)"><rect></rect><foreignObject width="180" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Your other signed-in device<br>presses the same button<br>and has every mark too</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="note-diagram-0-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="note-diagram-0-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="note-diagram-0-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<h2>What do the words on this page mean?</h2>
+<ul>
+<li><strong>Marks:</strong> what a reader leaves on the page: bookmarks, notes on a passage, marked mistakes, and jumps between look-alike verses. Not highlights, and not the record of what was opened.</li>
+<li><strong>Hafiz:</strong> someone who has memorised the Qur&#39;an and keeps it by revising.</li>
+<li><strong>Sign in with Apple:</strong> Apple&#39;s own sign-in. Apple tells the app that it is you; the app never sees your Apple password.</li>
+<li><strong>The launch file:</strong> a small public file on hifth.app that the store apps read each time they open. It can switch parts of the app on or off without a new version.</li>
+<li><strong>Keychain:</strong> the locked store an Apple device gives each app for small secrets.</li>
+</ul>
+<h2>What changes for a hafiz?</h2>
+<aside class="callout important"><p class="callout-title">For a hafiz mid-revision</p>
+
+<p><strong>Today, nothing.</strong> Marks live on the device they were made on. A mistake marked on the iPad is not on the iPhone. The only way across is &quot;Save to a file&quot; on one and &quot;Load a file&quot; on the other.</p>
+<p><strong>Once it is on:</strong> a hafiz who revises on an iPad at home and an iPhone on the way presses one button on each, and both hold every bookmark, note and marked mistake. A mark removed on one is removed on the other.</p>
+<p><strong>What it would still not do:</strong> keep the two in step by itself. Each press is a fresh copy. And it does not reach Firefox or an Android phone: no browser can sign in.</p>
+</aside>
+
+<h2>What does a reader see today?</h2>
+<p><img src="accounts-and-marks/today.png" alt="The info panel at a phone's width, scrolled to its lower half: Getting started, Mus'haf, then "Something not working?" with Report a problem, Help and support and Privacy policy, then "How you use the app". No section is headed Account."></p>
+<p><em>The info panel today, in a copy built like the first store release. In a test browser at a phone&#39;s width. There is no Account section.</em></p>
+<p>Nothing. That is true in every build a reader has:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Build</th>
+<th>Is the sign-in code in it?</th>
+<th>Does a reader see it?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The website</td>
+<td>The page&#39;s half is, but it can never draw</td>
+<td>No</td>
+</tr>
+<tr>
+<td>The iPad, iPhone and Mac store apps</td>
+<td>All of it</td>
+<td>No: switched off by the launch file</td>
+</tr>
+</tbody></table></div>
+<p>Looked at on the live site on 2026-12-22, with two read-only requests: the launch file names nothing to switch on, and the address that holds a reader&#39;s copy answers &quot;not found&quot;, which is what the server&#39;s code answers while its own switch is off.</p>
+<h2>What would a reader see once it is on?</h2>
+<aside class="callout warning"><p class="callout-title">No real sign-in is in these pictures, and none has ever happened.</p>
+
+<p>The section is drawn only inside the apps, and only when switched on. So these pictures play the app: a small script answers the page&#39;s questions the way the app would, from a made-up state. No Apple account, no server and no code is used. They are the real page, in a test browser at a phone&#39;s width. They are not pictures of an iPad or an iPhone.</p>
+</aside>
+
+<p><a href="accounts-and-marks/signed-out.png"><img src="accounts-and-marks/signed-out.png" alt="The Account section signed out. "Signing in is optional, and nothing in Hifth needs it yet." Then a paragraph saying what signing in sends hifth.app: a number Apple makes for you and a one-time code, no name and no email. Then a black button, Sign in with Apple."></a></p>
+<p><em>Before signing in. What leaves the device is said above the button, before it is pressed.</em></p>
+<p><a href="accounts-and-marks/invite.png"><img src="accounts-and-marks/invite.png" alt="The same section with a box added above the button, headed Invite code: "Sign-in is open to invited testers for now. Type the code you were given.""></a></p>
+<p><em>A tester is asked for a code. The box shows only after hifth.app asks for one.</em></p>
+<p><a href="accounts-and-marks/signed-in.png"><img src="accounts-and-marks/signed-in.png" alt="The section signed in. "You are signed in on this device." Then what hifth.app keeps, ending "It keeps none of your marks or notes." Then a paragraph on keeping a copy, saying the copy is not locked and the person who runs Hifth could read it. Buttons: Keep a copy of my marks on hifth.app, Sign out on this device, Delete my account."></a></p>
+<p><em>Signed in. The section says what hifth.app keeps, then offers the copy and says who could read it.</em></p>
+<p><a href="accounts-and-marks/copy-kept.png"><img src="accounts-and-marks/copy-kept.png" alt="The same section after the copy is kept. The paragraph now ends "It also keeps a copy of your marks and notes, last kept Mar 20th, 2026." A new button, Delete the copy on hifth.app. A note at the foot: "A copy of your marks is kept on hifth.app, and this device now has every mark in it.""></a></p>
+<p><em>After keeping a copy. One press fetches the copy already there, puts the two together, sends the result and loads it here.</em></p>
+<p><a href="accounts-and-marks/delete-ask.png"><img src="accounts-and-marks/delete-ask.png" alt="The section after Delete my account is pressed. It asks: "Delete your account? Everything hifth.app keeps about you is deleted, and every device is signed out. The marks and notes on this device are not touched." Buttons: Yes, delete it, and Keep my account."></a></p>
+<p><em>&quot;Delete my account&quot; asks once more, inside the section. Two of the sentences in this picture are open questions ② and ③ below.</em></p>
+<h2>What is kept, where, and who could read it?</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>Where</th>
+<th>Could the person who runs Hifth read it?</th>
+<th>Until</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>The sign-in</strong>, a long random code</td>
+<td>The device&#39;s keychain. hifth.app keeps only a scrambled copy that cannot be turned back</td>
+<td>No. The scrambled copy cannot sign in as you</td>
+<td>60 days after signing in, or sign-out, or the account is deleted</td>
+</tr>
+<tr>
+<td><strong>Two numbers and a date:</strong> the number Apple makes for you, an account number of our own, the day the account was made</td>
+<td>hifth.app</td>
+<td>Yes</td>
+<td>The account is deleted</td>
+</tr>
+<tr>
+<td><strong>When each device signed in</strong></td>
+<td>hifth.app</td>
+<td>Yes</td>
+<td>60 days, then cleared the next time anyone signs in</td>
+</tr>
+<tr>
+<td><strong>A ticket from Apple</strong>, used only to remove Hifth from your Apple account</td>
+<td>hifth.app, locked</td>
+<td>Only with both the database and a secret the database does not hold</td>
+<td>The account is deleted</td>
+</tr>
+<tr>
+<td><strong>The copy of your marks</strong>, only if you press the button</td>
+<td>hifth.app, <strong>not locked</strong></td>
+<td><strong>Yes.</strong> The button says so</td>
+<td>You delete the copy, or the account</td>
+</tr>
+<tr>
+<td><strong>A tester&#39;s invite code</strong></td>
+<td>The device&#39;s keychain. hifth.app keeps a scrambled list of good codes, not who used which</td>
+<td>No</td>
+<td>You press &quot;Forget the invite code&quot;, or delete the account</td>
+</tr>
+<tr>
+<td><strong>Backups</strong> of the account, the ticket and the copy</td>
+<td>The owner&#39;s laptop and private iCloud folder, locked</td>
+<td>With the unlock key</td>
+<td>30 days</td>
+</tr>
+</tbody></table></div>
+<p>Our code keeps no name, no email, no device name and no internet address. Cloudflare, which hosts hifth.app, sees each request arrive. Apple knows you use Sign in with Apple with Hifth.</p>
+<p>The copy holds marks and nothing else. The server refuses a file with any other part, so the record of what you opened can never ride inside it.</p>
+<h3>What would one reader&#39;s rows look like?</h3>
+<aside class="callout warning"><p class="callout-title">These rows are written by hand to show the shape. They are not copied from any database, and no reader has an account.</p>
+
+
+</aside>
+
+<pre><code class="language-json">{
+  &quot;account&quot;:  { &quot;id&quot;: &quot;acct-made-up-01&quot;, &quot;apple_user&quot;: &quot;made-up-number-from-apple&quot;, &quot;created_at&quot;: 1773997200 },
+  &quot;sign-in&quot;:  { &quot;token_hash&quot;: &quot;made-up-scrambled-copy&quot;, &quot;account_id&quot;: &quot;acct-made-up-01&quot;, &quot;created_at&quot;: 1773997200, &quot;expires_at&quot;: 1779181200 },
+  &quot;ticket&quot;:   { &quot;account_id&quot;: &quot;acct-made-up-01&quot;, &quot;sealed&quot;: &quot;made-up-locked-text&quot;, &quot;created_at&quot;: 1773997200 },
+  &quot;copy&quot;:     { &quot;account_id&quot;: &quot;acct-made-up-01&quot;, &quot;number&quot;: 3, &quot;saved_at&quot;: 1774011600000,
+                &quot;marks&quot;: &quot;{ \&quot;kind\&quot;: \&quot;hifth.bookmarks\&quot;, \&quot;version\&quot;: 3, \&quot;bookmarks\&quot;: [...], \&quot;notes\&quot;: [...], \&quot;removed\&quot;: [...] }&quot; }
+}
+</code></pre>
+<p>The copy&#39;s number goes up by one each time it is kept. A device that built on an older number is told to fetch again, so two devices pressing at once cannot write over each other.</p>
+<h2>What leaves the device, and when?</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>When</th>
+<th>What leaves</th>
+<th>To whom</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Each time a store app opens</td>
+<td>A plain request for the launch file. Nothing about the reader</td>
+<td>hifth.app</td>
+</tr>
+<tr>
+<td>You press &quot;Sign in with Apple&quot;</td>
+<td>The invite code if there is one; then Apple&#39;s signed note and a one-time code</td>
+<td>hifth.app and Apple</td>
+</tr>
+<tr>
+<td>Each time the app opens while signed in</td>
+<td>A question to Apple, on the device: is this reader still allowed?</td>
+<td>Apple</td>
+</tr>
+<tr>
+<td>The Account section is drawn while signed in, where the copy is on</td>
+<td>The sign-in, to ask when the copy was last kept. The reply carries the copy back</td>
+<td>hifth.app</td>
+</tr>
+<tr>
+<td>You press &quot;Keep a copy of my marks on hifth.app&quot;</td>
+<td>Every mark on this device, put together with the copy already there</td>
+<td>hifth.app</td>
+</tr>
+<tr>
+<td>You press &quot;Delete the copy&quot;, &quot;Sign out&quot; or &quot;Delete my account&quot;</td>
+<td>The sign-in only</td>
+<td>hifth.app</td>
+</tr>
+</tbody></table></div>
+<p>Nothing sends the marks except the press. The page itself never holds the sign-in, Apple&#39;s number or the invite code; the app keeps them and answers the page yes or no.</p>
+<details class="callout note"><summary>How two sets of marks are put together</summary>
+
+<p>A mark in either set arrives. A mark in both keeps the one changed last. A mark removed on either side is removed, unless it was changed after it was removed. A removal is remembered for a year, so a device that was away for months still hears of it.</p>
+</details>
+
+<h2>What switches it on?</h2>
+<p>Four things, each off today. They are the owner&#39;s steps, in this order:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What it does</th>
+<th>Today</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>The server&#39;s switch</strong></td>
+<td>Opens hifth.app&#39;s sign-in addresses. Until then each answers &quot;not found&quot;</td>
+<td>Off (looked at on the live site, 2026-12-22)</td>
+</tr>
+<tr>
+<td><strong>The launch file names sign-in</strong></td>
+<td>The store apps draw the Account section</td>
+<td>Off (the live file, the same day)</td>
+</tr>
+<tr>
+<td><strong>The copy&#39;s table is added to the real database</strong></td>
+<td>&quot;Keep a copy&quot; has somewhere to keep it</td>
+<td>Not done, as recorded in the sign-in note&#39;s open question (the table was built on 2026-11-19). Waits on the owner&#39;s yes</td>
+</tr>
+<tr>
+<td><strong>The launch file names the copy too</strong></td>
+<td>The store apps draw the &quot;Keep a copy&quot; button</td>
+<td>Off. The check on the launch file refuses that name today: open question ⑤</td>
+</tr>
+</tbody></table></div>
+<p>A list of good invite codes on the server makes sign-in open to testers only. With no list, anyone could start one.</p>
+<p>As recorded, and not looked at today: Apple&#39;s address for telling hifth.app that a reader left is not yet registered with Apple; the invite codes are not yet made; Apple&#39;s logo for the button is not yet in the app. Each is on the App Store launch goal as the owner&#39;s step.</p>
+<details class="callout note"><summary>The settings by name, for whoever switches it on</summary>
+
+<p>No value is written here or anywhere in the repo&#39;s plain files.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Kind</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>SIGN_IN</code></td>
+<td>server setting</td>
+<td><code>on</code> opens every sign-in and marks address</td>
+</tr>
+<tr>
+<td><code>APPLE_APP_IDS</code></td>
+<td>server setting</td>
+<td>which apps Apple&#39;s note may be for</td>
+</tr>
+<tr>
+<td><code>SIGN_IN_INVITES</code></td>
+<td>server setting</td>
+<td>scrambled copies of the good invite codes</td>
+</tr>
+<tr>
+<td><code>SIGN_IN_DEV_TOKENS</code></td>
+<td>server setting</td>
+<td>scrambled copies of developers&#39; keys, for one shared test account</td>
+</tr>
+<tr>
+<td><code>on: [&quot;sign-in&quot;]</code>, then <code>&quot;marks-copy&quot;</code>, <code>&quot;dev-keys&quot;</code></td>
+<td>the launch file</td>
+<td>what the store apps draw</td>
+</tr>
+<tr>
+<td><code>HIFTH_SIGN_IN_URL</code></td>
+<td>launch setting of a laptop build</td>
+<td>names a server to try against. The release check refuses a store build that holds it</td>
+</tr>
+</tbody></table></div>
+<p>The steps are in the deploy-site skill.</p>
+</details>
+
+<h2>What checks hold it?</h2>
+<details class="callout note"><summary>336 tests, all with stand-ins</summary>
+
+<p>Counted 2026-12-22 by counting test lines in each file.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Tests</th>
+<th>Ran today?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The page (the section, its questions to the app, putting two sets of marks together)</td>
+<td>81 in six files</td>
+<td>Yes, in the full check before this morning&#39;s push</td>
+</tr>
+<tr>
+<td>The built page in a browser</td>
+<td>6</td>
+<td>Yes, the same check</td>
+</tr>
+<tr>
+<td>The app (Apple&#39;s sheet, the keychain, staying signed in, the launch file&#39;s switch, the copy, invite codes, developers&#39; keys)</td>
+<td>106 in six files</td>
+<td>Not run today</td>
+</tr>
+<tr>
+<td>hifth.app&#39;s server, against a local database built from the real table files</td>
+<td>143 in eight files</td>
+<td>Yes, the same check</td>
+</tr>
+</tbody></table></div>
+<p><strong>What no test does.</strong> Every layer plays its neighbours: the page&#39;s tests play the app, the app&#39;s tests play Apple, the keychain and the server, and the server&#39;s tests play the device. No test puts the three together. No browser test presses &quot;Keep a copy&quot; or &quot;Delete the copy&quot;. Nothing has run against the real Apple, a real keychain or the real hifth.app.</p>
+<p>The privacy check lists the three files that may ask the app an account question, and refuses any other.</p>
+</details>
+
+<h2>What must a person check?</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Where it stands</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The first real sign-in on an iPad: Apple&#39;s sheet shows, the section changes, the app stays signed in after a restart, sign-out and delete work, Apple&#39;s settings show and then drop Hifth</td>
+<td>Never run. On the by-hand list since this page was written</td>
+</tr>
+<tr>
+<td>A developer&#39;s key signs a device in to the shared test account</td>
+<td>Never run. On the by-hand ledger, waiting</td>
+</tr>
+</tbody></table></div>
+<h3>What stands between today and switching it on?</h3>
+<p>The owner&#39;s steps above, the first real sign-in, and the privacy page: it says today &quot;Hifth has no accounts yet&quot;, and promises to say what an account stores before sign-in opens. Its new wording is a draft with questions for the owner. Open questions ① to ③ below should be closed first, because each is a sentence a reader would be shown.</p>
+<h2>Open questions, and what would answer each</h2>
+<h3>① A reader with a copy is told &quot;It keeps none of your marks&quot; once the copy is switched off again · <strong>open</strong></h3>
+<p>If the copy is switched on, a reader keeps one, and the copy is then switched off in the launch file, the app stops answering the page&#39;s question about the copy. The section then says &quot;It keeps none of your marks or notes&quot; and draws no &quot;Delete the copy&quot; button. The copy is still on hifth.app. The app itself would still take the delete: only the page hides it. The reader&#39;s one way to remove the copy is &quot;Delete my account&quot;. Read in the code; a page test holds the sentence for this state. To answer it: the app tells the page when a copy exists though keeping is off, and the page then shows the &quot;last kept&quot; line and the delete button alone. Backlog row <code>account-says-no-copy-after-copy-switched-off</code>.</p>
+<h3>② &quot;Everything hifth.app keeps about you is deleted&quot; leaves out the backups · <strong>open</strong></h3>
+<p>The backups hold the account, the ticket and the copy for 30 days. The words on the delete button, the privacy draft and the live privacy page do not mention them. The owner chose 30 days on 2026-12-08, and the backup script records why: a reader who leaves is gone from every copy within a month. This is a promise to readers, so the pick is the owner&#39;s:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>A. Say it</th>
+<th>B. Remove from backups at once</th>
+<th>C. Leave the words</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>What a reader is told</td>
+<td>&quot;…deleted now, and gone from our backups within 30 days&quot;</td>
+<td>&quot;Everything is deleted&quot;, and it is true</td>
+<td>&quot;Everything is deleted&quot;, which is not yet true for 30 days</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>Two sentences, in two languages, and one on the privacy page</td>
+<td>The backups are locked files: each would be opened, changed and locked again. A new way for a backup to go wrong</td>
+<td>None</td>
+</tr>
+<tr>
+<td><em>For a hafiz</em></td>
+<td>Knows the real date</td>
+<td>The plainest promise</td>
+<td>Is told something untrue</td>
+</tr>
+</tbody></table></div>
+<p>Recommended: A. Backlog row <code>delete-words-leave-out-backups</code>.</p>
+<h3>③ After &quot;Delete my account&quot; on one device, another device still says &quot;You are signed in&quot; · <strong>open</strong></h3>
+<p>The words promise &quot;every device is signed out&quot;. On the server that is true at once. But the app answers &quot;signed in&quot; from what its own keychain holds and does not ask the server. The other device finds out when it next asks the server for something, or when Apple says the link was cut, or after its 60 days. Until then it shows &quot;You are signed in on this device&quot;, and keeps the tester&#39;s invite code. Read in the code; no test. To answer it: the app asks the server once when the section is opened. Backlog row <code>second-device-still-says-signed-in-after-delete</code>.</p>
+<h3>④ The minute sign-in is switched on, three sentences a reader can read become untrue · <strong>fixed</strong></h3>
+<p>The privacy page says &quot;Hifth has no accounts yet&quot;. The info panel&#39;s first lines say &quot;No account, no server, no tracking.&quot; The apps&#39; privacy file, which Apple reads, lists nothing collected. All three are right today. The switch-on steps named none of them. <strong>Fixed the day this page was written:</strong> an upload whose launch file switches sign-in on is now refused while the privacy page, in either language, still says there are no accounts. Two tests, each seen failing first. The switch-on steps now name the other two sentences. Nobody is stopped from changing those two by a check; that is the steps&#39; job. Backlog row <code>switch-on-leaves-three-sentences-untrue</code>.</p>
+<h3>⑤ The copy and the developers&#39; keys cannot be switched on in a store app: the check refuses their names · <strong>open</strong></h3>
+<p>The apps wait for the launch file to name the copy, and to name the developers&#39; keys. The check that guards the launch file accepts one name, sign-in, and its test asserts that the copy&#39;s name is refused. The check last changed on 2026-11-18; the app learned the copy&#39;s name the next day. Nothing says whether the short list is a lock kept on purpose until the copy&#39;s table has the owner&#39;s yes, or was never widened. It is left as it is. The pick is the owner&#39;s: widen it when the copy&#39;s table is approved, or now. Backlog row <code>launch-file-check-refuses-the-copy</code>.</p>
+<h3>⑥ Turning the server&#39;s switch off would lock signed-in readers out of deleting · <strong>open</strong></h3>
+<p>With the server&#39;s switch off, every address answers &quot;not found&quot;, the delete addresses included. A signed-in reader pressing &quot;Delete my account&quot; would be told &quot;Your account could not be deleted just now. Try again, or write to us from “Help and support” below.&quot; The launch file&#39;s switch is kinder: with it off, a signed-in reader still has the section and can sign out or delete. No record says which switch is meant for pulling sign-in back. To answer it: write down that the launch file is the one to use, or let sign-out and the two deletes answer whatever the server&#39;s switch says. Backlog row <code>server-switch-off-blocks-deleting</code>.</p>
+<h3>⑦ Stopping Sign in with Apple from Apple&#39;s settings leaves the copy of the marks on hifth.app · <strong>open</strong></h3>
+<p>When a reader removes Hifth in Apple&#39;s settings, Apple tells hifth.app. The server then ends every sign-in and drops the ticket. The account stays, and so does the copy. Signing in again finds both. The privacy draft says the account stays; it does not say the copy does. Whether a reader who cut the link expects the copy to go is the owner&#39;s pick. Backlog row <code>apple-cut-off-keeps-the-copy</code>.</p>
+<h3>⑧ Two small sentences in the section do not fit what happens · <strong>open</strong></h3>
+<p>&quot;Too many sign-ins were started just now. Try again in ten minutes.&quot; is fixed, though the server sends the real wait, which is ten minutes at most and usually less. &quot;Signing in is optional, and nothing in Hifth needs it yet.&quot; stays the same once the copy is on, when signing in is what the copy needs. Backlog row <code>account-section-two-sentences-do-not-fit</code>.</p>
+<h3>⑨ Other older records still describe sign-in as it stood in November · <strong>open</strong></h3>
+<p>The launch design page still heads two items &quot;Sign-in is not built yet&quot; and &quot;A reader could not delete their account inside the app&quot;; both are built and switched off. The privacy draft&#39;s Arabic half lags its English half in two places, and the draft disagrees with itself in two more. The note on iCloud describes removals as they worked before removals travelled in the file. The code map&#39;s entry for accounts leaves out ten files that carry the feature. Four choices have no row in the decision index: invite codes, developers&#39; keys and their shared account, backups kept 30 days, and how long a sign-in lasts. None of these is on a page a reader is sent to, so they are listed, not corrected here. Backlog row <code>older-sign-in-records-are-stale</code>.</p>
+<h3>Corrected the day this page was written</h3>
+<ul>
+<li><strong>The owner&#39;s steps to switch sign-in on had no row on the waiting list</strong>, and the first real sign-in on an iPad was on no by-hand list. Each now has its line.</li>
+<li><a href="sign-in-options.html">The page of sign-in options</a> has a dated box: its drawings show Firefox signing in, which no browser can do; it speaks of a reader&#39;s own iPad and Mac keeping in step through iCloud, which is not built; and it lists highlights and &quot;the place they left off&quot; among the marks, which the copy does not hold.</li>
+<li>The working note on building sign-in has a dated box over its opening, which still said &quot;None of the sign-in code exists yet&quot;.</li>
+<li>The storage decision&#39;s dated line, written earlier the same day, said the store apps &quot;have had sign-in since November 2026&quot;. The code has; no reader has. It is corrected, and so are two rows on the page for the record of what was opened.</li>
+<li>The code map&#39;s entry for accounts named a limit that counts &quot;waiting&quot; sign-ins (it counts every one started in ten minutes) and said the real database waited on a yes it got on 2026-11-18.</li>
+</ul>
+<h3>Already asked on other pages</h3>
+<ul>
+<li><strong>No browser can sign in.</strong> The decision&#39;s own label is &quot;Your marks follow you to Firefox and a phone&quot;. Today the copy moves marks between the iPad, iPhone and Mac apps only. Website sign-in is later work: backlog rows <code>sign-in-web-before-store</code> and <code>sign-in-same-account</code>.</li>
+<li><strong>A sign-in ends 60 days after it starts, in daily use or not.</strong> The design said it renews with use. Three options are drawn: backlog row <code>sign-in-session-length-and-clean-up</code>.</li>
+<li><strong>The Mac store app asks for Sign in with Apple, and the release check would call that a permission nobody chose:</strong> backlog row <code>launch-mac-links-and-sign-in</code>.</li>
+<li><strong>A reader&#39;s own iPad and Mac keeping in step through their own iCloud</strong> is a separate design with eight open questions and no code. It is not this copy.</li>
+</ul>
+<h2>What is this not settling?</h2>
+<ul>
+<li>Whether sign-in is switched on, and when. That is the App Store launch goal&#39;s.</li>
+<li>Sign-in on the website, by email, or with any company other than Apple.</li>
+<li>Locking the copy so that we cannot read it. That was decided on 2026-11-18: not locked, and the button says so.</li>
+<li>Sharing marks with a teacher or another reader.</li>
+</ul>
+
+</main>
+</body>
+</html>
