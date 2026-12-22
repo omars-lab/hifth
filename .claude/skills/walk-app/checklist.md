@@ -50,6 +50,14 @@ one of them. *Pitch* means the private build (`make pitch`); everything else is 
   any other page's type (the basmala whole), in English and in Arabic. · phone, iphone · issue:
   `phone-hop-opening-page-too-large`
 
+- [ ] In the info panel, the link to the designs and decisions opens the design pages, on every
+  copy: this laptop, the old address, hifth.app, and inside the apps. · any · found 2026-12-22:
+  on the live hifth.app the link was relative and pointed at a page that does not exist (issue:
+  `apps-hand-out-old-site-links`, fixed in code that day; live with the next upload).
+- [ ] Each design page you open on a phone is as wide as the phone: nothing scrolls sideways.
+  · phone width · found 2026-12-22: on the link contract's page one long example in a table
+  cell made the page 504 wide on a 390 phone (fixed the same day, with a test).
+
 ## Turning pages
 
 - [ ] Turn by swiping, by the arrow keys, and at a desk by grabbing the outer edge. · any · The

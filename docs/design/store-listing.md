@@ -175,6 +175,9 @@ Apple shows the store page in the reader's language, so each box above has an Ar
 is a first draft, written from the English boxes with the app's own Arabic words (العلامات for
 bookmarks, احفظ في ملف for saving to a file). **A native reader reads it
 before it goes in** (the owner's, on the waiting list). The same check holds it to Apple's limits.
+One thing for that reader to settle (2026-12-22): the Arabic keywords keep one word for reciting,
+though the store build plays no recitation. It may name what the reader does, not a sound the app
+plays; if it reads as a promise of sound, it goes.
 
 - **The name stays "Hifth"**, the word under the icon, since the app has no Arabic name under
   its icon. The app's own Arabic calls it حفظ ("ثبّت حفظ ليعمل دون إنترنت"). Writing حفظ on the

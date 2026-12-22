@@ -52,7 +52,8 @@ describe("Colophon", () => {
     render(<Colophon open onClose={() => {}} fisheye onToggleFisheye={() => {}} />);
     // The design pages have had their own site since 2026-12-09. The link was relative
     // ("./docs/") from the days the pages rode beside the app, and on hifth.app, which
-    // serves no copy of them, it opened a page that does not exist (seen 2026-12-22).
+    // serves no copy of them, it pointed at a page that does not exist (2026-12-22: the link read in the live site's
+    // script, and that address answered "not found").
     const link = screen.getByRole("link", { name: /التصاميم والقرارات/ });
     expect(link).toHaveAttribute("href", DESIGN_SITE);
     expect(DESIGN_SITE).toBe("https://design.hifth.app/docs/");

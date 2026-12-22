@@ -141,11 +141,20 @@ struct ShellCallbackTests {
     // links to the reader on hifth.app and no other site (Route.siteHost), so a link shared
     // from one reader's app must be one the next reader's app opens. Until 2026-12-22 the
     // address was the old website's, and such a link opened a browser there.
-    @Test("a link the app shares is one the app itself opens")
-    func sharedLinkOpensTheApp() throws {
-        let shared = try url(ShellModel.publicBase + "#/hafs-kfqc/2:255")
-        #expect(Route.parse(shared) != nil, "\(shared) is not a link the apps open")
-        #expect(Route.parse(shared) == Route.parse(try url("hifth:///hafs-kfqc/2:255")))
+    // One case for each shape the share sheet writes: a verse, a passage, chosen words, a
+    // verse with its look-alikes showing, a trail after a hop, and a page. In a website link
+    // the "?" sits inside the "#" part, so each shape is checked, not only the plain one.
+    @Test("a link the app shares is one the app itself opens", arguments: [
+        "/hafs-kfqc/2:255", "/hafs-kfqc/2:47-48", "/hafs-kfqc/2:255?w=3-7",
+        "/hafs-kfqc/2:48?open=lookalikes", "/hafs-kfqc/2:123?via=2:48", "/hafs-kfqc/p45",
+    ])
+    func sharedLinkOpensTheApp(_ place: String) throws {
+        let shared = try url(ShellModel.publicBase + "#" + place)
+        let opened = Route.destination(shared)
+        #expect(opened != nil, "\(shared) is not a link the apps open")
+        #expect(opened != Route.unplaced, "\(shared) names a place the app cannot read")
+        #expect(opened == Route.destination(try url("hifth://" + place)), "the website link and the app's own link open the same place")
+        #expect(opened == "#" + place)
     }
 
     // The link contract names the public site once (x-public-site); the page's link builder

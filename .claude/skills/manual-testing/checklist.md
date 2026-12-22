@@ -278,7 +278,9 @@ Two ways to open the app: this laptop, `make pitch` then `http://localhost:7122/
     on it opens the verse, selected, and the link starts with `hifth.app/read/` (since
     2026-12-22; on a device with the app installed the tap should open the app, not the
     browser). Then hop to a look-alike and share again: the window says
-    "A mutashabihat trail". Why not a machine: no test can open Apple's share window; the tests
+    "A mutashabihat trail". Last, open the info panel and tap the link to the designs and
+    decisions: the browser opens the design pages (held by a unit test only; never tapped in
+    an app). Why not a machine: no test can open Apple's share window; the tests
     stop at the message the page hands the app (5 minutes). Owed by the links design page;
     backlog row `link-checks-three-holes`.
 
