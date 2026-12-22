@@ -42,7 +42,7 @@ already says which devices it runs on. **I did not check** whether Apple lets a 
 drop the iPhone once a build that runs on it has gone to testers; it is known to refuse that
 for apps in the store, so settle the iPhone before the first upload, not after.
 
-### ② Walk the pitch build in the iPhone simulator, upright and on its side, and fix what is wrong · **open**
+### ② Walk the pitch build in the iPhone simulator, upright and on its side, and fix what is wrong · **done**
 
 The agent's. The web app has a phone layout and phone tests, but the shell on an iPhone has
 only been photographed on a few pages, never walked as a reader would: turning pages, the
@@ -62,7 +62,16 @@ gets a test and a line on the walk checklist (the `walk-app` skill).
   at once. On a phone the card shows the verse's translation first and the commentary below its
   fold, a scroll away. The checks now expect one page on a narrow screen and scroll the card to
   the commentary. Whether the commentary should start lower like that is ③.
-- **Not walked yet:** a page turned by hand and a bookmark, which the pitch path does not cover.
+- **Walked 2026-12-21, in the pitch build: a page turned by a finger, and a bookmark.** No fault
+  found, upright or on its side.
+  - *The turn:* a finger draws the page across and the next one comes; drawn back, it returns.
+    The app's own test does it upright, and a new one does it with the phone on its side.
+  - *The bookmark:* the corner to fold is on the screen, 44 points square, with nothing over it.
+    Its card opens wholly on the screen with the name box and Save in reach. The ribbon stands on
+    its page, is absent on another page, is there on the return, and Lift takes it away. A new
+    walk script asks all of this inside the app and prints boxes and yes or no only.
+  - The walk's first run said the card never opened. The picture showed it open: the walk was
+    looking for the card's name in the wrong place. Look at the picture before calling a fault.
 
 ### ③ Where does The Study Quran's note go on a phone? · **answered**
 

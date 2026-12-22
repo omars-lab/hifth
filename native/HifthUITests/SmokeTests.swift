@@ -104,6 +104,28 @@ final class SmokeTests: XCTestCase {
         waitForRoute("#/hafs-kfqc/p45", in: app)
     }
 
+    /// The same turn with the device on its side, where a phone is short and
+    /// wide and an iPad shows two pages. The finger's turn goes forward (by one
+    /// page or by the two in sight), and the turn back returns to the start.
+    /// Walked first on the iPhone, 2026-12-21 (make app-test IPAD="iPhone 17").
+    func testSwipeTurnsThePageOnItsSide() {
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = launch(route: "/hafs-kfqc/p45")
+        waitForRoute("#/hafs-kfqc/p45", in: app)
+        sleep(2)
+        let frame = app.webViews.firstMatch.frame
+        XCTAssertGreaterThan(frame.width, frame.height, "asked for sideways, the page was \(frame.width) x \(frame.height)")
+        let label = app.staticTexts["hifth.route"]
+        app.webViews.firstMatch.swipeRight()
+        let forward = NSPredicate(format: "label == %@ OR label == %@", "#/hafs-kfqc/p46", "#/hafs-kfqc/p47")
+        expectation(for: forward, evaluatedWith: label)
+        waitForExpectations(timeout: 20)
+        sleep(1)
+        app.webViews.firstMatch.swipeLeft()
+        waitForRoute("#/hafs-kfqc/p45", in: app)
+    }
+
     /// Touching a verse keeps the app open. On the owner's iPad (iPadOS 18.5,
     /// 2026-11-10) the first touch on a verse closed the app with "Invalid
     /// parameter not satisfying: targetNode"; the laptop's simulators then ran

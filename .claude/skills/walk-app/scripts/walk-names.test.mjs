@@ -67,6 +67,12 @@ const SEARCHES = [
   ["ref-turn-walk.js", "const cite =", "goToVerse"],
   ["ref-walk.js", "const back =", "beadBack"],
   ["settings-walk.js", "const open =", "about", "tagline"],
+  ["bookmark-walk.js", "const dropRe =", "bmDrop"],
+  ["bookmark-walk.js", "const unfoldRe =", "bmUnfold"],
+  ["bookmark-walk.js", "const ribbonRe =", "bmRibbon"],
+  ["bookmark-walk.js", "const saveRe =", "bmSaveName"],
+  ["bookmark-walk.js", "const liftRe =", "bmLift"],
+  ["bookmark-walk.js", "const cardRe =", "bmDrawerTitle"],
 ];
 
 for (const [script, anchor, key, shown] of SEARCHES) {

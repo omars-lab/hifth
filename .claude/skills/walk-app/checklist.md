@@ -742,6 +742,11 @@ the mini upright and the 13-inch on its side, in Arabic): nothing wrong.
   desktop, iPad app · test: notes spec ("never written") · issue: `note-left-open-stays-empty`
 - [ ] Bookmark a page: the ribbon and folded corner look right, in Firefox too. · desktop with
   `BROWSER=firefox` · test: edge-peel spec
+- [ ] On a phone, upright and on its side: fold the corner, name the bookmark, go to another page
+  and come back, open the ribbon, lift it. The corner and every button are on the screen with
+  nothing over them. · iPhone app both ways up (bookmark-walk.js: every line says ok)
+- [ ] On a phone on its side, turn the page with a finger, forward and back. · iPhone app ·
+  test: SmokeTests testSwipeTurnsThePageOnItsSide (`make app-test ONLY=… IPAD="iPhone 17"`)
 - [ ] Stay on a page for a few seconds until the red ribbon appears down its bound edge: it covers
   none of the writing, on a page bound on the left and one bound on the right. · phone · test:
   bookmarks spec · issue: `seam-covers-line-ends-phone`

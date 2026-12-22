@@ -12,7 +12,7 @@
 
 ```mermaid
 flowchart LR
-  done["① Written: roots and<br/>tajweed colours"] --> c["② Commentary<br/>beside the page"] --> l["③ Look-alike<br/>verses"] --> m["④ Marks, notes<br/>and bookmarks"] --> p["⑤ The page and<br/>getting around"]
+  done["① Done: roots and<br/>tajweed colours"] --> c["② Commentary<br/>beside the page"] --> l["③ Look-alike<br/>verses"] --> m["④ Marks, notes<br/>and bookmarks"] --> p["⑤ The page and<br/>getting around"]
   d["⑥ Where the data<br/>comes from"] --> r["⑦ The revision<br/>record"] --> a["⑧ Accounts and marks<br/>on every device"] --> n["⑨ The iPad, iPhone<br/>and Mac apps"] --> s["⑩ Links and<br/>sharing"]
 ```
 
@@ -37,9 +37,9 @@ The groups come from the code map, which lists 37 features. "Notes today" are th
 
 Each page is done when it is on the design site in the outline's shape, its pictures are the real app, and its own open questions are in the backlog.
 
-### ① The two features left out of the store release · **open**
+### ① The two features left out of the store release · **done**
 
-Written 2026-12-21: [the page](left-out-features.md). It closes when it is merged and on the design site. Backlog row `two-features-design-page`.
+Written, merged and published 2026-12-21: [the page](left-out-features.md). Backlog row `two-features-design-page`.
 
 ### ② Commentary beside the page · **open**
 
