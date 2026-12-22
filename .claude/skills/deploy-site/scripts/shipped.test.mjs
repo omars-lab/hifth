@@ -15,6 +15,11 @@ import assert from "node:assert/strict";
 import { auditShipped, inlineScriptHashes, isText } from "./shipped.mjs";
 import { APP_LINKS_FILE, appSiteAssociation } from "./app-links.mjs";
 import { APP_STATUS_FILE } from "./app-status.mjs";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
 
 const HEAD = "0123456789abcdef0123456789abcdef01234567";
 /** A made-up team id; the real one is read at release time and never written here. */
@@ -316,4 +321,36 @@ test("a 'no page here' page without its own script rule is refused", () => {
   assert.ok(problems.some((p) => p.path === "404.html" && /script rule/.test(p.why)), JSON.stringify(problems));
   page.text = `<meta http-equiv="Content-Security-Policy" content="script-src 'self' https://static.cloudflareinsights.com"><h1>No page here</h1>`;
   assert.ok(auditShipped(folder, {}).problems.some((p) => p.path === "404.html"), "a rule that lets an outside script in is not enough");
+});
+
+// The privacy page promises to say what an account stores "before it opens". The paragraph
+// that says there are no accounts carries a marker; while either language's page still has
+// it, an upload whose launch file switches sign-in on is refused (found 2026-12-22: the
+// switch-on steps did not name the privacy page).
+test("sign-in cannot be switched on while the privacy page still says there are no accounts", () => {
+  const on = STATUS.replace('"off":[]', '"off":[],"on":["sign-in"]');
+  const saysNone = '<h2 id="accounts">Accounts</h2><p data-says="no-accounts">Hifth has no accounts yet.</p>';
+  const withPages = (status, en, ar) =>
+    cleanFolder().map((f) =>
+      f.path === APP_STATUS_FILE ? { ...f, text: status } : f.path === "privacy.html" ? { ...f, text: en } : f.path === "ar/privacy.html" ? { ...f, text: ar } : f,
+    );
+  const rewritten = "<h2 id=\"accounts\">Accounts</h2><p>An account stores two numbers and a date.</p>";
+
+  // Off, with the old words: today's site. It passes.
+  assert.deepEqual(refusals(withPages(STATUS, saysNone, saysNone)), []);
+  // On, with both pages rewritten: passes.
+  assert.deepEqual(refusals(withPages(on, rewritten, rewritten)), []);
+  // On, with the old words in either language: refused, naming the page.
+  const both = refusals(withPages(on, saysNone, saysNone));
+  assert.deepEqual(paths(both).sort(), ["ar/privacy.html", "privacy.html"]);
+  assert.match(both[0].why, /no accounts/);
+  assert.deepEqual(paths(refusals(withPages(on, rewritten, saysNone))), ["ar/privacy.html"]);
+});
+
+test("the real privacy pages carry the marker while they say there are no accounts", () => {
+  for (const page of ["apps/landing/privacy.html", "apps/landing/ar/privacy.html"]) {
+    const text = readFileSync(join(REPO_ROOT, page), "utf8");
+    const accounts = text.slice(text.indexOf('<h2 id="accounts">'), text.indexOf('<h2 id="list">'));
+    assert.match(accounts, /<p data-says="no-accounts">/, `${page}: the paragraph under Accounts has lost its marker; if it now says what an account stores, delete this test's page from the list`);
+  }
 });

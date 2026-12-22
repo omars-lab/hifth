@@ -150,6 +150,15 @@ the first real check of a note is the live site after the owner's upload.
      file (`SignIn.offered` in `native/Hifth/Account/SignIn.swift`). Before the app's switch:
      the account section's button may carry Apple's logo only from Apple's own artwork, which
      is not in the repo yet (an owner question; backlog row `sign-in-apple-logo-artwork`).
+     **Three sentences a reader can read stop being true the day sign-in is on** (found
+     2026-12-22, `docs/design/accounts-and-marks.md`), so change them in the same release as the
+     app's switch: (1) the privacy page's "Hifth has no accounts yet", in both languages. The
+     release refuses a launch file that names `sign-in` while either page still carries that
+     paragraph (its marker is `NO_ACCOUNTS_MARKER` in `scripts/shipped.mjs`); the new wording
+     is drafted in `docs/design/sign-in-privacy-draft.md`. (2) The info panel's first lines,
+     "No account, no server, no tracking." (`aboutLede` in the app's words, both languages).
+     (3) The apps' privacy file, `native/Hifth/Resources/PrivacyInfo.xcprivacy`, which lists
+     nothing collected; that one ships with the next app version, not with the site.
      Two things first, or readers'
      links with Apple can never be cut and no sign-in can start (sign-in steps 13, 14 and 17):
      - every file in `apps/landing/migrations/` is in the real accounts database, put in with
