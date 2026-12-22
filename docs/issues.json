@@ -6872,7 +6872,7 @@
       "status": "open",
       "severity": "risk",
       "owner": "agent",
-      "note": "The older plans in .claude/plans (the launch plan, the sign-in build, the hifth.app site, November's open-work list, the commit labels, the calendar) may hold work no goal page or backlog row names. Do: read each once, add what is missing, and say on the plan's first line that it has been folded in. Named no goal on purpose: it is upkeep for the ranked list that serves all three goals, and tagging it would count it as a fault on each goal's path."
+      "note": "The older plans in .claude/plans (the launch plan, the sign-in build, the hifth.app site, November's open-work list, the commit labels, the calendar) may hold work no goal page or backlog row names. Do: read each once, add what is missing, and say on the plan's first line that it has been folded in. Named no goal on purpose: it is upkeep for the ranked list that serves all three goals, and tagging it would count it as a fault on each goal's path. 2026-12-21, first plan read: the hifth.app site plan. Nothing was missing: every step is done and each later item already has a row on the front-page goal. Its first line now says it is folded in. Left: the launch plan, the sign-in build, November's open-work list, the commit labels, the calendar, and five older ones."
     },
     {
       "id": "store-certificates-missing",
