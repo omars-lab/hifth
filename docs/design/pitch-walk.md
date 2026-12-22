@@ -107,3 +107,21 @@ closed. In the iPad simulator all six passages are ready, each note read against
 pages. What is left is the owner's walk on the real iPad ([the walk sheet](../ipad-walk.md)): the
 simulator once missed a fault only the real device showed. Every fault the walk finds gets a
 test with made-up text. Backlog row `pitch-first-passage-ready`.
+
+### ⑤ Do the link notes we wrote by hand quote the book? · **fixed**
+
+Found 2026-12-21. Surah 1's nine link notes are written by hand, in a file anyone can read. Each
+is meant to be our own line on why two verses belong together. Three held a passage of the book's
+translation in quotation marks, and a fourth ran five words alongside it.
+
+All four are reworded in our own words. Every tracked file was then measured against the private
+notes, and two more small places turned up and were reworded: a sample line on the drawer options
+page and a test that used a fragment of a note. Nothing else in the repository shares a run of
+words with the book beyond everyday phrases.
+
+**Proof:** a test reads the nine notes and fails if one holds a quoted passage of three or more
+words. On a laptop that has the private notes it also fails if a note shares five words in a row
+with the translation of either verse it joins. It was seen failing on all four first.
+
+**Left for the owner:** the old lines stay in the repository's public history (waiting-list D8).
+Backlog row `pitch-link-notes-quote-the-book`.

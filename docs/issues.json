@@ -8685,6 +8685,21 @@
       "owner": "agent",
       "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day. Written 2026-12-21: docs/design/left-out-features.md, with real pictures of each feature switched on in a store-like copy, what each does, what feeds it, a sample of the data's shape, what a person must check and the roads back; beside it the review tool's design, the guide to asking a shaykh, and the checked research on books and data sets. The page builder now turns every boxed section into a box (it left all but the first as a quote with its raw marker), held by three tests. Merged 2026-12-21 (pull request 716) and published: the page answers on the design site.",
       "useCase": "find-ayahs-sharing-a-root"
+    },
+    {
+      "id": "pitch-link-notes-quote-the-book",
+      "pitch": true,
+      "source": {
+        "file": "docs/design/pitch-walk.md",
+        "item": "⑤"
+      },
+      "status": "fixed",
+      "severity": "defect",
+      "owner": "agent",
+      "useCase": "read-the-commentary-beside-my-verse",
+      "feature": "tafsir-seam",
+      "note": "Found 2026-12-21 while drafting the commentary design page. The nine hand-written link notes for surah 1 live in a public file, and its comment said none quotes the book. Measured against the private notes, printing no text: three held a passage of the book's translation in quotation marks (5, 6 and 9 words; the links from 1:6 to 6:153 and to 36:61, and from 1:7 to 4:69), and a fourth (1:4 to 82:19) ran five words alongside it unquoted. Fixed the same day, test first: the four notes are reworded in our own words and moved to a file of their own with a test (no note holds a quoted passage of three or more words; and, on a laptop that has the private notes, none shares five words in a row with the translation of either verse it joins). The test was seen failing on all four. After the rebuild only those four link notes changed. A one-off measure of every tracked file against the private notes then found two more small places, both reworded: one sample line on the drawer options page, and one test in the core package that used a fragment of a note where made-up words belong. Nothing else in the repository shares six words in a row with the book's translation, or eight with its notes, beyond everyday phrases and runs of verse numbers. Left for the owner (waiting-list D8): the old lines stay in the public history.",
+      "closedBy": "packages/etl/tools/pitch/curation.test.mjs"
     }
   ]
 }
