@@ -24,7 +24,7 @@ by hand: `make app-generate` rewrites it.
 | a picture of each of many routes, upright or sideways | `make app-walk ROUTES='/hafs-kfqc/2:48?open=lookalikes /hafs-kfqc/p45' SIDEWAYS=1` → `native/shots/walk/side/` (upright runs go to `walk/upright/`) |
 | the iPad app in a window that shares the screen (iPadOS 26's windows, half the screen, Slide Over), a picture per step | `make app-shared-screen LOOK='shrink menu label:Left menu label:Enter_Slide_Over' [LOCALE=ar] [SIDEWAYS=1]` |
 | walk the app held sideways, by eye | see "Walking the app in the simulator" below |
-| tests, fast | `make app-unit-test` (route, bundle paths, bridge; Mac, seconds). A push that changes anything under `native/` runs them first (`make app-tests-before-push`), and reads the result from the groups that ran |
+| tests, fast | `make app-unit-test` (route, bundle paths, bridge; built for the Mac, seconds) and `make app-unit-test-ipad` (the same tests inside the iPad app in the simulator, seconds once built; the only run that compiles the code only the iPad and iPhone have). A test of iPad-only code goes in `native/HifthTests/IPadOnlyTests.swift`, inside `#if os(iOS)`. A push that changes anything under `native/` runs both first (`make app-tests-before-push`), the Mac run then the iPad run, and reads the result from the groups that ran |
 | tests, full | `make app-test` (unit tests + the iPad simulator smoke) |
 | one simulator test | `make app-test ONLY=SmokeTests/testLandscapeOpensTheBookFullSize` |
 | Apple's accessibility check, iPad | `make app-test ONLY=AccessibilityAuditTests` (see "Apple's accessibility check" below) |
@@ -288,9 +288,14 @@ holds every ID); its installs last a year.
 
 ```
 make app-web FLAVOUR=public   # the comparison is taken of the public build only; it refuses the pitch
-make app-golden            # screenshot each route on the iPad simulator (and one on an iPhone), diff against native/shots/baseline/
+make app-golden            # screenshot each route on the iPad simulator, one on an iPhone and one in the Mac app, diff against native/shots/baseline/
 make app-golden-update     # after the owner has seen the diff: accept the current shots
 ```
+
+The Mac's picture (`GOLDEN_MAC_ROUTES`, since 2026-12-23) opens the Mac app for a moment at a fixed
+window size, in the light look and in English, and presses no key. Nothing runs `make app-golden`
+by itself: on 2026-12-23 the four iPad and iPhone pictures were eleven weeks old and none matched.
+Run it before a store build, and after any change to how the app looks.
 
 The saved pictures are committed to a public repository, so they are taken of the public build:
 a pitch picture of a verse with its note open carries The Study Quran's words in its pixels,

@@ -16,8 +16,14 @@ for cur in "$current"/*.png; do
   if [ ! -e "$base" ]; then
     echo "  ✗ $name: no baseline (make app-golden-update after looking at $cur)"; fail=1; continue
   fi
-  total=$(magick identify -format '%[fx:w*h]' "$base")
+  total=$(magick identify -format '%w %h' "$base" | awk '{ printf "%d", $1 * $2 }')
   differing=$(compare -metric AE -fuzz 5% "$base" "$cur" "$out/$name" 2>&1 >/dev/null | sed 's/ .*//')
+  # ImageMagick 7.1.2 can give the count with a decimal point ("92693.9");
+  # that is still a count, so round it. Anything else is not a count.
+  case "$differing" in
+    *[!0-9.]*|.*|*.*.*) ;;
+    *.*) differing=$(printf '%s' "$differing" | awk '{ printf "%.0f", $1 }') ;;
+  esac
   case "$differing" in
     ''|*[!0-9]*) echo "  ✗ $name: sizes differ or compare failed ($differing)"; fail=1; continue ;;
   esac
