@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-22. Running the command again writes over it.*
 
-259 open tasks: 18 now, 174 next, 67 later. 102 name a use case, 13 name only a part of the product, 144 are tied to nothing yet.
+258 open tasks: 17 now, 174 next, 67 later. 102 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
 
-157 of 259 open tasks name nobody they are for.
+156 of 258 open tasks name nobody they are for.
 
 ## Now
 
@@ -78,11 +78,10 @@ Send this exact view to someone else, and have them see what I see.
 
 - **written-notes-have-no-hub-page**: The owner asked on 2026-12-22 why the drafts opened in a code editor and were not on the design site.
 
-### Tied to nothing yet (3)
+### Tied to nothing yet (2)
 
 - **app-reaches-laptop-over-tailscale**: For walking the iPad together: the page inside the app comes from a private address, and it may need extra settings before it may call the laptop's comment…
 - **walk-the-ipad-together**: Owner's ask of 2026-11-12: while he holds the iPad, Claude opens pages and marks spots for him to look at, and he leaves comments with a button.
-- **pitch-note-close-glide-test-flaky**: In the full check of 2026-12-22 the pitch test "an iPad held upright, closing the note glides the page back down rather than jumping" failed once and passed on…
 
 ## Next
 

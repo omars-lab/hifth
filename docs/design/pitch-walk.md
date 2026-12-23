@@ -130,14 +130,34 @@ with the translation of either verse it joins. It was seen failing on all four f
 **Left for the owner:** the old lines stay in the repository's public history (waiting-list D8).
 Backlog row `pitch-link-notes-quote-the-book`.
 
-### ⑥ Does the pitch's own browser check pass first time, every time? · **open**
+### ⑥ Does the pitch's own browser check pass first time, every time? · **fixed**
 
-Not on 2026-12-22. In that day's full check, the test that closes a note on an iPad held upright
-and watches the page glide back down failed once and passed on its second try. The page fell
-82 px in all, and one frame moved 58.5 px; the test allows 40% of the fall in one frame.
-Another browser was busy on the same laptop at the time, driving a look at the live site.
+Not on 2026-12-22: in that day's full check, the test that closes a note on an iPad held
+upright and watches the page glide back down failed once and passed on its second try. The
+cause was the test, not the app. Fixed the same day.
 
-What would answer it: run the one test twenty times alone, and again while another browser is
-busy. Either the glide really jumps under load, and the app is fixed, or the test's limit is
-too tight for a busy laptop, and it measures the longest frame against time instead. Backlog
-row `pitch-note-close-glide-test-flaky`.
+```mermaid
+flowchart TD
+  A["The app's glide follows the clock:<br/>a late frame carries more of the way"] --> B["The test counted frames:<br/>40% of the fall in one frame at most,<br/>and 60 frames of recording"]
+  B --> C["On a busy laptop a true glide failed"]
+  C --> D["The test now measures against time,<br/>and records until the page has landed"]
+```
+
+| Run (the one test, no second tries) | Before | After |
+|---|---|---|
+| 20 times alone | 20 pass | 20 pass |
+| 20 times, every core kept busy | 20 pass | not run |
+| 80 times, 16 browsers at once, every core kept busy | **7 fail**: the recording ended after 60 frames, before the page had landed (1 to 11 px short) | 80 pass |
+| The glide broken on purpose: all the way in one frame | not run | fails ("no frame shows the page part of the way") |
+| The glide broken on purpose: six tenths at once, then a glide | not run | fails ("over half way 115 ms after it first moved") |
+
+- The full check's own failure (one frame carried 58.5 px of 82) did not come back in 120 runs
+  of the old test. It is the same kind of fault: a count of frames, on a laptop where frames
+  come late.
+- What the test asks now: at least three frames show the page part of the way down; a quarter
+  of the glide's time after it first moves, the page is under half way; it never moves back up;
+  its foot uncovers no more than the note's strip; it lands with its foot on the frame's foot.
+- Three neighbouring tests also record a set number of frames. None has failed, so they are
+  left as they are.
+
+Backlog row `pitch-note-close-glide-test-flaky`.
