@@ -10,7 +10,7 @@
 import { describe, expect, it } from "vitest";
 import { ALL_CORRECTIONS } from "./tajweed-fold.mjs";
 import { printLetters } from "./letter-spelling.mjs";
-import { foldWithLetters, lettersUnder, piecesOf } from "./tajweed-letters.mjs";
+import { CLASSES, classOf, foldWithLetters, lettersUnder, piecesOf } from "./tajweed-letters.mjs";
 
 const w = (hafs, extra = {}) => ({ hafs, waw: false, mark: false, ...extra });
 const all = new Set(ALL_CORRECTIONS);
@@ -109,5 +109,38 @@ describe("piecesOf", () => {
 
   it("refuses a fold whose words and hosts do not line up", () => {
     expect(() => foldWithLetters({ surah: 2, ayah: 2, words: [w(B)], indices: [1, 2], on: all })).toThrow(/line up/);
+  });
+});
+
+describe("classOf", () => {
+  const lines = (...printsWithLines) => (piece) => printsWithLines.includes(piece.print);
+  const piece = (print, letters, signsOn = [], of = 5) => ({ print, letters, signsOn, unowned: 0, of });
+
+  it("names every class it can return, once", () => {
+    expect(new Set(CLASSES).size).toBe(CLASSES.length);
+  });
+  it("a place past the end of the text is pastEnd, whatever it touches", () => {
+    expect(classOf([piece(1, [0])], { pastEnd: true, hasLines: lines(1) })).toBe("pastEnd");
+  });
+  it("a place that touches no word is noWord", () => {
+    expect(classOf([], { hasLines: lines() })).toBe("noWord");
+  });
+  it("a place that touches an opening-line word is openingLine, even with a letter elsewhere", () => {
+    expect(classOf([piece(null, [0]), piece(1, [0])], { hasLines: lines(1) })).toBe("openingLine");
+  });
+  it("letters in a word that has its lines: lettersCut", () => {
+    expect(classOf([piece(3, [2])], { hasLines: lines(3) })).toBe("lettersCut");
+  });
+  it("letters in two words, one without lines: lettersNotCut", () => {
+    expect(classOf([piece(3, [4]), piece(4, [0])], { hasLines: lines(3) })).toBe("lettersNotCut");
+  });
+  it("a word it takes only a sign from does not need lines", () => {
+    expect(classOf([piece(3, [], [4]), piece(4, [0])], { hasLines: lines(4) })).toBe("lettersCut");
+  });
+  it("signs only, on some letter: signsOnly", () => {
+    expect(classOf([piece(3, [], [1])], { hasLines: lines() })).toBe("signsOnly");
+  });
+  it("nothing that sits on a letter: noLetterUnder", () => {
+    expect(classOf([{ print: 3, letters: [], signsOn: [], unowned: 1, of: 5 }], { hasLines: lines(3) })).toBe("noLetterUnder");
   });
 });

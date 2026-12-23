@@ -1193,12 +1193,12 @@
         {
           "file": "packages/etl/scripts/lib/tajweed-letters.mjs",
           "symbol": "piecesOf",
-          "note": "From a tajweed annotation to the printed letters it covers. `lettersUnder` says, for each codepoint of a print word, which letter it is or sits on, counting letters on the PRINT's spelling (the one the letter cut counted on), because one correction of the fold turns one printed letter into two typed ones. `foldWithLetters` is the fold with each word carrying the way back from a typed codepoint to a print codepoint (`respellTracked` in `lib/tajweed-fold.mjs`). `piecesOf` gives one piece per word an annotation touches: the letters covered, the letters whose signs alone are covered, and how many letters the word has. Throws when a verse's words and numbers do not line up; never guesses."
+          "note": "From a tajweed annotation to the printed letters it covers. `lettersUnder` says, for each codepoint of a print word, which letter it is or sits on, counting letters on the PRINT's spelling (the one the letter cut counted on), because one correction of the fold turns one printed letter into two typed ones. `foldWithLetters` is the fold with each word carrying the way back from a typed codepoint to a print codepoint (`respellTracked` in `lib/tajweed-fold.mjs`). `piecesOf` gives one piece per word an annotation touches: the letters covered, the letters whose signs alone are covered, and how many letters the word has. Throws when a verse's words and numbers do not line up; never guesses. `classOf` puts a place in exactly one class from its pieces (the measurement and, later, the build that writes the app's files share it)."
         },
         {
           "file": "packages/etl/scripts/lib/tajweed-letters.test.mjs",
           "symbol": "piecesOf",
-          "note": "Thirteen tests on bare letters and single marks written as escapes, never a passage: a sign before any letter, the correction that makes two typed letters of one printed one, a dropped mark, a pause mark keeping the print's word numbers, an opening-line word, the space between two words, and the refusal when words and numbers do not line up."
+          "note": "Twenty-two tests. Thirteen on bare letters and single marks written as escapes, never a passage, and nine on the class rule with pieces made up by hand (numbers only): a sign before any letter, the correction that makes two typed letters of one printed one, a dropped mark, a pause mark keeping the print's word numbers, an opening-line word, the space between two words, and the refusal when words and numbers do not line up."
         },
         {
           "file": "packages/etl/scripts/lib/print-word-text.mjs",
