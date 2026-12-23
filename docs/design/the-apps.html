@@ -427,6 +427,7 @@ a kept report:    2026-12-20 08:30 crash (exception 1, signal 11), app 0.1.0 (1)
 <li><strong>A crash report reaching &quot;Report a problem&quot;</strong> (check 29), and now a press of Copy there.</li>
 <li><strong>The Mac app by hand</strong> (checks 9, 14, 15, 20, 25): a pinch on the trackpad, a dragged window, loading and saving a file.</li>
 <li><strong>The first real sign-in</strong> (check 35).</li>
+<li><strong>Hifth beside another app on a real iPad</strong> (check 37, added 2026-12-23; not in the count above).</li>
 </ul>
 <h2>Open questions, and what would answer each</h2>
 <h3>① The apps&#39; privacy file left out the saved settings the app uses · <strong>fixed</strong></h3>
@@ -556,7 +557,7 @@ a kept report:    2026-12-20 08:30 crash (exception 1, signal 11), app 0.1.0 (1)
 <tr>
 <td>The app told that the iPad is in Arabic</td>
 <td>not looked at</td>
-<td>clear; the buttons stayed on the left</td>
+<td>clear; the buttons stayed on the left (an iPad whose own language is Arabic draws them on the right: question ⑩)</td>
 </tr>
 <tr>
 <td>The iPhone app</td>
@@ -626,16 +627,81 @@ a kept report:    2026-12-20 08:30 crash (exception 1, signal 11), app 0.1.0 (1)
 <li><strong>Still held by no automatic test</strong>: question ⑫.</li>
 </ul>
 <p>Backlog row <code>ipad-only-app-code-untested</code>, closed.</p>
-<h3>⑩ The iPad app in a window has been looked at on one iPadOS only · <strong>open</strong></h3>
-<p>Question ⑥ was answered in the simulator on iPadOS 26.5. Not looked at:</p>
+<h3>⑩ The iPad app in a window had been looked at on one iPadOS only · <strong>answered</strong></h3>
+<p><strong>What it changes for a hafiz:</strong> a reader on an older iPad (iPadOS 17 or 18) who keeps Hifth beside another app, and a reader whose iPad is set to Arabic, get a top bar with every button in reach. Looked at in the simulator on 2026-12-23. Three faults turned up on the way and are fixed (questions ⑬, ⑭ and ⑮). None of it is in a reader&#39;s hands: no build has gone to Apple.</p>
+<p><img src="the-apps/ipados-18-shared-screen.jpg" alt="Two pictures of an iPad on iPadOS 18.5. Left: Hifth on the wider side of Split View with Safari beside it; the top bar holds the app's name, the page number, Go to and the mus'haf button. Right: Hifth as a narrow Slide Over strip over Safari; the bar holds the name, the page number and Go to, and the whole page shows below."></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Looked at on 2026-12-23, simulator only, a build made as the store build is</th>
+<th>The app&#39;s width, in points</th>
+<th>What the top bar held</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>iPadOS 18.5, iPad Pro 11-inch: a plain start, upright</td>
+<td>834</td>
+<td>name, page, Go to, mus&#39;haf</td>
+<td>starts; every part inside</td>
+</tr>
+<tr>
+<td>iPadOS 18.5: Split View beside Safari, upright, the wider side</td>
+<td>504</td>
+<td>the same four</td>
+<td>every part inside, none overlap</td>
+</tr>
+<tr>
+<td>iPadOS 18.5: Split View beside Safari, on its side</td>
+<td>600</td>
+<td>the same four</td>
+<td>every part inside</td>
+</tr>
+<tr>
+<td>iPadOS 18.5: Slide Over, English</td>
+<td>320</td>
+<td>name, page, Go to (the mus&#39;haf button steps aside under 360 points in English, as on a narrow phone)</td>
+<td>every part inside</td>
+</tr>
+<tr>
+<td>iPadOS 18.5: Slide Over, Arabic</td>
+<td>320</td>
+<td>four parts</td>
+<td>every part inside, none overlap</td>
+</tr>
+<tr>
+<td>iPadOS 17.4, iPad Pro 12.9-inch: a plain start, then Slide Over over Safari</td>
+<td>1024, then 375</td>
+<td>seven parts, then four</td>
+<td>starts; every part inside</td>
+</tr>
+<tr>
+<td>iPadOS 26.5, the iPad&#39;s own language set to Arabic: the smallest window</td>
+<td>375</td>
+<td>three parts</td>
+<td>iPadOS draws its window buttons on the right, and the bar makes room there</td>
+</tr>
+<tr>
+<td>iPadOS 26.5, settings as a page of their own, smallest window</td>
+<td>375</td>
+<td>the bar is covered</td>
+<td>the window buttons sat on the page&#39;s heading: fixed, question ⑬</td>
+</tr>
+<tr>
+<td>iPadOS 26.5, the app&#39;s own Full screen, smallest window (again)</td>
+<td>375</td>
+<td>the bar is hidden</td>
+<td>the whole page shows; nothing of the app&#39;s under the buttons</td>
+</tr>
+</tbody></table></div>
+<p><img src="the-apps/ipad-arabic-ipad-window.jpg" alt="Two strips of the top of the smallest window on an iPad set to Arabic. The three window buttons are at the right end. In the first strip the app's Arabic name ends before them; in the second, with the one-button settings switched on, the same."></p>
 <ul>
-<li><strong>iPadOS 17 and 18</strong>, where two apps share the screen in Split View and Slide Over and there are no window buttons. The top bar&#39;s fit at their widths (320 points and up) is held by the browser tests; the app itself has not been put there. An 18.5 simulator can be made on this laptop.</li>
-<li><strong>iPadOS 27.</strong> No simulator for it is installed.</li>
-<li><strong>A real iPad.</strong> It joins the owner&#39;s sitting with the iPad.</li>
-<li><strong>An iPad whose own language is Arabic.</strong> iPadOS may draw the buttons on the right there. The app tells the page which side, and a browser test holds the right side; the simulator&#39;s own language was English in every look.</li>
-<li><strong>Settings as a page of their own, in a window.</strong> Only a reader who switched on the row of page icons has it (off unless chosen). That page covers the top bar, so its first control may sit under the buttons.</li>
+<li><strong>On iPadOS 17 and 18 there are no window buttons</strong>, so the look&#39;s own check has nothing to fail on there. I read each part&#39;s place from the look&#39;s files and looked at every picture.</li>
+<li><strong>Not done: the narrower side of Split View on iPadOS 17 and 18.</strong> The look could not drag the divider. The narrow widths were reached through Slide Over (320 and 375 points); the widths between are held by the browser tests only.</li>
+<li><strong>The look&#39;s text said the bar was hidden on the Arabic iPad while the picture showed it.</strong> iPadOS names the bar in the iPad&#39;s own language, and the look knew only the English name. It now knows both.</li>
+<li>Everything here is the simulator. iPadOS 27 and a real iPad are question ⑰.</li>
 </ul>
-<p>To answer it: make an iPad simulator on 18.5, start the app plainly first (an earlier build would not start there), then put it in Split View and Slide Over, and add what is found to the walk&#39;s checklist. Backlog row <code>ipad-window-other-versions-not-looked-at</code>.</p>
+<p>Backlog row <code>ipad-window-other-versions-not-looked-at</code>, answered.</p>
 <h3>⑪ The four saved pictures of the iPad and iPhone app are from October, and none matches today&#39;s app · <strong>open</strong></h3>
 <p>Found on 2026-12-23, when the pictures were taken again to add the Mac&#39;s. The four were last saved on 2026-10-08. Nothing runs the comparison by itself, so nobody saw them go out of date. In each pair below, the saved picture is on the left and today&#39;s app is on the right.</p>
 <p><img src="the-apps/saved-vs-today-ipad-verse.jpg" alt="The iPad app with a verse chosen. Saved: a row of tools under the top bar, and five buttons in the verse's panel. Today: no row of tools, and two buttons in the panel."></p>
@@ -698,6 +764,7 @@ a kept report:    2026-12-20 08:30 crash (exception 1, signal 11), app 0.1.0 (1)
 <li><strong>No, or not yet.</strong> The comparison stays red, and it cannot tell a new fault from these old differences.</li>
 </ul>
 <p>Either way, the comparison still runs only when someone asks. To answer the rest: run it as one of the first steps of the store release, so a store build is never made from an app whose look nobody compared. Backlog row <code>app-saved-pictures-out-of-date</code>.</p>
+<p>One more difference since this comparison: the pale square behind the page slider&#39;s handle is gone (question ⑮). A saved picture that shows the slider will differ by it; which of the five do was not checked.</p>
 <h3>⑫ No automatic test presses Share or Save in the iPad app, or squeezes the Pencil · <strong>open</strong></h3>
 <p>What question ⑨ left. Four iPad-only parts are still held by no automatic test:</p>
 <ul>
@@ -707,6 +774,47 @@ a kept report:    2026-12-20 08:30 crash (exception 1, signal 11), app 0.1.0 (1)
 <li><strong>The small part that reads the room iPadOS&#39;s window buttons take.</strong> The simulator look of question ⑥ checks it, only when someone runs it.</li>
 </ul>
 <p>To answer it: one click-through test on the iPad simulator that chooses a verse, presses Share and finds Apple&#39;s sheet on screen, and one that saves the bookmarks and finds the save window. Backlog row <code>ipad-share-and-save-untested</code>.</p>
+<h3>⑬ With settings as a page of their own, iPadOS&#39;s window buttons sat on the page&#39;s heading · <strong>fixed</strong></h3>
+<p><strong>What it changes for a hafiz:</strong> a reader who switched on the row of page icons (off unless chosen) and keeps Hifth in a window on iPadOS 26 can read the heading of the settings page. Before, the window buttons covered its first letters. Fixed in the code on 2026-12-23; no reader has a build with it.</p>
+<p><img src="the-apps/ipad-settings-page-window.jpg" alt="Three strips of the top of the smallest iPad window with the settings page open. First, before: the three window buttons sit on the word Settings. Second, after, in English: the heading starts to the right of the buttons. Third, after, on an iPad set to Arabic: the buttons are at the right and the Arabic heading ends before them."></p>
+<ul>
+<li>The settings page covers the top bar, so the room the bar makes for the buttons (question ⑥) did not help it. The page&#39;s heading now takes that room itself, and only as much as the page&#39;s own side room does not already give. In a window wide enough for the page&#39;s 640-point column that is nothing.</li>
+<li>Found by the simulator look, which failed by itself: &quot;iPadOS&#39;s window buttons sit on 1 of the app&#39;s buttons (Settings)&quot;.</li>
+<li>Tests: four in the browsers (English and Arabic, buttons on the left and on the right), each at every width from 375 to 640 points and every fifth to 760. The two with the heading on the buttons&#39; side were seen failing first. The other two are guards: they passed before the fix.</li>
+<li>Seen after, in the simulator on iPadOS 26.5: in English; in Arabic with the buttons on the left; and on an iPad set to Arabic, with the buttons on the right.</li>
+<li>Other things that cover the top bar: the app&#39;s own Full screen and the info panel were looked at and are clear (question ⑥). The developer page was not looked at; it exists only on this laptop&#39;s dev server.</li>
+</ul>
+<p>Backlog row <code>settings-page-under-window-buttons</code>, closed.</p>
+<h3>⑭ The iPad app drew the settings gear as a colour emoji · <strong>fixed</strong></h3>
+<p><strong>What it changes for a hafiz:</strong> nothing in revision. The settings icon now matches the icons beside it, follows the dark theme, and takes the tint that marks the page showing. Fixed in the code on 2026-12-23; no reader has a build with it.</p>
+<p><img src="the-apps/ipad-row-settings-icon.jpg" alt="Two strips of the row of page icons in the iPad app. Before: the settings icon is a grey shaded emoji gear beside a line-drawn book. After: both icons are line drawings, and the settings icon is tinted because its page is showing."></p>
+<ul>
+<li>iOS draws some characters as a colour emoji unless the app asks for the text form. The app has had a check for this since 2026-10-09 (the &quot;go to this verse&quot; arrows), with its list of characters kept by hand. The gear was not on the list.</li>
+<li>The check now asks Unicode&#39;s own list, which the browser engine carries, so no character can be missing from it. It then found three more bare gears: the one-button settings in the top bar (a setting, off unless chosen), and the sentence in each language that explains that setting. All three now ask for the text form.</li>
+<li>The row&#39;s icon is a line drawing, like the book beside it.</li>
+<li>Tests: the row&#39;s icons are drawings in the row&#39;s colour (seen failing first), and the wider check (seen failing first on the three places). Two more are guards.</li>
+<li>Seen in the simulator on iPadOS 26.5: the row&#39;s icon and the top bar&#39;s gear, in English and Arabic. Not seen there: the sentence in settings. Not looked at: iPadOS 17 and 18.</li>
+</ul>
+<p>Backlog row <code>gear-drawn-as-emoji</code>, closed.</p>
+<h3>⑮ The page slider&#39;s handle had a pale square behind it in the iPad app · <strong>fixed</strong></h3>
+<p><strong>What it changes for a hafiz:</strong> nothing in revision. The slider under the page looks as it was drawn. Fixed in the code on 2026-12-23; no reader has a build with it.</p>
+<p><img src="the-apps/ipad-slider-handle.jpg" alt="The slider's round handle, enlarged, twice. Before: a pale square with a soft shadow sits behind the round handle. After: the round handle alone."></p>
+<ul>
+<li>The slider keeps the browser&#39;s own handle for the keyboard and for screen readers, made see-through, and draws its round knob over it. iOS gives a slider&#39;s handle a shadow, and a see-through square still casts one.</li>
+<li>The style rule now says no shadow. A test holds the rule (seen failing first). It holds the rule, not the pixels: the square shows only in iOS&#39;s browser engine, so the fix was checked by picture.</li>
+<li>Seen in the simulator before any change that day, on iPadOS 26.5 and 18.5. Seen gone after, on 26.5. When it first appeared was not traced.</li>
+<li>Not looked at: the iPhone app, and Safari on a real iPhone or iPad. They use the same engine, so they may have had it too.</li>
+</ul>
+<p>Backlog row <code>ipad-slider-handle-pale-square</code>, closed.</p>
+<h3>⑯ In English, the app&#39;s words are drawn in a different face on iPadOS 18.5 · <strong>open</strong></h3>
+<p><strong>What it changes for a hafiz:</strong> nothing in revision. In English, the app&#39;s name and the words under the slider were drawn in a sans-serif face on iPadOS 18.5, and in a serif face on 17.4 and 26.5 (simulator, 2026-12-23; the two faces show in the pictures under questions ⑩ and ⑬). Arabic is not affected.</p>
+<p>The app asks for its Arabic faces first, in either language. Those faces do not hold Latin letters on every system, so each iPadOS falls back to a face of its own. To answer it: name a Latin face for the English words, look at it on each simulator, then compare the saved pictures. A change of face shows in the saved pictures, so re-taking them needs the owner&#39;s yes. Not checked on a real iPad. Backlog row <code>english-face-differs-by-ipados</code>.</p>
+<h3>⑰ Not looked at: iPadOS 27, and a real iPad beside another app · <strong>open</strong></h3>
+<ul>
+<li><strong>iPadOS 27.</strong> No simulator for it is on this laptop. When one is, repeat the walk&#39;s window looks there.</li>
+<li><strong>A real iPad.</strong> Parked on the by-hand list (check 37): Hifth beside another app, and as a narrow strip, on the owner&#39;s iPad.</li>
+</ul>
+<p>Backlog row <code>ipad-window-ipados-27-not-looked-at</code>, waiting on a simulator.</p>
 <h3>Corrected the day this page was written</h3>
 <ul>
 <li><strong>Three comments in the page&#39;s code said the page inside the apps has no clipboard and no share call.</strong> The app&#39;s own probe says it has both, in the Mac app and in the iPad simulator. So the Copy button in &quot;Report a problem&quot; shows inside the apps, as the report&#39;s page says. The comments now say what was measured. Whether a press of Copy works on a real device is added to by-hand check 29.</li>
