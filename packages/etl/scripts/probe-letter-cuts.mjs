@@ -23,6 +23,11 @@
  * <dir>/letter-cuts-<page>-tajweed-<rule>.png, for looking at whether the
  * letter the numbers name is the letter a reader would point to. The rule
  * names are the tajweed source's own (ghunnah, qalqalah, madd_6, ...).
+ *
+ * The JSON report also carries `ink`: for each cut word, how many pixels of
+ * letter ink fall in each region, right to left. A region with almost none is
+ * the sign of a line in the wrong place (two letters share the region next to
+ * it). With --no-picture only the report is written, for a run over many pages.
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -42,6 +47,7 @@ const OUT = arg("--out", ".");
 const RES = Number(arg("--res", "12"));
 const WORD = arg("--word", null);
 const TAJWEED = arg("--tajweed", null);
+const PICTURE = !process.argv.includes("--no-picture");
 
 // --word-line: every body cuts on the word's one writing line (the old way), for comparison.
 const { vb, shapes, results, unshared } = cutPage(PAGE, { res: RES, word: WORD, perBody: !process.argv.includes("--word-line"), spelling: arg("--spelling", "print") });
@@ -64,7 +70,7 @@ const RED = [230, 20, 20];
   for (let q = 0; q < all.length; q += 1) if (all[q]) put(q % CW, Math.floor(q / CW), OTHER);
 }
 
-const report = { page: PAGE, res: RES, words: results.length, cut: 0, skipped: {}, mismatched: [], thin: {}, overlap: {}, unshared, lines: {} };
+const report = { page: PAGE, res: RES, words: results.length, cut: 0, skipped: {}, mismatched: [], thin: {}, overlap: {}, unshared, lines: {}, ink: {} };
 const frame = (x0, y0, w, h, colour) => {
   for (let i = x0; i <= x0 + w; i += 1) { put(i, y0, colour); put(i, y0 + h, colour); put(i, y0 + 1, colour); }
   for (let j = y0; j <= y0 + h; j += 1) { put(x0, j, colour); put(x0 + w, j, colour); put(x0 + 1, j, colour); }
@@ -128,12 +134,15 @@ for (const r of results) {
     }
     return line[line.length - 2];
   };
+  const inkOf = new Array(lines.length + 1).fill(0);
+  report.ink[r.tag] = inkOf;
   for (const p of pieces) {
     if (p.kind !== "body" && p.kind !== "dot") continue;
     for (const q of p.px) {
       const i = q % cols, j = Math.floor(q / cols);
       const x = (x0 + i + 0.5) / RES, y = (y0 + j + 0.5) / RES;
       const region = lines.filter((l) => x < xAt(l, y)).length;
+      inkOf[region] += 1;
       if (TAJWEED) {
         const rule = covered.get(r.tag)?.get(region);
         put(x0 + i, y0 + j, rule === undefined ? [0, 0, 0] : PALETTE[rule % PALETTE.length]);
@@ -165,6 +174,6 @@ function png(w, h, rgb) {
 
 mkdirSync(OUT, { recursive: true });
 const name = TAJWEED ? `letter-cuts-${PAGE}-tajweed-${TAJWEED}` : `letter-cuts-${PAGE}`;
-writeFileSync(join(OUT, `${name}.png`), png(CW, CH, img));
+if (PICTURE) writeFileSync(join(OUT, `${name}.png`), png(CW, CH, img));
 writeFileSync(join(OUT, `${name}.json`), JSON.stringify(report, null, 1));
 console.log(`page ${PAGE}: ${report.words} words, ${report.cut} cut, ${report.mismatched.length} body/run mismatches, ${Object.keys(report.thin).length} with a letter of nothing, ${Object.keys(report.overlap).length} with a line crossing ink, skipped ${JSON.stringify(report.skipped)}`);
