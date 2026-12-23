@@ -2536,7 +2536,8 @@
       "related": [
         "storage-model",
         "sign-in-accounts-home",
-        "sign-in-locked-copy"
+        "sign-in-locked-copy",
+        "sign-in-limit-when-open"
       ]
     },
     {
@@ -2580,7 +2581,8 @@
         "storage-model",
         "sign-in-first-unlock",
         "sign-in-locked-copy",
-        "database-row-security"
+        "database-row-security",
+        "sign-in-limit-when-open"
       ]
     },
     {
@@ -2611,7 +2613,8 @@
       "related": [
         "storage-model",
         "sign-in-first-unlock",
-        "sign-in-accounts-home"
+        "sign-in-accounts-home",
+        "sign-in-limit-when-open"
       ]
     },
     {
@@ -2741,6 +2744,42 @@
       "related": [
         "native-testflight-licence",
         "comparison-crop"
+      ]
+    },
+    {
+      "id": "sign-in-limit-when-open",
+      "question": "When sign-in opens to everyone, what stops one person with a script from keeping every other reader from signing in?",
+      "status": "open",
+      "options": [
+        {
+          "id": "write-nothing-free",
+          "label": "The server writes nothing until Apple's signed answer checks out, on the free plan, with the paid plan kept as a switch"
+        },
+        {
+          "id": "write-nothing-paid",
+          "label": "The same change, and the paid plan from the day sign-in opens"
+        },
+        {
+          "id": "paid-only",
+          "label": "Keep today's design, pay for the bigger plan and raise the shared limit"
+        },
+        {
+          "id": "app-check",
+          "label": "Have Apple vouch that a request comes from the real app"
+        }
+      ],
+      "artifact": "https://design.hifth.app/docs/design/sign-in-limit.html",
+      "page": "docs/design/sign-in-limit.html",
+      "builtBy": "scripts/build-design-note.mjs",
+      "screen": {
+        "device": "offscreen",
+        "zone": "server"
+      },
+      "doc": "docs/design/sign-in-limit.md",
+      "related": [
+        "sign-in-first-unlock",
+        "sign-in-accounts-home",
+        "sign-in-locked-copy"
       ]
     }
   ]
