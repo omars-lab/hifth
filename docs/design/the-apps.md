@@ -413,7 +413,7 @@ How much differs, counted by the comparing script: 10.4%, 6.5% and 8.1% of the t
 
 Either way, the comparison still runs only when someone asks. To answer the rest: run it as one of the first steps of the store release, so a store build is never made from an app whose look nobody compared. Backlog row `app-saved-pictures-out-of-date`.
 
-One more difference since this comparison: the pale square behind the page slider's handle is gone (question ⑮). A saved picture that shows the slider will differ by it; which of the five do was not checked.
+One more difference since this comparison: the pale square behind the page slider's handle is gone (question ⑮). Of the five pictures the last comparison took, the two of the iPad on page 45 show the slider, each with the pale square, so both will differ by it. In the other three (the iPad, the iPhone and the Mac on a chosen verse) the verse's panel is in front of the slider.
 
 ### ⑫ No automatic test presses Share or Save in the iPad app, or squeezes the Pencil · **open**
 
@@ -436,7 +436,8 @@ To answer it: one click-through test on the iPad simulator that chooses a verse,
 - Found by the simulator look, which failed by itself: "iPadOS's window buttons sit on 1 of the app's buttons (Settings)".
 - Tests: four in the browsers (English and Arabic, buttons on the left and on the right), each at every width from 375 to 640 points and every fifth to 760. The two with the heading on the buttons' side were seen failing first. The other two are guards: they passed before the fix.
 - Seen after, in the simulator on iPadOS 26.5: in English; in Arabic with the buttons on the left; and on an iPad set to Arabic, with the buttons on the right.
-- Other things that cover the top bar: the app's own Full screen and the info panel were looked at and are clear (question ⑥). The developer page was not looked at; it exists only on this laptop's dev server.
+- What else could sit under the buttons, looked at in the same smallest window on 2026-12-23: the app's own Full screen hides the bar and puts nothing there. Go to, the list of what you have opened, a verse's tools and the info panel all rise from the bottom and leave the bar showing, so their close buttons are nowhere near. The look passed by itself on each.
+- Not looked at: the mus'haf picker (its button is not in the bar at this width in English), and the developer page, which exists only on this laptop's dev server.
 
 Backlog row `settings-page-under-window-buttons`, closed.
 
@@ -450,7 +451,8 @@ Backlog row `settings-page-under-window-buttons`, closed.
 - The check now asks Unicode's own list, which the browser engine carries, so no character can be missing from it. It then found three more bare gears: the one-button settings in the top bar (a setting, off unless chosen), and the sentence in each language that explains that setting. All three now ask for the text form.
 - The row's icon is a line drawing, like the book beside it.
 - Tests: the row's icons are drawings in the row's colour (seen failing first), and the wider check (seen failing first on the three places). Two more are guards.
-- Seen in the simulator on iPadOS 26.5: the row's icon and the top bar's gear, in English and Arabic. Not seen there: the sentence in settings. Not looked at: iPadOS 17 and 18.
+- Seen in the simulator on iPadOS 26.5: the row's icon and the top bar's gear, in English and Arabic, and the sentence in settings, in English. Not seen: that sentence in Arabic. Not looked at: iPadOS 17 and 18.
+- The same check run once by hand over the style sheets and the page file, which it does not read: 69 files, none with such a character.
 
 Backlog row `gear-drawn-as-emoji`, closed.
 
@@ -463,7 +465,7 @@ Backlog row `gear-drawn-as-emoji`, closed.
 - The slider keeps the browser's own handle for the keyboard and for screen readers, made see-through, and draws its round knob over it. iOS gives a slider's handle a shadow, and a see-through square still casts one.
 - The style rule now says no shadow. A test holds the rule (seen failing first). It holds the rule, not the pixels: the square shows only in iOS's browser engine, so the fix was checked by picture.
 - Seen in the simulator before any change that day, on iPadOS 26.5 and 18.5. Seen gone after, on 26.5. When it first appeared was not traced.
-- Not looked at: the iPhone app, and Safari on a real iPhone or iPad. They use the same engine, so they may have had it too.
+- Not looked at: the iPhone app, and Safari on a real iPhone or iPad. They use the same engine, so they may have had it too. The one saved picture of the iPhone app does not settle it: a verse's panel is in front of the slider there.
 
 Backlog row `ipad-slider-handle-pale-square`, closed.
 

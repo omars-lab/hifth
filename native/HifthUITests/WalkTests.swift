@@ -132,7 +132,8 @@ final class WalkTests: XCTestCase {
                         bar = "\(banner.children.count) parts"
                         XCTAssertFalse(banner.children.isEmpty, "\(name): the top bar is there and holds nothing the test can see")
                     } else {
-                        bar = "not shown (the app's own full screen hides it)"
+                        // The look cannot tell the two apart, so it says both.
+                        bar = "not found (the app's own full screen hides it, or iPadOS names it in a language this look does not know)"
                     }
                     under = pressable.filter { $0.frame.intersects(pill) }.map(\.label)
                 } else {
