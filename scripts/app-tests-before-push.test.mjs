@@ -9,7 +9,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { appFiles, decide, readResult, RUNS, runAll } from "./app-tests-before-push.mjs";
+import { appFiles, decide, readPressed, readResult, RUNS, runAll } from "./app-tests-before-push.mjs";
 
 const makefile = readFileSync(new URL("../Makefile", import.meta.url), "utf8");
 
@@ -80,6 +80,28 @@ test("a tool that ends badly is a failure whatever its lines say", () => {
   assert.equal(readResult(PASSED, 65).ok, false);
 });
 
+// Seen 2026-12-23: the build tool's own timing lines cut a group's "passed" line in
+// two in one run of five, and this script once read 33 where 34 groups had passed.
+// A cut with another quoted line inside it is the shape the reader could not join.
+test("a group whose passed line the build tool cut in two is still counted", () => {
+  const torn = [
+    'Suite "A made-up group" started',
+    'Suite "A made-up group" passed after 0.013 seconds',
+    'Suite "A made-up group about buttons" started',
+    'Suite "A made-up group about 2026-12-23 05:48:40.677 xcodebuild[1:2] [MT] IDETestOperationsObserverDebug: 3.2 elapsed',
+    '    ✔ "a made-up case that finished in between" (0.001 seconds)',
+    "buttons\" passed after 0.001 seconds",
+  ].join("\n");
+  const r = readResult(torn, 0);
+  assert.equal(r.ok, true);
+  assert.equal(r.groups, 2);
+});
+
+test("a group that started and failed is not counted as passed", () => {
+  const r = readResult('Suite "A made-up group" started\nSuite "A made-up group" passed after 0.01 seconds\nSuite "A made-up group that broke" started\nSuite "A made-up group that broke" failed after 0.003 seconds with 1 issue(s)', 0);
+  assert.equal(r.ok, false);
+});
+
 test("the group lines are read the same without the pretty printer", () => {
   const raw = '✔ Suite "A made-up group" passed after 0.013 seconds.\n✔ Test run with 3 tests in 1 suites passed after 0.1 seconds.\n** TEST SUCCEEDED **';
   assert.match(readResult(raw, 0).say, /1 groups passed/);
@@ -102,20 +124,85 @@ test("what changed is worked out before the tools are looked for or anything is 
 
 // Until 2026-12-23 the tests were built for the Mac only, so the code that only
 // the iPad and iPhone have was compiled into no test run (the-apps.md, item 9).
-test("the tests run twice: built for the Mac, then inside the iPad app in the simulator", () => {
-  assert.deepEqual(RUNS.map((r) => r.target), ["app-unit-test", "app-unit-test-ipad"]);
-  assert.match(decide({ changed: ["native/a"], tools: { xcodebuild: true, xcodegen: true } }).say, /the Mac.*the iPad simulator/);
+// Since 2026-12-23 a third run presses Share and Save in the iPad app and finds
+// Apple's own windows: the unit tests cannot reach those (the-apps.md, item 12).
+test("the tests run three times: built for the Mac, inside the iPad app, then pressing Share and Save there", () => {
+  assert.deepEqual(RUNS.map((r) => r.target), ["app-unit-test", "app-unit-test-ipad", "app-press-test"]);
+  assert.match(decide({ changed: ["native/a"], tools: { xcodebuild: true, xcodegen: true } }).say, /the Mac.*the iPad simulator.*Share and Save/);
 });
 
-test("both runs passing is a pass, and the line says how many groups ran in each", () => {
+const PRESSED = "    ✓ testMadeUpPressOne (12.001 seconds)\n    ✓ testMadeUpPressTwo (14.002 seconds)\nExecuted 2 tests, with 0 failures (0 unexpected) in 26.003 (26.005) seconds";
+
+test("every run passing is a pass, and the line says how many groups and click-through tests ran", () => {
   const started = [];
   const r = runAll(RUNS, (run) => {
     started.push(run.target);
+    if (run.target === "app-press-test") return { out: PRESSED, status: 0 };
     return { out: run.target === "app-unit-test" ? PASSED : `${PASSED}\nSuite "An iPad-only made-up group" passed after 0.002 seconds`, status: 0 };
   });
   assert.equal(r.ok, true);
-  assert.deepEqual(started, ["app-unit-test", "app-unit-test-ipad"]);
-  assert.match(r.say, /2 groups passed on the Mac, 3 in the iPad simulator/);
+  assert.deepEqual(started, ["app-unit-test", "app-unit-test-ipad", "app-press-test"]);
+  assert.match(r.say, /2 groups passed on the Mac, 3 in the iPad simulator, 2 click-through tests passed/);
+});
+
+test("a click-through run that passed is read as passed, with its count of tests", () => {
+  const r = readPressed(PRESSED, 0);
+  assert.equal(r.ok, true);
+  assert.equal(r.tests, 2);
+});
+
+test("a click-through test that failed is a failure even when the tool ends well, and the test is named", () => {
+  const out = "    ✖ testMadeUpPressTwo, XCTAssertTrue failed - a made-up window never opened\nExecuted 2 tests, with 1 failure (0 unexpected) in 40.1 (40.2) seconds";
+  const r = readPressed(out, 0);
+  assert.equal(r.ok, false);
+  assert.match(r.say, /^ev=app_tests_failed /);
+  assert.match(r.say, /testMadeUpPressTwo/);
+});
+
+test("a click-through run that ran no test is a failure: nothing was pressed", () => {
+  for (const out of ["Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds", "** TEST SUCCEEDED **"]) {
+    const r = readPressed(out, 0);
+    assert.equal(r.ok, false);
+    assert.match(r.say, /ran no test/);
+  }
+});
+
+test("a click-through run whose tool ends badly is a failure whatever its lines say", () => {
+  assert.equal(readPressed(PRESSED, 2).ok, false);
+});
+
+test("the last count is the one read: the tool prints one per group it closes", () => {
+  const out = "Executed 1 test, with 0 failures (0 unexpected) in 12.0 (12.0) seconds\nExecuted 2 tests, with 0 failures (0 unexpected) in 26.0 (26.0) seconds";
+  assert.equal(readPressed(out, 0).tests, 2);
+});
+
+test("a failure while pressing is a failure, and says it was the pressing run", () => {
+  const r = runAll(RUNS, (run) =>
+    run.target === "app-press-test"
+      ? { out: "    ✖ testMadeUpPressOne, XCTAssertTrue failed - a made-up window never opened\nExecuted 2 tests, with 1 failure (0 unexpected) in 40.1 (40.2) seconds", status: 2 }
+      : { out: PASSED, status: 0 },
+  );
+  assert.equal(r.ok, false);
+  assert.match(r.say, /^ev=app_tests_failed where="the iPad simulator, pressing Share and Save" /);
+  assert.match(r.say, /testMadeUpPressOne/);
+});
+
+test("the pressing run names tests that exist, and refuses to run with no copy of the web app or with the pitch build", () => {
+  const native = readFileSync(new URL("../native/Makefile.native", import.meta.url), "utf8");
+  const start = native.indexOf("\napp-press-test:");
+  assert.ok(start > 0, "native/Makefile.native has an app-press-test target");
+  const body = native.slice(start, native.indexOf("\n\n", start + 1));
+  assert.match(body, /WEB_BUNDLE\)\/index\.html/, "it looks for the app's copy of the web app first");
+  // The pitch build has no Share where the store build shows it; the run says so, not "never opened".
+  assert.match(body, /\.hifth-web-flavour[^\n]*= public/, "it refuses a copy that is not the public build");
+  const names = [...native.matchAll(/SmokeTests\/(test[A-Za-z]+)/g)].map((m) => m[1]);
+  const listed = native.match(/^PRESS_TESTS\s*:?=\s*(.+)$/m)?.[1].split(/\s+/) ?? [];
+  assert.equal(listed.length, 2, "two click-through tests are listed");
+  const swift = readFileSync(new URL("../native/HifthUITests/SmokeTests.swift", import.meta.url), "utf8");
+  for (const each of listed) {
+    assert.ok(names.includes(each.replace("SmokeTests/", "")), `${each} is written as SmokeTests/testName`);
+    assert.ok(swift.includes(`func ${each.replace("SmokeTests/", "")}(`), `${each} exists in the app's click-through tests`);
+  }
 });
 
 test("a failure on the Mac stops there: the simulator is not started for a result already known", () => {

@@ -169,7 +169,7 @@ TEAM         ?= $(shell sh native/scripts/signing-team.sh)
 DEVICE       ?=
 SHOT_NAME     = $(TARGET)-$(subst /,_,$(subst ?,_,$(subst =,-,$(subst :,-,$(patsubst /%,%,$(ROUTE))))))$(if $(filter-out light,$(APPEARANCE)),-$(APPEARANCE),)$(if $(LOCALE),-$(LOCALE)).png
 
-.PHONY: need-ipad-simulator app-unit-test-ipad app-icon app-generate app-web app-build-mac app-build-ipad app-run-mac app-run-mac-stdout app-callback-check \
+.PHONY: need-ipad-simulator app-unit-test-ipad app-press-test app-icon app-generate app-web app-build-mac app-build-ipad app-run-mac app-run-mac-stdout app-callback-check \
         app-run-ipad app-shot app-probe app-open app-test app-walk app-shared-screen need-look app-test-mac-ui app-unit-test app-logs app-clean \
         app-golden app-golden-update app-device-install app-device-open app-release-ipad app-crash-logs app-devices app-device-register app-archive app-export app-testflight \
         walk-pull walk-gallery walk-list walk-current
@@ -405,6 +405,17 @@ need-ipad-simulator:
 app-unit-test-ipad: need-ipad-simulator app-generate ## The same unit tests, built into the iPad app and run in the simulator (seconds once built; the only run that compiles the iPad-only code)
 	set -o pipefail; $(XCB) -scheme Hifth-iOS -destination 'platform=iOS Simulator,id=$(IPAD_UDID)' \
 	  CODE_SIGNING_ALLOWED=NO -only-testing:HifthTests-iOS test | $(XCPRETTY)
+
+# The click-through tests the push runs (scripts/app-tests-before-push.mjs): each
+# presses a button in the running iPad app and finds Apple's own window. They
+# press the store app's buttons, so the app must hold the public web build: the
+# pitch build opens its commentary where the store build shows Share (seen
+# 2026-12-23: "the verse's tools never opened"), and says so here instead.
+PRESS_TESTS := SmokeTests/testShareAVerseOpensApplesShareWindow SmokeTests/testSavingTheBookmarksOpensApplesSaveWindow
+app-press-test: need-ipad-simulator ## Press Share and Save in the iPad app in the simulator and find Apple's share and save windows (about 40 seconds; the push runs it when the app's code changes)
+	@test -e $(WEB_BUNDLE)/index.html || { echo "  ✗ the app has no copy of the web app in $(WEB_BUNDLE), so there is nothing to press: run make app-web FLAVOUR=public, then this again"; exit 1; }
+	@test "$$(cat $(WEB_BUNDLE)/.hifth-web-flavour 2>/dev/null)" = public || { echo "  ✗ the app's copy of the web app is the $$(cat $(WEB_BUNDLE)/.hifth-web-flavour 2>/dev/null || echo unmarked) build, and this run presses the store app's buttons: run make app-web FLAVOUR=public, then this again (make app-web puts the pitch build back afterwards)"; exit 1; }
+	@$(MAKE) --no-print-directory app-test ONLY="$(PRESS_TESTS)"
 
 app-test: $(if $(ONLY),app-generate,app-unit-test) ## Unit tests plus the XCUITest smoke on the iPad simulator [ONLY=SmokeTests/testName]
 	@rm -rf $(SHOTS)/ipad-smoke.xcresult
