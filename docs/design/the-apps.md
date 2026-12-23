@@ -260,7 +260,7 @@ flowchart TD
 
 - The app's code is everything in the app's folder, and the one file outside it that the tests read (the app's link rules).
 - The result is read from the groups that ran. Xcode's older counter always prints "Executed 0 tests" for these tests, so a run that ends well with no group run is a failure, not a pass.
-- No push has yet changed the app's code since this was added. The run was proved by hand, the way the push runs it.
+- The first push that changed the app's code was on 2026-12-23 (the Pencil's setting, question ⑤): the check ran by itself and 33 groups passed. Before that the run was proved by hand, the way the push runs it.
 - The tests still build for the Mac only. That is question ⑨.
 
 Backlog row `swift-tests-not-in-push-checks`, closed.

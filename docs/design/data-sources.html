@@ -364,10 +364,51 @@ tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 <p>The trust note tells a stranger how to re-score the one sitting that can be re-scored. Its third command names a build step that the repository does not define. The same line says the downloaded pages are checked against a fingerprint when fetched; the fetch works one out and compares it with nothing. What would answer it: correct the command, then follow the recipe from a fresh copy of the repository on this laptop and write down what happened. Backlog row <code>rescore-recipe-cannot-be-followed</code>.</p>
 <h3>⑥ Several older notes and comments about this data say the opposite of what the app does. Bring them up to date · <strong>open</strong></h3>
 <p>The long note on where vowel signs sit opens by saying its fix is not applied and nothing ships; the fix is applied and 604 files ship. The note that maps the data build counts 15 scripts and 23 checks; there are 125 and 36. Older backlog rows and a second note still say the vowel-sign files do not ship. Several comments in the code say &quot;CI&quot; for checks that run on this laptop, and some say tajweed is kept in the store build. One by-hand check, a look at page 62 of a printed mus&#39;haf to see which juz its heading names, was owed by a decision record and on no list; it is on the list of by-hand checks now. None of these notes is linked from this page, for that reason. What would answer it: a dated correction at the top of each note, and the comments fixed. Backlog row <code>data-notes-say-the-opposite</code>.</p>
-<h3>⑦ A build without the &quot;same root&quot; panel still tells the reader it is built on the word-root corpus, under the GNU GPL. Is that still true of what it ships? · <strong>open</strong></h3>
-<p><strong>What it changes for a hafiz:</strong> nothing in revision. It changes what the app says about itself, to the reader and to Apple&#39;s reviewer.</p>
-<p>Seen 2026-12-23 in the iPhone simulator, in a build of the page without the panel: the list of sources at the foot of settings names &quot;Word roots and grammar · Quranic Arabic Corpus · GNU GPL&quot;. The sources page on hifth.app names it too. The list in settings is the same in every build; nothing leaves a source out when its data is left out.</p>
-<p>Not checked: whether any file such a build ships is still made from the corpus&#39;s file. One build step that lines words up still names that file, behind a switch. To answer it: list what a store build ships and what each file is made from. If nothing comes from the corpus, the list in settings and the sources page leave it out when the panel is out, as the tajweed credit already goes with the colours. If something does, the page says which file. It matters to the owner&#39;s store release choice, which rests on that build carrying none of that data. Backlog row <code>source-list-names-corpus-without-roots</code>.</p>
+<h3>⑦ A build without the &quot;same root&quot; panel told the reader it was built on the word-root corpus, under the GNU GPL. Was that still true of what it ships? · <strong>fixed</strong></h3>
+<p><strong>What it changes for a hafiz:</strong> nothing in revision. The app no longer tells its reader, or Apple&#39;s reviewer, that it carries data it does not. Fixed in the code on 2026-12-23; no reader has a build with it, and hifth.app shows the old list until its next upload.</p>
+<p>It was not true. The list of sources in settings already left out the tajweed colours and the recitation when a build left those out. It now leaves out the word-root corpus the same way. A build with the panel names it, as the corpus&#39;s terms ask.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What a build without the panel carries from the corpus</th>
+<th>How it is known</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The root files</td>
+<td>none: every such build deletes them as it is made. Looked on 2026-12-23: the website build and the app&#39;s copy hold no such folder, and the offline list names no root file</td>
+</tr>
+<tr>
+<td>Every other data folder</td>
+<td>none: each rebuilds byte for byte with the corpus&#39;s file locked (the inventory of 2026-12-21). The quick rebuild ran in the push check of 2026-12-23. The slow one (word boxes, mark places, letter lines) was not rerun; those folders have not changed since 2026-12-10</td>
+</tr>
+</tbody></table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Looked at on 2026-12-23</th>
+<th>Sources named in settings</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>iPhone simulator, a build of the earlier branch without the panel</td>
+<td>the corpus among them</td>
+</tr>
+<tr>
+<td>iPhone simulator, a build made as the store build is (no panel, no tajweed colours, no recitation)</td>
+<td>four: the page print, the look-alike list, the divisions, the word positions</td>
+</tr>
+<tr>
+<td>The website build, in the test browsers</td>
+<td>six: those four, the tajweed colours and the recitation</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>One test was seen failing first: a build without the panel does not credit the corpus and keeps every other credit. The browser tests that used to look for the corpus&#39;s row now check it is gone; they were changed after the fix, so they are guards.</li>
+<li>The sources page on hifth.app still names the corpus, on purpose: it lists what the project is built on, and the project still holds that data for the day the panel returns. The page now says the app&#39;s own list leaves out any source whose feature a build does not carry.</li>
+<li>The guide&#39;s picture of the credits was re-taken, and the by-hand check beside it says which builds list the corpus.</li>
+</ul>
+<p>Backlog row <code>source-list-names-corpus-without-roots</code>, closed.</p>
 <h3>Corrected the day this page was written</h3>
 <ul>
 <li><strong>The look-alike page</strong> said its largest file is about 4 KB. That is its size once squeezed for sending; on disk the largest is 384 KB. The page now says so.</li>

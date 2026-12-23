@@ -499,8 +499,8 @@
           },
           {
             "do": "Scroll the colophon to the credits and follow one of the attribution links too.",
-            "expect": "They resolve. The mutashabihat licence asks for a mention in the app; corpus.quran.com's terms require the link.",
-            "why": "Two of the corpora we build on ask for a link, not merely a mention. A dead attribution link is a licence term being quietly failed.",
+            "expect": "They resolve. The mutashabihat licence asks for a mention in the app. In a build with the \"same root\" panel the word-root corpus is listed too, because corpus.quran.com's terms require the link; a build without the panel carries none of its data and does not list it.",
+            "why": "The sources we build on ask for a mention or a link. A dead attribution link is a licence term being quietly failed, and a credit for data the build does not carry tells the reader something untrue.",
             "shot": "colophon-credits",
             "id": "credit-links"
           }

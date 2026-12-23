@@ -204,7 +204,7 @@ test.describe("Hifth · language", () => {
     // that changes with the reader is not an attribution that was made.
     await expect(sheet.getByText("المتشابهات")).toBeVisible();
     await expect(sheet.getByText("استعمال حرّ مع ذكر المصدر")).toBeVisible();
-    await expect(sheet.locator("a[href='http://corpus.quran.com']")).toBeVisible();
+    await expect(sheet.locator("a[href='https://github.com/Waqar144/Quran_Mutashabihat_Data']")).toBeVisible();
   });
 
   test("each licence credit has an English line under it, in English", async ({ page }) => {
@@ -216,13 +216,16 @@ test.describe("Hifth · language", () => {
     const sheet = page.getByRole("dialog", { name: /About Hifth/ });
     await expect(sheet).toBeVisible();
 
-    const row = sheet.locator("li[data-credit='http://corpus.quran.com']");
-    await expect(row.locator("[lang='en']")).toHaveText(/Word roots and grammar/);
+    // The look-alike list's row: every build carries it. (The word-root corpus's
+    // row, looked for here until 2026-12-23, leaves with the "same root" panel.)
+    const row = sheet.locator("li[data-credit='https://github.com/Waqar144/Quran_Mutashabihat_Data']");
+    await expect(row.locator("[lang='en']")).toHaveText(/Look-alike verses/);
     await expect(row.locator("[lang='en']")).toBeVisible();
     // Every credit row has one, and each is written in English only.
     const rows = sheet.locator("li[data-credit]");
     const count = await rows.count();
-    expect(count).toBeGreaterThanOrEqual(7);
+    expect(count).toBeGreaterThanOrEqual(6);
+    await expect(sheet.locator("li[data-credit='http://corpus.quran.com']")).toHaveCount(0);
     for (let i = 0; i < count; i++) {
       await expect(rows.nth(i).locator("[lang='en']")).not.toHaveText(/[؀-ۿ]/);
     }

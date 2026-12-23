@@ -234,7 +234,7 @@ test.describe("@app · the screens a runbook step describes", () => {
     await cropAround(page, source, "colophon-source", 12);
 
     const credits = block("المصادر");
-    await expect(credits.locator('a[href="http://corpus.quran.com"]')).toBeVisible();
+    await expect(credits.locator('a[href="https://github.com/Waqar144/Quran_Mutashabihat_Data"]')).toBeVisible();
     await cropAround(page, credits, "colophon-credits", 12);
   });
 });

@@ -24,6 +24,8 @@
   const lineUnder = parseFloat(getComputedStyle(head).borderBottomWidth) || 0;
   const lineOver = first ? parseFloat(getComputedStyle(first).borderTopWidth) || 0 : 0;
   const ids = [...new Set([...sheet.querySelectorAll("section[aria-labelledby^='colophon-']")].map((s) => s.getAttribute("aria-labelledby").replace("colophon-", "")))];
+  // The sources the build credits, by the site each row links to: a source whose data the build leaves out is not among them.
+  out.push(`credits=${[...sheet.querySelectorAll("li[data-credit]")].map((li) => (li.getAttribute("data-credit") || "").replace(/^https?:\/\//, "").split("/").slice(0, 2).join("/")).join(",")}`);
   out.push(`sheet=${f(box(sheet))} linesUnderTitle=${(lineUnder > 0 ? 1 : 0) + (lineOver > 0 ? 1 : 0)} choices=${ids.join(",")}`);
   // Scroll whatever scrolls inside the sheet to its end.
   const scroller = [sheet, ...sheet.querySelectorAll("*")].find((e) => e.scrollHeight > e.clientHeight + 2 && /(auto|scroll)/.test(getComputedStyle(e).overflowY));

@@ -115,3 +115,5 @@ folded: no
 - Snag, `native/Makefile.native` `app-probe`: it builds the app's code but not the app's copy of the page, so the first look after a page change showed the old page and looked like the fix had failed. Run `make app-web` first; the walk checklist's new line says so.
 - Snag, my own shell line: a search given a file list from a pattern that matched nothing waited on input for ten minutes and held the whole command. Give such a search `</dev/null`, or test the list first.
 - Worth copying, Swift tests first: a new argument fails the build, not the test. Add it as a stub that does nothing, see each test fail for its own reason, then write the real code.
+- Worth copying: a picture taken for one fix showed a second fault (the list of sources). Read the whole picture, write down what it shows the same turn, and check before removing a credit that no build carries the data: the build's own delete step, the offline list, and the locked rebuild's record.
+- Snag, my own records: work done after midnight was dated the day before in seven places. Run `date` before writing a date into a record.

@@ -468,7 +468,7 @@ a kept report:    2026-12-20 08:30 crash (exception 1, signal 11), app 0.1.0 (1)
 <ul>
 <li>The app&#39;s code is everything in the app&#39;s folder, and the one file outside it that the tests read (the app&#39;s link rules).</li>
 <li>The result is read from the groups that ran. Xcode&#39;s older counter always prints &quot;Executed 0 tests&quot; for these tests, so a run that ends well with no group run is a failure, not a pass.</li>
-<li>No push has yet changed the app&#39;s code since this was added. The run was proved by hand, the way the push runs it.</li>
+<li>The first push that changed the app&#39;s code was on 2026-12-23 (the Pencil&#39;s setting, question ⑤): the check ran by itself and 33 groups passed. Before that the run was proved by hand, the way the push runs it.</li>
 <li>The tests still build for the Mac only. That is question ⑨.</li>
 </ul>
 <p>Backlog row <code>swift-tests-not-in-push-checks</code>, closed.</p>

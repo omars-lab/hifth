@@ -48,17 +48,21 @@ test.describe("Hifth · colophon (GPL §6)", () => {
     const sheet = page.getByRole("dialog", { name: "عن حِفظ" });
     await expect(sheet).toBeVisible();
 
-    // The Quranic Arabic Corpus's terms are explicit — its source "clearly
-    // indicated" and "a link is made to http://corpus.quran.com". quran-tajweed
-    // is CC BY 4.0. The mutashabihat data asks for a mention in the app itself.
+    // quran-tajweed is CC BY 4.0. The mutashabihat data asks for a mention in
+    // the app itself.
     for (const href of [
-      "http://corpus.quran.com",
       "https://github.com/cpfair/quran-tajweed",
       "https://github.com/Waqar144/Quran_Mutashabihat_Data",
       "https://github.com/quranpedia/quran-svg",
     ]) {
       await expect(sheet.locator(`a[href="${href}"]`)).toBeVisible();
     }
+    // The Quranic Arabic Corpus's terms ask for its source "clearly indicated"
+    // and "a link is made to http://corpus.quran.com", wherever its data is
+    // used. This build has no "same root" panel and carries none of that data,
+    // so it does not name it (2026-12-23); a build with the panel does, and
+    // src/no-roots.test.tsx holds both.
+    await expect(sheet.locator('a[href="http://corpus.quran.com"]')).toHaveCount(0);
   });
 
   test("draws one line under its title, not two with a gap between", async ({ page }) => {
