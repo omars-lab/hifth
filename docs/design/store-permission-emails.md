@@ -6,7 +6,7 @@ and the [source register](../../SOURCES.md). Written by someone who is not a law
 
 *Updated 2026-12-22: the store release no longer waits on these emails. Since the owner's choice of 2026-12-21 it goes out without the "same root" panel and the tajweed colours, and the store build carries neither source's data. A yes is what would let that data into a store build later.*
 
-*Updated 2026-12-23: the owner chose to keep this page on the public design site. The drafts
+*Updated 2026-12-22: the owner chose to keep this page on the public design site. The drafts
 have been public in the project's repository since 2026-11-15, so the page shows nothing new.
 Addresses, filled-in emails, send state and replies stay off it.*
 
@@ -241,7 +241,7 @@ flowchart LR
   records what it saw, and the owner's own mark is the record.
 
 **What never enters this repo or this site:** a recipient's address, a filled-in email, whether
-an email was sent, and any reply. Those stay on this Mac. Since 2026-12-23 the check before each
+an email was sent, and any reply. Those stay on this Mac. Since 2026-12-22 the check before each
 commit refuses a real mail address in a file.
 
 Backlog row `email-outbox-icloud`.

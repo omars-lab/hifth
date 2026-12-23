@@ -170,7 +170,7 @@ sequenceDiagram
   Note over New: waits until its own bookmarks are read in
   New->>Old: ready
   Old->>New: the same file "Save to a file" writes
-  Note over New: loads it like "Load from a file"; adds, never replaces
+  Note over New: loads it like "Load from a file", adds, never replaces
   New->>Old: done, N items
 ```
 
@@ -548,44 +548,45 @@ throughout: it checks the pages and the commit.
 | A root file the upload no longer holds | not found | the one address the look had asked for before the upload still answered with the old file; four nobody had asked for said not found. Why was not checked |
 | The 2,044 data files | the code's | all the same as the upload |
 
-So a visitor can see old pictures for a while after an upload.
+So a visitor could see old pictures for a while after an upload.
 
-**The second look, 2026-12-23 at 03:28 UTC, 8 hours 45 minutes after the upload.** Three places
-can hold a file, and each answered differently:
+**The second look, 2026-12-23 at 03:28 UTC, 8 hours 45 minutes after the upload**, and what the
+first look's own saved answers show. Three places can hold a file:
 
 ```mermaid
-flowchart LR
-  U["The upload<br/>(Cloudflare Pages)"] --> D["hifth.app's own cache<br/>(the domain, at Cloudflare)"] --> B["A visitor's browser"]
-  U -. "keeps a file it has served<br/>up to one week, per data centre" .-> U
-  D -. "held 18 old pictures for some hours:<br/>why is not explained" .-> D
-  D -. "tells the browser: keep a cached file<br/>at least 4 hours" .-> B
+flowchart TD
+  U["<b>The upload</b> (Cloudflare Pages)<br/>keeps a file it has served<br/>up to one week"]
+  D["<b>hifth.app's own cache</b> (the domain)<br/>kept old pictures up to two hours:<br/>the header file had no line for them"]
+  B["<b>A visitor's browser</b><br/>is told to keep a cached file<br/>at least four hours"]
+  U --> D --> B
 ```
 
-| What | Seen at the second look | How well it is explained |
+| What | Seen | How well it is explained |
 |---|---|---|
-| The 20 front-page pictures | all 20 are the released ones. When they changed over was not seen | **Not explained.** A picture is a kind of file the domain's cache holds; the domain has no page rule; its cache rules could not be read (the saved key was refused) |
-| "Keep four hours" on a picture and on the worker's file | still sent | **Read from the live setting** with the new read-only look (`make hifth-app-site ARGS=--cache`): the domain tells browsers to keep a cached file at least 4 hours, even when the site's own header says less. Cloudflare's page on the browser time says it rewrites a shorter time up to this setting |
-| The offline worker's file | the new file, marked "keep four hours" | **This delays no update.** Browsers ask for a worker's own file past their cache unless the page asks otherwise (MDN, `updateViaCache`), and the app does not ask otherwise. This part of the risk is lowered |
-| The old root file | still answers at its old address. The host says it has held that copy 20 hours 40 minutes, so since about 06:49 UTC on 22 December: before the upload, and before this project's own first ask (18:14 UTC). Asked with a made-up query, the same address says not found | **Explained by Cloudflare's "Serving Pages" page:** a file is kept per data centre for up to one week, and after a new upload it "could exist in that data center up to one week". Expect it gone after 2026-12-29 |
-| A data file the upload still holds, with changed words | not checked. 373 letter files changed in this upload and all 2,044 data files matched minutes after it, but nothing shows any of them had been asked for before the upload | **Not checked.** It matters: a kept juz is brought up to date once per version (question ㉖), so an old data file served just after an upload would stay in that juz until the next version |
+| The 20 front-page pictures | At the second look all 20 are the released ones. At the first look an old picture came from the domain's cache, held from before the upload | **Explained, and fixed in the code.** The domain's cache keeps some kinds of file by their ending (pictures, styles, scripts, fonts; not pages, not JSON), and with no cache line it keeps one two hours (Cloudflare's "Default cache behavior" page). The site's header file had no line for the front page's pictures, style, script or font. Each now says "ask each time", as the offline worker's file already did; that file came through new at the first look. The release refuses such a file with no line of its own. Seen on Cloudflare's local server; on hifth.app only after the next upload |
+| "Keep four hours" on a picture and on the worker's file | still sent | **Read from the live setting** with the new read-only look (`make hifth-app-site ARGS=--cache`): the domain tells browsers to keep a cached file at least 4 hours, even when the site's own header says less (Cloudflare's "Set Browser Cache TTL" page). So a visitor who saw an old picture keeps it up to four hours. This is the one part that needs a live setting |
+| The offline worker's file | the new file, marked "keep four hours" | **This delays no update.** Browsers ask for a worker's own file past their cache unless the page asks otherwise (MDN, `updateViaCache`), and the app does not ask otherwise |
+| The old root file | still answers at its old address. The host says it has held that copy 20 hours 40 minutes, so since about 06:49 UTC on 22 December: before the upload, and before this project's own first ask (18:14 UTC). Asked with a made-up query, the same address says not found | **Explained by Cloudflare's "Serving Pages" page:** a served file is kept per data centre for up to one week, and after a new upload it "could exist in that data center up to one week". Expect it gone after 2026-12-29. The app no longer asks for it |
+| A data file the upload still holds, with changed words | The domain's cache does not keep JSON, so it cannot hold one. Whether the upload's own week-long keeping can is **not checked**: 373 letter files changed in this upload and all 2,044 data files matched minutes after it, but nothing shows any had been asked for before the upload | It matters: a kept juz is brought up to date once per version (question ㉖), so an old data file served just after an upload would stay in that juz until the next version |
 
 What is left:
 
-- **The owner's pick** (the waiting list): clear hifth.app's cache at Cloudflare after each
-  upload, and set the domain's browser time to follow the site's own headers. Both change the
-  live site, and both can be undone. Cloudflare's own page names clearing the cache as the cure
-  for an old file after an upload.
-- **At the next upload**, ask for one data file that the upload changes just before it, and
-  compare just after. That settles the "not checked" row.
+- **The owner's pick** (waiting-list row D24): set the domain's browser time to follow the
+  site's own headers. One live setting, and it can be undone. Clearing the cache after an
+  upload is no longer asked for: the header lines do that job for the files we ship.
+- **One look that is the owner's**, ten seconds: in Cloudflare, under the domain's Caching,
+  Cache Rules, is any rule listed? The saved key could not read it.
+- **At an upload that changes a data file**, ask for one such file just before it, and compare
+  just after. The next upload changes none (checked against main on 2026-12-22), so this waits.
 - **After 2026-12-29**, ask the old root address once more.
-- **Teach the look after an upload** to compare one picture with the folder it uploaded. This
-  waits on the pick above: without the clearing step it would fail after every upload that
-  changes a picture.
+- **Teach the look after an upload** to compare one picture with the folder it uploaded, once
+  the header lines are live.
 
-Not done: clearing the site's cache, or changing the setting. Neither had the owner's yes.
+Not done: changing the live setting, or clearing the cache. Neither had the owner's yes.
 Backlog row `site-cache-holds-files-after-upload`.
 
-Sources, both read 2026-12-23:
+Sources, read 2026-12-22 (local time):
+[Default cache behavior](https://developers.cloudflare.com/cache/concepts/default-cache-behavior/),
 [Serving Pages](https://developers.cloudflare.com/pages/platform/serving-pages/) ("Asset
 retention") and
 [Set Browser Cache TTL](https://developers.cloudflare.com/cache/how-to/edge-browser-cache-ttl/set-browser-ttl/)
