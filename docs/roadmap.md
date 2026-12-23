@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-23. Running the command again writes over it.*
 
-259 open tasks: 21 now, 156 next, 82 later. 103 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
+258 open tasks: 20 now, 156 next, 82 later. 102 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
 
-156 of 259 open tasks name nobody they are for.
+156 of 258 open tasks name nobody they are for.
 
 ## Now
 
@@ -27,7 +27,6 @@ Open it in a masjid basement, on a plane, a week after I last used it, and have 
 When a verse puzzles me, show me what a commentary I trust says about it, right beside the verse, and tell me whose words they are.
 
 - **pitch-first-passage-ready**: The next most important thing for the pitch (2026-11-09): none of the six chosen passages is demo-ready yet.
-- **pitch-notes-on-a-page-pictured-twice**: Found 2026-12-23, when the measuring script began to count the note words the build can set in exactly one place among the page pictures.
 - **iphone-walk-pitch**: Walk the pitch build in the iPhone simulator app, upright and on its side, as a reader would; every fault found gets a test and a walk-checklist line.
 
 ### sign-in-so-my-marks-follow-me

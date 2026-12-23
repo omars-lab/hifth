@@ -2723,15 +2723,15 @@
         "file": "docs/design/commentary-lettering.md",
         "item": "⑧"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "defect",
       "owner": "agent",
       "useCase": "read-the-commentary-beside-my-verse",
       "feature": "tafsir-seam",
-      "note": "Found 2026-12-23, when the measuring script began to count the note words the build can set in exactly one place among the page pictures. In surahs 27, 45, 46 and 65 only 90 to 94 in 100 can be placed (the middle surah is at 98; 75 and 79 are at 95). The cause, measured: the last page picture the capture names for each of these surahs repeats 88 to 94 in 100 of pages already pictured, and a passage that stands in two pictures is set in neither, so quoted passages on those pages stay upright. A first draft (a named picture that repeats over half its words gives only its new words) gains 305 slanted words across 32 notes and takes 20 words from 8 notes; on the hand-read notes 26 more words come out right and 1 more wrong. Not kept yet: the eight losing notes have not been looked at. Also tried and dropped: setting a twice-found passage in the first place when both lean the same way (46 notes lost 183 slanted words and 24 gained, 130 fewer in all).",
-      "next": "One pass, then stop. First put named pictures through the same path as added ones, with the six-word stretch (the draft was measured before that rule existed and has no stretch; the same gap caused the losses for added pictures), and measure again. Judge a note that still loses by the measured lean of each lost word: a word that stands upright in its picture is a correction, not a loss. Test first on made-up words; rebuild; compare every note with the copy before; set one changed note per surah beside its page by eye. Done when picture-slant-score.mjs names no surah under 95 in 100. What is left after the one pass goes under waiting-list row A1.",
+      "note": "Found 2026-12-23 by the count of note words the build can set in one place: in surahs 27, 45, 46 and 65 the last page picture the notes name shows a page already pictured (88 to 94 in 100 of its words repeat), so a passage there stood in two pictures and was set in neither. Fixed the same day (packages/etl/tools/pitch/picture-slant.mjs, wordsToRead): a named picture is taken whole unless over half of it repeats pictures already taken; then it gives only its words outside each repeated stretch of twelve words or more. On the built notes 28 verses changed in nine surahs (20, 21, 27, 36, 45, 46, 65, 75, 79): 26 gained slant, no note's words changed, no hand-read note changed, and the slanted words in those verses' notes went from 529 to 870. One note, shared by 36:78 and 36:79, went from five slanted words to three (the kept copy of its page reads a word broken across two lines differently); it is left, under waiting-list row A1. The lowest surah went from 90 to 96 in 100 placed; none is under 95. Five notes were set beside their printed pages by eye (27:89, 45:31, 46:33, 65:10, 36:78): the passages are slanted, some short by a word at an edge; the changed notes in surahs 20, 21, 75 and 79 were not looked at. Tried and not kept: a stretch of six words (8 notes lost 20 words, each a real loss by its measured lean), a stretch of forty (fewer gain), and setting a twice-found passage in the first place when both lean the same way (46 notes lost 183 slanted words and 24 gained, 130 fewer in all). Three tests on made-up words and one pitch count test, each seen failing first.",
+      "next": "Nothing. A wider hand reading (waiting-list row A1) is what would put the last words right.",
       "blockedBy": null,
-      "closedBy": null
+      "closedBy": "apps/web/e2e/pitch.spec.ts"
     },
     {
       "id": "phone-lists-hide-their-verse",

@@ -159,6 +159,34 @@ describe("wordsToRead", () => {
     );
     expect(out.unread).toEqual(["chapter-9_p00.png"]);
   });
+
+  describe("a named picture that shows a page already named", () => {
+    // Made-up words. Surah 9's notes name two pictures here; the second shows the first's page again.
+    const named = { entries: [{ commentary: [{ blocks: [{ png: "chapter-9_p00.png" }, { png: "chapter-9_p01.png" }] }] }] };
+    const first = "the stone is cold here now and the well is dry and nobody draws from it any more";
+    const second = (text) => {
+      const all = { "chapter-9_p00.png": w(first), "chapter-9_p01.png": w(text) };
+      const out = wordsToRead(9, named, Object.keys(all), (png) => all[png]);
+      return out.words.filter((x) => x.pic === "chapter-9_p01.png").map((x) => x.text).join(" ");
+    };
+
+    it("gives only its new words: a passage standing in two pictures is set in neither", () => {
+      expect(second(first + " then words of its own")).toBe("then words of its own");
+    });
+
+    it("keeps a repeated passage of under twelve words, which is a phrase and not the page again", () => {
+      // The first eighteen words are the page again. The eight further on are a phrase from it.
+      const text = first + " new words stand between these two parts the well is dry and nobody draws from again at last";
+      expect(second(text)).toBe("new words stand between these two parts the well is dry and nobody draws from again at last");
+    });
+
+    it("is taken whole when under half of it repeats, as its lines stand", () => {
+      // Fourteen words of the first page, then thirty of its own: a long quotation, not the page again.
+      const text =
+        "the stone is cold here now and the well is dry and nobody draws then thirty words that stand on no other page follow in a row here so that the share which repeats stays well under one half of this whole made up picture";
+      expect(second(text)).toBe(text);
+    });
+  });
 });
 
 describe("placedShare", () => {

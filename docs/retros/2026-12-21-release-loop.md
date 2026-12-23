@@ -41,6 +41,8 @@ folded: no
 - Snag, `docs/raid.md`: a new waiting-list row linked a design-site page that did not exist, and nothing checked. The publish step only checks the pages it uploads. `scripts/record-links.test.mjs` now reads the records' links.
 - Snag, `packages/etl/tools/pitch/picture-slant-score.mjs`: the count added to show a gap ("found") measured the wrong thing, so four surahs stayed hidden one more pass. Count what the build's own matcher does, not a stand-in for it.
 - Snag, task-management-manager `hooks/guard-task-deletion.py`: the delete guard cannot be switched on in a repo whose done list uses plain bullets (`- **date, what:** …`). Its `BULLET_RE` reads only `- [x]` and `- [ ]` lines, so tried by hand it refused all seven real done lines and would refuse every later one. It should read plain bullets in the done file too. Until then the archive here is matched by hand, each pass, not in a pile.
+- Snag, the private hand file (`note-fixes.hand.json`): a look at "the shape of a row" printed two rows whole, and the field named `at` holds the book's words. Nothing reached a file, but the rule is field names and counts only: print `type(v).__name__` per field, never a row.
+- Snag, `make pitch-e2e`: I made three commits while the pitch browser tests ran. The commit checks' load made two unrelated tests need a second try (`pitch.spec.ts` lines 1437 and 1584). Run alone, five times each with no second tries, all 20 passed. Commit before or after a browser run, not during.
 
 ## Worth copying
 - Pictures for a design page from a store-like copy built to a folder outside the repo (`scripts/shoot-left-out-features.mjs`): the first set came from the dev server and showed two buttons no reader has. Looking at each picture before writing also showed the app's own caveat (the colours mark whole verses and are unchecked), which the page had to say.
@@ -59,6 +61,8 @@ folded: no
 - Counting how much of each note's words the pictures hold, per surah, found in minutes what months of average rates had hidden; the measuring script prints it now.
 - A count test for private data seen failing honestly: put the morning's copy of the built notes back, run the one test, put the final notes back and check they match the kept copy byte for byte.
 - Worth copying, `packages/etl/tools/pitch/picture-slant.mjs`: after the numbers said "no note loses", setting the one fixed note beside its page by eye still found its opening term upright. The numbers could not show it; the look took one picture.
+- Worth copying, `packages/etl/tools/pitch/picture-slant.mjs`: before choosing between "the rule lost a word" and "the rule corrected a word", look up each lost word's measured lean in the note's own picture. It turned 20 "maybe corrections" into 20 real losses in one script run, and that moved the stretch from six words to twelve.
+- Worth copying, the same file: a stop set before the third change to one rule ("one pass, then what is left goes on the waiting list") kept a two-word loss in one note from becoming a fourth change.
 
 ## Didn't work
 - Dropping table rows from the loop page with a prefix filter and no count check. It worked, but nothing would have said if it had not; every other replacement in the same script asserted its count.
