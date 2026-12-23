@@ -32,10 +32,18 @@
    coincidence rather than a margin. e2e/chrome-fit.spec.ts holds the line from
    320 to 430, page 604 included, in both engines. */
 .chrome {
+  --chrome-side: var(--space-3);
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-3);
+  padding: var(--space-3) var(--chrome-side);
+  /* iPadOS 26 and later draw their own window buttons over the top-left corner
+     of an app's window that does not fill the screen. The iPad app measures the
+     room they take and sets it on the root (Bridge.windowButtonsScript); the bar
+     starts past them. Left and right, not start and end: the buttons follow the
+     iPad's language and the bar follows the app's. Nothing set, nothing moves. */
+  padding-left: max(var(--chrome-side), var(--window-buttons-left, 0px) + var(--space-1));
+  padding-right: max(var(--chrome-side), var(--window-buttons-right, 0px) + var(--space-1));
   padding-block-start: max(var(--space-3), env(safe-area-inset-top));
   border-block-end: 1px solid var(--hairline);
   background: var(--paper);
@@ -43,8 +51,8 @@
 
 @media (min-width: 481px) {
   .chrome {
+    --chrome-side: var(--space-4);
     gap: var(--space-4);
-    padding-inline: var(--space-4);
   }
 }
 
@@ -151,8 +159,8 @@
    that is already the only one in the chrome. */
 @media (max-width: 400px) {
   .chrome {
+    --chrome-side: var(--space-2);
     gap: var(--space-1);
-    padding-inline: var(--space-2);
   }
 
   .pageLabel {
@@ -179,12 +187,33 @@
   }
 }
 
+/* The same in an iPad window that carries iPadOS's own buttons: they take 66 px
+   of the bar, so the name line wraps up to 66 px later (seen at 511 px, half
+   the screen of a 13-inch iPad: the bar grew to 82 px). The app marks the root
+   when it has made room for them (Bridge.windowButtonsScript). */
+@media (max-width: 520px) {
+  :root[lang="en"][data-window-buttons] .tagline {
+    display: none;
+  }
+}
+
 /* English at the narrowest widths: a small phone, or an iPad's split view at
    320 px. Even without the name line the row is about 20 px too wide, so ▤
    steps aside; the info panel's "Choose the mus'haf" is its way back
    (e2e/chrome-fit.spec.ts opens it from there at 320 px). */
 @media (max-width: 359px) {
   :root[lang="en"] .mushafBtn {
+    display: none;
+  }
+}
+
+/* And in an iPad window with iPadOS's buttons, in every language: the smallest
+   window and Slide Over are 375 px wide, which leaves the bar about 305 px,
+   less than a 320 px phone has. Measured 2026-12-23: English spilled 16 to
+   20 px, and Arabic, which fits a 320 px phone with nothing to spare, squeezed
+   the tajweed switch onto a third line (the bar grew from 69 to 76 px). */
+@media (max-width: 425px) {
+  :root[data-window-buttons] .mushafBtn {
     display: none;
   }
 }

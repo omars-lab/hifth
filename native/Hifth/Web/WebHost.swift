@@ -47,6 +47,9 @@ struct ShellView: View {
                     .frame(width: 1, height: 1)
                     .accessibilityIdentifier("hifth.ready")
             }
+            #if os(iOS)
+            WindowButtonsReader(model: model)
+            #endif
             #if DEBUG
             // The check card a `check` link opened, top corner, over the page.
             if let card = model.checkCard {
@@ -80,3 +83,43 @@ struct ShellView: View {
         #endif
     }
 }
+
+#if os(iOS)
+/// Reads the room iPadOS's own window buttons take in the top corner of the
+/// app's window, and hands it to the model each time it changes: the window
+/// is resized, tiled to half the screen, put in Slide Over or made to fill the
+/// screen. iPadOS 26 and later; before that there are no such buttons and the
+/// answer is always none. It draws nothing.
+private struct WindowButtonsReader: View {
+    let model: ShellModel
+    @Environment(\.layoutDirection) private var direction
+
+    var body: some View {
+        GeometryReader { geometry in
+            Color.clear
+                .onChange(of: measured(geometry), initial: true) { _, now in
+                    model.windowButtons = now
+                }
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func measured(_ geometry: GeometryProxy) -> WindowButtons {
+        guard #available(iOS 26.0, *) else { return WindowButtons() }
+        let corners = geometry.containerCornerInsets
+        // The screen the window is on; before the window exists, the first
+        // scene's. With neither, the window is taken to fill it: no buttons.
+        let scene = model.webView.window?.windowScene
+            ?? UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        return Bridge.windowButtons(
+            leading: corners.topLeading.width,
+            trailing: corners.topTrailing.width,
+            leftToRight: direction == .leftToRight,
+            window: geometry.size,
+            screen: scene?.screen.bounds.size ?? geometry.size
+        )
+    }
+}
+#endif

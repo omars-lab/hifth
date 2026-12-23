@@ -84,6 +84,36 @@ final class Bridge: NSObject, WKScriptMessageHandler {
         isPad ? "ipad" : "iphone"
     }
 
+    /// How the page learns the room iPadOS's window buttons take, with `left`
+    /// and `right` bound as numbers of points. The top bar's style reads the two
+    /// lengths (`.chrome` in App.module.css), and the mark on the root lets a
+    /// rule say "in a window with buttons". The page's browser tests run this
+    /// very text, read from this file (e2e/chrome-fit.spec.ts), so keep it a
+    /// plain literal between the two lines of quotes.
+    static let windowButtonsScript = """
+    const root = document.documentElement;
+    root.style.setProperty("--window-buttons-left", left + "px");
+    root.style.setProperty("--window-buttons-right", right + "px");
+    root.toggleAttribute("data-window-buttons", left > 0 || right > 0);
+    """
+
+    /// What to tell the page about iPadOS's window buttons, from what Apple's
+    /// kit reports: the width it asks to be kept clear in the top corner where
+    /// reading starts (`leading`) and in the other (`trailing`).
+    ///
+    /// The page is told left or right, because its own direction follows the
+    /// language the reader picked in the app, not the one the kit answers in.
+    /// And a window that fills the screen is told of none: iPadOS draws no
+    /// buttons there, though its kit still reports the corner (iPadOS 26.5,
+    /// 2026-12-23: 66 points at every window size, the full screen included).
+    nonisolated static func windowButtons(leading: Double, trailing: Double, leftToRight: Bool, window: CGSize, screen: CGSize) -> WindowButtons {
+        let fills = window.width >= screen.width - 0.5 && window.height >= screen.height - 0.5
+        if fills { return WindowButtons() }
+        let start = max(0, leading.rounded(.up))
+        let end = max(0, trailing.rounded(.up))
+        return leftToRight ? WindowButtons(left: start, right: end) : WindowButtons(left: end, right: start)
+    }
+
     /// The version as a reader would quote it: `0.1.0 (7)`, the version and the
     /// build number Apple counts, from the app's Info.plist.
     /// Pure, so the app's log can use it from any thread.
@@ -98,4 +128,11 @@ final class Bridge: NSObject, WKScriptMessageHandler {
         guard message.name == Self.handlerName, let parsed = BridgeMessage(body: message.body) else { return }
         onMessage(parsed)
     }
+}
+
+/// The room iPadOS's own window buttons take at the top of the app's window,
+/// in points from its left and right edges; zero where there are none.
+struct WindowButtons: Equatable, Sendable {
+    var left = 0.0
+    var right = 0.0
 }

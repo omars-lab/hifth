@@ -22,6 +22,7 @@ by hand: `make app-generate` rewrites it.
 | screenshot the page | `make app-shot ROUTE='/hafs-kfqc/p45?field=dark' TARGET=ipad` → `native/shots/` |
 | what the page can see inside the shell | `make app-probe` (Mac) · `make app-probe TARGET=ipad ROUTE=… EVAL='js'` · on its side: add `SIDEWAYS=1` · a picture of the page as the question left it: add `PROBE_SHOT=file.png` |
 | a picture of each of many routes, upright or sideways | `make app-walk ROUTES='/hafs-kfqc/2:48?open=lookalikes /hafs-kfqc/p45' SIDEWAYS=1` → `native/shots/walk/side/` (upright runs go to `walk/upright/`) |
+| the iPad app in a window that shares the screen (iPadOS 26's windows, half the screen, Slide Over), a picture per step | `make app-shared-screen LOOK='shrink menu label:Left menu label:Enter_Slide_Over' [LOCALE=ar] [SIDEWAYS=1]` |
 | walk the app held sideways, by eye | see "Walking the app in the simulator" below |
 | tests, fast | `make app-unit-test` (route, bundle paths, bridge; Mac, seconds). A push that changes anything under `native/` runs them first (`make app-tests-before-push`), and reads the result from the groups that ran |
 | tests, full | `make app-test` (unit tests + the iPad simulator smoke) |

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { test, expect, type Page } from "@playwright/test";
 import { pageNumber } from "./page-number";
 import { NEW_LAYOUT_KEY } from "../src/new-layout";
@@ -175,5 +177,123 @@ test.describe("Hifth · the chrome fits a phone", () => {
     expect(m.docScroll, "page 604 makes the document scroll at 320px").toBeLessThanOrEqual(
       m.docClient,
     );
+  });
+});
+
+/*
+ * The top bar keeps clear of iPadOS's own window buttons.
+ *
+ * From iPadOS 26 an app's window that does not fill the screen carries three
+ * buttons (close, minimise, full screen) drawn by iPadOS over its top-left
+ * corner. Seen 2026-12-23 in the iPad simulator on 26.5: they sat on the app's
+ * name in English and on the mus'haf button in Arabic, in the smallest window
+ * (375 by 486), on half the screen (511 wide) and in Slide Over. The page
+ * cannot see them by itself (its safe areas say 0 on that side), so the app
+ * measures the corner and sets three lengths on the page's root
+ * (Bridge.windowButtonsScript in the app). These tests run that very script,
+ * read out of the app's source, so the two sides cannot drift apart.
+ *
+ * The sizes are the ones the simulator gave; 66 by 53 is what Apple's kit
+ * reported for the corner at every one of them.
+ */
+/** The script the app runs to tell the page about the buttons, from the app's own source. */
+function windowButtonsScript(): string {
+  const swift = readFileSync(
+    fileURLToPath(new URL("../../../native/Hifth/Web/Bridge.swift", import.meta.url)),
+    "utf8",
+  );
+  const found = /static let windowButtonsScript = """\n([\s\S]*?)\n\s*"""/.exec(swift);
+  if (!found) throw new Error("Bridge.swift no longer holds windowButtonsScript");
+  return found[1]!;
+}
+
+/** Hand the page the room the buttons take, exactly as the app does. */
+async function tellThePage(page: Page, left: number, right: number) {
+  await page.evaluate(
+    ([script, l, r]) => {
+      new Function("left", "right", script as string)(l, r);
+    },
+    [windowButtonsScript(), left, right] as const,
+  );
+}
+
+test.describe("Hifth · the top bar and iPadOS's window buttons", () => {
+  for (const lang of ["ar", "en"] as const) {
+    for (const [width, height] of [
+      [375, 486],
+      [511, 1253],
+    ] as const) {
+      test(`nothing in the bar sits under the buttons at ${width} wide, in ${lang}`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await page.goto(`/?lang=${lang}#/hafs-kfqc/p604`);
+        await expect(page.locator("main svg[aria-labelledby='page-label-604']")).toBeVisible({
+          timeout: 20_000,
+        });
+        await expect.poll(async () => (await measure(page)).headerClient, { timeout: 5_000 }).toBe(width);
+        const before = await measure(page);
+
+        await tellThePage(page, 66, 0);
+        const lefts = await page.evaluate(() =>
+          [...document.querySelectorAll("header button, header a, header input, header select")]
+            .map((el) => el.getBoundingClientRect())
+            .filter((box) => box.width > 0 && box.height > 0)
+            .map((box) => Math.round(box.left)),
+        );
+        expect(lefts.length, "controls found in the top bar").toBeGreaterThan(0);
+        expect(Math.min(...lefts), "the leftmost control starts under the window buttons").toBeGreaterThanOrEqual(66);
+
+        const after = await measure(page);
+        expect(after.headerScroll, "the bar overflows once it makes room").toBeLessThanOrEqual(after.headerClient);
+        expect(after.docScroll, "the document scrolls sideways once the bar makes room").toBeLessThanOrEqual(
+          after.docClient,
+        );
+        expect(after.headerHeight, "making room changed the bar's height").toBe(before.headerHeight);
+      });
+    }
+  }
+
+  // The smallest window iPadOS allows is 375 by 486: shorter than any phone
+  // held upright. The page keeps a size a reader can read, so its lower lines
+  // start under the bottom bars (seen in the simulator, 2026-12-23), and the
+  // reader drags it up, as on a phone on its side. A guard: it passed when
+  // written. Touch is sent through Chrome's own tools, so it runs there only.
+  test("in the smallest window a finger drags the page up to its last line", async ({ page, browserName }) => {
+    test.skip(browserName !== "chromium", "touch is sent through Chrome's tools");
+    await page.setViewportSize({ width: 375, height: 486 });
+    await page.goto("/?lang=en#/hafs-kfqc/p7");
+    await expect(page.locator("main svg[aria-labelledby='page-label-7']")).toBeVisible({ timeout: 20_000 });
+    const foot = () =>
+      page.evaluate(() => {
+        const leaf = document.querySelector("main svg[aria-labelledby='page-label-7']")!.getBoundingClientRect();
+        const room = document.querySelector("main")!.getBoundingClientRect();
+        return Math.round(leaf.bottom - room.bottom);
+      });
+    await expect.poll(foot, { timeout: 5_000 }).toBeGreaterThan(50);
+
+    const chrome = await page.context().newCDPSession(page);
+    for (let pass = 0; pass < 2; pass++) {
+      await chrome.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 190, y: 320 }] });
+      for (let y = 310; y >= 110; y -= 10) {
+        await chrome.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 190, y }] });
+        await page.waitForTimeout(16);
+      }
+      await chrome.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await page.waitForTimeout(400);
+    }
+    // The page's foot is inside the room the bars leave, and the place did not change.
+    await expect.poll(foot, { timeout: 5_000 }).toBeLessThanOrEqual(2);
+    expect(page.url()).toContain("#/hafs-kfqc/p7");
+  });
+
+  test("with no window buttons the bar is where it always was", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 844 });
+    await page.goto("/?lang=en#/hafs-kfqc/p604");
+    await expect(page.locator("main svg[aria-labelledby='page-label-604']")).toBeVisible({ timeout: 20_000 });
+    const left = () =>
+      page.evaluate(() => Math.round(document.querySelector("header button")!.getBoundingClientRect().left));
+    const bare = await left();
+    // The app sends zeros to a window that fills the screen.
+    await tellThePage(page, 0, 0);
+    expect(await left()).toBe(bare);
   });
 });

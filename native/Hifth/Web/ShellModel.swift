@@ -114,6 +114,12 @@ final class ShellModel {
     /// Replaced by the tests with a collector, so what the shell asks of the
     /// page can be read without a web view.
     @ObservationIgnored var runScript: (_ source: String, _ arguments: [String: Any]) -> Void = { _, _ in }
+    /// The room iPadOS's window buttons take, as last measured (WebHost.swift).
+    /// The page is told at `ready` and each time this changes; a measure taken
+    /// before the page is up waits here.
+    @ObservationIgnored var windowButtons = WindowButtons() {
+        didSet { if windowButtons != oldValue { tellPageAboutWindowButtons() } }
+    }
     /// The one line the Page menu runs: the page's own turn, exposed under
     /// `window.__HIFTH_PAGE__` by `apps/web/src/native-bridge.ts`.
     static let stepPageScript = "window.__HIFTH_PAGE__?.stepPage(step);"
@@ -525,6 +531,11 @@ final class ShellModel {
         runScript("location.hash = route;", ["route": hash])
     }
 
+    private func tellPageAboutWindowButtons() {
+        guard ready else { return }
+        runScript(Bridge.windowButtonsScript, ["left": windowButtons.left, "right": windowButtons.right])
+    }
+
     /// Turn one page for the Mac's Page menu: `1` is the next page (to the
     /// left, as the mus'haf reads), `-1` the previous. Before the page is
     /// ready there is nothing to turn, and a press then is dropped rather than
@@ -546,6 +557,8 @@ final class ShellModel {
             readStatusOnce()
             checkSessionOnce()
             if let pendingHash { show(pendingHash) }
+            // A new page knows of no window buttons; one with none is told nothing.
+            if windowButtons != WindowButtons() { tellPageAboutWindowButtons() }
             #if !STORE
             probeIfAsked()
             scheduleSnapshotIfAsked()

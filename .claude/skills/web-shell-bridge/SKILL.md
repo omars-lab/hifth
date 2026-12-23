@@ -116,6 +116,17 @@ routes never go this way: they ride in the initial URL's fragment. Anything new 
 the page follows the same shape: a static script with named arguments, sent through
 `callAsyncJavaScript`, never `evaluateJavaScript("… \(value) …")`.
 
+**The room iPadOS's window buttons take** goes this way too (2026-12-23). From iPadOS 26 a window
+that does not fill the screen carries three buttons over its top-left corner, and the page's
+safe areas do not show them. `WindowButtonsReader` (`WebHost.swift`, iPad only) measures the
+corner and sets `ShellModel.windowButtons`; the model runs `Bridge.windowButtonsScript` with
+`left` and `right` bound, at `ready` and on each change. The script sets two lengths on the
+page's root (`--window-buttons-left`, `--window-buttons-right`) and the mark
+`data-window-buttons`; the top bar's style reads them. Apple's kit reports the corner even when
+the window fills the screen, so `Bridge.windowButtons` answers "none" when the window is as big
+as the screen. The page's browser tests run the script's own text, read from `Bridge.swift`
+(`apps/web/e2e/chrome-fit.spec.ts`), so keep it a plain literal.
+
 ## Navigation policy
 
 `NavigationPolicy` (in `ShellModel.swift`) is both navigation and UI delegate:
