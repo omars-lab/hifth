@@ -773,6 +773,12 @@ medallion with none run together. Our own ring was looked at the same way. Once 
 what is left is flipping the switch, copying every page again and showing the owner the changed
 page pictures.
 
+*The page for the pick, 2026-12-23:* [which marker goes round each verse number](verse-number-marker.md)
+sets today's ring, the medallion and our plain ring side by side in the real app, at phone and
+iPad size. Two things it found: the medallion's green is close to the green the app puts on shared
+words when it compares look-alike verses, and the number is fainter on the medallion under the
+highlight. The pick is waiting-list row D30.
+
 ### ㊻ Should the website keep playing the recitation? · **open**
 
 Quran.com's terms (⑥) cover the website as much as the store app: personal use only. The store

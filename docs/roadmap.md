@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-23. Running the command again writes over it.*
 
-258 open tasks: 20 now, 156 next, 82 later. 102 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
+259 open tasks: 20 now, 156 next, 83 later. 103 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
 
-156 of 258 open tasks name nobody they are for.
+156 of 259 open tasks name nobody they are for.
 
 ## Now
 
@@ -27,6 +27,7 @@ Open it in a masjid basement, on a plane, a week after I last used it, and have 
 When a verse puzzles me, show me what a commentary I trust says about it, right beside the verse, and tell me whose words they are.
 
 - **pitch-first-passage-ready**: The next most important thing for the pitch (2026-11-09): none of the six chosen passages is demo-ready yet.
+- **pitch-tests-second-try-when-busy**: Seen twice on 2026-12-23: four pitch browser tests each failed their first try once and passed on the second (apps/web/e2e/pitch.spec.ts lines 1437, 1510, 1584…
 - **iphone-walk-pitch**: Walk the pitch build in the iPhone simulator app, upright and on its side, as a reader would; every fault found gets a test and a walk-checklist line.
 
 ### sign-in-so-my-marks-follow-me
@@ -66,12 +67,6 @@ Show me every ayah built on the same Arabic root — the other way ayahs rhyme.
 Leave my email once, hear when the Mac app is out, and be able to take it off the list.
 
 - **notify-mail-lands-in-junk**: The first confirm email (2026-12-06, from list@news.hifth.app through Resend) was delivered but landed in the owner's spam folder.
-
-### know-where-this-text-came-from
-
-Tell me whose mushaf this is and under what terms, without making me hunt for it.
-
-- **launch-artwork-font-or-drawings**: Found 2026-11-17 by the checker on the terms research.
 
 ### find-hifth-and-open-it
 
@@ -425,6 +420,12 @@ Show me every ayah built on the same Arabic root — the other way ayahs rhyme.
 
 - **roots-panel-back-on**: Switch the "same root" panel back on, once our own root table is checked and swapped in (owner, 2026-12-15).
 - **own-root-table**: Owner, 2026-12-09: build our own root for every word of the Qur'an from openly licensed sources, so the "same root" panel can stay in every build once the GPL…
+
+### know-where-this-text-came-from
+
+Tell me whose mushaf this is and under what terms, without making me hunt for it.
+
+- **launch-artwork-font-or-drawings**: Found 2026-11-17 by the checker on the terms research.
 
 ### send-apple-only-the-build-we-checked
 

@@ -2274,7 +2274,10 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
     // neither: these notes showed 2, 0, 0 and 0 slanted runs until
     // 2026-12-23. Such a picture now gives its new words only
     // (picture-slant.mjs, wordsToRead). Nobody has read these notes by hand.
-    await expectSlantedRuns(page, [["27:89", 12], ["45:31", 4], ["46:33", 3], ["65:10", 2]]);
+    // Each count is the slanted passages the printed page shows (for 27:89,
+    // in its first paragraph), so mending a passage the build still splits in
+    // two keeps the test green.
+    await expectSlantedRuns(page, [["27:89", 7], ["45:31", 2], ["46:33", 3], ["65:10", 2]]);
   });
 
   test("a note the book prints upright, one tap from a demo note, stays upright", async ({ page }) => {
