@@ -153,6 +153,13 @@ GOLDEN_ROUTES ?= /hafs-kfqc/2:255 /hafs-kfqc/p45 /hafs-kfqc/p45?field=dark
 # 2026-09-29 (native-shell.md ③) and this row is what notices if it changes.
 IPHONE        ?= iPhone 17
 GOLDEN_IPHONE_ROUTES ?= /hafs-kfqc/2:255
+# And the Mac app, one route (2026-12-23; until then nothing noticed a change
+# in its look). The app takes the picture of itself, so the laptop's screen is
+# not in it; the window's size, the light look and English are given, so the
+# laptop's own settings cannot change it. It opens the Mac app for a moment
+# and presses no key.
+GOLDEN_MAC_ROUTES ?= /hafs-kfqc/2:255
+GOLDEN_MAC_WINDOW ?= 1280x800
 # The Apple Development team, read from the signing certificate's "OU" field
 # (the bracketed id in its name is the certificate's own, not the team's).
 # Only device builds and archives (the Mac's too) need it; simulator and
@@ -162,7 +169,7 @@ TEAM         ?= $(shell sh native/scripts/signing-team.sh)
 DEVICE       ?=
 SHOT_NAME     = $(TARGET)-$(subst /,_,$(subst ?,_,$(subst =,-,$(subst :,-,$(patsubst /%,%,$(ROUTE))))))$(if $(filter-out light,$(APPEARANCE)),-$(APPEARANCE),)$(if $(LOCALE),-$(LOCALE)).png
 
-.PHONY: app-icon app-generate app-web app-build-mac app-build-ipad app-run-mac app-run-mac-stdout app-callback-check \
+.PHONY: need-ipad-simulator app-unit-test-ipad app-icon app-generate app-web app-build-mac app-build-ipad app-run-mac app-run-mac-stdout app-callback-check \
         app-run-ipad app-shot app-probe app-open app-test app-walk app-shared-screen need-look app-test-mac-ui app-unit-test app-logs app-clean \
         app-golden app-golden-update app-device-install app-device-open app-release-ipad app-crash-logs app-devices app-device-register app-archive app-export app-testflight \
         walk-pull walk-gallery walk-list walk-current
@@ -392,6 +399,13 @@ endif
 app-unit-test: app-generate ## Route, bundle-path and bridge unit tests (Mac, seconds)
 	set -o pipefail; $(XCB) -scheme Hifth-macOS -destination 'platform=macOS' -only-testing:HifthTests test | $(XCPRETTY)
 
+need-ipad-simulator:
+	@test -n '$(IPAD_UDID)' || { echo '  error: no simulator named "$(IPAD)". Make one in Xcode (Window, Devices and Simulators), or name one you have: IPAD="<its name>"'; exit 2; }
+
+app-unit-test-ipad: need-ipad-simulator app-generate ## The same unit tests, built into the iPad app and run in the simulator (seconds once built; the only run that compiles the iPad-only code)
+	set -o pipefail; $(XCB) -scheme Hifth-iOS -destination 'platform=iOS Simulator,id=$(IPAD_UDID)' \
+	  CODE_SIGNING_ALLOWED=NO -only-testing:HifthTests-iOS test | $(XCPRETTY)
+
 app-test: $(if $(ONLY),app-generate,app-unit-test) ## Unit tests plus the XCUITest smoke on the iPad simulator [ONLY=SmokeTests/testName]
 	@rm -rf $(SHOTS)/ipad-smoke.xcresult
 	set -o pipefail; $(XCB) -scheme Hifth-iOS -destination 'platform=iOS Simulator,id=$(IPAD_UDID)' \
@@ -444,7 +458,7 @@ app-test-mac-ui: app-generate ## The XCUITest smoke on the Mac (needs Accessibil
 # ---- the real app's look: one screenshot per route, against a committed baseline
 # Same recipe as the web goldens: `app-golden` fails on a change, you LOOK at
 # native/shots/diff/, and only then `app-golden-update` accepts the new look.
-app-golden: app-golden-shots ## Screenshot GOLDEN_ROUTES on the iPad (and GOLDEN_IPHONE_ROUTES on the iPhone) simulator and diff against native/shots/baseline/
+app-golden: app-golden-shots ## Screenshot GOLDEN_ROUTES on the iPad simulator, GOLDEN_IPHONE_ROUTES on the iPhone simulator and GOLDEN_MAC_ROUTES in the Mac app, and diff against native/shots/baseline/
 	$(NATIVE)/scripts/golden-diff.sh $(SHOTS)/current $(SHOTS)/baseline $(SHOTS)/diff
 
 app-golden-update: app-golden-shots ## Accept the current shell screenshots as the new baseline — look at the diff first
@@ -473,6 +487,12 @@ app-golden-shots: app-golden-public
 	  name=$$(printf '%s' "$$r" | sed 's#^/##; s#[/:?=]#_#g'); \
 	  $(MAKE) --no-print-directory app-shot TARGET=ipad IPAD="$(IPHONE)" ROUTE="$$r" SHOT_OUT=$(SHOTS)/current/iphone-$$name.png || exit 1; \
 	  magick mogrify -resize 50% $(SHOTS)/current/iphone-$$name.png; \
+	done
+	@# The Mac's picture is saved at the window's own size, whatever the screen draws at.
+	@for r in $(GOLDEN_MAC_ROUTES); do \
+	  name=$$(printf '%s' "$$r" | sed 's#^/##; s#[/:?=]#_#g'); \
+	  $(MAKE) --no-print-directory app-shot TARGET=mac ROUTE="$$r" WINDOW=$(GOLDEN_MAC_WINDOW) APPEARANCE=light LOCALE=en SHOT_OUT=$(SHOTS)/current/mac-$$name.png || exit 1; \
+	  magick mogrify -resize $(GOLDEN_MAC_WINDOW) $(SHOTS)/current/mac-$$name.png; \
 	done
 
 # ---- register a new plugged-in device with Apple, then install as usual. This

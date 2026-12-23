@@ -9312,14 +9312,47 @@
         "file": "docs/design/the-apps.md",
         "item": "⑨"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "risk",
       "owner": "agent",
       "useCase": "revise-with-no-network",
       "feature": "native-shell",
       "launch": true,
-      "next": "Build the app's tests for the iPad simulator too, or move what can be moved out of the iPad-only part into code the Mac build also has. Then add one saved picture of the Mac app, taken without the Mac keyboard test (it types on the real keyboard).",
-      "note": "Split on 2026-12-22 from swift-tests-not-in-push-checks, when the push check was added. The app's own tests build for the Mac only, so code that exists only on the iPad and iPhone is in none of them: the part that hears the Pencil, the share window, the save window, the silent-switch setting, and since 2026-12-23 the part that measures the room iPadOS's window buttons take (make app-shared-screen checks it in the simulator, only when someone runs it). And there is no saved comparison picture of the Mac app (there are four: three of the iPad, one of the iPhone). Serves the App Store launch: part of the store apps' code is held by no test."
+      "note": "Split on 2026-12-22 from swift-tests-not-in-push-checks, when the push check was added. The app's own tests build for the Mac only, so code that exists only on the iPad and iPhone is in none of them: the part that hears the Pencil, the share window, the save window, the silent-switch setting, and since 2026-12-23 the part that measures the room iPadOS's window buttons take (make app-shared-screen checks it in the simulator, only when someone runs it). And there is no saved comparison picture of the Mac app (there are four: three of the iPad, one of the iPhone). Serves the App Store launch: part of the store apps' code is held by no test. Closed 2026-12-23: the same tests are now also built into the iPad app and run in the simulator (make app-unit-test-ipad; 35 groups there, 34 on the Mac), a push that changes the app's code runs both, and seven new tests run the iPad-only code itself (the silent-switch setting, the Pencil's names and listener, the web view's set-up, what the page is told). They passed when written, so each was seen failing with a deliberate fault put into the app for one run. The Mac app has a saved picture, taken by the app of itself at a fixed size. What is still held by no automatic test is its own row, ipad-share-and-save-untested; the older saved pictures not matching is app-saved-pictures-out-of-date.",
+      "closedBy": "native/HifthTests/IPadOnlyTests.swift"
+    },
+    {
+      "id": "app-saved-pictures-out-of-date",
+      "source": {
+        "file": "docs/design/the-apps.md",
+        "item": "⑪"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "blockedBy": [
+        "the owner's yes to re-taking the four pictures (waiting-list row D26)"
+      ],
+      "note": "Found 2026-12-23, when the apps' pictures were taken again to add the Mac's. The four saved comparison pictures of the iPad and iPhone app were last saved on 2026-10-08, and none matches today's app: 6.5% to 10.4% of each differs, against an allowance of 0.5%. Five of the seven differences trace to a change in the code since (on a touch screen the tools now live behind a \"Mark up\" button; Full screen moved to the page bar; Listen and \"Same roots\" are left out; a picture run starts with an empty store; one label was reworded). One, the iPhone's refitted top bar, traces to no single change. One is not traced at all: on the iPhone the page no longer moves up when the verse's panel opens, so the panel covers its last two lines; that one could be a fault. None traces to a decision of the owner's. Nothing runs the comparison by itself, which is how eleven weeks passed unseen. Re-taking saved pictures is the owner's call, so they were not re-taken. Serves the App Store launch: until they match, the comparison cannot tell a new fault in the app's look from these old differences.",
+      "launch": true,
+      "useCase": "revise-with-no-network",
+      "feature": "native-shell",
+      "next": "The owner looks at the four pairs on the apps design page (item 11) and says yes or no to re-taking them (waiting-list row D26). Then make the comparison one of the first steps of the store release, so it runs without being asked."
+    },
+    {
+      "id": "ipad-share-and-save-untested",
+      "source": {
+        "file": "docs/design/the-apps.md",
+        "item": "⑫"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "note": "Split on 2026-12-23 from ipad-only-app-code-untested, when the app's tests began to run inside the iPad app. Four iPad-only parts are still held by no automatic test: the share window (it needs a verse chosen and Share pressed in the running app), the save window for the bookmarks file or a cropped picture (it needs a real download), a Pencil squeeze (a test cannot make one; it stays by-hand check 19), and the small part that reads the room iPadOS's window buttons take (make app-shared-screen checks it, only when someone runs it). Serves the App Store launch: a store reviewer can press Share and Save on an iPad.",
+      "launch": true,
+      "useCase": "revise-with-no-network",
+      "feature": "native-shell",
+      "next": "One click-through test on the iPad simulator that chooses a verse, presses Share and finds Apple's sheet on screen, and one that saves the bookmarks and finds the save window."
     },
     {
       "id": "pen-layout-setting-on-iphone",

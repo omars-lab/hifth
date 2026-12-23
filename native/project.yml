@@ -140,6 +140,27 @@ targets:
         CODE_SIGN_STYLE: Manual
         DEVELOPMENT_TEAM: ""
 
+  # The same tests, built into the iPad and iPhone app and run in the simulator
+  # (make app-unit-test-ipad). The Mac run above compiles none of the app's
+  # iPad-only code (the Pencil, the share and save windows, the silent switch,
+  # the room iPadOS's window buttons take), so a test of that code had nowhere
+  # to run, and a change that broke only the iPad build of a test was not seen.
+  HifthTests-iOS:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - HifthTests
+    dependencies:
+      - target: Hifth-iOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bytesofpurpose.hifth.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Hifth.app/Hifth"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTED_PLATFORMS: "iphonesimulator iphoneos"
+
   HifthUITests-iOS:
     type: bundle.ui-testing
     platform: iOS
@@ -191,6 +212,7 @@ schemes:
     test:
       config: Debug
       targets:
+        - HifthTests-iOS
         - HifthUITests-iOS
     archive:
       config: Release

@@ -9,7 +9,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { appFiles, decide, readResult } from "./app-tests-before-push.mjs";
+import { appFiles, decide, readResult, RUNS, runAll } from "./app-tests-before-push.mjs";
 
 const makefile = readFileSync(new URL("../Makefile", import.meta.url), "utf8");
 
@@ -95,7 +95,45 @@ test("what changed is worked out before the tools are looked for or anything is 
   const src = readFileSync(new URL("./app-tests-before-push.mjs", import.meta.url), "utf8");
   const main = src.slice(src.indexOf("function main()"));
   assert.ok(main.indexOf("changedFiles()") < main.indexOf("toolsHere()"), "changedFiles runs first");
-  assert.ok(main.indexOf("toolsHere()") < main.indexOf('"app-unit-test"'), "the tools are looked for before the run");
+  assert.ok(main.indexOf("toolsHere()") < main.indexOf("runAll("), "the tools are looked for before the run");
   // And only when the answer matters: most pushes change nothing in the app.
   assert.match(main, /tools: skip \? \{\} : toolsHere\(\)/);
+});
+
+// Until 2026-12-23 the tests were built for the Mac only, so the code that only
+// the iPad and iPhone have was compiled into no test run (the-apps.md, item 9).
+test("the tests run twice: built for the Mac, then inside the iPad app in the simulator", () => {
+  assert.deepEqual(RUNS.map((r) => r.target), ["app-unit-test", "app-unit-test-ipad"]);
+  assert.match(decide({ changed: ["native/a"], tools: { xcodebuild: true, xcodegen: true } }).say, /the Mac.*the iPad simulator/);
+});
+
+test("both runs passing is a pass, and the line says how many groups ran in each", () => {
+  const started = [];
+  const r = runAll(RUNS, (run) => {
+    started.push(run.target);
+    return { out: run.target === "app-unit-test" ? PASSED : `${PASSED}\nSuite "An iPad-only made-up group" passed after 0.002 seconds`, status: 0 };
+  });
+  assert.equal(r.ok, true);
+  assert.deepEqual(started, ["app-unit-test", "app-unit-test-ipad"]);
+  assert.match(r.say, /2 groups passed on the Mac, 3 in the iPad simulator/);
+});
+
+test("a failure on the Mac stops there: the simulator is not started for a result already known", () => {
+  const started = [];
+  const r = runAll(RUNS, (run) => {
+    started.push(run.target);
+    return { out: `${PASSED}\nSuite "A made-up group that broke" failed after 0.003 seconds with 1 issue(s)`, status: 65 };
+  });
+  assert.equal(r.ok, false);
+  assert.deepEqual(started, ["app-unit-test"]);
+  assert.match(r.say, /^ev=app_tests_failed where="the Mac" /);
+  assert.match(r.say, /A made-up group that broke/);
+});
+
+test("a failure in the simulator alone is a failure, and says it was the iPad run", () => {
+  const r = runAll(RUNS, (run) => (run.target === "app-unit-test" ? { out: PASSED, status: 0 } : { out: "error: no simulator named \"A made-up iPad\"", status: 2 }));
+  assert.equal(r.ok, false);
+  assert.match(r.say, /^ev=app_tests_failed where="the iPad simulator" /);
+  // The whole output handed back is the failed run's, for the file the last line names.
+  assert.match(r.out, /no simulator named/);
 });

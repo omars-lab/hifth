@@ -1,9 +1,15 @@
 #!/usr/bin/env node
 /**
- * Before a push: run the iPad, iPhone and Mac app's own tests (native/HifthTests/,
- * built for the Mac, about twelve seconds once built) when the branch changes the
- * app's code. Until 2026-12-22 nothing ran them; a reminder at the end of a
- * session was all there was (docs/design/the-apps.md, question 4).
+ * Before a push: run the iPad, iPhone and Mac app's own tests (native/HifthTests/)
+ * when the branch changes the app's code. Until 2026-12-22 nothing ran them; a
+ * reminder at the end of a session was all there was (docs/design/the-apps.md,
+ * question 4).
+ *
+ * They run twice (RUNS below): built for the Mac (about twelve seconds once
+ * built), then inside the iPad app in the simulator (about a minute). The Mac
+ * build leaves out the code only the iPad and iPhone have, so until 2026-12-23
+ * that code was in no test run (the-apps.md, item 9). A failure on the Mac
+ * stops there: the simulator is not started for a result already known.
  *
  *   - Nothing changed there: say it was skipped, and pass.
  *   - Changed, and Xcode's tools are here: run the tests, and read the result
@@ -36,6 +42,12 @@ const FIX = {
   xcodegen: "run: brew install xcodegen",
 };
 
+/** Each run of the tests: the make target that does it, and where it runs, in the words the lines use. */
+export const RUNS = [
+  { target: "app-unit-test", where: "the Mac" },
+  { target: "app-unit-test-ipad", where: "the iPad simulator" },
+];
+
 /** The files that count in a list of changed paths, one per line. */
 export function appFiles(names) {
   return names.split("\n").map((n) => n.trim()).filter((n) => n.startsWith("native/") || n === LINK_RULES);
@@ -56,7 +68,7 @@ export function decide({ changed, tools, mode = "push" }) {
     return { action: "skip", say: "  app tests skipped: this branch changes nothing under native/" };
   }
   const missing = Object.keys(FIX).filter((t) => !tools[t]);
-  if (missing.length === 0) return { action: "run", say: "  app tests: running (built for the Mac)" };
+  if (missing.length === 0) return { action: "run", say: "  app tests: running (built for the Mac, then inside the iPad app in the iPad simulator)" };
   const why =
     mode === "always"
       ? "you asked for the app's tests"
@@ -85,7 +97,25 @@ export function readResult(text, status) {
   if (passed.length === 0) {
     return { ok: false, say: 'ev=app_tests_failed msg="the app\'s test run ended well but ran no group, so nothing was tested"' };
   }
-  return { ok: true, say: `  app tests: ${passed.length} groups passed` };
+  return { ok: true, groups: passed.length, say: `  app tests: ${passed.length} groups passed` };
+}
+
+/**
+ * Do each run in turn with `runOne` (which gives back the run's output and how the tool ended),
+ * and stop at the first that fails. Passed only when every run passed. `out` is the failed run's
+ * whole output, for the file the last line names.
+ */
+export function runAll(runs, runOne) {
+  const counts = [];
+  for (const run of runs) {
+    const { out, status } = runOne(run);
+    const result = readResult(out, status);
+    if (!result.ok) {
+      return { ok: false, say: result.say.replace("ev=app_tests_failed ", `ev=app_tests_failed where="${run.where}" `), out };
+    }
+    counts.push(`${result.groups} ${counts.length === 0 ? `groups passed on ${run.where}` : `in ${run.where}`}`);
+  }
+  return { ok: true, say: `  app tests: ${counts.join(", ")}`, out: "" };
 }
 
 function changedFiles() {
@@ -111,13 +141,15 @@ function main() {
   console.log(d.say);
   if (d.action === "skip") return 0;
   const root = fileURLToPath(new URL("..", import.meta.url));
-  const run = spawnSync("make", ["-s", "app-unit-test"], { cwd: root, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
-  const out = `${run.stdout ?? ""}${run.stderr ?? ""}`;
-  const result = readResult(out, run.status ?? 1);
+  const result = runAll(RUNS, (each) => {
+    const run = spawnSync("make", ["-s", each.target], { cwd: root, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
+    return { out: `${run.stdout ?? ""}${run.stderr ?? ""}`, status: run.status ?? 1 };
+  });
   if (result.ok) {
     console.log(result.say);
     return 0;
   }
+  const out = result.out;
   const log = join(tmpdir(), `hifth-app-tests-${process.pid}.log`);
   writeFileSync(log, out);
   // The lines that say what broke, without the thousands around them.

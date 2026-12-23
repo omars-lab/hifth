@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-23. Running the command again writes over it.*
 
-257 open tasks: 19 now, 171 next, 67 later. 101 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
+258 open tasks: 19 now, 171 next, 68 later. 102 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
 
-156 of 257 open tasks name nobody they are for.
+156 of 258 open tasks name nobody they are for.
 
 ## Now
 
@@ -19,7 +19,7 @@ Fail a commit that pushes the JS past what a mid-tier phone on a slow connection
 Open it in a masjid basement, on a plane, a week after I last used it, and have it just work.
 
 - **check-offline-survival**
-- **ipad-only-app-code-untested**: Split on 2026-12-22 from swift-tests-not-in-push-checks, when the push check was added.
+- **ipad-share-and-save-untested**: Split on 2026-12-23 from ipad-only-app-code-untested, when the app's tests began to run inside the iPad app.
 - **ipad-window-other-versions-not-looked-at**: Split on 2026-12-23 from ipad-split-view-never-tried, when its look on iPadOS 26.5 closed.
 
 ### read-the-commentary-beside-my-verse
@@ -450,6 +450,12 @@ When a verse puzzles me, show me what a commentary I trust says about it, right 
 
 - **commentary-after-the-demo**: Names no goal (2026-12-21): it is what ships after the pitch, and it waits on the pitch.
 - **load-your-own-book-control**: Names no goal (2026-12-21): the decision's rule is to bring in our own texts only if a reader shows we need to.
+
+### revise-with-no-network
+
+Open it in a masjid basement, on a plane, a week after I last used it, and have it just work.
+
+- **app-saved-pictures-out-of-date**: Found 2026-12-23, when the apps' pictures were taken again to add the Mac's.
 
 ### Part of the product: native-shell
 

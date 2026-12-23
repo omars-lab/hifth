@@ -33,7 +33,9 @@ hold still, add the claim in the lowest layer above that can hold it.
 these browser runs, then the pitch suite when the private notes are on the machine. Two checks
 run only when the branch changes their folder, and say so when they skip: the database's access
 tests (`supabase/`) and the iPad, iPhone and Mac app's own tests (`native/`, since 2026-12-22;
-`make app-tests-before-push ARGS=--always` runs them whatever changed).
+`make app-tests-before-push ARGS=--always` runs them whatever changed). The app's tests run
+twice, built for the Mac and then inside the iPad app in the simulator (since 2026-12-23), so a
+test of code only the iPad and iPhone have has somewhere to run.
 
 | run | what it is | which files |
 |---|---|---|
