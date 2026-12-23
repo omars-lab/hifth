@@ -50,6 +50,15 @@ flowchart TD
 | **What it leaves open** | A flood of about 100,000 asks a day still stops every server feature until midnight UTC. True today | A bill to watch. Cloudflare's spending limit is "not an exact maximum bill" | The limit is still shared. The lock-out is harder, not gone | Readers without proof still need a door, and a script can use it. Not known to work in our Mac app |
 | **What it commits to** | A limit per Apple account, counted after Apple's answer. Naming the day we would switch the paid plan on | The same, and a monthly bill from the day sign-in opens | A paid plan to keep, and the shared limit as a number to choose | A second door kept for ever, and a stored key for each install before anyone signs in, which sits badly with "we keep nothing about who asks" |
 
+```mermaid
+flowchart TD
+  r["A request<br/>to start"] --> q{"Shows Apple's<br/>proof?"}
+  q -- "yes" --> p["Proven door:<br/>iPhone, iPad"]
+  q -- "no" --> o["Open door:<br/>older Macs, a website,<br/>and a script"]
+```
+
+*Option 4 has a different shape from the other three: two doors. A script takes the open one.*
+
 **Recommended: 1.** It removes the fault the question is about at no cost, and it leaves 2 open: the paid plan is a switch that can be turned on the same day it is needed. Pick 2 if you want sign-out and "delete my account" never to be stoppable by a flood.
 
 > [!note]- The numbers behind the table
