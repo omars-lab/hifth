@@ -11,11 +11,14 @@ import type * as RootsInBuild from "./roots-in-build";
  * root files asked for, and a link asking for the panel (`?open=roots`) opens
  * its verse and nothing more. The same link and verse show the button when the
  * switch is on, so the test cannot pass by the verse never being selected.
+ * Nor does the list of sources in settings credit the word-root corpus, whose
+ * data such a build does not carry (seen credited in the iPhone app, 2026-12-23).
  */
 const build = vi.hoisted(() => ({ roots: true }));
 vi.mock("./roots-in-build", async (importOriginal) => {
   const real = await importOriginal<typeof RootsInBuild>();
   return {
+    ...real,
     get ROOTS() {
       return build.roots;
     },
@@ -25,6 +28,7 @@ vi.mock("./roots-in-build", async (importOriginal) => {
 });
 
 const { App } = await import("./App");
+const { Colophon } = await import("./components/Colophon");
 
 const MANIFEST = {
   edition: "hafs-kfqc",
@@ -101,5 +105,25 @@ describe("the same-root panel's build switch", () => {
     await openFromLink("?open=roots");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(askedForRoots()).toBe(false);
+  });
+
+  const creditLinks = () => {
+    const { container } = render(<Colophon open onClose={() => {}} fisheye onToggleFisheye={() => {}} />);
+    return [...container.querySelectorAll("li[data-credit]")].map((li) => li.getAttribute("data-credit"));
+  };
+
+  it("credits the word-root corpus in settings, when the build has the panel", () => {
+    build.roots = true;
+    expect(creditLinks()).toContain("http://corpus.quran.com");
+  });
+
+  it("does not credit data it does not carry, and keeps every other credit, when it does not", () => {
+    build.roots = true;
+    const all = creditLinks();
+    build.roots = false;
+    const shown = creditLinks();
+    expect(shown).not.toContain("http://corpus.quran.com");
+    expect(shown).toEqual(all.filter((href) => href !== "http://corpus.quran.com"));
+    expect(shown).toContain("https://tanzil.net");
   });
 });

@@ -29,7 +29,7 @@ import { OPENING_TEXTS, rememberOpeningText, useOpeningText } from "../opening-t
 import { PITCH } from "../pitch/pitch";
 import { RECITATION, RECITATION_CREDIT } from "../recitation";
 import { TAJWEED, TAJWEED_CREDIT } from "../tajweed-in-build";
-import { ROOTS } from "../roots-in-build";
+import { ROOTS, ROOTS_CREDIT } from "../roots-in-build";
 import { LONG_VERSES, rememberLongVerse, useLongVerse } from "../long-verse";
 import { NOTE_LEADS, NOTE_SIDEWAYS, rememberNoteLead, rememberNoteSideways, useNoteLead, useNoteSideways } from "../phone-note";
 import { CARD_ROOMS, rememberCardRoom, useCardRoom } from "../card-room";
@@ -1202,7 +1202,9 @@ export function Colophon({
                 is bound to SOURCES.md too, so neither language can drift. */}
             {CREDITS.filter(
               (credit) =>
-                (RECITATION || credit.href !== RECITATION_CREDIT) && (TAJWEED || credit.href !== TAJWEED_CREDIT),
+                (RECITATION || credit.href !== RECITATION_CREDIT) &&
+                (TAJWEED || credit.href !== TAJWEED_CREDIT) &&
+                (ROOTS || credit.href !== ROOTS_CREDIT),
             ).map((credit) => (
               <li key={credit.href} className={styles.row} data-credit={credit.href}>
                 <div className={styles.credit} lang="ar" dir="rtl">

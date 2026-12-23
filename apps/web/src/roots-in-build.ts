@@ -23,6 +23,14 @@ declare const __ROOTS__: boolean;
 /** True only in a build made with VITE_ROOTS=1, and in unit tests (no build switch there). */
 export const ROOTS: boolean = typeof __ROOTS__ !== "boolean" || __ROOTS__;
 
+/**
+ * The address of the word-root corpus's row in the list of sources in settings
+ * (the row's `href` in `Colophon.tsx`). A build without the panel carries none
+ * of that data, so it does not credit it, as with the tajweed colours and the
+ * recitation.
+ */
+export const ROOTS_CREDIT = "http://corpus.quran.com";
+
 const notRoot = (e: Edge): boolean => e.type !== "shared-root";
 
 /**
