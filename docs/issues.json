@@ -8598,7 +8598,7 @@
       "status": "suspected",
       "severity": "defect",
       "owner": "agent",
-      "note": "Read 2026-12-21 from the push's list of second tries (make second-tries): three browser checks each failed their first try once in the last 20 runs. The laptop's look-alike chips with no desk either side of the book (desktop.spec.ts; the bottom row's chips never showed in ten seconds), the Android ribbon on page 549 (bookmarks.spec.ts) and, in the private pitch build, a tap on an initial inside a bracket on a phone (pitch.spec.ts). Run alone with no second try, eight at once, none failed: 60 of 60, 40 of 40 and 20 of 20. A fourth test on that list did hide a real fault (edge-tools-miss-a-resting-pointer), so these are not waved off. Next: when one needs a second try again, keep that run's picture and error before anything else runs. It serves the launch page's unsteady-tests measure and names no goal, since it would not stop an upload or a review."
+      "note": "Read 2026-12-21 from the push's list of second tries (make second-tries): three browser checks each failed their first try once in the last 20 runs. The laptop's look-alike chips with no desk either side of the book (desktop.spec.ts; the bottom row's chips never showed in ten seconds), the Android ribbon on page 549 (bookmarks.spec.ts) and, in the private pitch build, a tap on an initial inside a bracket on a phone (pitch.spec.ts). Run alone with no second try, eight at once, none failed: 60 of 60, 40 of 40 and 20 of 20. A fourth test on that list did hide a real fault (edge-tools-miss-a-resting-pointer), so these are not waved off. Next: when one needs a second try again, keep that run's picture and error before anything else runs. It serves the launch page's unsteady-tests measure and names no goal, since it would not stop an upload or a review. 2026-12-23: two more tests of the same laptop group each needed a second try once, in one push and at the same moment in two test browsers (a drawer that grows after it opens; the info panel moving the chips between the two rows). Both waited ten seconds for look-alike chips that never showed, as the first one did. First time for each in 245 saved runs. Whether the look-alike file failed to arrive in those runs was not seen. Reading the app for it found a real fault, fixed the same day in its own row (lookalike-file-missed-once-never-asked-again). The phone test of a tap on an initial was mended in the test the same day (row pitch-tests-second-try-when-busy). The saved history now keeps what a first try saw, so the next one starts from more than a name."
     },
     {
       "id": "jump-mark-check-reloads-before-save",
@@ -9837,6 +9837,32 @@
       ],
       "launch": true,
       "note": "The owner asked on 2026-12-22 for one table that shows each email we need to send and whether it was sent, reached from an Outbox link, with the Yahoo mail helper extended to iCloud Mail and page comments on the helper's local pages. The helper is a private tool on this Mac owned by another session, which answered the same day: it grows the helper (several jobs and the Outbox page first), and waits on one pick that is the owner's, because a script inside iCloud Mail's page may break Apple's terms for that service. Hifth brings four emails, drafted and not sent (waiting-list rows T5 and T7): 1,130 to 2,235 characters each, no copy line, no attachment, and no recipient's address found yet. The owner presses Send; the table only records what it saw. Addresses, filled-in emails, send state and replies stay on this Mac; since 2026-12-22 the check before each commit refuses a real mail address in a file."
+    },
+    {
+      "id": "lookalike-file-missed-once-never-asked-again",
+      "source": {
+        "file": "docs/design/app-layout.md",
+        "item": "⑮"
+      },
+      "status": "fixed",
+      "severity": "defect",
+      "owner": "agent",
+      "useCase": "hop-to-something-that-resembles-it",
+      "closedBy": "apps/web/e2e/desktop.spec.ts",
+      "note": "Found 2026-12-23 by reading the app after three look-alike tests had each once waited ten seconds for chips that never showed. The app asked for a surah's look-alike file once a session and counted a request that got no answer as asked for. So one dropped request (a train tunnel, a wifi that blinks) left every verse of that surah without its look-alike buttons until the page was loaded again, with nothing on screen to say so. The tajweed colours' file had the same fault and is fixed with it. Five tests, each seen failing first. Look-alikes (apps/web/e2e/desktop.spec.ts): the file dropped once is asked for again and the buttons show (before: asked once, never again); the file failing every time is asked for only when the reader does something, never in a loop (seen failing against a build made to re-ask by itself); an answer that is a page in the file's place is asked for once only (before the parse was guarded: 5 asks). Tajweed (apps/web/e2e/skin.spec.ts): dropped once then asked again and the colours show; failing every time, never in a loop. Run 40 times each with every core busy and no second tries: 120 of 120 and 160 of 160. Now: a request that got no answer is asked again the next time the reader chooses a verse, a page is drawn, or the colours are switched on. A file the site answers it does not have is still asked for once. Not shown: that this is why the three tests waited (whether the file failed to arrive in those runs was not seen). Not run: a browser that has the offline worker. Read from its rule for data files: a file it already keeps is answered from its store with a refresh behind, and one it does not keep fails with the network, which is the case the tests make. The same fault in the root files and the private pitch files is row root-and-pitch-files-missed-once-never-asked-again. It names no goal. Readers of hifth.app get it with the next upload (waiting-list row T11)."
+    },
+    {
+      "id": "root-and-pitch-files-missed-once-never-asked-again",
+      "source": {
+        "file": "docs/design/app-layout.md",
+        "item": "⑯"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "useCase": "find-everything-about-my-verse-in-one-place",
+      "next": "With the next change to either loader: write a test that drops the file once, then let a request that got no answer be asked again. The private pitch loader keeps the failed answer in its own list, so the fix is there as well as in the app's once-a-session mark.",
+      "note": "Read 2026-12-23 while fixing the same fault for look-alikes and tajweed colours (row lookalike-file-missed-once-never-asked-again): three more loaders count a request that got no answer as asked for, for the rest of the session. The two same-root loaders (a surah's roots, and a root's list): the same-root panel is off in every build today, so no reader meets it. The private pitch build's loader of the book's notes for a surah: it also keeps the failed answer itself. In the iPad app those files are read from the app's own copy, not the network, so a drop is unlikely there; on a laptop served over wifi it could leave a surah without its notes until reload. Not reproduced; read from the code only. The loader of notes a reader brings in themselves reads the device's own store and does not have the fault. It names no goal: the panel is off, and the pitch on the iPad does not use the network for these files."
     }
   ]
 }

@@ -147,6 +147,11 @@ one of them. *Pitch* means the private build (`make pitch`); everything else is 
   "Offline" (try a wifi with no internet behind it too); turn the wifi back on and press it again: the verse plays. A pitch room may have
   no wifi, and the recitation is the one thing the app fetches from outside. · phone · issue:
   `listen-offline-looked-untouched` · test: e2e/audio.spec.ts
+- [ ] A verse that has look-alikes (2:49) shows its look-alike buttons. If it shows none, choose
+  another verse of the surah and come back before reloading: they show. Buttons that stay
+  missing are a fault; write down whether the network was up. With tajweed colours on, a
+  surah left uncoloured gets the same try: colours off and on. · phone, laptop · issue:
+  `lookalike-file-missed-once-never-asked-again` · tests: e2e/desktop.spec.ts, e2e/skin.spec.ts
 - [ ] In the demo build, cut the internet (or join a wifi with nothing behind it) and open a
   verse's note: it opens with all its words; press Listen on the verse's tools: it turns red
   and says Offline. The room the demo is shown in may have no internet. · pitch, desktop,

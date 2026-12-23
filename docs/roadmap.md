@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-23. Running the command again writes over it.*
 
-261 open tasks: 20 now, 155 next, 86 later. 106 name a use case, 13 name only a part of the product, 142 are tied to nothing yet.
+262 open tasks: 21 now, 155 next, 86 later. 107 name a use case, 13 name only a part of the product, 142 are tied to nothing yet.
 
-155 of 261 open tasks name nobody they are for.
+155 of 262 open tasks name nobody they are for.
 
 ## Now
 
@@ -43,6 +43,7 @@ When I touch a verse, put everything I can do with it in one drawer under the pa
 - **drawers-for-every-tool**: Owner's page comments of 2026-11-07: settings, verse and word drawers stacked one above the next, look-alike verses as sections with empty placeholders, verse…
 - **word-drawer-stacks-on-verse**: Owner's page comment of 2026-11-07 asked whether a tap on a word opens a word drawer stacked on the verse drawer.
 - **drawer-holds-its-tools**: Owner's page comment of 2026-11-07 asked for Share, Same roots and the commentary to open as sections inside the verse drawer instead of their own sheets.
+- **root-and-pitch-files-missed-once-never-asked-again**: Read 2026-12-23 while fixing the same fault for look-alikes and tajweed colours (row lookalike-file-missed-once-never-asked-again): three more loaders count a…
 
 ### keep-what-i-saw-on-the-ipad-walk
 

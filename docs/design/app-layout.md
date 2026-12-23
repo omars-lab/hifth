@@ -441,7 +441,13 @@ Read 2026-12-21 from the push's own list of second tries. Each of the three fail
 - **Android phone, a ribbon on page 549 covering none of the page's heading.** Alone: 40 of 40.
 - **The private pitch build, on a phone, a tap on an initial inside a bracket.** Alone: 20 of 20.
 
-*What would answer it:* the next time one of them needs a second try, keep that run's picture and its error before anything else runs (the pictures from this run were gone by the time it was read). If the chips never loaded, look at whether a look-alike file that fails to arrive is ever asked for again.
+Since then (2026-12-23):
+
+- **Two more tests of the same laptop group** each needed a second try once, in one push and at the same moment in two test browsers. Both waited ten seconds for look-alike chips that never showed, as the first did. First time for each in 245 saved runs.
+- **The phone test of a tap on an initial** was mended in the test: it asked the page about a spot that was off the screen.
+- **Reading the app for the chips found a real fault,** fixed in ⑮. Whether it is why these tests waited was not seen.
+
+*What would answer it:* the next time one of them needs a second try, the push prints the first line of what it saw, and the saved history keeps it.
 
 ### ⑭ A check of a jump marked right after the page loads needed a second try three times. Was it the app, or the check? · **fixed**
 
@@ -461,6 +467,33 @@ The check marks a jump, loads the page again, and marks the same jump before the
 - If it fails again, its message says how many jumps the store held and how long after the reload, which tells a lost mark from a message that did not follow.
 
 Backlog row `jump-mark-check-reloads-before-save`, closed.
+
+### ⑮ Did one dropped request leave a whole surah without its look-alike buttons? · **fixed**
+
+**What it changes for a hafiz:** on a train or a weak wifi, the look-alike buttons could go missing for every verse of a surah until the page was loaded again, with nothing on screen to say why. Look-alikes are what a hafiz opens the app for. Now they come back on the next verse chosen. The tajweed colours had the same fault and the same fix.
+
+```mermaid
+flowchart TD
+  ask["A verse is chosen:<br/>ask for the surah's<br/>look-alike file"] --> got{"What came back?"}
+  got -- "the file" --> show["Buttons show"]
+  got -- "an answer that is<br/>not the file" --> once["The site has no such file:<br/>asked once only<br/>(as before)"]
+  got -- "no answer:<br/>the network dropped" --> again["Ask again when the reader<br/>next chooses a verse<br/>(before: never again)"]
+```
+
+- **Found** 2026-12-23 by reading the app, after three tests in ⑬ had each once waited ten seconds for chips that never showed.
+- **Five tests, each seen failing first.** For look-alikes and for tajweed colours: a file dropped once is asked for again and then shows; a file that fails every time is asked for only when the reader does something, never in a loop. For look-alikes also: a page sent in the file's place is asked for once only.
+- **Run 40 times each** with every core busy and no second tries: 120 of 120 (look-alikes) and 160 of 160 (tajweed, on two phone browsers).
+- **Not shown:** that this is why the tests in ⑬ waited.
+- **Not run:** a browser that has the offline worker. Read from its rule for data files: a file it keeps is answered from its store, and one it does not keep fails with the network, which is the case the tests make.
+- **Readers of hifth.app** get it with the next upload. Backlog row `lookalike-file-missed-once-never-asked-again`.
+
+### ⑯ Do the same-root files and the private pitch files have the same fault? · **open**
+
+**What it changes for a hafiz:** nothing today. The same-root panel is off in every build. The pitch on the iPad reads its files from the app's own copy, not the network.
+
+Read from the code on 2026-12-23, not reproduced: three more loaders count a request that got no answer as asked for, for the rest of the session. Two are the same-root panel's. One is the private pitch build's loader of the book's notes, which also keeps the failed answer itself. The loader of notes a reader brings in reads the device's own store and does not have the fault.
+
+*What would answer it:* a test that drops each file once, then the same fix as ⑮, with the next change to either loader. Backlog row `root-and-pitch-files-missed-once-never-asked-again`.
 
 ## What else could be considered, and why is it not here?
 
