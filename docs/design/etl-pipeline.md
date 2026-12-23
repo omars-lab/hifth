@@ -338,6 +338,7 @@ flowchart LR
     p1["probe-ligature-print.mjs<br/>which print does it paginate?"]:::rep
     p2["probe-word-registration.mjs<br/>does a box land on our frame?"]:::rep
     p3["probe-tajweed-words.mjs<br/>do offsets hit print words?"]:::rep
+    p5["probe-tajweed-letters.mjs<br/>which printed letters?"]:::rep
     p4["probe-encodings.mjs<br/>where do the four disagree?"]:::rep
   end
 
@@ -347,6 +348,7 @@ flowchart LR
   p1 --> pin1["ligature-svg.probe.json"]:::out
   p2 --> pin2["word-registration.probe.json"]:::out
   p3 --> pin3["tajweed-words.probe.json"]:::out
+  p5 --> pin5["tajweed-letters.probe.json"]:::out
   p4 --> html["packages/etl/out/*.html<br/>gitignored"]:::out
 ```
 
@@ -369,8 +371,8 @@ with a mus'haf open.
 | may read the 380 MB cache | **no** | yes |
 | may fail on a clean checkout | never | routinely |
 
-The four ETL-core probes drawn above — `probe-encodings`, `probe-tajweed-words`,
-`probe-word-registration`, `probe-ligature-print` — measure things a gate structurally
+The ETL-core probes drawn above — `probe-encodings`, `probe-tajweed-words`,
+`probe-tajweed-letters`, `probe-word-registration`, `probe-ligature-print` — measure things a gate structurally
 cannot, because they need bytes that are not in the repo and never will be. Every later probe
 reads that same gitignored cache for the same reason, which is why the prefix and not any
 count is what carries the rule. Making one a gate would either vendor the corpus

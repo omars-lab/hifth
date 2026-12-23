@@ -2,7 +2,7 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-23. Running the command again writes over it.*
 
-262 open tasks: 21 now, 155 next, 86 later. 107 name a use case, 13 name only a part of the product, 142 are tied to nothing yet.
+262 open tasks: 22 now, 154 next, 86 later. 107 name a use case, 13 name only a part of the product, 142 are tied to nothing yet.
 
 155 of 262 open tasks name nobody they are for.
 
@@ -68,6 +68,12 @@ Show me every ayah built on the same Arabic root — the other way ayahs rhyme.
 Leave my email once, hear when the Mac app is out, and be able to take it off the list.
 
 - **notify-mail-lands-in-junk**: The first confirm email (2026-12-06, from list@news.hifth.app through Resend) was delivered but landed in the owner's spam folder.
+
+### read-with-tajweed-colouring
+
+Colour the rules while I revise, and take the colour away again without moving a single glyph.
+
+- **tajweed-colours-on-the-letter**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 
 ### find-hifth-and-open-it
 
@@ -242,7 +248,6 @@ Get from where I am to somewhere far away in the book by dragging, and know befo
 
 Colour the rules while I revise, and take the colour away again without moving a single glyph.
 
-- **tajweed-colours-on-the-letter**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 - **tajweed-own-rules**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 
 ### read-the-commentary-beside-my-verse
