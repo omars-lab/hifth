@@ -122,6 +122,10 @@ export function picturesOf(src) {
 const REPEATS = 0.1;
 /** In a picture that repeats a page, a repeated stretch shorter than this many words is kept. */
 const STRETCH = 6;
+/** A named picture is a page shown twice when over this share of its three-word runs is already taken. */
+const NAMED_REPEATS = 0.5;
+/** In such a named picture, a repeated stretch shorter than this many words is kept. */
+const NAMED_STRETCH = 12;
 
 /**
  * Every word to read one surah's notes against, each `{ text, slant, line, pic }`.
@@ -162,42 +166,54 @@ export function wordsToRead(surah, src, read, wordsOf) {
     for (const x of ws) words.push({ ...x, pic: png });
     for (const r of runs) taken.add(r);
   };
-  const named = picturesOf(src);
-  for (const png of named) {
-    const ws = wordsOf(png);
-    if (ws) take(png, ws, runsOf(ws));
-    else unread.push(png);
-  }
-  const added = [...of(surah), ...of(surah - 1).slice(-1), ...of(surah + 1).slice(0, 1)].filter((png) => !named.includes(png));
-  for (const png of added) {
-    const ws = (wordsOf(png) ?? []).filter((x) => normWord(x.text));
+  // The words of one picture that are new. All of them, as its lines stand,
+  // when at most `limit` of its three-word runs are already among the pictures
+  // taken. Else the picture repeats a page, and it gives only the words
+  // outside each repeated stretch of `stretch` words or more: a word is a
+  // repeat when a three-word run it stands in is already taken, and a shorter
+  // stretch is a phrase that also stands elsewhere, so it stays.
+  const freshOf = (all, limit, stretch) => {
+    const ws = all.filter((x) => normWord(x.text));
     const runs = runsOf(ws);
     let repeated = 0;
     for (const r of runs) if (taken.has(r)) repeated++;
-    // A picture that hardly repeats is taken whole, as its lines stand. One
-    // that repeats a page gives only its new words: a word is a repeat when
-    // a three-word run it stands in is already among the pictures taken.
-    let fresh = ws;
-    if (repeated > REPEATS * runs.size) {
-      const repeat = new Uint8Array(ws.length);
-      for (let k = 0; k + 2 < ws.length; k++) {
-        if (taken.has(normWord(ws[k].text) + " " + normWord(ws[k + 1].text) + " " + normWord(ws[k + 2].text))) repeat[k] = repeat[k + 1] = repeat[k + 2] = 1;
-      }
-      // Only a long stretch is a page shown twice. A shorter one is a phrase
-      // that also stands elsewhere, and it stays, so the picture's own lines
-      // are not cut (measured: at 6 words no note loses slant, at 12 two do).
-      for (let k = 0; k < ws.length; ) {
-        if (!repeat[k]) {
-          k++;
-          continue;
-        }
-        let end = k;
-        while (end < ws.length && repeat[end]) end++;
-        if (end - k < STRETCH) repeat.fill(0, k, end);
-        k = end;
-      }
-      fresh = ws.filter((_, k) => !repeat[k]);
+    if (repeated <= limit * runs.size) return ws;
+    const repeat = new Uint8Array(ws.length);
+    for (let k = 0; k + 2 < ws.length; k++) {
+      if (taken.has(normWord(ws[k].text) + " " + normWord(ws[k + 1].text) + " " + normWord(ws[k + 2].text))) repeat[k] = repeat[k + 1] = repeat[k + 2] = 1;
     }
+    for (let k = 0; k < ws.length; ) {
+      if (!repeat[k]) {
+        k++;
+        continue;
+      }
+      let end = k;
+      while (end < ws.length && repeat[end]) end++;
+      if (end - k < stretch) repeat.fill(0, k, end);
+      k = end;
+    }
+    return ws.filter((_, k) => !repeat[k]);
+  };
+  // A named picture is nearly always new. In four surahs the last one shows a
+  // page already pictured (nine tenths of it), and a passage that stands in
+  // two pictures is set in neither, so such a picture gives its new words
+  // only (measured 2026-12-23: 32 notes gain slant; at a stretch of 6 words
+  // 8 notes lose 20, at 12 words 7 lose 12, at 40 fewer notes gain).
+  const named = picturesOf(src);
+  for (const png of named) {
+    const all = wordsOf(png);
+    if (!all) {
+      unread.push(png);
+      continue;
+    }
+    const fresh = freshOf(all, NAMED_REPEATS, NAMED_STRETCH);
+    if (fresh.length >= 3) take(png, fresh, runsOf(fresh));
+  }
+  // An added picture that hardly repeats is taken whole (measured: at a
+  // stretch of 6 words no note loses slant, at 12 two do).
+  const added = [...of(surah), ...of(surah - 1).slice(-1), ...of(surah + 1).slice(0, 1)].filter((png) => !named.includes(png));
+  for (const png of added) {
+    const fresh = freshOf(wordsOf(png) ?? [], REPEATS, STRETCH);
     if (fresh.length >= 3) take(png, fresh, runsOf(fresh));
   }
   return { words, unread };
