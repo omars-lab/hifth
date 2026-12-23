@@ -6,6 +6,10 @@ and the [source register](../../SOURCES.md). Written by someone who is not a law
 
 *Updated 2026-12-22: the store release no longer waits on these emails. Since the owner's choice of 2026-12-21 it goes out without the "same root" panel and the tajweed colours, and the store build carries neither source's data. A yes is what would let that data into a store build later.*
 
+*Updated 2026-12-22: the owner chose to keep this page on the public design site. The drafts
+have been public in the project's repository since 2026-11-15, so the page shows nothing new.
+Addresses, filled-in emails, send state and replies stay off it.*
+
 ## The short version
 
 - **What:** four emails. The first two go to the rights holders whose licence clashes with Apple's store terms; the other two ask a question and hold nothing up.
@@ -210,6 +214,37 @@ flowchart TD
   data from hifth.app after install, so it is not inside the app Apple protects. Whether that is
   enough is its own question, and should be asked before it is built.
 - **A question back:** answer it plainly. If it needs a decision from you, it goes on your list.
+
+## Open questions, and what would answer each
+
+### ① One table on this laptop that shows each email and whether it was sent · **blocked**
+
+Asked by the owner on 2026-12-22. Nothing is built yet.
+
+```mermaid
+flowchart LR
+  D["The drafts on this page<br/>(blanks, no address)"] --> J
+  A["An addresses file<br/>on this Mac only"] --> J["One job file<br/>on this Mac only"]
+  J --> O["The mail helper's Outbox page<br/>(this Mac only)"]
+  O --> S["You open the email, read it,<br/>and press Send yourself"]
+  S --> T["The table shows: not sent,<br/>opened, sent, marked sent"]
+```
+
+- **Who builds it.** The mail helper is a private tool on this Mac (a panel in the mailbox, a
+  small local server, a list of jobs). Another session owns it. Hifth supplies its list of four
+  emails.
+- **What it waits on.** One pick that is the owner's: how to send from iCloud Mail. A script
+  inside iCloud Mail's own page may break Apple's terms for that service, so the other ways are
+  to send from Yahoo with the helper as it is, or an Outbox page whose links open the Mac's Mail
+  app with the email filled in. The helper's session is asking this; it is on the waiting list.
+- **Nothing sends by itself.** The helper fills a draft. The owner presses Send. The table only
+  records what it saw, and the owner's own mark is the record.
+
+**What never enters this repo or this site:** a recipient's address, a filled-in email, whether
+an email was sent, and any reply. Those stay on this Mac. Since 2026-12-22 the check before each
+commit refuses a real mail address in a file.
+
+Backlog row `email-outbox-icloud`.
 
 ## What is this not asking?
 

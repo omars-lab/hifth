@@ -215,6 +215,22 @@ export function auditShipped(files, opts = {}) {
       why: `it tells browsers ${kept.length} file(s) never change, and each keeps its address when its content changes, so a returning reader would keep the old one (${kept.slice(-3).join(", ")}); only the build's own scripts and styles directly under read/assets/, which get a new name each build, may say immutable`,
     });
   }
+  // hifth.app's own cache (Cloudflare, in front of the upload) keeps some kinds of file by
+  // default, by the file's ending. With no cache line of its own, such a file is kept there for
+  // two hours and the browser is told to keep it four, so a visitor goes on getting the old one
+  // after an upload (seen 2026-12-22: 18 of 20 old front-page pictures). Any line passes, since
+  // a line is a choice someone made; "ask each time" is the plain one.
+  // A file refused above for another reason is not counted again here.
+  const alreadyRefused = new Set(problems.map((p) => p.path));
+  const loose = files
+    .map((f) => f.path)
+    .filter((path) => !alreadyRefused.has(path) && HELD_BY_DEFAULT.test(path) && !CACHE_LINE.test(applyRules(rules, `/${path}`)["cache-control"] ?? ""));
+  if (loose.length) {
+    problems.push({
+      path: "_headers",
+      why: `${loose.length} file(s) of a kind hifth.app's own cache keeps (a picture, a style, a script, a font) have no cache line of their own, so after an upload the old one is served for up to two hours and browsers keep it four (${loose.slice(0, 3).join(", ")}${loose.length > 3 ? ", …" : ""}); give each "Cache-Control: no-cache" in _headers`,
+    });
+  }
   // Cloudflare rewrites a page to add its visitor-counting script unless its Cache-Control says
   // no-transform (its Web Analytics FAQ). A page rule is one with a script rule.
   for (const block of headers.split(/\n(?=\S)/)) {
@@ -286,6 +302,15 @@ export function auditShipped(files, opts = {}) {
  * browser may keep one without asking again. No other file may be called unchanging.
  */
 const BUILD_FILE = /^read\/assets\/[^/]+\.(js|css)$/;
+/**
+ * The endings Cloudflare's cache keeps without being asked: the whole list on its "Default
+ * cache behavior" page, read 2026-12-22. HTML and JSON are not on it. It also keeps a site's
+ * robots.txt, by name.
+ */
+const HELD_BY_DEFAULT =
+  /(?:^robots\.txt|\.(?:7z|apk|avi|avif|bin|bmp|bz2|class|css|csv|dmg|doc|docx|ejs|eot|eps|exe|flac|gif|gz|ico|iso|jar|jpe?g|js|midi?|mkv|mp3|mp4|ogg|otf|pdf|pict|pls|png|pptx?|ps|rar|svgz?|swf|tar|tiff?|ttf|webm|webp|woff2?|xlsx?|zip|zst))$/i;
+/** A cache line that says anything beyond "do not rewrite this file". */
+const CACHE_LINE = /\b(?:no-cache|no-store|private|immutable|must-revalidate|(?:s-)?max-age=\d+)\b/i;
 
 /** One address line of a header file as a pattern: a star takes anything, a :name stops at a slash. */
 function addressPattern(address) {

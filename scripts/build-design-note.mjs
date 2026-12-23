@@ -14,16 +14,40 @@
  * folded one ("> [!note]- Title") a part the reader opens.
  *
  * Usage: node scripts/build-design-note.mjs --note docs/design/<name>.md --title "<tab title>"
+ *        node scripts/build-design-note.mjs --all     every page built before, again
  */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { ROOT } from "./code-pointers.mjs";
 
-const { values } = parseArgs({ options: { note: { type: "string" }, title: { type: "string" } } });
+const { values } = parseArgs({ options: { note: { type: "string" }, title: { type: "string" }, all: { type: "boolean" } } });
+// --all: build every page this script has built before again, each from its own note and
+// with the title it already has. For after a change to how pages are drawn.
+if (values.all) {
+  const DESIGN = join(ROOT, "docs", "design");
+  let failed = 0;
+  for (const file of readdirSync(DESIGN).filter((f) => f.endsWith(".html")).sort()) {
+    const page = readFileSync(join(DESIGN, file), "utf8");
+    if (!page.includes("Built by scripts/build-design-note.mjs")) continue;
+    const note = join("docs", "design", file.replace(/\.html$/, ".md"));
+    const title = page.match(/<title>([^<]*)<\/title>/)?.[1];
+    if (!existsSync(join(ROOT, note)) || !title) {
+      console.error(`  ${file}: ${title ? "its note is gone" : "it has no title"}; not built`);
+      failed += 1;
+      continue;
+    }
+    const unescaped = title.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+    const run = spawnSync(process.execPath, [fileURLToPath(import.meta.url), "--note", note, "--title", unescaped], { stdio: "inherit" });
+    if (run.status !== 0) failed += 1;
+  }
+  process.exit(failed ? 1 : 0);
+}
 if (!values.note?.endsWith(".md") || !values.title) {
-  console.error('usage: node scripts/build-design-note.mjs --note docs/design/<name>.md --title "<tab title>"');
+  console.error('usage: node scripts/build-design-note.mjs --note docs/design/<name>.md --title "<tab title>"   (or --all)');
   process.exit(2);
 }
 const SRC = join(ROOT, values.note);
@@ -35,6 +59,19 @@ const rootRequire = createRequire(join(ROOT, "package.json"));
 const mermaidJs = rootRequire.resolve("mermaid/dist/mermaid.min.js");
 const { marked } = await import(createRequire(rootRequire.resolve("mermaid/package.json")).resolve("marked"));
 const { chromium } = createRequire(join(ROOT, "apps", "web", "package.json"))("@playwright/test");
+
+/**
+ * A diagram may shrink to fit the column, and is never wider than 560 px, but it never grows
+ * past the size it was drawn at: a small one once filled the column at one and a half times
+ * its size. Mermaid writes the drawn width on the picture itself; this caps it there. It also
+ * never shrinks below six tenths of that size, where its words stop being readable: on a
+ * narrow screen it slides inside its own box.
+ */
+function keepOwnSize(svg) {
+  const capped = svg.replace(/^(<svg\b[^>]*?style=")max-width:\s*([\d.]+)px;/, (_, start, px) => `${start}max-width: min(${px}px, 560px); min-width: min(${Math.round(0.6 * px)}px, 560px);`);
+  if (capped === svg) throw new Error("a diagram carries no drawn width, so its size cannot be capped");
+  return capped;
+}
 
 let md = readFileSync(SRC, "utf8");
 
@@ -93,7 +130,7 @@ if (diagrams.length) {
       );
       html = html.replace(
         new RegExp(`<div data-diagram="${i}"></div>`),
-        `<figure class="diagram">${svg.replace(/(\d\.\d)\d+/g, "$1")}</figure>`,
+        `<figure class="diagram">${keepOwnSize(svg.replace(/(\d\.\d)\d+/g, "$1"))}</figure>`,
       );
     }
   } finally {
@@ -142,7 +179,7 @@ table:has(thead th:nth-child(6)) { min-width: 42rem; }
 table:has(thead th:nth-child(7)) { min-width: 49rem; }
 tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 .diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
-.diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 560px !important; height: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; height: auto; }
 .diagram svg .flowchart-link.edge-pattern-solid { stroke: var(--flow) !important; stroke-dasharray: 8 5 !important; animation: note-flow 0.9s linear infinite; }
 .diagram svg .flowchart-link.edge-thickness-thick { stroke: var(--marks) !important; stroke-width: 3.5px !important; }
 .diagram svg .flowchart-link.edge-pattern-dotted { stroke-dasharray: 2 6 !important; stroke-linecap: round; animation: none; }

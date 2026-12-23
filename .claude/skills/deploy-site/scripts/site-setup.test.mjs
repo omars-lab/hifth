@@ -380,3 +380,67 @@ test("--no-counting opts out when Cloudflare counts by default and lists nothing
   assert.deepEqual(posts[0].body, { auto_install: false, host: "hifth.app", zone_tag: "zone-mine" });
   assert.match(out.text(), /counting script is now off/);
 });
+
+/** A stand-in for the domain's cache settings at Cloudflare. Records every call. */
+function zoneCache({ ttl = 14400, rules = null, pageRules = [], refuse = false } = {}) {
+  const calls = [];
+  const fetch = async (url, init = {}) => {
+    const method = init.method ?? "GET";
+    calls.push({ url, method });
+    const reply = (status, json) => ({ ok: status < 300, status, json: async () => json });
+    if (url.includes("/zones?name=")) return reply(200, { success: true, result: [{ id: "z1" }] });
+    if (url.endsWith("/settings/browser_cache_ttl")) {
+      if (refuse) return reply(403, { success: false, errors: [{ code: 10000, message: "Authentication error" }] });
+      return reply(200, { success: true, result: { id: "browser_cache_ttl", value: ttl } });
+    }
+    if (url.endsWith("/rulesets/phases/http_request_cache_settings/entrypoint")) {
+      if (rules === null) return reply(404, { success: false, errors: [{ code: 10003, message: "could not find entrypoint ruleset" }] });
+      return reply(200, { success: true, result: { rules } });
+    }
+    if (url.includes("/pagerules")) return reply(200, { success: true, result: pageRules });
+    if (url.endsWith("/domains")) return reply(200, { success: true, result: [{ name: "hifth.app", status: "active" }] });
+    return reply(200, { success: true, result: { deployment_configs: { production: { env_vars: {} } } } });
+  };
+  return { fetch, calls };
+}
+
+test("--cache says how long Cloudflare tells browsers to keep a file, and only reads", async () => {
+  const cf = zoneCache({ ttl: 14400 });
+  const out = said();
+  assert.equal(await siteSetup({ env: base, fetch: cf.fetch, say: out.say, cache: true }), true);
+  assert.match(out.text(), /at least 4 hours/);
+  assert.match(out.text(), /no cache rule/);
+  assert.match(out.text(), /no page rule/);
+  assert.deepEqual([...new Set(cf.calls.map((c) => c.method))], ["GET"]);
+  assert.doesNotMatch(out.text(), new RegExp(ACCOUNT));
+});
+
+test("--cache says when Cloudflare leaves the site's own headers alone", async () => {
+  const cf = zoneCache({ ttl: 0 });
+  const out = said();
+  assert.equal(await siteSetup({ env: base, fetch: cf.fetch, say: out.say, cache: true }), true);
+  assert.match(out.text(), /the site's own headers/);
+  assert.doesNotMatch(out.text(), /at least/);
+});
+
+test("--cache counts the rules that can hold a file past an upload", async () => {
+  const cf = zoneCache({ rules: [{ id: "a" }, { id: "b" }], pageRules: [{ id: "p" }] });
+  const out = said();
+  assert.equal(await siteSetup({ env: base, fetch: cf.fetch, say: out.say, cache: true }), true);
+  assert.match(out.text(), /2 cache rules/);
+  assert.match(out.text(), /1 page rule\b/);
+});
+
+test("--cache says it could not read the setting when the saved key is refused, and fails", async () => {
+  const cf = zoneCache({ refuse: true });
+  const out = said();
+  assert.equal(await siteSetup({ env: base, fetch: cf.fetch, say: out.say, cache: true }), false);
+  assert.match(out.text(), /not read/);
+  assert.match(out.text(), /10000/);
+});
+
+test("the domain's cache settings are not asked for without --cache", async () => {
+  const cf = zoneCache();
+  await siteSetup({ env: base, fetch: cf.fetch, say: said().say });
+  assert.equal(cf.calls.some((c) => c.url.includes("browser_cache_ttl")), false);
+});

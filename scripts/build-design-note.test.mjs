@@ -165,3 +165,63 @@ test("a block of plain words wraps inside its box", async () => {
     await browser.close();
   }
 });
+
+// A small diagram once filled the whole column: three boxes drawn one and a half times their
+// own size, most of a phone's screen tall (2026-12-22, the cache question on the hifth.app
+// page). A diagram may shrink to fit the column, never grow past the size it was drawn at.
+test("no diagram is drawn larger than its own size", async () => {
+  const browser = await chromium.launch();
+  try {
+    let seen = 0;
+    for (const width of [390, 1280]) {
+      const page = await browser.newPage({ viewport: { width, height: 844 } });
+      for (const file of built) {
+        await page.goto(pathToFileURL(join(DESIGN, file)).href);
+        const grown = await page.evaluate(() =>
+          [...globalThis.document.querySelectorAll(".diagram svg")].map((svg) => ({
+            id: svg.id,
+            drawn: Math.round(svg.getBoundingClientRect().width),
+            own: Math.round(svg.viewBox.baseVal.width),
+          })),
+        );
+        seen += grown.length;
+        for (const d of grown) assert.ok(d.drawn <= d.own + 1, `${file} at ${width}: ${d.id} is ${d.drawn} px wide, drawn at ${d.own}`);
+      }
+      await page.close();
+    }
+    assert.ok(seen > 0, "no page with a diagram was checked");
+  } finally {
+    await browser.close();
+  }
+});
+
+// A wide diagram once shrank to a third of its size on a phone, its words too small to read
+// (2026-12-22, the five steps on the permission emails page). A diagram keeps at least six
+// tenths of its size, up to the widest a diagram is ever drawn, and slides inside its own box.
+test("no diagram shrinks on a phone until its words cannot be read", async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    let wide = 0;
+    for (const file of built) {
+      await page.goto(pathToFileURL(join(DESIGN, file)).href);
+      const drawn = await page.evaluate(() =>
+        [...globalThis.document.querySelectorAll(".diagram svg")].map((svg) => ({
+          id: svg.id,
+          drawn: Math.round(svg.getBoundingClientRect().width),
+          own: Math.round(svg.viewBox.baseVal.width),
+          slides: ["auto", "scroll"].includes(globalThis.getComputedStyle(svg.closest("figure")).overflowX),
+        })),
+      );
+      for (const d of drawn) {
+        const least = Math.min(0.6 * d.own, 560);
+        if (least > 330) wide += 1;
+        assert.ok(d.drawn >= least - 2, `${file}: ${d.id} is ${d.drawn} px wide, drawn at ${d.own}`);
+        assert.ok(d.slides, `${file}: ${d.id} sits in a box that cannot slide`);
+      }
+    }
+    assert.ok(wide > 0, "no diagram wider than a phone's column was checked");
+  } finally {
+    await browser.close();
+  }
+});

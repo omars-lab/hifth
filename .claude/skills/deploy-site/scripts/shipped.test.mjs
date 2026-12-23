@@ -16,7 +16,7 @@ import { auditShipped, inlineScriptHashes, isText } from "./shipped.mjs";
 import * as shipped from "./shipped.mjs";
 import { APP_LINKS_FILE, appSiteAssociation } from "./app-links.mjs";
 import { APP_STATUS_FILE } from "./app-status.mjs";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -27,6 +27,34 @@ const HEAD = "0123456789abcdef0123456789abcdef01234567";
 const MADE_UP_TEAM = "Q9Z8Y7X6W5";
 
 /** The smallest folder that is a whole release: the front page and the app under /read/. */
+/**
+ * A small header file for the made-up folder: every picture, style, script and font that keeps
+ * its address is told "ask each time", and only the build's own script and style never change.
+ */
+const CLEAN_HEADERS = `/shots/*
+  Cache-Control: no-cache
+
+/styles.css
+  Cache-Control: no-cache
+
+/notify.js
+  Cache-Control: no-cache
+
+/fonts/*
+  Cache-Control: no-cache
+
+/read/*
+  Cache-Control: no-cache
+
+/read/assets/:file.css
+  ! Cache-Control
+  Cache-Control: immutable
+
+/read/assets/:file.js
+  ! Cache-Control
+  Cache-Control: immutable
+`;
+
 function cleanFolder() {
   return [
     { path: "index.html", text: '<div class="cf-turnstile" data-sitekey="0x4AAAAAAAreal-key"></div>' },
@@ -43,7 +71,7 @@ function cleanFolder() {
     { path: "ar/sources.html", text: "<p>sources</p>" },
     { path: "support.html", text: "<p>support</p>" },
     { path: "ar/support.html", text: "<p>support</p>" },
-    { path: "_headers", text: "/read/assets/:file.js\n  Cache-Control: immutable\n" },
+    { path: "_headers", text: CLEAN_HEADERS },
     { path: "read/index.html", text: '<script type="module" src="./assets/index-abc.js"></script>' },
     { path: "read/sw.js", text: "self.addEventListener('fetch', () => {})" },
     { path: "read/workbox-4e9e9954.js", text: "/* workbox */" },
@@ -240,7 +268,7 @@ test("a header that cuts the link between the old tab and the new one is refused
  */
 const withAppScript = (headers, script = "window.lang='en'") =>
   cleanFolder().map((f) => {
-    if (f.path === "_headers") return { ...f, text: headers };
+    if (f.path === "_headers") return { ...f, text: `${CLEAN_HEADERS}\n${headers}` };
     if (f.path === "read/index.html") return { ...f, text: `<script>${script}</script>${f.text}` };
     return f;
   });
@@ -439,7 +467,7 @@ test("the release reads a header file the way Cloudflare's own server answered i
 test("a release that tells browsers a data file never changes is refused, once, with a count", () => {
   const files = [
     ...cleanFolder().filter((f) => f.path !== "_headers"),
-    { path: "_headers", text: "/read/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/read/icons/*\n  Cache-Control: public, max-age=31536000, immutable\n" },
+    { path: "_headers", text: `${CLEAN_HEADERS}\n/read/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/read/icons/*\n  Cache-Control: public, max-age=31536000, immutable\n` },
     { path: "read/assets/adj/hafs-kfqc/2.json", text: '{"made":"up"}' },
   ];
   const problems = refusals(files);
@@ -478,3 +506,47 @@ for (const [name, file, root] of [
     }
   });
 }
+
+// hifth.app's own cache (Cloudflare, in front of the upload) keeps some kinds of file by
+// default: pictures, styles, scripts, fonts. With no cache line of its own, such a file is kept
+// there for two hours and the browser is told four. After the upload of 2026-12-22 hifth.app
+// went on serving 18 of 20 old front-page pictures; the header file had no line for them.
+test("a release with a picture or a style that has no cache line of its own is refused, once, with a count", () => {
+  // The made-up folder's own header file, with the lines for the pictures and the style taken out.
+  const without = CLEAN_HEADERS.replace("/shots/*\n  Cache-Control: no-cache\n\n", "").replace("/styles.css\n  Cache-Control: no-cache\n\n", "");
+  assert.notEqual(without, CLEAN_HEADERS);
+  const files = cleanFolder().map((f) => (f.path === "_headers" ? { ...f, text: without } : f));
+  const problems = refusals(files);
+  assert.deepEqual(paths(problems), ["_headers"]);
+  assert.match(problems[0].why, /2 file\(s\)/);
+  assert.match(problems[0].why, /shots\/feature-notes\.jpg/);
+  assert.match(problems[0].why, /styles\.css/);
+  assert.match(problems[0].why, /two hours/);
+});
+
+test("a file refused for another reason is not counted again as having no cache line", () => {
+  // The server's own code never goes up. It also has no cache line, and that is not the news.
+  const got = refusals([...cleanFolder(), { path: "functions/api/notify.js", text: "export {}" }]);
+  assert.ok(paths(got).includes("functions/api/notify.js"), JSON.stringify(got));
+  assert.ok(!paths(got).includes("_headers"), JSON.stringify(got));
+});
+
+test("a kind of file the site's cache does not keep needs no cache line", () => {
+  const files = [...cleanFolder(), { path: "data/list.json", text: "{}" }, { path: "notes.txt", text: "plain" }, { path: "extra.html", text: "<p>x</p>" }];
+  assert.deepEqual(paths(refusals(files)).filter((p) => p === "_headers"), []);
+});
+
+test("hifth.app's header file gives every picture, style, script and font of the front page a cache line", () => {
+  const text = readFileSync(join(REPO_ROOT, "apps/landing/_headers"), "utf8");
+  const landing = join(REPO_ROOT, "apps/landing");
+  const front = [
+    "styles.css",
+    "notify.js",
+    ...readdirSync(join(landing, "shots")).map((f) => `shots/${f}`),
+    ...readdirSync(join(landing, "fonts")).filter((f) => f.endsWith(".woff2")).map((f) => `fonts/${f}`),
+  ];
+  assert.ok(front.length > 20, "the front page's files were not found");
+  for (const path of front) {
+    assert.match(shipped.cacheControlFor(text, `/${path}`) ?? "", /\bno-cache\b/, `${path} has no "ask each time" line`);
+  }
+});

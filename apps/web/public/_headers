@@ -46,5 +46,13 @@
 /manifest.webmanifest
   Cache-Control: no-cache
 
+# The tab picture and the offline worker's helper file: asked each time (see hifth.app's copy
+# of these rules, apps/landing/_headers, for why).
+/favicon.svg
+  Cache-Control: no-cache
+
+/workbox-*
+  Cache-Control: no-cache
+
 /index.html
   Cache-Control: no-cache

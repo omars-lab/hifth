@@ -67,6 +67,25 @@
 /app-status.json
   Cache-Control: no-cache
 
+# The front page's own pictures, style, script and font keep their address when they change,
+# and they are kinds of file hifth.app's own cache keeps by default. With no line here it went
+# on serving 18 of 20 old pictures in the minutes after the upload of 2026-12-22, and can for up
+# to two hours by Cloudflare's own figure
+# (site-cache-holds-files-after-upload). "Ask each time" makes it check with the upload, as it
+# already did that day for the offline worker's file. The release refuses such a file with no
+# line of its own.
+/shots/*
+  Cache-Control: no-cache
+
+/styles.css
+  Cache-Control: no-cache
+
+/notify.js
+  Cache-Control: no-cache
+
+/fonts/*
+  Cache-Control: no-cache
+
 # What a browser may keep without asking again. The build's own scripts and styles get a new
 # name each build, so one may be kept for a year. Every other file under assets keeps its
 # address when its content changes (the look-alike links, the letter lines, the marks, the
@@ -100,6 +119,15 @@
   Cache-Control: no-cache
 
 /read/manifest.webmanifest
+  Cache-Control: no-cache
+
+# The app's tab picture keeps its address. The offline worker's helper file has a fingerprint
+# in its name, but it sits outside the build's assets folder and only the worker asks for it.
+# Both are kinds of file hifth.app's own cache keeps by default, so each is asked each time.
+/read/favicon.svg
+  Cache-Control: no-cache
+
+/read/workbox-*
   Cache-Control: no-cache
 
 # The app (hifth-app-csp-for-the-app). Scripts come from this site only, plus the one script
