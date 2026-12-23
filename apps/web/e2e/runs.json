@@ -325,6 +325,9 @@
       "android",
       "iphone"
     ],
+    "share-link-private.spec.ts": [
+      "desktop"
+    ],
     "share-menu-fresh.spec.ts": [
       "android",
       "desktop",
