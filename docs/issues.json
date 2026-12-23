@@ -9498,13 +9498,13 @@
         "file": "docs/design/pitch-walk.md",
         "item": "⑦"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "risk",
       "owner": "agent",
       "pitch": true,
       "useCase": "read-the-commentary-beside-my-verse",
-      "next": "In each of the three tests, record until the motion is over (as the glide test does since 2026-12-22) and first check that the recording saw the note move. Prove each can fail, then run each 80 times with 16 browsers at once and every core busy.",
-      "note": "Found 2026-12-22 while fixing pitch-note-close-glide-test-flaky. Three pitch tests beside it (closing the note slides it away so the desk never shows; on a laptop the note in the corner goes at once; a look-alike list rises over the note sliding away) start recording before they press Close and stop after a set number of frames (45, 20 and 30). On a busy laptop the press can land late, the recording can end before the note has moved, and a test that asks whether anything bad showed in those frames then passes with nothing watched. Not seen happening: none of the three has needed a second try in the 213 full checks on record since 2026-11-19, but a pass with nothing watched would not show there, and they were not in the load runs. Serves the pitch: these tests hold the note's leaving, which a scholar sees at every verse."
+      "note": "Found 2026-12-22 while fixing pitch-note-close-glide-test-flaky. Three pitch tests beside it (closing the note slides it away so the desk never shows; on a laptop the note in the corner goes at once; a look-alike list rises over the note sliding away) start recording before they press Close and stop after a set number of frames (45, 20 and 30). On a busy laptop the press can land late, the recording can end before the note has moved, and a test that asks whether anything bad showed in those frames then passes with nothing watched. Not seen happening: none of the three has needed a second try in the 213 full checks on record since 2026-11-19, but a pass with nothing watched would not show there, and they were not in the load runs. Serves the pitch: these tests hold the note's leaving, which a scholar sees at every verse. Fixed 2026-12-22: each of the three records until the note's leaving is over, and the two that ask whether anything bad showed first check that the recording watched the note. Run with no second tries: 30 of 30 alone, 240 of 240 with 16 browsers at once and every core busy, 30 of 30 in Safari's engine, and the laptop test 10 of 10 in Firefox. Each fails with the app broken on purpose (the copy leaving three times faster than the page; the corner card leaving with a copy; the copy standing over the list), and the first fails when its recording is stopped after 5 frames: on a quiet laptop only 2 of those frames watched the note leaving.",
+      "closedBy": "apps/web/e2e/pitch.spec.ts"
     },
     {
       "id": "written-notes-have-no-hub-page",

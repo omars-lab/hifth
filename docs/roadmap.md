@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-22. Running the command again writes over it.*
 
-259 open tasks: 19 now, 173 next, 67 later. 103 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
+258 open tasks: 18 now, 173 next, 67 later. 102 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
 
-156 of 259 open tasks name nobody they are for.
+156 of 258 open tasks name nobody they are for.
 
 ## Now
 
@@ -28,7 +28,6 @@ When a verse puzzles me, show me what a commentary I trust says about it, right 
 - **pitch-first-passage-ready**: The next most important thing for the pitch (2026-11-09): none of the six chosen passages is demo-ready yet.
 - **pitch-commentary-differs-from-print**: Found walking the desktop pitch: 125 notes repeated a passage where the capture took a paragraph twice across a page break; joined in…
 - **iphone-walk-pitch**: Walk the pitch build in the iPhone simulator app, upright and on its side, as a reader would; every fault found gets a test and a walk-checklist line.
-- **pitch-frame-count-tests-can-miss-the-motion**: Found 2026-12-22 while fixing pitch-note-close-glide-test-flaky.
 
 ### sign-in-so-my-marks-follow-me
 
