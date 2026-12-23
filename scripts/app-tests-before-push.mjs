@@ -14,9 +14,14 @@
  * A third run (since 2026-12-23) presses Share and Save in the iPad app in the
  * simulator and finds Apple's own share and save windows, about 40 seconds.
  * The unit tests cannot reach those: they need the running app and a press
- * (the-apps.md, item 12). It needs the public web build inside the app
- * (native/WebBundle); with none, or with the pitch build there, it stops and
- * names the make target that makes it.
+ * (the-apps.md, item 12). The buttons it presses are the page's own, so
+ * this script first puts this branch's public web build in the app (make
+ * app-web FLAVOUR=public NO_TAJWEED=1, about eight seconds): an older copy
+ * would press yesterday's page, and the pitch build shows no Share when a
+ * verse opens. After a push that ran, native/WebBundle holds the public
+ * build; make app-web puts the pitch build back. Run by hand, make
+ * app-press-test builds nothing: with no copy, or the pitch build, it stops
+ * and names the command.
  *
  *   - Nothing changed there: say it was skipped, and pass.
  *   - Changed, and Xcode's tools are here: run the tests, and read the result
@@ -53,7 +58,7 @@ const FIX = {
 export const RUNS = [
   { target: "app-unit-test", where: "the Mac" },
   { target: "app-unit-test-ipad", where: "the iPad simulator" },
-  { target: "app-press-test", where: "the iPad simulator, pressing Share and Save", pressed: true },
+  { target: "app-press-test", where: "the iPad simulator, pressing Share and Save", pressed: true, first: ["app-web", "FLAVOUR=public", "NO_TAJWEED=1"] },
 ];
 
 /** The files that count in a list of changed paths, one per line. */
@@ -148,6 +153,12 @@ export function readPressed(text, status) {
 export function runAll(runs, runOne) {
   const counts = [];
   for (const run of runs) {
+    if (run.first) {
+      const made = runOne({ target: run.first[0], args: run.first.slice(1) });
+      if (made.status !== 0) {
+        return { ok: false, say: `ev=app_tests_failed where="${run.where}" msg="make ${run.first.join(" ")} ended with status ${made.status}, so this branch's public web build is not in the app and nothing was pressed"`, out: made.out };
+      }
+    }
     const { out, status } = runOne(run);
     const result = run.pressed ? readPressed(out, status) : readResult(out, status);
     if (!result.ok) {
@@ -183,7 +194,7 @@ function main() {
   if (d.action === "skip") return 0;
   const root = fileURLToPath(new URL("..", import.meta.url));
   const result = runAll(RUNS, (each) => {
-    const run = spawnSync("make", ["-s", each.target], { cwd: root, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
+    const run = spawnSync("make", ["-s", each.target, ...(each.args ?? [])], { cwd: root, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
     return { out: `${run.stdout ?? ""}${run.stderr ?? ""}`, status: run.status ?? 1 };
   });
   if (result.ok) {

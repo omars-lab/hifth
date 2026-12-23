@@ -409,12 +409,13 @@ app-unit-test-ipad: need-ipad-simulator app-generate ## The same unit tests, bui
 # The click-through tests the push runs (scripts/app-tests-before-push.mjs): each
 # presses a button in the running iPad app and finds Apple's own window. They
 # press the store app's buttons, so the app must hold the public web build: the
-# pitch build opens its commentary where the store build shows Share (seen
-# 2026-12-23: "the verse's tools never opened"), and says so here instead.
+# pitch build opens its commentary where the store build shows Share (seen in
+# a picture, 2026-12-23; the test said "the verse's tools never opened"), and
+# says so here instead. The push builds the public copy itself before this.
 PRESS_TESTS := SmokeTests/testShareAVerseOpensApplesShareWindow SmokeTests/testSavingTheBookmarksOpensApplesSaveWindow
 app-press-test: need-ipad-simulator ## Press Share and Save in the iPad app in the simulator and find Apple's share and save windows (about 40 seconds; the push runs it when the app's code changes)
-	@test -e $(WEB_BUNDLE)/index.html || { echo "  ✗ the app has no copy of the web app in $(WEB_BUNDLE), so there is nothing to press: run make app-web FLAVOUR=public, then this again"; exit 1; }
-	@test "$$(cat $(WEB_BUNDLE)/.hifth-web-flavour 2>/dev/null)" = public || { echo "  ✗ the app's copy of the web app is the $$(cat $(WEB_BUNDLE)/.hifth-web-flavour 2>/dev/null || echo unmarked) build, and this run presses the store app's buttons: run make app-web FLAVOUR=public, then this again (make app-web puts the pitch build back afterwards)"; exit 1; }
+	@test -e $(WEB_BUNDLE)/index.html || { echo "  ✗ the app has no copy of the web app in $(WEB_BUNDLE), so there is nothing to press: run make app-web FLAVOUR=public NO_TAJWEED=1, then this again"; exit 1; }
+	@test "$$(cat $(WEB_BUNDLE)/.hifth-web-flavour 2>/dev/null)" = public || { echo "  ✗ the app's copy of the web app is the $$(cat $(WEB_BUNDLE)/.hifth-web-flavour 2>/dev/null || echo unmarked) build, and this run presses the store app's buttons: run make app-web FLAVOUR=public NO_TAJWEED=1, then this again (make app-web puts the pitch build back afterwards)"; exit 1; }
 	@$(MAKE) --no-print-directory app-test ONLY="$(PRESS_TESTS)"
 
 app-test: $(if $(ONLY),app-generate,app-unit-test) ## Unit tests plus the XCUITest smoke on the iPad simulator [ONLY=SmokeTests/testName]

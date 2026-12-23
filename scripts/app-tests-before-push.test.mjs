@@ -97,6 +97,7 @@ test("a group whose passed line the build tool cut in two is still counted", () 
   assert.equal(r.groups, 2);
 });
 
+// A guard, green when written: a failed group already failed the run before the count changed.
 test("a group that started and failed is not counted as passed", () => {
   const r = readResult('Suite "A made-up group" started\nSuite "A made-up group" passed after 0.01 seconds\nSuite "A made-up group that broke" started\nSuite "A made-up group that broke" failed after 0.003 seconds with 1 issue(s)', 0);
   assert.equal(r.ok, false);
@@ -136,13 +137,31 @@ const PRESSED = "    ✓ testMadeUpPressOne (12.001 seconds)\n    ✓ testMadeUp
 test("every run passing is a pass, and the line says how many groups and click-through tests ran", () => {
   const started = [];
   const r = runAll(RUNS, (run) => {
-    started.push(run.target);
+    started.push([run.target, ...(run.args ?? [])].join(" "));
+    if (run.target === "app-web") return { out: "", status: 0 };
     if (run.target === "app-press-test") return { out: PRESSED, status: 0 };
     return { out: run.target === "app-unit-test" ? PASSED : `${PASSED}\nSuite "An iPad-only made-up group" passed after 0.002 seconds`, status: 0 };
   });
   assert.equal(r.ok, true);
-  assert.deepEqual(started, ["app-unit-test", "app-unit-test-ipad", "app-press-test"]);
+  // The pressing run presses the page's own buttons, so it first puts this branch's public
+  // web build in the app: an older copy, or the pitch build, would press something else.
+  assert.deepEqual(started, ["app-unit-test", "app-unit-test-ipad", "app-web FLAVOUR=public NO_TAJWEED=1", "app-press-test"]);
   assert.match(r.say, /2 groups passed on the Mac, 3 in the iPad simulator, 2 click-through tests passed/);
+});
+
+test("a public web build that cannot be made fails the push before anything is pressed", () => {
+  const started = [];
+  const r = runAll(RUNS, (run) => {
+    started.push(run.target);
+    if (run.target === "app-web") return { out: "a made-up build error", status: 2 };
+    if (run.target === "app-press-test") return { out: PRESSED, status: 0 };
+    return { out: PASSED, status: 0 };
+  });
+  assert.equal(r.ok, false);
+  assert.match(r.say, /public web build/);
+  assert.match(r.say, /status 2/);
+  assert.equal(started.includes("app-press-test"), false);
+  assert.equal(r.out, "a made-up build error");
 });
 
 test("a click-through run that passed is read as passed, with its count of tests", () => {
