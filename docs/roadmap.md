@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-22. Running the command again writes over it.*
 
-258 open tasks: 18 now, 174 next, 66 later. 101 name a use case, 14 name only a part of the product, 143 are tied to nothing yet.
+259 open tasks: 18 now, 174 next, 67 later. 101 name a use case, 14 name only a part of the product, 144 are tied to nothing yet.
 
-157 of 258 open tasks name nobody they are for.
+158 of 259 open tasks name nobody they are for.
 
 ## Now
 
@@ -76,7 +76,7 @@ Send this exact view to someone else, and have them see what I see.
 
 Typing hifth.app shows what Hifth is for, opens the app, and lets a reader leave an email to hear when the Mac app ships.
 
-- **site-cache-holds-files-after-upload**: Seen 2026-12-22, in the minutes after that day's upload (18:43 UTC).
+- **site-cache-holds-files-after-upload**: Seen 2026-12-22, in the minutes after that day's upload (18:43 UTC): hifth.app's plain address served 2 of the 20 front-page pictures as released and 18 old…
 
 ### Tied to nothing yet (3)
 
@@ -469,7 +469,7 @@ Typing hifth.app shows what Hifth is for, opens the app, and lets a reader leave
 - **retire-old-app-address**: Stop serving the app at the old address once readers have carried their marks across; until then the old address offers the carry.
 - **hifth-paid-features**: Hifth will have paid features too (owner, 2026-11-12, a comment on the front page).
 
-### Tied to nothing yet (57)
+### Tied to nothing yet (58)
 
 - **does-the-fold-read-at-all**: A design judgement with no evidence behind it.
 - **turn-cost-gated-on-the-perf-verdict**: Names no goal (read 2026-12-22 by three questions: would it stop an upload or a review, would a scholar meet it on the walk of the demo, does the front page's…
@@ -528,3 +528,4 @@ Typing hifth.app shows what Hifth is for, opens the app, and lets a reader leave
 - **launch-site-undo**: A put-back command in the site-publishing skill, tested by publishing, putting back and checking the live commit.
 - **launch-account-deletion**: Apple requires deletion inside the app for any app with accounts, and it must also cancel the Apple sign-in.
 - **shaykh-review-hosting**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
+- **email-outbox-icloud**: The owner asked on 2026-12-22 for one table that shows each email we need to send and whether it was sent, reached from an Outbox link, with the Yahoo mail…

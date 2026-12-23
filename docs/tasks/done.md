@@ -2229,3 +2229,5 @@ earlier block; match by title. #209, #210 and #214–#250 have their own entries
 - #211 — Look-alike rows ⑯: share card on the iPad mini on its side
 - #212 — Walk Listen, Play to (light and ring), iPad dark mode and Mac Play to in the apps
 - #213 — Floating cards keep the home-bar room under their last row on an iPad
+- **2026-12-23, a real mail address is refused before a commit:** the owner asked that sensitive email content is never checked in. The secret scan now refuses a mail address that is not ours and not a made-up example, in any staged file; the list of allowed ones says where each came from. Nine tests (two seen failing first, seven guards). The tree and all 2,599 commits pass it.
+- **2026-12-23, hifth.app's cache looked at again, and its setting read:** 8 hours 45 minutes after the upload all 20 pictures were the released ones. A new read-only look (`make hifth-app-site ARGS=--cache`) reads the domain's browser time and counts its rules: browsers are told to keep a cached file at least four hours. Five tests (four seen failing first, one guard). The row stays open on the owner's pick.

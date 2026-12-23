@@ -22,10 +22,11 @@ go live with that upload (see `app-store-launch.md`, "Blockers, Open", item 5).
 Yes, and it is nearly done. hifth.app is live from this laptop's uploads, the email form keeps
 addresses (1 on the list, 0 still to confirm), and the daily clean-up has run every morning
 through 2026-12-21. Four of the five "done looks like" lines hold on the live site. The fifth,
-a sign-up that leaves again, waits on the owner's three test sign-ups. One row is free for
-Claude since 2026-12-22, found while checking that day's upload: old files served for
-some hours after an upload (item 14 under "What comes next"). The other, a kept juz that
-never got a corrected data file, was run and fixed in the code that day (item 15).
+a sign-up that leaves again, waits on the owner's three test sign-ups. Two rows were found
+while checking the upload of 2026-12-22. Old files served for some hours after an upload
+(item 14 under "What comes next") was looked at again on 2026-12-23 and now waits on the
+owner's pick. The other, a kept juz that never got a corrected data file, was run and fixed in
+the code on 2026-12-22 (item 15).
 
 ### Where the work stands, for the next session (2026-12-21)
 
@@ -234,8 +235,10 @@ never got a corrected data file, was run and fixed in the code that day (item 15
 13. **Upload hifth.app again** (the owner's yes, waiting-list row T11): it carries the fix
    for data files a returning reader's browser kept (`data-files-told-never-change`) and
    the one that brings a kept juz up to date (`pinned-juz-keeps-old-data-files`).
-14. **Old files for some hours after an upload** (`site-cache-holds-files-after-upload`,
-   ours): read the site's cache settings, then ask the owner which of two fixes.
+14. **Old files for some hours after an upload** (`site-cache-holds-files-after-upload`):
+   looked at again 2026-12-23 and the domain's setting read (browsers are told to keep a
+   cached file at least four hours). Waits on the owner's pick: clear the cache after each
+   upload, and let the browser time follow the site's own headers (waiting-list row D24).
 15. ~~**A kept juz and corrected data** (`pinned-juz-keeps-old-data-files`)~~ Run and fixed
    in the code 2026-12-22: a kept juz is brought up to date once per version of the app.
    Readers get it with the upload in item 13.

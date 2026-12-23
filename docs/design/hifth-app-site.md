@@ -536,8 +536,9 @@ Backlog row `data-files-told-never-change`.
 
 ### ㉕ After an upload, how long does hifth.app go on serving the old files? · **open**
 
-For some hours, for some kinds of file (seen 2026-12-22, in the minutes after the upload of
-18:43 UTC). The release's own look passed throughout: it checks the pages and the commit.
+For some hours, for pictures; for up to a week, for a file the upload dropped. First seen
+2026-12-22, in the minutes after the upload of 18:43 UTC. The release's own look passed
+throughout: it checks the pages and the commit.
 
 | What | The upload's own address | hifth.app, minutes later |
 |---|---|---|
@@ -547,22 +548,50 @@ For some hours, for some kinds of file (seen 2026-12-22, in the minutes after th
 | A root file the upload no longer holds | not found | the one address the look had asked for before the upload still answered with the old file; four nobody had asked for said not found. Why was not checked |
 | The 2,044 data files | the code's | all the same as the upload |
 
-So a visitor can see old pictures for a while after an upload, and a returning reader can get
-the app's update late. It was not looked at again after the four hours.
+So a visitor can see old pictures for a while after an upload.
 
-What would answer it:
+**The second look, 2026-12-23 at 03:28 UTC, 8 hours 45 minutes after the upload.** Three places
+can hold a file, and each answered differently:
 
-- **Look again** after 22:45 UTC on 2026-12-22, four hours after the upload: the pictures,
-  the worker's file, the one root address.
-- **Find where "four hours" comes from**, by reading hifth.app's cache settings at Cloudflare
-  (read only), the browser-cache time first.
-- **Then one of two**, both a change to the live site and so the owner's yes: a setting that
-  makes the site's cache follow the header file, or the release clearing the cache after an
-  upload.
-- **Teach the look after an upload** to compare one picture with the folder it uploaded.
+```mermaid
+flowchart LR
+  U["The upload<br/>(Cloudflare Pages)"] --> D["hifth.app's own cache<br/>(the domain, at Cloudflare)"] --> B["A visitor's browser"]
+  U -. "keeps a file it has served<br/>up to one week, per data centre" .-> U
+  D -. "held 18 old pictures for some hours:<br/>why is not explained" .-> D
+  D -. "tells the browser: keep a cached file<br/>at least 4 hours" .-> B
+```
 
-Not done: clearing the site's cache. The owner's yes of 2026-12-22 was for one upload. Backlog
-row `site-cache-holds-files-after-upload`.
+| What | Seen at the second look | How well it is explained |
+|---|---|---|
+| The 20 front-page pictures | all 20 are the released ones. When they changed over was not seen | **Not explained.** A picture is a kind of file the domain's cache holds; the domain has no page rule; its cache rules could not be read (the saved key was refused) |
+| "Keep four hours" on a picture and on the worker's file | still sent | **Read from the live setting** with the new read-only look (`make hifth-app-site ARGS=--cache`): the domain tells browsers to keep a cached file at least 4 hours, even when the site's own header says less. Cloudflare's page on the browser time says it rewrites a shorter time up to this setting |
+| The offline worker's file | the new file, marked "keep four hours" | **This delays no update.** Browsers ask for a worker's own file past their cache unless the page asks otherwise (MDN, `updateViaCache`), and the app does not ask otherwise. This part of the risk is lowered |
+| The old root file | still answers at its old address. The host says it has held that copy 20 hours 40 minutes, so since about 06:49 UTC on 22 December: before the upload, and before this project's own first ask (18:14 UTC). Asked with a made-up query, the same address says not found | **Explained by Cloudflare's "Serving Pages" page:** a file is kept per data centre for up to one week, and after a new upload it "could exist in that data center up to one week". Expect it gone after 2026-12-29 |
+| A data file the upload still holds, with changed words | not checked. 373 letter files changed in this upload and all 2,044 data files matched minutes after it, but nothing shows any of them had been asked for before the upload | **Not checked.** It matters: a kept juz is brought up to date once per version (question ㉖), so an old data file served just after an upload would stay in that juz until the next version |
+
+What is left:
+
+- **The owner's pick** (the waiting list): clear hifth.app's cache at Cloudflare after each
+  upload, and set the domain's browser time to follow the site's own headers. Both change the
+  live site, and both can be undone. Cloudflare's own page names clearing the cache as the cure
+  for an old file after an upload.
+- **At the next upload**, ask for one data file that the upload changes just before it, and
+  compare just after. That settles the "not checked" row.
+- **After 2026-12-29**, ask the old root address once more.
+- **Teach the look after an upload** to compare one picture with the folder it uploaded. This
+  waits on the pick above: without the clearing step it would fail after every upload that
+  changes a picture.
+
+Not done: clearing the site's cache, or changing the setting. Neither had the owner's yes.
+Backlog row `site-cache-holds-files-after-upload`.
+
+Sources, both read 2026-12-23:
+[Serving Pages](https://developers.cloudflare.com/pages/platform/serving-pages/) ("Asset
+retention") and
+[Set Browser Cache TTL](https://developers.cloudflare.com/cache/how-to/edge-browser-cache-ttl/set-browser-ttl/)
+at Cloudflare;
+[updateViaCache](https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerRegistration/updateViaCache)
+at MDN (seen as a search summary, the page itself was not opened).
 
 ### ㉖ Does a juz kept for offline use ever get a corrected data file? · **fixed**
 

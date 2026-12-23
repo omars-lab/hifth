@@ -9430,8 +9430,8 @@
       "owner": "agent",
       "site": true,
       "feature": "hifth-app-site",
-      "next": "Look again at the pictures, the offline worker's file and the one root address after 22:45 UTC on 2026-12-22, four hours after the upload. Read hifth.app's cache settings at Cloudflare (read only), the browser-cache time first, to find where \"four hours\" comes from, and whether the host keeps a file from the upload before when it was asked for lately. Then put the answer in front of the owner: a live setting, or the release clearing the cache after an upload; both change the live site. Teach the look after an upload to compare one picture with the folder.",
-      "note": "Seen 2026-12-22, in the minutes after that day's upload (18:43 UTC). The upload's own address served all 20 front-page pictures as the code has them; hifth.app's plain address served 2 of 20, the other 18 being the old ones, and told browsers to keep a picture four hours. The offline worker's file, which the site's header file marks \"ask each time\", was sent by hifth.app as \"keep four hours\" (the new file was served). The kind of file seems to decide: the apps' launch file, a JSON file marked the same way, arrived as marked. One root file the upload no longer holds still answered at its old address on hifth.app: it is the one address the look had asked for before the upload, and four root addresses nobody had asked for answered \"not found\"; why was not checked. All 2,044 data files on hifth.app matched the upload. The release's own look passed throughout: it checks the pages and the commit, not the pictures. So for some hours after an upload a visitor can see old pictures, and a returning reader can get the app's update late. Not done: clearing the site's cache, which the owner's yes of that day did not cover. Not looked at again after the four hours."
+      "next": "The owner's pick is on the waiting list: clear hifth.app's cache at Cloudflare after each upload, and set the domain's browser time to follow the site's own headers. At the next upload, ask for one data file the upload changes just before it and compare just after. After 2026-12-29, ask the old root address once more. Once the clearing step exists, teach the look after an upload to compare one picture with the folder it uploaded.",
+      "note": "Seen 2026-12-22, in the minutes after that day's upload (18:43 UTC): hifth.app's plain address served 2 of the 20 front-page pictures as released and 18 old ones, and one root file the upload had dropped still answered at its old address. The release's own look passed: it checks the pages and the commit, not the pictures. Looked at again 2026-12-23 at 03:28 UTC, 8 hours 45 minutes after the upload. (1) All 20 pictures are the released ones; when they changed over was not seen, and why 18 were old is not explained (the domain has no page rule; its cache rules could not be read, the saved key was refused). (2) The \"keep four hours\" on a picture and on the offline worker's file is the domain's own setting, read live with the new read-only look (make hifth-app-site ARGS=--cache): Cloudflare tells browsers to keep a cached file at least 4 hours even when the site's header says less. (3) For the worker's file this delays no update: browsers ask for a worker's own file past their cache unless the page asks otherwise, and the app does not. That part of the risk is lowered. (4) The old root file still answers; the host says it has held that copy since about 06:49 UTC on 22 December, before the upload and before this project's first ask. Cloudflare's \"Serving Pages\" page says a served file is kept per data centre for up to one week after a new upload, so expect it gone after 2026-12-29. (5) Not checked: whether a data file the upload still holds, with changed words, can be held the same way. The kept-juz fix leans on it: a juz is brought up to date once per version, so an old data file served just after an upload would stay in that juz until the next version. Not done: clearing the cache or changing the setting; neither had the owner's yes."
     },
     {
       "id": "pinned-juz-keeps-old-data-files",
@@ -9477,6 +9477,22 @@
       "note": "The owner asked on 2026-12-22 why the drafts opened in a code editor and were not on the design site. A Markdown note is on the site only once someone builds its page; 57 of the 100 notes under the design folder had none (counted from the files that day; 54 after the three below), and the waiting list pointed at the notes themselves. Done that day: pages for the three drafts the owner is asked to act on (the permission emails, the privacy wording once a reader can sign in, the store listing), and the waiting list's rows point at them. Names no goal: the notes the owner must act on are covered, and the rest is tidying.",
       "blockedBy": null,
       "closedBy": null
+    },
+    {
+      "id": "email-outbox-icloud",
+      "source": {
+        "file": "docs/design/store-permission-emails.md",
+        "item": "①"
+      },
+      "status": "blocked",
+      "next": "Once the owner has picked and the mail helper can hold several jobs: write hifth's four emails as one job file kept on this Mac only, joined from the drafts in the repo and an addresses file that never enters git.",
+      "severity": "question",
+      "owner": "agent",
+      "blockedBy": [
+        "the owner's pick of how to send from iCloud Mail (the mail helper's session is asking it)"
+      ],
+      "launch": true,
+      "note": "The owner asked on 2026-12-22 for one table that shows each email we need to send and whether it was sent, reached from an Outbox link, with the Yahoo mail helper extended to iCloud Mail and page comments on the helper's local pages. The helper is a private tool on this Mac owned by another session, which answered the same day: it grows the helper (several jobs and the Outbox page first), and waits on one pick that is the owner's, because a script inside iCloud Mail's page may break Apple's terms for that service. Hifth brings four emails, drafted and not sent (waiting-list rows T5 and T7): 1,130 to 2,235 characters each, no copy line, no attachment, and no recipient's address found yet. The owner presses Send; the table only records what it saw. Addresses, filled-in emails, send state and replies stay on this Mac; since 2026-12-23 the check before each commit refuses a real mail address in a file."
     }
   ]
 }
