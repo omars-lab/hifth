@@ -69,7 +69,8 @@
 
 # The front page's own pictures, style, script and font keep their address when they change,
 # and they are kinds of file hifth.app's own cache keeps by default. With no line here it went
-# on serving 18 of 20 old pictures for some hours after the upload of 2026-12-22
+# on serving 18 of 20 old pictures in the minutes after the upload of 2026-12-22, and can for up
+# to two hours by Cloudflare's own figure
 # (site-cache-holds-files-after-upload). "Ask each time" makes it check with the upload, as it
 # already did that day for the offline worker's file. The release refuses such a file with no
 # line of its own.

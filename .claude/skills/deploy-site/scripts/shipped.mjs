@@ -303,10 +303,12 @@ export function auditShipped(files, opts = {}) {
  */
 const BUILD_FILE = /^read\/assets\/[^/]+\.(js|css)$/;
 /**
- * The endings Cloudflare's cache keeps without being asked (its "Default cache behavior" page,
- * read 2026-12-22), less the kinds a site like this never ships. HTML and JSON are not on it.
+ * The endings Cloudflare's cache keeps without being asked: the whole list on its "Default
+ * cache behavior" page, read 2026-12-22. HTML and JSON are not on it. It also keeps a site's
+ * robots.txt, by name.
  */
-const HELD_BY_DEFAULT = /\.(?:avif|bmp|css|eot|gif|ico|jpe?g|js|mp3|mp4|ogg|otf|pdf|png|svgz?|ttf|webm|webp|woff2?)$/i;
+const HELD_BY_DEFAULT =
+  /(?:^robots\.txt|\.(?:7z|apk|avi|avif|bin|bmp|bz2|class|css|csv|dmg|doc|docx|ejs|eot|eps|exe|flac|gif|gz|ico|iso|jar|jpe?g|js|midi?|mkv|mp3|mp4|ogg|otf|pdf|pict|pls|png|pptx?|ps|rar|svgz?|swf|tar|tiff?|ttf|webm|webp|woff2?|xlsx?|zip|zst))$/i;
 /** A cache line that says anything beyond "do not rewrite this file". */
 const CACHE_LINE = /\b(?:no-cache|no-store|private|immutable|must-revalidate|(?:s-)?max-age=\d+)\b/i;
 

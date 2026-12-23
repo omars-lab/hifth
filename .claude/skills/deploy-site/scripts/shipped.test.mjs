@@ -524,6 +524,13 @@ test("a release with a picture or a style that has no cache line of its own is r
   assert.match(problems[0].why, /two hours/);
 });
 
+test("a file refused for another reason is not counted again as having no cache line", () => {
+  // The server's own code never goes up. It also has no cache line, and that is not the news.
+  const got = refusals([...cleanFolder(), { path: "functions/api/notify.js", text: "export {}" }]);
+  assert.ok(paths(got).includes("functions/api/notify.js"), JSON.stringify(got));
+  assert.ok(!paths(got).includes("_headers"), JSON.stringify(got));
+});
+
 test("a kind of file the site's cache does not keep needs no cache line", () => {
   const files = [...cleanFolder(), { path: "data/list.json", text: "{}" }, { path: "notes.txt", text: "plain" }, { path: "extra.html", text: "<p>x</p>" }];
   assert.deepEqual(paths(refusals(files)).filter((p) => p === "_headers"), []);

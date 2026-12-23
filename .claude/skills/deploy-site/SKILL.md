@@ -92,8 +92,8 @@ for every development address (`live.mjs`, `DEV_PATHS`). Each must answer with a
 the same page as an address that cannot exist, never with content. It also asks for the page
 index, and fails when browsers are told that file never changes.
 
-**For some hours after an upload, hifth.app can still serve old files** (seen 2026-12-22: 18 of
-20 old front pictures, sent with "keep four hours", while `verify` passed; backlog row
+**For a while after an upload, hifth.app can still serve old files** (seen 2026-12-22, minutes
+after the upload: 18 of 20 old front pictures, sent with "keep four hours", while `verify` passed; backlog row
 `site-cache-holds-files-after-upload`). To tell an upload that did not take from a cache that
 has not let go, ask the upload's own address for the same file: `wrangler` prints it at the end
 of the upload, as `https://<8 letters>.<project>.pages.dev`. Compare files there with the code
@@ -433,7 +433,11 @@ on `docs/design/hifth-app-site.md`). Three places, and the release's own look se
   cache.
 
 So after an upload that changes a picture, compare one picture on hifth.app with the folder by
-hand, and say what you saw; do not report "live" from the pages and the commit alone.
+hand, and say what you saw; do not report "live" from the pages and the commit alone. When
+no picture changed, the compare cannot fail. Then read one picture's headers instead, two
+hours or more after the upload: the answer's `cf-cache-status` must not be `HIT` (a copy
+handed out without asking the upload). Until the first upload with the header lines is two
+hours old, `HIT` is expected.
 
 To serve the release folder on Cloudflare's local server, run the `wrangler` program itself from
 `apps/landing` (`wrangler pages dev dist --ip 127.0.0.1 --port <n>`). `pnpm exec wrangler` runs
