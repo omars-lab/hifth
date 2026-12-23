@@ -1,0 +1,133 @@
+#!/usr/bin/env node
+/**
+ * Before a push: run the iPad, iPhone and Mac app's own tests (native/HifthTests/,
+ * built for the Mac, about twelve seconds once built) when the branch changes the
+ * app's code. Until 2026-12-22 nothing ran them; a reminder at the end of a
+ * session was all there was (docs/design/the-apps.md, question 4).
+ *
+ *   - Nothing changed there: say it was skipped, and pass.
+ *   - Changed, and Xcode's tools are here: run the tests, and read the result
+ *     from the groups that ran, not only from how the tool ended. A run that
+ *     ends well with no group run has tested nothing, and fails.
+ *   - Changed, and a tool is missing: refuse, naming the tool and the fix.
+ *   - What changed cannot be read: run them. Not knowing is no reason to skip.
+ *
+ * What counts as the app's code: anything under native/, and the one file
+ * outside it that the tests read (the app's link rules).
+ *
+ *   node scripts/app-tests-before-push.mjs            # the push: `make app-tests-before-push`
+ *   node scripts/app-tests-before-push.mjs --always   # by hand, whatever changed
+ *
+ * The full output of a failed run is kept in a file the last line names.
+ * Tested by scripts/app-tests-before-push.test.mjs.
+ */
+import { spawnSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+/** The one file outside native/ that the app's tests read (XCallbackTests.swift, specURL). */
+const LINK_RULES = "docs/design/app-url-scheme.openapi.json";
+
+/** How to get each tool the run needs. */
+const FIX = {
+  xcodebuild: "install Xcode from the App Store, then run: sudo xcode-select -s /Applications/Xcode.app",
+  xcodegen: "run: brew install xcodegen",
+};
+
+/** The files that count in a list of changed paths, one per line. */
+export function appFiles(names) {
+  return names.split("\n").map((n) => n.trim()).filter((n) => n.startsWith("native/") || n === LINK_RULES);
+}
+
+/** Up to three of the counted files by name, then how many more. */
+function named(files) {
+  const shown = files.slice(0, 3).join(", ");
+  return files.length > 3 ? `${shown} and ${files.length - 3} more` : shown;
+}
+
+/**
+ * What to do, given the changed app files (null when they could not be read, or when asked for
+ * by hand), which tools are here, and what asked: "push" (a branch) or "always" (by hand).
+ */
+export function decide({ changed, tools, mode = "push" }) {
+  if (mode !== "always" && changed && changed.length === 0) {
+    return { action: "skip", say: "  app tests skipped: this branch changes nothing under native/" };
+  }
+  const missing = Object.keys(FIX).filter((t) => !tools[t]);
+  if (missing.length === 0) return { action: "run", say: "  app tests: running (built for the Mac)" };
+  const why =
+    mode === "always"
+      ? "you asked for the app's tests"
+      : changed
+        ? `this branch changes ${named(changed)}, which the app's tests cover`
+        : "could not tell what this branch changes";
+  const fixes = missing.map((t) => `${t} is missing: ${FIX[t]}`).join("; ");
+  return { action: "refuse", say: `ev=app_tests_refused msg="${why}, and ${fixes}. Then push again."` };
+}
+
+/**
+ * Read a finished run: the tool's exit status and its output. Passed only when the tool ended
+ * well, no group failed, and at least one group ran.
+ */
+export function readResult(text, status) {
+  // eslint-disable-next-line no-control-regex
+  const plain = text.replace(/\u001b\[[0-9;]*m/g, "");
+  const passed = [...plain.matchAll(/Suite "([^"]+)" passed after/g)].map((m) => m[1]);
+  const failed = [...new Set([...plain.matchAll(/Suite "([^"]+)" failed after/g)].map((m) => m[1]))];
+  if (failed.length) {
+    return { ok: false, say: `ev=app_tests_failed msg="${failed.length} group(s) of the app's tests failed: ${failed.join("; ")}"` };
+  }
+  if (status !== 0) {
+    return { ok: false, say: `ev=app_tests_failed msg="the app's test run ended with status ${status} (a build error, or a test outside any group)"` };
+  }
+  if (passed.length === 0) {
+    return { ok: false, say: 'ev=app_tests_failed msg="the app\'s test run ended well but ran no group, so nothing was tested"' };
+  }
+  return { ok: true, say: `  app tests: ${passed.length} groups passed` };
+}
+
+function changedFiles() {
+  const r = spawnSync("git", ["diff", "--name-only", "origin/main...HEAD", "--", "native/", LINK_RULES], { encoding: "utf8" });
+  return r.status === 0 ? appFiles(r.stdout) : null;
+}
+
+function toolsHere() {
+  const has = (tool, flag) => spawnSync(tool, [flag], { encoding: "utf8" }).status === 0;
+  return { xcodebuild: has("xcodebuild", "-version"), xcodegen: has("xcodegen", "--version") };
+}
+
+function main() {
+  const mode = process.argv.includes("--always") ? "always" : "push";
+  const changed = mode === "always" ? null : changedFiles();
+  // Look for the tools only when the answer matters: most pushes change nothing in the app.
+  const skip = mode !== "always" && changed && changed.length === 0;
+  const d = decide({ changed, tools: skip ? {} : toolsHere(), mode });
+  if (d.action === "refuse") {
+    console.error(d.say);
+    return 1;
+  }
+  console.log(d.say);
+  if (d.action === "skip") return 0;
+  const root = fileURLToPath(new URL("..", import.meta.url));
+  const run = spawnSync("make", ["-s", "app-unit-test"], { cwd: root, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
+  const out = `${run.stdout ?? ""}${run.stderr ?? ""}`;
+  const result = readResult(out, run.status ?? 1);
+  if (result.ok) {
+    console.log(result.say);
+    return 0;
+  }
+  const log = join(tmpdir(), `hifth-app-tests-${process.pid}.log`);
+  writeFileSync(log, out);
+  // The lines that say what broke, without the thousands around them.
+  // eslint-disable-next-line no-control-regex
+  const plain = out.replace(/\u001b\[[0-9;]*m/g, "");
+  const broke = plain.split("\n").filter((l) => /✘|✖|\berror:|recorded an issue|failed after/.test(l)).slice(0, 20);
+  if (broke.length) console.error(broke.join("\n"));
+  console.error(result.say);
+  console.error(`  the whole output: ${log}`);
+  return 1;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) process.exit(main());

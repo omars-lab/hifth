@@ -901,34 +901,64 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
     await settle(pageSvg(page, 7));
     const noteTop = (await sheet(page).boundingBox())!.y;
     // Each frame from the press on: the top and the foot of the leaf the page
-    // is drawn on.
+    // is drawn on, and the frame's own time. It records until told to stop, not
+    // for a set number of frames: on a busy laptop frames come late, and a set
+    // number once ended before the page had landed (2026-12-22).
+    type Step = { top: number; foot: number; at: number };
     await page.evaluate(() => {
-      const w = window as unknown as { __trail: { top: number; foot: number }[] };
+      const w = window as unknown as { __trail: { top: number; foot: number; at: number }[]; __trailOn: boolean };
       w.__trail = [];
+      w.__trailOn = true;
       const leaf = document.querySelector('svg[aria-labelledby="page-label-7"]')!.parentElement!;
-      const step = () => {
+      const step = (at: number) => {
         const b = leaf.getBoundingClientRect();
-        w.__trail.push({ top: b.top, foot: b.bottom });
-        if (w.__trail.length < 60) requestAnimationFrame(step);
+        w.__trail.push({ top: b.top, foot: b.bottom, at });
+        if (w.__trailOn && w.__trail.length < 3_000) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
     });
     await sheet(page).getByRole("button", { name: /^Close/ }).first().click();
     await expect(sheet(page)).toHaveCount(0);
+    // Down, and still for ten frames: the glide is over.
     await expect
-      .poll(() => page.evaluate(() => (window as unknown as { __trail: unknown[] }).__trail.length))
-      .toBe(60);
-    const trail = await page.evaluate(
-      () => (window as unknown as { __trail: { top: number; foot: number }[] }).__trail,
-    );
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const trail = (window as unknown as { __trail: { top: number }[] }).__trail;
+            const last = trail.slice(-10);
+            return last.length === 10 && last[0]!.top > trail[0]!.top + 1 && last.every((s) => Math.abs(s.top - last[0]!.top) < 0.01);
+          }),
+        { message: "the page comes down and stands still", timeout: 15_000 },
+      )
+      .toBe(true);
+    const { trail, glideMs } = await page.evaluate(() => {
+      const w = window as unknown as { __trail: { top: number; foot: number; at: number }[]; __trailOn: boolean };
+      w.__trailOn = false;
+      const raw = getComputedStyle(document.documentElement).getPropertyValue("--dur-hop").trim();
+      return { trail: w.__trail, glideMs: raw.endsWith("ms") ? parseFloat(raw) : parseFloat(raw) * 1000 };
+    }) as { trail: Step[]; glideMs: number };
     const frame = await pageSvg(page, 7).evaluate((svg) => svg.closest("[aria-busy]")!.getBoundingClientRect().bottom);
     const tops = trail.map((t) => t.top);
     const fell = tops.at(-1)! - tops[0]!;
     const steps = tops.slice(1).map((top, i) => top - tops[i]!);
     const path = tops.map(Math.round).filter((top, i, all) => i === 0 || top !== all[i - 1]).join(" ");
-    // A glide of about half a second moves a tenth of the way or so a frame;
-    // a jump moves all of it in one.
-    expect(Math.max(...steps), `the most the page moves in one frame, against ${Math.round(fell)} in all: ${path}`).toBeLessThan(fell * 0.4);
+    // A glide is seen part of the way down; a jump is at the top in one frame
+    // and at the foot in the next. This holds however late the frames come. The
+    // test once counted the most the page moved in one frame, which a busy
+    // laptop fails with a true glide: one late frame carried 58 px of 82.
+    const partWay = trail.filter((t) => t.top > tops[0]! + 1 && t.top < tops.at(-1)! - 1).length;
+    expect(partWay, `frames that show the page part of the way down, of ${Math.round(fell)} px: ${path}`).toBeGreaterThanOrEqual(3);
+    // And it starts slowly, measured against time, not frames: a quarter of the
+    // glide's time after it first moves, the page is under half way. (An eased
+    // glide is under a fifth of the way by then; a jump is all the way.)
+    expect(glideMs, "the glide's own time, from the page").toBeGreaterThan(100);
+    const moved = trail.findIndex((t) => t.top > tops[0]! + 0.5);
+    const from = trail[Math.max(0, moved - 1)]!.at;
+    const early = trail.filter((t) => t.at > from && t.at - from <= glideMs / 4);
+    expect(
+      Math.max(0, ...early.map((t) => t.top - tops[0]!)),
+      `how far the page is ${Math.round(glideMs / 4)} ms after it first moves, of ${Math.round(fell)} px: ${path}`,
+    ).toBeLessThan(fell * 0.5);
     expect(Math.min(...steps), `always down, never back up: ${path}`).toBeGreaterThan(-1);
     expect(tops.at(-1)!, "and ends lower than it began").toBeGreaterThan(tops[0]!);
     expect(Math.min(...trail.map((t) => t.foot)), "the page's foot uncovers no more than the note's strip").toBeGreaterThanOrEqual(noteTop - 1);

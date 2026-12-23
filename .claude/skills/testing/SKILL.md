@@ -28,7 +28,10 @@ hold still, add the claim in the lowest layer above that can hold it.
 ## What runs, and when
 
 **Every layer runs on this laptop before a push** (`make pre-push-checks`): the unit tests, then
-these browser runs, then the pitch suite when the private notes are on the machine.
+these browser runs, then the pitch suite when the private notes are on the machine. Two checks
+run only when the branch changes their folder, and say so when they skip: the database's access
+tests (`supabase/`) and the iPad, iPhone and Mac app's own tests (`native/`, since 2026-12-22;
+`make app-tests-before-push ARGS=--always` runs them whatever changed).
 
 | run | what it is | which files |
 |---|---|---|

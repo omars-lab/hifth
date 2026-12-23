@@ -155,7 +155,7 @@ mus'haf names a link may use, and where a person builds one, is
 | the shell on the Mac | same smoke, on the Mac | XCUITest, opt-in | `make app-test-mac-ui` (permission needed, see below) |
 | the real app's look | a screenshot per route matches its baseline, on the iPad and one on an iPhone | `make app-golden` against `native/shots/baseline/` | `make app-golden`, then `make app-golden-update` after looking |
 | an x-callback request through macOS | the operating system carries a request in and the answer out to another process, on the success and the refusal path | a shell script and a one-request receiver | `make app-callback-check` (opens a browser tab per leg) |
-| route parsing, file paths, the bridge | pure logic, seconds | Swift Testing | `make app-unit-test` |
+| route parsing, file paths, the bridge | pure logic, seconds | Swift Testing | `make app-unit-test` (a push that changes the app's code runs it) |
 
 **The Mac permission, once.** Open System Settings → Privacy & Security → Accessibility and
 allow the terminal you run `make` from (Terminal, iTerm, or the editor). Without it the run

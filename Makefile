@@ -500,6 +500,10 @@ pre-push-checks: e2e-port-free commit-labels secrets-history checks-fast ## The 
 	@# The database's access tests, only when the branch changes supabase/;
 	@# they need the local copy up and refuse, saying so, when it is not.
 	$(MAKE) -s db-tests-before-push
+	@# The iPad, iPhone and Mac app's own tests, only when the branch changes
+	@# native/ (about twelve seconds once built). Until 2026-12-22 nothing ran
+	@# them. They refuse, naming the tool, when Xcode's tools are missing.
+	$(MAKE) -s app-tests-before-push
 	$(MAKE) etl-check
 	$(PNPM) audit:corpus
 	$(PNPM) gate:assets
@@ -1107,6 +1111,10 @@ notify-db-test: ## Check who can reach what in the database, on the local Supaba
 .PHONY: db-tests-before-push
 db-tests-before-push: ## The same database access tests, run by the commit and the push when they change anything under supabase/
 	@SUPABASE_WORKDIR=$(SUPABASE_WORKDIR) node scripts/db-tests-before-push.mjs
+
+.PHONY: app-tests-before-push
+app-tests-before-push: ## The app's own tests (iPad, iPhone, Mac), run by the push when it changes anything under native/ (ARGS=--always to run them whatever changed)
+	@node scripts/app-tests-before-push.mjs $(ARGS)
 
 .PHONY: hifth-app-tidy-live
 hifth-app-tidy-live: ## Put the list's daily tidy live on hifth.app's Cloudflare account: upload the Worker, then send its three settings as secrets, never printed

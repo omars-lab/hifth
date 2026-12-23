@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-22. Running the command again writes over it.*
 
-259 open tasks: 18 now, 174 next, 67 later. 102 name a use case, 13 name only a part of the product, 144 are tied to nothing yet.
+259 open tasks: 19 now, 173 next, 67 later. 103 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
 
-157 of 259 open tasks name nobody they are for.
+156 of 259 open tasks name nobody they are for.
 
 ## Now
 
@@ -19,6 +19,7 @@ Fail a commit that pushes the JS past what a mid-tier phone on a slow connection
 Open it in a masjid basement, on a plane, a week after I last used it, and have it just work.
 
 - **check-offline-survival**
+- **ipad-only-app-code-untested**: Split on 2026-12-22 from swift-tests-not-in-push-checks, when the push check was added.
 
 ### read-the-commentary-beside-my-verse
 
@@ -27,6 +28,7 @@ When a verse puzzles me, show me what a commentary I trust says about it, right 
 - **pitch-first-passage-ready**: The next most important thing for the pitch (2026-11-09): none of the six chosen passages is demo-ready yet.
 - **pitch-commentary-differs-from-print**: Found walking the desktop pitch: 125 notes repeated a passage where the capture took a paragraph twice across a page break; joined in…
 - **iphone-walk-pitch**: Walk the pitch build in the iPhone simulator app, upright and on its side, as a reader would; every fault found gets a test and a walk-checklist line.
+- **pitch-frame-count-tests-can-miss-the-motion**: Found 2026-12-22 while fixing pitch-note-close-glide-test-flaky.
 
 ### sign-in-so-my-marks-follow-me
 
@@ -78,11 +80,10 @@ Send this exact view to someone else, and have them see what I see.
 
 - **written-notes-have-no-hub-page**: The owner asked on 2026-12-22 why the drafts opened in a code editor and were not on the design site.
 
-### Tied to nothing yet (3)
+### Tied to nothing yet (2)
 
 - **app-reaches-laptop-over-tailscale**: For walking the iPad together: the page inside the app comes from a private address, and it may need extra settings before it may call the laptop's comment…
 - **walk-the-ipad-together**: Owner's ask of 2026-11-12: while he holds the iPad, Claude opens pages and marks spots for him to look at, and he leaves comments with a button.
-- **pitch-note-close-glide-test-flaky**: In the full check of 2026-12-22 the pitch test "an iPad held upright, closing the note glides the page back down rather than jumping" failed once and passed on…
 
 ## Next
 
@@ -303,7 +304,6 @@ Regenerate the mutashabihat shards and know the output is the same as anyone els
 Open it in a masjid basement, on a plane, a week after I last used it, and have it just work.
 
 - **design-page-apps**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
-- **swift-tests-not-in-push-checks**: Found 2026-12-22.
 - **pen-layout-setting-on-iphone**: Found 2026-12-22 by reading the code; not looked at on an iPhone.
 - **ipad-split-view-never-tried**: Found 2026-12-22.
 - **team-number-in-tracked-files**: Found 2026-12-22.
