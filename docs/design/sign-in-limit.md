@@ -86,7 +86,7 @@ Nothing breaks. Sign-in is switched off everywhere today. When it is switched on
 
 ## What was not checked?
 
-- **Whether Cloudflare's free limit rule is switched on.** Adding it is your step after sign-in is switched on (the deploy steps, step 5). Our records do not say it was added. It was not looked at live.
+- **Whether Cloudflare's free limit rule is switched on.** Adding it is your step after sign-in is switched on (the deploy steps, step 5). Our records do not say it was added. A read-only look was built on 2026-12-23 and run once: Cloudflare refused the saved key for that read, so it is still not known (waiting-list row T14).
 - **Whether a request that rule blocks stays off the day's count of code runs.** Cloudflare's pages say so in two halves; no one sentence says it about the bill. Only a burst at the live site settles it, and that is yours to run or to leave.
 - **How the limit per Apple account is counted.** It is the checker's own proposal and nobody reviewed it. One way of counting keeps a scrambled record for ten minutes about an account that has just been deleted. If the build needs that, it comes to you as its own question.
 - **Apple's app check in our Mac app.** Apple's 2026 talk says it works from macOS 27. Apple's reference page still says no on any Mac. Nobody tried it on a Mac running macOS 27.

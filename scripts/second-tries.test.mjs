@@ -10,7 +10,7 @@ import { secondTries, repeats } from "./second-tries.mjs";
 const script = fileURLToPath(new URL("./second-tries.mjs", import.meta.url));
 
 /** A made-up Playwright results file: one file, one group, three tests. */
-function results({ flaky = true } = {}) {
+function results({ flaky = true, error = null } = {}) {
   return {
     stats: { expected: 2, unexpected: 0, flaky: flaky ? 1 : 0, skipped: 0 },
     suites: [
@@ -40,7 +40,7 @@ function results({ flaky = true } = {}) {
                     status: flaky ? "flaky" : "expected",
                     results: flaky
                       ? [
-                          { retry: 0, status: "timedOut" },
+                          { retry: 0, status: "timedOut", ...(error ? { error } : {}) },
                           { retry: 1, status: "passed" },
                         ]
                       : [{ retry: 0, status: "passed" }],
@@ -149,4 +149,63 @@ test("--list prints the tests that needed a second try most often, from the hist
   assert.equal(r.status, 0);
   assert.match(r.stdout, /2 runs kept/);
   assert.match(r.stdout, /2× {2}iphone .*a pen picked twice stays picked/);
+});
+
+// The history kept only "failed" or "timedOut", so a test that needed a second try once in
+// 243 runs left nothing to work from when its fuller log was gone (2026-12-23).
+const MADE_UP_ERROR = {
+  message:
+    "\u001b[31mError: where the made-up buttons stand\u001b[39m\n\nexpect(received).toBe(expected)\nExpected: \"on the card\"\nReceived string: \"a long made-up sentence that stands in for words a page showed\"",
+  location: { file: "/somewhere/on/a/laptop/e2e/made-up.spec.ts", line: 31, column: 9 },
+};
+
+test("a second try keeps what the first try saw: the first line of its error, and where", () => {
+  const [t] = secondTries(results({ error: MADE_UP_ERROR }));
+  assert.equal(t.saw, "Error: where the made-up buttons stand");
+  assert.equal(t.sawAt, "made-up.spec.ts:31");
+});
+
+test("what the first try saw never carries the page's words: later lines are dropped and long quoted text is cut", () => {
+  const error = { message: 'Error: expected "a made-up sentence far too long to be one of our own short labels" in the note\nmore' };
+  const [t] = secondTries(results({ error }));
+  assert.equal(t.saw, 'Error: expected "…" in the note');
+  assert.equal(t.sawAt, undefined);
+});
+
+test("a first try that left no error keeps the old shape", () => {
+  const [t] = secondTries(results());
+  assert.equal("saw" in t, false);
+});
+
+test("the push prints what the first try saw and keeps it in the history", () => {
+  const dir = mkdtempSync(join(tmpdir(), "second-tries-"));
+  const file = join(dir, "results.json");
+  const history = join(dir, "history.jsonl");
+  writeFileSync(file, JSON.stringify(results({ error: MADE_UP_ERROR })));
+  const r = run(["--results", file, "--history", history, "--commit", "abc1234"]);
+  assert.equal(r.status, 0);
+  assert.match(r.stdout, /it saw, at made-up\.spec\.ts:31: Error: where the made-up buttons stand/);
+  assert.doesNotMatch(r.stdout, /made-up sentence/);
+  const kept = JSON.parse(readFileSync(history, "utf8").trim());
+  assert.equal(kept.tests[0].saw, "Error: where the made-up buttons stand");
+  assert.doesNotMatch(JSON.stringify(kept), /made-up sentence|somewhere\/on/);
+});
+
+// The two tests made to describe themselves put their report in the poll's answer, which
+// lands on a later line of the error. Kept only when the test marks it, so a page's words
+// on such a line still never reach the history (2026-12-23).
+test("a report the test marked with {saw: …} is kept beside the first line, and nothing else from that line", () => {
+  const error = {
+    message:
+      'Error: where the made-up buttons stand\n\nExpected: "on the card"\nReceived: "made-up words before {saw: outside; buttons 10..40 x 5..20; card 50..90 x 0..60; holder: seated=true card=-} made-up words after"',
+  };
+  const [t] = secondTries(results({ error }));
+  assert.equal(t.saw, "Error: where the made-up buttons stand | outside; buttons 10..40 x 5..20; card 50..90 x 0..60; holder: seated=true card=-");
+  assert.doesNotMatch(t.saw, /made-up words/);
+});
+
+test("a marked report is cut at 600 characters, on top of the first line's 200", () => {
+  const error = { message: `Error: made-up label\nReceived: "{saw: ${"9".repeat(900)}}"` };
+  const [t] = secondTries(results({ error }));
+  assert.equal(t.saw.length, "Error: made-up label | ".length + 600);
 });

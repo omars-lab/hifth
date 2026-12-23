@@ -444,3 +444,90 @@ test("the domain's cache settings are not asked for without --cache", async () =
   await siteSetup({ env: base, fetch: cf.fetch, say: said().say });
   assert.equal(cf.calls.some((c) => c.url.includes("browser_cache_ttl")), false);
 });
+
+/** A stand-in for the domain's limit rules at Cloudflare. Records every call. */
+function zoneLimits({ rules = null, refuse = false } = {}) {
+  const calls = [];
+  const fetch = async (url, init = {}) => {
+    calls.push({ url, method: init.method ?? "GET" });
+    const reply = (status, json) => ({ ok: status < 300, status, json: async () => json });
+    if (url.includes("/zones?name=")) return reply(200, { success: true, result: [{ id: "z1" }] });
+    if (url.endsWith("/rulesets/phases/http_ratelimit/entrypoint")) {
+      if (refuse) return reply(403, { success: false, errors: [{ code: 10000, message: "Authentication error" }] });
+      if (rules === null) return reply(404, { success: false, errors: [{ code: 10003, message: "could not find entrypoint ruleset" }] });
+      return reply(200, { success: true, result: { rules } });
+    }
+    if (url.endsWith("/domains")) return reply(200, { success: true, result: [{ name: "hifth.app", status: "active" }] });
+    return reply(200, { success: true, result: { deployment_configs: { production: { env_vars: {} } } } });
+  };
+  return { fetch, calls };
+}
+/** The one rule the deploy steps ask the owner to add, as Cloudflare hands it back. */
+const signInRule = (over = {}) => ({
+  id: "rule-id-not-to-print",
+  enabled: true,
+  action: "block",
+  expression: '(http.request.uri.path eq "/api/sign-in/word")',
+  ratelimit: { characteristics: ["ip.src", "cf.colo.id"], period: 10, requests_per_period: 2, mitigation_timeout: 10 },
+  ...over,
+});
+
+// Nothing in the repo could say whether the one free limit rule on the address that starts a
+// sign-in was switched on (2026-12-23: a research note named a command that cannot answer it).
+test("--limits says the domain has no limit rule, and only reads", async () => {
+  const cf = zoneLimits();
+  const out = said();
+  assert.equal(await siteSetup({ env: base, fetch: cf.fetch, say: out.say, limits: true }), true);
+  assert.match(out.text(), /no limit rule/);
+  assert.match(out.text(), /\/api\/sign-in\/word is not covered/);
+  assert.deepEqual([...new Set(cf.calls.map((c) => c.method))], ["GET"]);
+  assert.doesNotMatch(out.text(), new RegExp(ACCOUNT));
+});
+
+test("--limits names the address the rule covers and its numbers, never its id", async () => {
+  const cf = zoneLimits({ rules: [signInRule()] });
+  const out = said();
+  assert.equal(await siteSetup({ env: base, fetch: cf.fetch, say: out.say, limits: true }), true);
+  assert.match(out.text(), /1 limit rule\b/);
+  assert.match(out.text(), /on: \/api\/sign-in\/word, 2 requests in 10 seconds, then block for 10 seconds/);
+  assert.match(out.text(), /\/api\/sign-in\/word is covered as the deploy steps ask/);
+  assert.doesNotMatch(out.text(), /rule-id-not-to-print/);
+});
+
+test("--limits says when the rule is there and switched off", async () => {
+  const cf = zoneLimits({ rules: [signInRule({ enabled: false })] });
+  const out = said();
+  assert.equal(await siteSetup({ env: base, fetch: cf.fetch, say: out.say, limits: true }), true);
+  assert.match(out.text(), /off: \/api\/sign-in\/word/);
+  assert.match(out.text(), /\/api\/sign-in\/word is not covered/);
+});
+
+test("--limits says when the rule's numbers are not the ones the deploy steps ask for", async () => {
+  const cf = zoneLimits({ rules: [signInRule({ ratelimit: { period: 60, requests_per_period: 100, mitigation_timeout: 60 } })] });
+  const out = said();
+  assert.equal(await siteSetup({ env: base, fetch: cf.fetch, say: out.say, limits: true }), true);
+  assert.match(out.text(), /100 requests in 60 seconds/);
+  assert.match(out.text(), /covered, but not with the numbers the deploy steps ask for/);
+});
+
+test("--limits does not guess at a rule it cannot read as one address", async () => {
+  const cf = zoneLimits({ rules: [signInRule({ expression: '(starts_with(http.request.uri.path, "/api/"))' })] });
+  const out = said();
+  assert.equal(await siteSetup({ env: base, fetch: cf.fetch, say: out.say, limits: true }), true);
+  assert.match(out.text(), /on: a rule this look cannot read as one address/);
+  assert.match(out.text(), /\/api\/sign-in\/word: not known/);
+});
+
+test("--limits says it could not read the rules when the saved key is refused, and fails", async () => {
+  const cf = zoneLimits({ refuse: true });
+  const out = said();
+  assert.equal(await siteSetup({ env: base, fetch: cf.fetch, say: out.say, limits: true }), false);
+  assert.match(out.text(), /not read/);
+  assert.match(out.text(), /10000/);
+});
+
+test("the domain's limit rules are not asked for without --limits", async () => {
+  const cf = zoneLimits();
+  await siteSetup({ env: base, fetch: cf.fetch, say: said().say });
+  assert.equal(cf.calls.some((c) => c.url.includes("http_ratelimit")), false);
+});

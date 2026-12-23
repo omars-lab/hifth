@@ -2744,8 +2744,8 @@
       "status": "suspected",
       "severity": "defect",
       "owner": "agent",
-      "note": "Seen twice on 2026-12-23: four pitch browser tests each failed their first try once and passed on the second (apps/web/e2e/pitch.spec.ts lines 1437, 1510, 1584 and 3857; three are tests of an iPad on its side). The first two showed while three commits' checks ran beside the pitch run; alone, five times in each language with no second tries, they passed 20 of 20. The other two showed in the full checks before a push, with no commits beside them. Not known whether the tests or the app are at fault.",
-      "next": "The testing skill's three steps on each of the four: 80 runs with every core busy and no second tries, read what the first try saw, then mend the test or the app."
+      "note": "Four pitch browser tests each failed their first try once on 2026-12-23 and passed on the second (the pitch test file's tests of: the first screen's hint and the Mark up button on an iPad on its side; a note read to its end on an iPad mini on its side; the look-alike buttons on the note card on an iPad mini on its side; a tap on an initial in a bracket on a phone). Worked the same day with every core busy and no second tries. Two failed on demand and both are mended in the test: the initials test asked the page about a spot that was off the screen when the bracket ended on the screen's last line (13 of 40 runs, then 72 of 72 after the fix); the iPad mini test read once, straight after the card settled, how much of the verse lay under it (7 of 80 runs, then 160 of 160 once the read is looked for; what still moves in that moment was not looked at). Still open: the Mark up button test and the look-alike buttons test passed 160 runs each, and holding the note short or its data late passed too; each has needed a second try once in 243 saved runs. The iPad mini test's recorded failure (the card never grew after one scroll) did not show in about 150 runs that reached it. Cause not checked for these three. Final run of the four: 280 of 280.",
+      "next": "When the Mark up button test, the look-alike buttons test or the note-never-grew step of the iPad mini test next needs a second try, read what the push prints for it, then mend the test or the app. The history now keeps the first line of what a first try saw, and the report the first two tests mark for it (where things stand, in numbers and states). More repeat runs will not find them."
     },
     {
       "id": "phone-lists-hide-their-verse",
@@ -4345,11 +4345,14 @@
       },
       "status": "open",
       "severity": "question",
-      "owner": "agent",
-      "next": "Add a read-only look at hifth.app's limit rules to the site setup script: is the one free rule there, which address does it name, what numbers does it carry. Names and numbers only. Check first whether the saved key may read rules; if it may not, say so on the row and leave the look to the owner's dashboard.",
-      "note": "Nothing in the repo can say whether Cloudflare's free limit rule on the sign-in start address is switched on. Adding it is the owner's step after sign-in is switched on (the deploy steps, step 5); the records do not say it was added, and it was not looked at live. Found 2026-12-23 when the research checker named a command that cannot answer it. It matters on the day sign-in opens: the rule is the only free guard that acts before our code runs.",
+      "owner": "user",
+      "next": "When the saved key may read the domain's security rules, run the look once (the site setup script's limits flag) and write here what it says: no rule, the rule as the deploy steps ask, or other numbers. The first real answer also checks the rule shape the look was built on.",
+      "note": "The read-only look is built (2026-12-23): it lists each limit rule as on or off, the one address it names and its numbers, never a rule's id, and says whether the address that starts a sign-in is covered as the deploy steps ask (step 5). Run once for real the same day: Cloudflare refused the saved key for this read (403), so it is still not known whether the rule is there, and no real answer has been read. The rule's shape rests on Cloudflare's own pages (the phase name, the field names, a domain with no rule set answers 404). Those pages list a permission named Zone WAF Read and do not say it is the one this read needs. Adding the rule is the owner's step after sign-in is switched on; the records do not say it was added. It matters on the day sign-in opens: the rule is the only free guard that acts before our code runs. Found 2026-12-23 when the research checker named a command that cannot answer it.",
       "launch": true,
-      "useCase": "sign-in-so-my-marks-follow-me"
+      "useCase": "sign-in-so-my-marks-follow-me",
+      "blockedBy": [
+        "Waits on the owner letting the saved Cloudflare key read the domain's security rules, or reading the Security rules page and saying what is listed (waiting-list row T14)."
+      ]
     },
     {
       "id": "sign-in-forget-invite-code",

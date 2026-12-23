@@ -53,7 +53,7 @@ The question is item ⑰ of the sign-in design note. The choice it leaves for th
 <p><em>How this research was run:</em> the two researchers wrote to a scratch folder, not each to a branch and a pull request of their own, because a full test run was using the laptop at the time. Neither read the other&#39;s files.</p>
 <p><em>Four corrections made after the checker finished, 2026-12-23, by the session that asked for the research:</em></p>
 <ol>
-<li>The checker named a project command as able to say whether Cloudflare&#39;s free limit rule is on. It cannot: no script in the project reads Cloudflare&#39;s limit rules today. The project&#39;s records say adding the rule is the owner&#39;s step after sign-in is switched on, and do not say it was added. It was not looked at live.</li>
+<li>The checker named a project command as able to say whether Cloudflare&#39;s free limit rule is on. It cannot: no script in the project read Cloudflare&#39;s limit rules that day. The project&#39;s records say adding the rule is the owner&#39;s step after sign-in is switched on, and do not say it was added. It was not looked at live. (Later on 2026-12-23 a read-only look was added to the site setup script and run once; Cloudflare refused the saved key for that read, so the answer is still not known.)</li>
 <li>The burst test in the order of steps is the owner&#39;s to run, or it stays under &quot;not confirmed&quot;. The agent does not send bursts at the live site.</li>
 <li>The limit per Apple account and the variant with no server secret are the checker&#39;s own proposals. Nobody reviewed them. They are marked as proposals below.</li>
 <li>What the server writes today when a sign-in starts was read from the code by the same session. It is now the last section of this note.</li>
@@ -446,7 +446,7 @@ B assumed 5 written rows per start. The code gives 3 to 5: one counter row, one 
 </thead>
 <tbody><tr>
 <td>Is the free edge rule switched on today, and on which address?</td>
-<td>The owner&#39;s Cloudflare dashboard. No script in the project reads the limit rules today. The project&#39;s records do not say the rule was added; it was not looked at live.</td>
+<td>The owner&#39;s Cloudflare dashboard. The project&#39;s read-only look (added 2026-12-23) was refused with the saved key, so it cannot answer yet. The project&#39;s records do not say the rule was added; it was not looked at live.</td>
 </tr>
 <tr>
 <td>Does a request blocked by the edge rule stay off the daily code-run count? Official pages say so in two halves; no single sentence says it about the bill.</td>

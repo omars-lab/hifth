@@ -27,13 +27,37 @@ import { readFileSync, appendFileSync, mkdirSync, existsSync } from "node:fs";
 import { dirname, isAbsolute, join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { stripVTControlCharacters } from "node:util";
 
 /** How many kept runs a repeat is counted over. */
 const WINDOW = 20;
 
 /**
+ * What a failed try saw, short enough to keep: the first line of its error (the message the
+ * test's own expectation carries), with the terminal's colour codes taken out. The lines after
+ * it can quote what the page showed, and the pitch build's pages show a book's words, so they
+ * are dropped, and any quoted text of 40 characters or more on the first line is cut to "…".
+ * One thing is kept from the later lines: a report the test itself marked as {saw: …}, which a
+ * test writes in numbers and element states only (up to 600 characters).
+ * @returns {{saw?: string, sawAt?: string}}
+ */
+export function whatItSaw(result) {
+  const error = result?.error ?? result?.errors?.[0];
+  const message = stripVTControlCharacters(String(error?.message ?? ""));
+  const marked = message.match(/\{saw: ([^{}]*)\}/)?.[1]?.trim().slice(0, 600);
+  const line = message
+    .split("\n")[0]
+    .replace(/(["'`])[^"'`]{40,}\1/g, "$1…$1")
+    .trim()
+    .slice(0, 200);
+  if (!line) return {};
+  const at = error.location;
+  return { saw: marked ? `${line} | ${marked}` : line, ...(at?.file ? { sawAt: `${at.file.split("/").pop()}:${at.line}` } : {}) };
+}
+
+/**
  * Every test in a Playwright JSON report that failed and then passed.
- * @returns {{project: string, file: string, line: number, title: string, first: string}[]}
+ * @returns {{project: string, file: string, line: number, title: string, first: string, saw?: string, sawAt?: string}[]}
  */
 export function secondTries(report) {
   const found = [];
@@ -48,6 +72,7 @@ export function secondTries(report) {
           line: spec.line,
           title: [...path, spec.title].join(" › "),
           first: first?.status ?? "unknown",
+          ...whatItSaw(first),
         });
       }
     }
@@ -145,6 +170,7 @@ function main(argv) {
     const times = counts.get(key(t)) ?? 1;
     console.log(`    ${where(t)}`);
     console.log(`      first try: ${t.first}; needed a second try in ${times} of the last ${recent.length} runs`);
+    if (t.saw) console.log(`      it saw${t.sawAt ? `, at ${t.sawAt}` : ""}: ${t.saw}`);
   }
 }
 

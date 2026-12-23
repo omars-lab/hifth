@@ -8,7 +8,7 @@ The question is item ⑰ of the [sign-in design note](../design/sign-in.md). The
 
 *Four corrections made after the checker finished, 2026-12-23, by the session that asked for the research:*
 
-1. The checker named a project command as able to say whether Cloudflare's free limit rule is on. It cannot: no script in the project reads Cloudflare's limit rules today. The project's records say adding the rule is the owner's step after sign-in is switched on, and do not say it was added. It was not looked at live.
+1. The checker named a project command as able to say whether Cloudflare's free limit rule is on. It cannot: no script in the project read Cloudflare's limit rules that day. The project's records say adding the rule is the owner's step after sign-in is switched on, and do not say it was added. It was not looked at live. (Later on 2026-12-23 a read-only look was added to the site setup script and run once; Cloudflare refused the saved key for that read, so the answer is still not known.)
 2. The burst test in the order of steps is the owner's to run, or it stays under "not confirmed". The agent does not send bursts at the live site.
 3. The limit per Apple account and the variant with no server secret are the checker's own proposals. Nobody reviewed them. They are marked as proposals below.
 4. What the server writes today when a sign-in starts was read from the code by the same session. It is now the last section of this note.
@@ -203,7 +203,7 @@ flowchart TD
 
 | What | What would settle it |
 |---|---|
-| Is the free edge rule switched on today, and on which address? | The owner's Cloudflare dashboard. No script in the project reads the limit rules today. The project's records do not say the rule was added; it was not looked at live. |
+| Is the free edge rule switched on today, and on which address? | The owner's Cloudflare dashboard. The project's read-only look (added 2026-12-23) was refused with the saved key, so it cannot answer yet. The project's records do not say the rule was added; it was not looked at live. |
 | Does a request blocked by the edge rule stay off the daily code-run count? Official pages say so in two halves; no single sentence says it about the bill. | A burst of blocked requests, then the code-run number in Cloudflare's dashboard. |
 | Does the edge rule cover the `pages.dev` address? Cloudflare's pages imply no. | The owner calls the start address on the `pages.dev` name in a burst and sees if it is blocked. |
 | Can one free edge rule cover every address that runs code without ever turning away "delete my account" or Apple's notices? | The rule's allowed numbers on the free plan (owner's dashboard), then the earlier review's test. |

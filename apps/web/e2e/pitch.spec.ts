@@ -1445,7 +1445,23 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
       const hint = page.locator("footer").getByText(locale === "ar" ? /\u0644\u062a\u0642\u0631\u0623/ : /to read its/);
       await expect(hint).toBeVisible({ timeout: 20_000 });
       const markUp = page.locator("[data-pen-home='bottom'] button[aria-expanded]");
-      await expect(markUp).toBeVisible();
+      // Once in 243 runs the button was not there for 10 seconds with the hint in sight
+      // (2026-12-23), and the failure said only "not found". Now it says where the tools
+      // are instead and whether the page thinks a finger is the pointer: a strip means the
+      // app read this screen as a computer's.
+      await expect
+        .poll(
+          async () => {
+            if (await markUp.isVisible()) return "there";
+            return page.evaluate(() => {
+              const homes = [...document.querySelectorAll<HTMLElement>("[data-pen-home]")].map((el) => el.dataset.penHome);
+              // {saw: …} is what the history of second tries keeps (scripts/second-tries.mjs).
+              return `{saw: not there; tools at [${homes.join(", ")}]; finger pointer: ${matchMedia("(pointer: coarse)").matches}; window ${innerWidth}x${innerHeight}}`;
+            });
+          },
+          { message: "the Mark up button in the bottom row", timeout: 10_000 },
+        )
+        .toBe("there");
       const [h, m] = [(await hint.boundingBox())!, (await markUp.boundingBox())!];
       // The button stands at the row's right, the hint to its left.
       expect(m.x - (h.x + h.width), "space between the hint and the button").toBeGreaterThanOrEqual(8);
@@ -1535,7 +1551,18 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
         const share = lit.reduce((s, b) => s + cut(b), 0) / lit.reduce((s, b) => s + area(b), 0);
         return { lit: lit.length, firstWordUnder, share: Math.round(share * 100) };
       };
-      expect(await under(), "opened, the card stands clear of its verse").toMatchObject({ firstWordUnder: false, share: 0 });
+      // Looked for, not read once. With every core busy, 7 of 80 runs read 7 to 9 percent
+      // of the verse under the card straight after the card settled; looked for, 160 of 160
+      // found it clear (2026-12-23). What still moves in that moment was not looked at.
+      await expect
+        .poll(
+          async () => {
+            const u = await under();
+            return u.lit > 0 && !u.firstWordUnder && u.share === 0 ? "clear" : JSON.stringify(u);
+          },
+          { message: "opened, the card stands clear of its verse", timeout: 10_000 },
+        )
+        .toBe("clear");
       await sheet(page).evaluate((el) => el.scrollTo({ top: el.scrollHeight }));
       await expect(sheet(page), "read to its end, the card grows").toHaveAttribute("data-tall", "true");
       await settle(sheet(page));
@@ -1607,7 +1634,19 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
             if (meets(c, close)) out.push("on Close");
             if (c.x < card.x - 0.5 || c.x + c.width > card.x + card.width + 0.5 || c.y < card.y - 0.5) out.push("outside the card");
           }
-          return out.join(", ") || "on the card";
+          if (!out.length) return "on the card";
+          // Once in 243 runs a button stayed outside the card for 8 seconds (2026-12-23) and
+          // the failure gave no edges. Numbers and the holders' own states only, no words.
+          const edges = (b: Box) => `${Math.round(b.x)}..${Math.round(b.x + b.width)} x ${Math.round(b.y)}..${Math.round(b.y + b.height)}`;
+          const states = await page.evaluate(() => {
+            const of = (el: HTMLElement | null, names: string[]) => (el ? names.map((n) => `${n}=${el.dataset[n] ?? "-"}`).join(" ") : "none");
+            const rail = document.querySelector<HTMLElement>("button[data-direction]")?.parentElement ?? null;
+            const note = document.querySelector<HTMLElement>("[role=dialog][data-panel]");
+            return `buttons' holder: ${of(rail, ["seated", "card", "crossed", "beside", "home", "away"])}; note: ${of(note, ["side", "standing", "tall"])}`;
+          });
+          const boxes = await Promise.all((await chips.all()).map(async (chip) => edges((await chip.boundingBox())!)));
+          // {saw: …} is what the history of second tries keeps (scripts/second-tries.mjs).
+          return `{saw: ${out.join(", ")}; buttons ${boxes.join(" | ")}; card ${edges(card)}; ${states}}`;
         }, { message: "where the look-alike buttons stand", timeout: 8_000 })
         .toBe("on the card");
       await context.close();
@@ -3891,18 +3930,28 @@ test.describe("Hifth · who the initials in a note stand for", () => {
       // of a tap, so the browser's own nudging of near-miss taps cannot pass it.
       await page.keyboard.press("Escape");
       await expect(card).toBeHidden();
-      const [a, b] = [await members.nth(0).boundingBox(), await members.nth(1).boundingBox()];
-      const mid = a!.y + a!.height / 2;
-      const spots = [
-        [(a!.x + a!.width + b!.x) / 2, mid],
-        [a!.x + a!.width / 2, a!.y - 6],
-        [a!.x + a!.width / 2, a!.y + a!.height + 6],
-      ];
-      const hits = await page.evaluate(
-        (xy) => xy.map(([x, y]) => !!document.elementFromPoint(x!, y!)?.closest("[data-siglum]")),
-        spots,
-      );
-      expect(hits, "comma, above, below").toEqual([true, true, true]);
+      // The bracket is brought to the middle of the screen first, and measured and asked
+      // about in one look at the page. Without that, one run in three with every core busy
+      // had the bracket on the last line of the screen, and "6 pixels below" was off the
+      // screen, where the page has nothing to answer with (2026-12-23: 21 of 72 runs, each
+      // with the initial at 817 to 844 of an 844-pixel screen). Why the scroll sometimes
+      // stops there was not looked at.
+      await expect
+        .poll(
+          () =>
+            members.evaluateAll((els) => {
+              els[0]!.scrollIntoView({ block: "center" });
+              const [a, b] = [els[0]!.getBoundingClientRect(), els[1]!.getBoundingClientRect()];
+              const spots: [number, number][] = [
+                [(a.right + b.left) / 2, a.top + a.height / 2],
+                [a.left + a.width / 2, a.top - 6],
+                [a.left + a.width / 2, a.bottom + 6],
+              ];
+              return spots.map(([x, y]) => !!document.elementFromPoint(x, y)?.closest("[data-siglum]"));
+            }),
+          { message: "comma, above, below", timeout: 10_000 },
+        )
+        .toEqual([true, true, true]);
     });
 
     test.describe("in Arabic", () => {
