@@ -185,7 +185,7 @@ flowchart TD
 
 ### ⑧ Do notes in surahs 27, 45, 46 and 65 still show quoted passages upright where the book slants them? · **fixed**
 
-No longer, as far as the count and five looks show. Found and fixed on 2026-12-23.
+No longer, as far as the count and nine looks show. Found and fixed on 2026-12-23.
 
 ```mermaid
 flowchart TD
@@ -209,20 +209,27 @@ flowchart TD
   more. A shorter repeat is a phrase that also stands elsewhere, and it stays.
 - **Counted on every built note.** 28 verses changed in nine surahs (20, 21, 27, 36, 45, 46, 65,
   75, 79). 26 gained slant. No note's words changed, and no hand-read note changed. In the
-  notes of those verses the slanted words went from 529 to 870. On the hand-read notes 26 more
+  notes of those verses the slanted words went from 529 to 870 (counted once per verse, so a
+  note two verses share counts twice). On the hand-read notes 26 more
   slanted words come out right and 1 more comes out wrong.
 - **What it cost.** One note, shared by 36:78 and 36:79, went from five slanted words to three.
-  Its page is pictured twice, and the copy now kept reads a word broken across two lines
-  differently. It is left as it is, under the remainder the pitch accepts.
-- **Looked at beside the printed page, five notes.** 46:33 matches its page. 45:31 shows both
-  quoted passages slanted, with five of their words still upright. 65:10 shows both terms, the
-  second without its first word. The first paragraph of 27:89 shows the passages its page
-  slants, two of them short by a word or two at an edge. 36:78 is the loss above. The changed
-  notes in surahs 20, 21, 75 and 79 were not looked at.
+  The cause is not pinned down: the note says the same words twice, once slanted and once
+  upright, and its page is pictured twice with different line breaks. It is left as it is,
+  under the remainder the pitch accepts.
+- **Looked at beside the printed page, one note in each of the nine surahs.**
+  - Four match their page in the part looked at: 21:111, 46:33, 75:33, and the first paragraph
+    of 20:131.
+  - Four show their passages slanted, short by a word or two at an edge: 27:89 (first
+    paragraph; its opening term was scrolled out of the picture and not seen), 45:31 (five
+    words still upright), 65:10 (one word), 79:40 (about four words, and one word slanted that
+    the print leaves upright; whether that one is new was not checked).
+  - One is the loss above, 36:78.
 - **Tried and not kept:** a stretch of six words (8 notes lost 20 slanted words in the pictures'
   own reading; at twelve, 7 lose 12, and all but one of those notes keeps its slant from the
   hand reading or the marks); a stretch of forty (fewer notes gain); setting a twice-found
   passage in the first place when both lean the same way (46 notes lost 183 slanted words and
   24 gained, 130 fewer in all).
-- **Held by:** three tests on made-up words, each seen failing first, and a pitch test that
-  counts the slanted runs of four of these notes (2, 0, 0 and 0 before).
+- **Held by:** three tests on made-up words. Two were seen failing first. The third passed on
+  the old rule when written, and was proved by breaking the number it guards. A pitch test
+  asks, for four of these notes, for at least the slanted passages their printed page shows
+  (7, 2, 3 and 2; the notes showed 2, 0, 0 and 0 before).

@@ -185,3 +185,23 @@ The three tests beside that one started recording before the press and stopped a
 - Not seen: one of the old tests passing with nothing watched in a real full check. Such a pass would not show anywhere.
 
 Backlog row `pitch-frame-count-tests-can-miss-the-motion`, closed.
+
+### ⑧ Do four pitch tests fail their first try when the laptop is busy? · **suspected**
+
+Seen twice on 2026-12-23, with different tests each time. Each passed on its second try, so
+both runs passed.
+
+| Run on 2026-12-23 | Tests that needed a second try (lines of the pitch test file) |
+|---|---|
+| The pitch tests alone, while three commits' checks ran beside them | 1437 (the first screen's hint, iPad on its side) and 1584 (look-alike buttons, iPad mini on its side) |
+| The full checks before a push, no commits beside them | 1510 (a note read to its end, iPad mini on its side) and 3857 (a tap on an initial, phone) |
+| The first two alone, five times in each language, no second tries | 20 pass |
+
+- Three of the four are tests of an iPad on its side.
+- Not known: whether the tests or the app are at fault. Nobody has yet kept every core busy
+  and run them many times, as was done for question ⑦.
+- The same day's earlier full checks passed every browser test on its first try.
+
+*What would answer it:* the testing skill's three steps on each of the four: run it 80 times
+with every core busy and no second tries, read what the first try saw, then mend the test or
+the app. Backlog row `pitch-tests-second-try-when-busy`.

@@ -215,8 +215,8 @@ In those four surahs the last picture the notes name shows a page already pictur
   moved it to another page where the same words stand upright. So they were real losses, not
   corrections. At twelve, 7 notes lose 12 words. At forty, fewer notes gain.
 - **Result on the built notes:** 28 verses changed in nine surahs; 26 gained; the note shared by
-  36:78 and 36:79 lost two slanted words (the kept copy of its page reads a word broken across
-  two lines differently). Placed: 839,639 of 852,226; the lowest surah went from 90 to 96 in
+  36:78 and 36:79 lost two slanted words (cause not pinned down: the note says the same words twice,
+  once slanted and once upright, and its page is pictured twice with different line breaks). Placed: 839,639 of 852,226; the lowest surah went from 90 to 96 in
   100. On the hand-read notes 1,852 slanted words are left upright (it was 1,878) and 347 are
   slanted that should not be (it was 346).
 - **Stopped here on purpose.** This was the third change to the same rule in a day. What is

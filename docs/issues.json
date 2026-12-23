@@ -2728,10 +2728,24 @@
       "owner": "agent",
       "useCase": "read-the-commentary-beside-my-verse",
       "feature": "tafsir-seam",
-      "note": "Found 2026-12-23 by the count of note words the build can set in one place: in surahs 27, 45, 46 and 65 the last page picture the notes name shows a page already pictured (88 to 94 in 100 of its words repeat), so a passage there stood in two pictures and was set in neither. Fixed the same day (packages/etl/tools/pitch/picture-slant.mjs, wordsToRead): a named picture is taken whole unless over half of it repeats pictures already taken; then it gives only its words outside each repeated stretch of twelve words or more. On the built notes 28 verses changed in nine surahs (20, 21, 27, 36, 45, 46, 65, 75, 79): 26 gained slant, no note's words changed, no hand-read note changed, and the slanted words in those verses' notes went from 529 to 870. One note, shared by 36:78 and 36:79, went from five slanted words to three (the kept copy of its page reads a word broken across two lines differently); it is left, under waiting-list row A1. The lowest surah went from 90 to 96 in 100 placed; none is under 95. Five notes were set beside their printed pages by eye (27:89, 45:31, 46:33, 65:10, 36:78): the passages are slanted, some short by a word at an edge; the changed notes in surahs 20, 21, 75 and 79 were not looked at. Tried and not kept: a stretch of six words (8 notes lost 20 words, each a real loss by its measured lean), a stretch of forty (fewer gain), and setting a twice-found passage in the first place when both lean the same way (46 notes lost 183 slanted words and 24 gained, 130 fewer in all). Three tests on made-up words and one pitch count test, each seen failing first.",
+      "note": "Found 2026-12-23 by the count of note words the build can set in one place: in surahs 27, 45, 46 and 65 the last page picture the notes name shows a page already pictured (88 to 94 in 100 of its words repeat), so a passage there stood in two pictures and was set in neither. Fixed the same day (packages/etl/tools/pitch/picture-slant.mjs, wordsToRead): a named picture is taken whole unless over half of it repeats pictures already taken; then it gives only its words outside each repeated stretch of twelve words or more. On the built notes 28 verses changed in nine surahs (20, 21, 27, 36, 45, 46, 65, 75, 79): 26 gained slant, no note's words changed, no hand-read note changed, and the slanted words in those verses' notes went from 529 to 870 (counted once per verse). One note, shared by 36:78 and 36:79, went from five slanted words to three (the cause is not pinned down: the note says the same words twice, once slanted and once upright, and its page is pictured twice with different line breaks); it is left, under waiting-list row A1. The lowest surah went from 90 to 96 in 100 placed; none is under 95. One note in each of the nine surahs was set beside its printed page by eye: four match in the part looked at (20:131, 21:111, 46:33, 75:33), four show their passages slanted but short by a word or two at an edge (27:89, 45:31, 65:10, 79:40), and 36:78 is the loss. Tried and not kept: a stretch of six words (8 notes lost 20 words, each a real loss by its measured lean), a stretch of forty (fewer gain), and setting a twice-found passage in the first place when both lean the same way (46 notes lost 183 slanted words and 24 gained, 130 fewer in all). Three tests on made-up words (two seen failing first; the third passed on the old rule and was proved by breaking the number it guards) and one pitch test that asks for at least the slanted passages each printed page shows, seen failing on the notes as they were.",
       "next": "Nothing. A wider hand reading (waiting-list row A1) is what would put the last words right.",
       "blockedBy": null,
       "closedBy": "apps/web/e2e/pitch.spec.ts"
+    },
+    {
+      "pitch": true,
+      "useCase": "read-the-commentary-beside-my-verse",
+      "id": "pitch-tests-second-try-when-busy",
+      "source": {
+        "file": "docs/design/pitch-walk.md",
+        "item": "⑧"
+      },
+      "status": "suspected",
+      "severity": "defect",
+      "owner": "agent",
+      "note": "Seen twice on 2026-12-23: four pitch browser tests each failed their first try once and passed on the second (apps/web/e2e/pitch.spec.ts lines 1437, 1510, 1584 and 3857; three are tests of an iPad on its side). The first two showed while three commits' checks ran beside the pitch run; alone, five times in each language with no second tries, they passed 20 of 20. The other two showed in the full checks before a push, with no commits beside them. Not known whether the tests or the app are at fault.",
+      "next": "The testing skill's three steps on each of the four: 80 runs with every core busy and no second tries, read what the first try saw, then mend the test or the app."
     },
     {
       "id": "phone-lists-hide-their-verse",
