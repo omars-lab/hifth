@@ -84,7 +84,7 @@ tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 <td>②</td>
 <td>Commentary beside the page</td>
 <td>a verse&#39;s commentary in a panel, from any source</td>
-<td><strong><a href="commentary-beside-the-page.html">written</a></strong>; also commentary lettering, the knowledge graph</td>
+<td><strong><a href="commentary-beside-the-page.html">written</a></strong>; also <a href="commentary-lettering.html">commentary lettering</a>, <a href="knowledge-graph-commentary.html">the knowledge graph</a></td>
 <td>it is the pitch: what a partnership would look like</td>
 </tr>
 <tr>
@@ -169,7 +169,16 @@ tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 <h3>⑪ Written notes with no page on the design site · <strong>open</strong></h3>
 <p>The owner asked on 2026-12-22 why the drafts opened in a code editor and were not on the design site. The cause: a note written in Markdown is on the site only once someone builds its page, and 57 of the 100 notes under the design folder had none (counted from the files that day). The waiting list pointed at the notes themselves, and this Mac opens a Markdown file in a code editor.</p>
 <p>Done that day: the three drafts the owner is asked to act on have pages (the permission emails, the privacy wording, the store listing), and the waiting list points at them.</p>
+<p>On 2026-12-23 a new waiting-list row linked the page of a note that had none, so the link answered &quot;no page here&quot;. That note and the pitch notes&#39; lettering note now have pages, and a test fails when a record (the waiting list, the backlog, the decision list, the loop page, a goal page) links a design-site page that is not checked in. 51 of the 100 notes still have no page (counted from the files that day).</p>
 <p>To answer it for the rest: have the design site draw every note as a page when it is published, as the local copy of the site already does, so no note needs a page built by hand. Backlog row <code>written-notes-have-no-hub-page</code>.</p>
+<h3>⑫ On a phone, are the words in a design page&#39;s diagram too small to read? · <strong>open</strong></h3>
+<p>On twelve diagrams, yes. Measured on 2026-12-23 at a phone&#39;s width (390 px), on the 39 pages built from notes, which hold 56 diagrams.</p>
+<ul>
+<li><strong>12 draw their words under 9.6 px, down to 5.9 px.</strong> That is the fault. The page builder lets a diagram shrink to six tenths of its size and then slide sideways in its box, a floor chosen on 2026-12-22. It also caps a diagram at 560 px wide, and for a diagram drawn wider than about 930 px the cap wins over the floor.</li>
+<li><strong>25 draw at 9.6 px,</strong> the floor itself, as chosen.</li>
+<li><strong>What decides it is the diagram&#39;s direction.</strong> A left-to-right diagram of four boxes is wide; the same boxes top-down draw at full size on a phone.</li>
+</ul>
+<p>To answer it: let the floor win over the cap, so no diagram&#39;s words go under 9.6 px, and look at the twelve on a laptop screen afterwards; then turn the widest left-to-right diagrams top-down. Backlog row <code>design-page-diagrams-small-on-a-phone</code>.</p>
 <h2>What is this not settling?</h2>
 <ul>
 <li><strong>Whether an older note is replaced or kept.</strong> Each stays; the new page links it.</li>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SLANT_END, SLANT_START } from "./italics.mjs";
-import { foundShare, slantFromPictures, wordsToRead } from "./picture-slant.mjs";
+import { placedShare, slantFromPictures, wordsToRead } from "./picture-slant.mjs";
 
 // Made-up notes and made-up words read off a made-up picture: the shape of the
 // book, none of its words. A word's lean is in degrees; 10 is the print's slant,
@@ -128,6 +128,31 @@ describe("wordsToRead", () => {
     expect(names(twice)).not.toContain("chapter-9_p01.png");
   });
 
+  it("takes only the new words of an added picture that partly repeats a page already taken", () => {
+    // The first eleven words repeat surah 9's own picture; the rest stand nowhere else.
+    const out = pics({
+      "chapter-10_p00.png": w("the stone is cold here now and the well is dry then words nobody had read yet stand here"),
+    });
+    const from10 = out.words.filter((x) => x.pic === "chapter-10_p00.png").map((x) => x.text);
+    expect(from10.join(" ")).toBe("then words nobody had read yet stand here");
+  });
+
+  it("keeps a short phrase in the new part of a repeating picture, though the phrase stands elsewhere too", () => {
+    // The first eleven words are surah 9's own picture again; "the stone is" further on is only a phrase.
+    const out = pics({
+      "chapter-10_p00.png": w("the stone is cold here now and the well is dry then words nobody had read the stone is yet standing here"),
+    });
+    const from10 = out.words.filter((x) => x.pic === "chapter-10_p00.png").map((x) => x.text);
+    expect(from10.join(" ")).toBe("then words nobody had read the stone is yet standing here");
+  });
+
+  it("takes whole a picture that hardly repeats, so a short phrase found elsewhere does not cut its lines", () => {
+    // Three words in forty stand on surah 9's own picture too ("the stone is").
+    const long = "one two three four five six seven eight nine ten eleven twelve the stone is thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty more words go on after this to the foot of the page and then they stop here";
+    const out = pics({ "chapter-10_p00.png": w(long) });
+    expect(out.words.filter((x) => x.pic === "chapter-10_p00.png").map((x) => x.text).join(" ")).toBe(long);
+  });
+
   it("keeps every named picture, and says which of them nobody has read yet", () => {
     const out = wordsToRead(9, src, read.filter((png) => png !== "chapter-9_p00.png"), (png) =>
       png === "chapter-9_p00.png" ? null : pictures[png],
@@ -136,14 +161,19 @@ describe("wordsToRead", () => {
   });
 });
 
-describe("foundShare", () => {
-  it("counts the notes' words that stand, three in a row, among the pictures' words", () => {
+describe("placedShare", () => {
+  it("counts the notes' words the build can set in one place among the pictures' words", () => {
     const words = "the stone is cold and far away".split(" ").map((text) => ({ text }));
-    // "The stone is cold" is found; "here now" is on no picture read for this surah.
-    expect(foundShare([`The ${S}stone${E} is cold here now.`], words)).toEqual({ words: 6, found: 4 });
+    // "The stone is cold" is placed; "here now" is on no picture read for this surah.
+    expect(placedShare([`The ${S}stone${E} is cold here now.`], words)).toEqual({ words: 6, placed: 4 });
   });
 
-  it("finds nothing when no pictures were read", () => {
-    expect(foundShare(["The stone is cold."], [])).toEqual({ words: 4, found: 0 });
+  it("does not count a passage that stands in two places: the build slants neither", () => {
+    const words = "the stone is cold then the stone is cold".split(" ").map((text) => ({ text }));
+    expect(placedShare(["The stone is cold."], words)).toEqual({ words: 4, placed: 0 });
+  });
+
+  it("places nothing when no pictures were read", () => {
+    expect(placedShare(["The stone is cold."], [])).toEqual({ words: 4, placed: 0 });
   });
 });

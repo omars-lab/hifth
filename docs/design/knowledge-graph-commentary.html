@@ -1,0 +1,1383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folding meaning into the app: context, commentary, and what a verse is about</title>
+<meta name="description" content="Folding meaning into the app: context, commentary, and a graph of what a verse is about">
+<!-- Built by scripts/build-design-note.mjs from design/knowledge-graph-commentary.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; --hafiz: #fff3c4; --flow: #4b5563; --marks: #b4690e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.8rem; }
+a { color: var(--link); }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.callout + .callout, p + .callout, table + .callout { margin-top: 14px; }
+details.callout > summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
+.callout.important, .callout.warning { background: var(--hafiz); border-left-color: var(--marks); }
+img { max-width: 100%; height: auto; }
+pre { overflow-x: auto; max-width: 100%; }
+code.language-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+thead:not(:has(th:not(:empty))) { display: none; }
+table:has(thead th:nth-child(5)) { min-width: 35rem; }
+table:has(thead th:nth-child(6)) { min-width: 42rem; }
+table:has(thead th:nth-child(7)) { min-width: 49rem; }
+tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.diagram svg .flowchart-link.edge-pattern-solid { stroke: var(--flow) !important; stroke-dasharray: 8 5 !important; animation: note-flow 0.9s linear infinite; }
+.diagram svg .flowchart-link.edge-thickness-thick { stroke: var(--marks) !important; stroke-width: 3.5px !important; }
+.diagram svg .flowchart-link.edge-pattern-dotted { stroke-dasharray: 2 6 !important; stroke-linecap: round; animation: none; }
+@keyframes note-flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .diagram svg .flowchart-link { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Folding meaning into the app: context, commentary, and a graph of what a verse is about</h1>
+<blockquote>
+<p>A design of record for how the app could carry not just <em>where</em> a verse is and <em>what it
+sounds like</em>, but <em>what it means</em> — the surah&#39;s introduction, the scholar&#39;s note on the
+verse, the other verses that note points to, and a map of verses that are about the same
+thing even when they share no words. Read it before adding any of those.</p>
+</blockquote>
+<p><strong>Status:</strong> open design. Nothing here is decided. It is written now because a large source
+of this material has been prepared next door (see &quot;What already exists to build on&quot;) and the
+owner asked how it could be brought in. It proposes a shape and lays out the choices with
+their costs; the choices themselves are left open, and several genuinely hard ones are
+flagged as such. Where it reports what exists it says so; where it proposes, it marks the
+options.</p>
+<p>This restates nothing that already has a home. The tafseer question — <em>whether</em> the app
+shows a scholar&#39;s explanation of a verse and <em>where that text comes from</em> — is already
+decided; see <code>tafseer.md</code>. The look-alike graph the app hops
+along today is recorded in <code>loop-2.md</code> and
+<code>loop-4a.md</code>. This document is about the layer above all of
+that: treating the whole thing as <strong>one map of the book</strong> and asking what else could hang
+on it.</p>
+<h2>A few words, defined once</h2>
+<ul>
+<li><strong>Verse (ayah)</strong> — one numbered sentence of the Qur&#39;an. 2:48 is the forty-eighth verse of
+the second surah.</li>
+<li><strong>Surah</strong> — a chapter of the Qur&#39;an. There are 114.</li>
+<li><strong>Tafseer / commentary</strong> — an explanation, written by a scholar, of what a verse means.</li>
+<li><strong>Surah introduction</strong> — a short essay at the head of a chapter: when it was revealed,
+what it is about, how it hangs together.</li>
+<li><strong>Cross-reference</strong> — a pointer a commentary makes from the verse it is discussing to
+another verse elsewhere in the book (&quot;compare 27:30&quot;). It is the author&#39;s own link.</li>
+<li><strong>The map (the knowledge graph)</strong> — the app&#39;s picture of the whole book as <em>places</em> joined
+by <em>roads</em>. A place is a verse (and what is known about it); a road is a reason two verses
+belong together. The app already has one kind of place and one kind of road; this document
+is about adding more of each. &quot;Map&quot; and &quot;the graph&quot; mean the same thing here.</li>
+<li><strong>A road&#39;s kind (edge type)</strong> — <em>why</em> two verses are joined. &quot;They sound alike&quot; is one
+kind of road; &quot;the commentary on one points at the other&quot; is another; &quot;they are about the
+same thing&quot; is a third. The app already keeps roads of different kinds apart, so a reader
+can follow one kind at a time.</li>
+<li><strong>Meaning-fingerprint (embedding)</strong> — a way to turn a piece of writing into a long list of
+numbers such that two pieces about the same thing get similar lists, even when they use no
+words in common. It is made by a language model and is <strong>not</strong> the writing itself; you
+cannot read the original back out of it. It is the tool this document proposes for finding
+verses that are about the same thing.</li>
+</ul>
+<h2>What is this document deciding?</h2>
+<p>Five threads, which the owner named, and which turn out to be four kinds of one thing:</p>
+<ol>
+<li><strong>A surah&#39;s introduction</strong>, brought into the app at the head of the chapter.</li>
+<li><strong>A verse&#39;s commentary</strong>, surfaced at the verse.</li>
+<li><strong>The cross-references the commentary already makes</strong>, turned into roads a reader can walk.</li>
+<li><strong>Per-verse panels (&quot;ayah plugins&quot;)</strong> — a way for context, commentary, links, audio and
+whatever comes later to reach a verse through one shared slot rather than each being wired
+in by hand.</li>
+<li><strong>A map of verses that mean the same thing</strong> — the app&#39;s <em>own</em> roads between verses that
+are about the same subject, built by the app, walkable in the reading view, and different
+from both the look-alike roads (which are about <em>sound</em>) and the cross-references (which
+are the <em>author&#39;s</em> links, not ours).</li>
+</ol>
+<p>The unifying claim, and the thing this document is really asking the reader to accept or
+reject: <strong>these are not five features. They are two kinds of content and two kinds of road on
+one map, delivered through one slot.</strong> Introductions and commentary are <em>what a place holds</em>.
+Cross-references and meaning-roads are <em>two kinds of road between places</em>. Plugins are <em>how
+any of it reaches the verse</em>. If that framing is wrong, the rest is built on sand, so it is
+the first thing to disagree with.</p>
+<h2>Why is this being asked now?</h2>
+<p>Because the raw material for four of the five threads has just been prepared, and until it
+existed the question was hypothetical. A sibling project has captured a full commentary of
+the Qur&#39;an — every surah, every verse — into machine-readable files, including the
+cross-references the commentary makes. That capture is what makes threads 1–3 buildable
+rather than imagined, and it is the natural seed for thread 5. See the next section for
+exactly what is in hand.</p>
+<p>There is also a standing invitation in the app already. When the hop feature was built, the
+list of <em>kinds of road</em> was written down with room left in it: alongside the look-alike roads
+that work today, the app reserved a slot named for meaning-roads and a slot named for
+commentary, &quot;present so activation is a status flip, not a rebuild&quot; (see
+<code>loop-2.md</code>). Threads 4 and 5 are, in part, the bill for that
+foresight coming due.</p>
+<h2>What happens if nobody decides?</h2>
+<p>Nothing breaks, and this can sit for a long time. The app navigates and marks the mus&#39;haf;
+none of that needs meaning. The commentary capture next door is not going anywhere, and it
+improves whether or not the app reads it. The reserved slots render nothing and cost nothing
+while empty.</p>
+<p>The one thing that erodes is cheapest to protect now: <strong>if commentary, context and links each
+get wired into the verse view by hand as they arrive</strong>, the fourth thread (one shared slot)
+gets more expensive to adopt with every feature that lands the old way. So the low-cost move,
+even under &quot;decide nothing large,&quot; is to decide the <em>slot</em> early and let the content threads
+land through it whenever they land. That is the one piece with a real cost to deferring.</p>
+<h2>What does the app do today, and what does it cost?</h2>
+<p>Two things bear on this.</p>
+<p><strong>The app already has a map with roads on it.</strong> Tap a verse and the app offers roads to
+verses it resembles — same-surah look-alikes and one elsewhere in the book — and hopping a
+road turns the mus&#39;haf to that page, drops a bead so you can walk back, and leaves a
+breadcrumb. Under the hood the app keeps roads of several kinds apart and can rank them
+nearest-first for a reader who is memorising. The roads that are <em>live</em> today are about
+<strong>sound and shared words</strong> (the look-alikes, &quot;mutashabihat&quot;): roughly three thousand of them
+across fifteen hundred verses, built from an outside dataset. This is the machinery thread 5
+would extend — but note what it is <em>not</em>: two verses that sound alike are not the same as two
+verses that mean the same thing, and today the app can only offer the first.</p>
+<p><strong>The tafseer question is settled but narrowly.</strong> It was decided that a verse&#39;s sheet can
+open a scholar&#39;s explanation, shown line by line, looked up <strong>live</strong> from an outside service
+rather than shipped in the app, with a trusted link beside each verse. That decision was made
+under a hard constraint the reader must hold onto: <strong>the app ships no Qur&#39;an text, and it was
+willing to fetch a tafseer on demand but not to bundle one.</strong> See
+<code>tafseer.md</code>. What is <em>not</em> covered there: surah introductions
+(thread 1), the cross-references inside the commentary as walkable roads (thread 3), a
+plugin slot (thread 4), or a meaning-map (thread 5). This document picks up exactly where
+that one stopped.</p>
+<p>The cost of standing still is only the meaning a reader has to leave the app to find, and
+the roads they cannot walk because the app does not yet know they exist. No reader has asked
+for them yet; the app has no readers yet.</p>
+<h2>What already exists to build on</h2>
+<p>This is a report, not a proposal. A sibling working copy (<code>../books/</code>, in
+<code>books/study-quran/</code>) holds a prepared, machine-readable capture of <strong>The Study Quran</strong>
+(HarperOne, 2015 — a single-volume translation and commentary by Seyyed Hossein Nasr and a
+team of editors). Its shape, verified by reading the files:</p>
+<ul>
+<li><strong>One file per surah</strong> (114 of them), plus a coverage report and a reverse-link index.</li>
+<li><strong>Every verse is present</strong> — 6,236 of the canonical 6,236 — each with the editors&#39;
+translation, and, where the book has one, the commentary paragraph(s) for that verse.</li>
+<li><strong>Commentary</strong> is captured as blocks of prose attached to a verse or a small run of verses,
+with the verse range each block covers recorded. There are about <strong>6,800 commentary blocks</strong>
+across roughly <strong>4,900 keyed paragraphs</strong>; <strong>5,969 of the 6,236 verses carry at least one</strong>.</li>
+<li><strong>Surah introductions</strong> are captured as their own text at the head of a surah. About <strong>half
+the surahs (53 of 114) have their introduction captured so far</strong>; the rest are still to do.</li>
+<li><strong>Cross-references are already extracted as data</strong> — this is the striking part. Every
+&quot;compare 27:30&quot; the commentary makes is a machine-readable pointer from one verse to
+another. There are <strong>81,590 of these directed pointers</strong>, each a clean single-verse
+reference (no ranges to untangle), and a companion <strong>reverse index</strong> already answers the
+other direction: <em>which verses point at this one.</em> About <strong>5,000</strong> of the pointers lead to
+a verse that itself has commentary.</li>
+<li><strong>Provenance and licence are stamped on every file.</strong> Each records its source
+(&quot;study-quran&quot;), its edition (&quot;hafs-kfqc&quot;), a capture timestamp, and a content checksum —
+and, critically, a licence field whose value on every file is <strong>&quot;private.&quot;</strong></li>
+</ul>
+<p>How usable is it? As <strong>structure and as a build-time source, extremely</strong> — it is clean,
+complete on verses, keyed to the same verse-addressing the app already uses, and the
+cross-reference graph is a finished artifact someone would otherwise have to build by hand.
+As <strong>text the app could ship, not at all</strong> — see the licence section below, which is the
+single most important constraint in this document. The right mental model: this capture is a
+<strong>quarry we can measure and take shapes from, not a warehouse we can ship crates out of.</strong></p>
+<h2>What do others do about this, and did I look?</h2>
+<p><strong>I did not run a fresh outside survey for this document.</strong> I am not going to pretend the
+landscape was re-checked when it was not. What I can honestly report is second-hand and
+older, and it should be redone before any of this is built:</p>
+<ul>
+<li>The earlier tafseer decision surveyed where commentary text can come from and under what
+terms — the Tafsir Center&#39;s openly-licensed dataset, the Quranic Universal Library&#39;s ~108
+tafseers each under its own licence, the Quran Foundation&#39;s live service, and several
+English commentaries (Ibn Kathir, al-Jalalayn, al-Sa&#39;di) that reserve all rights. The full
+survey, with links and terms, is in <code>tafseer.md</code> and should be
+treated as the starting point, not repeated here.</li>
+<li>The app&#39;s look-alike roads come from an openly-licensed community dataset (Waqar144&#39;s
+mutashabihat data), pinned with its licence; see <code>loop-4a.md</code>.</li>
+</ul>
+<p><strong>What was <em>not</em> looked at, and should be</strong>, before thread 5 in particular is committed:
+whether anyone publishes an openly-licensed <em>meaning</em>-similarity graph over the Qur&#39;an;
+whether existing &quot;thematic index&quot; works (there are classical and modern ones) could seed or
+sanity-check ours; and what other reading apps do for &quot;related topics&quot; as opposed to
+&quot;similar wording.&quot; Treat the meaning-map as unsurveyed until someone does this.</p>
+<h2>What have we already decided that constrains this?</h2>
+<ul>
+<li><strong>The app ships no Qur&#39;an text</strong> (a standing rule, restated in every relevant decision).
+This does not forbid meaning features, but it shapes all of them: anything shipped must
+carry no scripture. It is why thread 5 leans on <em>fingerprints</em> (which are not text) and why
+thread 2 inherits the tafseer decision&#39;s fetch-don&#39;t-bundle stance.</li>
+<li><strong>A verse&#39;s explanation is fetched live, not bundled, and shown with its source and a
+trusted link</strong> (<code>tafseer.md</code>). Thread 2 must live inside this,
+not around it. It also means the <em>text</em> of the Study Quran commentary is almost certainly
+not what gets shown to readers even if it seeds our graph — see the licence section.</li>
+<li><strong>The map already separates roads by kind, and reserved a slot for meaning-roads and one
+for commentary</strong> (<code>loop-2.md</code>). Thread 5 is meant to fill the
+first reserved slot; thread 2&#39;s link-out can fill the second. Turning a reserved slot on
+was designed to be a status change, not a rebuild — so the constraint here is a helpful
+one.</li>
+<li><strong>The look-alike roads are about sound, and are built from a pinned outside dataset</strong>
+(<code>loop-4a.md</code>). Thread 5 must be a <em>different kind of road</em>, not
+a replacement — the reader should be able to tell &quot;sounds like&quot; from &quot;means like,&quot; and
+follow one without the other.</li>
+<li><strong>There is a size budget on what the app carries.</strong> The tafseer decision measured only
+about thirty kilobytes of headroom in the app&#39;s own code. Anything thread 5 ships (the
+meaning-roads) competes for room with everything else and is fetched per surah, the way the
+look-alike roads already are.</li>
+</ul>
+<h2>Thread 1 — How would a surah&#39;s introduction reach the reader?</h2>
+<p>The content exists (for about half the surahs so far) and is node content: it belongs to the
+<em>place that is the whole chapter</em>, not to any one verse. The question is where it surfaces and
+whether its text is ours to show.</p>
+<ul>
+<li><strong>A · A short &quot;about this surah&quot; panel at the head of the chapter.</strong> When a reader opens a
+surah&#39;s first page, a panel offers the introduction. <em>Gets</em> the reader the chapter&#39;s frame
+before they read it. <em>Costs</em> the same licence problem as commentary if the shown text is
+the Study Quran&#39;s — so in practice the <em>shipped</em> version would be either our own short
+summary or a fetched, openly-licensed introduction, with the Study Quran capture used only
+to <em>check</em> ours.</li>
+<li><strong>B · Fold the introduction into the verse panel of the first verse</strong>, with no chapter-level
+surface of its own. <em>Gets</em> one fewer place to design. <em>Costs</em> legibility — an introduction
+is about the chapter, and hanging it on verse 1 misfiles it.</li>
+<li><strong>C · Do nothing for now.</strong> <em>Gets</em> time. <em>Costs</em> the cheapest, most self-contained piece
+of meaning the app could offer, and the one least entangled with per-verse licensing.</li>
+</ul>
+<p>Open question: what is the <em>shipped</em> introduction — our own plain summary, an openly-licensed
+one, or a live fetch like the tafseer? The Study Quran text answers &quot;what should it say&quot; but
+not &quot;what may we show.&quot;</p>
+<h2>Thread 2 — How would a verse&#39;s commentary reach the reader?</h2>
+<p>This thread is mostly <em>already decided</em> and this document&#39;s job is to not re-open it. The
+tafseer decision settled that commentary is fetched live and shown line-by-line with its
+source. The only additions here:</p>
+<ul>
+<li>The Study Quran capture is a strong candidate as a <strong>source for our own cross-references and
+meaning-map</strong> (threads 3 and 5), and as a <strong>private reviewer&#39;s aid</strong>, but its commentary
+<em>text</em> is a poor candidate for the shown tafseer because of its licence. The live-fetch
+sources from the tafseer decision remain the ones to show.</li>
+<li>The reserved commentary slot in the road registry gives thread 2 its natural home: a
+&quot;commentary&quot; road/panel that, when turned on, opens the fetched text.</li>
+</ul>
+<p>No new options are proposed here; thread 2 is a pointer to
+<code>tafseer.md</code> plus the note that our derived artifacts may learn
+from the Study Quran even where the shown text may not be it.</p>
+<h2>Thread 3 — How would the commentary&#39;s own cross-references become roads?</h2>
+<p>This is the highest-value, lowest-risk thread, because the data is finished and the machinery
+exists. The commentary&#39;s 81,590 &quot;compare that verse&quot; pointers are exactly <em>roads of a new
+kind</em>: the author&#39;s own links between verses. They are not about sound (unlike today&#39;s roads)
+and not derived by us (unlike thread 5) — they are editorial fact.</p>
+<ul>
+<li><strong>A · Add cross-references as a road kind, walkable like the look-alikes.</strong> Tap a verse,
+and among its roads are &quot;the commentary here points at these verses&quot;; hop one and the book
+turns there, with a bead back, exactly as look-alike hops work today. The reverse index
+already built means the app can <em>also</em> offer &quot;verses whose commentary points <em>here</em>,&quot;
+which is often the more interesting direction for a memoriser. <em>Gets</em> a rich, human-made web
+of connections for the cost of loading it into the existing road machinery. <em>Costs</em> a
+loading step, per-surah road files that compete for the size budget, and a licence judgment
+(below) on whether the <em>list of pointers</em> is ours to ship.</li>
+<li><strong>B · Show the cross-references only inside the commentary panel, as tappable verse
+numbers, not as first-class roads.</strong> <em>Gets</em> the links where the reader is already reading
+meaning, with less new machinery. <em>Costs</em> the ability to walk them from the map without
+opening prose, and the reverse direction.</li>
+<li><strong>C · Do nothing.</strong> <em>Gets</em> time. <em>Costs</em> the single largest ready-made body of connections
+the app could offer.</li>
+</ul>
+<p>The licence judgment this thread turns on: <strong>a bare list of &quot;verse X refers to verse Y&quot;
+pointers is closer to fact than to creative text</strong> — but the <em>selection</em> of which references
+to make is an editorial act, and reproducing the Study Quran&#39;s selection wholesale may carry
+some of the book&#39;s protection with it. This needs a real answer (see the licence section); a
+safe middle path is to use the pointers to <em>seed and check</em> our own reference set rather than
+shipping theirs verbatim, the same pattern the project has used before for derived data.</p>
+<h2>Thread 4 — What is an &quot;ayah plugin,&quot; and how do several live on one verse?</h2>
+<p>This is the structural heart of the document. The other four threads each want to put
+<em>something</em> on a verse — a summary, a fetched tafseer, a set of roads, an audio clip later.
+The proposal: <strong>stop wiring each one in by hand, and define one slot they all plug into.</strong></p>
+<p><strong>What a plugin is, in plain terms:</strong> a small, self-contained provider of <em>one panel for one
+verse</em>. It knows how to answer three questions about any verse: <em>do you have anything for this
+verse?</em> — <em>what should your chip say (an icon, a short label, a count)?</em> — <em>what do you show
+when the reader opens you?</em> Everything else about it (where its data comes from, whether it
+fetches or ships, what it draws) is the plugin&#39;s own business, hidden behind those three
+answers.</p>
+<p><strong>How several coexist:</strong> the verse&#39;s sheet already lists roads and rows. With plugins, that
+list is <em>assembled</em> — the sheet asks each registered plugin &quot;anything for this verse?&quot; and
+lays out a chip for each that says yes, in a fixed order, each opening its own panel. A verse
+with a commentary, three cross-references and a meaning-road shows three chips; a bare verse
+shows none. Adding a feature later (say, recitation audio) is registering a new plugin, not
+editing the sheet.</p>
+<p><strong>The interface, stated once (this is the &quot;how it&#39;s built&quot; part, and the only place internal
+names appear):</strong> a plugin is an object implementing something like
+<code>{ id, kind, has(verseKey), chip(verseKey), panel(verseKey) }</code>, registered into the same
+kind-of-road registry that already exists in <code>packages/core/adjacency.ts</code>. Road-shaped
+plugins (cross-references, meaning-roads) reuse the existing hop/bead/breadcrumb machinery;
+content-shaped plugins (introduction, commentary) render a panel in the sheet. The registry
+already distinguishes <em>active</em> from <em>reserved</em> kinds, so a plugin can ship dark and light up
+later — which is exactly the behaviour thread 5 and thread 2 need.</p>
+<p>Options are about <em>how much</em> to commit to the abstraction now:</p>
+<ul>
+<li><strong>A · Build the slot first, migrate the existing rows and roads onto it, then add threads
+1–3 and 5 as plugins.</strong> <em>Gets</em> every future meaning feature for the price of registration,
+and one consistent verse sheet. <em>Costs</em> an up-front refactor of the working sheet and road
+code before any new content ships — real work with no visible payoff on day one.</li>
+<li><strong>B · Add threads 1–3 the direct way, and only extract the slot once a third or fourth
+thing wants onto the verse.</strong> <em>Gets</em> meaning to readers sooner. <em>Costs</em> the migration later,
+at higher price, and the risk the abstraction is shaped by whatever landed first rather than
+by the full set.</li>
+<li><strong>C · No shared slot; each feature wires itself in.</strong> <em>Gets</em> simplicity per feature.
+<em>Costs</em> a verse sheet that grows by accretion and gets harder to reason about with each
+addition — the failure this thread exists to prevent.</li>
+</ul>
+<p>Recommendation to weigh (not a decision): the registry already exists and already has the
+active/reserved distinction, so option A is <em>cheaper here than it would normally be</em> — much of
+the slot is built. But it is still a refactor of working code, and the honest trade is
+&quot;consistency and cheap future features&quot; against &quot;meaning in readers&#39; hands sooner.&quot;</p>
+<h2>Thread 5 — Could the app have its own map of verses that mean the same thing?</h2>
+<p>This is the most ambitious and least certain thread, and the one most worth getting right,
+because it is the app doing something no printed mus&#39;haf and few apps do: offering a road from
+a verse to another verse <em>about the same thing</em>, even when they share no words.</p>
+<p><strong>What &quot;means the same thing&quot; should mean here.</strong> Deliberately not &quot;shares words&quot; (that is the
+look-alike roads already) and not &quot;the author linked them&quot; (that is thread 3). It should mean
+one of, and the document leaves open which:</p>
+<ul>
+<li><em>About the same subject</em> — patience, the Day of Judgment, a named prophet, charity. Two
+verses that never repeat a phrase but are both about trusting God through hardship.</li>
+<li><em>One builds on another</em> — a verse that develops, qualifies, or answers a theme another
+states. This is directional and much harder to derive.</li>
+<li><em>Same rhetorical move</em> — both are oaths, both are parables of a garden, both address the
+hypocrites. Useful to some readers, noise to others.</li>
+</ul>
+<p>Picking which of these the road means is itself a decision, and probably the first one thread
+5 has to make, because it changes how the graph is built and how it is judged.</p>
+<p><strong>How it could be derived</strong> (each with a cost, none yet chosen):</p>
+<ul>
+<li><strong>A · Meaning-fingerprints of translations and/or commentary.</strong> Turn each verse&#39;s
+translation (and/or its commentary) into a fingerprint with a language model, then join
+verses whose fingerprints are close. <em>Gets</em> full coverage automatically and needs no hand
+labelling. <em>Costs</em>: the fingerprints are built from <em>someone&#39;s</em> translation/commentary, so
+the licence of that input matters even though the fingerprint is not readable text (see
+below); &quot;close fingerprints&quot; catches subject overlap well and &quot;builds on&quot; poorly; and it
+will confidently join verses that a scholar would not, so it needs a human gate before it is
+offered as a road.</li>
+<li><strong>B · Concept extraction, then join on shared concepts.</strong> Pull named subjects/themes from
+commentary (patience, the Hereafter, a prophet&#39;s name), attach them to verses, and join
+verses that share concepts. <em>Gets</em> roads a reader can <em>understand the reason for</em> (&quot;both
+about patience&quot;) and a natural filter. <em>Costs</em> an extraction step whose quality varies, and
+a vocabulary of concepts to maintain.</li>
+<li><strong>C · Seed from the cross-references (thread 3), then grow.</strong> Treat the commentary&#39;s own
+&quot;compare that verse&quot; links as the first, human-made meaning-roads, and use A or B only to
+<em>suggest additions</em> a human confirms. <em>Gets</em> a graph that starts trustworthy because it
+starts human-made, and a clean division between &quot;editorial fact&quot; and &quot;our suggestion.&quot;
+<em>Costs</em> limited reach at first (only where the commentary already links), growing as
+suggestions are confirmed.</li>
+<li><strong>D · Do nothing / wait for an openly-licensed thematic graph to exist.</strong> <em>Gets</em> no risk.
+<em>Costs</em> the feature, indefinitely.</li>
+</ul>
+<p><strong>What ships, and the held-copy line.</strong> This is the reassuring part: <strong>the roads themselves
+are just pairs of verse numbers with a strength and a reason — no scripture, no commentary
+text.</strong> A meaning-road file is &quot;verse 2:153 relates to verse 3:200, strength 0.8, reason:
+patience,&quot; which carries no Qur&#39;an text at all and ships cleanly under the no-text rule, the
+same way the look-alike road files do today. The <em>fingerprints</em> need not ship either — they
+are a build-time tool for finding the pairs, and only the pairs need to reach the app. So
+thread 5&#39;s output is held-copy-safe by construction; the licence questions are all about its
+<em>inputs</em> (whose translation/commentary the fingerprints are built from), not its outputs.</p>
+<p><strong>How a reader would walk it.</strong> Exactly like the roads that exist: a verse&#39;s sheet gains a
+&quot;related in meaning&quot; road kind (the reserved slot), distinct in label and icon from
+&quot;look-alikes.&quot; Tap it, see a nearest-first list with a one-line reason each, hop one, get a
+bead back. The crucial UX point: <strong>&quot;sounds like&quot; and &quot;means like&quot; must be visibly different
+roads</strong>, because a memoriser uses look-alikes to <em>stop confusing</em> two verses and meaning-roads
+to <em>understand</em> one — opposite jobs, and merging them would serve neither.</p>
+<p><strong>How it differs from and complements the cross-references.</strong> The cross-references (thread 3)
+are the <em>author&#39;s</em> links: sparse, deliberate, trustworthy, and limited to what one commentary
+chose to note. The meaning-map (thread 5) is <em>ours</em>: dense, derived, fallible, and able to
+reach connections no single author wrote down. They complement each other precisely — the
+cross-references are the high-precision seed and the human gate&#39;s yardstick; the meaning-map
+is the high-recall net. Keeping them as two road kinds, not one blended list, lets a reader
+trust the first absolutely and treat the second as suggestion.</p>
+<h2>How the five threads are one thing</h2>
+<ul>
+<li><strong>Places (nodes):</strong> a verse, and — for the chapter — a surah. What a place <em>holds</em>:
+the translation the app already knows, the surah introduction (thread 1), the fetched
+commentary (thread 2).</li>
+<li><strong>Roads (edges), by kind:</strong> <em>sounds like</em> (built, live today), <em>the author linked them</em>
+(thread 3, ready to build), <em>means the same thing</em> (thread 5, to be derived). One more
+reserved kind (from a saying of the Prophet) waits behind the same door.</li>
+<li><strong>The slot (plugins, thread 4):</strong> how any place-content or road reaches the verse sheet
+without the sheet being rebuilt each time.</li>
+</ul>
+<p>Said in one line: <strong>threads 1–2 fill the places, threads 3 and 5 lay two kinds of road, and
+thread 4 is the doorway all of them come through.</strong> A reader disagreeing with this document
+should say which of those three sentences is wrong.</p>
+<h2>The licence line, drawn honestly</h2>
+<p>The Study Quran is a <strong>copyrighted commercial book</strong> (HarperOne / HarperCollins, 2015). The
+capture next door marks every file <strong>&quot;private,&quot;</strong> which is the correct and conservative
+stamp. The separation this document insists on:</p>
+<ul>
+<li><strong>Text we may not ship, or show as ours.</strong> The Study Quran&#39;s translation, its commentary
+prose, and its surah introductions are protected. They may sit in a build-time source and a
+private reviewer&#39;s aid; they may not be bundled into the app, and showing them to readers
+would need permission the project does not have. This is <em>stricter</em> than the general no-text
+rule — it is not only &quot;no Qur&#39;an text,&quot; it is &quot;no HarperOne text.&quot;</li>
+<li><strong>Structure and ideas we can learn from freely.</strong> That commentary attaches to verses in
+runs; that a thematic graph is worth having; how introductions are shaped; the <em>existence</em>
+of a connection between two verses — these are not the book&#39;s to own, and shape our design.</li>
+<li><strong>The grey middle, to get a real answer on.</strong> The <em>list of cross-reference pointers</em> is
+closer to fact than to prose, but the <em>selection</em> of them is editorial. The safe pattern,
+and the one the project has used before for derived data, is to use the Study Quran&#39;s
+pointers to <strong>seed and check</strong> our own reference set and our own meaning-map, and to ship
+<em>our derived artifacts</em> (verse-number pairs, fingerprints&#39; <em>outputs</em>) rather than the book&#39;s
+text or its verbatim selection. Derived numbers are ours; the prose they were derived from
+is not.</li>
+<li><strong>Attribution regardless.</strong> Even where we ship only derived data, if the Study Quran
+materially shaped it, it earns a line in the dependency and licence register, the way every
+other source does.</li>
+</ul>
+<p>If any single thing in this document needs a lawyer&#39;s eye rather than an engineer&#39;s, it is
+the grey middle. Nothing in threads 3 or 5 should ship on the strength of &quot;it&#39;s probably
+just facts.&quot;</p>
+<h2>What would change the answer?</h2>
+<ul>
+<li><strong>A clear licence answer on the cross-reference list</strong> would move thread 3 from &quot;seed and
+check&quot; to &quot;ship directly,&quot; or confirm it must stay seed-only.</li>
+<li><strong>An openly-licensed meaning-graph or thematic index</strong> existing would change thread 5 from
+&quot;derive it ourselves&quot; (options A–C) to &quot;vendor it,&quot; the way the look-alike roads are
+vendored.</li>
+<li><strong>A measurement of how often derived meaning-roads are wrong</strong> — a human sampling of, say,
+a few hundred suggested pairs — would decide whether thread 5 can be offered as a road at
+all, or only as a private suggestion behind a gate. This measurement does not exist yet and
+is the single most important missing number.</li>
+<li><strong>A real reader wanting one of these</strong> would reorder the whole list; today there are none.</li>
+<li><strong>The commentary capture finishing its surah introductions</strong> (currently about half) would
+unblock thread 1 fully.</li>
+</ul>
+<h2>What is this document not settling?</h2>
+<ul>
+<li>It does not decide <em>any</em> of the five threads. Every option list is open.</li>
+<li>It does not settle which meaning of &quot;means the same thing&quot; thread 5 should use — that is a
+prerequisite decision inside thread 5.</li>
+<li>It does not re-open the tafseer decision; thread 2 lives inside it.</li>
+<li>It does not resolve the licence grey middle — it flags it as needing an answer above an
+engineer&#39;s pay grade.</li>
+<li>It does not measure how good a derived meaning-map would be; it says that measurement is the
+gate and does not yet exist.</li>
+<li>It gives no build order beyond one observation: the plugin slot is the cheapest thing to
+decide early and the most expensive to defer, and thread 3 is the highest value for the
+lowest risk once its licence line is drawn.</li>
+</ul>
+<h2>Open questions, gathered</h2>
+<ol>
+<li>Is the framing right — two kinds of content, two kinds of road, one slot?</li>
+<li>Thread 4: build the slot first (refactor now), or extract it once a third thing wants on
+the verse?</li>
+<li>Thread 3: ship the cross-references directly, or use them only to seed and check our own?
+(Turns on the licence line.)</li>
+<li>Thread 5: what does &quot;related in meaning&quot; mean — same subject, builds-on, or same move?</li>
+<li>Thread 5: derive from fingerprints, from concepts, or seed from the cross-references and
+grow? And what error rate is acceptable before it is offered as a road rather than a
+private suggestion?</li>
+<li>Thread 1: what is the <em>shipped</em> surah introduction — our summary, an openly-licensed one,
+or a live fetch?</li>
+<li>The licence grey middle on the cross-reference <em>selection</em> — needs a real answer, not an
+engineer&#39;s guess.</li>
+</ol>
+<h2>Open questions, and what would answer each</h2>
+<h3>① Where does the commentary the pitch shows still differ from the printed book? · <strong>fixed</strong></h3>
+<p><strong>Where it stands, 2026-12-23: the set that closes this is read.</strong> The set was written down before
+the reading, in two parts. Part one is what the demo&#39;s own screens offer as a tap: the 13
+look-alike verses the six passages list whose notes nobody had read. Part two is the agent&#39;s own
+pick of the best-known verses, the likeliest unplanned taps: Al-Fatiha, 2:1–5, 2:284–286, 24:35,
+36:1–12, 55:1–13, 59:21–24, 67:1–5 and ten short surahs (93, 94, 97, 103, 108, 109, 110, 112,
+113, 114).</p>
+<figure class="diagram"><svg id="note-diagram-0" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: min(228px, 560px); min-width: min(137px, 560px);" viewBox="4 4 228 1312" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#note-diagram-0{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#note-diagram-0 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#note-diagram-0 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#note-diagram-0 .error-icon{fill:#552222;}#note-diagram-0 .error-text{fill:#552222;stroke:#552222;}#note-diagram-0 .edge-thickness-normal{stroke-width:1px;}#note-diagram-0 .edge-thickness-thick{stroke-width:3.5px;}#note-diagram-0 .edge-pattern-solid{stroke-dasharray:0;}#note-diagram-0 .edge-thickness-invisible{stroke-width:0;fill:none;}#note-diagram-0 .edge-pattern-dashed{stroke-dasharray:3;}#note-diagram-0 .edge-pattern-dotted{stroke-dasharray:2;}#note-diagram-0 .marker{fill:#666;stroke:#666;}#note-diagram-0 .marker.cross{stroke:#666;}#note-diagram-0 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#note-diagram-0 p{margin:0;}#note-diagram-0 .label{font-family:ui-sans-serif,system-ui,sans-serif;color:#000000;}#note-diagram-0 .cluster-label text{fill:#333;}#note-diagram-0 .cluster-label span{color:#333;}#note-diagram-0 .cluster-label span p{background-color:transparent;}#note-diagram-0 .label text,#note-diagram-0 span{fill:#000000;color:#000000;}#note-diagram-0 .node rect,#note-diagram-0 .node circle,#note-diagram-0 .node ellipse,#note-diagram-0 .node polygon,#note-diagram-0 .node path{fill:#eee;stroke:#999;stroke-width:1px;}#note-diagram-0 .rough-node .label text,#note-diagram-0 .node .label text,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-anchor:middle;}#note-diagram-0 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#note-diagram-0 .rough-node .label,#note-diagram-0 .node .label,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-align:center;}#note-diagram-0 .node.clickable{cursor:pointer;}#note-diagram-0 .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}#note-diagram-0 .arrowheadPath{fill:#333333;}#note-diagram-0 .edgePaths .path{stroke:#666;stroke-width:1px;}#note-diagram-0 .flowchart-link{stroke:#666;fill:none;}#note-diagram-0 .edgeLabel{background-color:white;text-align:center;}#note-diagram-0 .edgeLabel p{background-color:white;}#note-diagram-0 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#note-diagram-0 .cluster rect{fill:hsl(0, 0%, 98.9%);stroke:#707070;stroke-width:1px;}#note-diagram-0 .cluster text{fill:#333;}#note-diagram-0 .cluster span{color:#333;}#note-diagram-0 .node .collapsed-indicator{fill:#707070;stroke:none;opacity:0.6;}#note-diagram-0 .node .collapsed-separator{stroke:#707070;stroke-width:0.7px;}#note-diagram-0 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#note-diagram-0 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#note-diagram-0 rect.text{fill:none;stroke-width:0;}#note-diagram-0 .icon-shape,#note-diagram-0 .image-shape{background-color:white;text-align:center;}#note-diagram-0 .icon-shape p,#note-diagram-0 .image-shape p{background-color:white;padding:2px;}#note-diagram-0 .icon-shape .label rect,#note-diagram-0 .image-shape .label rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.1em;}#note-diagram-0 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#note-diagram-0 .node .neo-node{stroke:#999;}#note-diagram-0 [data-look="neo"].node rect,#note-diagram-0 [data-look="neo"].cluster rect,#note-diagram-0 [data-look="neo"].node polygon{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].swimlane.cluster rect{filter:none;}#note-diagram-0 [data-look="neo"].node path{stroke:url(#note-diagram-0-gradient);stroke-width:1px;}#note-diagram-0 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#note-diagram-0 [data-look="neo"].node circle{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node circle .state-start{fill:#000000;}#note-diagram-0 [data-look="neo"].icon-shape .icon{fill:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}</style><g><marker id="note-diagram-0_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="note-diagram-0_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.2" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M118,84L118,120" id="note-diagram-0-L_set_read_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_set_read_0" data-points="W3sieCI6MTE4LCJ5Ijo4NH0seyJ4IjoxMTgsInkiOjEyNH1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M118,220L118,256" id="note-diagram-0-L_read_look_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_read_look_0" data-points="W3sieCI6MTE4LCJ5IjoyMjB9LHsieCI6MTE4LCJ5IjoyNjB9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M118,572L118,608" id="note-diagram-0-L_look_merge_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_look_merge_0" data-points="W3sieCI6MTE4LCJ5Ijo1NzJ9LHsieCI6MTE4LCJ5Ijo2MTJ9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M118,684L118,720" id="note-diagram-0-L_merge_check_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_merge_check_0" data-points="W3sieCI6MTE4LCJ5Ijo2ODR9LHsieCI6MTE4LCJ5Ijo3MjR9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M118,916L118,952" id="note-diagram-0-L_check_why_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_check_why_0" data-points="W3sieCI6MTE4LCJ5Ijo5MTZ9LHsieCI6MTE4LCJ5Ijo5NTZ9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M118,1124L118,1160" id="note-diagram-0-L_why_fix_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_why_fix_0" data-points="W3sieCI6MTE4LCJ5IjoxMTI0fSx7IngiOjExOCwieSI6MTE2NH1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"></g><g class="nodes"><g class="node default" id="note-diagram-0-flowchart-set-0" data-look="neo" transform="translate(118, 48)"><rect class="basic label-container" style="" x="-91.6" y="-36" width="183.3" height="72"></rect><g class="label" style="" transform="translate(-75.6, -24)"><rect></rect><foreignObject width="151.3" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>The set, written first:<br>99 verses, 139 notes</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-read-1" data-look="neo" transform="translate(118, 172)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Five readers, each on full-size<br>page pictures: 564 rows</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-look-3" data-look="neo" transform="translate(118, 416)"><rect class="basic label-container" style="" x="-106" y="-156" width="212" height="312"></rect><g class="label" style="" transform="translate(-90, -144)"><rect></rect><foreignObject width="180" height="288"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Every word a reader left upright<br>that the build slanted: 27,<br>looked at again at twice the size.<br>The readers judged the build<br>wrong on all 27; the paper book<br>may overturn 2, on one damaged line</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-merge-5" data-look="neo" transform="translate(118, 648)"><rect class="basic label-container" style="" x="-106" y="-36" width="212" height="72"></rect><g class="label" style="" transform="translate(-90, -24)"><rect></rect><foreignObject width="180" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>One merge, a dated copy kept</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-check-7" data-look="neo" transform="translate(118, 820)"><rect class="basic label-container" style="" x="-106" y="-96" width="212" height="192"></rect><g class="label" style="" transform="translate(-90, -84)"><rect></rect><foreignObject width="180" height="168"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Rebuild and compare:<br>82 verses changed slant,<br>no note's words changed,<br>no unread verse changed</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-why-9" data-look="neo" transform="translate(118, 1040)"><rect class="basic label-container" style="" x="-106" y="-84" width="212" height="168"></rect><g class="label" style="" transform="translate(-90, -72)"><rect></rect><foreignObject width="180" height="144"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Why were whole passages upright?<br>In eleven surahs a note runs on to<br>a page picture nobody read for it</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-fix-11" data-look="neo" transform="translate(118, 1236)"><rect class="basic label-container" style="" x="-106" y="-72" width="212" height="144"></rect><g class="label" style="" transform="translate(-90, -60)"><rect></rect><foreignObject width="180" height="120"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>The build reads those pictures too:<br>notes in 7 surahs gained slant,<br>none lost any</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="note-diagram-0-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="note-diagram-0-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="note-diagram-0-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<ul>
+<li><strong>The biggest gain</strong> is in the short surahs: in eight verses the build had left whole quoted
+verse passages upright. One of those pages was looked at again by the agent.</li>
+<li><strong>Words the capture misread</strong> turned up in four of those notes (103:1, 108:1, 109:2, 110:1), about
+two garbled lines in one of them. A sixth reader mended them from the page pictures: 14 rows on
+the private list of misreads, and 7 verses changed their words (109:2&#39;s note is shared by four).</li>
+<li><strong>Why whole passages were upright there.</strong> The build reads each note against the page pictures
+the capture names for it. In eleven surahs (87, 99 and 103 to 111) a note runs on to a picture
+the capture does not name, so between 30 and 91 in 100 of those surahs&#39; note words were found,
+and the rest stayed upright with no other sign. The build now also reads the surah&#39;s other
+pictures, and the nearest picture of the surah before and after, when their words are new.
+Rebuilt: notes changed in 7 surahs (37, 99, 104 to 107, 111), from 89 slanted words to 362; no
+note lost a slanted word and no hand-read note changed. The note on 106:3 was set beside its page
+by eye: the same two opening words and the same long quoted passage are slanted, and one word
+inside the passage still shows upright.</li>
+<li><strong>Measured again</strong> on the larger set of hand-read notes (1,542), after that change: the picture
+rule slants 26,823 of the 28,703 words the book slants (93 in 100), and slants 346 it should
+not (99 in 100 right). Before the change it left 2,106 upright; now 1,880. The page said 94
+before today; the set it is measured on has grown.</li>
+<li><strong>Read by hand now:</strong> 1,570 of the pitch build&#39;s 6,727 notes: 1,542 with slanted words, and 28
+read with nothing slanted. In the other 5,157 the slant comes from the page pictures.</li>
+<li><strong>What is left there is not even.</strong> On average about 7 slanted words in 100 show upright. But
+where a note&#39;s words are not found in a picture, a whole passage goes at once. The measuring
+script now lists every surah where under 95 in 100 of the note words can be set in one place
+among its pictures. Surah 87&#39;s note is fixed (<a href="commentary-lettering.html">lettering ⑦</a>). Counting
+that way named four more surahs the same day, 27, 45, 46 and 65, where a page was pictured
+twice (<a href="commentary-lettering.html">lettering ⑧</a>, open).</li>
+<li><strong>Accepted, and by whom:</strong> that remainder is accepted for the pitch by the agent, not yet by the
+owner (waiting-list row A1). Widening the set is another reading like this one.</li>
+<li><strong>Two doubts left as they are,</strong> both on one damaged line of a 1:7 note. Two bracketed terms are
+upright in our page picture and the rows follow it, though the printed book may slant them (these
+are the 2 of the 27 above that the paper book may overturn). One word there has lost its first letter in our copy of the book
+itself. Only the paper book settles both: check 38 on the by-hand list.</li>
+<li><strong>Count checks hold it:</strong> one pitch browser test opens four of the newly read notes and counts
+their slanted runs; another opens three notes of the short surahs nobody has read. Each fails on
+the notes as they were before.</li>
+<li><strong>Where the reading is kept:</strong> in one private file on this laptop that no repository saves, with
+two dated copies beside it (waiting-list row R1).</li>
+</ul>
+<p><strong>The account before today, from 2026-10-05 to 2026-12-21, kept as the record:</strong></p>
+<p><strong>Where it stands, 2026-12-21:</strong> on the pages the demo shows, and one page turn either side, no
+known difference is left. The last three were mended that day: one note lacked two commas in its
+lists of sources and another its closing quotation mark; each was read on its page picture.
+<strong>What kept this open</strong> was only the measured remainder in notes far from the demo, described
+next: about 6 slanted words in 100 showed upright there. Closing it meant reading more notes by
+hand, the ones a visitor is likeliest to tap first.</p>
+<p><strong>Where it stands, 2026-10-15:</strong> within two taps of a demo note, no difference from the book is
+left that anyone has found. The last 38 notes two taps out were read once the owner said yes on
+2026-10-12 (<a href="commentary-lettering.html">commentary lettering ①</a>). Every note further out now takes
+its slant from the page picture it was captured from: measured on the notes read by hand, that
+slants 94 in 100 of the words the book slants, and 99 in 100 of the words it slants are slanted
+in the book (reading the italics off the page pictures).
+The Arabic terms the pictures miss are still found by their long-vowel and dotted letters
+(slanting the transliterated terms). What is
+left: about 6 slanted words in 100 show upright, and about one run in three has an edge a word
+off or is broken in two.</p>
+<p>That remainder was looked at on 2026-10-15. Most of it is letters the pictures cannot tell
+apart: a capital W, or a word of v, w and y, leans about the same set upright or in italics.
+Five other ways of measuring the lean each gained less than 2 runs in 100, so the tuning has
+stopped. A few of the edges are slips in the hand reading instead; the one found, in a 2:143
+note, was mended. The full account is in
+reading the italics off the page pictures.</p>
+<p>The private pitch reads The Study Quran&#39;s commentary from a capture of the book, page by page.
+Walking the pitch on 2026-10-05 found that where a paragraph ran over the foot of a printed
+page, the capture kept the part on the first page and then the whole paragraph again on the
+next, so Ayat al-Kursi&#39;s note, and 124 others, read the same passage twice. The pitch&#39;s
+extractor now joins those paragraphs, and after a re-run 124 of the 125 read once.</p>
+<p><strong>Second pass, 2026-10-07:</strong></p>
+<ul>
+<li><strong>Sentences run together.</strong> Where a paragraph started at the top of a printed column, the
+capture lost both the new paragraph and the full stop before it. 30 such places were read off
+the page images and are now put back. The list of places is kept with the extractor, and the
+extractor refuses to run if one of them stops matching.</li>
+<li><strong>Stray letters from the transliteration.</strong> The small raised letters of a few Arabic words were
+set down as words of their own at the start of a sentence (3 verses). They are dropped.</li>
+<li><strong>The verse printed again as the note&#39;s first lines.</strong> The book prints each verse in bold above
+its note, and in 47 notes the capture took that in as the note&#39;s opening, sometimes with the
+next verses too. It is dropped, so the verse shows once, above its note. A note that quotes only
+part of its verse is left as it is.</li>
+<li><strong>Pieces that are not the note.</strong> The page&#39;s margin column of verse references became
+paragraphs, or was glued to the front of one (4 verses); single stray letters became paragraphs
+(7 verses); and 98:5 carried a piece of 98:4&#39;s note and a cut-short copy of its own. All dropped.
+Since 2026-10-09 also the margin&#39;s references and stray letters left between two sentences the
+capture ran together (four notes, 2:285–86, 6:125, 7:150 and 21:5, each checked against its
+page picture).</li>
+<li><strong>Verses the capture lost.</strong> Where the book prints a note before or inside its verse, the
+capture took the note as the verse (85:12, 87:1, 88:11 to 88:14, and 4:107, whose verse ran on
+into the note shared by 4:105 to 4:107). Three more verses were cut at the foot of a page
+(3:119, 3:167, 46:11). These ten verses were read again off the page pictures into a private
+file kept beside the capture; each note now sits under its verse, and 4:105 and 4:106 have the
+shared note too.</li>
+<li><strong>Paragraphs cut in two.</strong> Where a sentence ran over the foot of a column or a page, the
+capture started a new paragraph part way through it, sometimes in the middle of a word
+(a word like &quot;merchants&quot; left as &quot;mer&quot; and &quot;chants&quot;), and sometimes dropped the last letter before the break or added the
+page&#39;s margin numbers. 83 paragraphs inside notes stopped part way through a sentence. A
+paragraph that does not end its sentence and is followed by one that starts in lower case is now
+joined to it, without a space when the two halves only make a word together. The 18 places
+that needed more than that (a lost letter, a leftover number, a full stop that belonged there)
+were read off the page pictures; that list is kept with the extractor, and it refuses to run if
+one of them stops matching. None of the 83 is left. Since 2026-10-09 also two lists of verse
+references cut inside their bracket at a page turn (10:21, and the note 46:24–25 share), where
+the capture had also set the first reference after the break down twice, once cut short.</li>
+</ul>
+<p><strong>Third pass, 2026-10-07:</strong></p>
+<ul>
+<li><strong>Notes the capture cut short.</strong> A second reading of the book&#39;s pages filled in notes the first
+capture had cut short or missed, so verses with no note at all fell from 258 to 44.</li>
+<li><strong>Margin references left after the last sentence.</strong> The margin&#39;s verse references and stray
+letters were also glued to the <em>end</em> of a paragraph, after its last full stop. They are
+dropped; a paragraph&#39;s own last words (&quot;in v. 155&quot;, &quot;See 2:41&quot;) stay.</li>
+<li><strong>The last full stop lost.</strong> 111 notes ended with no full stop where the printed page has one
+— checked against the page pictures, and only where the page shows the next note&#39;s number,
+the end of the surah or the section mark right after it. That list is kept with the extractor
+(it holds no words of the note), and the extractor refuses to run if one of them stops matching.</li>
+</ul>
+<p><strong>Fourth pass, 2026-10-08:</strong></p>
+<ul>
+<li><strong>The 23 read by hand.</strong> Read off the page pictures: 19 had only lost their stop (one of them a
+question mark) and are on the list; two were really cut short, and the rest of each was read
+off the page into a private file beside the capture, never into this repository, which the
+extractor adds back; two end exactly as the page does.</li>
+<li><strong>The stop after a closing bracket.</strong> Where a note ends on a bracketed source or reference,
+the book usually sets the full stop after the bracket, and the capture lost it there too. The
+page readings show it for 97 of them, and those are on the same list. The page readings could
+not settle 29 more, so each was found on its page picture by its verse and read by eye: 25 show
+the stop and joined the list, and 4 have none in the book and stay as printed. A note whose
+sentence stopped inside the bracket is left alone.</li>
+<li><strong>A note set aside.</strong> The capture filed one note, shared by the first two verses of a surah,
+with the blocks it could not place, because a stray reference sat in front of its verse
+number, so both verses showed nothing. It is put back from a list that holds a fingerprint of
+the block, never its words.</li>
+<li><strong>Sentences run together, searched wider.</strong> The first search looked for the common sentence
+openings. A wider one looked for any word that usually opens a sentence in these notes but
+sat mid-sentence: 135 spots. The page readings show the book itself runs 103 of them on, nearly
+all a verse quoted straight into the sentence; the 15 of those that sit at the end of a printed
+line, where the readings drop stops, follow a word no sentence ends on, or were read by eye. The rest were looked at, on the page pictures
+where the readings could not say: five had lost a full stop and a new paragraph, and are on the
+list; one of them also had the long-vowel marks of the line above set down as stray letters,
+which are now dropped wherever two or more such lone vowels open a sentence.</li>
+<li><strong>Verses with no note.</strong> The 42 verses still without a note were each looked for on the pages.
+The book has none for them: where it prints a run of verses together, the note carries only
+the last verse&#39;s number.</li>
+</ul>
+<p><strong>What is still different:</strong> Words the book sets in italics (a term being defined, a
+book&#39;s title) show upright in the panel, except in the notes the demo opens: neither the capture
+nor the page readings record the slant. For the demo&#39;s verses (2:255, 18:10–13 and 18:60, with the note
+18:60–82 share, and since 2026-10-09 2:48 and the note 15:30–31 share) the slant was read off the page pictures by
+hand, about a hundred and thirty runs, and the panel draws them in italics. Since 2026-10-09 the same
+was done for every note a reader reaches in one tap from a demo note (a verse link in it, or a
+look-alike): all 84 were read, 79 had slanted words, 636 runs.
+The pitch test opens four of the densest of these, and 2:34, one the book prints plain, which must stay
+plain; the five plain ones were looked at again on their pages on 2026-10-10 and none slants there.
+Then the notes two taps from the demo (a link in a one-tap note): there are 504, about 130,000
+words. The 68 that two or more one-tap notes lead to were read on 2026-10-10, 477 rows; 63 had
+slanted words, one has none on its page, one is only a cross-reference, and three share a note
+another verse slants. A few lines of two of them were checked again on their pages by eye, and the
+slants match. The pitch test opens four of the densest. Two notes had a word the capture misread
+(a verse number with a letter for its last digit, so the reference was not a link, and a dot under a
+letter read as another letter); both were read off their page pictures and put right, and the
+reference is a link again. Of the other 436 notes two taps out, 398 were read the same way on
+2026-10-10, in twelve batches: 2,127 rows, each checked to match its note&#39;s text before it went
+in, and twelve more words the capture misread, put right off the page pictures. The pitch test
+opens four more of the densest, watched failing first with their rows taken out. The last 38
+waited on the owner, since the reader for that batch was refused the note files it reads
+(<a href="commentary-lettering.html">commentary lettering ①</a>). The owner said yes on 2026-10-12, and they
+were read on 2026-10-13: 212 rows and three more misread words, put right off the page pictures.
+The pitch test opens two of the densest of them, watched failing first with their rows taken out.
+Reading them also showed the capture often gave straight quote marks where the book prints curly
+ones, and a hyphen where it prints a dash between two numbers (about one note in fifty, all
+through the book). One rule now sets them back in every note and every verse&#39;s translation, so no
+hand-read fix is spent on them; a quote mark between two letters is left alone, since there it
+is a misread letter. The rule runs before the misread and slant fixes, so every hand-read fix
+is copied off the page as a reader sees it, curly quotes and all. A pitch test checks a demo
+note shows none, watched failing first.
+Reading them turned up one more difference from the print: where the book slants a closing square
+bracket, the capture sometimes read it as a slash, a round bracket or a letter, so the bracket
+never closed. Three notes had it (14:48, 28:88 and 43:86); each was read off its page picture and
+put right. A later check of every note and surah introduction, which the extractor can now
+print as a list, found three more brackets the capture never closed (2:189, 9:111 and 91:15),
+two of them where it had also run two paragraphs into one; all three are put right off their
+page pictures. Two places stay as the book prints them: a bracket the book itself never closes,
+and two references it sets side by side with nothing between them.
+Everywhere else stays upright.
+One note the demo links to was still upright on 2026-10-09: 18:60&#39;s note links on to 18:65&#39;s,
+whose own note carries the most slanted words of any (13 runs, read off its two pages by hand).
+Putting them in turned up why the shared note&#39;s paragraphs had looked right only under 18:60: the
+book files the note on 18:60–82 under every verse it covers, but a paragraph break put back in
+it reached only the verse it was listed under, so 18:61 to 18:82 ran its opening paragraphs
+together. A break in a shared note now reaches every verse that holds it, and the extractor
+refuses one listed twice for the same note (four were, in four other surahs, and are now listed
+once). 18:65&#39;s own note had also run its five printed paragraphs into one; they are put back.</p>
+<p><strong>Paragraphs run together where the stop survived.</strong> Where a new paragraph starts at the top of
+a printed column, the capture keeps the full stop but loses the break, so the panel showed two
+printed paragraphs as one: the note on 2:255 has ten paragraphs in print and showed two. The
+searches before this one looked for a lost stop, so they never saw these. The page readings
+place every line, and the book sets a paragraph&#39;s first line a little further in than the
+lines around it, so the extractor now lists every set-in line and finds the spot in the notes
+it opens, matching the whole line by its letters and forgiving the few the reading gets wrong.
+It found again 43 of the 45 breaks already put back by hand, and it cannot touch the 103 places
+where the book runs a sentence on, since it only names spots where the stop is still there.
+Checked on the page pictures, every one of 62 spots looked at was a real paragraph start: all
+18 in the demo&#39;s notes (2:48, 2:255 and 18:60 to 18:82) and 44 drawn at random from the rest
+of the book. All 1,425 are put back, across the whole book. The 2:255 note now shows its ten
+paragraphs, and a browser test counts them. That left 76 set-in lines where the capture lost
+the stop as well. The listing now prints the marks the page and the capture each end the line
+before on, never the words: in 64 the page shows a full stop the capture dropped (46 of them
+after a closing bracket), and all 64 were looked at on the page pictures and are put back. Of
+the other 12, looked at the same way, three are real paragraph starts (two with a full stop the
+reading missed, one where the print itself has none, put back as printed) and nine are not
+paragraph starts at all: a line that only looks set in because it opens with a bracket, a
+note&#39;s own first line, scripture set in large, a quotation. One of those had come out as a full
+stop because the page reading skipped the lines above it; the listing now treats a line read
+more than two lines up as unknown. The 4 lines the listing matched to two places are a real
+start already in place under both verses that carry the note, and three that are not starts.
+Reading the last of the lost breaks on 2026-10-10 turned up three places where a whole
+paragraph sat under the wrong verse, which no break could mend. A note&#39;s last paragraphs were
+filed under a later verse its text names (2:185&#39;s, shown under 2:203). A note two verses share
+had its later paragraphs reach only one of them (9:36 and 9:37). And a verse&#39;s own note was run
+straight on from the end of a note it shares with the verses after it, its number and all, so
+every one of them showed it (6:74&#39;s). Each is listed with its page and a fingerprint, never its
+words, and moved; the extractor refuses a listed one that matches nothing, and a browser test
+holds each, watched failing first. Eleven more lost breaks, each checked on its page picture,
+are put back (in 5:54, 5:96, 9:60, 12:40, 12:100, 20:104, 21:98, 23:100, 23:101 and 27:7), and
+the search for them now also sees a paragraph that opens on a bracket or an ʿayn. Why the last
+of these had to be moved rather than broken is in the glued note.
+One shortcut was tried and set aside: the book often sets in italics a note&#39;s
+quotation of its own verse, so a run of the verse&#39;s words inside its note could be slanted
+without reading the slant at all. About 4,000 notes have such a run, but checked against the
+page pictures, a sample of 25 was right only about three times in four; the misses were
+quotations the book sets upright in quotation marks, runs that reach past the slanted words,
+and plain phrases that happen to repeat the verse. Terms and titles, the other italics, cannot
+be found from the words at all. A panel that slants the wrong words a quarter of the time reads
+worse than one that slants none, so the words stay upright. Nothing here reaches the public
+site; it is only the pitch.</p>
+<p><strong>What would answer it:</strong> the slant is now read off the page pictures for every note beyond the
+demo&#39;s (above). What is left would take reading those notes by hand, which is worth doing only
+for a note someone is about to open in the room and finds wrong (the best-known verses were read
+that way on 2026-12-23, above). The shortcut is written up in
+the italics note. Why the bracket endings had to be read off the pictures rather than the page
+readings is written up in the bracket endings note.</p>
+<h3>② On a phone, can the roots and similar-verses lists keep their verse in sight, as the note does? · <strong>fixed</strong></h3>
+<p>On a phone the note opens on the lower part of the screen and lifts the page, so the verse it is
+about stays in sight above it. The roots list and the similar-verses list do not: they rise over
+most of the screen behind a dimmed page, and the verse is under them. Walking the pitch on
+2026-10-06, Ayat al-Kursi&#39;s roots list (picked from its number&#39;s menu) covered the whole verse,
+leaving only the page&#39;s first three lines showing.</p>
+<p><strong>What would answer it:</strong> the same short opening and lifted page the note has, tried on a phone
+with a long list (2:255&#39;s roots) and a short one (36:31&#39;s later look-alike), and looked at.</p>
+<p><strong>Fixed, 2026-10-06:</strong> both lists now open on the lower part of the screen with no veil over the
+page, and the page moves up so the verse sits above them, as it does under the note. Tried on
+2:255&#39;s roots and 36:31&#39;s look-alikes on a phone, and a test opens each list from the verse&#39;s
+number and checks its first line stays in sight above it.</p>
+<h3>③ With one page open on a laptop or an iPad, can the reader still reach the page bar while a note is open? · <strong>fixed</strong></h3>
+<p>With two pages open the note lies over the facing page. With one page open it is a card in the
+corner, and that card stood a fixed gap off the bottom of the window, so it ran down over the
+full-screen button, the verse&#39;s chip and the page bar. A reader could not move to another page
+without closing the note first. Found walking the pitch on 2026-10-06, on a laptop and on an iPad
+held upright, with Ya-Sin 36:12 open.</p>
+<p><strong>What would answer it:</strong> the card ending above the bars at both sizes, still tall enough to
+read, and the verse it is about still in sight.</p>
+<p><strong>Fixed, 2026-10-06:</strong> the app measures the room the page has and every card in the corner (the
+note, the roots list, the similar-verses list, a marked passage&#39;s menu) stands inside it. The
+note also measures what it covers from its own new foot, so the page still lifts the verse clear
+of it. A test opens 36:12 on one page at both sizes and checks the card ends above the bars and
+covers none of the verse.</p>
+<h3>④ Does an iPad held upright open on one page the reader can read? · <strong>fixed</strong></h3>
+<p>An iPad held upright is tall and narrow, but the app opened it on two pages side by side, each
+small enough that the verse lines were hard to read and the note had to squeeze in beneath
+them. A reader had to find the One/Two switch before the page was usable. Found walking the
+pitch on 2026-10-06.</p>
+<p><strong>What would answer it:</strong> an upright iPad opening on one page, turning the iPad on its side
+opening the book to two, and a reader&#39;s own pick of one or two staying put when they turn it.</p>
+<p><strong>Fixed, 2026-10-06:</strong> the app opens on one page when the screen is taller than it is wide and
+on two when it is wider, and follows the screen when it turns, until the reader picks one or two
+themselves; from then on their pick stays. Two tests turn an iPad-sized window: one checks it
+opens on one page upright and on two sideways, the other that a reader&#39;s pick of two survives
+turning it there and back.</p>
+<h3>⑤ On a large iPad showing one page, can a finger turn it? · <strong>fixed</strong></h3>
+<p>A large iPad is wide enough to get the laptop&#39;s layout, and there a page turns by grabbing its
+outer edge, not by a swipe across it, so a drag through the text is free to select or move the
+page. But the edges to grab are only drawn when two pages are open. With one page showing there
+was nothing to grab and the swipe was switched off, so the only way to turn was the small arrows
+at the ends of the page bar. Found walking the pitch on 2026-10-06, right after item ④ made one
+page the way an upright iPad opens.</p>
+<p><strong>What would answer it:</strong> a swipe across the one page turning it on a touch screen, as it does
+on a phone, while a laptop&#39;s mouse keeps the edge-grab rule.</p>
+<p><strong>Fixed, 2026-10-06:</strong> with one page open on a screen whose main pointer is a finger, a swipe
+turns the page. Two pages on an iPad still turn by their edges, and a laptop is unchanged. A test
+on an iPad-sized window in the iPad&#39;s own browser engine swipes page 8 and checks page 9 comes
+up.</p>
+<h3>⑥ With two pages open, does a verse&#39;s note hide its look-alike chips? · <strong>fixed</strong></h3>
+<p>With two pages open, a verse&#39;s note opens on the facing page so the verse itself stays in
+sight. The chips that lead to the verse&#39;s look-alikes were always drawn beside the page that
+turns next, whichever page the verse was on. So for a verse on the right-hand page, the note
+opened on the left and sat right on top of the chips, which also stand on the left. The note is
+wider than a page and reaches out over the table, so the chips were fully covered. Found walking
+the pitch on 2026-10-06, on a laptop and on an iPad on its side.</p>
+<p><strong>What would answer it:</strong> the chips standing beside the chosen verse&#39;s own page, on the side its
+note does not cover.</p>
+<p><strong>Fixed, 2026-10-06:</strong> while a note is open beside two pages, the chips stand on the far side
+from the note, next to the verse they belong to. With no note open they stay where they were. A
+test on a laptop-sized window and an iPad-sized one opens a verse on the right-hand page and
+checks that the note does not cover the first chip, and that the chip is on the right.</p>
+<h3>⑦ Does pressing a verse&#39;s number open two lists of the same tools? · <strong>fixed</strong></h3>
+<p>A press on a verse&#39;s number opens a small menu beside it: the commentary, the look-alike
+verses, the same roots, listening, the surah&#39;s introduction. The same press also chose the
+verse, and a chosen verse brings up its row of tools under the page, which offers most of the
+same things. So one press put two lists of the same choices on screen at once, and the lower
+one sat over the page bar. Found walking the pitch on 2026-10-06, on a laptop and on an iPad on
+its side.</p>
+<p><strong>What would answer it:</strong> one list at a time. While the number&#39;s menu is up, the row under the
+page waits.</p>
+<p><strong>Fixed, 2026-10-06:</strong> the row of tools under the page stays away while the number&#39;s menu is
+open, and comes back the moment the menu closes. A test presses a number, checks that only the
+menu shows, closes it with Escape, and checks that the row is back.</p>
+<h3>⑧ Should the &quot;later surahs&quot; arrow point left, the way the book runs? · <strong>fixed</strong></h3>
+<p>The look-alike signs use an arrow to say where the other verse is: &quot;≈←&quot; for an earlier surah
+and &quot;≈→&quot; for a later one. But the book, and the page bar under it, run right to left: page 1 is
+at the right, and later pages lie to the left. So the arrow for &quot;later&quot; points the opposite way
+from where a reader&#39;s eye would go to find a later page. The owner looked over these signs on
+2026-10-04 and kept them; this asks only about the direction, which was not raised then.</p>
+<p><strong>What would answer it:</strong> the owner choosing, from the two arrows drawn on a real page, whether
+&quot;later&quot; points left (with the book) or right (as now, the way most English readers expect
+&quot;next&quot;).</p>
+<p><strong>Chosen 2026-10-12 by the owner: follow the book.</strong> Built 2026-10-13: a later surah&#39;s sign is
+now &quot;≈←&quot; and an earlier one &quot;≈→&quot;, on the page&#39;s edge, in the verse menu and in the list&#39;s title,
+in both languages, so the arrow points the same way as the page slider&#39;s own &quot;next page&quot; arrow.
+The old way stays a setting in the info panel (&quot;Later points right&quot;). A unit test turns each
+arrow round, a settings test checks the book&#39;s way is picked when nobody chose, and the pitch
+test of the verse menu was turned round to expect the new arrows.</p>
+<h3>⑨ Deep in a list of roots or look-alikes, can the reader still close it? · <strong>fixed</strong></h3>
+<p>On a phone the roots list and the look-alike list rise from the bottom of the screen. Scrolling
+down either one carried its title and its close button up and out of sight with the first rows,
+so the reader had to scroll all the way back to put it away. The note had the same fault and was
+fixed on its own; these two lists are built the same way and were missed. Found walking the
+pitch on a phone on 2026-10-06.</p>
+<p><strong>Fixed, 2026-10-06:</strong> both lists keep their title and close button pinned to the top edge, over
+the rows as they pass. A test scrolls each list to its end and checks that the close button and
+the title are still inside the list and on top of the rows.</p>
+<h3>⑩ Does every look-alike row that offers to open have something to show? · <strong>fixed</strong></h3>
+<p>A look-alike row can open out to show the two verses side by side, with the words they share
+washed green. Some pairs match in more than one place, so no particular words are named and
+there is nothing to show; 452 of the 2,996 pairs are like this. Their rows offered to open
+anyway: the arrow turned, and nothing came, which reads as broken. Found on 2026-10-06 with
+Ya-Sin 36:31 and its look-alike in Sad.</p>
+<p><strong>Fixed, 2026-10-06:</strong> a row offers to open only when its pair names the words they share. The
+others keep their label and their button to go there. A unit test draws one row of each kind and
+checks that only the first can open.</p>
+<h3>⑪ With a note up on a phone, do the look-alike buttons cover any words? · <strong>fixed</strong></h3>
+<p>On a phone the look-alike buttons stand in the empty strip at the top of the page, above its
+first line. Opening a note slides the page up so the verse shows above the note, and that strip
+slid up out of sight with it, but the buttons stayed where they were: on top of the words of an
+earlier verse. Found on 2026-10-06 with Fatir 35:44, where they sat on a line of 35:40.</p>
+<p><strong>Fixed, 2026-10-06:</strong> while a note, a list of look-alikes or roots, or the share tray is up, the
+buttons move down onto its top row, beside its handle, and that row is made tall enough that they
+never touch its title or its close button. When the note is grown to fill the screen, they step
+back under it. Four tests on a phone: no button on any line of the page with the note up, none
+drawn over the grown note, none on a list&#39;s title or close button at rest or scrolled, and none
+on the share tray&#39;s title in Arabic.</p>
+<h3>⑫ On a phone held sideways, do the look-alike buttons cover the note&#39;s close button? · <strong>fixed</strong></h3>
+<p>Held sideways, a phone is wider than the width at which the buttons lie flat in a row, so on the
+note&#39;s top row they stood in a column of full-size buttons, and they came down onto the note&#39;s
+close button. Found on 2026-10-06 with Fatir 35:44.</p>
+<p><strong>Fixed, 2026-10-06:</strong> on a sheet&#39;s top row the buttons always lie in one slim row, whatever the
+width of the screen. A test holds the phone sideways and checks both buttons share one row, above
+the close button and clear of it.</p>
+<h3>⑬ Turning a phone sideways with a note open, does the note cover its verse? · <strong>fixed</strong></h3>
+<p>Upright, the note slides the page up so its verse shows above it. Turned sideways, the screen is
+far shorter, and the page settled back to where it rests: the note covered all but the verse&#39;s
+first line. Found on 2026-10-06 with Fatir 35:44.</p>
+<p><strong>Fixed, 2026-10-06:</strong> when the screen changes size with a note up, the page slides its verse up
+above the note again, the same way it does when the note first comes up. A test opens the note
+upright, turns the phone, and checks every line of the verse is above the note.</p>
+<h3>⑭ On a phone, do the verse&#39;s tools leave scraps of the bar showing? · <strong>fixed</strong></h3>
+<p>A verse&#39;s tools rise over the bar under the page and its slider. On every phone they stopped a
+few pixels short of the bar&#39;s top, so a thin strip of its buttons showed above them; held
+sideways they were narrower than the screen, and their edge cut the selected verse&#39;s button in
+half. Found on 2026-10-06 with Fatir 35:44.</p>
+<p><strong>Fixed, 2026-10-06:</strong> on a phone the tools cover the bar whole, upright and sideways, reaching
+exactly to its top. A wider screen keeps them as a card in the middle, with the bar&#39;s ends clear
+beside it. A test on four phone sizes checks every button of the bar is either wholly under the
+tools or wholly clear of them.</p>
+<h3>⑮ Turning a phone the moment a link opens a verse, is the verse still marked? · <strong>fixed</strong></h3>
+<p>A link that opens a verse slides the page to it, and marks the verse once the page gets there.
+Turning the phone during that slide starts a new one, to fit the new screen, and the first slide
+was cut off without ever saying it had ended — so the verse was never marked at all. Found on
+2026-10-06 with Fatir 35:44, and it came in with the fix for ⑬.</p>
+<p><strong>Fixed, 2026-10-06:</strong> a slide cut short still says it is over, so whatever was waiting on it
+runs. A test opens a verse from a link upright, turns the phone straight away, and checks the
+verse is marked.</p>
+<h3>⑯ On a phone held sideways, does a list opened on a verse cover its last line? · <strong>fixed</strong></h3>
+<p>Sideways, the verse&#39;s link buttons stand in a column at the screen&#39;s side, and the page keeps the
+verse below where that column ends. Opening the roots or look-alike list moves those buttons onto
+the list&#39;s top row, but the page stayed where the column had put it — low enough that the list
+covered the foot of the verse&#39;s last line. Found on 2026-10-06 with Fatir 35:44.</p>
+<p><strong>Fixed, 2026-10-06:</strong> once the buttons move, the page is placed again, with the verse above the
+list. A test reads upright, turns sideways, drags the page a little lower, opens each list, and
+checks every line of the verse is above it.</p>
+<h3>⑰ At a desk, does the first screen tell a visitor to tap? · <strong>fixed</strong></h3>
+<p>The one line a first visit reads, under the page, said to tap a verse to read its note — on a
+computer too, where the visitor holds a mouse. Found on 2026-10-06 on the desktop spread.</p>
+<p><strong>Fixed, 2026-10-06:</strong> with a mouse it says click, in English and in Arabic; on a phone or an iPad
+it still says tap. Tests check the desktop wording in both languages, and the phone&#39;s.</p>
+<h3>⑱ On a phone, do the verse&#39;s tools line up? · <strong>fixed</strong></h3>
+<p>The row of tools under the page — listen, commentary, same roots, share, bookmark, the verse on
+QUL — showed the same-roots icon higher than its neighbours, because its word wraps to two lines
+and each tool was centred up and down in its cell. The share icon then sat a little lower than
+the rest once the row grew taller. Found on 2026-10-06 on an upright phone.</p>
+<p><strong>Fixed, 2026-10-06:</strong> each tool starts at the top of its cell, and the share button fills its
+cell&#39;s height like the others, so every icon sits on one line whatever its word does. A test
+checks it in English and in Arabic.</p>
+<h3>⑲ Can a reader tell whose commentary a note is citing? · <strong>fixed</strong></h3>
+<p>The book cites the commentators it draws on by initials in brackets after each claim, and says
+who they are only in a key of about forty names at the front of the volume. A reader in the app
+never sees the front of the volume, so the initials were letters nobody could read: the note
+showed <em>that</em> the book had sources, and not <em>which</em> ones. A scholar would ask at once.</p>
+<p><strong>Fixed, 2026-10-06:</strong> each initial in a bracket that the key has is now a quiet, dotted button.
+A tap (or a click) opens a small card under it with the commentator&#39;s name, when they died, and
+the work the book draws on, with a line saying it comes from the book&#39;s own key. A press anywhere
+else or Escape puts it away and leaves the note open. Initials the key does not have, and capital
+letters in the prose, stay plain text.</p>
+<p>The key itself is the book&#39;s, so it is held like the rest of it: it was typed by hand from the
+pictures of the captured pages, because the machine-read text garbled its accents, and it lives
+beside the capture and in the private pitch data, never in this repository. The tests name no
+commentator.</p>
+<h3>⑳ Can a reader follow the verses a surah&#39;s introduction, or a note, points to? · <strong>fixed</strong></h3>
+<p>The book names a verse of the surah it is in without the surah, as &quot;v. 25&quot; or &quot;vv. 4–7&quot;, about
+four thousand times across the introductions and the notes. Only a full citation, with its surah,
+was a link, so the outline at the head of a surah (where each story begins and ends) could not be
+followed, and a note pointing a few verses on was plain text. The introduction also drew its
+prose bare: its commentators&#39; initials did not open the key, though the same initials in a note
+did.</p>
+<p><strong>Fixed, 2026-10-06:</strong> a &quot;v.&quot; or &quot;vv.&quot; is a link to that verse of the note&#39;s own surah, and goes
+on through a list the same way a full citation does. The introduction is drawn the way a note is,
+so its initials open the key and its citations are links. A link now also keeps the bracket or
+comma touching it on its line, as a word would: on a phone the line used to break between &quot;(&quot;
+and the link, leaving the bracket alone at the end of the line above.</p>
+<h3>㉑ Should a note&#39;s mention of its own verse be a link? · <strong>fixed</strong></h3>
+<p>A note often names the verse it is about: the note on 18:13 points to verse 13. Once &quot;v.&quot; became
+a link, that one went nowhere: tapping it opened the note the reader was already reading. It looked
+like a way onward and was not one.</p>
+<p><strong>Fixed, 2026-10-06:</strong> in a note, its own verse is drawn as words, like the text around it. Every
+other verse it names stays a link. The surah&#39;s introduction is not changed: there, the opening
+verse is somewhere new to go.</p>
+<h3>㉒ When a surah&#39;s introduction opens, can the reader still see the surah&#39;s name? · <strong>fixed</strong></h3>
+<p>When a reader opens a verse&#39;s note, the page slides up so the verse stays in sight above the
+note. An introduction opened from the surah&#39;s name did not do that. On an upright iPad, where the
+note card covers the lower part of the page, it covered half of Al-Kahf&#39;s name and its first
+verses: the reader lost sight of the very thing the note is about.</p>
+<p><strong>Fixed, 2026-10-06:</strong> the surah&#39;s name is treated like the selected verse. When its introduction
+opens, the page slides up so the name and the lines under it sit above the card. On a phone,
+where the card is shorter, nothing changes.</p>
+<h3>㉓ Can a note&#39;s mention of its own verse split across two lines? · <strong>fixed</strong></h3>
+<p>Once a note&#39;s own verse was drawn as words (item ㉑), it lost what the links around it have: a
+link is one piece in the line, but plain words can break anywhere there is a space. On a sideways
+iPad, 18:60&#39;s note broke its own verse between &quot;v.&quot; and the number, with the number and the
+closing bracket starting the next line.</p>
+<p><strong>Fixed, 2026-10-06:</strong> the mention is kept in one piece, brackets included, the same way the
+links beside it are.</p>
+<h3>㉔ On a phone, what shows when a reader presses and holds a verse? · <strong>fixed</strong></h3>
+<p>A press and hold on a verse opens a small menu of things to do with it: play from it, mark it,
+write a note, copy, jump. In the demo it also opened the book&#39;s note for that verse, at the same
+moment. On a phone, where the note is a card over the bottom of the screen, the two stacked: the
+menu over the page, the note under it, and the page squeezed into a strip between them. The note
+rising also slid the page up, so the menu no longer sat by the verse it was about.</p>
+<p>The menu on the verse&#39;s number already had a rule for this: the note waits while the menu is up,
+and comes back when it closes. <strong>Fixed, 2026-10-06:</strong> the press-and-hold menu follows the same
+rule on a phone and an upright iPad. On a computer or a sideways iPad, where the note stands
+beside the pages and covers nothing, both still show together.</p>
+<h3>㉕ On a phone, can a reader tap the initials that name the book&#39;s commentators? · <strong>fixed</strong></h3>
+<p>The book cites its commentators by initials in brackets, often several together, such as four
+initials for four commentators who agree. Each opens its line of the book&#39;s key. On a phone each
+initial was a letter or two wide, a comma from the next, far narrower than a fingertip, so a tap
+meant for one opened its neighbour, or landed on the comma and did nothing.</p>
+<p><strong>Fixed, 2026-10-07:</strong> a tap on any initial in a bracket now shows the key for the whole bracket,
+which is also how the book means it read: these commentators together. The one tapped is marked
+with a bar on the side its entry starts from, the left even in the Arabic app, since the entries
+are in English. Each initial also takes taps over the comma beside it and a little above and below
+its line, without moving a word of the prose.</p>
+<h3>㉖ With two pages open and a note beside them, can the reader turn the page by its edge? · <strong>answered</strong></h3>
+<p>On a computer or an iPad on its side, the book turns when the reader grabs a page&#39;s outer edge and drags it. A note opens
+on the facing page, so its verse stays in sight, and the note is wider than that page: it covers
+the page&#39;s outer edge too. For a verse on the right-hand page, the note sits on the left one,
+and the left edge is the one that turns forward. Grabbing it there selects the note&#39;s words
+instead of turning. Found walking the pitch on 2026-10-07, on a laptop and on an iPad on its side.</p>
+<p>The arrow keys and the arrows under the page still turn it, and a turn closes the note, since its
+verse has left the page. So nothing is lost, only the turn a reader reaches for first.</p>
+<p><strong>What would answer it:</strong> one of these, each tried with a hand on it before it is chosen.</p>
+<ul>
+<li><strong>Leave it.</strong> Keys and the arrows under the page are the way to turn with a note open.
+Costs nothing; the edge just does not answer while the note covers it.</li>
+<li><strong>A narrower note that stops short of the edge.</strong> The edge stays free. The note&#39;s lines get
+short, about 300 points on a laptop, which reads worse than the card does now.</li>
+<li><strong>Close the note on a press at its outer margin, and start the turn.</strong> The edge keeps working
+in the same place. A press on the note&#39;s margin doing two things at once may surprise.</li>
+</ul>
+<p><strong>Built, 2026-10-08, as a setting to try — still open.</strong> Settings now has &quot;Turning with a card
+open&quot;, with all three ways in it. Leaving it as it is stays the default until one is chosen. It
+covers every card that lies over the facing page (the note, the roots, the similar verses and a
+highlight&#39;s menu), so they all behave the same. What having a hand on each showed:</p>
+<ul>
+<li><strong>Card stops short of the edge.</strong> The edge is free and turns as usual. But a strip of the
+facing page shows beside the card, its words cut off at the card&#39;s edge — the very thing laying
+the note over the whole page fixed. On a laptop the note&#39;s lines come to about 300 points.</li>
+<li><strong>Grab the edge through the card.</strong> The note keeps its full width, and a drag that starts on
+the page&#39;s edge, through the note, closes the note and turns the page. A still press there does
+nothing, and the note&#39;s own buttons, links and scrollbar stay the note&#39;s even where they sit
+over the edge. A hand cursor over that strip of the note says the edge is there. The catch: the
+page edge cannot be seen under the note, so the reader has to know it is there.</li>
+</ul>
+<p>To choose, open settings on a two-page spread, try each with a note open, then record the choice
+here and make it the default; the others stay as settings. Asked on 2026-10-12, the owner had not
+tried them yet; it waits until they have.</p>
+<p><strong>Answered 2026-10-23: grab the edge through the card.</strong> Shown the three side by side, the owner
+picked it, so it is now the default: a drag from the page&#39;s outer edge, through the note, closes
+the note and turns the page. The note keeps its full width, and the other two ways stay in
+settings, listed after it. Held by the pitch test that drags the edge with no choice saved.</p>
+<h3>㉗ With two pages open, where does a surah&#39;s introduction open? · <strong>fixed</strong></h3>
+<p>A verse&#39;s note lies over the facing page, so the verse stays in sight. A surah&#39;s introduction,
+opened by pressing the surah&#39;s name, came up from the foot of the screen instead, the way a
+phone&#39;s card does, over the page the name is on. It also lifted that page by itself, so its top
+slid under the toolbar and it no longer lined up with the page beside it. Found walking the pitch
+on 2026-10-07, on an iPad on its side and on a laptop: the app chooses the facing page from the
+verse the reader picked, and pressing a name picks no verse.</p>
+<p><strong>Fixed, 2026-10-07:</strong> an open introduction counts as being about its surah&#39;s first verse, which
+is on the page the name heads. It now lies over the facing page like a note, and both pages stay
+level with the name in full view.</p>
+<h3>㉘ When a surah&#39;s introduction is open, do the verse&#39;s tools stay up as well? · <strong>fixed</strong></h3>
+<p>Picking &quot;Surah introduction&quot; from a verse number&#39;s menu opened the introduction, and the verse&#39;s
+row of tools (listen, note, share, bookmark) rose along the foot of the screen at the same time,
+over the page slider. Two panels about one verse at once, and the slider out of reach. Opening the
+verse&#39;s own note from the same menu already put the tools aside. Found walking the pitch on an
+iPad on its side, 2026-10-07: the rule that puts the tools aside listed the note but not the
+introduction.</p>
+<p><strong>Fixed, 2026-10-07:</strong> an open introduction puts the tools aside the way a note does, and they
+come back when it closes.</p>
+<h3>㉙ Beside a page, do the similar-verses and roots lists still show a drag bar? · <strong>fixed</strong></h3>
+<p>On a phone these lists rise from the foot of the screen as a card with a short grey bar at its
+top, the sign that a card can be pulled. On a spread they lie over the facing page instead, where
+nothing about them drags or grows, yet they still drew the bar. The note in the same place had
+already dropped it. The same was true of the menu for a highlighted passage. Found walking the
+pitch on an iPad on its side, 2026-10-07.</p>
+<p><strong>Fixed, 2026-10-07:</strong> all three draw the bar only as a phone card, never beside a page.</p>
+<h3>㉚ Opened from a verse deep in a surah, does the introduction lie over the facing page like the note? · <strong>fixed</strong></h3>
+<p>On a spread, a verse&#39;s note lies over the facing page, and so does a surah&#39;s introduction opened
+from the surah&#39;s name. Opened from the menu on a verse&#39;s number pages into the surah (Ayat
+al-Kursi, on page 42), the introduction instead floated in the bottom corner, hanging past the
+book&#39;s edge, with a drag bar nothing could drag. It was placed by the surah&#39;s first verse, which
+was pages away, so it had no page to lie beside. Found walking the pitch on an iPad on its side,
+2026-10-07.</p>
+<p><strong>Fixed, 2026-10-07:</strong> the introduction lies beside the surah&#39;s first verse when that verse is
+open, and beside the verse it was opened from otherwise, the same place that verse&#39;s note takes.</p>
+<h3>㉛ With one page open on a laptop, does a link straight to a verse leave that verse in sight beside its note? · <strong>fixed</strong></h3>
+<p>About one time in four, opening a link to Ya-Sin 36:12 with one page showing left the corner note
+sitting on the verse it was about: the right-hand ends of both of the verse&#39;s lines were under the
+card, and the page never slid up out from under it. The check written for ③ kept catching it and
+passing on a retry, which is how it showed up, on 2026-10-08.</p>
+<p><strong>Why it happened:</strong> two things, each depending on what loaded first. The note judges whether it
+covers the page by comparing its own box with the page&#39;s. A link first shows its page at the
+whole-page size, clear of the corner, so the note said it covered nothing; the page then zoomed in
+to frame the verse and ran under the card, and nothing judged again. And when the note did count
+as covering, it asked the page to slide up the moment it opened, which is often before the page
+has loaded: that ask found no page and was dropped.</p>
+<p><strong>Fixed, 2026-10-08:</strong> the note judges again whenever the page moves or zooms, not only when the
+window changes size, and a page that arrives by a link or a jump while a note is up slides clear
+of it once it is there. A new test holds the page back so the note always opens first; it failed
+every time before the fix and passed 24 times running after it, as did ③&#39;s test.</p>
+<h3>㉜ On a phone, does the settings sheet ask only what a phone can use, and draw cleanly? · <strong>fixed</strong></h3>
+<p>Walking the app in Arabic on a phone on 2026-10-08 turned up two things in the settings sheet. The
+choice from ㉖ — what an open card does at the facing page&#39;s outer edge — was offered on a phone,
+where only one page ever shows and there is no facing page for a card to cover; its own description
+starts &quot;with two pages open&quot;. And the sheet opened with an empty band between two lines under its
+title, in every language and on every screen: the title row draws a line under itself, and the
+first section drew another above itself a few pixels lower.</p>
+<p><strong>Fixed, 2026-10-08:</strong> the card-edge choice is offered only where two pages can face each other (a
+computer, or an iPad held sideways), the same rule the pens&#39; placement already follows; and the
+first section under the title no longer draws a line of its own. A unit test checks the choice is
+absent without two pages, and a phone browser test checks there is one line under the title, not
+two; both failed before the change.</p>
+<h3>㉝ On an iPad held upright, does the note read as the page&#39;s own, or stand in a corner beside nothing? · <strong>fixed</strong></h3>
+<p>Walking the pitch inside the iPad app on 2026-10-08: held upright, the iPad shows one page that fills
+the screen&#39;s width. The note, and the lists of roots and look-alikes, still opened as the narrow card
+made for sitting beside a page, in the bottom right corner, with an empty brown block to its left.
+There was nothing for it to sit beside, so it looked misplaced rather than placed.</p>
+<p><strong>Fixed, 2026-10-08:</strong> with one page on a screen held upright, the note and the lists lie across the
+page under it, edge to edge, and the note&#39;s lines keep the same comfortable reading length as before.
+Two pages side by side keep their card over the facing page. A browser test at the iPad&#39;s upright
+size checks the note and the roots list each reach both edges of the page while a line of the note
+stays short; it failed before the change (the note started 540 pixels in).</p>
+<h3>㉞ In the iPad app held sideways, do the two pages fill the screen, or shrink to a strip? · <strong>fixed</strong></h3>
+<p>Same walk, iPad turned on its side: the app opened on two pages drawn as a strip about 28 points wide
+in the middle of an empty brown desk, a little taller than a thumbnail and no wider than a pencil.
+The same page in the browsers we test with, at the same size, held sideways, showed both pages full
+height. Measured from inside the app, each page was 14 points wide: the iPad&#39;s own browser engine,
+inside the app, could not work out a page&#39;s width from its height the way the page asked it to.</p>
+<p><strong>Fixed, 2026-10-08:</strong> each page now takes its width straight from the desk&#39;s measured height (and
+never more than half the desk&#39;s width), which every engine reads the same way. Held sideways, the
+app shows both pages filling the height between the bars. A test on the iPad simulator turns the
+iPad, opens page 45, and checks the pages cover more than 40% of the screen&#39;s width across the
+middle; it failed before the change (&quot;the two pages cover 0%&quot;). A browser test turns an iPad from
+upright to sideways with a note open and checks the note&#39;s page is still there at full size. The
+walk of the app in the simulator is now written into the native-shell skill, step by step.</p>
+<h3>㉟ Open a verse&#39;s number menu from the keyboard and press Down straight away: where does the keyboard land? · <strong>fixed</strong></h3>
+<p>Found running the pitch tests in Safari&#39;s engine, the one the iPad and Mac apps use, on 2026-10-08.
+The menu fills in a line at a time as the verse&#39;s note, look-alikes and roots arrive. Two things went
+wrong when a key was pressed while it was still filling. The top line&#39;s words change when the book&#39;s
+name arrives, and the menu treated new words as a new line: the button under the keyboard was thrown
+away and the keyboard fell off the menu for a moment, so a key pressed then did nothing. And each time
+the top line changed, the menu put the keyboard back on it, even after the reader had moved down.</p>
+<p><strong>Fixed, 2026-10-08:</strong> each line keeps a fixed name while the menu is open, so new words do not make a
+new button, and once the reader has moved through the menu, a line arriving leaves them where they are.
+Unit tests check both (each failed before its change); the browser test that found it now waits for the
+menu to fill before pressing keys, and passed sixteen runs in a row in Safari&#39;s engine.</p>
+<h3>㊱ Does the book open on pages the same size as the rest, or does it jump at the first turn? · <strong>fixed</strong></h3>
+<p>Found walking the pitch as a first visitor, 2026-10-08. The print draws its first two pages, Al-Fatihah
+and the opening of Al-Baqarah, as a small square block of text with no page around it, and the app cut
+the paper to that square. So the book opened on two squat cards, and at the first turn it jumped taller
+to the page shape every other page has. The first thing a visitor does was the first thing that looked
+wrong.</p>
+<p>Three ways were drawn side by side on the real spread: leave it; page-shaped paper with the opening text
+shrunk to the size of type every other page uses; and page-shaped paper with the opening text kept as
+large as it was, centred top to bottom. The owner picked the third: a printed copy gives its opening
+pages room, and the shrunk text looked lost on a large empty page.</p>
+<p><strong>Fixed, 2026-10-08:</strong> the two opening pages now sit on paper the size and shape of every other page,
+the text across the page&#39;s full width and centred top to bottom, and a tap on a verse there still picks
+that verse. A browser test opens page 3, then page 1, and checks both opening pages match page 3&#39;s paper
+and are centred; it failed before the change (page 1&#39;s paper was 217 pixels short). The saved picture of
+page 1 was retaken on the owner&#39;s pick. A frame like the print&#39;s ornament, to fill the space above and
+below, is not built.</p>
+<p><strong>The other way kept, 2026-10-08:</strong> the runner-up, the opening text at the size of type every other page
+uses, is a setting in the info panel (&quot;The first two pages&quot;: large text, the default, or usual size), so
+a reader who wants the opening to match the rest can have it. A browser test switches it in the panel,
+checks the opening text then matches page 3&#39;s size of type and stays centred, that the choice survives a
+reload, and that a click on a verse there still picks that verse; it failed before the setting existed.</p>
+<h3>㊲ On an iPad held upright, does the look-alikes list leave its verse in sight? · <strong>fixed</strong></h3>
+<p>Found re-walking the iPad app on 2026-10-08, and the same in a browser at that size: a link to 2:48
+with its look-alikes open magnified the page onto the verse and then put the list over it; only the
+top of the verse&#39;s highlight peeked out above the list. The note on the same screen slid its verse
+clear. The lists only said how high they reached on screens under 900 points wide, where they are a
+band across the foot; an upright iPad is wider, so there the list is a card at the page&#39;s foot,
+said nothing, and the page never moved.</p>
+<p><strong>The fix:</strong> the lists say where they start at every width, measured from the card&#39;s own foot, by
+the same rule the note already used (now one shared piece both use). A card standing beside the
+page, as on the two-page laptop view, still covers nothing and moves nothing. A browser test opens
+the link on an upright iPad and on a phone and checks every line of the verse is above the list;
+the iPad one failed first (the verse&#39;s last line 92 points under the list).</p>
+<h3>㊳ With the tips open, does the screen say the same thing twice? · <strong>fixed</strong></h3>
+<p>Found walking an English first visit on 2026-10-08, on a phone, a laptop and an iPad: with the
+three tips opened from settings, the first tip teaches tapping a verse to read its note, and the
+line at the foot of the screen said the same thing at the same time.</p>
+<p><strong>The fix:</strong> the foot line stays quiet while the tips are up and comes back when they are put away,
+the same turn-taking the storage notice already follows with the tips. A browser test opens the
+tips, checks the line is gone, skips them and checks it is back; it failed first.</p>
+<p>The same walk also saw the phone page keep its size under the tips, so its foot slides below the
+bar. That is the phone&#39;s page rule working as meant (the page is sized from the screen&#39;s height and
+a taller page can be dragged), no verse is covered, and the strip is gone after three taps; not
+changed.</p>
+<h3>㊴ When a note cites a whole run of verses, do its other references still show? · <strong>fixed</strong></h3>
+<p>Found walking the demo&#39;s 18:60 on 2026-10-08: the note there cites eight separate places, two of
+them long runs of verses, and the related verses under it showed only two. The captured book lists a
+cited run (&quot;vv. 4–7&quot;) as every verse in it, one after another, and each became its own card; the
+list keeps eight, so one run filled all eight and pushed out every other place the note names. Across
+the book, 1,149 verses lost 3,523 references this way.</p>
+<p><strong>The fix:</strong> verses that follow each other in the same surah, in the order the note gives them, now
+fold into one card that names the whole run (&quot;9:4–9:7&quot;) and opens on its first verse. 18:60 now
+shows its runs as one card each and its references to other surahs beside them. A run never folds
+across a surah&#39;s end or backwards. Unit tests on made-up lists, a panel test for the run&#39;s label and
+a browser test on 18:60 all failed first.</p>
+<h3>㊵ When a note cites several verses of one surah in a row, are they all among its related verses? · <strong>fixed</strong></h3>
+<p>Seen on the same walk, at 18:13: where a note cites several verses of one surah by bare number after
+the first (in the shape &quot;9:4, 7, 12&quot;), the captured list keeps only the first of each surah. The note&#39;s own text
+links every one of them; the related verses list under it does not. Across the book about 2,000
+verses&#39; notes cite verses their list leaves out; on the demo pages 18:65 had room and still left one
+out, and 18:22 showed no related verses at all though its note cites one.</p>
+<p><strong>The fix:</strong> the verses a note cites are read back from the note by the same rule that draws them as
+links (that rule now lives in the shared core, so the panel and the list read citations one way), and
+the ones the book&#39;s list left out are added after it. They only fill places the list left empty, so
+none of the book&#39;s own references is ever pushed out; one that comes straight after a card&#39;s last verse
+runs that card on. 1,619 more related verses now show. Tests on made-up notes, and a browser test at
+18:65 that checks every verse the note links has a card while the list has room, failed first.</p>
+<h3>㊶ When a note points to more verses than its eight cards, can the reader reach the rest? · <strong>fixed</strong></h3>
+<p>Seen walking the demo&#39;s most-shown verse, 2:255: its note points to 25 places, and the related verses
+showed the first eight and stopped, with nothing to say the others existed. A scholar who knows the
+note would read the list as incomplete. Across the book 1,587 verses had references cut off this way;
+the most, 39, at one verse of Al-An&#39;am.</p>
+<p><strong>The fix:</strong> the list still shows eight, so the pages a card might turn to are not all made ready at
+once, and the references past the eighth are kept beside them. Under the eighth card one quiet line
+says how many more there are (&quot;Show 17 more related verses&quot;); pressing it lists them after the
+eighth, puts the keyboard on the first new card, and the line goes. A card that only shows after the
+press still turns to its verse. Tests on made-up references, a panel test in both languages, and a
+browser test at 2:255 that counts the line&#39;s number, opens it and turns to the last card, failed first.</p>
+<p><strong>The other way, kept as a setting (2026-10-09):</strong> a reader who would rather see every related verse
+from the start can say so in the info panel, under &quot;Related verses under a note&quot;: <em>The first eight</em>
+(the line above, the default) or <em>All at once</em> (the whole list, no line). With the whole list nobody
+pressed anything, so the keyboard is left where it was. The choice is kept on the device and shown
+only in the private build, the one with notes. A panel test with the setting on, and a browser test
+that switches it in the info panel and finds 2:255&#39;s whole list and no line, then again after a
+reload, failed first.</p>
+<h3>㊷ On an iPad held upright, does a long verse lose its last line under its note? · <strong>fixed</strong></h3>
+<p>Found walking the demo on an upright iPad on 2026-10-09: a link to 2:255 lands zoomed in, and the
+note rises over the lower part of the screen. The verse runs six lines, and at that zoom it was 37
+points taller than the room left above the note, so its last line, with the verse&#39;s own number,
+sat under the note. The rule was that a verse taller than the room starts at its first line and the
+reader slides the page for the rest; for a verse that misses by a few lines that is right, but one
+that misses by half a line looked like a mistake, on the verse the demo shows most.</p>
+<p><strong>What it changes for a hafiz:</strong> the verse they opened arrives whole, its number included, without
+touching the page.</p>
+<p><strong>The fix:</strong> when the note arrives and the verse is only a little taller than the room above it, the
+page is drawn just smaller enough to show it whole: here from 155% to about 145%. It never shrinks
+the page by more than a fifth, and never below the whole page; a longer passage still starts at its
+first line, as before. Not with the book open, where the two pages keep one zoom between them. The
+zoom readout follows, so it says the level the page is drawn at. Rule tests on made-up sizes, and a
+browser test on an upright iPad that opens 2:255 and checks every line is above the note and the
+readout is under 155%, failed first.</p>
+<p><strong>The other way, not built:</strong> open the note a little shorter instead, so the page keeps its zoom. Not
+built because the note&#39;s opening height is one rule shared with the phone, where a note shrunk to
+make room would show only a line or two, and because the page already comes down from its zoom for
+a verse too wide to show whole across; a verse too tall by a little now gets the same treatment. If a
+reader minds the page changing size under them, that is the way to try.</p>
+<p><strong>Then it moved twice, now once.</strong> Watching the fix move (2026-10-09), a link to 2:255 zoomed the
+page in to 155% and, half a second after it stopped, back out to about 140%: the second move undid
+part of the first and read as a wobble. The page now goes to the smaller level in one move. When
+the note is already up as the link is followed, the link aims there to begin with; when the note
+rises a moment after the page has started moving, the move is turned toward the same place on the
+way, and the verse is lit once the page arrives. A browser test on an upright iPad follows a link
+to 2:255 with the note rising, records the page&#39;s zoom on every frame, and checks it never went past
+where it ends; it failed first, at 155% against 141%. A second link followed while the first was
+still moving lost track of its own move, so it zoomed in and back out again; it now keeps it, and a
+test holds the note back until the second move has begun, so the note always rises during it.</p>
+<h3>㊸ On an iPad held upright, should a reader be able to keep the page&#39;s zoom and have the note open shorter instead? · <strong>fixed</strong></h3>
+<p>Left from ㊷ (2026-10-09). To show 2:255 whole above its note on an upright iPad, the page is now
+drawn a little smaller, about 140% instead of 155%. The other way, opening the note a little shorter
+so the page keeps its size, was written down and not built. The project builds a feature more than
+one way when it could go a few ways, keeps the best as the default and the others as a setting, so a
+reader who minds the page changing size under them can choose.</p>
+<p><strong>What it changes for a hafiz:</strong> the verse they opened stays at the size they read it at, and the
+note gives up a line or two of its height instead.</p>
+<p><strong>What would answer it:</strong> build it as a setting beside today&#39;s way, for the upright iPad only (on a
+phone a note shrunk to make room would show a line or two), and walk both on 2:255 to see which
+reads better. Today&#39;s way stays the default until then.</p>
+<p><strong>Built (2026-10-09), as a setting in the info panel:</strong> &quot;A verse a little too tall for the room
+above a note&quot;, with <em>Page a little smaller</em> (today&#39;s way, the default) and <em>Note a little shorter</em>.
+Set to the second, 2:255 opens at the level its link asked for (155%) and the note opens a few dozen
+pixels shorter, so the whole verse shows above it. The note gives up room only within the same
+limit the smaller page keeps to: no more than a fifth of the verse&#39;s height, and no more than a fifth
+of the note&#39;s own, so a phone&#39;s short note never shrinks to a line or two. A verse too tall for that
+starts at its first line, as before. Not with the book open, whose two pages keep one zoom.</p>
+<p>Walked both on an upright iPad: each shows the whole verse with its number, one at the page&#39;s
+smaller size and the note at full height, the other at the link&#39;s size with the note a little lower.
+Which reads better is the owner&#39;s to say; the default is unchanged until they do.</p>
+<p>Tests: a core rule test (how much room the note gives, and when it gives none), the setting&#39;s own
+test (the default, the choice kept, an unknown value), and a browser test on an upright iPad that
+picks the way in the info panel, opens 2:255, and checks the whole verse is above the note with the
+page never zooming out. All three failed first.</p>
+<h3>㊹ On a phone held sideways, can a long verse be shown whole beside its open note? · <strong>fixed</strong></h3>
+<p>Found walking 2:255 on a phone on its side (2026-10-09). The screen is short that way, and the note
+left room for four of the six lines the verse takes on its page. Neither way of making room (㊷, ㊸)
+reached, so the page started the verse at its first line and the rest sat under the note until the
+reader dragged the page. A short verse, such as 35:44 in ⑬, still showed whole. Upright, the same
+phone shows all of 2:255 above the note.</p>
+<p><strong>What it changes for a hafiz:</strong> reading a long verse&#39;s note with the phone on its side, they now
+see the whole verse, its end and its number, above the note, without dragging the page.</p>
+<p><strong>What the rough build found:</strong> two things no list of options had a row for.</p>
+<ul>
+<li>The room was measured wrong. That way up, the note does not lie over the page&#39;s own box but just
+below it, so the app counted the room as the box alone. The margin above the page and the strip
+down to the note are on the screen too, about a seventh more room. Measured against what the
+reader actually sees, the verse is a third too tall rather than nearly half.</li>
+<li>A shorter note cannot help much there. The note also lies over the bar at the screen&#39;s foot, so
+opening it shorter uncovers the bar, not the verse, past a strip about a finger&#39;s width tall.</li>
+</ul>
+<p><strong>The fix:</strong> on a screen as short as a phone on its side, the room is what the reader sees between
+the header and the note, and the page may come down by up to a third, never below the whole page.
+With the default way (㊷) the page is drawn smaller until the verse fits. With the other way (㊸) the
+note gives up the strip above the bar, and the page drawn a little smaller makes up the rest, so
+both settings show the verse whole. An iPad, and a phone held upright, keep the limit of a fifth. Two
+browser tests on a phone on its side, one for each setting, failed first; the shorter one also
+checks that its note really did come down.</p>
+<h3>㊺ When a note runs past the bottom of its card, can the reader tell there is more? · <strong>fixed</strong></h3>
+<p>Seen walking the notes on the iPad and on a laptop (2026-10-09): a note is nearly always longer than
+its card, and the card cut its last line through the letters with nothing to say the note went on.
+A reader could take a sentence that stops halfway for the end of the note.</p>
+<p><strong>The fix:</strong> while the note goes on below the card&#39;s edge, its last line fades into the paper, the way
+the tajweed key&#39;s list already does; once the reader scrolls to the end, the fade goes. The fade sits
+on the card&#39;s real edge, so the line it softens is the one actually cut. On a phone the card first
+opens short and grows as it is pulled up; the fade is there in both. Two browser tests, one on a laptop
+and one on a phone that pulls the card up first, failed first.</p>
+<h3>㊻ When a verse&#39;s look-alike is a whole passage, does its row say so? · <strong>fixed</strong></h3>
+<p>Seen walking the look-alikes on the iPad (2026-10-09): at 2:48 the list named 2:122 with nothing under it — no
+difference line and nothing to compare — so a reader had no idea why it was there. The outside look-alike
+list pairs whole passages: 2:47–48 with 2:122–123. Every verse of the first passage links to the start of
+the second, and our build kept the start but threw away where the passage ends. 102 links were like this.</p>
+<p><strong>The fix:</strong> the build keeps where the passage ends, and the row names the whole passage (&quot;2:122–2:123&quot;),
+in the look-alike list and the highlight menu, the way the note card already named a range of verses. A
+word-for-word twin stays one verse. A data test on the shipped links and a test on each list failed first.</p>
+<h3>㊼ When a verse lists both a passage and one verse inside it, is that one look-alike or two? · <strong>fixed</strong></h3>
+<p>After ㊻, 2:48&#39;s list shows &quot;2:122–2:123&quot; (the passage match) and, under it, &quot;2:123&quot; (a hand-written
+note: the same two words in the other order, and different verbs). Both are true, and the second says
+more, but a hafiz sees two rows for one memory. Options: keep both (today); fold the verse row into the
+passage row, keeping its note; or hide the passage row when a verse inside it already has its own. Not
+decided.</p>
+<p><strong>What a count of every such pair showed (2026-10-09).</strong> 101 rows name a passage. 41 of them, on 40
+verses, sit beside a row for a verse inside that passage. Of those 41 passage rows, 22 mark shared
+words, 3 carry only &quot;the next verse tells them apart&quot;, 1 carries both, and 15 carry nothing at all: the
+row names the passage and cannot be opened (15:30 is one). The verse rows inside them say more: 26 mark
+shared words, 21 say &quot;alike, but not word for word&quot;, 2 carry a hand-written note. Some passages have two
+verses inside them listed (7:106, 7:120, 20:70, 26:31, 26:46), so 7:106 shows three rows for one memory.
+The pairs come in mirrored clusters, the same shape seen from both ends: the story of Moses and the
+magicians (surah 7 against surah 26) and the refusal of Iblis (surah 15 against surah 38).</p>
+<p><strong>All three ways are now built</strong> and are a setting in the info panel: &quot;Show both rows&quot; (the default,
+today&#39;s list), &quot;Verse under its passage&quot; (the verse rows indented beneath their passage, with a line
+down their side), and &quot;Verse only&quot; (the passage row left out). Looked at on the iPad at 7:106 and 15:30:</p>
+<ul>
+<li><em>Both</em> is honest but repeats itself, worst at 7:106.</li>
+<li><em>Verse under its passage</em> keeps everything in one block. At 7:106 it reads well. At 15:30 the
+passage row on top is the one that cannot be opened, so the block is headed by a dead row with the
+live one tucked beneath it.</li>
+<li><em>Verse only</em> cuts both ways. At 7:106 it throws away the best row: the passage row is the only one
+that marks shared words, and the two verse rows left are both &quot;alike, but not word for word&quot;. At
+15:30 it throws away exactly the right row: what is left is the one word-for-word twin, and nothing
+dead. Which happens depends on whether the passage row can be opened; 15 of the 41 cannot.</li>
+</ul>
+<p>Building it also found that the number on the rail button still counted the dropped row (3 above a
+list of 2), and the passage menu told a screen reader the same wrong number. Both now count only the
+rows the list shows, each with a test.</p>
+<p><strong>What changed on 2026-10-09</strong> (<a href="lookalike-rows.html">look-alike rows ①</a>): a passage row is now
+compared with the verse inside it that matches best, so none of the 41 is a dead row any more. At
+15:30 the passage row opens onto 38:73 and says how they are alike, so <em>Verse under its passage</em> is no
+longer headed by a row that cannot open. But in 22 of the 41, the passage row now opens exactly the
+same comparison as the verse row beside it (15:30 and 23:7 both show this), so <em>Both</em> repeats itself
+more than it did, and <em>Verse only</em> now loses nothing in those 22.</p>
+<p><strong>Seen on the iPad app in Arabic, the same day</strong> (<a href="lookalike-rows.html">look-alike rows ⑤</a>): a closed
+passage row now names the verse inside it that is most alike. In those 22, that names the very verse on the
+row beneath it (&quot;most alike: 2:123&quot; right above the 2:123 row at 2:48; &quot;most alike: 38:73&quot; above the 38:73 row
+at 15:30), so under <em>Both</em> the repetition is now plain on the closed list, not only after opening.
+Since <a href="lookalike-rows.html">look-alike rows ⑥</a> the closed rows also carry a picture of the shared words, and
+in those cases the two rows carry the very same picture, one above the other, on both demo verses and in the
+iPad app as much as the browser (walked 2026-10-09, upright and on its side). Nothing is decided by
+that; it only makes what <em>Both</em> costs easier to see.</p>
+<p><strong>Chosen 2026-10-12 by the owner: the verse under its passage.</strong> Since 2026-10-13 that is what a
+list shows when the reader never chose: the verse rows sit set in under their passage, as one
+block. &quot;Show both rows&quot; and &quot;Verse only&quot; stay as settings in the info panel, listed after it. A
+settings test checks the order and that the verse-under-passage way is the one picked when nobody
+chose; it failed first, with both rows picked. Looked at on the iPad held sideways at 7:106, in
+both languages.</p>
+<h3>㊽ When two look-alikes share no one stretch of words, does the row still say why? · <strong>fixed</strong></h3>
+<p>After ㊻, 393 look-alike rows still had nothing under the verse name: no difference line, no passage, nothing
+to open. Their shared words do not sit in one place on both sides, so nothing could be marked. They are two
+kinds. In 151 the words they share run on for two or more words but appear more than once in a verse; in 242
+they are alike in sense and shape but no two words run on together.</p>
+<p><strong>The fix:</strong> the build records which kind each row is, and the row says it: &quot;The words they share come more
+than once&quot; or &quot;Alike, but not word for word&quot;. The outside list&#39;s mark that the next verse is what tells two
+verses apart, which we carried but never showed, is said too: &quot;The next verse tells them apart&quot;. A data test
+(every look-alike row carries a reason, the same from both ends) and a test on each list failed first.</p>
+<h3>㊾ Can a reader open one of those rows and compare the two verses? · <strong>fixed</strong></h3>
+<p>The rows ㊽ explains now open, the same as a row with one marked stretch. Both ways were built:</p>
+<ul>
+<li><strong>Mark every shared stretch</strong> (the default). For the 151 rows whose shared words repeat, the build now
+records every run of two words or more the pair shares, on both sides. Opening the row washes each of them
+green and what lies between them ochre, as the single-stretch comparison does.</li>
+<li><strong>Side by side, unmarked</strong> (a setting in the info panel). Both verses as printed, nothing washed.</li>
+</ul>
+<p>Rows alike only loosely (242) have no shared run to mark, so they open unmarked either way. A row with a
+single shared stretch keeps its one mark either way. The small vowel-mark tint is left off when there is more
+than one stretch, since which word goes with which is a guess.</p>
+<p><strong>Why marking is the default.</strong> Opened on 10:15 against 19:73, the marked way shows the two openings agree
+except for one word in the middle, which the mus&#39;haf spells differently in the two places (a full alif in one,
+a small one in the other). Unmarked, the two openings look the same at a glance and that one word goes
+unnoticed, and a spelling difference like that is what a hafiz needs to catch.</p>
+<p>Tests: the build test checks every repeated row carries its stretches and that a pair and its reverse agree;
+the comparison view&#39;s tests check both ways and the loose case; both lists&#39; tests check these rows open; the
+info panel&#39;s test checks the setting. All failed first.</p>
+<h3>㊿ When a row near the foot of a look-alike list is opened, does the reader see what opened? · <strong>fixed</strong></h3>
+<p>It did not. In Firefox on a desktop, opening the last rows of 10:15&#39;s later-surahs list drew the comparison
+below the list&#39;s edge, and nothing on screen said it was there. Chrome happened to move the list on its own,
+which is why it went unnoticed.</p>
+<p>The list now moves once the comparison has drawn. If the opened row fits, it moves just far enough to show the
+row whole. If it is taller than the list (usual on a phone), the row&#39;s name lines up just under the list&#39;s
+title, with the comparison below it. The browser&#39;s own &quot;scroll into view&quot; was tried first: on a phone it left
+the row showing neither its name nor its end, and it ignored the title pinned over the rows, so the distance is
+worked out by hand. The list moves smoothly unless the reader has asked for less motion.</p>
+<p>Tests: the scroll rule&#39;s unit tests (fits, too tall, above the edge, under a pinned title), the comparison
+view&#39;s test that the list moves once and only once it has drawn, and a browser test on Firefox and both phones
+that opens 10:15&#39;s last later-surahs row and checks what shows. All failed first.</p>
+<p>Look-alike rows continue in <a href="lookalike-rows.html">their own page</a>, from ①: this section has used every number it has.</p>
+
+</main>
+</body>
+</html>

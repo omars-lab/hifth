@@ -83,7 +83,19 @@ The owner asked on 2026-12-22 why the drafts opened in a code editor and were no
 
 Done that day: the three drafts the owner is asked to act on have pages (the permission emails, the privacy wording, the store listing), and the waiting list points at them.
 
+On 2026-12-23 a new waiting-list row linked the page of a note that had none, so the link answered "no page here". That note and the pitch notes' lettering note now have pages, and a test fails when a record (the waiting list, the backlog, the decision list, the loop page, a goal page) links a design-site page that is not checked in. 51 of the 100 notes still have no page (counted from the files that day).
+
 To answer it for the rest: have the design site draw every note as a page when it is published, as the local copy of the site already does, so no note needs a page built by hand. Backlog row `written-notes-have-no-hub-page`.
+
+### ⑫ On a phone, are the words in a design page's diagram too small to read? · **open**
+
+On twelve diagrams, yes. Measured on 2026-12-23 at a phone's width (390 px), on the 39 pages built from notes, which hold 56 diagrams.
+
+- **12 draw their words under 9.6 px, down to 5.9 px.** That is the fault. The page builder lets a diagram shrink to six tenths of its size and then slide sideways in its box, a floor chosen on 2026-12-22. It also caps a diagram at 560 px wide, and for a diagram drawn wider than about 930 px the cap wins over the floor.
+- **25 draw at 9.6 px,** the floor itself, as chosen.
+- **What decides it is the diagram's direction.** A left-to-right diagram of four boxes is wide; the same boxes top-down draw at full size on a phone.
+
+To answer it: let the floor win over the cap, so no diagram's words go under 9.6 px, and look at the twelve on a laptop screen afterwards; then turn the widest left-to-right diagrams top-down. Backlog row `design-page-diagrams-small-on-a-phone`.
 
 ## What is this not settling?
 

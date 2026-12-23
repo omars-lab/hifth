@@ -2707,13 +2707,31 @@
         "file": "docs/design/commentary-lettering.md",
         "item": "⑦"
       },
+      "status": "fixed",
+      "severity": "defect",
+      "owner": "agent",
+      "useCase": "read-the-commentary-beside-my-verse",
+      "feature": "tafsir-seam",
+      "note": "Found 2026-12-23, fixed the same day. The note on 87:1 showed 16 slanted words and now shows 29: part of the note stands on a page picture filed under the surah before, and that picture also shows a page already read, so the build left the whole picture out (a passage found in two pictures is matched to neither). The build now takes such a picture's words outside each repeated stretch of six words or more (packages/etl/tools/pitch/picture-slant.mjs, wordsToRead). Measured on every note: four verses changed (surahs 5, 15, 87), each gaining slant (the words gained in surahs 5 and 15 lean 10 and 8 degrees in their page pictures); none lost any; no words changed; no hand-read note changed. Set beside its printed page by eye: the runs match, except one short joining word the build slants and the print does not. A pitch browser test counts the note's runs (2 before, 7 now), seen failing first.",
+      "next": "Nothing. The measuring script now counts the note words the build can set in one place, and names four other surahs: row pitch-notes-on-a-page-pictured-twice.",
+      "closedBy": "apps/web/e2e/pitch.spec.ts"
+    },
+    {
+      "id": "pitch-notes-on-a-page-pictured-twice",
+      "pitch": true,
+      "source": {
+        "file": "docs/design/commentary-lettering.md",
+        "item": "⑧"
+      },
       "status": "open",
       "severity": "defect",
       "owner": "agent",
       "useCase": "read-the-commentary-beside-my-verse",
       "feature": "tafsir-seam",
-      "note": "Found 2026-12-23. One note in surah 87 shows about 13 slanted words upright: part of the note stands on a page picture filed under a neighbouring surah, and that picture also shows a page already read, so the build leaves the whole picture out (a passage found in two pictures is matched to neither). 91 in 100 of the surah's note words are found; every other surah is at 95 or more. Letting in pictures that repeat up to half their words fixed this note and took slant from six notes in surahs 6, 29, 44, 45 and 101, so it was not kept.",
-      "next": "Read the note by hand against its page picture, as the best-known verses were read (one reader, rows checked with the build's own code, a dated copy of the private file first). Or teach the build to take only the new part of a picture that repeats a page, test first on made-up words, and measure that no note loses slant. Done when the measuring script names no surah under 95 in 100, or the note is read."
+      "note": "Found 2026-12-23, when the measuring script began to count the note words the build can set in exactly one place among the page pictures. In surahs 27, 45, 46 and 65 only 90 to 94 in 100 can be placed (the middle surah is at 98; 75 and 79 are at 95). The cause, measured: the last page picture the capture names for each of these surahs repeats 88 to 94 in 100 of pages already pictured, and a passage that stands in two pictures is set in neither, so quoted passages on those pages stay upright. A first draft (a named picture that repeats over half its words gives only its new words) gains 305 slanted words across 32 notes and takes 20 words from 8 notes; on the hand-read notes 26 more words come out right and 1 more wrong. Not kept yet: the eight losing notes have not been looked at. Also tried and dropped: setting a twice-found passage in the first place when both lean the same way (46 notes lost 183 slanted words and 24 gained, 130 fewer in all).",
+      "next": "One pass, then stop. First put named pictures through the same path as added ones, with the six-word stretch (the draft was measured before that rule existed and has no stretch; the same gap caused the losses for added pictures), and measure again. Judge a note that still loses by the measured lean of each lost word: a word that stands upright in its picture is a correction, not a loss. Test first on made-up words; rebuild; compare every note with the copy before; set one changed note per surah beside its page by eye. Done when picture-slant-score.mjs names no surah under 95 in 100. What is left after the one pass goes under waiting-list row A1.",
+      "blockedBy": null,
+      "closedBy": null
     },
     {
       "id": "phone-lists-hide-their-verse",
@@ -9728,7 +9746,23 @@
       "useCase": "send-someone-what-i-am-looking-at",
       "feature": "share-links",
       "next": "Have the design site draw every note under the design folder as a page when it is published, as the local copy of the site already does, and have the waiting list point at site addresses. Then no note needs a page built by hand.",
-      "note": "The owner asked on 2026-12-22 why the drafts opened in a code editor and were not on the design site. A Markdown note is on the site only once someone builds its page; 57 of the 100 notes under the design folder had none (counted from the files that day; 54 after the three below), and the waiting list pointed at the notes themselves. Done that day: pages for the three drafts the owner is asked to act on (the permission emails, the privacy wording once a reader can sign in, the store listing), and the waiting list's rows point at them. Names no goal: the notes the owner must act on are covered, and the rest is tidying.",
+      "note": "The owner asked on 2026-12-22 why the drafts opened in a code editor and were not on the design site. A Markdown note is on the site only once someone builds its page; 57 of the 100 notes under the design folder had none (counted from the files that day; 54 after the three below), and the waiting list pointed at the notes themselves. Done that day: pages for the three drafts the owner is asked to act on (the permission emails, the privacy wording once a reader can sign in, the store listing), and the waiting list's rows point at them. Names no goal: the notes the owner must act on are covered, and the rest is tidying. 2026-12-23: a new waiting-list row linked the page of a note that had none (the link answered \"no page here\"). That note (the commentary design) and the pitch notes' lettering note now have pages, and scripts/record-links.test.mjs fails when a record links a design-site page that is not checked in. 51 of the 100 notes still have no page.",
+      "blockedBy": null,
+      "closedBy": null
+    },
+    {
+      "id": "design-page-diagrams-small-on-a-phone",
+      "source": {
+        "file": "docs/design/feature-design-pages.md",
+        "item": "⑫"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "useCase": "send-someone-what-i-am-looking-at",
+      "feature": "share-links",
+      "note": "Measured 2026-12-23 at 390 px wide on the 39 design pages built from notes: 12 of their 56 diagrams draw their words under the page builder's own floor of 9.6 px, down to 5.9 px. The builder lets a diagram shrink to six tenths of its size and then slide in its box (a floor chosen on 2026-12-22), and it also caps a diagram at 560 px wide; for one drawn wider than about 930 px the cap wins over the floor (scripts/build-design-note.mjs, keepOwnSize). 25 more sit at the 9.6 px floor, as chosen. Names no goal: the owner reads these pages on a phone, and no goal's number moves with it.",
+      "next": "In keepOwnSize, let the floor win over the cap, with a test that no built page draws a diagram's words under 9.6 px at 390 px; rebuild every page and look at the twelve on a laptop screen. Turning the widest left-to-right diagrams top-down in their notes is the lasting fix.",
       "blockedBy": null,
       "closedBy": null
     },

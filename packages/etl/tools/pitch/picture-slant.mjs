@@ -120,21 +120,27 @@ export function picturesOf(src) {
 
 /** At most this share of an added picture's three-word runs may already stand in the pictures taken. */
 const REPEATS = 0.1;
+/** In a picture that repeats a page, a repeated stretch shorter than this many words is kept. */
+const STRETCH = 6;
 
 /**
  * Every word to read one surah's notes against, each `{ text, slant, line, pic }`.
  *
  * The capture names a picture per block, and that is not always every picture
  * a note is printed on. In eleven surahs (87, 99, 103 to 111) a note runs on
- * to a picture no block names, so 30 to 67 in 100 of those surahs' note words
- * were never found and whole quoted passages stayed upright (measured
- * 2026-12-23). So after the named pictures, take the surah's other pictures,
- * then the last picture of the surah before and the first of the surah after,
- * where a note can begin or end.
+ * to a picture no block names, so only 30 to 91 in 100 of those surahs' note
+ * words were found among the named pictures and whole quoted passages stayed
+ * upright (measured 2026-12-23). So after the named pictures, take the
+ * surah's other pictures, then the last picture of the surah before and the
+ * first of the surah after, where a note can begin or end.
  *
- * An added picture is taken only when its words are new: a neighbour's edge
- * often shows a page already taken, and a passage that stands in two places
- * is matched to neither (see `align`), so a repeat would take slant away.
+ * An added picture gives only words that are new: a neighbour's edge often
+ * shows a page already taken, and a passage that stands in two places is
+ * matched to neither (see `align`), so a repeat would take slant away. A
+ * picture that hardly repeats is taken whole. One that repeats a page gives
+ * the words outside the repeat; taking only the new words of every added
+ * picture was tried and lost slant in 15 notes, because a short phrase that
+ * also stands elsewhere cut a picture's own lines in two.
  *
  * `read` names the pictures read for their lean; `wordsOf(png)` gives one
  * picture's words, or null when nobody has read it. `unread` lists the named
@@ -164,36 +170,71 @@ export function wordsToRead(surah, src, read, wordsOf) {
   }
   const added = [...of(surah), ...of(surah - 1).slice(-1), ...of(surah + 1).slice(0, 1)].filter((png) => !named.includes(png));
   for (const png of added) {
-    const ws = wordsOf(png);
-    if (!ws) continue;
+    const ws = (wordsOf(png) ?? []).filter((x) => normWord(x.text));
     const runs = runsOf(ws);
     let repeated = 0;
     for (const r of runs) if (taken.has(r)) repeated++;
-    if (runs.size && repeated <= REPEATS * runs.size) take(png, ws, runs);
+    // A picture that hardly repeats is taken whole, as its lines stand. One
+    // that repeats a page gives only its new words: a word is a repeat when
+    // a three-word run it stands in is already among the pictures taken.
+    let fresh = ws;
+    if (repeated > REPEATS * runs.size) {
+      const repeat = new Uint8Array(ws.length);
+      for (let k = 0; k + 2 < ws.length; k++) {
+        if (taken.has(normWord(ws[k].text) + " " + normWord(ws[k + 1].text) + " " + normWord(ws[k + 2].text))) repeat[k] = repeat[k + 1] = repeat[k + 2] = 1;
+      }
+      // Only a long stretch is a page shown twice. A shorter one is a phrase
+      // that also stands elsewhere, and it stays, so the picture's own lines
+      // are not cut (measured: at 6 words no note loses slant, at 12 two do).
+      for (let k = 0; k < ws.length; ) {
+        if (!repeat[k]) {
+          k++;
+          continue;
+        }
+        let end = k;
+        while (end < ws.length && repeat[end]) end++;
+        if (end - k < STRETCH) repeat.fill(0, k, end);
+        k = end;
+      }
+      fresh = ws.filter((_, k) => !repeat[k]);
+    }
+    if (fresh.length >= 3) take(png, fresh, runsOf(fresh));
   }
   return { words, unread };
 }
 
-/**
- * How many of the notes' words stand, three in a row, among `words` (the words
- * read off the pictures): `{ words, found }`. A surah where much is not found
- * has a note printed on a picture that was not read for it, and the slant
- * there is lost with the words (picture-slant-score.mjs lists such surahs).
- */
-export function foundShare(notes, words) {
-  const keys = words.map((w) => normWord(w.text)).filter(Boolean);
-  const runs = new Set();
-  for (let k = 0; k + 2 < keys.length; k++) runs.add(keys[k] + " " + keys[k + 1] + " " + keys[k + 2]);
-  let all = 0;
-  let found = 0;
-  for (const note of notes) {
-    const t = note.replaceAll(SLANT_START, "").replaceAll(SLANT_END, "").split(/[\s\u00a0]+/u).map(normWord).filter(Boolean);
-    const got = new Uint8Array(t.length);
-    for (let k = 0; k + 2 < t.length; k++) if (runs.has(t[k] + " " + t[k + 1] + " " + t[k + 2])) got[k] = got[k + 1] = got[k + 2] = 1;
-    all += t.length;
-    for (const g of got) found += g;
+/** The pictures' words as the matcher reads them, and where each three-word run stands. */
+function streamOf(words) {
+  const stream = words.map((w) => ({ ...w, key: normWord(w.text) })).filter((w) => w.key);
+  const index = new Map();
+  for (let j = 0; j + 2 < stream.length; j++) {
+    const key = stream[j].key + " " + stream[j + 1].key + " " + stream[j + 2].key;
+    const places = index.get(key);
+    if (places) places.push(j);
+    else index.set(key, [j]);
   }
-  return { words: all, found };
+  return { stream, index };
+}
+
+/**
+ * How many of the notes' words the build can set in one place among `words`
+ * (the words read off the pictures): `{ words, placed }`. Only a placed word
+ * can take its slant from the print. A word is not placed when its passage is
+ * on no picture read for the surah, or stands in two places there (see
+ * `align`); counting words merely found somewhere missed the second kind
+ * (2026-12-23: reading every extra picture found more words and slanted 761
+ * fewer). picture-slant-score.mjs lists the surahs where much is not placed.
+ */
+export function placedShare(notes, words) {
+  const { stream, index } = streamOf(words);
+  let all = 0;
+  let placed = 0;
+  for (const note of notes) {
+    const tokens = tokensOf(note.replaceAll(SLANT_START, "").replaceAll(SLANT_END, ""));
+    all += tokens.length;
+    for (const j of align(tokens, stream, index)) if (j >= 0) placed++;
+  }
+  return { words: all, placed };
 }
 
 /**
@@ -203,14 +244,7 @@ export function foundShare(notes, words) {
  * is left as it is.
  */
 export function slantFromPictures(verses, words, read) {
-  const stream = words.map((w) => ({ ...w, key: normWord(w.text) })).filter((w) => w.key);
-  const index = new Map();
-  for (let j = 0; j + 2 < stream.length; j++) {
-    const key = stream[j].key + " " + stream[j + 1].key + " " + stream[j + 2].key;
-    const places = index.get(key);
-    if (places) places.push(j);
-    else index.set(key, [j]);
-  }
+  const { stream, index } = streamOf(words);
   const done = new Map();
   for (const entry of Object.values(verses))
     entry.commentary = entry.commentary.map((note) => {

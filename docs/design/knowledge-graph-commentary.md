@@ -487,7 +487,7 @@ pick of the best-known verses, the likeliest unplanned taps: Al-Fatiha, 2:1–5,
 ```mermaid
 flowchart TD
   set["The set, written first:<br/>99 verses, 139 notes"] --> read["Five readers, each on full-size<br/>page pictures: 564 rows"]
-  read --> look["Every word a reader left upright<br/>that the build slanted: 27,<br/>looked at again at twice the size.<br/>The build was wrong on 25;<br/>2 sit on a damaged line"]
+  read --> look["Every word a reader left upright<br/>that the build slanted: 27,<br/>looked at again at twice the size.<br/>The readers judged the build<br/>wrong on all 27; the paper book<br/>may overturn 2, on one damaged line"]
   look --> merge["One merge, a dated copy kept"]
   merge --> check["Rebuild and compare:<br/>82 verses changed slant,<br/>no note's words changed,<br/>no unread verse changed"]
   check --> why["Why were whole passages upright?<br/>In eleven surahs a note runs on to<br/>a page picture nobody read for it"]
@@ -516,13 +516,15 @@ flowchart TD
   read with nothing slanted. In the other 5,157 the slant comes from the page pictures.
 - **What is left there is not even.** On average about 7 slanted words in 100 show upright. But
   where a note's words are not found in a picture, a whole passage goes at once. The measuring
-  script now lists every surah where under 95 in 100 of the note words are found. One is left:
-  surah 87, at 91 ([lettering ⑦](commentary-lettering.md)).
+  script now lists every surah where under 95 in 100 of the note words can be set in one place
+  among its pictures. Surah 87's note is fixed ([lettering ⑦](commentary-lettering.md)). Counting
+  that way named four more surahs the same day, 27, 45, 46 and 65, where a page was pictured
+  twice ([lettering ⑧](commentary-lettering.md), open).
 - **Accepted, and by whom:** that remainder is accepted for the pitch by the agent, not yet by the
   owner (waiting-list row A1). Widening the set is another reading like this one.
 - **Two doubts left as they are,** both on one damaged line of a 1:7 note. Two bracketed terms are
   upright in our page picture and the rows follow it, though the printed book may slant them (these
-  are the 2 of the 27 above). One word there has lost its first letter in our copy of the book
+  are the 2 of the 27 above that the paper book may overturn). One word there has lost its first letter in our copy of the book
   itself. Only the paper book settles both: check 38 on the by-hand list.
 - **Count checks hold it:** one pitch browser test opens four of the newly read notes and counts
   their slanted runs; another opens three notes of the short surahs nobody has read. Each fails on
