@@ -27,6 +27,8 @@ hold still, add the claim in the lowest layer above that can hold it.
 
 ## What runs, and when
 
+**A test that watches something move** records until the motion is over, never for a set number of frames, and measures against time, not frames: on a busy laptop frames come late and a press lands late. It first checks that its recording saw the thing move, so it cannot pass with nothing watched. **A test that reloads the page after a mark** first waits until the mark is in the browser's store; the messages on screen come from memory. (Both from 2026-12-22; `pitch.spec.ts` "glides the page back down" and `confusions.spec.ts` `savedJumps` are the patterns.)
+
 **Every layer runs on this laptop before a push** (`make pre-push-checks`): the unit tests, then
 these browser runs, then the pitch suite when the private notes are on the machine. Two checks
 run only when the branch changes their folder, and say so when they skip: the database's access

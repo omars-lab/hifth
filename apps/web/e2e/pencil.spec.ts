@@ -30,15 +30,15 @@ async function openOn(
   browser: Browser,
   view: { width: number; height: number },
   lang: string,
-  { inApp = true, tip = null as TipPens | null, three = true } = {},
+  { inApp = true, tip = null as TipPens | null, three = true, device = "ipad" as "ipad" | "iphone" } = {},
 ) {
   const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: view, locale: "en-US" });
   if (three) await threeButtons(context);
   const page = await context.newPage();
   await page.addInitScript(
-    ([coach, langKey, l, app, tipKey, tipPens]) => {
+    ([coach, langKey, l, app, tipKey, tipPens, onDevice]) => {
       // What the app sets before any of the page's own code runs.
-      if (app) (window as unknown as { __HIFTH_NATIVE__: unknown }).__HIFTH_NATIVE__ = Object.freeze({ platform: "ios", publicBase: "https://example.test/hifth/" });
+      if (app) (window as unknown as { __HIFTH_NATIVE__: unknown }).__HIFTH_NATIVE__ = Object.freeze({ platform: "ios", publicBase: "https://example.test/hifth/", device: onDevice });
       try {
         localStorage.setItem(coach, "1");
         localStorage.setItem(langKey, l);
@@ -48,7 +48,7 @@ async function openOn(
         /* private mode */
       }
     },
-    [COACH_STORAGE_KEY, LANG_STORAGE_KEY, lang, inApp, TIP_PENS_KEY, tip] as const,
+    [COACH_STORAGE_KEY, LANG_STORAGE_KEY, lang, inApp, TIP_PENS_KEY, tip, device] as const,
   );
   await page.goto("/#/hafs-kfqc/p7");
   // A first load on a busy laptop can pass 5 seconds (Firefox, a push run of 2026-11-12).
@@ -366,6 +366,18 @@ test("the info panel offers rings or a row in the iPad app, and the pick is used
   await expect(page.locator("svg[aria-labelledby='page-label-7']:visible")).toBeVisible();
   await pencil(page, { kind: "squeeze", pref: "palette", x: 300, y: 300 });
   await expect(palette(page)).toHaveAttribute("data-pencil-pens", "row");
+  await context.close();
+});
+
+test("in the iPhone app the info panel has no pencil setting: no Apple Pencil works with an iPhone", async ({ browser }) => {
+  // The setting showed whenever the app said it was the iPad and iPhone app
+  // (found by reading the code, 2026-12-22). The app now names the device.
+  const { page, context } = await openOn(browser, SIDEWAYS, "en", { device: "iphone" });
+  await page.getByRole("button", { name: /About Hifth/ }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  // The panel's settings are up: the missing one is not missing for want of them.
+  await expect(page.getByRole("dialog").locator('[aria-labelledby^="colophon-"]').first()).toBeAttached();
+  await expect(page.getByRole("dialog").locator('[aria-labelledby="colophon-tip-pens"]')).toHaveCount(0);
   await context.close();
 });
 

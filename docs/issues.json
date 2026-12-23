@@ -8471,6 +8471,18 @@
       "note": "Read 2026-12-21 from the push's list of second tries (make second-tries): three browser checks each failed their first try once in the last 20 runs. The laptop's look-alike chips with no desk either side of the book (desktop.spec.ts; the bottom row's chips never showed in ten seconds), the Android ribbon on page 549 (bookmarks.spec.ts) and, in the private pitch build, a tap on an initial inside a bracket on a phone (pitch.spec.ts). Run alone with no second try, eight at once, none failed: 60 of 60, 40 of 40 and 20 of 20. A fourth test on that list did hide a real fault (edge-tools-miss-a-resting-pointer), so these are not waved off. Next: when one needs a second try again, keep that run's picture and error before anything else runs. It serves the launch page's unsteady-tests measure and names no goal, since it would not stop an upload or a review."
     },
     {
+      "id": "jump-mark-check-reloads-before-save",
+      "source": {
+        "file": "docs/design/app-layout.md",
+        "item": "⑭"
+      },
+      "status": "fixed",
+      "severity": "defect",
+      "owner": "agent",
+      "closedBy": "apps/web/e2e/confusions.spec.ts",
+      "note": "The laptop check \"a jump marked before the saved jumps are read in counts with them, and a mistake stays one\" needed a second try in 3 of 214 full checks before a push (2026-12-02, and twice on 2026-12-22, the second in the check of pull request 735). Each time the second mark was counted as a new jump, as if the first had never been saved. The check loaded the page again as soon as the first mark's message showed, and that message comes from memory; the write to the browser's store follows. Run 96 times with 16 browsers at once and every core busy, the old check never failed, so the cause was not seen. It was shown to fit: with the app's save slowed by 400 ms on purpose, the old check failed 3 of 3 with the same message. The check now waits until the first mark is in the browser's store before the reload: 5 of 5 on the slowed build, 20 of 20 alone, 64 of 64 under load. If it fails again, its message says how many jumps the store held and how long after the reload. Asked afterwards on a quiet laptop (2026-12-23, 10 runs each): the mark was already in the store at the first ask after its message, and that ask took 1 to 4 ms in Chrome's engine and 1 to 2 ms in Safari's. That is too short for a hand to close the page in, so it has no row of its own. Not asked: Firefox, the iPad app, a busy device. It names no goal, like the row before it: it would not stop an upload or a review."
+    },
+    {
       "id": "hifth-app-csp-for-the-app",
       "source": {
         "file": "docs/design/hifth-app-site.md",
@@ -9315,12 +9327,25 @@
         "file": "docs/design/the-apps.md",
         "item": "⑤"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "defect",
       "owner": "agent",
       "useCase": "revise-with-no-network",
       "feature": "native-shell",
-      "note": "Found 2026-12-22 by reading the code; not looked at on an iPhone. The info panel shows the setting \"The pens at the pencil's tip\" when the app says its platform is the iPad and iPhone one. No Apple Pencil works with an iPhone, so there the setting changes nothing. To close it: look at the info panel in the iPhone simulator; if the setting shows, have the app tell the page which of the two devices it is on, and show the setting on an iPad only, with a test. Serves the App Store launch: a store reader on an iPhone would see it.",
+      "note": "Found 2026-12-22 by reading the code; not looked at on an iPhone. The info panel shows the setting \"The pens at the pencil's tip\" when the app says its platform is the iPad and iPhone one. No Apple Pencil works with an iPhone, so there the setting changes nothing. To close it: look at the info panel in the iPhone simulator; if the setting shows, have the app tell the page which of the two devices it is on, and show the setting on an iPad only, with a test. Serves the App Store launch: a store reader on an iPhone would see it. Fixed 2026-12-23 in the code; no reader has a build with it. Looked first: in the iPhone 17 simulator, settings did offer the setting. The app now names its device to the page (\"ipad\" or \"iphone\"; the Mac app names none), and the page offers the setting only when the device is an iPad. Looked again after: the iPhone app names \"iphone\" and offers no such setting; the iPad Pro 13-inch app names \"ipad\" and offers it. Tests seen failing first: the browser test of the iPhone app's settings, the page test that the device is kept, and two tests of the app's own code (with the new argument taken and ignored); one page test, that an unknown device is left out, is a guard. The accessibility scan of settings stands in for an iPad, so it still covers the setting. Not looked at: a real iPhone or iPad.",
+      "launch": true,
+      "closedBy": "apps/web/e2e/pencil.spec.ts"
+    },
+    {
+      "id": "source-list-names-corpus-without-roots",
+      "source": {
+        "file": "docs/design/data-sources.md",
+        "item": "⑦"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "note": "Seen 2026-12-23 in the iPhone simulator, in a public build of this branch made without the \"same root\" panel (it still had the tajweed colours, so it was not the store build): the list of sources at the foot of settings names \"Word roots and grammar · Quranic Arabic Corpus · GNU GPL\". The sources page on hifth.app names it too. The list in settings is the same in every build; nothing leaves a source out when its data is left out, though the tajweed credit note does go with the colours. Not checked: whether any file a build without the panel ships is still made from the corpus's file; one build step that lines words up still names that file, behind a switch. To close it: list what a store build ships and what each file is made from. If nothing comes from the corpus, the settings' list and the sources page leave it out when the panel is out (the page that records every source changes first, then both lists, in both languages). If something does, say which file on the data sources page. Serves the App Store launch: the owner's choice to release without the panel rests on that build carrying none of that data, and the app should not tell Apple's reviewer otherwise.",
       "launch": true
     },
     {
@@ -9486,13 +9511,13 @@
         "file": "docs/design/pitch-walk.md",
         "item": "⑦"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "risk",
       "owner": "agent",
       "pitch": true,
       "useCase": "read-the-commentary-beside-my-verse",
-      "next": "In each of the three tests, record until the motion is over (as the glide test does since 2026-12-22) and first check that the recording saw the note move. Prove each can fail, then run each 80 times with 16 browsers at once and every core busy.",
-      "note": "Found 2026-12-22 while fixing pitch-note-close-glide-test-flaky. Three pitch tests beside it (closing the note slides it away so the desk never shows; on a laptop the note in the corner goes at once; a look-alike list rises over the note sliding away) start recording before they press Close and stop after a set number of frames (45, 20 and 30). On a busy laptop the press can land late, the recording can end before the note has moved, and a test that asks whether anything bad showed in those frames then passes with nothing watched. Not seen happening: none of the three has needed a second try in the 213 full checks on record since 2026-11-19, but a pass with nothing watched would not show there, and they were not in the load runs. Serves the pitch: these tests hold the note's leaving, which a scholar sees at every verse."
+      "note": "Found 2026-12-22 while fixing pitch-note-close-glide-test-flaky. Three pitch tests beside it (closing the note slides it away so the desk never shows; on a laptop the note in the corner goes at once; a look-alike list rises over the note sliding away) start recording before they press Close and stop after a set number of frames (45, 20 and 30). On a busy laptop the press can land late, the recording can end before the note has moved, and a test that asks whether anything bad showed in those frames then passes with nothing watched. Not seen happening: none of the three has needed a second try in the 213 full checks on record since 2026-11-19, but a pass with nothing watched would not show there, and they were not in the load runs. Serves the pitch: these tests hold the note's leaving, which a scholar sees at every verse. Fixed 2026-12-22: each of the three records until the note's leaving is over, and the two that ask whether anything bad showed first check that the recording watched the note. Run with no second tries: 30 of 30 alone, 240 of 240 with 16 browsers at once and every core busy, 30 of 30 in Safari's engine, and the laptop test 10 of 10 in Firefox. Each fails with the app broken on purpose (the copy leaving three times faster than the page; the corner card leaving with a copy; the copy standing over the list), and the first fails when its recording is stopped after 5 frames: on a quiet laptop only 2 of those frames watched the note leaving.",
+      "closedBy": "apps/web/e2e/pitch.spec.ts"
     },
     {
       "id": "written-notes-have-no-hub-page",

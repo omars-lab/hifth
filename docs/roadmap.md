@@ -1,10 +1,10 @@
 # What is still open
 
-*This is a draft, written by `intent roadmap` on 2026-12-22. Running the command again writes over it.*
+*This is a draft, written by `intent roadmap` on 2026-12-23. Running the command again writes over it.*
 
-259 open tasks: 19 now, 173 next, 67 later. 103 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
+258 open tasks: 18 now, 173 next, 67 later. 101 name a use case, 13 name only a part of the product, 144 are tied to nothing yet.
 
-156 of 259 open tasks name nobody they are for.
+157 of 258 open tasks name nobody they are for.
 
 ## Now
 
@@ -28,7 +28,6 @@ When a verse puzzles me, show me what a commentary I trust says about it, right 
 - **pitch-first-passage-ready**: The next most important thing for the pitch (2026-11-09): none of the six chosen passages is demo-ready yet.
 - **pitch-commentary-differs-from-print**: Found walking the desktop pitch: 125 notes repeated a passage where the capture took a paragraph twice across a page break; joined in…
 - **iphone-walk-pitch**: Walk the pitch build in the iPhone simulator app, upright and on its side, as a reader would; every fault found gets a test and a walk-checklist line.
-- **pitch-frame-count-tests-can-miss-the-motion**: Found 2026-12-22 while fixing pitch-note-close-glide-test-flaky.
 
 ### sign-in-so-my-marks-follow-me
 
@@ -304,7 +303,6 @@ Regenerate the mutashabihat shards and know the output is the same as anyone els
 Open it in a masjid basement, on a plane, a week after I last used it, and have it just work.
 
 - **design-page-apps**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
-- **pen-layout-setting-on-iphone**: Found 2026-12-22 by reading the code; not looked at on an iPhone.
 - **ipad-split-view-never-tried**: Found 2026-12-22.
 - **team-number-in-tracked-files**: Found 2026-12-22.
 - **older-app-records-are-stale**: Found 2026-12-22 by reading the older records about the apps against the code.
@@ -352,7 +350,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 
 - **layout-where-losing-options-go**: Most of the 47 groups of settings are options that lost a choice and were kept as a switch, by the owner's rule.
 
-### Tied to nothing yet (83)
+### Tied to nothing yet (84)
 
 - **does-a-real-fore-edge-stack-vary**: Curiosity, not a blocker — SS4.6 fixes it constant here regardless.
 - **check-perf-verdict-on-device**
@@ -437,6 +435,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **hide-bars-while-reading**: The layout plan first set aside hiding the bars until the page is tapped.
 - **three-checks-needed-a-second-try-once**: Read 2026-12-21 from the push's list of second tries (make second-tries): three browser checks each failed their first try once in the last 20 runs.
 - **influence-catalog**: Owner, 2026-11-16: look at well-used open apps that run on a Mac, an iPhone and the web, keep what we learn as a catalog in docs, and add a skill for carrying…
+- **source-list-names-corpus-without-roots**: Seen 2026-12-23 in the iPhone simulator, in a public build of this branch made without the "same root" panel (it still had the tajweed colours, so it was not…
 
 ## Later, waiting on something
 

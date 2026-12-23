@@ -46,6 +46,22 @@ struct BridgeTests {
         #expect(script.source.contains("\"appVersion\":\"0.2.0 (3)\""))
     }
 
+    @Test("the boot script names the device, so the page offers the pencil's setting on an iPad only")
+    func bootDevice() {
+        let pad = Bridge.bootScript(platform: "ios", publicBase: "https://example.invalid/", device: "ipad").source
+        #expect(pad.contains("\"device\":\"ipad\""))
+        let phone = Bridge.bootScript(platform: "ios", publicBase: "https://example.invalid/", device: "iphone").source
+        #expect(phone.contains("\"device\":\"iphone\""))
+        // The Mac app names none, and the key is left out.
+        #expect(!Bridge.bootScript(platform: "macos", publicBase: "https://example.invalid/").source.contains("device"))
+    }
+
+    @Test("an iPad is named ipad, and every other iPhone-family device iphone")
+    func deviceName() {
+        #expect(Bridge.deviceName(isPad: true) == "ipad")
+        #expect(Bridge.deviceName(isPad: false) == "iphone")
+    }
+
     @Test("the app's version reads as the version, then the build in brackets")
     func versionLine() {
         #expect(Bridge.versionLine(info: ["CFBundleShortVersionString": "0.1.0", "CFBundleVersion": "7"]) == "0.1.0 (7)")

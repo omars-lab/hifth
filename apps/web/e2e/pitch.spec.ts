@@ -985,9 +985,13 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
     // screen from the leaf's foot to the frame's, show the desk itself rather
     // than the page or anything over it. The copy of the note that leaves
     // takes no press, so a press's own test looks through it: its box is read.
+    // It records until told to stop, with how many copies of the note are up:
+    // a set number of frames can run out before the press lands on a busy
+    // laptop, and the check below would then pass with nothing watched.
     await page.evaluate(() => {
-      const w = window as unknown as { __bare: number[] };
+      const w = window as unknown as { __bare: { bare: number; copies: number }[]; __bareOn: boolean };
       w.__bare = [];
+      w.__bareOn = true;
       const svg = document.querySelector('svg[aria-labelledby="page-label-7"]')!;
       const frame = svg.closest("[aria-busy]")!;
       const x = innerWidth / 2;
@@ -1001,21 +1005,25 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
           const el = document.elementFromPoint(x, y);
           if (el && (el.contains(frame) || (frame.contains(el) && !el.closest("svg")))) bare += 2;
         }
-        w.__bare.push(bare);
-        if (w.__bare.length < 45) requestAnimationFrame(step);
+        w.__bare.push({ bare, copies: over.length });
+        if (w.__bareOn && w.__bare.length < 3_000) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
     });
     await sheet(page).getByRole("button", { name: /^Close/ }).first().click();
     await expect(sheet(page)).toHaveCount(0);
-    await expect
-      .poll(() => page.evaluate(() => (window as unknown as { __bare: unknown[] }).__bare.length))
-      .toBe(45);
-    const bare = await page.evaluate(() => (window as unknown as { __bare: number[] }).__bare);
-    expect(Math.max(...bare), `the most desk that shows in a frame, against a note ${Math.round(note.height)} px tall: ${bare.join(" ")}`)
-      .toBeLessThan(note.height * 0.15);
-    // And the copy is gone once the page is down: nothing is left over it.
+    // The copy is gone once the page is down: nothing is left over it, and the
+    // motion is over.
     await expect(page.locator("[data-note-leaving]")).toHaveCount(0);
+    const frames = await page.evaluate(() => {
+      const w = window as unknown as { __bare: { bare: number; copies: number }[]; __bareOn: boolean };
+      w.__bareOn = false;
+      return w.__bare;
+    });
+    expect(frames.filter((f) => f.copies > 0).length, "frames that watched the note leaving").toBeGreaterThanOrEqual(3);
+    const bare = frames.map((f) => f.bare);
+    expect(Math.max(...bare), `the most desk that shows in a frame, against a note ${Math.round(note.height)} px tall: ${bare.filter((b, i) => i === 0 || b !== bare[i - 1]).join(" ")}`)
+      .toBeLessThan(note.height * 0.15);
     await context.close();
   });
 
@@ -1030,23 +1038,34 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
     await page.goto("/#/hafs-kfqc/2:46?view=one");
     await expect(sheet(page)).toBeVisible({ timeout: 20_000 });
     await settle(sheet(page));
-    // Each frame from the press on: whether a copy of the note is up.
+    // Each frame from the press on: whether a copy of the note is up, and
+    // whether the note itself still is. It records until told to stop: a set
+    // number of frames can run out before the press lands on a busy laptop, and
+    // "no copy in any frame" would then pass with nothing watched.
+    type Frame = { copies: number; up: boolean };
     await page.evaluate(() => {
-      const w = window as unknown as { __copies: number[] };
+      const w = window as unknown as { __copies: { copies: number; up: boolean }[]; __copiesOn: boolean };
       w.__copies = [];
+      w.__copiesOn = true;
       const step = () => {
-        w.__copies.push(document.querySelectorAll("[data-note-leaving]").length);
-        if (w.__copies.length < 20) requestAnimationFrame(step);
+        w.__copies.push({ copies: document.querySelectorAll("[data-note-leaving]").length, up: !!document.querySelector("[role=dialog]") });
+        if (w.__copiesOn && w.__copies.length < 3_000) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
     });
     await sheet(page).getByRole("button", { name: /^Close/ }).first().click();
     await expect(sheet(page)).toHaveCount(0);
+    // Twenty frames with the note gone: a copy that slid down would be in them.
     await expect
-      .poll(() => page.evaluate(() => (window as unknown as { __copies: unknown[] }).__copies.length))
-      .toBe(20);
-    const copies = await page.evaluate(() => (window as unknown as { __copies: number[] }).__copies);
-    expect(Math.max(...copies), "no copy of the card in any frame").toBe(0);
+      .poll(() => page.evaluate(() => (window as unknown as { __copies: { up: boolean }[] }).__copies.filter((f) => !f.up).length))
+      .toBeGreaterThanOrEqual(20);
+    const copies = (await page.evaluate(() => {
+      const w = window as unknown as { __copies: unknown; __copiesOn: boolean };
+      w.__copiesOn = false;
+      return w.__copies;
+    })) as Frame[];
+    expect(copies.some((f) => f.up), "the recording began while the note was up").toBe(true);
+    expect(Math.max(...copies.map((f) => f.copies)), "no copy of the card in any frame").toBe(0);
     await context.close();
   });
 
@@ -1065,9 +1084,10 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
     // Each frame from the press on, while both are up: whether the copy of the
     // note stands on a lower layer than the list.
     await page.evaluate(() => {
-      const w = window as unknown as { __under: string[]; __frames: number };
+      const w = window as unknown as { __under: string[]; __frames: number; __framesOn: boolean };
       w.__under = [];
       w.__frames = 0;
+      w.__framesOn = true;
       const step = () => {
         const copy = document.querySelector("[data-note-leaving]");
         const list = [...document.querySelectorAll("[role=dialog]")].find((e) => e.getBoundingClientRect().height > 0);
@@ -1075,14 +1095,20 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
           const z = (e: Element) => Number(getComputedStyle(e).zIndex) || 0;
           w.__under.push(z(copy) < z(list) ? "under" : `over:${z(copy)}/${z(list)}`);
         }
-        if (++w.__frames < 30) requestAnimationFrame(step);
+        if (w.__framesOn && ++w.__frames < 3_000) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
     });
     await page.locator('button[data-direction="later"]').click();
     await expect(page.getByRole("dialog", { name: /later/i })).toBeVisible();
-    await expect.poll(() => page.evaluate(() => (window as unknown as { __frames: number }).__frames)).toBe(30);
-    const under = await page.evaluate(() => (window as unknown as { __under: string[] }).__under);
+    // It records until the copy of the note is gone, not for a set number of
+    // frames: on a busy laptop those can run out before the two are up together.
+    await expect(page.locator("[data-note-leaving]")).toHaveCount(0);
+    const under = await page.evaluate(() => {
+      const w = window as unknown as { __under: string[]; __framesOn: boolean };
+      w.__framesOn = false;
+      return w.__under;
+    });
     expect(under.length, "frames with both the copy and the list up").toBeGreaterThan(0);
     expect(under.filter((u) => u !== "under"), "frames with the copy over the list").toEqual([]);
     await context.close();

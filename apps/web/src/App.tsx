@@ -5377,8 +5377,9 @@ export function App(): JSX.Element {
             onShareLook={chooseShareLook}
             penHome={desktop ? penHome : undefined}
             onPenHome={desktop ? choosePenHome : undefined}
-            // Only the iPad app has a pencil to squeeze.
-            tipPens={nativeInfo()?.platform === "ios" ? tipPens : undefined}
+            // Only the iPad app has a pencil to squeeze: the same app on an
+            // iPhone, or one that names no device, offers no setting for it.
+            tipPens={nativeInfo()?.device === "ipad" ? tipPens : undefined}
             onTipPens={chooseTipPens}
             pensLayout={tipPens}
             penSide={desktop ? penSide : undefined}

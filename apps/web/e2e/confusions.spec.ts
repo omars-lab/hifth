@@ -688,6 +688,32 @@ test.describe("Hifth · the list behind a jump mark", () => {
     await expect(page).toHaveURL(/7:160/);
   });
 
+  // How many jumps the browser's own store holds now, read past the app. A mark
+  // is in memory at once and on disk a moment later, and the messages a test
+  // can see come from memory.
+  const savedJumps = (page: Page): Promise<number> =>
+    page.evaluate(
+      () =>
+        new Promise<number>((resolve) => {
+          const open = indexedDB.open("hifth.bookmarks.v1");
+          open.onerror = () => resolve(-1);
+          open.onsuccess = () => {
+            const db = open.result;
+            if (!db.objectStoreNames.contains("sets")) {
+              db.close();
+              resolve(0);
+              return;
+            }
+            const req = db.transaction("sets", "readonly").objectStore("sets").get("confusions");
+            req.onerror = () => resolve(-1);
+            req.onsuccess = () => {
+              resolve(((req.result as { confusions?: unknown[] } | undefined)?.confusions ?? []).length);
+              db.close();
+            };
+          };
+        }),
+    );
+
   // A slow device reads its saved jumps in a moment after the page shows. A jump
   // marked in that moment was counted against nothing: the message said a new
   // jump, a mistake already marked turned back into a plain jump when the saved
@@ -718,11 +744,24 @@ test.describe("Hifth · the list behind a jump mark", () => {
         spin();
       };
     });
+    // The first mark must be on disk before the page is loaded again, or the
+    // reload can win and the jump below counts against nothing for the wrong
+    // reason. This test needed a second try in 3 of 214 full checks (the last on
+    // 2026-12-22); with the app's save slowed by 400 ms it failed every time,
+    // with the same message.
+    await expect.poll(() => savedJumps(page), { message: "the first mark reaches the browser's store" }).toBe(1);
     await page.goto("/#/hafs-kfqc/p9");
     await page.reload();
+    const reloaded = Date.now();
     await expect(pageSvg(page, 9)).toBeVisible();
     await jumpFrom(page, 65, "2:58", (l) => l.getByRole("button", { name: /7:161/ }).click());
-    await expect(undoBar(page)).toContainText("Mistake marked: 2:58 went into 7:161, 2 times now", { timeout: 10_000 });
+    // If this fails again, say which of the two it was: the saved mark never
+    // came in, or it came in and the message did not follow.
+    await expect(undoBar(page))
+      .toContainText("Mistake marked: 2:58 went into 7:161, 2 times now", { timeout: 10_000 })
+      .catch(async (e: Error) => {
+        throw new Error(`${e.message}\n  jumps in the browser's store now: ${await savedJumps(page)}; ${Date.now() - reloaded} ms since the reload`);
+      });
     await expect(mark(page, "2:58")).toHaveAttribute("aria-label", "From 2:58 you have jumped to 1 other verse");
     await mark(page, "2:58").click();
     const r = row(jumps(page, "2:58"), "7:161");

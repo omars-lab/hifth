@@ -51,7 +51,8 @@ function standInApp(page: Page, state: "signed-out" | "signed-in") {
       "invite-kept": () => ({ ok: true, value: "no" }),
     };
     Object.assign(window, {
-      __HIFTH_NATIVE__: Object.freeze({ platform: "ios", publicBase: "https://example.test/hifth/" }),
+      // An iPad, so the scan of the info panel still covers the pencil's setting.
+      __HIFTH_NATIVE__: Object.freeze({ platform: "ios", publicBase: "https://example.test/hifth/", device: "ipad" }),
       webkit: {
         messageHandlers: {
           hifth: {

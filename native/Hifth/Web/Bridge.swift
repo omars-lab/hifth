@@ -63,16 +63,25 @@ final class Bridge: NSObject, WKScriptMessageHandler {
     /// see in full before choosing to send it; empty leaves it out.
     /// `deviceReports` is the same: Apple's crash and freeze reports the device
     /// keeps (DeviceReports.summary), shown only in that report.
-    static func bootScript(platform: String, publicBase: String, appVersion: String = "", deviceReports: String = "") -> WKUserScript {
+    /// `device` is "ipad" or "iphone" in the iPad and iPhone app, so the page
+    /// offers the Apple Pencil's setting on an iPad only; the Mac app names none.
+    static func bootScript(platform: String, publicBase: String, appVersion: String = "", deviceReports: String = "", device: String = "") -> WKUserScript {
         var payload: [String: String] = ["platform": platform, "publicBase": publicBase]
         if !appVersion.isEmpty { payload["appVersion"] = appVersion }
         if !deviceReports.isEmpty { payload["deviceReports"] = deviceReports }
+        if !device.isEmpty { payload["device"] = device }
         let json = (try? JSONSerialization.data(withJSONObject: payload)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
         return WKUserScript(
             source: "window.__HIFTH_NATIVE__ = Object.freeze(\(json));",
             injectionTime: .atDocumentStart,
             forMainFrameOnly: true
         )
+    }
+
+    /// The device's name as the page reads it (`native-bridge.ts`, `device`).
+    /// Anything that is not an iPad counts as an iPhone: no Apple Pencil works there.
+    nonisolated static func deviceName(isPad: Bool) -> String {
+        isPad ? "ipad" : "iphone"
     }
 
     /// The version as a reader would quote it: `0.1.0 (7)`, the version and the

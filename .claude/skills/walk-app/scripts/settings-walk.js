@@ -6,7 +6,9 @@
   const box = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? r : null; };
   const on = (r) => r && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
   const f = (b) => (b ? `${Math.round(b.left)},${Math.round(b.top)}-${Math.round(b.right)},${Math.round(b.bottom)}` : "none");
-  const out = [`view=${innerWidth}x${innerHeight} lang=${document.documentElement.lang}`];
+  // What the app told the page it is: its platform, and the device it names (ipad, iphone or none).
+  const app = window.__HIFTH_NATIVE__;
+  const out = [`view=${innerWidth}x${innerHeight} lang=${document.documentElement.lang} app=${app ? app.platform + "/" + (app.device || "none") : "browser"}`];
   await wait(2500);
   // The next leaf waits behind, hidden but laid out where it will slide in: not a page in sight.
   const pages = [...document.querySelectorAll("svg[aria-labelledby^='page-label-']")].filter((e) => on(box(e)) && getComputedStyle(e).visibility === "visible");

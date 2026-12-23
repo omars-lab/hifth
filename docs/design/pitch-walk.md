@@ -164,17 +164,24 @@ flowchart TD
 
 Backlog row `pitch-note-close-glide-test-flaky`.
 
-### ⑦ Could three more pitch tests pass without having watched anything? · **open**
+### ⑦ Could three more pitch tests pass without having watched anything? · **fixed**
 
-Found 2026-12-22, while fixing question ⑥. Three tests beside that one start recording before
-they press Close, and stop after a set number of frames (45, 20 and 30). On a busy laptop the
-press can land late. Then the recording can end before the note has moved, and a test that asks
-"did anything bad show in these frames" passes with nothing watched.
+Two of them could, and no longer can. Found 2026-12-22 while fixing question ⑥; fixed the same day.
 
-- Not seen happening. None of the three has needed a second try in the 213 full checks on
-  record since 2026-11-19, but a pass with nothing watched would not show there.
-- They were not part of the load runs of question ⑥.
+The three tests beside that one started recording before the press and stopped after a set number of frames (45, 20 and 30). On a busy laptop the press can land late. Two of the tests ask "did anything bad show in these frames", so a recording that ended early passed with nothing watched. Each now records until the note's leaving is over, and the two first check that the recording watched it.
 
-What would answer it: record until the motion is over, as the test of question ⑥ now does, and
-have each test first check that the recording saw the note move. Then run each under the same
-load. Backlog row `pitch-frame-count-tests-can-miss-the-motion`.
+| Run on 2026-12-22 (no second tries) | Result |
+|---|---|
+| Each test 10 times alone, Chrome's engine | 30 pass |
+| Each test 80 times, 16 browsers at once, every core kept busy | 240 pass |
+| Each test 10 times, Safari's engine | 30 pass |
+| The laptop test 10 times in Firefox (the only one of the three that runs there) | 10 pass |
+| The note's copy made to leave three times faster than the page | "the desk never shows" fails: 340 px of desk, against 78 allowed |
+| The corner card made to leave with a copy too | "goes at once" fails: a copy seen |
+| The copy made to stand over the list | "rises over the note" fails |
+| The first test's recording stopped after 5 frames, as a set count could | fails: 2 frames watched the note leaving, 3 wanted |
+
+- The last row was on a quiet laptop: five frames were over before the note had left.
+- Not seen: one of the old tests passing with nothing watched in a real full check. Such a pass would not show anywhere.
+
+Backlog row `pitch-frame-count-tests-can-miss-the-motion`, closed.

@@ -443,6 +443,25 @@ Read 2026-12-21 from the push's own list of second tries. Each of the three fail
 
 *What would answer it:* the next time one of them needs a second try, keep that run's picture and its error before anything else runs (the pictures from this run were gone by the time it was read). If the chips never loaded, look at whether a look-alike file that fails to arrive is ever asked for again.
 
+### ⑭ A check of a jump marked right after the page loads needed a second try three times. Was it the app, or the check? · **fixed**
+
+**What it changes for a hafiz:** nothing seen. The check was at fault, as far as could be shown. One thing about the app is true and stays: a mark is in memory at once and on disk a moment later. Asked on a quiet laptop on 2026-12-23, 10 runs each: the mark was already in the store at the first ask after its message, and that ask took 1 to 4 ms in Chrome's engine and 1 to 2 ms in Safari's. No hand closes a page that fast, so it has no backlog row. Not asked: Firefox, the iPad app, or a busy device.
+
+The check marks a jump, loads the page again, and marks the same jump before the saved ones are read in. It loaded the page again as soon as the message showed, and the message comes from memory. If the reload won, the first mark was never on disk, and the second half failed.
+
+| Run on 2026-12-22 (the laptop's Chrome, no second tries) | The check as it was | The check now |
+|---|---|---|
+| In the full check before a push | needed a second try in 3 of 214 (2 December, and twice on 22 December) | not yet run there |
+| 96 times, 16 browsers at once, every core kept busy | 96 pass | 64 of 64 pass |
+| The app's save slowed by 400 ms on purpose | 3 of 3 fail, with the same message as in the full check | 5 of 5 pass |
+| 20 times alone | not run | 20 pass |
+
+- The failure did not come back under load, so the cause is shown to fit, not seen: a slow save gives exactly the message the full check gave.
+- The check now waits until the first mark is in the browser's store before it loads the page again.
+- If it fails again, its message says how many jumps the store held and how long after the reload, which tells a lost mark from a message that did not follow.
+
+Backlog row `jump-mark-check-reloads-before-save`, closed.
+
 ## What else could be considered, and why is it not here?
 
 - **A row of page icons along the bottom, like a Mac app.** It is built and switched off. It costs 52 points of height on every screen, and this plan is about giving height back. It stays a switch.

@@ -50,6 +50,12 @@ export interface NativeInfo {
    * leaves it out, and the report then says no version.
    */
   readonly appVersion?: string;
+  /**
+   * Which device the iPad and iPhone app is on. Only an iPad has an Apple
+   * Pencil, so the pencil's setting shows there alone. Left out by the Mac
+   * app, and when the app names anything else.
+   */
+  readonly device?: "ipad" | "iphone";
 }
 
 export type NativeMessage =
@@ -77,12 +83,15 @@ export interface PageApi {
 export function nativeInfo(): NativeInfo | null {
   const raw = (window as Shelled).__HIFTH_NATIVE__;
   if (!raw || typeof raw !== "object") return null;
-  const { platform, publicBase, appVersion } = raw as Partial<NativeInfo>;
+  const { platform, publicBase, appVersion, device } = raw as Partial<NativeInfo>;
   if (platform !== "ios" && platform !== "macos") return null;
   if (typeof publicBase !== "string" || publicBase === "") return null;
-  return typeof appVersion === "string" && appVersion !== ""
-    ? { platform, publicBase, appVersion }
-    : { platform, publicBase };
+  return {
+    platform,
+    publicBase,
+    ...(typeof appVersion === "string" && appVersion !== "" ? { appVersion } : {}),
+    ...(device === "ipad" || device === "iphone" ? { device } : {}),
+  };
 }
 
 export function isNative(): boolean {
