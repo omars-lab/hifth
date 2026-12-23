@@ -15,9 +15,17 @@ import { ROOT } from "./code-pointers.mjs";
 const { chromium, firefox } = createRequire(join(ROOT, "apps", "web", "package.json"))("@playwright/test");
 
 const DESIGN = join(ROOT, "docs", "design");
-const built = readdirSync(DESIGN)
-  .filter((f) => f.endsWith(".html"))
-  .filter((f) => readFileSync(join(DESIGN, f), "utf8").includes("Built by scripts/build-design-note.mjs"));
+// Research notes get pages from the same builder (the checked research a decision page links
+// to), so they are held to the same checks. Each name is written from the design folder, so
+// every join(DESIGN, file) below finds it. A research page was 533 px wider than a phone's
+// screen in Chrome, from web addresses that would not wrap, and no check read that folder
+// (2026-12-23).
+const builtIn = (folder) =>
+  readdirSync(join(DESIGN, folder))
+    .filter((f) => f.endsWith(".html"))
+    .map((f) => join(folder, f))
+    .filter((f) => readFileSync(join(DESIGN, f), "utf8").includes("Built by scripts/build-design-note.mjs"));
+const built = [...builtIn("."), ...builtIn(join("..", "research"))];
 
 test("the builder has pages to check", () => {
   assert.ok(built.length > 0);
