@@ -74,7 +74,7 @@ Leave my email once, hear when the Mac app is out, and be able to take it off th
 Colour the rules while I revise, and take the colour away again without moving a single glyph.
 
 - **tajweed-colours-on-the-letter**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
-- **letter-cut-two-letters-one-region**: Serves the pitch: the word tool shows a word's letters in every build, the pitch build too, so a wrong region is a wrong letter under a scholar's finger.
+- **letter-cut-two-letters-one-region**: Serves the pitch and the launch: the word tool offers a word's letters in every build with no setting or build switch in front of them (read in the app's code…
 
 ### find-hifth-and-open-it
 

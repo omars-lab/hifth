@@ -228,18 +228,18 @@ A rough build on a few pages first, set beside today's data to find where the tw
 
 ### ③ How often does the letter cut put two letters in one region? · **open**
 
-**On two pages, at least 18 of 284 cut words are cut wrong. Over the whole print: not measured.** Counted by eye on 2026-12-23 on pages 7 and 89, among 31 words picked because they looked suspect; the other 253 were not looked at. In each, two letters share one region and a small piece of one letter has a region to itself. A colour on the letter, and the reader's own mark on a letter, both draw the region.
+**On two pages, at least 18 of 284 cut words are cut wrong. Over the whole print: not measured.** Counted by eye on 2026-12-23 on pages 7 and 89, among 31 words (thirteen with the least ink in one region, and the first eighteen whose lines moved under a trial mend); the other 253 were not looked at. In each, two letters share one region and a small piece of one letter has a region to itself. A colour on the letter, and the reader's own mark on a letter, both draw the region.
 
 ```mermaid
 flowchart TD
-  bad["Thirteen badly cut words looked into"] --> nine["Nine: a run of letters ends in a long flat tail,<br/>and the cut takes the tail's row for the writing line"]
+  bad["Thirteen badly cut words looked into"] --> nine["Ten: a run of letters ends in a long flat tail,<br/>and the cut takes the tail's row for the writing line"]
   nine --> tip["It cuts the tail's tip off,<br/>and two letters share a region"]
-  bad --> four["Four sit on the right line already"]
+  bad --> four["Three sit on the right line already"]
   four --> unknown["Cause not checked"]
 ```
 
-- **One cause is found,** checked by the cutter's own numbers on one word and seen in eight more.
-- **A mend is built and is off.** On the two pages it mended five words and made one right cut wrong, among 28 looked at. The letter files that ship are unchanged.
+- **One cause is found,** checked by the cutter's own numbers on one word and seen in nine more.
+- **A mend is built and is off.** On the two pages it mended six words and made one right cut wrong, among 25 looked at. The letter files that ship are unchanged.
 - **A count of regions with almost no ink does not answer the question.** It finds some bad cuts and misses others.
 
 What would answer it: every word of a few pages looked at, old cut beside new. Backlog row `letter-cut-two-letters-one-region`.

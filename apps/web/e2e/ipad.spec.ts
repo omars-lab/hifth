@@ -95,9 +95,10 @@ test.describe("Hifth · on an iPad", () => {
       addEventListener("pointercancel", () => { seen.cancel += 1; }, true);
     });
     // The drag is a slow one of 35 % of the SCREEN, let go after a pause. The
-    // app turns a page for a drag of a quarter of the screen, or for a quick
-    // flick (`turnCommit`). This test used to drag 40 % of the page, which on
-    // this screen is 251 px against a quarter of 256, so it passed only while
+    // app turns a page for a drag of a quarter of the page area's width, or
+    // for a quick flick (`turnCommit`). This test used to drag 40 % of the
+    // page, 251 px, just short of that quarter here (251 px failed with a slow
+    // release, 261 px passed), so it passed only while
     // the machine was quick enough for the release to count as a flick, and
     // failed 3 to 6 runs in 80 with every core busy (2026-12-23). The pause
     // takes the flick away, so the distance alone has to turn the page.
