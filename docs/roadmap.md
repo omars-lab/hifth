@@ -2,7 +2,7 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-23. Running the command again writes over it.*
 
-261 open tasks: 21 now, 155 next, 85 later. 106 name a use case, 13 name only a part of the product, 142 are tied to nothing yet.
+261 open tasks: 20 now, 155 next, 86 later. 106 name a use case, 13 name only a part of the product, 142 are tied to nothing yet.
 
 155 of 261 open tasks name nobody they are for.
 
@@ -27,14 +27,13 @@ Open it in a masjid basement, on a plane, a week after I last used it, and have 
 When a verse puzzles me, show me what a commentary I trust says about it, right beside the verse, and tell me whose words they are.
 
 - **pitch-first-passage-ready**: The next most important thing for the pitch (2026-11-09): none of the six chosen passages is demo-ready yet.
-- **pitch-tests-second-try-when-busy**: Seen twice on 2026-12-23: four pitch browser tests each failed their first try once and passed on the second (apps/web/e2e/pitch.spec.ts lines 1437, 1510, 1584…
+- **pitch-tests-second-try-when-busy**: Four pitch browser tests each failed their first try once on 2026-12-23 and passed on the second (the pitch test file's tests of: the first screen's hint and…
 - **iphone-walk-pitch**: Walk the pitch build in the iPhone simulator app, upright and on its side, as a reader would; every fault found gets a test and a walk-checklist line.
 
 ### sign-in-so-my-marks-follow-me
 
 Let me sign in with my Apple account, without handing over my email, so the marks I make on my iPad are there on my phone too.
 
-- **cloudflare-limit-rule-no-read-back**: Nothing in the repo can say whether Cloudflare's free limit rule on the sign-in start address is switched on.
 - **launch-dev-key-in-app**: The owner asked on 2026-12-01 for developers' keys that sign in to one shared account, dev@hifth.app, without Apple.
 
 ### find-everything-about-my-verse-in-one-place
@@ -420,6 +419,7 @@ Let me sign in with my Apple account, without handing over my email, so the mark
 
 - **sign-in-limit-when-open-to-everyone**: The invite code is what stops one person keeping new sign-ins out, and it goes away the day sign-in opens to everyone.
 - **sign-in-start-writes-nothing**: Today a sign-in's start writes the ten-minute count and the one-time word before the caller has proved anything, and deletes the word before Apple's answer is…
+- **cloudflare-limit-rule-no-read-back**: The read-only look is built (2026-12-23): it lists each limit rule as on or off, the one address it names and its numbers, never a rule's id, and says whether…
 - **launch-sign-in**: The owner chose sign-in at launch on 2026-11-15, and on 2026-11-17 chose what it unlocks first: the reader's marks follow them.
 
 ### find-ayahs-sharing-a-root
