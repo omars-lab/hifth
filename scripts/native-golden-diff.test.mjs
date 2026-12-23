@@ -44,6 +44,13 @@ test("a whole count over the allowance fails the same way", () => {
   assert.match(r.said, /148219 of 1000000 pixels differ \(0\.14822 > 0\.005\)/);
 });
 
+test("a count of a million or more, which ImageMagick writes with an exponent, is still a count", () => {
+  const r = run("1.23457e+06 (0.87)", { size: "1032 1376" });
+  assert.equal(r.status, 1);
+  assert.match(r.said, /1234570 of 1420032 pixels differ \(0\.86940 > 0\.005\)/);
+  assert.doesNotMatch(r.said, /sizes differ/);
+});
+
 test("the picture's size is written as a whole number, not rounded to six figures", () => {
   // An iPad picture is 1032 by 1376; the script once printed "1.42003e+06" and divided by that.
   const r = run("148219 (0.104377)", { size: "1032 1376" });

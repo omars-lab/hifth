@@ -413,8 +413,8 @@ a kept report:    2026-12-20 08:30 crash (exception 1, signal 11), app 0.1.0 (1)
 </tr>
 <tr>
 <td>Saved pictures of the app to compare against</td>
-<td>4: three of the iPad, one of the iPhone, none of the Mac</td>
-<td>no</td>
+<td>4: three of the iPad, one of the iPhone, none of the Mac (5 since 2026-12-23, with one of the Mac)</td>
+<td>no (run on 2026-12-23: the four older ones do not match, question ⑪)</td>
 </tr>
 </tbody></table></div>
 <p>Two things the table hides. The day this page was written, the tests of the app&#39;s own code were not part of the checks a push runs; they ran because this page asked. Since 2026-12-22 a push that changes the app&#39;s code runs them (question ④). And until 2026-12-23 they were built for the Mac only, so code that exists only on the iPad and iPhone was in none of them. They now also run inside the iPad app in the simulator (question ⑨), there is a fifth saved picture, of the Mac, and the four older pictures turned out not to match today&#39;s app (question ⑪).</p>
@@ -644,44 +644,55 @@ a kept report:    2026-12-20 08:30 crash (exception 1, signal 11), app 0.1.0 (1)
 <tr>
 <th>What differs</th>
 <th>Why</th>
-<th>Meant?</th>
+<th>Traced to</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>The row of tools under the top bar is gone; a &quot;Mark up&quot; button sits at the bottom right, and &quot;Full screen&quot; has left the bottom left</td>
-<td>the tools&#39; home is now the &quot;Mark up&quot; button in the bottom row, one of the homes built on 2026-10-05, and Full screen is entered from the page bar</td>
-<td>yes: both are written in the page&#39;s code as the layout meant</td>
+<td>The row of tools under the top bar is gone; a &quot;Mark up&quot; button sits at the bottom right</td>
+<td>on a touch screen that never chose, the tools now live behind that button</td>
+<td>the code&#39;s default, changed on 2026-10-11</td>
+</tr>
+<tr>
+<td>&quot;Full screen&quot; has left the bottom left</td>
+<td>Full screen is entered from the page bar now</td>
+<td>a note in the page&#39;s code; no date found</td>
 </tr>
 <tr>
 <td>The verse&#39;s panel has Share and Bookmark only</td>
-<td>Listen is left out of a store build (its source allows personal use only, and no permission to stream it in a published app has been given); &quot;Same roots&quot; is switched off until the root review; the outside-library link is a developer&#39;s tool now</td>
-<td>yes, each traced to its switch in the code</td>
+<td>Listen is left out of a store build (its source allows personal use only); &quot;Same roots&quot; is off until the root review; the outside-library link is a developer&#39;s tool now</td>
+<td>each one&#39;s switch in the code</td>
 </tr>
 <tr>
 <td>The red ribbon on page 45 is gone</td>
-<td>a picture run now starts with an empty store, so no saved place is drawn</td>
-<td>yes (since 2026-11-17)</td>
+<td>a picture run starts with an empty store on every device, so no saved place is drawn</td>
+<td>the code, added on 2026-11-17</td>
 </tr>
 <tr>
 <td>&quot;Tajweed beta&quot; reads &quot;Tajweed unchecked&quot;</td>
 <td>the label was reworded</td>
-<td>yes</td>
+<td>the app&#39;s words, merged on 2026-11-17</td>
 </tr>
 <tr>
-<td>On the iPhone the line under the app&#39;s name is gone and the page sits lower</td>
+<td>On the iPhone, the line under the app&#39;s name is gone</td>
 <td>the narrow top bar was refitted</td>
-<td>yes</td>
+<td>not traced to one change</td>
+</tr>
+<tr>
+<td><strong>On the iPhone, the page sits differently behind the verse&#39;s panel</strong></td>
+<td><strong>not traced</strong></td>
+<td><strong>nothing: look at this pair</strong></td>
 </tr>
 </tbody></table></div>
-<details class="callout note"><summary>The other three pairs</summary>
+<p><img src="the-apps/saved-vs-today-iphone-verse.jpg" alt="The iPhone app with a verse chosen. Saved: the page's first line is hidden under the top bar and its foot shows above the verse's panel. Today: the page starts under the top bar and the panel covers its last two lines. The chosen verse is whole in both."></p>
+<p>The last row is the one that could be a fault. In October the page moved up when the panel opened, so its foot stayed in view and its first line went under the top bar. Today the page stays put and the panel covers the last two lines until it is closed. The chosen verse is whole both times. I did not find the change that did this, so I cannot say it was meant.</p>
+<details class="callout note"><summary>The other two pairs</summary>
 
 <p><img src="the-apps/saved-vs-today-ipad-page.jpg" alt="The iPad app on page 45. Saved: tools under the top bar, a red ribbon at the page's edge, "Full screen" at the bottom left. Today: none of the three, and "Mark up" at the bottom right."></p>
 <p><img src="the-apps/saved-vs-today-ipad-dark.jpg" alt="The same page on the dark desk, with the same three differences."></p>
-<p><img src="the-apps/saved-vs-today-iphone-verse.jpg" alt="The iPhone app with a verse chosen. Saved: five buttons in the verse's panel. Today: two, and the page sits lower."></p>
 </details>
 
 <p>How much differs, counted by the comparing script: 10.4%, 6.5% and 8.1% of the three iPad pictures, 9.4% of the iPhone&#39;s. The allowance is 0.5%.</p>
-<p><strong>The question for the owner: may the four be re-taken from today&#39;s app?</strong> I found no difference that looks like a fault, but I traced each to the code, not to a decision of yours, so look at the pairs first.</p>
+<p><strong>The question for the owner: may the four be re-taken from today&#39;s app?</strong> Five of the seven differences trace to a change in the code, one to no single change, and one to nothing. None traces to a decision of yours, so look at the pairs first, the iPhone&#39;s above all. All five of today&#39;s pictures start from an empty store, so nothing left over from a morning of walks in the simulator is in them.</p>
 <ul>
 <li><strong>Yes.</strong> The saved pictures match the app again, and the next change in its look is caught. It commits us to nothing else.</li>
 <li><strong>No, or not yet.</strong> The comparison stays red, and it cannot tell a new fault from these old differences.</li>

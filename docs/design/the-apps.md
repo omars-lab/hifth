@@ -200,7 +200,7 @@ Counted on 2026-12-22.
 | Tests of the app's own code, on the Mac | 296, in 33 groups (307 when counted again late on 2026-12-22: four changes since the first count added 11) | yes: every group passed |
 | Tests that drive the real app | 20 | no |
 | Script tests of the app's settings and build steps | 115, in 20 files | yes, with every commit |
-| Saved pictures of the app to compare against | 4: three of the iPad, one of the iPhone, none of the Mac | no |
+| Saved pictures of the app to compare against | 4: three of the iPad, one of the iPhone, none of the Mac (5 since 2026-12-23, with one of the Mac) | no (run on 2026-12-23: the four older ones do not match, question ⑪) |
 
 Two things the table hides. The day this page was written, the tests of the app's own code were not part of the checks a push runs; they ran because this page asked. Since 2026-12-22 a push that changes the app's code runs them (question ④). And until 2026-12-23 they were built for the Mac only, so code that exists only on the iPad and iPhone was in none of them. They now also run inside the iPad app in the simulator (question ⑨), there is a fifth saved picture, of the Mac, and the four older pictures turned out not to match today's app (question ⑪).
 
@@ -369,24 +369,28 @@ Found on 2026-12-23, when the pictures were taken again to add the Mac's. The fo
 
 ![The iPad app with a verse chosen. Saved: a row of tools under the top bar, and five buttons in the verse's panel. Today: no row of tools, and two buttons in the panel.](the-apps/saved-vs-today-ipad-verse.jpg)
 
-| What differs | Why | Meant? |
+| What differs | Why | Traced to |
 | --- | --- | --- |
-| The row of tools under the top bar is gone; a "Mark up" button sits at the bottom right, and "Full screen" has left the bottom left | the tools' home is now the "Mark up" button in the bottom row, one of the homes built on 2026-10-05, and Full screen is entered from the page bar | yes: both are written in the page's code as the layout meant |
-| The verse's panel has Share and Bookmark only | Listen is left out of a store build (its source allows personal use only, and no permission to stream it in a published app has been given); "Same roots" is switched off until the root review; the outside-library link is a developer's tool now | yes, each traced to its switch in the code |
-| The red ribbon on page 45 is gone | a picture run now starts with an empty store, so no saved place is drawn | yes (since 2026-11-17) |
-| "Tajweed beta" reads "Tajweed unchecked" | the label was reworded | yes |
-| On the iPhone the line under the app's name is gone and the page sits lower | the narrow top bar was refitted | yes |
+| The row of tools under the top bar is gone; a "Mark up" button sits at the bottom right | on a touch screen that never chose, the tools now live behind that button | the code's default, changed on 2026-10-11 |
+| "Full screen" has left the bottom left | Full screen is entered from the page bar now | a note in the page's code; no date found |
+| The verse's panel has Share and Bookmark only | Listen is left out of a store build (its source allows personal use only); "Same roots" is off until the root review; the outside-library link is a developer's tool now | each one's switch in the code |
+| The red ribbon on page 45 is gone | a picture run starts with an empty store on every device, so no saved place is drawn | the code, added on 2026-11-17 |
+| "Tajweed beta" reads "Tajweed unchecked" | the label was reworded | the app's words, merged on 2026-11-17 |
+| On the iPhone, the line under the app's name is gone | the narrow top bar was refitted | not traced to one change |
+| **On the iPhone, the page sits differently behind the verse's panel** | **not traced** | **nothing: look at this pair** |
 
-> [!note]- The other three pairs
+![The iPhone app with a verse chosen. Saved: the page's first line is hidden under the top bar and its foot shows above the verse's panel. Today: the page starts under the top bar and the panel covers its last two lines. The chosen verse is whole in both.](the-apps/saved-vs-today-iphone-verse.jpg)
+
+The last row is the one that could be a fault. In October the page moved up when the panel opened, so its foot stayed in view and its first line went under the top bar. Today the page stays put and the panel covers the last two lines until it is closed. The chosen verse is whole both times. I did not find the change that did this, so I cannot say it was meant.
+
+> [!note]- The other two pairs
 > ![The iPad app on page 45. Saved: tools under the top bar, a red ribbon at the page's edge, "Full screen" at the bottom left. Today: none of the three, and "Mark up" at the bottom right.](the-apps/saved-vs-today-ipad-page.jpg)
 >
 > ![The same page on the dark desk, with the same three differences.](the-apps/saved-vs-today-ipad-dark.jpg)
->
-> ![The iPhone app with a verse chosen. Saved: five buttons in the verse's panel. Today: two, and the page sits lower.](the-apps/saved-vs-today-iphone-verse.jpg)
 
 How much differs, counted by the comparing script: 10.4%, 6.5% and 8.1% of the three iPad pictures, 9.4% of the iPhone's. The allowance is 0.5%.
 
-**The question for the owner: may the four be re-taken from today's app?** I found no difference that looks like a fault, but I traced each to the code, not to a decision of yours, so look at the pairs first.
+**The question for the owner: may the four be re-taken from today's app?** Five of the seven differences trace to a change in the code, one to no single change, and one to nothing. None traces to a decision of yours, so look at the pairs first, the iPhone's above all. All five of today's pictures start from an empty store, so nothing left over from a morning of walks in the simulator is in them.
 
 - **Yes.** The saved pictures match the app again, and the next change in its look is caught. It commits us to nothing else.
 - **No, or not yet.** The comparison stays red, and it cannot tell a new fault from these old differences.
