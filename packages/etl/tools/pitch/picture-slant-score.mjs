@@ -9,11 +9,11 @@
  * Needs the pitch notes built (extract.mjs) and the pictures read (page-words.mjs).
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SLANT_END, SLANT_START, slantMarkedTerms } from "./italics.mjs";
-import { picturesOf, slantFromPictures } from "./picture-slant.mjs";
+import { foundShare, slantFromPictures, wordsToRead } from "./picture-slant.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, "../../../..");
@@ -45,6 +45,12 @@ function edge(text, a, b) {
   if (!n) return "by punctuation";
   return `${n > 2 ? "3+" : n} word(s) ${a < b ? "in" : "out"}`;
 }
+// Every picture read for its lean so far, as the build lists them (extract.mjs).
+const readPictures = existsSync(join(book, ".work/slant"))
+  ? readdirSync(join(book, ".work/slant"))
+      .filter((f) => f.endsWith(".json"))
+      .map((f) => f.replace(/\.json$/, ".png"))
+  : [];
 const wordTally = { pictures: {}, "pictures then marks": {} };
 let notes = 0;
 let unread = 0;
@@ -54,11 +60,12 @@ for (const surah of [...new Set(rows.map((r) => Number(r.verse.split(":")[0])))]
   if (!existsSync(shard) || !existsSync(src)) continue;
   const verses = JSON.parse(readFileSync(shard, "utf8")).verses;
   const read = [...new Set(rows.filter((r) => Number(r.verse.split(":")[0]) === surah).flatMap((r) => verses[r.verse]?.commentary ?? []))];
-  const pictureWords = picturesOf(JSON.parse(readFileSync(src, "utf8"))).flatMap((png) => {
+  const pictures = wordsToRead(surah, JSON.parse(readFileSync(src, "utf8")), readPictures, (png) => {
     const path = join(book, ".work/slant", png.replace(/\.png$/, ".json"));
-    if (!existsSync(path)) return unread++, [];
-    return JSON.parse(readFileSync(path, "utf8")).map((w) => ({ ...w, pic: png }));
+    return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
   });
+  unread += pictures.unread.length;
+  const pictureWords = pictures.words;
   const truth = read.map(unslant);
   notes += truth.length;
   const v = { all: { commentary: truth.map((t) => t.plain) } };
@@ -103,3 +110,25 @@ for (const name of Object.keys(tally)) {
   console.log(`${name}: words ${JSON.stringify(wordTally[name])}`);
   console.log(`${name}: edges that differ ${JSON.stringify(Object.entries(edges[name]).sort((x, y) => y[1] - x[1]))}`);
 }
+
+// Every note, read by hand or not: how much of it stands in the pictures the build reads for its
+// surah. Where much does not, a note is printed on a picture nobody read for it (surahs 103 to
+// 111 until 2026-12-23), and whole passages stay upright with no other sign.
+const leanWords = (png) => {
+  const path = join(book, ".work/slant", png.replace(/\.png$/, ".json"));
+  return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
+};
+const share = { words: 0, found: 0 };
+const thin = [];
+for (let surah = 1; surah <= 114; surah++) {
+  const shard = join(built, `${surah}.json`);
+  const src = join(book, "tafseer-bundle", `${String(surah).padStart(3, "0")}.json`);
+  if (!existsSync(shard) || !existsSync(src)) continue;
+  const all = new Set(Object.values(JSON.parse(readFileSync(shard, "utf8")).verses).flatMap((v) => v.commentary ?? []));
+  const one = foundShare([...all], wordsToRead(surah, JSON.parse(readFileSync(src, "utf8")), readPictures, leanWords).words);
+  share.words += one.words;
+  share.found += one.found;
+  if (one.found < 0.95 * one.words) thin.push(`${surah} (${Math.floor((100 * one.found) / one.words)} in 100)`);
+}
+console.log(`every note's words found in the pictures read for its surah: ${share.found} of ${share.words}`);
+console.log(`surahs where under 95 in 100 are found: ${thin.length ? thin.join(", ") : "none"}`);

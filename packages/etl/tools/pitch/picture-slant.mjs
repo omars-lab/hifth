@@ -14,9 +14,9 @@
  * question mark, exclamation, closing quote or bracket it ends on taken in, as
  * the book sets them.
  *
- * Measured on the 1,012 notes read by hand, with the transliteration marks
- * laid on after it: it slants 94 in 100 of the words the book slants, and 99
- * in 100 of the words it slants are slanted in the book
+ * Measured on the 1,542 notes read by hand by 2026-12-23, with the
+ * transliteration marks laid on after it: it slants 93 in 100 of the words the
+ * book slants, and 99 in 100 of the words it slants are slanted in the book
  * (docs/issues/italics-from-page-pictures.md).
  */
 import { SLANT_END, SLANT_START } from "./italics.mjs";
@@ -116,6 +116,84 @@ export function picturesOf(src) {
   ].filter(Boolean);
   const page = (png) => Number(png.match(/_p(\d+)\.png$/)?.[1] ?? 0);
   return [...new Set(named)].sort((a, b) => page(a) - page(b) || a.localeCompare(b));
+}
+
+/** At most this share of an added picture's three-word runs may already stand in the pictures taken. */
+const REPEATS = 0.1;
+
+/**
+ * Every word to read one surah's notes against, each `{ text, slant, line, pic }`.
+ *
+ * The capture names a picture per block, and that is not always every picture
+ * a note is printed on. In eleven surahs (87, 99, 103 to 111) a note runs on
+ * to a picture no block names, so 30 to 67 in 100 of those surahs' note words
+ * were never found and whole quoted passages stayed upright (measured
+ * 2026-12-23). So after the named pictures, take the surah's other pictures,
+ * then the last picture of the surah before and the first of the surah after,
+ * where a note can begin or end.
+ *
+ * An added picture is taken only when its words are new: a neighbour's edge
+ * often shows a page already taken, and a passage that stands in two places
+ * is matched to neither (see `align`), so a repeat would take slant away.
+ *
+ * `read` names the pictures read for their lean; `wordsOf(png)` gives one
+ * picture's words, or null when nobody has read it. `unread` lists the named
+ * pictures with no words, for the build to report.
+ */
+export function wordsToRead(surah, src, read, wordsOf) {
+  const page = (png) => Number(png.match(/_p(\d+)\.png$/)?.[1] ?? 0);
+  const of = (n) => read.filter((png) => png.startsWith(`chapter-${n}_p`)).sort((a, b) => page(a) - page(b));
+  const runsOf = (ws) => {
+    const keys = ws.map((x) => normWord(x.text)).filter(Boolean);
+    const runs = new Set();
+    for (let k = 0; k + 2 < keys.length; k++) runs.add(keys[k] + " " + keys[k + 1] + " " + keys[k + 2]);
+    return runs;
+  };
+  const words = [];
+  const unread = [];
+  const taken = new Set();
+  const take = (png, ws, runs) => {
+    for (const x of ws) words.push({ ...x, pic: png });
+    for (const r of runs) taken.add(r);
+  };
+  const named = picturesOf(src);
+  for (const png of named) {
+    const ws = wordsOf(png);
+    if (ws) take(png, ws, runsOf(ws));
+    else unread.push(png);
+  }
+  const added = [...of(surah), ...of(surah - 1).slice(-1), ...of(surah + 1).slice(0, 1)].filter((png) => !named.includes(png));
+  for (const png of added) {
+    const ws = wordsOf(png);
+    if (!ws) continue;
+    const runs = runsOf(ws);
+    let repeated = 0;
+    for (const r of runs) if (taken.has(r)) repeated++;
+    if (runs.size && repeated <= REPEATS * runs.size) take(png, ws, runs);
+  }
+  return { words, unread };
+}
+
+/**
+ * How many of the notes' words stand, three in a row, among `words` (the words
+ * read off the pictures): `{ words, found }`. A surah where much is not found
+ * has a note printed on a picture that was not read for it, and the slant
+ * there is lost with the words (picture-slant-score.mjs lists such surahs).
+ */
+export function foundShare(notes, words) {
+  const keys = words.map((w) => normWord(w.text)).filter(Boolean);
+  const runs = new Set();
+  for (let k = 0; k + 2 < keys.length; k++) runs.add(keys[k] + " " + keys[k + 1] + " " + keys[k + 2]);
+  let all = 0;
+  let found = 0;
+  for (const note of notes) {
+    const t = note.replaceAll(SLANT_START, "").replaceAll(SLANT_END, "").split(/[\s\u00a0]+/u).map(normWord).filter(Boolean);
+    const got = new Uint8Array(t.length);
+    for (let k = 0; k + 2 < t.length; k++) if (runs.has(t[k] + " " + t[k + 1] + " " + t[k + 2])) got[k] = got[k + 1] = got[k + 2] = 1;
+    all += t.length;
+    for (const g of got) found += g;
+  }
+  return { words: all, found };
 }
 
 /**

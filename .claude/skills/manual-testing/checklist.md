@@ -292,6 +292,13 @@ Two ways to open the app: this laptop, `make pitch` then `http://localhost:7122/
     in Arabic and once in English. Why not a machine: every look so far was the simulator
     (iPadOS 17.4, 18.5 and 26.5), which draws no real glass and has no real fingers
     (5 minutes). Owed by the apps design page, question ⑰.
+38. **One line of the book's note on 1:7, in the paper Study Quran.** Open the pitch build's
+    note on 1:7 and find the same note in the printed book. Two things on one line that is
+    damaged in our page picture: are the two bracketed terms on it slanted in print (the app
+    shows them upright, as our picture does), and which word on it has lost its first letter
+    in the app. Right: we learn both, and each becomes a row on the private hand list, held by
+    a count test. Why not a machine: our only copy of that page is the damaged picture (3
+    minutes, with the book in hand). Owed by the knowledge-graph commentary page, question ①.
 
 ## Done
 

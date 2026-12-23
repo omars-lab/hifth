@@ -1,4 +1,4 @@
-# Reading the book's italics off its page pictures: 94 slanted words in 100 found, 99 in 100 right
+# Reading the book's italics off its page pictures: 93 slanted words in 100 found, 99 in 100 right
 
 **2026-10-14.** The book sets some words of its notes in italics: quotations of the verse, English
 glosses, titles of books, and Arabic words written in English letters. Neither the capture nor
@@ -18,7 +18,10 @@ in the room might open any verse.
   lean are slanted.
 - **How good it is:** measured on the 1,012 notes read by hand, it slants 94 in 100 of the words
   the book slants. Of the words it slants, 99 in 100 are slanted in the book: it wrongly slanted
-  204 of the 135,851 words the book sets upright.
+  204 of the 135,851 words the book sets upright. Measured again on 2026-12-23, on the 1,542
+  notes read by hand by then: 93 in 100 and 99 in 100 (1,880 slanted words left upright, 346
+  upright words slanted), after the build learned to read a note against every picture it is
+  printed on (the section dated 2026-12-23 below).
 - **What changed for a reader:** notes nobody read that show any slant went from 1,967 to 5,087
   of 5,716. Their slanted runs went from 4,197 to 20,836, and runs of two or more words, which
   the marks rule almost never finds, from 319 to 12,851.
@@ -145,6 +148,34 @@ page pictures by hand: 108 verses, nine readers of twelve verses each.
 The pitch test now also opens 17:110 and 19:54, the two of these verses that gain the most
 slanted words. It was watched failing on 17:110 before the rows went in. The test of a note
 nobody read moved from 2:37, now read by hand, to 3:63.
+
+## A note printed across two pictures, 2026-12-23
+
+A hand reading of ten short surahs found 288 slanted words the build had left upright, 235 of
+them in eight verses: whole quoted passages. The rate elsewhere is about 7 in 100, so something
+else was wrong there.
+
+```mermaid
+flowchart TD
+  a["The capture names one picture<br/>for each block of a note"] --> b["In surahs 87, 99 and 103 to 111<br/>a note runs on to a picture<br/>the capture does not name"]
+  b --> c["Its words there are never found:<br/>30 to 91 in 100 found per surah"]
+  c --> d["Words not found take no slant:<br/>whole passages upright"]
+```
+
+- **Tried first: read every picture of the surah and the neighbours' nearest pictures.** The
+  eleven surahs' words were found, and the book as a whole lost 761 slanted words. A neighbour's
+  picture often shows a page already read, and a passage found in two places is matched to
+  neither.
+- **What replaced it:** an added picture is read only when at most one in ten of its three-word
+  runs already stand in the pictures taken. Notes in 7 surahs gained slant (89 slanted words to
+  362); no note lost any; no hand-read note changed. On the hand-read notes the rule now leaves
+  1,880 slanted words upright (it was 2,106) and slants 346 it should not (it was 342).
+- **Tried after: one in two.** Surah 87's last note gained 13 words and six notes elsewhere lost
+  slant. Kept at one in ten; surah 87 has its own open question.
+- **So it shows next time:** the scoring script prints how many of every note's words are found
+  in the pictures read for its surah, and names each surah under 95 in 100.
+
+Code: `wordsToRead` and `foundShare` in `picture-slant.mjs`, with tests on made-up words.
 
 ## What was tried before this
 

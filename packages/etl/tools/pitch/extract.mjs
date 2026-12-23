@@ -53,8 +53,8 @@ import { dropMarginRefs } from "./strays.mjs";
 import { readKey } from "./key.mjs";
 import { noteRange, settleTranslation } from "./translation.mjs";
 import { finishNote } from "./finish.mjs";
-import { letterSurah } from "./lettering.mjs";
-import { picturesOf } from "./picture-slant.mjs";
+import { letterSurah, readUprightFaults } from "./lettering.mjs";
+import { wordsToRead } from "./picture-slant.mjs";
 import { refileSurah } from "./refile.mjs";
 import { opensOnStray, suspects } from "./suspects.mjs";
 import { paragraphStarts, placeStarts } from "./indents.mjs";
@@ -90,6 +90,9 @@ const HAND = existsSync(TAILS_SRC) ? JSON.parse(readFileSync(TAILS_SRC, "utf8"))
 const TAILS = HAND.tails ?? [];
 // The words the print sets in italics, read off the pages for the demo verses.
 const ITALICS = HAND.italics ?? [];
+// The verses a reader read against the pages and found nothing slanted in. Such
+// a verse has no row above, so without this list it looks like one nobody read.
+const READ_UPRIGHT = HAND.readUpright ?? [];
 // Closing brackets the capture misread, read off the pages (see misreads.mjs).
 const MISREADS = HAND.misreads ?? [];
 
@@ -317,6 +320,7 @@ const LIST_ENDS = process.argv.includes("--ends");
 const usedTails = new Set();
 const usedItalics = new Set();
 const usedMisreads = new Set();
+const usedReadUpright = new Set();
 // Notes the capture set aside with no verse, read off the printed page (see orphans.mjs).
 const ORPHANS = JSON.parse(readFileSync(resolve(HERE, "print-orphans.json"), "utf8")).orphans;
 // Notes cut where their sentence names a verse by number, read off the printed page (see run-ons.mjs).
@@ -336,15 +340,20 @@ const READINGS = resolve(SRC_DIR, "../.work/pages");
 // The words read off each page picture, with how far each leans (page-words.mjs).
 const SLANT_DIR = resolve(SRC_DIR, "../.work/slant");
 const unreadPictures = new Set();
-function pictureWordsOf(src) {
-  return picturesOf(src).flatMap((png) => {
-    const path = resolve(SLANT_DIR, png.replace(/\.png$/, ".json"));
-    if (!existsSync(path)) {
-      unreadPictures.add(png);
-      return [];
-    }
-    return JSON.parse(readFileSync(path, "utf8")).map((w) => ({ ...w, pic: png }));
-  });
+// Every picture read for its lean so far, by name (see wordsToRead).
+const READ_PICTURES = existsSync(SLANT_DIR)
+  ? readdirSync(SLANT_DIR)
+      .filter((f) => f.endsWith(".json"))
+      .map((f) => f.replace(/\.json$/, ".png"))
+  : [];
+const leanWordsOf = (png) => {
+  const path = resolve(SLANT_DIR, png.replace(/\.png$/, ".json"));
+  return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
+};
+function pictureWordsOf(surah, src) {
+  const { words, unread } = wordsToRead(surah, src, READ_PICTURES, leanWordsOf);
+  for (const png of unread) unreadPictures.add(png);
+  return words;
 }
 const NOTES = [];
 const HOLDING = new Map();
@@ -438,8 +447,14 @@ function buildSurah(surah) {
     for (const v of Object.values(verses))
       v.commentary.forEach((text, i) => console.log(`${v.ref} ${i} ${orphanPrint(text)} …${text.slice(0, 30)}…`));
   for (const i of refileSurah(surah, verses, REFILES)) usedRefiles.add(i);
-  const lettered = letterSurah(surah, verses, { misreads: MISREADS, italics: ITALICS, pictureWords: pictureWordsOf(src) });
+  const lettered = letterSurah(surah, verses, {
+    misreads: MISREADS,
+    italics: ITALICS,
+    readUpright: READ_UPRIGHT,
+    pictureWords: pictureWordsOf(surah, src),
+  });
   for (const i of lettered.misreads) usedMisreads.add(i);
+  for (const i of lettered.readUpright) usedReadUpright.add(i);
   for (const i of lettered.italics) usedItalics.add(i);
 
   // Al-Fātiḥah keeps its hand-written roads; every other surah takes the
@@ -550,6 +565,19 @@ const staleItalics = ITALICS.filter((m, i) => surahs.includes(Number(m.verse.spl
 if (staleItalics.length) {
   console.error(`${TAILS_SRC} names ${staleItalics.length} slanted run(s) for verses the capture no longer has:`);
   for (const m of staleItalics) console.error(`  ${m.verse} (page image ${m.page})`);
+  process.exit(1);
+}
+const { stale: staleUpright, slanted: slantedAndUpright } = readUprightFaults(READ_UPRIGHT, {
+  used: usedReadUpright,
+  built: surahs,
+  italics: ITALICS,
+});
+if (staleUpright.length || slantedAndUpright.length) {
+  if (staleUpright.length)
+    console.error(`${TAILS_SRC} lists ${staleUpright.length} verse(s) as read with nothing slanted that have no note: ${staleUpright.join(" ")}`);
+  if (slantedAndUpright.length)
+    console.error(`${TAILS_SRC} lists ${slantedAndUpright.length} verse(s) as read with nothing slanted that also have slanted rows: ${slantedAndUpright.join(" ")}`);
+  console.error("  take each off the readUpright list, or off the italics rows, whichever the page shows.");
   process.exit(1);
 }
 const staleMisreads = MISREADS.filter((m, i) => surahs.includes(Number(m.verse.split(":")[0])) && !usedMisreads.has(i));

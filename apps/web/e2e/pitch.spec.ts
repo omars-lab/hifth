@@ -2217,6 +2217,49 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
     }
   });
 
+  /**
+   * Opens each verse's note in turn and waits for at least `least` slanted runs
+   * in it. Counts only, never a note's words. HIFTH_PITCH_LOOK=<a folder outside
+   * the repo> also saves a private picture of each note, to set beside the page.
+   */
+  const expectSlantedRuns = async (page: Page, verses: readonly (readonly [string, number])[]) => {
+    let was = "";
+    for (const [verse, least] of verses) {
+      await page.goto(`/#/hafs-kfqc/${verse}?open=commentary`);
+      const note = sheet(page).getByRole("region", { name: "Commentary" });
+      await expect(note).toBeVisible({ timeout: 20_000 });
+      await expect
+        .poll(async () => {
+          const now = (await note.textContent()) ?? "";
+          return now !== "" && now !== was;
+        }, { message: `${verse}'s note in place of the last one`, timeout: 20_000 })
+        .toBe(true);
+      was = (await note.textContent()) ?? "";
+      await expect.poll(() => note.locator("em").count(), { message: verse, timeout: 20_000 }).toBeGreaterThanOrEqual(least);
+      expect(await note.textContent()).not.toMatch(/[\uE000\uE001]/);
+      const look = process.env.HIFTH_PITCH_LOOK;
+      if (look) await note.screenshot({ path: `${look}/note-${verse.replace(":", "-")}.png` });
+    }
+  };
+
+  test("the best-known notes far from the demo take their slant from the hand reading", async ({ page }) => {
+    // Read against the page pictures on 2026-12-23: the look-alike verses the
+    // demo's passages list, and the best-known verses a visitor might tap.
+    // Whole quoted passages had stayed upright in the short surahs. Each count
+    // is the fewest slanted runs the hand reading gives; before the reading
+    // these notes showed 3, 6, 3 and 15.
+    await expectSlantedRuns(page, [["109:6", 8], ["110:3", 11], ["108:3", 7], ["2:2", 19]]);
+  });
+
+  test("a short surah's note printed across two page pictures takes its slant from both", async ({ page }) => {
+    // In surahs 103 to 111 the capture names one picture for a note that runs
+    // on to the next, so the words on the second were never found and its
+    // quoted passages stayed upright: 0, 0 and 1 slanted runs in these three
+    // until 2026-12-23 (picture-slant.mjs, wordsToRead). Nobody has read these
+    // three by hand, so the slant is the pictures' own.
+    await expectSlantedRuns(page, [["106:3", 2], ["107:6", 3], ["104:8", 3]]);
+  });
+
   test("a note the book prints upright, one tap from a demo note, stays upright", async ({ page }) => {
     // 2:34's note, linked from the note 15:30 shares with 15:31, is a list of
     // references in plain type on its printed page; nothing in it may slant.

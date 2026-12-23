@@ -43,6 +43,8 @@ in the private build (they hold the book's text, and stay on this laptop). On a 
 runs as the others did and its rows are checked against the notes before they go in.
 
 **What this is not settling:** whether to read the slant for notes further out than two taps.
+(Settled since for one named set: on 2026-12-23 the look-alike verses the demo lists and the
+best-known verses were read, [knowledge-graph commentary ①](knowledge-graph-commentary.md).)
 
 ### ② Does a note ever show a space where the book has none, before a semicolon or its last full stop? · **fixed**
 
@@ -152,3 +154,27 @@ four verses into the surah.
 
 **The tests:** the citation reader's test "reads v. before a full citation as that citation", and
 the pitch test "a reference written after v. opens the verse it names", each watched failing first.
+
+### ⑦ In surah 87, does one note still show a quoted passage upright where the book slants it? · **open**
+
+Yes, one note, about 13 slanted words. Found on 2026-12-23 while asking why whole quoted passages
+stayed upright in the short surahs ([knowledge-graph commentary ①](knowledge-graph-commentary.md)).
+
+```mermaid
+flowchart LR
+  note["A note in surah 87"] --> own["Part stands on<br/>surah 87's own pictures:<br/>found, slanted"]
+  note --> next["Part stands on a picture<br/>filed under a neighbouring surah"]
+  next --> twice["That picture also shows<br/>a page already read"]
+  twice --> out["The build leaves the whole<br/>picture out: 9 in 100 of the<br/>surah's note words are not found"]
+```
+
+- **Why the picture is left out:** a passage that stands in two pictures is matched to neither,
+  so a picture that repeats a page takes slant away. Tried on 2026-12-23: letting in pictures
+  that repeat up to half their words gave this note its 13 words and took slant from six notes
+  in surahs 6, 29, 44, 45 and 101.
+- **What it changes for a hafiz:** on that one note, a quoted verse reads as the commentator's
+  own words.
+
+*What would answer it:* read the note by hand against its page, as the best-known verses were;
+or teach the build to take only the new part of a picture that repeats a page, with a test on
+made-up words, and measure that no note loses slant.
