@@ -158,3 +158,31 @@ test("gate:params refuses a link reader it can find nothing in, rather than pass
   const r = check({ [ROUTER]: () => "export {};\n" });
   refuses(r, `${ROUTER} — found no`);
 });
+
+/*
+ * A key the link reader accepts and the app then ignores (the links design page,
+ * question 4). Until 2026-12-23 the check proved only that each key is read and
+ * written back, which is how the tajweed key passed while doing nothing.
+ */
+const APP = "apps/web/src/App.tsx";
+
+test("gate:params names the key the app reads and ignores, and passes because the guide says so", () => {
+  const r = check();
+  assert.equal(r.status, 0, r.out);
+  assert.match(r.out, /read and ignored: skin\b/);
+});
+
+test("gate:params refuses a key the link reader accepts and the app never reads from a link", () => {
+  const r = check({ [APP]: (t) => once(t, "state.field", "state.desk") });
+  refuses(r, "`field=` is read by the link reader", `${APP} never reads it from a link`);
+});
+
+test("gate:params refuses a guide that hides that the app ignores a key", () => {
+  const r = check({ [DOC]: (t) => once(t, "| `skin` | `tajweed` | Read and ignored:", "| `skin` | `tajweed` | Turns the colours on:") });
+  refuses(r, "`skin=` is read by the link reader", 'start its "What it does" cell');
+});
+
+test("gate:params refuses a guide that calls a key ignored when the app acts on it", () => {
+  const r = check({ [DOC]: (t) => once(t, "| `via` | `2:48` | The breadcrumb origin", "| `via` | `2:48` | Read and ignored: the breadcrumb origin") });
+  refuses(r, 'says `via=` is "Read and ignored"', "reads `state.via` from a link");
+});

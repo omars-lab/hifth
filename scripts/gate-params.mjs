@@ -26,6 +26,13 @@
  *      by hand.
  *   5. Every example link on the page does what its row says, every key has
  *      one, and every setting read before the `#` is listed (lib/link-catalog.mjs).
+ *   6. A key the link reader accepts is one the app acts on, or the catalog says
+ *      it is read and ignored. Statements 1 and 2 prove a key is read and written
+ *      back; they do not prove anything happens. The tajweed key passed them for
+ *      months while the app did nothing with it (found 2026-12-22). "Acts on" is
+ *      read as text: the app's main file reads that part of a link's view
+ *      (`state.<name>`). It catches the honest slip, a key added to the reader
+ *      and never wired, or wired and later unwired; it is not proof the key works.
  *
  * This reads the sources as text on purpose. Importing them would prove the
  * modules load, not that the doc describes them, and the CSS is not importable
@@ -43,6 +50,9 @@ const FIELD_TS = "packages/core/src/field.ts";
 const FIELD_CSS = "apps/web/src/styles/field.css";
 const TOKENS = "apps/web/src/styles/tokens.css";
 const DOC = "docs/query-params.md";
+const APP = "apps/web/src/App.tsx";
+/** How a "What it does" cell starts for a key the app reads and does nothing with. */
+const IGNORED = "Read and ignored";
 
 // HIFTH_GATE_ROOT points the check at a made-up tree, so a test can feed it one
 // thing it must refuse and one it must pass (scripts/gate-fixture.mjs). The link
@@ -250,6 +260,31 @@ if (!defaultDecl) {
   }
 }
 
+/* ---- 6. a key that is read is acted on, or the catalog says it is ignored -- */
+
+const app = read(APP);
+const whatItDoes = new Map(paramRows.map((r) => [unbacktick(r[0]), r[2]]));
+const ignored = [];
+for (const [key, body] of branches) {
+  const name = body.match(/\bout\.([A-Za-z]+)\s*=/)?.[1];
+  if (!name) {
+    problems.push(`${ROUTER} — the branch for \`${key}=\` sets no part of the view this check can find (\`out.<name> =\`).`);
+    continue;
+  }
+  const actedOn = new RegExp(`\\bstate\\.${name}\\b`).test(app);
+  const saysIgnored = (whatItDoes.get(key) ?? "").startsWith(IGNORED);
+  if (!actedOn && !saysIgnored) {
+    problems.push(
+      `\`${key}=\` is read by the link reader, and ${APP} never reads it from a link (no \`state.${name}\`), so the key does nothing.\n` +
+        `      Make the app act on it, or start its "What it does" cell in ${DOC} with "${IGNORED}" and the reason.`,
+    );
+  }
+  if (actedOn && saysIgnored) {
+    problems.push(`${DOC} says \`${key}=\` is "${IGNORED}", but ${APP} reads \`state.${name}\` from a link. Say what the key does.`);
+  }
+  if (!actedOn && saysIgnored) ignored.push(key);
+}
+
 if (problems.length > 0) {
   console.error("gate:params — FAIL:");
   for (const p of problems) console.error("  -", p);
@@ -260,5 +295,6 @@ console.log(
   `gate:params — OK (${documented.size} parameter(s): ` +
     `${[...documented].map(([k, m]) => `${k}=${m === "reject" ? "strict" : "lenient"}`).join(", ")}; ` +
     `${fields.length} field(s) in step across core, CSS and the catalog, ` +
-    `default \`${defaultDecl?.[1] ?? "?"}\` painted by the token layer)`,
+    `default \`${defaultDecl?.[1] ?? "?"}\` painted by the token layer; ` +
+    `${ignored.length === 0 ? "no key read and ignored" : `read and ignored: ${ignored.join(", ")}`})`,
 );
