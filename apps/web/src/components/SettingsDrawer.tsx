@@ -52,7 +52,8 @@ export function SettingsDrawer({
         aria-controls="settings-drawer"
         onClick={() => onOpen(!open)}
       >
-        ⚙
+        {/* Asked for as text: left bare, iOS draws the gear as a colour emoji. */}
+        {"⚙\uFE0E"}
       </button>
       {open && (
         <section id="settings-drawer" className={styles.drawer} aria-label={t.settingsDrawer}>

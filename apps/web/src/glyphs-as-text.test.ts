@@ -10,22 +10,14 @@ import { describe, expect, it } from "vitest";
 // the look-alike notes was fixed alone (edge-note.ts); this holds every mark
 // the app draws to it, so a new button cannot bring the tile back.
 
-// Marks with an emoji form that the app could draw (Unicode's emoji list, the
-// ones whose default is text). A mark in a comment is not drawn and is skipped.
-const EMOJI_CAPABLE = new Set(
-  [
-    0x00a9, 0x00ae, 0x203c, 0x2049, 0x2122, 0x2139, ...range(0x2194, 0x2199), 0x21a9, 0x21aa, 0x2328, 0x23cf,
-    0x23ed, 0x23ee, 0x23ef, 0x23f1, 0x23f2, 0x23f8, 0x23f9, 0x23fa, 0x24c2, 0x25aa, 0x25ab, 0x25b6, 0x25c0,
-    0x25fb, 0x25fc, 0x2600, 0x2601, 0x260e, 0x2611, 0x261d, 0x263a, 0x2660, 0x2663, 0x2665, 0x2666, 0x267b,
-    0x26a0, 0x2702, 0x270c, 0x270d, 0x270f, 0x2712, 0x2714, 0x2716, 0x2733, 0x2734, 0x2744, 0x2747, 0x2763,
-    0x2764, 0x27a1, 0x2934, 0x2935, 0x2b05, 0x2b06, 0x2b07, 0x3030, 0x303d,
-  ].map((c) => String.fromCodePoint(c)),
-);
-const TEXT_FORM = /^(︎|\\uFE0E|\\ufe0e)/;
-
-function range(from: number, to: number): number[] {
-  return Array.from({ length: to - from + 1 }, (_, i) => from + i);
-}
+// Marks with an emoji form that the app could draw. Unicode's own list is asked
+// (the Emoji property, which the JavaScript engine carries), not a list kept by
+// hand: the hand list missed the gear, and on 2026-12-23 the iPad app drew the
+// settings icon in the row of page icons as a colour emoji. Plain digits, # and
+// * are on Unicode's list only as the base of a keycap and are left alone.
+// A mark in a comment is not drawn and is skipped.
+const emojiCapable = (mark: string): boolean => mark.codePointAt(0)! > 0x7f && /\p{Emoji}/u.test(mark);
+const TEXT_FORM = /^(\uFE0E|\\uFE0E|\\ufe0e)/;
 
 /** Source with its comments blanked out, keeping every other offset. */
 function withoutComments(source: string): string {
@@ -37,11 +29,14 @@ function withoutComments(source: string): string {
 function bareMarks(source: string, file: string): string[] {
   const code = withoutComments(source);
   const out: string[] = [];
-  for (let i = 0; i < code.length; i++) {
-    if (!EMOJI_CAPABLE.has(code[i]!)) continue;
-    if (TEXT_FORM.test(code.slice(i + 1, i + 7))) continue;
-    const line = code.slice(0, i).split("\n").length;
-    out.push(`${file}:${line} U+${code.codePointAt(i)!.toString(16).toUpperCase().padStart(4, "0")}`);
+  let i = 0;
+  for (const mark of code) {
+    const at = i;
+    i += mark.length;
+    if (!emojiCapable(mark)) continue;
+    if (TEXT_FORM.test(code.slice(i, i + 6))) continue;
+    const line = code.slice(0, at).split("\n").length;
+    out.push(`${file}:${line} U+${mark.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}`);
   }
   return out;
 }
@@ -60,6 +55,13 @@ describe("marks with an emoji form are drawn as text", () => {
     expect(bareMarks('<span>↪</span>', "a.tsx")).toEqual(["a.tsx:1 U+21AA"]);
     expect(bareMarks('<span>↪︎</span>', "a.tsx")).toEqual([]);
     expect(bareMarks('const hop = "↪\\uFE0E";', "a.ts")).toEqual([]);
+  });
+
+  it("finds the gear, and a mark that is an emoji whatever follows it, and leaves digits alone", () => {
+    expect(bareMarks("<b>\u2699</b>", "a.tsx")).toEqual(["a.tsx:1 U+2699"]);
+    expect(bareMarks('const g = "\u2699\\uFE0E";', "a.ts")).toEqual([]);
+    expect(bareMarks('const s = "\u{1F50D}";', "a.ts")).toEqual(["a.ts:1 U+1F50D"]);
+    expect(bareMarks('const n = "0123456789 # *";', "a.ts")).toEqual([]);
   });
 
   it("skips a mark that is only in a comment, and not a web address before it", () => {
