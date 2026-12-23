@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-23. Running the command again writes over it.*
 
-257 open tasks: 18 now, 172 next, 67 later. 101 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
+258 open tasks: 18 now, 173 next, 67 later. 101 name a use case, 13 name only a part of the product, 144 are tied to nothing yet.
 
-156 of 257 open tasks name nobody they are for.
+157 of 258 open tasks name nobody they are for.
 
 ## Now
 
@@ -350,7 +350,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 
 - **layout-where-losing-options-go**: Most of the 47 groups of settings are options that lost a choice and were kept as a switch, by the owner's rule.
 
-### Tied to nothing yet (83)
+### Tied to nothing yet (84)
 
 - **does-a-real-fore-edge-stack-vary**: Curiosity, not a blocker — SS4.6 fixes it constant here regardless.
 - **check-perf-verdict-on-device**
@@ -435,6 +435,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **hide-bars-while-reading**: The layout plan first set aside hiding the bars until the page is tapped.
 - **three-checks-needed-a-second-try-once**: Read 2026-12-21 from the push's list of second tries (make second-tries): three browser checks each failed their first try once in the last 20 runs.
 - **influence-catalog**: Owner, 2026-11-16: look at well-used open apps that run on a Mac, an iPhone and the web, keep what we learn as a catalog in docs, and add a skill for carrying…
+- **source-list-names-corpus-without-roots**: Seen 2026-12-23 in the iPhone simulator, in a public build of this branch made without the "same root" panel (it still had the tajweed colours, so it was not…
 
 ## Later, waiting on something
 

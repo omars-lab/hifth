@@ -269,15 +269,15 @@ Backlog row `swift-tests-not-in-push-checks`, closed.
 
 ### ⑤ The setting for the pens at the Pencil's tip showed on an iPhone · **fixed**
 
-**What it changes for a hafiz:** on an iPhone, settings no longer offer a choice that does nothing there. On an iPad nothing changes. Fixed in the code on 2026-12-22; no reader has a build with it yet.
+**What it changes for a hafiz:** on an iPhone, settings no longer offer a choice that does nothing there. On an iPad nothing changes. Found 2026-12-22 by reading the code; fixed in the code on 2026-12-23. No reader has a build with it yet.
 
 The app told the page only "the iPad and iPhone app". It now also names the device, and the page offers the setting on an iPad alone.
 
-| Looked at on 2026-12-22, in the simulators, English | Before | After |
+| Looked at on 2026-12-23, in the simulators, English | Before | After |
 |---|---|---|
 | iPhone 17: settings offer "The pens at the pencil's tip" | yes | no |
 | iPad Pro 13-inch: settings offer it | not looked at | yes |
-| The device the app names to the page | none | "iphone" on the iPhone, "ipad" on the iPad |
+| The device the app names to the page | none (read from the code, not looked at) | "iphone" on the iPhone, "ipad" on the iPad |
 
 - Tests seen failing first: a browser test of the iPhone app's settings, a test that the page keeps the device the app names, and two tests of the app's own code. A third page test (an unknown device is left out) passed at once and is a guard.
 - Not looked at: a real iPhone or iPad, and the Mac app, which names no device and never had the setting.

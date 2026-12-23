@@ -237,6 +237,14 @@ The trust note tells a stranger how to re-score the one sitting that can be re-s
 
 The long note on where vowel signs sit opens by saying its fix is not applied and nothing ships; the fix is applied and 604 files ship. The note that maps the data build counts 15 scripts and 23 checks; there are 125 and 36. Older backlog rows and a second note still say the vowel-sign files do not ship. Several comments in the code say "CI" for checks that run on this laptop, and some say tajweed is kept in the store build. One by-hand check, a look at page 62 of a printed mus'haf to see which juz its heading names, was owed by a decision record and on no list; it is on the list of by-hand checks now. None of these notes is linked from this page, for that reason. What would answer it: a dated correction at the top of each note, and the comments fixed. Backlog row `data-notes-say-the-opposite`.
 
+### ⑦ A build without the "same root" panel still tells the reader it is built on the word-root corpus, under the GNU GPL. Is that still true of what it ships? · **open**
+
+**What it changes for a hafiz:** nothing in revision. It changes what the app says about itself, to the reader and to Apple's reviewer.
+
+Seen 2026-12-23 in the iPhone simulator, in a build of the page without the panel: the list of sources at the foot of settings names "Word roots and grammar · Quranic Arabic Corpus · GNU GPL". The sources page on hifth.app names it too. The list in settings is the same in every build; nothing leaves a source out when its data is left out.
+
+Not checked: whether any file such a build ships is still made from the corpus's file. One build step that lines words up still names that file, behind a switch. To answer it: list what a store build ships and what each file is made from. If nothing comes from the corpus, the list in settings and the sources page leave it out when the panel is out, as the tajweed credit already goes with the colours. If something does, the page says which file. It matters to the owner's store release choice, which rests on that build carrying none of that data. Backlog row `source-list-names-corpus-without-roots`.
+
 ### Corrected the day this page was written
 
 - **The look-alike page** said its largest file is about 4 KB. That is its size once squeezed for sending; on disk the largest is 384 KB. The page now says so.

@@ -445,7 +445,7 @@ Read 2026-12-21 from the push's own list of second tries. Each of the three fail
 
 ### ⑭ A check of a jump marked right after the page loads needed a second try three times. Was it the app, or the check? · **fixed**
 
-**What it changes for a hafiz:** nothing seen. The check was at fault, as far as could be shown. One thing about the app is true and stays: a mark is in memory at once and on disk a moment later. Measured on a quiet laptop, 10 runs each: 1 to 4 ms after the message in Chrome's engine, 1 to 2 ms in Safari's. No hand closes a page that fast, so it has no backlog row. Not measured: Firefox, the iPad app, or a busy device.
+**What it changes for a hafiz:** nothing seen. The check was at fault, as far as could be shown. One thing about the app is true and stays: a mark is in memory at once and on disk a moment later. Asked on a quiet laptop on 2026-12-23, 10 runs each: the mark was already in the store at the first ask after its message, and that ask took 1 to 4 ms in Chrome's engine and 1 to 2 ms in Safari's. No hand closes a page that fast, so it has no backlog row. Not asked: Firefox, the iPad app, or a busy device.
 
 The check marks a jump, loads the page again, and marks the same jump before the saved ones are read in. It loaded the page again as soon as the message showed, and the message comes from memory. If the reload won, the first mark was never on disk, and the second half failed.
 
