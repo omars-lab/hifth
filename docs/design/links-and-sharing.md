@@ -192,7 +192,7 @@ The contract is held from four sides: the apps' tests read it, a JavaScript copy
 
 - **A hifth.app link opening the iPad app** (check 26): needs a store build on a real iPad.
 - **Links leaving the Mac app** (check 25): a website link opens the browser, never inside the app.
-- **Sharing a verse from the app on a real device** (new, check 36): Apple's share window shows the link and the phrase, a message arrives, and the link opens on the verse. No test can open Apple's window.
+- **Sharing a verse from the app on a real device** (new, check 36): Apple's share window shows the link and the phrase, a message arrives, and the link opens on the verse. Since 2026-12-23 a test opens Apple's window in the iPad simulator and finds the hifth.app caption in it ([the apps page](the-apps.md), question ⑫); no test sends the message, taps it or runs on a real device.
 
 ## Open questions, and what would answer each
 
@@ -214,7 +214,7 @@ The app ignores that key on purpose, and a note beside the saved-picture tests s
 
 ### ④ Three holes in the checks · **open**
 
-The check on link keys proves the link reader accepts each key; it does not prove the app acts on it, which is how the tajweed key passes. The privacy check cannot see inside the one large file where the link is built. And no test presents Apple's real share window, so by-hand check 36 is added. To answer it: one test that a link built from a view holding private marks carries none of them; and a line in the key check for a key the app reads and ignores. Backlog row `link-checks-three-holes`.
+The check on link keys proves the link reader accepts each key; it does not prove the app acts on it, which is how the tajweed key passes. The privacy check cannot see inside the one large file where the link is built. And no test presented Apple's real share window, so by-hand check 36 was added; since 2026-12-23 one does, in the iPad simulator, for the store build ([the apps page](the-apps.md), question ⑫), and check 36 keeps the real device. To answer it: one test that a link built from a view holding private marks carries none of them; and a line in the key check for a key the app reads and ignores. Backlog row `link-checks-three-holes`.
 
 ### Corrected the day this page was written
 

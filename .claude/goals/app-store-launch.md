@@ -144,7 +144,7 @@ not locked at first.)
 site publishes from this laptop, not from GitHub; the Mac store archive and its certificate
 may be made.)
 - the iPad app beside another app, looked at in the simulator on iPadOS 18.5 and 17.4 and on an iPad set to Arabic (2026-12-23, the apps design page, question ⑩): nothing wrong in the top bar; three faults found on the way and fixed with tests (the heading of settings as a page under the window buttons, the settings gear drawn as an emoji, a pale square behind the page slider's handle). Simulator only; no build has gone to Apple.
-- a test presses Share and Save in the iPad app (2026-12-23, the apps design page, question ⑫): two click-through tests in the simulator find Apple's share window with the hifth.app caption and Apple's save window with the bookmarks file's name; both seen failing first; a push that changes the app's code runs them (50 seconds with the app's own tests). The store build only, simulator only.
+- a test presses Share and Save in the iPad app (2026-12-23, the apps design page, question ⑫): two click-through tests in the simulator find Apple's share window with the hifth.app caption and Apple's save window with the bookmarks file's name; both seen failing first; a push that changes the app's code runs them on this branch's public web build (71 seconds with the app's own tests). The store build only, simulator only; a push that changes only the page's code does not run them.
 
 ## Open
 

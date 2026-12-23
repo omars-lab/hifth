@@ -417,7 +417,7 @@ One more difference since this comparison: the pale square behind the page slide
 
 ### ⑫ No automatic test pressed Share or Save in the iPad app · **fixed**
 
-**What it changes for a hafiz:** nothing they see. If a change breaks sharing a verse or saving the bookmarks in the iPad app, a test now fails before the change leaves this laptop. Before, only a person pressing the buttons would have found it.
+**What it changes for a hafiz:** nothing they see. If a change to the app's own code breaks sharing a verse or saving the bookmarks in the iPad app, a test now fails before the change leaves this laptop. Before, only a person pressing the buttons would have found it.
 
 ![Two of Apple's own windows over the iPad app. Left: the share window, with the app's icon, the caption hifth.app, and Reminders, Copy and Add to Reading List. Right: the save window, with On My iPad chosen and "Save as hifth-bookmarks" at the bottom.](the-apps/ipad-share-and-save-windows.jpg)
 
@@ -425,7 +425,8 @@ One more difference since this comparison: the pale square behind the page slide
 flowchart TD
   push["A push that changes<br/>the app's code"] --> mac["The app's own tests,<br/>built for the Mac"]
   mac --> ipad["The same tests,<br/>inside the iPad app"]
-  ipad --> press["New: press Share and Save<br/>in the iPad app"]
+  ipad --> web["New: put this branch's<br/>public page in the app"]
+  web --> press["New: press Share and Save<br/>in the iPad app"]
   press --> share["Apple's share window,<br/>caption hifth.app"]
   press --> save["Apple's save window,<br/>file hifth-bookmarks"]
 ```
@@ -433,8 +434,9 @@ flowchart TD
 - **Share.** The test opens a verse, presses Share, then Website link, and finds Apple's share window with the caption hifth.app inside it.
 - **Save.** The test drops a bookmark, opens the list of what was opened, presses Save to a file, and finds Apple's save window with the bookmarks file's name in Apple's own name box. Then it cancels and lifts the bookmark.
 - **Seen failing first, for the real reason.** With the one line of the app that presents each window switched off (never committed), each test failed with "Apple's window never opened". Then three runs of three passed, about 35 seconds each.
-- **A push runs them** when it changes the app's code, after the two runs of the app's own tests. All three runs took 50 seconds on 2026-12-23.
-- **The store build only.** The run needs the public web build inside the app and says so when the pitch build is there. The pitch build opens its commentary where the store build shows Share, so pressing Share there is not covered by this test.
+- **A push runs them** when it changes the app's code, after the two runs of the app's own tests. It first puts this branch's public web build in the app (8 seconds), so the buttons pressed are this branch's own. All of it took 71 seconds on 2026-12-23.
+- **A change to the page alone presses nothing.** The run starts only when a push changes the app's code. A push that only renames a button on the page is not caught then; it fails at the next push that changes the app's code (question ⑱).
+- **The store build only.** In the pitch build a verse opens the commentary and no Share is on screen (seen in a picture on 2026-12-23), so sharing from the pitch build is not covered by this test. Run by hand with the pitch build in the app, the run stops and names the command that fixes it.
 - **Simulator only, iPadOS 26.5.** The names the test looks for are Apple's, read from the simulator that day. Other iPadOS versions, the iPhone and a real device were not run. Sending the link and tapping it stay by hand (check 36).
 
 Backlog row `ipad-share-and-save-untested`, closed.
@@ -496,15 +498,16 @@ The app asks for its Arabic faces first, in either language. Those faces do not 
 
 Backlog row `ipad-window-ipados-27-not-looked-at`, waiting on a simulator.
 
-### ⑱ Three iPad-only parts are still held by no automatic test · **open**
+### ⑱ Three iPad-only parts are held by no automatic test, and a page-only change presses nothing · **open**
 
 What question ⑫ left:
 
 - **Saving a cropped picture.** It uses the same save window as the bookmarks file, by another button. No test presses it.
 - **A Pencil squeeze.** A test cannot make one; a double-tap is tested through the older call only. Both stay on the by-hand list (check 19).
 - **The small part that reads the room iPadOS's window buttons take.** The simulator look of question ⑥ checks it, only when someone runs it.
+- **A push that changes only the page's code.** The Share and Save run does not start, so a renamed button is found one push late.
 
-To answer the first: one more click-through test that crops a picture and presses its Save. Backlog row `ipad-crop-save-and-two-parts-untested`.
+To answer the first: one more click-through test that crops a picture and presses its Save. To answer the last: start the run when a push changes the page's code too (about 70 seconds more on such a push). Backlog row `ipad-crop-save-and-two-parts-untested`.
 
 ### Corrected the day this page was written
 
