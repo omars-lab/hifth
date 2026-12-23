@@ -53,8 +53,8 @@ import { dropMarginRefs } from "./strays.mjs";
 import { readKey } from "./key.mjs";
 import { noteRange, settleTranslation } from "./translation.mjs";
 import { finishNote } from "./finish.mjs";
-import { letterSurah } from "./lettering.mjs";
-import { picturesOf } from "./picture-slant.mjs";
+import { letterSurah, readUprightFaults } from "./lettering.mjs";
+import { wordsToRead } from "./picture-slant.mjs";
 import { refileSurah } from "./refile.mjs";
 import { opensOnStray, suspects } from "./suspects.mjs";
 import { paragraphStarts, placeStarts } from "./indents.mjs";
@@ -340,15 +340,20 @@ const READINGS = resolve(SRC_DIR, "../.work/pages");
 // The words read off each page picture, with how far each leans (page-words.mjs).
 const SLANT_DIR = resolve(SRC_DIR, "../.work/slant");
 const unreadPictures = new Set();
-function pictureWordsOf(src) {
-  return picturesOf(src).flatMap((png) => {
-    const path = resolve(SLANT_DIR, png.replace(/\.png$/, ".json"));
-    if (!existsSync(path)) {
-      unreadPictures.add(png);
-      return [];
-    }
-    return JSON.parse(readFileSync(path, "utf8")).map((w) => ({ ...w, pic: png }));
-  });
+// Every picture read for its lean so far, by name (see wordsToRead).
+const READ_PICTURES = existsSync(SLANT_DIR)
+  ? readdirSync(SLANT_DIR)
+      .filter((f) => f.endsWith(".json"))
+      .map((f) => f.replace(/\.json$/, ".png"))
+  : [];
+const leanWordsOf = (png) => {
+  const path = resolve(SLANT_DIR, png.replace(/\.png$/, ".json"));
+  return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
+};
+function pictureWordsOf(surah, src) {
+  const { words, unread } = wordsToRead(surah, src, READ_PICTURES, leanWordsOf);
+  for (const png of unread) unreadPictures.add(png);
+  return words;
 }
 const NOTES = [];
 const HOLDING = new Map();
@@ -446,7 +451,7 @@ function buildSurah(surah) {
     misreads: MISREADS,
     italics: ITALICS,
     readUpright: READ_UPRIGHT,
-    pictureWords: pictureWordsOf(src),
+    pictureWords: pictureWordsOf(surah, src),
   });
   for (const i of lettered.misreads) usedMisreads.add(i);
   for (const i of lettered.readUpright) usedReadUpright.add(i);
@@ -562,8 +567,11 @@ if (staleItalics.length) {
   for (const m of staleItalics) console.error(`  ${m.verse} (page image ${m.page})`);
   process.exit(1);
 }
-const staleUpright = READ_UPRIGHT.filter((v, i) => surahs.includes(Number(v.split(":")[0])) && !usedReadUpright.has(i));
-const slantedAndUpright = READ_UPRIGHT.filter((v) => ITALICS.some((row) => row.verse === v));
+const { stale: staleUpright, slanted: slantedAndUpright } = readUprightFaults(READ_UPRIGHT, {
+  used: usedReadUpright,
+  built: surahs,
+  italics: ITALICS,
+});
 if (staleUpright.length || slantedAndUpright.length) {
   if (staleUpright.length)
     console.error(`${TAILS_SRC} lists ${staleUpright.length} verse(s) as read with nothing slanted that have no note: ${staleUpright.join(" ")}`);

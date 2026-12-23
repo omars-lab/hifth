@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SLANT_END, SLANT_START } from "./italics.mjs";
-import { slantFromPictures } from "./picture-slant.mjs";
+import { foundShare, slantFromPictures, wordsToRead } from "./picture-slant.mjs";
 
 // Made-up notes and made-up words read off a made-up picture: the shape of the
 // book, none of its words. A word's lean is in degrees; 10 is the print's slant,
@@ -87,5 +87,63 @@ describe("slantFromPictures", () => {
     slantFromPictures(v, read("8–9 the elder said the well is deep and dry", { 4: 10, 5: 10 }), new Set());
     expect(v["9:8"].commentary[0]).toBe(`8–9 The elder said ${S}the well${E} is deep and dry.`);
     expect(v["9:9"].commentary[0]).toBe(v["9:8"].commentary[0]);
+  });
+});
+
+describe("wordsToRead", () => {
+  // Made-up capture and made-up words: surah 9's notes name its first picture only.
+  const src = { entries: [{ commentary: [{ blocks: [{ png: "chapter-9_p00.png" }] }] }] };
+  const w = (text) => text.split(" ").map((t) => ({ text: t, slant: 0, line: 1 }));
+  const pictures = {
+    "chapter-8_p00.png": w("far away and not looked at by anyone here"),
+    "chapter-8_p01.png": w("the river ran low that year"),
+    "chapter-9_p00.png": w("the stone is cold here now and the well is dry"),
+    "chapter-9_p01.png": w("a second page nobody named holds these other words"),
+    "chapter-10_p00.png": w("a second page nobody named holds these other words"),
+    "chapter-10_p01.png": w("further on again and never read for this"),
+  };
+  const read = Object.keys(pictures);
+  const pics = (over = {}) => {
+    const all = { ...pictures, ...over };
+    return wordsToRead(9, src, Object.keys(all), (png) => all[png] ?? null);
+  };
+  const names = (out) => [...new Set(out.words.map((x) => x.pic))];
+
+  it("adds a picture of the same surah that no note names: a short surah's note runs onto it", () => {
+    expect(names(pics())).toContain("chapter-9_p01.png");
+  });
+
+  it("adds the facing edge of each neighbouring surah when its words are new, and nothing further off", () => {
+    expect(names(pics({ "chapter-10_p00.png": w("the next surah opens with words of its own") }))).toEqual([
+      "chapter-9_p00.png",
+      "chapter-9_p01.png",
+      "chapter-8_p01.png",
+      "chapter-10_p00.png",
+    ]);
+  });
+
+  it("leaves out an added picture that shows a page already taken: a passage found twice is trusted nowhere", () => {
+    expect(names(pics())).not.toContain("chapter-10_p00.png");
+    const twice = pics({ "chapter-9_p01.png": pictures["chapter-9_p00.png"] });
+    expect(names(twice)).not.toContain("chapter-9_p01.png");
+  });
+
+  it("keeps every named picture, and says which of them nobody has read yet", () => {
+    const out = wordsToRead(9, src, read.filter((png) => png !== "chapter-9_p00.png"), (png) =>
+      png === "chapter-9_p00.png" ? null : pictures[png],
+    );
+    expect(out.unread).toEqual(["chapter-9_p00.png"]);
+  });
+});
+
+describe("foundShare", () => {
+  it("counts the notes' words that stand, three in a row, among the pictures' words", () => {
+    const words = "the stone is cold and far away".split(" ").map((text) => ({ text }));
+    // "The stone is cold" is found; "here now" is on no picture read for this surah.
+    expect(foundShare([`The ${S}stone${E} is cold here now.`], words)).toEqual({ words: 6, found: 4 });
+  });
+
+  it("finds nothing when no pictures were read", () => {
+    expect(foundShare(["The stone is cold."], [])).toEqual({ words: 4, found: 0 });
   });
 });

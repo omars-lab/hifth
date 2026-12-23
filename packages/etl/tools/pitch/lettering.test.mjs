@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { letterSurah } from "./lettering.mjs";
+import { letterSurah, readUprightFaults } from "./lettering.mjs";
 
 // Made-up notes: the shape of the commentary, none of its words.
 const verses = () => ({
@@ -67,5 +67,24 @@ describe("letterSurah", () => {
     expect(read["9:2"].commentary[0]).toBe("2 The traveller saw the old stone well, then a zārib.");
     // Which entries of the list named a verse of this surah that has a note: 9:77 does not exist, 4:1 is another surah.
     expect(used.readUpright).toEqual(new Set([0]));
+  });
+});
+
+describe("readUprightFaults", () => {
+  // The list of verses read with nothing slanted, checked after every surah is built.
+  it("names a listed verse that has no note, in a surah that was built", () => {
+    const faults = readUprightFaults(["9:2", "9:77", "4:1"], { used: new Set([0]), built: [9], italics: [] });
+    expect(faults.stale).toEqual(["9:77"]);
+    expect(faults.slanted).toEqual([]);
+  });
+
+  it("names a verse listed as nothing slanted that also has slanted rows", () => {
+    const faults = readUprightFaults(["9:2"], { used: new Set([0]), built: [9], italics: [{ verse: "9:2" }, { verse: "9:3" }] });
+    expect(faults.stale).toEqual([]);
+    expect(faults.slanted).toEqual(["9:2"]);
+  });
+
+  it("finds nothing wrong in a list whose verses all have notes and no rows", () => {
+    expect(readUprightFaults(["9:2"], { used: new Set([0]), built: [9], italics: [{ verse: "9:3" }] })).toEqual({ stale: [], slanted: [] });
   });
 });
