@@ -202,7 +202,7 @@ Counted on 2026-12-22.
 | Script tests of the app's settings and build steps | 115, in 20 files | yes, with every commit |
 | Saved pictures of the app to compare against | 4: three of the iPad, one of the iPhone, none of the Mac | no |
 
-Two things the table hides. The day this page was written, the tests of the app's own code were not part of the checks a push runs; they ran because this page asked. Since 2026-12-22 a push that changes the app's code runs them (question ④). And they build for the Mac only, so code that exists only on the iPad and iPhone (the part that hears the Pencil, the share window, the silent-switch setting) is in none of them (question ⑨).
+Two things the table hides. The day this page was written, the tests of the app's own code were not part of the checks a push runs; they ran because this page asked. Since 2026-12-22 a push that changes the app's code runs them (question ④). And until 2026-12-23 they were built for the Mac only, so code that exists only on the iPad and iPhone was in none of them. They now also run inside the iPad app in the simulator (question ⑨), there is a fifth saved picture, of the Mac, and the four older pictures turned out not to match today's app (question ⑪).
 
 ## What must a person check?
 
@@ -331,9 +331,25 @@ Found by reading them against the code on 2026-12-22. They are listed, not fixed
 
 Backlog row `older-app-records-are-stale`. It serves no goal, and waits.
 
-### ⑨ Nothing tests the code that only the iPad and iPhone have, and there is no saved picture of the Mac app · **open**
+### ⑨ Nothing tested the code that only the iPad and iPhone have, and there was no saved picture of the Mac app · **fixed**
 
-Split from question ④ on 2026-12-22, when its first part closed. The app's tests build for the Mac, so code that exists only on the iPad and iPhone is in none of them: the part that hears the Pencil, the share window, the save window, the silent-switch setting, and since 2026-12-23 the part that measures the room iPadOS's window buttons take (the look of question ⑥ checks it, only when someone runs it). And of the four saved comparison pictures, three are of the iPad and one of the iPhone; none is of the Mac. To answer it: build the app's tests for the iPad simulator too, or move what can be moved out of the iPad-only part; add one Mac picture. Backlog row `ipad-only-app-code-untested`.
+Split from question ④ on 2026-12-22. Fixed on 2026-12-23.
+
+| | Before | Now |
+| --- | --- | --- |
+| The app's own tests | built for the Mac only, which leaves the iPad-only code out | built twice: for the Mac (34 groups), and into the iPad app, run in the simulator (35 groups) |
+| A push that changes the app's code | ran the Mac build of the tests | runs both, 20 seconds in all once built; a failure on the Mac stops there |
+| Tests of the iPad-only parts | five, of the half that also builds for the Mac: what the app sends the page for a Pencil gesture, and the sound's two names as text | seven more, which run the real code: the silent-switch setting as the system holds it, each Pencil setting's name, the Pencil's listener on the web view, how the web view is set up, what the page is told |
+| Saved picture of the Mac app | none | one: the two-page spread with a verse chosen |
+
+![The Mac app at 1280 by 800: the two-page spread, one verse washed in orange, the tools above the page and the verse's panel below.](the-apps/mac-saved-picture.jpg)
+
+- **The seven new tests passed the moment they were written**, so each was seen failing another way: five deliberate faults were put into the app for one run, all seven went red, and the app's files were put back exactly.
+- **The Mac picture is taken by the app of itself**, at a fixed window size, in the light look, in English, with an empty store, so nothing of the laptop's or the owner's is in it. Two takes were the same, pixel for pixel. It opens the Mac app for a moment and presses no key.
+- **Taking the pictures found two more things**: the four older pictures no longer match (question ⑪), and the comparing script gave the wrong reason for two of them (fixed, with tests).
+- **Still held by no automatic test**: question ⑫.
+
+Backlog row `ipad-only-app-code-untested`, closed.
 
 ### ⑩ The iPad app in a window has been looked at on one iPadOS only · **open**
 
@@ -346,6 +362,47 @@ Question ⑥ was answered in the simulator on iPadOS 26.5. Not looked at:
 - **Settings as a page of their own, in a window.** Only a reader who switched on the row of page icons has it (off unless chosen). That page covers the top bar, so its first control may sit under the buttons.
 
 To answer it: make an iPad simulator on 18.5, start the app plainly first (an earlier build would not start there), then put it in Split View and Slide Over, and add what is found to the walk's checklist. Backlog row `ipad-window-other-versions-not-looked-at`.
+
+### ⑪ The four saved pictures of the iPad and iPhone app are from October, and none matches today's app · **open**
+
+Found on 2026-12-23, when the pictures were taken again to add the Mac's. The four were last saved on 2026-10-08. Nothing runs the comparison by itself, so nobody saw them go out of date. In each pair below, the saved picture is on the left and today's app is on the right.
+
+![The iPad app with a verse chosen. Saved: a row of tools under the top bar, and five buttons in the verse's panel. Today: no row of tools, and two buttons in the panel.](the-apps/saved-vs-today-ipad-verse.jpg)
+
+| What differs | Why | Meant? |
+| --- | --- | --- |
+| The row of tools under the top bar is gone; a "Mark up" button sits at the bottom right, and "Full screen" has left the bottom left | the tools' home is now the "Mark up" button in the bottom row, one of the homes built on 2026-10-05, and Full screen is entered from the page bar | yes: both are written in the page's code as the layout meant |
+| The verse's panel has Share and Bookmark only | Listen is left out of a store build (its source allows personal use only, and no permission to stream it in a published app has been given); "Same roots" is switched off until the root review; the outside-library link is a developer's tool now | yes, each traced to its switch in the code |
+| The red ribbon on page 45 is gone | a picture run now starts with an empty store, so no saved place is drawn | yes (since 2026-11-17) |
+| "Tajweed beta" reads "Tajweed unchecked" | the label was reworded | yes |
+| On the iPhone the line under the app's name is gone and the page sits lower | the narrow top bar was refitted | yes |
+
+> [!note]- The other three pairs
+> ![The iPad app on page 45. Saved: tools under the top bar, a red ribbon at the page's edge, "Full screen" at the bottom left. Today: none of the three, and "Mark up" at the bottom right.](the-apps/saved-vs-today-ipad-page.jpg)
+>
+> ![The same page on the dark desk, with the same three differences.](the-apps/saved-vs-today-ipad-dark.jpg)
+>
+> ![The iPhone app with a verse chosen. Saved: five buttons in the verse's panel. Today: two, and the page sits lower.](the-apps/saved-vs-today-iphone-verse.jpg)
+
+How much differs, counted by the comparing script: 10.4%, 6.5% and 8.1% of the three iPad pictures, 9.4% of the iPhone's. The allowance is 0.5%.
+
+**The question for the owner: may the four be re-taken from today's app?** I found no difference that looks like a fault, but I traced each to the code, not to a decision of yours, so look at the pairs first.
+
+- **Yes.** The saved pictures match the app again, and the next change in its look is caught. It commits us to nothing else.
+- **No, or not yet.** The comparison stays red, and it cannot tell a new fault from these old differences.
+
+Either way, the comparison still runs only when someone asks. To answer the rest: run it as one of the first steps of the store release, so a store build is never made from an app whose look nobody compared. Backlog row `app-saved-pictures-out-of-date`.
+
+### ⑫ No automatic test presses Share or Save in the iPad app, or squeezes the Pencil · **open**
+
+What question ⑨ left. Four iPad-only parts are still held by no automatic test:
+
+- **The share window.** It needs a verse chosen and Share pressed in the running app.
+- **The save window** for the bookmarks file or a cropped picture. It needs a real download.
+- **A Pencil squeeze.** A test cannot make one; a double-tap is tested through the older call only. Both stay on the by-hand list (check 19).
+- **The small part that reads the room iPadOS's window buttons take.** The simulator look of question ⑥ checks it, only when someone runs it.
+
+To answer it: one click-through test on the iPad simulator that chooses a verse, presses Share and finds Apple's sheet on screen, and one that saves the bookmarks and finds the save window. Backlog row `ipad-share-and-save-untested`.
 
 ### Corrected the day this page was written
 
