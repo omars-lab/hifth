@@ -21,6 +21,10 @@
  *                         hifth.app, and how many cache rules and page rules the domain has.
  *                         These decide what a visitor still gets from before an upload. Changes
  *                         nothing; changing one is a live change and the owner's yes.
+ *   --limits              read only: the domain's limit rules (how often one caller may ask an
+ *                         address before Cloudflare turns them away), and whether the address
+ *                         that starts a sign-in is covered as the deploy steps ask. Changes
+ *                         nothing; adding or changing the rule is the owner's.
  *   --send NAME[,NAME…]   send these saved settings to the project as secrets (only the names in
  *                         SENDABLE, and only ones saved in the keys file)
  *
@@ -341,6 +345,64 @@ async function lookAtCache({ env, fetch, say }) {
   return ok;
 }
 
+/** The address that starts a sign-in, and the rule the deploy steps (step 5) ask the owner to add for it. */
+const SIGN_IN_START = "/api/sign-in/word";
+const ASKED_LIMIT = { requests: 2, period: 10, wait: 10, action: "block" };
+
+/**
+ * Read only: the domain's limit rules. Cloudflare's free plan gives one, and the deploy steps
+ * ask for it on the address that starts a sign-in, so that one caller asking over and over is
+ * turned away before our code runs. Nothing in the repo could say whether it was added
+ * (2026-12-23). Prints each rule's state, the one address it names and its numbers; never a
+ * rule's id. A rule written any other way than "this one address" is said to be unreadable
+ * here, not guessed at.
+ * Source: Cloudflare's "Create a rate limiting rule via API" and "Rate limiting parameters"
+ * pages, read 2026-12-23: the rules live in the zone's http_ratelimit phase, the field names
+ * below are theirs, and a domain with no rule set answers 404. No real answer has been read
+ * yet: the first run, 2026-12-23, was refused (403), so the shape rests on those pages.
+ */
+async function lookAtLimits({ env, fetch, say }) {
+  const zones = await askZone(fetch, env, `/zones?name=${DOMAIN}&account.id=${env.CLOUDFLARE_ACCOUNT_ID}`);
+  const zone = zones.ok ? zones.body.result?.[0] : null;
+  if (!zone) {
+    say(`✗ Could not find ${DOMAIN}'s zone on this account (${zones.status}, ${errorsOf(zones.body)}). The limit rules were not read.`);
+    return false;
+  }
+  const got = await askZone(fetch, env, `/zones/${zone.id}/rulesets/phases/http_ratelimit/entrypoint`);
+  // No rule set at all answers "not found": that is the plain state of a domain with no limit rule.
+  if (!got.ok && got.status !== 404) {
+    say(`✗ ${DOMAIN}: the limit rules were not read (${got.status}, ${errorsOf(got.body)}). If the saved key is not allowed to read them, the deploy-site skill's sign-in steps say what the owner does.`);
+    return false;
+  }
+  const rules = got.ok ? (got.body.result?.rules ?? []) : [];
+  say(`  ${DOMAIN}: ${rules.length === 0 ? "no limit rule" : `${rules.length} limit rule${rules.length === 1 ? "" : "s"}`}`);
+  let covered = "no";
+  for (const rule of rules) {
+    const path = String(rule.expression ?? "").match(/^\(?\s*http\.request\.uri\.path eq "([^"]+)"\s*\)?$/)?.[1];
+    const limit = rule.ratelimit ?? {};
+    const state = rule.enabled === false ? "off" : "on";
+    if (!path) {
+      say(`    ${state}: a rule this look cannot read as one address`);
+      if (state === "on" && covered === "no") covered = "unknown";
+      continue;
+    }
+    say(`    ${state}: ${path}, ${limit.requests_per_period} requests in ${limit.period} seconds, then ${rule.action} for ${limit.mitigation_timeout} seconds`);
+    if (state === "on" && path === SIGN_IN_START) {
+      const asked =
+        limit.requests_per_period === ASKED_LIMIT.requests &&
+        limit.period === ASKED_LIMIT.period &&
+        limit.mitigation_timeout === ASKED_LIMIT.wait &&
+        rule.action === ASKED_LIMIT.action;
+      covered = asked ? "as asked" : "other numbers";
+    }
+  }
+  if (covered === "as asked") say(`  ${SIGN_IN_START} is covered as the deploy steps ask`);
+  else if (covered === "other numbers") say(`  ${SIGN_IN_START} is covered, but not with the numbers the deploy steps ask for (${ASKED_LIMIT.requests} requests in ${ASKED_LIMIT.period} seconds, then ${ASKED_LIMIT.action} for ${ASKED_LIMIT.wait} seconds)`);
+  else if (covered === "unknown") say(`  ${SIGN_IN_START}: not known whether it is covered; read the rule on Cloudflare's Security rules page`);
+  else say(`  ${SIGN_IN_START} is not covered: a caller asking over and over reaches our code every time (the deploy steps, step 5, say how the owner adds the rule)`);
+  return true;
+}
+
 /** The whole job, with the network and the printing handed in, so it can be tested. */
 export async function siteSetup({
   env = process.env,
@@ -355,6 +417,7 @@ export async function siteSetup({
   spfTidy = false,
   googleVerify,
   cache = false,
+  limits = false,
   send = [],
 } = {}) {
   const missing = ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"].filter((k) => !env[k]);
@@ -410,6 +473,7 @@ export async function siteSetup({
   if (spfTidy) ok = (await tidySpf({ env, fetch, say })) && ok;
   if (googleVerify !== undefined) ok = (await addGoogleVerify({ env, fetch, say, given: googleVerify })) && ok;
   if (cache) ok = (await lookAtCache({ env, fetch, say })) && ok;
+  if (limits) ok = (await lookAtLimits({ env, fetch, say })) && ok;
 
   if (send.length) {
     const env_vars = Object.fromEntries(send.map((n) => [n, { type: "secret_text", value: env[n] }]));
@@ -447,6 +511,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(dirname(proces
     spfTidy: args.includes("--spf-tidy"),
     googleVerify: value("--google-verify"),
     cache: args.includes("--cache"),
+    limits: args.includes("--limits"),
     send: sendList ? sendList.split(",").filter(Boolean) : [],
   });
   process.exit(ok ? 0 : 1);
