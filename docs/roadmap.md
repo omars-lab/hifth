@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-23. Running the command again writes over it.*
 
-259 open tasks: 20 now, 156 next, 83 later. 103 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
+261 open tasks: 21 now, 155 next, 85 later. 106 name a use case, 13 name only a part of the product, 142 are tied to nothing yet.
 
-156 of 259 open tasks name nobody they are for.
+155 of 261 open tasks name nobody they are for.
 
 ## Now
 
@@ -34,6 +34,7 @@ When a verse puzzles me, show me what a commentary I trust says about it, right 
 
 Let me sign in with my Apple account, without handing over my email, so the marks I make on my iPad are there on my phone too.
 
+- **cloudflare-limit-rule-no-read-back**: Nothing in the repo can say whether Cloudflare's free limit rule on the sign-in start address is switched on.
 - **launch-dev-key-in-app**: The owner asked on 2026-12-01 for developers' keys that sign in to one shared account, dev@hifth.app, without Apple.
 
 ### find-everything-about-my-verse-in-one-place
@@ -331,7 +332,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 
 - **layout-where-losing-options-go**: Most of the 47 groups of settings are options that lost a choice and were kept as a switch, by the owner's rule.
 
-### Tied to nothing yet (78)
+### Tied to nothing yet (77)
 
 - **does-a-real-fore-edge-stack-vary**: Curiosity, not a blocker — SS4.6 fixes it constant here regardless.
 - **check-perf-verdict-on-device**
@@ -387,7 +388,6 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **sign-in-apple-notice-and-tickets-table**: Owed before sign-in is switched on for anyone.
 - **sign-in-stays-signed-in-on-devices**: Six checks only real devices can answer, in one sitting with the iPad after the first real sign-in (step 11): still signed in after a quit, a restart and some…
 - **sign-in-invite-codes-made-and-set**: The owner's step before sign-in is switched on, since they chose invite codes on 2026-11-18: run make hifth-app-invites in their own terminal, hand each code…
-- **sign-in-limit-when-open-to-everyone**: The invite code is what stops one person keeping new sign-ins out, and it goes away the day sign-in opens to everyone.
 - **sign-in-apple-logo-artwork**: Holds up the store apps showing the sign-in button (the launch file's on list), not the server switch.
 - **sharing-who-has-my-data**: The reader decides who sees their data (owner, 2026-11-12), so every way out needs one place listing who has what since when, with a way to stop each, and a…
 - **sharing-teacher-view**: Build the teacher's view two rough ways, mistakes on the real page and as a list, open both on an iPad, and keep the loser as a setting.
@@ -413,6 +413,14 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **influence-catalog**: Owner, 2026-11-16: look at well-used open apps that run on a Mac, an iPhone and the web, keep what we learn as a catalog in docs, and add a skill for carrying…
 
 ## Later, waiting on something
+
+### sign-in-so-my-marks-follow-me
+
+Let me sign in with my Apple account, without handing over my email, so the marks I make on my iPad are there on my phone too.
+
+- **sign-in-limit-when-open-to-everyone**: The invite code is what stops one person keeping new sign-ins out, and it goes away the day sign-in opens to everyone.
+- **sign-in-start-writes-nothing**: Today a sign-in's start writes the ten-minute count and the one-time word before the caller has proved anything, and deletes the word before Apple's answer is…
+- **launch-sign-in**: The owner chose sign-in at launch on 2026-11-15, and on 2026-11-17 chose what it unlocks first: the reader's marks follow them.
 
 ### find-ayahs-sharing-a-root
 
@@ -446,12 +454,6 @@ Reach every ayah, every hop and every control with a screen reader or a keyboard
 
 - **launch-screen-reader-walk**: The machine half is done (2026-11-19).
 - **a11y-axe-remaining-screens**: Axe (share-a11y.spec.ts) scans the page, a chosen verse, the look-alikes list, the record, the shelf, the tips and the info panel, on the phone browsers.
-
-### sign-in-so-my-marks-follow-me
-
-Let me sign in with my Apple account, without handing over my email, so the marks I make on my iPad are there on my phone too.
-
-- **launch-sign-in**: The owner chose sign-in at launch on 2026-11-15, and on 2026-11-17 chose what it unlocks first: the reader's marks follow them.
 
 ### get-help-and-know-what-is-kept
 
