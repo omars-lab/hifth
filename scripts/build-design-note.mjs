@@ -14,6 +14,7 @@
  * folded one ("> [!note]- Title") a part the reader opens.
  *
  * Usage: node scripts/build-design-note.mjs --note docs/design/<name>.md --title "<tab title>"
+ *        node scripts/build-design-note.mjs --note docs/research/<name>.md --title "<tab title>"
  *        node scripts/build-design-note.mjs --all     every page built before, again
  */
 import { spawnSync } from "node:child_process";
@@ -25,15 +26,19 @@ import { parseArgs } from "node:util";
 import { ROOT } from "./code-pointers.mjs";
 
 const { values } = parseArgs({ options: { note: { type: "string" }, title: { type: "string" }, all: { type: "boolean" } } });
-// --all: build every page this script has built before again, each from its own note and
-// with the title it already has. For after a change to how pages are drawn.
+// --all: build every page this script has built before again (design and research), each from
+// its own note and with the title it already has. For after a change to how pages are drawn.
 if (values.all) {
-  const DESIGN = join(ROOT, "docs", "design");
+  // The design notes, and the research notes that have a page (the checked research a
+  // decision page links to).
+  const pages = ["design", "research"].flatMap((folder) =>
+    readdirSync(join(ROOT, "docs", folder)).filter((f) => f.endsWith(".html")).sort().map((f) => join("docs", folder, f)),
+  );
   let failed = 0;
-  for (const file of readdirSync(DESIGN).filter((f) => f.endsWith(".html")).sort()) {
-    const page = readFileSync(join(DESIGN, file), "utf8");
+  for (const file of pages) {
+    const page = readFileSync(join(ROOT, file), "utf8");
     if (!page.includes("Built by scripts/build-design-note.mjs")) continue;
-    const note = join("docs", "design", file.replace(/\.html$/, ".md"));
+    const note = file.replace(/\.html$/, ".md");
     const title = page.match(/<title>([^<]*)<\/title>/)?.[1];
     if (!existsSync(join(ROOT, note)) || !title) {
       console.error(`  ${file}: ${title ? "its note is gone" : "it has no title"}; not built`);
@@ -159,7 +164,7 @@ main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
 h1 { font-size: 1.6rem; line-height: 1.25; }
 h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
 h3 { font-size: 1.05rem; margin-top: 1.8rem; }
-a { color: var(--link); }
+a { color: var(--link); overflow-wrap: anywhere; }
 code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
 .callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
 .callout-title { font-weight: 700; margin-bottom: 0; }

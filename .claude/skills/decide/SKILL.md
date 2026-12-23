@@ -208,7 +208,9 @@ rebuilds on a fresh clone and the expensive half runs once.
 
 **A page written as a note.** When the options page is mostly words and process drawings, write
 it as one Markdown note in `docs/design/` and build the page beside it with
-`node scripts/build-design-note.mjs --note docs/design/<name>.md --title "<tab title>"`. The
+`node scripts/build-design-note.mjs --note docs/design/<name>.md --title "<tab title>"`. A
+research note the page links to gets its own page the same way (`--note docs/research/<name>.md`),
+so the link works on the site, and it is held to the same checks. The
 note's Mermaid drawings are drawn into the page at build time, so the note and the page cannot
 disagree. In those drawings a moving line is a step that happens, a thick line is the reader's
 marks, and a dotted line is a step that does not happen. A drawing with no lines lays its boxes

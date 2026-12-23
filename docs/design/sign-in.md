@@ -448,7 +448,7 @@ What does stop it:
 |---|---|---|---|---|
 | **A. An invite code, checked first** (recommended for the tester stage) | An invite code for testers, checked before a sign-in is started, without touching the database. The server half is built and switched off (step 18); it comes on only when you set the codes on the site | Someone without a code cannot start a sign-in at all, so cannot use up the 60 | The app half of step 18 is still to build; a tester types a code once. Someone without a code can still send asks that are turned away, see below | Only holds while sign-in is for invited people. Opening sign-in to everyone reopens this question |
 | **B. Pay for the bigger database plan** | Cloudflare's paid plan (about 5 dollars a month) allows far more writes, so the 60 can become thousands | The shared limit stops being something one person can reach by trickling | A monthly bill; a flood can still cost money | A paid plan to keep; the limit number becomes a setting to choose |
-| **C. Have the app prove it is the real app** | Apple can vouch that a request comes from our real app on a real device | Scripts cannot start sign-ins at all | Not looked into yet: I have not read Apple's pages on it, and it does nothing for a later website sign-in | Research first, then a build of unknown size |
+| **C. Have the app prove it is the real app** | Apple can vouch that a request comes from our real app on a real device | A script with no real device cannot use the proven door. It does not shut scripts out: readers who cannot show the proof still need a door (read 2026-12-23, see ⑰) | The largest build of the four, and it does nothing for a Mac below macOS 27 or a later website sign-in | A second door kept for ever, and a stored key for each install before anyone signs in |
 | **D. Live with it** | Leave the shared 60 as the only guard | Nothing to do | Anyone who wants to can keep new readers from signing in | Fine for your own iPad; not for a release |
 
 Recommended: A now, since step 18 builds the invite code anyway and only the place of the check changes; decide between B and C before sign-in opens to everyone.
@@ -462,7 +462,16 @@ Yours, before sign-in is switched on, since you chose invite codes (⑮, 2026-11
 
 ### ⑰ What stops one person keeping everyone out once sign-in opens to everyone? · **open**
 
-Not urgent: it only matters on the day sign-in stops being for invited testers. The invite code (⑮) is what stops it today, and it goes away that day. The two ways left are under ⑮: pay for the bigger database plan (B), or have the app prove it is the real app (C), which has not been looked into yet. The agent reads Apple's pages on C first, so the choice is between two known things. Nothing is owed from you until then.
+Not urgent: it only matters on the day sign-in stops being for invited testers. The invite code (⑮) is what stops it today, and it goes away that day.
+
+**Read on 2026-12-23, and now yours to pick** (waiting-list row D31): [the options page](sign-in-limit.md), from [the checked research](../research/sign-in-limit-consolidated.md). Two researchers working apart, then a checker who opened the sources again.
+
+- **A third way turned up that needs neither B nor C:** the server writes nothing until Apple's signed answer has been checked. Both researchers found it on their own. Our code allows it (a sign-in's start writes only the ten-minute count and the one-time word), and the apps do not change. It is the recommended pick, on the free plan, with B kept as a switch.
+- **C cannot be the only door.** Apple's 2026 talk says its app check works on a Mac only from macOS 27, and our Mac app supports macOS 14. Apple's own reference page still says no on any Mac. A website has no app to check. Nobody here tried it on a Mac.
+- **No pick removes the limit of 100,000 code runs a day on the free plan.** A flood that size stops everything our server does until midnight UTC, today as well. Only B does, and it can be switched on the day it is needed.
+- **Not checked:** whether Cloudflare's free limit rule is switched on (your step, the deploy steps, step 5; our records do not say it was added), and whether a request it blocks stays off the day's count.
+
+Nothing is built until you pick. The build that follows has its own backlog row.
 
 ### ⑱ Can a tester make the app forget their invite code? · **fixed**
 
