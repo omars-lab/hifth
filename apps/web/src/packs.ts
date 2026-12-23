@@ -47,6 +47,7 @@
  * caller gets `null` or a status saying so, and the reader gets told in words.
  */
 
+import { SOURCE_COMMIT } from "./provenance.js";
 import { requestPersistentStorage } from "./storage.js";
 
 /** Where pinned bytes live. Never given an expiration plugin — see the header. */
@@ -94,6 +95,11 @@ export interface PackRecord {
   readonly pinnedAt: number;
   /** Ayahs of this juz this build has no paper for. Usually 0. */
   readonly absentAyahs: number;
+  /**
+   * The version of the app (its commit) whose data files this pack holds. Absent on a pack kept
+   * before 2026-12-22. `refreshPacks` reads it.
+   */
+  readonly build?: string;
 }
 
 /**
@@ -239,6 +245,7 @@ export async function pinPack(
       bytes,
       pinnedAt: Date.now(),
       absentAyahs,
+      build: SOURCE_COMMIT,
     };
     db = await openDb();
     const tx = db.transaction([PACKS], "readwrite");
@@ -391,5 +398,71 @@ export async function packedResponse(url: string): Promise<Response | undefined>
     return await cache.match(url);
   } catch {
     return undefined;
+  }
+}
+
+/**
+ * Bring each kept juz's data files up to date, once per version of the app.
+ *
+ * A kept file answers before the network (`packedResponse`), so nothing a reader does would
+ * ever replace it: a correction made after a juz was kept never reached that juz, and since
+ * every pack holds the page index, one kept juz held the whole print's index at the day it
+ * was kept (run 2026-12-22, e2e/returning-reader.spec.ts). Refreshing a file when it is read
+ * would not do: a kept juz is for the pages the reader has not opened yet.
+ *
+ * Data files change only with an upload, and each upload is a new version of the app. So a
+ * pack records the version it was last brought up to, and is asked about again only when the
+ * app running is a different one: about 66 asks per juz per version, each answered "not
+ * changed" for a file that has not. The pages of the print never change and are not asked for.
+ *
+ * It must never make a kept juz worse, since that is what the reader has on the plane:
+ *  - only a 200 that parses as JSON replaces a kept file. A sign-in page sent in place of the
+ *    file, a server error or no network leave it as it was, and the pack is asked about again
+ *    at the next launch;
+ *  - a file the site no longer has (404) keeps its kept copy, and counts as settled;
+ *  - a file a sweep took is not put back here (that is the "keep it again" offer), and a pack
+ *    removed meanwhile stays removed.
+ *
+ * Asked with the pin's own header, so the worker's data route stands aside and the site
+ * itself answers. The page index is the exception: it comes with the worker, so a reader
+ * with the worker gets the index of the version the worker is.
+ */
+export async function refreshPacks(build: string = SOURCE_COMMIT): Promise<void> {
+  if (!packsSupported()) return;
+  for (const record of await listPacks()) {
+    if (record.build === build) continue;
+    let db: IDBDatabase | null = null;
+    try {
+      const cache = await caches.open(PACK_CACHE);
+      const queue = record.urls.filter((url) => !url.includes("/assets/pages/"));
+      let settled = true;
+      const worker = async (): Promise<void> => {
+        for (let url = queue.shift(); url !== undefined; url = queue.shift()) {
+          try {
+            const res = await fetch(url, { headers: { [PIN_HEADER]: "1" }, cache: "no-cache" });
+            if (res.status === 404) continue;
+            if (!res.ok) throw new Error(String(res.status));
+            await res.clone().json();
+            if (await cache.match(url)) await cache.put(url, res);
+          } catch {
+            settled = false;
+          }
+        }
+      };
+      await Promise.all(Array.from({ length: CONCURRENCY }, worker));
+      if (!settled) continue;
+      db = await openDb();
+      const tx = db.transaction([PACKS], "readwrite");
+      const store = tx.objectStore(PACKS);
+      const now = store.get(record.id);
+      now.onsuccess = () => {
+        if (now.result) store.put({ ...(now.result as PackRecord), build });
+      };
+      await done(tx);
+    } catch {
+      // The register or the cache could not be reached: the next launch asks again.
+    } finally {
+      db?.close();
+    }
   }
 }

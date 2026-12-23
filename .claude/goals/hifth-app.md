@@ -22,10 +22,10 @@ go live with that upload (see `app-store-launch.md`, "Blockers, Open", item 5).
 Yes, and it is nearly done. hifth.app is live from this laptop's uploads, the email form keeps
 addresses (1 on the list, 0 still to confirm), and the daily clean-up has run every morning
 through 2026-12-21. Four of the five "done looks like" lines hold on the live site. The fifth,
-a sign-up that leaves again, waits on the owner's three test sign-ups. Two rows are free for
-Claude since 2026-12-22, both found while checking that day's upload: old files served for
-some hours after an upload, and whether a kept juz ever gets a corrected data file (items 14
-and 15 under "What comes next").
+a sign-up that leaves again, waits on the owner's three test sign-ups. One row is free for
+Claude since 2026-12-22, found while checking that day's upload: old files served for
+some hours after an upload (item 14 under "What comes next"). The other, a kept juz that
+never got a corrected data file, was run and fixed in the code that day (item 15).
 
 ### Where the work stands, for the next session (2026-12-21)
 
@@ -232,11 +232,13 @@ and 15 under "What comes next").
    files and switches the panel on. Steps and owners: `docs/design/own-root-table.md`.
 
 13. **Upload hifth.app again** (the owner's yes, waiting-list row T11): it carries the fix
-   for data files a returning reader's browser kept (`data-files-told-never-change`).
+   for data files a returning reader's browser kept (`data-files-told-never-change`) and
+   the one that brings a kept juz up to date (`pinned-juz-keeps-old-data-files`).
 14. **Old files for some hours after an upload** (`site-cache-holds-files-after-upload`,
    ours): read the site's cache settings, then ask the owner which of two fixes.
-15. **A kept juz and corrected data** (`pinned-juz-keeps-old-data-files`, ours): run it
-   before deciding anything.
+15. ~~**A kept juz and corrected data** (`pinned-juz-keeps-old-data-files`)~~ Run and fixed
+   in the code 2026-12-22: a kept juz is brought up to date once per version of the app.
+   Readers get it with the upload in item 13.
 
 ### Later (blocked on something else first)
 
@@ -297,7 +299,7 @@ state, and count the five "done" lines above that hold on the live site.
 
 | Measure | 2026-12-21 | 2026-12-12 | 2026-12-03 | 2026-12-02 | 2026-11-30 | 2026-11-28 |
 |---|---|---|---|---|---|---|
-| Front-page rows fixed | 2026-12-22: by the front-page tag alone, 36 rows: 20 closed, 16 not closed (three found while checking that day's upload: the data files called unchanging, fixed in the code; old files for some hours after an upload; a kept juz and corrected data). 2026-12-21: 33 rows: 18 fixed or done, 1 answered, 14 not closed (the 2026-12-12 count also took untagged rows of the front-page feature) | 29 fixed or done, 2 answered (42 rows tagged, the root table's rows joined) | 16, and 1 answered (34 rows tagged; the card's row closed after its live carry) | 14 | 14 (the counting script fixed; the first-upload row stays open until the list takes a sign-up) | 13 |
+| Front-page rows fixed | 2026-12-22: by the front-page tag alone, 36 rows: 21 closed, 15 not closed (three found while checking that day's upload: the data files called unchanging, fixed in the code; a kept juz and corrected data, run and fixed in the code; old files for some hours after an upload, still open). 2026-12-21: 33 rows: 18 fixed or done, 1 answered, 14 not closed (the 2026-12-12 count also took untagged rows of the front-page feature) | 29 fixed or done, 2 answered (42 rows tagged, the root table's rows joined) | 16, and 1 answered (34 rows tagged; the card's row closed after its live carry) | 14 | 14 (the counting script fixed; the first-upload row stays open until the list takes a sign-up) | 13 |
 | Open, ours | 5 (the root table and the panel coming back, publishing from this laptop, the confirm email out of spam, the cut verify box: each waits on an owner step) | 3, each now waiting on an owner step (root review sheet, public source repo, test sign-ups) | 4 | 4 | 5 | 6 (one waits on nothing but the site being live) |
 | Open, the owner's | 3 rows (the 88-word check, may the validator compare totals, the Android look); the test sign-ups and Google Postmaster Tools are the owner's steps inside a row of ours | 1 (may the validator compare root totals; waits on the licence reader) | 4 (the first upload's last look, the list going live, the mail records, the clean-up job) | 6 (two are choices: the database way and the mail sender) | 5 | 5 |
 | Later, blocked | 6 (4 ours: the tapped-link file, the launch email, the store wording, retiring the old address; 2 the owner's: the domain's transfer lock, paid features) | 7 (5 ours; 2 the owner's: the domain's transfer lock, paid features) | 9 (6 ours; 3 the owner's: the domain's transfer lock, the door's restart, paid features) | 9 | 9 | 9 |

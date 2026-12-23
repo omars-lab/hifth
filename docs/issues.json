@@ -851,7 +851,7 @@
       "useCase": "refuse-a-bundle-that-would-not-load-on-a-phone",
       "feature": "performance",
       "next": "Before the next feature that adds code: take the next trim on the speed guide's list, or run the start-up timing again and raise the limit only if it shows room.",
-      "note": "Measured 2026-12-22: the first download is 158.4 KB against its 161 KB limit (2.6 KB of room, the tighter of the two), and the whole app is 219.6 KB against 225 (5.4 KB of room). Nothing fails today. The last 1.1 KB went on several small fixes, and the size check stopped a push only when they added up; the new size was accepted in the baseline file that day. Names no goal: no feature on any of the three goals is waiting on it today, so it waits until one is."
+      "note": "Measured 2026-12-22, after the kept-juz fix took another 0.5 KB: the first download is 159.0 KB against its 161 KB limit (2.0 KB of room, the tighter of the two), and the whole app is 220.1 KB against 225 (4.9 KB of room). Nothing fails today. The last 1.1 KB went on several small fixes, and the size check stopped a push only when they added up; the new size was accepted in the baseline file that day. Names no goal: no feature on any of the three goals is waiting on it today, so it waits until one is."
     },
     {
       "id": "both-locales-at-first-paint",
@@ -9439,14 +9439,15 @@
         "file": "docs/design/hifth-app-site.md",
         "item": "㉖"
       },
-      "status": "open",
-      "severity": "question",
+      "status": "fixed",
+      "severity": "defect",
       "owner": "agent",
       "site": true,
       "feature": "offline-pwa",
       "useCase": "revise-with-no-network",
-      "next": "Run it: keep a juz, change one of its data files on a stand-in site, open the app online. If the old file is used, try a rough build in which a kept juz refreshes its data files quietly when online, before deciding.",
-      "note": "Read in the code 2026-12-22, not run. A juz kept for offline use is answered from the kept copy before the network is asked, online or not, and nothing found refreshes a kept data file afterwards (the look-alike links, marks, words and letter lines for that juz); the one re-keep step restores a juz the device lost. So a correction made after a reader kept a juz may never reach that juz. Since 2026-12-22 the keeping itself asks the site first, so a juz is at least kept with that day's files, not with an old copy from the browser (data-files-told-never-change). The pages of the print never change, so only the data files matter."
+      "next": "",
+      "note": "Read in the code 2026-12-22, not run. A juz kept for offline use is answered from the kept copy before the network is asked, online or not, and nothing found refreshes a kept data file afterwards (the look-alike links, marks, words and letter lines for that juz); the one re-keep step restores a juz the device lost. So a correction made after a reader kept a juz may never reach that juz. Since 2026-12-22 the keeping itself asks the site first, so a juz is at least kept with that day's files, not with an old copy from the browser (data-files-told-never-change). The pages of the print never change, so only the data files matter. RUN AND FIXED 2026-12-22 (pass 49). Run first: a kept juz went on holding the old data file after the site changed it, in Chromium and Firefox with no offline worker and in Chromium with it; and since every kept juz holds the page index, one kept juz held the whole print's index at the day it was kept. The fix: each kept juz records the version of the app it was last brought up to, and a juz from another version has its data files asked for again two seconds after the app draws, past the browser's copy and the worker's store (about 66 asks per juz per version; the pages of the print are not asked for). Only a real answer that reads as data replaces a kept file; no network, a server error or a page sent in place of the file leave it and are tried again at the next launch; a file the site no longer has keeps its kept copy. Two browser tests seen failing first; eleven unit tests, ten seen failing and one guard. Left as it is: a page already open keeps the old file until read again, and a reader with the offline worker gets the page index that came with the worker. Not checked on a real phone or in a real Safari. Readers get it with the next upload of hifth.app.",
+      "closedBy": "apps/web/e2e/returning-reader.spec.ts"
     },
     {
       "id": "pitch-note-close-glide-test-flaky",
@@ -9460,6 +9461,22 @@
       "pitch": true,
       "next": "Run the one test twenty times alone, and again while another browser is busy. Then either the glide really jumps under load (fix the app) or the test's limit is too tight for a busy laptop (measure the glide's longest frame against time, not against a share of the distance).",
       "note": "In the full check of 2026-12-22 the pitch test \"an iPad held upright, closing the note glides the page back down rather than jumping\" failed once and passed on its second try. The page fell 82 px in all, and one frame moved 58.5 px where the test allows 40% of the fall (32.8 px). A look script was driving another browser against the live site at the same time. Not run again alone yet."
+    },
+    {
+      "id": "written-notes-have-no-hub-page",
+      "source": {
+        "file": "docs/design/feature-design-pages.md",
+        "item": "⑪"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "useCase": "send-someone-what-i-am-looking-at",
+      "feature": "share-links",
+      "next": "Have the design site draw every note under the design folder as a page when it is published, as the local copy of the site already does, and have the waiting list point at site addresses. Then no note needs a page built by hand.",
+      "note": "The owner asked on 2026-12-22 why the drafts opened in a code editor and were not on the design site. A Markdown note is on the site only once someone builds its page; 57 of the 100 notes under the design folder had none (counted from the files that day; 54 after the three below), and the waiting list pointed at the notes themselves. Done that day: pages for the three drafts the owner is asked to act on (the permission emails, the privacy wording once a reader can sign in, the store listing), and the waiting list's rows point at them. Names no goal: the notes the owner must act on are covered, and the rest is tidying.",
+      "blockedBy": null,
+      "closedBy": null
     }
   ]
 }

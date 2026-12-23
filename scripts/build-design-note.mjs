@@ -131,6 +131,7 @@ details.callout > summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
 .callout.important, .callout.warning { background: var(--hafiz); border-left-color: var(--marks); }
 img { max-width: 100%; height: auto; }
 pre { overflow-x: auto; max-width: 100%; }
+code.language-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .table-wrap { overflow-x: auto; margin: 1rem 0; }
 table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
 th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }

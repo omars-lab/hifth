@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The permission emails for the App Store</title>
+<meta name="description" content="What do we ask the two rights holders, so Hifth can go on the App Store?">
+<!-- Built by scripts/build-design-note.mjs from design/store-permission-emails.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; --hafiz: #fff3c4; --flow: #4b5563; --marks: #b4690e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.8rem; }
+a { color: var(--link); }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.callout + .callout, p + .callout, table + .callout { margin-top: 14px; }
+details.callout > summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
+.callout.important, .callout.warning { background: var(--hafiz); border-left-color: var(--marks); }
+img { max-width: 100%; height: auto; }
+pre { overflow-x: auto; max-width: 100%; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+thead:not(:has(th:not(:empty))) { display: none; }
+table:has(thead th:nth-child(5)) { min-width: 35rem; }
+table:has(thead th:nth-child(6)) { min-width: 42rem; }
+table:has(thead th:nth-child(7)) { min-width: 49rem; }
+tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 560px !important; height: auto; }
+.diagram svg .flowchart-link.edge-pattern-solid { stroke: var(--flow) !important; stroke-dasharray: 8 5 !important; animation: note-flow 0.9s linear infinite; }
+.diagram svg .flowchart-link.edge-thickness-thick { stroke: var(--marks) !important; stroke-width: 3.5px !important; }
+.diagram svg .flowchart-link.edge-pattern-dotted { stroke-dasharray: 2 6 !important; stroke-linecap: round; animation: none; }
+@keyframes note-flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .diagram svg .flowchart-link { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>What do we ask the two rights holders, so Hifth can go on the App Store?</h1>
+<p><em>Drafted 2026-11-15 for the owner to send; nothing here has been sent. It is step ③ and ④ of the
+launch page, and draws on the licence brief
+and the source register. Written by someone who is not a lawyer.</em></p>
+<p><em>Updated 2026-12-22: the store release no longer waits on these emails. Since the owner&#39;s choice of 2026-12-21 it goes out without the &quot;same root&quot; panel and the tajweed colours, and the store build carries neither source&#39;s data. A yes is what would let that data into a store build later.</em></p>
+<h2>The short version</h2>
+<ul>
+<li><strong>What:</strong> four emails. The first two go to the rights holders whose licence clashes with Apple&#39;s store terms; the other two ask a question and hold nothing up.</li>
+<li><strong>What you do:</strong> read each draft, fill in the parts in [square brackets], and send it from your
+own address. About ten minutes each.</li>
+<li><strong>What happens next:</strong> a written yes goes into the repository beside its source, and that
+source&#39;s data may then go into a store build. If one says no, or there is no answer by the date
+you set, that source&#39;s feature stays out of the store build, as it is today.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Email</th>
+<th>To</th>
+<th>What we ask for</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Kais Dukes, author of the Quranic Arabic Corpus</td>
+<td>An added permission under the GPL to ship data built from the corpus in a store app</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Collin Fair, author of quran-tajweed</td>
+<td>Permission to ship the tajweed colour data in a store app despite Apple&#39;s copy protection</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Quran.com, run by Quran Foundation</td>
+<td>Written consent to play its recitation files verse by verse in the store app, or which route they would rather we take (added 2026-11-17, launch item ⑥)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>The authors of MASAQ, the open grammar our own root table is built with</td>
+<td>Which licence covers the version 5 file we hold (added 2026-12-21)</td>
+</tr>
+</tbody></table></div>
+<p>Email 3 does not hold up the upload: the store build leaves the recitation out until it is
+answered. It only decides whether store readers can listen along later.</p>
+<h2>Where to send each one</h2>
+<p>The source register names each author, but not an email address. These are the places to find
+one. Check them before sending; I did not look up anyone&#39;s personal address.</p>
+<ul>
+<li><strong>Kais Dukes:</strong> the contact or feedback link on corpus.quran.com. The corpus came from the
+University of Leeds, but the licence names him as the copyright holder, so it is his permission
+that counts.</li>
+<li><strong>Collin Fair:</strong> the contact on his GitHub profile (github.com/cpfair), or an issue on the
+quran-tajweed repository if no address is listed. An issue is public, so email is better if
+there is one.</li>
+<li><strong>Quran.com:</strong> the contact address in Quran.com&#39;s terms of use, or the developer contact on
+Quran Foundation&#39;s API site. Their terms ask for written consent, so a reply by email is what
+we need.</li>
+</ul>
+<h2>Email 1: the Quranic Arabic Corpus</h2>
+<p><strong>Subject:</strong> Permission to use the Quranic Arabic Corpus in a free Qur&#39;an revision app on Apple&#39;s App Store</p>
+<blockquote>
+<p>Assalamu alaykum Dr Dukes,</p>
+<p>My name is [your name]. I build Hifth, an app that helps people who have memorised the Qur&#39;an
+revise it. It shows the pages of the Madinah mus&#39;haf and points out verses that are easy to
+confuse with each other. One of its features shows which words on a page share a root, and that
+feature is built from your Quranic Arabic Corpus (morphology version 0.4).</p>
+<p><strong>How we use it today.</strong> We keep your file exactly as it came, never edited. When we build the
+app, we read the root and lemma tags from it and save a small table of which words share a
+root. The app carries that table, not your file, and shows no Qur&#39;an text from it. Every page
+that uses it credits the corpus, links to corpus.quran.com, and repeats your licence notice. Our
+own code is public under the GPL, version 3 or later.</p>
+<p><strong>What we would like to do.</strong> Offer the app on Apple&#39;s App Store for iPad, iPhone and Mac.
+[It is free / It is free, with optional paid extras later. Choose one before sending.]</p>
+<p><strong>Why we are asking.</strong> Apple&#39;s store terms add conditions the GPL does not allow a distributor to
+add, such as limits on how many devices a copy may run on, and copy protection. Other GPL
+projects on the store solve this by having the copyright holder grant an added permission, which
+section 7 of the GPL allows. Only you can grant it for the corpus.</p>
+<p><strong>What we are asking for.</strong> Your written permission to distribute data derived from the
+Quranic Arabic Corpus inside Hifth through Apple&#39;s App Store, under Apple&#39;s standard terms. A
+reply to this email saying so is enough. If you would prefer narrower wording, for example only
+for Hifth, only for the root table, or only while the app stays free, that would still help us.</p>
+<p><strong>What stays the same either way.</strong> The credit, the link to corpus.quran.com, and your licence
+notice stay on every page that uses the data, and on a citations page listing every source the
+app uses. The data stays unchanged, and our code stays public.</p>
+<p>If the answer is no, we will leave the root feature out of the store version, and nothing
+changes on our website.</p>
+<p>JazakAllahu khayran for the corpus. It has been a pleasure to build on.</p>
+<p>[your name]
+[a web address for Hifth, for example <a href="https://hifth.app%5D">https://hifth.app]</a></p>
+</blockquote>
+<h2>Email 2: quran-tajweed</h2>
+<p><strong>Subject:</strong> Permission to use quran-tajweed in a Qur&#39;an revision app on Apple&#39;s App Store</p>
+<blockquote>
+<p>Assalamu alaykum Collin,</p>
+<p>My name is [your name]. I build Hifth, an app that helps people who have memorised the Qur&#39;an
+revise it on the pages of the Madinah mus&#39;haf. It colours the tajweed rules on each page, and
+those colours come from your quran-tajweed data.</p>
+<p><strong>How we use it today.</strong> We keep your files unchanged in our repository, at a fixed commit, and
+build the colour layer from them. Every page that shows the colours credits quran-tajweed, links
+to your repository, and says the data is under CC BY 4.0. Our own code is public.</p>
+<p><strong>What we would like to do.</strong> Offer the app on Apple&#39;s App Store for iPad, iPhone and Mac.
+[It is free / It is free, with optional paid extras later. Choose one before sending.]</p>
+<p><strong>Why we are asking.</strong> CC BY 4.0 says the material may not be shipped with technical measures
+that stop people doing what the licence allows. Apple wraps every store app in its own copy
+protection, which may count as such a measure. We would rather ask than guess.</p>
+<p><strong>What we are asking for.</strong> Your written permission to ship the quran-tajweed data inside Hifth
+through Apple&#39;s App Store, even though Apple&#39;s copy protection applies to the app. A reply to
+this email saying so is enough. Your data stays freely available from your repository, and
+anyone can still get it there under CC BY 4.0.</p>
+<p><strong>What stays the same either way.</strong> The credit, the link and the licence name stay on every
+page that uses the colours, and on a citations page listing every source.</p>
+<p>If the answer is no, we will leave the colours out of the store version, and the website keeps
+them as today.</p>
+<p>Thank you for making the data open. It has saved a great deal of work.</p>
+<p>[your name]
+[a web address for Hifth, for example <a href="https://hifth.app%5D">https://hifth.app]</a></p>
+</blockquote>
+<h2>Email 3: the recitation from Quran.com</h2>
+<p><strong>Subject:</strong> Permission to play Quran.com&#39;s verse-by-verse recitation in a free Qur&#39;an revision app</p>
+<blockquote>
+<p>Assalamu alaykum,</p>
+<p>My name is [your name]. I build Hifth, an app that helps people who have memorised the Qur&#39;an
+revise it on the pages of the Madinah mus&#39;haf. On our website, a reader can play a verse, or
+play from one verse to another, and the sound is Minshawi&#39;s murattal recitation, fetched verse
+by verse from verses.quran.com. Each verse is fetched when the reader plays it, or a moment
+before so there is no pause. We keep no copy on our side, and every page that plays it credits
+Quran.com and links to it.</p>
+<p><strong>What we would like to do.</strong> Offer the app on Apple&#39;s App Store for iPad, iPhone and Mac,
+with the same recitation. [It is free / It is free, with optional paid extras later. Choose
+one before sending.]</p>
+<p><strong>Why we are asking.</strong> Your terms allow personal, non-commercial use, and ask for written
+consent for other public display. A store app is public, so we have left the recitation out of
+the store version until we hear from you.</p>
+<p><strong>What we are asking for.</strong> One of these, whichever you prefer:</p>
+<ol>
+<li>Your written consent to play the recitation from verses.quran.com inside Hifth, as the
+website does today, with the credit and link kept; or</li>
+<li>Your advice on the route you would rather we take, for example registering for Quran
+Foundation&#39;s developer access and fetching the audio through it. We are happy to do that,
+and to use the credit wording your developer terms give.</li>
+</ol>
+<p>We also understand the recordings themselves may belong to others. If you know who we should
+ask about Minshawi&#39;s recording, that would help us too.</p>
+<p>If the answer is no, the store version stays without recitation, and we will look again at our
+website.</p>
+<p>JazakAllahu khayran for Quran.com. It has been a great help to us and to many others.</p>
+<p>[your name]
+[a web address for Hifth, for example <a href="https://hifth.app%5D">https://hifth.app]</a></p>
+</blockquote>
+<h2>Email 4: MASAQ</h2>
+<p><em>Added 2026-12-21. It holds up nothing in the first store release: the &quot;same root&quot; panel is off in every build. It matters before the panel comes back, because our own root table uses MASAQ to split each word into its pieces. What was found, with links: <a href="../research/2026-12-21-roots-tajweed-sources-consolidated.html">the research</a>.</em></p>
+<p><strong>Where to send it:</strong> the corresponding author named on the data set&#39;s page and in its paper. I did not look up anyone&#39;s personal address.</p>
+<blockquote>
+<p>Subject: Which licence covers MASAQ version 5?</p>
+<p>Assalamu alaykum,</p>
+<p>Thank you for MASAQ. I am building Hifth, a free app that helps people who have memorised the Qur&#39;an revise it. I use MASAQ&#39;s division of each word into its parts, with credit to you, to help build a table of word roots. The roots themselves come from another open source and from a human reviewer.</p>
+<p>I downloaded version 5 from Mendeley Data in [month, year], where it is labelled CC BY 4.0. I have since seen that version 6 is labelled CC BY-NC 3.0, and that your papers describe the release as CC BY 3.0. I want to follow your wishes exactly, so may I ask:</p>
+<ol>
+<li>Which licence do you intend for the version 5 file?</li>
+<li>May the app, which is [free and carries no advertising], use it and be offered on Apple&#39;s App Store and on the web, with the credit you ask for?</li>
+<li>Was any part of MASAQ taken from, or checked against, the Quranic Arabic Corpus? I ask because that corpus has terms of its own that I must also respect.</li>
+<li>How would you like to be credited?</li>
+</ol>
+<p>If the answer to 2 is no, I will stop using MASAQ and tell you so.</p>
+<p>Jazakum Allahu khayran,
+[your name]</p>
+</blockquote>
+<p><strong>What each answer changes:</strong> a yes is saved beside the source and the table goes on as it is. A no means the split of each word must come from somewhere else before the panel returns, which is a real piece of work. An answer to 3 that names the corpus goes to whoever reads the licences for us.</p>
+<h2>Before you send: three things to choose</h2>
+<ol>
+<li><strong>Free, or free with paid extras later?</strong> Pick one line in each email. Asking for the wider
+one now saves a second email later, but it may make a yes less likely.</li>
+<li><strong>Your name and a web address.</strong> hifth.app is live since December 2026, so use it.</li>
+<li><strong>The date we stop waiting.</strong> I suggest four weeks after you send. After that we follow the
+fallback below.</li>
+</ol>
+<h2>What do we do with each reply?</h2>
+<figure class="diagram"><svg id="note-diagram-0" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 480px;" viewBox="4 4 480 692" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#note-diagram-0{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#note-diagram-0 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#note-diagram-0 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#note-diagram-0 .error-icon{fill:#552222;}#note-diagram-0 .error-text{fill:#552222;stroke:#552222;}#note-diagram-0 .edge-thickness-normal{stroke-width:1px;}#note-diagram-0 .edge-thickness-thick{stroke-width:3.5px;}#note-diagram-0 .edge-pattern-solid{stroke-dasharray:0;}#note-diagram-0 .edge-thickness-invisible{stroke-width:0;fill:none;}#note-diagram-0 .edge-pattern-dashed{stroke-dasharray:3;}#note-diagram-0 .edge-pattern-dotted{stroke-dasharray:2;}#note-diagram-0 .marker{fill:#666;stroke:#666;}#note-diagram-0 .marker.cross{stroke:#666;}#note-diagram-0 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#note-diagram-0 p{margin:0;}#note-diagram-0 .label{font-family:ui-sans-serif,system-ui,sans-serif;color:#000000;}#note-diagram-0 .cluster-label text{fill:#333;}#note-diagram-0 .cluster-label span{color:#333;}#note-diagram-0 .cluster-label span p{background-color:transparent;}#note-diagram-0 .label text,#note-diagram-0 span{fill:#000000;color:#000000;}#note-diagram-0 .node rect,#note-diagram-0 .node circle,#note-diagram-0 .node ellipse,#note-diagram-0 .node polygon,#note-diagram-0 .node path{fill:#eee;stroke:#999;stroke-width:1px;}#note-diagram-0 .rough-node .label text,#note-diagram-0 .node .label text,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-anchor:middle;}#note-diagram-0 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#note-diagram-0 .rough-node .label,#note-diagram-0 .node .label,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-align:center;}#note-diagram-0 .node.clickable{cursor:pointer;}#note-diagram-0 .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}#note-diagram-0 .arrowheadPath{fill:#333333;}#note-diagram-0 .edgePaths .path{stroke:#666;stroke-width:1px;}#note-diagram-0 .flowchart-link{stroke:#666;fill:none;}#note-diagram-0 .edgeLabel{background-color:white;text-align:center;}#note-diagram-0 .edgeLabel p{background-color:white;}#note-diagram-0 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#note-diagram-0 .cluster rect{fill:hsl(0, 0%, 98.9%);stroke:#707070;stroke-width:1px;}#note-diagram-0 .cluster text{fill:#333;}#note-diagram-0 .cluster span{color:#333;}#note-diagram-0 .node .collapsed-indicator{fill:#707070;stroke:none;opacity:0.6;}#note-diagram-0 .node .collapsed-separator{stroke:#707070;stroke-width:0.7px;}#note-diagram-0 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#note-diagram-0 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#note-diagram-0 rect.text{fill:none;stroke-width:0;}#note-diagram-0 .icon-shape,#note-diagram-0 .image-shape{background-color:white;text-align:center;}#note-diagram-0 .icon-shape p,#note-diagram-0 .image-shape p{background-color:white;padding:2px;}#note-diagram-0 .icon-shape .label rect,#note-diagram-0 .image-shape .label rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.1em;}#note-diagram-0 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#note-diagram-0 .node .neo-node{stroke:#999;}#note-diagram-0 [data-look="neo"].node rect,#note-diagram-0 [data-look="neo"].cluster rect,#note-diagram-0 [data-look="neo"].node polygon{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].swimlane.cluster rect{filter:none;}#note-diagram-0 [data-look="neo"].node path{stroke:url(#note-diagram-0-gradient);stroke-width:1px;}#note-diagram-0 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#note-diagram-0 [data-look="neo"].node circle{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node circle .state-start{fill:#000000;}#note-diagram-0 [data-look="neo"].icon-shape .icon{fill:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}</style><g><marker id="note-diagram-0_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="note-diagram-0_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.2" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M244,60L244,96" id="note-diagram-0-L_send_wait_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_send_wait_0" data-points="W3sieCI6MjQ0LCJ5Ijo2MH0seyJ4IjoyNDQsInkiOjEwMH1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M205.3,313.3L205.3,352L205.3,364.9Q205.3,372 198.2,372L125.0,372Q118,372 118,379.0L118,464" id="note-diagram-0-L_wait_keep_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 228.6 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_wait_keep_0" data-points="W3sieCI6MjA1LjMzMzMzMzMzMzMzMzMxLCJ5IjozMTMuMzMzMjQwNTA5MDMzMn0seyJ4IjoyMDUuMzMzMzMzMzMzMzMzMzEsInkiOjM1Mn0seyJ4IjoyMDUuMzMzMzMzMzMzMzMzMzEsInkiOjM3Mn0seyJ4IjoxMTgsInkiOjM3Mn0seyJ4IjoxMTgsInkiOjQ2OH1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M118,564L118,612" id="note-diagram-0-L_keep_back_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 44 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_keep_back_0" data-points="W3sieCI6MTE4LCJ5Ijo1NjR9LHsieCI6MTE4LCJ5Ijo2MTZ9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M282.6,313.3L282.6,352L282.6,364.9Q282.6,372 289.7,372L362.9,372Q370,372 370,379.0L370,452" id="note-diagram-0-L_wait_out_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 216.6 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_wait_out_0" data-points="W3sieCI6MjgyLjY2NjY2NjY2NjY2NjcsInkiOjMxMy4zMzMyNDA1MDkwMzMyfSx7IngiOjI4Mi42NjY2NjY2NjY2NjY3LCJ5IjozNTJ9LHsieCI6MjgyLjY2NjY2NjY2NjY2NjcsInkiOjM3Mn0seyJ4IjozNzAsInkiOjM3Mn0seyJ4IjozNzAsInkiOjQ1Nn1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(117.9, 404)"><g class="label" data-id="L_wait_keep_0" transform="translate(-41.9, -12)"><foreignObject width="83.8" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>yes, written</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(369.5, 404)"><g class="label" data-id="L_wait_out_0" transform="translate(-52.0, -12)"><foreignObject width="104.0" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>no, or no reply</p></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default" id="note-diagram-0-flowchart-send-0" data-look="neo" transform="translate(244, 36)"><rect class="basic label-container" style="" x="-81.4" y="-24" width="162.8" height="48"></rect><g class="label" style="" transform="translate(-65.4, -12)"><rect></rect><foreignObject width="130.8" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>You send an email</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-wait-1" data-look="neo" transform="translate(244, 226)"><polygon points="126,0 252,-126 126,-252 0,-126" class="label-container" transform="translate(-125.5, 126)"></polygon><g class="label" style="" transform="translate(-90, -24)"><rect></rect><foreignObject width="180" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>A reply by the date you set?</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-keep-3" data-look="neo" transform="translate(118, 516)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Save the reply beside its source<br>in the source register</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-back-5" data-look="neo" transform="translate(118, 652)"><rect class="basic label-container" style="" x="-106" y="-36" width="212" height="72"></rect><g class="label" style="" transform="translate(-90, -24)"><rect></rect><foreignObject width="180" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>That source's data may go into a store build</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-out-7" data-look="neo" transform="translate(370, 516)"><rect class="basic label-container" style="" x="-106" y="-60" width="212" height="120"></rect><g class="label" style="" transform="translate(-90, -48)"><rect></rect><foreignObject width="180" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>That source's feature stays out of the store build,<br>as it is today</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="note-diagram-0-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="note-diagram-0-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="note-diagram-0-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<ul>
+<li><strong>A yes:</strong> save the reply&#39;s words, the date and who sent it in the source register, under that
+source. A summary is not enough; keep the words.</li>
+<li><strong>A no, or no reply by the date:</strong> that source&#39;s feature stays out of the store build, as it is
+since 2026-12-21: the &quot;same root&quot; panel for email 1, the tajweed colours for email 2. Another fallback is to fetch that
+data from hifth.app after install, so it is not inside the app Apple protects. Whether that is
+enough is its own question, and should be asked before it is built.</li>
+<li><strong>A question back:</strong> answer it plainly. If it needs a decision from you, it goes on your list.</li>
+</ul>
+<h2>What is this not asking?</h2>
+<ul>
+<li><strong>The page pictures.</strong> The King Fahd Complex&#39;s terms were read on 2026-11-17 (⑤ on the launch
+page, and the <a href="../research/2026-11-17-store-terms.html">terms research</a>). What follows from them
+is its own question, ㊺, and may need a fourth email.</li>
+<li><strong>Tanzil&#39;s text inside the corpus file.</strong> The app shows none of it, and we do not change the
+file.</li>
+<li><strong>The Study Quran&#39;s text.</strong> It is never in a store build.</li>
+</ul>
+
+</main>
+</body>
+</html>

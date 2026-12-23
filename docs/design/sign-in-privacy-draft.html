@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy wording once a reader can sign in (draft)</title>
+<meta name="description" content="What will the privacy page and the App Store privacy label say once a reader can sign in?">
+<!-- Built by scripts/build-design-note.mjs from design/sign-in-privacy-draft.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; --hafiz: #fff3c4; --flow: #4b5563; --marks: #b4690e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.8rem; }
+a { color: var(--link); }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.callout + .callout, p + .callout, table + .callout { margin-top: 14px; }
+details.callout > summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
+.callout.important, .callout.warning { background: var(--hafiz); border-left-color: var(--marks); }
+img { max-width: 100%; height: auto; }
+pre { overflow-x: auto; max-width: 100%; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+thead:not(:has(th:not(:empty))) { display: none; }
+table:has(thead th:nth-child(5)) { min-width: 35rem; }
+table:has(thead th:nth-child(6)) { min-width: 42rem; }
+table:has(thead th:nth-child(7)) { min-width: 49rem; }
+tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 560px !important; height: auto; }
+.diagram svg .flowchart-link.edge-pattern-solid { stroke: var(--flow) !important; stroke-dasharray: 8 5 !important; animation: note-flow 0.9s linear infinite; }
+.diagram svg .flowchart-link.edge-thickness-thick { stroke: var(--marks) !important; stroke-width: 3.5px !important; }
+.diagram svg .flowchart-link.edge-pattern-dotted { stroke-dasharray: 2 6 !important; stroke-linecap: round; animation: none; }
+@keyframes note-flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .diagram svg .flowchart-link { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>What will the privacy page and the App Store privacy label say once a reader can sign in?</h1>
+<p><em>Written 2026-11-18 for the owner to approve.
+This is step 19 of the sign-in plan (sign-in.md).
+It is a draft: the live privacy page, the store answers and the app&#39;s privacy file are all unchanged, and sign-in is still switched off.
+Every sentence below was checked against the sign-in server code as it stood on 2026-11-18, after steps 6 to 10, 12 and the server halves of steps 13 and 14.
+Step 15 was being built in the app the same day and is not yet read here.</em></p>
+<aside class="callout tip"><p class="callout-title">Short version</p>
+
+<p><strong>The privacy page.</strong> The &quot;Accounts&quot; section stops saying &quot;Hifth has no accounts yet&quot;.</p>
+<p>It says sign-in is optional, lists the few things an account stores, who can see them and how to delete them.</p>
+<p><strong>What an account stores today.</strong> A number Apple gives us for the reader, a random account number of our own, the date the account was made, for each signed-in device a scrambled copy of its sign-in key with a start and an end date, and Apple&#39;s cancel ticket, locked.</p>
+<p><strong>No email and no name.</strong> The app asks Apple for neither, and the server keeps neither, so the draft says so plainly.</p>
+<p><strong>Built since, so marked as built.</strong> The &quot;Delete my account&quot; button in the app (step 14), staying signed in after the app closes (step 15), the place that says what leaves the device (step 16) and the limit on tries (step 17) were all built on 2026-11-18 and tried with a stand-in app; none has been seen in the real app on an iPad yet.</p>
+<p><strong>Built since, and still switched off.</strong> The copy of the reader&#39;s marks (step 21) was built on 2026-11-19 and tried with a stand-in app. Its table on hifth.app&#39;s database is not set up yet, so it waits on your yes.</p>
+<p><strong>Step 13 landed while this was written.</strong> The server now keeps the cancel ticket and acts on Apple&#39;s notices, so those sentences are marked as built on the server.</p>
+<p><strong>The store label.</strong> &quot;Data Not Collected&quot; ends the day a store build can sign in.</p>
+<p>It becomes one data type, User ID, linked to the reader, for app functionality, not used for tracking.</p>
+<p>The copy of the marks adds a second type at step 21.</p>
+<p><strong>Seven questions are yours.</strong> They are at the end, the one that holds up the most first.</p>
+</aside>
+
+<h2>What do the words on this page mean?</h2>
+<ul>
+<li><strong>Hafiz:</strong> someone who has memorised the Qur&#39;an, or is memorising it.</li>
+<li><strong>Your marks:</strong> what the app keeps for one reader: mistakes, look-alike jumps, notes and bookmarks.</li>
+<li><strong>Apple&#39;s number for the reader:</strong> a long code Apple hands us at sign-in. It is the same every time that reader signs in to Hifth, and it is not their Apple ID or their email.</li>
+<li><strong>The sign-in key:</strong> a long random code the server hands the app after a sign-in. The app shows it on later requests to prove who it is.</li>
+<li><strong>A scrambled copy:</strong> a one-way fingerprint of a code. The code cannot be worked back out of it.</li>
+<li><strong>The cancel ticket:</strong> a long-lived code from Apple that lets our server ask Apple to cut the link between a reader&#39;s Apple account and Hifth.</li>
+<li><strong>The store label:</strong> the &quot;App Privacy&quot; box on the app&#39;s App Store page, filled in from answers we give Apple.</li>
+<li><strong>The app&#39;s privacy file:</strong> a small file inside the app that tells Apple the same things in a form its tools can read.</li>
+</ul>
+<h2>What does this change for a hafiz?</h2>
+<aside class="callout important"><p class="callout-title">For a hafiz</p>
+
+<p>Nothing while reading and revising: no account is needed, and the page says so first.</p>
+<p>A reader who does sign in can read, in a few lines, exactly what we hold about them and how to remove it.</p>
+<p>The one thing close to their worship, the copy of where their memory slips, is not stored by sign-in at all.</p>
+<p>It goes only with its own button (step 21), and the sentence above that button says plainly that it includes the mistakes they marked and that we could read the copy.</p>
+</aside>
+
+<h2>What does an account really store today?</h2>
+<p>This is what the code does, which is narrower than what the plan first imagined.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Thing</th>
+<th>Kept?</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Apple&#39;s number for the reader</td>
+<td>yes</td>
+<td>One per account. Accounts are found by it.</td>
+</tr>
+<tr>
+<td>Our own account number</td>
+<td>yes</td>
+<td>A random code, so nothing else we store repeats Apple&#39;s number.</td>
+</tr>
+<tr>
+<td>When the account was made</td>
+<td>yes</td>
+<td>A date and time.</td>
+</tr>
+<tr>
+<td>Email</td>
+<td><strong>no</strong></td>
+<td>The app asks Apple for no email. Apple&#39;s note may still carry one, and the server reads past it and keeps nothing.</td>
+</tr>
+<tr>
+<td>Name</td>
+<td><strong>no</strong></td>
+<td>The app asks Apple for no name.</td>
+</tr>
+<tr>
+<td>The sign-in key, per device</td>
+<td>scrambled copy only</td>
+<td>With when it started and when it ends. It ends after 60 days, and signing out ends it on that device only.</td>
+</tr>
+<tr>
+<td>The one-off value for a sign-in</td>
+<td>scrambled copy only</td>
+<td>Good once, for ten minutes, and not tied to any reader.</td>
+</tr>
+<tr>
+<td>How many sign-ins were started in each ten minutes</td>
+<td>yes, a number only</td>
+<td>One count for everyone together, to limit how many can be started (step 17). Nothing about who asked, and counts for past stretches are deleted.</td>
+</tr>
+<tr>
+<td>A tester&#39;s invite code</td>
+<td><strong>no</strong></td>
+<td>While sign-in is for invited testers (step 18), the code is checked when a sign-in starts and is not kept, tied to an account or logged. The server holds only scrambled copies of the codes it accepts. The app keeps the code the tester typed on that device only, in Apple&#39;s locked store, so it is typed once; it is not synced or backed up to another device. The tester can make the app forget it from the account section, and deleting the account forgets it too.</td>
+</tr>
+<tr>
+<td>Apple&#39;s cancel ticket</td>
+<td>yes, locked</td>
+<td>At most one per account, with which of our apps the reader signed in to and when it was kept. The lock&#39;s key is not in the database. Kept only if the app sends Apple&#39;s one-time code and the key file is set; sign-in works without it.</td>
+</tr>
+<tr>
+<td>A copy of the reader&#39;s marks</td>
+<td>only if they press its button</td>
+<td>Step 21, built 2026-11-19 and switched off. One copy per account, never more: the same file &quot;Save my marks&quot; writes (bookmarks, notes, marked mistakes, look-alike jumps, and the notes removed since), when it was last kept, and a count that goes up with each copy so one device cannot write over a newer one. Not locked. Deleted on its own from the account section, or with the account.</td>
+</tr>
+<tr>
+<td>Which device, which internet address</td>
+<td><strong>no</strong></td>
+<td>The sign-in code writes no log and keeps no device name or address.</td>
+</tr>
+<tr>
+<td>When the reader signed in</td>
+<td><strong>yes, as a side effect</strong></td>
+<td>Each device&#39;s sign-in row carries its start time and is tied to the account. Since 2026-11-18 a row that has run out is deleted the next time anyone signs in, so the database holds the start times of sign-ins still in use, not a history.</td>
+</tr>
+</tbody></table></div>
+<h2>What will the &quot;Accounts&quot; section say, in English?</h2>
+<p>This replaces the two lines under &quot;Accounts&quot; on the privacy page.
+A line that starts with a step in square brackets goes in when that step lands, and stays out until then.</p>
+<h3>Accounts</h3>
+<p>Signing in is optional.
+Hifth works in full without an account, and everything above on this page stays true for you if you never sign in.</p>
+<p>You sign in with Apple&#39;s own &quot;Sign in with Apple&quot; panel.
+We ask Apple for neither your name nor your email, and we keep neither.</p>
+<p><strong>[step 21, built 2026-11-19, switched off]</strong> Signing in is for one thing: so that your marks can follow you from one device to another, and only if you press the button that says so.</p>
+<p><strong>What an account stores</strong></p>
+<ul>
+<li>A number Apple gives us for you. It is the same each time you sign in to Hifth, and it is not your Apple ID or your email. We keep it for one reason: to know it is you the next time you sign in.</li>
+<li>An account number of our own, picked at random, and the date your account was made.</li>
+<li>For each device you sign in on, a scrambled copy of the key that keeps that device signed in, with the date it started and the date it ends. The key cannot be worked back out of the scrambled copy, so a copy of our database could not be used to sign in as you.</li>
+<li><strong>[step 13, built on the server 2026-11-18]</strong> A ticket from Apple that we use for one thing: to ask Apple to cut the link between your Apple account and Hifth when you delete your account. It is kept locked, and the key to the lock is not kept in the same database.</li>
+<li><strong>[step 21, built 2026-11-19, switched off]</strong> If you press &quot;Keep a copy of my marks on hifth.app&quot;, one copy of your marks, notes, bookmarks and the mistakes you marked, and when you last kept it. This copy is not locked against us: the person who runs Hifth could read it. You can delete the copy on its own from the same place and keep your account. Without that button, your marks never leave your device.</li>
+</ul>
+<p>We do not keep your name, your email, the name of your device or its internet address.
+When a device&#39;s sign-in ends, its row is deleted the next time anyone signs in to Hifth, so we do not keep a history of when you signed in.</p>
+<p>A device stays signed in for 60 days, and then asks you to sign in again.
+Signing out ends the sign-in on that device only.</p>
+<p><strong>[step 16, built 2026-11-18]</strong> Before you sign in, the &quot;About Hifth&quot; panel says what leaves your device and what hifth.app keeps, above Apple&#39;s button. Once you are signed in, the same place lets you sign out or delete your account.
+<strong>[step 18, built 2026-11-18]</strong> While sign-in is for invited testers, the app keeps your invite code on this device only, so you type it once. The same place says when a code is kept and lets you make the app forget it.</p>
+<p><strong>[step 15, built 2026-11-18]</strong> The app keeps its sign-in key in your device&#39;s locked store for passwords, and nowhere else.
+<strong>[step 15, built 2026-11-18]</strong> Each time it opens, the app asks Apple whether you still allow Hifth to use Sign in with Apple, and signs you out if you do not.</p>
+<p><strong>[step 17, built 2026-11-18]</strong> So that nobody can wear out our database, hifth.app starts only a limited number of sign-ins every ten minutes, for everyone together, and keeps no note of who asked. If the limit is reached, the app asks you to try again shortly.</p>
+<p><strong>Who can see it</strong></p>
+<p>Accounts are stored in a database at Cloudflare, the company that hosts hifth.app.
+Only the person who runs Hifth can open it.
+We do not share it or sell it, and it is never used for advertising.
+Like any visit to a website, Cloudflare sees each sign-in request arrive.
+Apple knows that you use Sign in with Apple with Hifth, and shows Hifth in the list of apps in your Apple account&#39;s settings.</p>
+<p><strong>How to delete your account</strong></p>
+<p><strong>[step 14, built 2026-11-18]</strong> Choose &quot;Delete my account&quot; in the app.
+<strong>[step 14, built 2026-11-18]</strong> It deletes your account and signs out every device, and it asks Apple to cut the link between your Apple account and Hifth.
+<strong>[step 21, built 2026-11-19, switched off]</strong> It also deletes the copy of your marks that we hold.
+<strong>[step 14, built 2026-11-18]</strong> The marks on your own device are not touched.
+<strong>[step 14, built 2026-11-18]</strong> If Apple cannot be reached, your account is still deleted, and the app tells you how to remove Hifth from your Apple account&#39;s settings yourself.</p>
+<p><strong>[step 13, built on the server 2026-11-18]</strong> If you stop Hifth from using Sign in with Apple in your Apple account&#39;s settings, Apple tells us.
+<strong>[step 13, built on the server 2026-11-18]</strong> We then sign out all your devices and throw away Apple&#39;s ticket; your account stays, so signing in again finds it.
+<strong>[step 13, built on the server 2026-11-18]</strong> If you delete your Apple account itself, Apple tells us, and we delete everything we hold about you.</p>
+<h2>What will the &quot;Accounts&quot; section say, in Arabic?</h2>
+<p>The same wording, sentence for sentence, with no vowel marks, in the words the Arabic page already uses.</p>
+<h3>الحسابات</h3>
+<p>تسجيل الدخول اختياري.
+يعمل حفظ كاملا بلا حساب، وكل ما سبق في هذه الصفحة يبقى صحيحا إن لم تسجل الدخول أبدا.</p>
+<p>تسجل الدخول من لوحة Apple نفسها «تسجيل الدخول باستخدام Apple».
+لا نطلب من Apple اسمك ولا بريدك، ولا نحتفظ بأي منهما.</p>
+<p><strong>[الخطوة 21، بنيت في 2026-11-19 وهي مطفأة]</strong> لتسجيل الدخول غرض واحد: أن تنتقل علاماتك معك من جهاز إلى آخر، وذلك فقط إن ضغطت الزر الذي يذكر ذلك.</p>
+<p><strong>ما يحفظه الحساب</strong></p>
+<ul>
+<li>رقم تعطينا إياه Apple لك. هو نفسه في كل مرة تسجل فيها الدخول إلى حفظ، وليس هو Apple ID ولا بريدك. نحتفظ به لسبب واحد: أن نعرف أنه أنت حين تسجل الدخول في المرة التالية.</li>
+<li>رقم حساب من عندنا يختار عشوائيا، وتاريخ إنشاء حسابك.</li>
+<li>لكل جهاز تسجل الدخول منه، نسخة مموهة من المفتاح الذي يبقي ذلك الجهاز مسجلا، مع تاريخ بدايته وتاريخ نهايته. لا يمكن استخراج المفتاح من النسخة المموهة، فلا تنفع نسخة من قاعدة بياناتنا أحدا في الدخول باسمك.</li>
+<li><strong>[الخطوة 13، بنيت على الخادم في 2026-11-18]</strong> تذكرة من Apple نستعملها لأمر واحد: أن نطلب من Apple قطع الصلة بين حسابك في Apple وحفظ حين تحذف حسابك. وهي محفوظة مقفلة، ومفتاح القفل ليس محفوظا في قاعدة البيانات نفسها.</li>
+<li><strong>[الخطوة 21، بنيت في 2026-11-19 وهي مطفأة]</strong> إن ضغطت «احتفظ بنسخة من علاماتي على hifth.app»، نسخة واحدة من علاماتك وملاحظاتك ومواضع وقوفك وكل خطأ علمته، ووقت آخر حفظ لها. هذه النسخة غير مقفلة عنا: يستطيع الشخص الذي يشغل حفظ أن يقرأها. وتستطيع أن تحذف النسخة وحدها من المكان نفسه وتبقي حسابك. ومن دون ذلك الزر لا تغادر علاماتك جهازك أبدا.</li>
+</ul>
+<p>لا نحتفظ باسمك ولا ببريدك ولا باسم جهازك ولا بعنوانه على الإنترنت.
+أما تواريخ تسجيل دخول أجهزتك فتبقى في قاعدة بياناتنا، حتى بعد انتهاء الدخول، إلى أن يحذف حسابك.</p>
+<p>يبقى الجهاز مسجلا ستين يوما، ثم يطلب منك تسجيل الدخول من جديد.
+وتسجيل الخروج ينهي الدخول على ذلك الجهاز وحده.</p>
+<p><strong>[الخطوة 16، بنيت في 2026-11-18]</strong> قبل أن تسجل الدخول، تذكر لوحة «عن حفظ» ما الذي يغادر جهازك وما الذي يحفظه hifth.app، فوق زر Apple. وبعد أن تسجل الدخول، يتيح لك المكان نفسه أن تسجل الخروج أو تحذف حسابك.
+<strong>[الخطوة 18، بنيت في 2026-11-18]</strong> ما دام تسجيل الدخول للمختبرين المدعوين، يحفظ التطبيق رمز دعوتك في هذا الجهاز وحده، فتكتبه مرة واحدة. ويذكر المكان نفسه متى يكون رمز محفوظا، ويتيح لك أن تجعل التطبيق ينساه.</p>
+<p><strong>[الخطوة 15، بنيت في 2026-11-18]</strong> يحفظ التطبيق مفتاح الدخول في مخزن كلمات السر المقفل في جهازك، ولا يحفظه في مكان آخر.
+<strong>[الخطوة 15، بنيت في 2026-11-18]</strong> وفي كل مرة يفتح فيها، يسأل التطبيق Apple هل ما زلت تسمح لحفظ باستعمال «تسجيل الدخول باستخدام Apple»، ويسجل خروجك إن لم تعد تسمح.</p>
+<p><strong>[الخطوة 17، بنيت في 2026-11-18]</strong> حتى لا يستطيع أحد أن يستنزف قاعدة بياناتنا، لا يبدأ hifth.app إلا عددا محدودا من عمليات الدخول كل عشر دقائق، للجميع معا، ولا يحتفظ بأي ملاحظة عمن طلب. وإن بلغ الحد، يطلب منك التطبيق أن تحاول بعد قليل.</p>
+<p><strong>من يستطيع أن يراه</strong></p>
+<p>تخزن الحسابات في قاعدة بيانات عند Cloudflare، وهي الشركة التي تستضيف <span dir="ltr">hifth.app</span>.
+لا يفتحها إلا الشخص الذي يشغل حفظ.
+لا نشاركها ولا نبيعها، ولا تستعمل للإعلانات أبدا.
+وكما في أي زيارة لموقع، يرى Cloudflare وصول كل طلب لتسجيل الدخول.
+وتعرف Apple أنك تستعمل «تسجيل الدخول باستخدام Apple» مع حفظ، وتعرض حفظ في قائمة التطبيقات في إعدادات حسابك لديها.</p>
+<p><strong>كيف تحذف حسابك</strong></p>
+<p><strong>[يضاف حين تنجز الخطوة 14]</strong> اختر «احذف حسابي» في التطبيق.
+<strong>[يضاف حين تنجز الخطوة 14]</strong> يحذف ذلك حسابك ويسجل خروج كل جهاز، ويطلب من Apple قطع الصلة بين حسابك في Apple وحفظ.
+<strong>[الخطوة 21، بنيت في 2026-11-19 وهي مطفأة]</strong> ويحذف أيضا نسخة علاماتك التي عندنا.
+<strong>[يضاف حين تنجز الخطوة 14]</strong> أما العلامات التي على جهازك فلا تمس.
+<strong>[يضاف حين تنجز الخطوة 14]</strong> وإن تعذر الوصول إلى Apple، فحسابك يحذف مع ذلك، ويخبرك التطبيق كيف تزيل حفظ من إعدادات حسابك في Apple بنفسك.</p>
+<p><strong>[الخطوة 13، بنيت على الخادم في 2026-11-18]</strong> وإن منعت حفظ من استعمال «تسجيل الدخول باستخدام Apple» من إعدادات حسابك في Apple، أخبرتنا Apple بذلك.
+<strong>[الخطوة 13، بنيت على الخادم في 2026-11-18]</strong> فنسجل خروج كل أجهزتك ونتلف تذكرة Apple، ويبقى حسابك، فإن سجلت الدخول من جديد وجدته.
+<strong>[الخطوة 13، بنيت على الخادم في 2026-11-18]</strong> وإن حذفت حسابك في Apple نفسه، أخبرتنا Apple، فنحذف كل ما نحتفظ به عنك.</p>
+<h2>Which other sentences on the privacy page must change with it?</h2>
+<ul>
+<li><strong>&quot;What stays on your device&quot;</strong> says none of your marks are sent to us and we have no copy. That stays true through step 20. At step 21 it gains: &quot;unless you sign in and press the button that keeps a copy on hifth.app, described under Accounts&quot;.</li>
+<li><strong>&quot;A check for problems, each time the app opens&quot;</strong> says the request carries no account. That is true today. It stays true only if the app never attaches its sign-in key to that request, so step 15 should hold it with a test.</li>
+<li><strong>&quot;Spam check&quot;</strong> says only the form uses it. Step 17 adds sign-in to that sentence.</li>
+<li><strong>&quot;No tracking&quot;</strong> stays as it is. Sign-in adds no analytics, no advertising and no outside company beyond Cloudflare and Apple, both already named.</li>
+</ul>
+<h2>What changes on the App Store privacy label?</h2>
+<p>Apple counts data as &quot;collected&quot; when it leaves the device and we can reach it for longer than it takes to answer the request.
+The data type names below are Apple&#39;s own, read on <a href="https://developer.apple.com/app-store/app-privacy-details/">Apple&#39;s page</a> on 2026-11-18.</p>
+<h3>What changes the day a store build can sign in?</h3>
+<p>The answer &quot;Data Not Collected&quot; is no longer true, because Apple&#39;s number for the reader is kept on our server.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Apple&#39;s data type</th>
+<th>Collected?</th>
+<th>Linked to the reader?</th>
+<th>Used for tracking?</th>
+<th>Purpose</th>
+<th>Reason, in one line</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Identifiers: User ID</td>
+<td><strong>yes</strong></td>
+<td><strong>yes</strong></td>
+<td>no</td>
+<td>App Functionality</td>
+<td>Apple&#39;s number for the reader and our own account number are account-level IDs, kept to sign the reader in.</td>
+</tr>
+<tr>
+<td>Contact Info: Email Address</td>
+<td>no</td>
+<td></td>
+<td></td>
+<td></td>
+<td>The app asks Apple for no email, and the server keeps none even when Apple&#39;s note carries one.</td>
+</tr>
+<tr>
+<td>Contact Info: Name</td>
+<td>no</td>
+<td></td>
+<td></td>
+<td></td>
+<td>The app asks Apple for no name.</td>
+</tr>
+<tr>
+<td>Identifiers: Device ID</td>
+<td>no</td>
+<td></td>
+<td></td>
+<td></td>
+<td>The sign-in key is random and new at each sign-in. It names a sign-in, not a device.</td>
+</tr>
+<tr>
+<td>Everything else</td>
+<td>no</td>
+<td></td>
+<td></td>
+<td></td>
+<td>Unchanged from today&#39;s answer, for the reasons the store listing page already gives.</td>
+</tr>
+</tbody></table></div>
+<p>&quot;Used for tracking: no&quot; is true because nothing is joined with another company&#39;s data for advertising, and nothing goes to a data broker.
+The dates of a reader&#39;s sign-ins add no new line either: they are kept only as part of signing in, and are not used to study how the app is used.
+Apple&#39;s cancel ticket (step 13) adds no new line: it is a sign-in credential tied to the same account, covered by User ID.</p>
+<h3>What changes when the copy of the marks arrives (step 21)?</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Apple&#39;s data type</th>
+<th>Collected?</th>
+<th>Linked to the reader?</th>
+<th>Used for tracking?</th>
+<th>Purpose</th>
+<th>Reason, in one line</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>User Content: Other User Content</td>
+<td><strong>yes</strong></td>
+<td><strong>yes</strong></td>
+<td>no</td>
+<td>App Functionality</td>
+<td>The copy of the reader&#39;s marks (bookmarks, notes, marked mistakes and look-alike jumps) is kept with their account so it can follow them.</td>
+</tr>
+<tr>
+<td>Sensitive Info</td>
+<td><strong>your call</strong>, recommended yes</td>
+<td>yes</td>
+<td>no</td>
+<td>App Functionality</td>
+<td>Apple&#39;s list for this type includes &quot;religious or philosophical beliefs&quot;, and a record of Qur&#39;an revision can show a reader&#39;s faith. Declaring it costs nothing and cannot be called an understatement later.</td>
+</tr>
+</tbody></table></div>
+<h3>What has to change in the same commit as the label?</h3>
+<ul>
+<li>The store listing page&#39;s privacy answer, and its line &quot;No account, no ads, no tracking, no analytics&quot;, which becomes &quot;No account needed&quot;.</li>
+<li>The app&#39;s privacy file, which gains one collected data type (User ID, linked, not tracking, for app functionality). Its tracking answer stays &quot;no&quot;.</li>
+<li>The check that compares the two already refuses a listing that declares collected data while the privacy file lists none, and the other way round. So neither can change alone.</li>
+<li>Apple&#39;s exact spelling of the data type inside the privacy file should be read from Apple&#39;s page when that change is made, not from memory.</li>
+</ul>
+<h2>What did reading the code turn up that the lead should know?</h2>
+<ul>
+<li><strong>Expired rows were never removed; now they are (2026-11-18).</strong> A one-off value that has run out is deleted each time a new one is handed out (step 17), and a sign-in that has run out is deleted each time anyone signs in, both tested. The clean-up runs on the next sign-in, not on a clock, so on a day nobody signs in an ended row waits a little longer; the draft says &quot;the next time anyone signs in&quot; for that reason.</li>
+<li><strong>The design page says a sign-in renews when used and ends after 60 days unused.</strong> The code gives a fixed 60 days from sign-in, with no renewal. The draft follows the code. If step 15 adds renewal, the &quot;60 days&quot; sentence changes to &quot;60 days after you last used it&quot;.</li>
+<li><strong>A history of sign-in times no longer builds up.</strong> Each device&#39;s sign-in is kept with its start time and its account while it is in use, and is deleted after it runs out (see above). The draft&#39;s sentence that the dates stay until the account is deleted was replaced with one that says this.</li>
+<li><strong>Step 13 landed on the server while this was written</strong> (2026-11-18). The draft follows it: removing Hifth in Apple&#39;s settings signs every device out and drops the ticket but keeps the account, and deleting the Apple account deletes everything. A ticket is kept only when the app sends Apple&#39;s one-time code, and the app&#39;s side of that was not read here.</li>
+<li><strong>The server half of step 14 landed the same day</strong>, and it matches the draft: the account, every device&#39;s sign-in and the ticket are deleted whatever Apple answers, and the app is told whether Apple cut its side. The &quot;Delete my account&quot; button in the app followed the same day (step 16&#39;s account section), and it says how to remove Hifth in Apple&#39;s settings when Apple could not be reached, as the draft promises.</li>
+<li><strong>Step 15 landed in the app the same day.</strong> Its two sentences match the code. It adds no renewal, so the &quot;60 days&quot; sentence stands.</li>
+<li><strong>Step 17 is not the front page&#39;s &quot;are you a person&quot; check</strong>, which an earlier version of this draft said. That check runs in a web page, and sign-in is asked by the app, so the limit is one shared count instead; the sentence was rewritten to match.</li>
+<li><strong>The time an account was made is stored to the second.</strong> The draft calls it &quot;the date your account was made&quot;.</li>
+<li><strong>Step 21 was read on 2026-11-19, built and switched off.</strong> The copy is the whole saved marks file, so it carries the marked mistakes and look-alike jumps, not only notes and bookmarks; the draft and the sentence above the button now say so. The server keeps one copy per account, deletes it with the account (tested), and lets the reader delete it alone. The device puts copies together; the server only keeps what it is sent.</li>
+</ul>
+<h2>Which questions can only the owner answer?</h2>
+<ol>
+<li><strong>The live page promises that the account wording and deleting from inside the app will be there &quot;before it opens&quot;. Is &quot;opens&quot; the first reader other than you?</strong> If yes, this wording goes live with steps 13 to 16 and before step 18&#39;s invitations, and your own trials in step 11 need no change to the page. This is first because it sets when everything else here is due.</li>
+<li><strong>Is it true that only you can open the accounts database?</strong> The draft says &quot;only the person who runs Hifth can open it&quot;. That holds only if no one else has access to hifth.app&#39;s Cloudflare account.</li>
+<li><strong>May the page name Cloudflare as where accounts are kept?</strong> The page already names Cloudflare as the site&#39;s host and Supabase for the notify list, so the draft does the same.</li>
+<li><strong>Should the label declare Sensitive Info for the copy of the marks?</strong> Recommended yes. It is a judgment about how Apple&#39;s words apply to a record of Qur&#39;an revision, and the answer is shown publicly on the store page.</li>
+<li><strong>Should accounts never used again be cleaned up, and should the page promise it?</strong> Sign-ins that have run out are now deleted at the next sign-in, and the draft promises that. An account whose devices have all signed out stays until it is deleted, holding only Apple&#39;s number for the reader and the date it was made.</li>
+<li><strong>Before step 14 exists, what should a reader who wants their account gone be told?</strong> No longer needed: the &quot;Delete my account&quot; button was built on 2026-11-18, so it exists before any reader other than you can sign in.</li>
+<li><strong>Does the label change go to Apple with the first build that can sign in, even if the sign-in button is hidden?</strong> Recommended yes, because the label describes what the build can do, and a tester build with an invite code can already make an account.</li>
+</ol>
+<h2>What is this not settling?</h2>
+<ul>
+<li>When sign-in opens, which the storage decision ties to the licensing question.</li>
+<li>The wording in the account section that says what leaves the device (step 16). It is built, in English and Arabic, and still yours to approve.</li>
+<li>Any legal advice. European data law treats religious data as a special kind, and this draft has not been read by anyone qualified.</li>
+<li>The wording for website sign-in and the email code (steps 23 to 25), which will add an email address to both the page and the label.</li>
+</ul>
+
+</main>
+</body>
+</html>

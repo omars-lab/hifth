@@ -139,3 +139,29 @@ test("a table of five or more columns keeps columns wide enough to read on a pho
     await browser.close();
   }
 });
+
+// A block of plain words (a draft the owner copies: a store listing, an email) once sat in a
+// box that scrolled sideways, one line of it 951 characters long (2026-12-22, the store
+// listing's page). A block of code still scrolls inside its own box; a block of plain words
+// wraps, so it can be read and copied without scrolling.
+test("a block of plain words wraps inside its box", async () => {
+  const withWords = built.filter((f) => readFileSync(join(DESIGN, f), "utf8").includes('<code class="language-text">'));
+  assert.ok(withWords.length > 0, "no built page has a block of plain words to check");
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    for (const file of withWords) {
+      await page.goto(pathToFileURL(join(DESIGN, file)).href);
+      const scrolls = await page.evaluate(() =>
+        [...globalThis.document.querySelectorAll("pre")]
+          .filter((pre) => pre.querySelector("code.language-text"))
+          .map((pre, i) => [i + 1, pre.scrollWidth - pre.clientWidth])
+          .filter(([, over]) => over > 1)
+          .map(([i, over]) => `block ${i} runs ${over} px past its box`),
+      );
+      assert.deepEqual(scrolls, [], `${file}: ${scrolls.join("; ")}`);
+    }
+  } finally {
+    await browser.close();
+  }
+});

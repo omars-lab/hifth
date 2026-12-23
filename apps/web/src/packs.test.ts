@@ -10,8 +10,10 @@ import {
   packedResponse,
   packsSupported,
   pinPack,
+  refreshPacks,
   unpinPack,
 } from "./packs.js";
+import { SOURCE_COMMIT } from "./provenance.js";
 
 /*
  * A pack is the one feature whose failure is invisible until it is too late to
@@ -350,5 +352,171 @@ describe("packedResponse", () => {
   it("stays undefined rather than throwing where there is no Cache Storage at all", async () => {
     vi.stubGlobal("caches", undefined);
     expect(await packedResponse(URLS[0]!)).toBeUndefined();
+  });
+});
+
+/*
+ * A kept juz answers before the network, so nothing a reader does brings its data files up to
+ * date: a correction made after the juz was kept never reached it (run 2026-12-22, in
+ * e2e/returning-reader.spec.ts). Data files change only with an upload, and each upload is a
+ * new version of the app, so each kept juz is brought up to date once per version.
+ *
+ * Most of these are about not making a kept juz worse. It is what a reader has on a plane.
+ */
+describe("refreshPacks: a kept juz is brought up to date once per version of the app", () => {
+  const [INDEX, PAGE, LINKS] = URLS as [string, string, string];
+  const FRESH = '{"corrected":true}';
+
+  /** A site that answers each address as told; anything not named gets the corrected JSON. */
+  function site(answers: Record<string, () => Response | Promise<Response>> = {}) {
+    const spy = vi.fn(async (url: string, _init?: RequestInit) => {
+      const answer = answers[url];
+      return answer ? await answer() : new Response(FRESH, { status: 200 });
+    });
+    vi.stubGlobal("fetch", spy);
+    return spy;
+  }
+
+  const kept = async (url: string): Promise<string | undefined> => (await packedResponse(url))?.clone().text();
+
+  /** Take the version off every record: what a juz kept before this change looks like. */
+  async function asKeptBeforeVersionsWereRecorded(): Promise<void> {
+    await new Promise<void>((resolve, reject) => {
+      const open = indexedDB.open("hifth.packs.v1");
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const tx = open.result.transaction(["packs"], "readwrite");
+        const store = tx.objectStore("packs");
+        const all = store.getAll();
+        all.onsuccess = () => {
+          for (const record of all.result as Record<string, unknown>[]) {
+            delete record.build;
+            store.put(record);
+          }
+        };
+        tx.oncomplete = () => {
+          open.result.close();
+          resolve();
+        };
+        tx.onerror = () => reject(tx.error);
+      };
+    });
+  }
+
+  it("asks the site again for each data file, past the browser's own copy and marked as a kept-juz ask, and never for a page of the print", async () => {
+    await pinPack(EDITION, 30, URLS, 0);
+    const asked = site();
+
+    await refreshPacks("the-next-version");
+
+    expect(asked.mock.calls.map(([url]) => url).sort()).toEqual([LINKS, INDEX].sort());
+    for (const [, init] of asked.mock.calls) {
+      expect(init?.cache).toBe("no-cache");
+      expect((init?.headers as Record<string, string>)[PIN_HEADER]).toBe("1");
+    }
+    expect(await kept(INDEX)).toBe(FRESH);
+    expect(await kept(LINKS)).toBe(FRESH);
+    expect(await kept(PAGE)).toBe(BODY);
+  });
+
+  it("then asks nothing more until the app is a new version", async () => {
+    await pinPack(EDITION, 30, URLS, 0);
+    const asked = site();
+    await refreshPacks("the-next-version");
+    asked.mockClear();
+
+    await refreshPacks("the-next-version");
+    expect(asked).not.toHaveBeenCalled();
+
+    await refreshPacks("the-version-after");
+    expect(asked).toHaveBeenCalledTimes(2);
+  });
+
+  it("a juz kept by this version of the app asks nothing: keeping records the version", async () => {
+    await pinPack(EDITION, 30, URLS, 0);
+    expect((await listPacks())[0]?.build).toBe(SOURCE_COMMIT);
+    const asked = site();
+
+    await refreshPacks();
+
+    expect(asked).not.toHaveBeenCalled();
+  });
+
+  it("a juz kept before versions were recorded is brought up to date", async () => {
+    await pinPack(EDITION, 30, URLS, 0);
+    await asKeptBeforeVersionsWereRecorded();
+    const asked = site();
+
+    await refreshPacks();
+
+    expect(asked).toHaveBeenCalledTimes(2);
+    expect(await kept(LINKS)).toBe(FRESH);
+    expect((await listPacks())[0]?.build).toBe(SOURCE_COMMIT);
+  });
+
+  it.each([
+    ["a page sent in place of the file", () => new Response("<!doctype html><title>Sign in to the plane's wifi</title>", { status: 200 })],
+    ["a server error", () => new Response("try later", { status: 500 })],
+    ["no network", () => Promise.reject(new TypeError("Failed to fetch"))],
+  ] as const)("%s leaves the kept copy as it was, and the next launch asks again", async (_name, answer) => {
+    await pinPack(EDITION, 30, URLS, 0);
+    const asked = site({ [LINKS]: answer });
+
+    await refreshPacks("the-next-version");
+
+    expect(await kept(LINKS)).toBe(BODY);
+    expect((await checkPack((await listPacks())[0]!)).health).toBe("whole");
+    // The file that did arrive is kept; the juz is not marked as up to date.
+    expect(await kept(INDEX)).toBe(FRESH);
+    asked.mockClear();
+    await refreshPacks("the-next-version");
+    expect(asked.mock.calls.map(([url]) => url)).toContain(LINKS);
+  });
+
+  it("a file the site no longer has keeps its kept copy, and is not asked for again on every launch", async () => {
+    await pinPack(EDITION, 30, URLS, 0);
+    const asked = site({ [LINKS]: () => new Response("not found", { status: 404 }) });
+
+    await refreshPacks("the-next-version");
+
+    expect(await kept(LINKS)).toBe(BODY);
+    expect(await kept(INDEX)).toBe(FRESH);
+    asked.mockClear();
+    await refreshPacks("the-next-version");
+    expect(asked).not.toHaveBeenCalled();
+  });
+
+  it("a file a sweep took is not put back: that is the 'keep it again' offer's job, and the juz still reads as torn", async () => {
+    await pinPack(EDITION, 30, URLS, 0);
+    packCache().entries.delete(LINKS);
+    site();
+
+    await refreshPacks("the-next-version");
+
+    expect(await kept(LINKS)).toBeUndefined();
+    expect((await checkPack((await listPacks())[0]!)).health).toBe("torn");
+  });
+
+  it("a juz the reader removes while its files are being asked for stays removed", async () => {
+    await pinPack(EDITION, 30, URLS, 0);
+    site({
+      [LINKS]: async () => {
+        await unpinPack(EDITION, 30);
+        return new Response(FRESH, { status: 200 });
+      },
+    });
+
+    await refreshPacks("the-next-version");
+
+    expect(await listPacks()).toEqual([]);
+    expect(await kept(LINKS)).toBeUndefined();
+    expect(await kept(INDEX)).toBeUndefined();
+  });
+
+  it("does nothing, and throws nothing, where a juz cannot be kept at all", async () => {
+    vi.stubGlobal("caches", undefined);
+    const asked = site();
+    await expect(refreshPacks("the-next-version")).resolves.toBeUndefined();
+    expect(asked).not.toHaveBeenCalled();
   });
 });

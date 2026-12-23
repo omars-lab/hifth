@@ -564,15 +564,36 @@ What would answer it:
 Not done: clearing the site's cache. The owner's yes of 2026-12-22 was for one upload. Backlog
 row `site-cache-holds-files-after-upload`.
 
-### ㉖ Does a juz kept for offline use ever get a corrected data file? · **open**
+### ㉖ Does a juz kept for offline use ever get a corrected data file? · **fixed**
 
-Not checked by running it. Read in the code (2026-12-22): a kept juz is answered from the kept
-copy before the network is asked, online or not, and nothing found refreshes a kept data file
-afterwards. The one re-keep step restores a juz the device lost. Since 2026-12-22 the keeping
-itself asks the site first (question ㉔), so the question left is a correction made after a
-reader kept the juz. The pages of the print never change, so
-only the data files matter: the look-alike links, marks, words and letter lines for that juz.
+It did not. Now it does, once per version of the app.
 
-What would answer it: pin a juz, change one of its data files on a stand-in site, and open the
-app online. If the old file is used, try a rough build in which a kept juz refreshes its data
-files quietly when online, before deciding. Backlog row `pinned-juz-keeps-old-data-files`.
+```mermaid
+flowchart TD
+  open["The app opens"] --> same{"Was this kept juz brought up to date<br/>by this version of the app?"}
+  same -- "yes" --> nothing["Nothing is asked"]
+  same -- "no" --> ask["Two seconds in: ask the site for each data file of the juz<br/>(not the pages of the print: they never change)"]
+  ask --> good{"A real answer that reads as data?"}
+  good -- "yes" --> swap["Replace the kept file"]
+  good -- "the site no longer has it" --> keep["Keep the kept file"]
+  good -- "no network, a server error,<br/>or a page sent in place of the file" --> again["Keep the kept file,<br/>ask again at the next launch"]
+  swap --> mark["Record this version on the juz"]
+  keep --> mark
+```
+
+> [!note]- What was wrong, what changed, what is left as it is
+> **What was wrong (run 2026-12-22, not only read).** A kept juz answers before the network, and nothing replaced a kept data file afterwards. So a correction made after a reader kept a juz never reached that juz: the look-alike links, marks, words and letter lines. Every kept juz also holds the page index, so one kept juz held the whole print's index at the day it was kept. Seen in Chromium and Firefox with no offline worker, and in Chromium with it.
+>
+> **Why not refresh a file when it is read.** A kept juz is for the pages a reader has not opened yet. A file is only read when its page is opened, so the pages that matter most on a plane would stay old.
+>
+> **What changed.** Each kept juz records the version of the app it was last brought up to. Data files change only with an upload, and each upload is a new version. So a juz from another version has its data files asked for again, about 66 asks per juz per version, each answered "not changed" for a file that has not. A juz kept before this change records no version, so it is brought up to date the first time the new app runs.
+>
+> **It never makes a kept juz worse.** The diagram's three "keep" branches are tested, and so are these: a file a storage sweep took is not put back (that is the "keep it again" offer), and a juz the reader removes meanwhile stays removed.
+>
+> **Left as it is.** A page already open keeps the old file until it is read again. A reader with the offline worker gets the page index that came with the worker, so the index follows the app's version, one visit after the app updates.
+>
+> **What checks it.** Two browser tests, seen failing on the code before: the kept juz holds the changed file of a page never opened, and (with no worker) the changed page index; the visit after asks nothing more. Eleven unit tests: ten seen failing, one guard.
+>
+> **Not checked.** Not on a real phone, and not in a real Safari. Readers get it with the next upload of hifth.app.
+>
+> Backlog row `pinned-juz-keeps-old-data-files`.
