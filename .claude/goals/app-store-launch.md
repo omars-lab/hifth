@@ -23,6 +23,8 @@ stays private and the store build stays the public one.
 
 ### Are we on it? (checked 2026-12-21)
 
+*Counted again 2026-12-23: 44 launch rows are open, 6 ours and 38 the owner's. The paragraph below is the 2026-12-21 check.*
+
 Not yet, but the biggest lock may be opening. 49 launch rows are open (26 ours, 23 the
 owner's; ten of them are sign-in rows tagged on 2026-12-21, not new work; six are gaps in the
 built sign-in found on 2026-12-22 by its design page, with three more fixed the same day; and

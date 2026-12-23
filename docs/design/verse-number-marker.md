@@ -7,18 +7,20 @@
 > [!tip] Short version
 > **The pick:** keep today's ring, use the printed mus'haf's own pale green medallion, or use a plain ring we drew.
 > **Why it is asked:** nobody can name where today's ring came from. The other two have a source we can name.
-> **Recommended: the medallion, with one cost.** It is what the printed page has, and it comes from files whose terms we already credit. The cost: its green is close to the green the app puts on shared words when it compares look-alike verses.
+> **Recommended: the medallion, with two costs.** It is what the Complex's own drawing of the page has, and it comes from files whose terms we already credit. The costs: its green is close to the green the app puts on shared words when it compares look-alike verses, and the number is fainter on it under the highlight.
 > **Every picture below is the real app** on page 7, at phone and iPad size, with only the marker changed.
 > **Nothing has changed in the app.** The swap is built and switched off until you pick.
 
 ```mermaid
-flowchart TD
-  pick{"Which marker?"}
-  pick -- "today's ring" --> keep["No page changes.<br/>Its source stays unnamed"]
-  pick -- "the medallion" --> med["Looks like the printed page.<br/>Source: the Complex's free drawing files"]
-  pick -- "our plain ring" --> own["Quietest on the page.<br/>Source: us"]
-  med --> redo["All 604 pages are copied again.<br/>You see the changed test pictures first"]
-  own --> redo
+flowchart LR
+  pick{"Which<br/>marker?"}
+  keep["Today's ring<br/>nothing<br/>changes"]
+  med["The medallion<br/>as the Complex<br/>drew it"]
+  own["Our plain<br/>ring"]
+  redo["604 pages<br/>copied again.<br/>You see them<br/>first"]
+  pick --> keep
+  pick --> med --> redo
+  pick --> own --> redo
 ```
 
 ## What do the words on this page mean?
@@ -36,6 +38,10 @@ flowchart TD
 Close up, enlarged. Left to right: today's ring, the medallion, our plain ring.
 
 ![One verse number three times. Left: inside an ornate black ring with a leaf shape above and below. Middle: on a pale green oval with a scalloped edge and no outline. Right: inside a thin black circle.](verse-number-marker/close-all.jpg)
+
+And this is one verse end in the Complex's own drawing of page 7, the file the medallion's shape was taken from. It is a pale green shape with the number on it and no line work.
+
+<img src="verse-number-marker/complex-drawing.jpg" width="260" alt="A verse end in the Complex's own page drawing: the verse number on a pale green oval with a scalloped edge, with no outline or other line work.">
 
 ### On a phone
 
@@ -89,19 +95,19 @@ When the app compares look-alike verses, it washes the shared words pale green a
 
 ![The same comparison with a thin grey circle round the verse number; nothing else on the row is green except the shared-words box.](verse-number-marker/lookalike-plain.jpg)
 
-**The two greens are close.** In this example the medallion sits outside both boxes, so nothing is hidden. A medallion inside a green box was not seen. If the medallion is picked, the shared-words colour is ours to change.
+**The two greens are close.** In this example the medallion sits outside both boxes, so nothing is hidden. A medallion inside a green box was not seen. The green and yellow boxes were your own pick on 2026-08-16, so giving the shared words another colour would change that decision.
 
 ## What does each choice buy, cost and commit us to?
 
 | | Today's ring | The Complex's medallion (recommended) | Our plain ring |
 |---|---|---|---|
-| **For a hafiz** | The familiar ornate ring. It is fine line work, and the markers do not stand out from the letters at a glance. | The page looks like the printed Madinah page. The green spots are the easiest of the three to find at a glance. | The quietest page. The markers are the hardest of the three to find at a glance. |
+| **For a hafiz** | The ornate ring the app has today. It is fine line work, and the markers do not stand out from the letters at a glance. | The page looks like the Complex's own drawing of the Madinah page. The green spots are the easiest of the three to find at a glance. | The quietest page. The markers are the hardest of the three to find at a glance. |
 | **Where it comes from** | Not known. The project we took the pages from redrew it and does not say from what. | The Complex's own page drawings, free to use under the terms we already credit. | Us. No outside source at all. |
 | **Risk it leaves** | If it came from the Complex's font, that font's licence forbids changes without written approval. The question stays open at the App Store. | Its green is close to the green on shared words in a look-alike comparison (pictured above). The number is fainter under the highlight. | The page no longer matches the print in one small way a hafiz may notice. |
-| **What changes** | Nothing. | Every page is copied again, and the saved test pictures change. The shared-words green may need a new colour. | Every page is copied again, and the saved test pictures change. |
+| **What changes** | Nothing. | Every page is copied again, and the saved test pictures change. The shared-words green may need a new colour, which changes your pick of 2026-08-16. | Every page is copied again, and the saved test pictures change. |
 | **Page file size (page 7, same copy step)** | 170 KB | 154 KB | 153 KB |
 
-**Why the medallion is recommended:** it removes the unnamed source and brings the page closer to the print, which the other two cannot both do. Its one clash is with a colour of our own, which we can move. If you would rather not touch the look-alike colours before the release, the plain ring is the pick with nothing left to settle.
+**Why the medallion is recommended:** it removes the unnamed source and brings the page closer to the print, which the other two cannot both do. Its one clash is with a colour of our own, which you picked and can move. If you would rather not touch the look-alike colours before the release, the plain ring is the pick with nothing left to settle.
 
 ## Why is this asked now?
 
@@ -112,7 +118,8 @@ When the app compares look-alike verses, it washes the shared words pale green a
 
 - **The numbers inside the markers are the Complex's.** Only the shape round them is in question.
 - **Every page has one marker per verse number:** 6,236 across the 604 pages.
-- **The medallion lands where the print has it.** One shape, taken from the Complex's drawing of page 7, is placed from each verse number by a straight-line rule. Checked on seven pages on 2026-11-18, it sat on the drawing's own medallion as closely as an exact copy does.
+- **The medallion is what the Complex drew.** Its own drawing of page 7 shows a pale green shape with the number on it and no line work (looked at 2026-12-23, pictured above). It was not set beside a printed paper copy.
+- **The medallion lands where the drawing has it.** One shape, taken from the Complex's drawing of page 7, is placed from each verse number by a straight-line rule. Checked on seven pages on 2026-11-18, it sat on the drawing's own medallion as closely as an exact copy does.
 - **The swap is a checked step, switched off.** With a swap on, the page copy step counts every marker and fails if one is missed.
 - **Remade for this page on 2026-12-23:** the shape was taken again from the Complex's page 7 file. The file's fingerprint and both placing rules came out the same as the ones recorded in November. The app's own swap step was then run on pages 1, 2, 7 and 300 (7, 5, 11 and 8 markers placed, none missed).
 

@@ -632,7 +632,8 @@
         "adjacency-span-source",
         "similar-ayah-enrichment",
         "diff-mark-tint",
-        "highlight-options"
+        "highlight-options",
+        "verse-number-marker"
       ]
     },
     {
@@ -2738,7 +2739,8 @@
       },
       "doc": "docs/design/verse-number-marker.md",
       "related": [
-        "native-testflight-licence"
+        "native-testflight-licence",
+        "comparison-crop"
       ]
     }
   ]
