@@ -254,7 +254,7 @@ app is wrong before touching either.** Three steps, each a few minutes:
 The page-edge strip was found this way on 2026-11-11
 (`docs/issues/edge-strip-measured-before-the-leaf-knew-its-side.md`).
 
-Four more habits for these:
+Six more habits for these:
 
 - **Repeat the fix 25 times too, before committing it.** The first fix for a test that needed
   two free ports failed five runs in eight.
@@ -267,6 +267,16 @@ Four more habits for these:
   them reading such a value once.
 - **Watch for the change that matters, not a count.** A watcher told to stop "once both pages
   are found" stopped before they had settled; watching for the page changing side caught it.
+- **A spot asked about is brought to the middle of the screen first.** The page answers
+  nothing for a point off the screen. A note grows as it is scrolled, so where a scroll stops
+  depends on timing: one run in three left a bracket on the screen's last line, and "6 pixels
+  below it" was off the screen. It stayed wrong for the whole wait, so it looked like an app
+  fault until the failure printed the spot's numbers (2026-12-23).
+- **A fault that shows once in hundreds of runs is made to describe itself.** When 160 runs
+  with every core busy pass and forcing the order passes too, stop repeating. Put what the
+  failure would need into the test's own answer: where things stand, in numbers and the
+  elements' own states, never a page's words. The saved history keeps the first line of what
+  each first try saw (`make second-tries`), so the next one is read, not chased (2026-12-23).
 
 **A unit test that waits for something from the rarely used tools fails when the laptop is
 busy.** The share sheet's links, the report button and the other tools in
