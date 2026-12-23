@@ -54,6 +54,13 @@ polished on the iPad. Fill in the last two columns after each walk.
   with the build's own code before they are handed back, and one merge at the end that keeps a
   dated copy of the hand file first. Every word a reader leaves upright that the picture rule
   slanted is looked at again on the print at twice the size.
+- A note read with nothing slanted leaves no row, so the build takes it for a note nobody read
+  and lets the picture rule slant it. List its verse under `readUpright` in the hand file; the
+  build stops if a listed verse has no note or also has rows (2026-12-23: the 17 such verses of
+  21 December had been kept only in a scratch file).
+- Choose the set before reading, in this order: first what the demo's own screens offer as a tap
+  (the look-alikes listed for each passage), then your own pick, labelled as yours. Write the
+  set, its count of notes and "closes when read" in the backlog row first, so the row can close.
 
 ## The steps
 

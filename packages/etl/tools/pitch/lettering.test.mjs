@@ -46,4 +46,26 @@ describe("letterSurah", () => {
     expect(v["9:1"].commentary[0]).toBe("1 The well of the \uE000town\uE001 ran dry.");
     expect(v["9:2"].commentary[0]).toBe("2 The traveller saw the old \uE000stone well\uE001, then a \uE000zārib\uE001.");
   });
+
+  it("leaves a note upright when a reader read it and found nothing slanted", () => {
+    const pictureWords = "1 the well of the town ran dry 2 the traveller saw the old stone well then a"
+      .split(" ")
+      .map((text, i) => ({ text, slant: i === 14 || i === 15 ? 10 : 0, line: 1, pic: "chapter-9_p01.png" }));
+    const notes = () => {
+      const v = verses();
+      v["9:1"].commentary = ["1 The well of the town ran dry."];
+      v["9:2"].commentary = ["2 The traveller saw the old stone well, then a zārib."];
+      return v;
+    };
+    // Nobody read 9:2: the pictures and the marked term slant it.
+    const unread = notes();
+    letterSurah(9, unread, { misreads: [], italics: [], pictureWords });
+    expect(unread["9:2"].commentary[0]).toContain("\uE000");
+    // A reader read 9:2 and found nothing slanted: it has no row, and it stays upright.
+    const read = notes();
+    const used = letterSurah(9, read, { misreads: [], italics: [], readUpright: ["9:2", "9:77", "4:1"], pictureWords });
+    expect(read["9:2"].commentary[0]).toBe("2 The traveller saw the old stone well, then a zārib.");
+    // Which entries of the list named a verse of this surah that has a note: 9:77 does not exist, 4:1 is another surah.
+    expect(used.readUpright).toEqual(new Set([0]));
+  });
 });
