@@ -124,7 +124,11 @@ final class WalkTests: XCTestCase {
                     let pressable = parts.filter { !$0.label.isEmpty && $0.frame.width > 0 && $0.frame.width <= 220 && $0.frame.height <= 120 }
                     // A look that finds nothing to press has not looked: fail it.
                     XCTAssertFalse(pressable.isEmpty, "\(name): found none of the page's buttons, so the check has nothing to compare")
-                    if let banner = parts.first(where: { $0.label == "banner" }) {
+                    // iPadOS names the part in the iPad's own language: on an
+                    // iPad set to Arabic it is not "banner", and this line said
+                    // the bar was hidden while the picture showed it (2026-12-23).
+                    let bannerNames: Set<String> = ["banner", "\u{0634}\u{0639}\u{0627}\u{0631}"]
+                    if let banner = parts.first(where: { bannerNames.contains($0.label) }) {
                         bar = "\(banner.children.count) parts"
                         XCTAssertFalse(banner.children.isEmpty, "\(name): the top bar is there and holds nothing the test can see")
                     } else {
