@@ -29,7 +29,17 @@ export function PageRow({
         <path d="M12 6c-2-1.6-5-2-8-1.4v13c3-.6 6-.2 8 1.4 2-1.6 5-2 8-1.4v-13C17 4 14 4.400 12 6zM12 6v13" />
       </svg>,
     ],
-    ["settings", t.levelSettings, "⚙"],
+    [
+      "settings",
+      t.levelSettings,
+      // A drawing, not the gear character: iOS swaps that for a colour emoji,
+      // which ignores the row's colour and the tint of the page showing.
+      <svg key="s" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="2.8" />
+        <circle cx="12" cy="12" r="6.4" />
+        <path d="M12 2.800v2.800M12 18.400v2.800M2.800 12h2.800M18.400 12h2.800M5.500 5.500l2 2M16.500 16.500l2 2M18.500 5.500l-2 2M7.500 16.500l-2 2" />
+      </svg>,
+    ],
     ...(developer ? [["developer", developer, "</>"] as const] : []),
   ];
   return (

@@ -283,6 +283,14 @@ Two ways to open the app: this laptop, `make pitch` then `http://localhost:7122/
     an app). Why not a machine: no test can open Apple's share window; the tests
     stop at the message the page hands the app (5 minutes). Owed by the links design page;
     backlog row `link-checks-three-holes`.
+37. **Hifth beside another app, on your real iPad.** In a build on your iPad: open Hifth, then
+    put a second app beside it (on iPadOS 17 or 18: Split View, then Slide Over; on iPadOS 26:
+    drag the window's corner to make it small, then half the screen). Right: every button in
+    the top bar can be read and pressed; on iPadOS 26 the three window buttons stand alone at
+    the bar's end and cover nothing; the page can be dragged up to its last line. Do it once
+    in Arabic and once in English. Why not a machine: every look so far was the simulator
+    (iPadOS 17.4, 18.5 and 26.5), which draws no real glass and has no real fingers
+    (5 minutes). Owed by the apps design page, question ⑰.
 
 ## Done
 

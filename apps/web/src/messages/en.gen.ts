@@ -678,7 +678,7 @@ const messages: Catalog = {
   selectionCleared: "Selection cleared",
   settingsAtBar: "Each in the top bar",
   settingsAtDrawer: "In a drawer behind one button",
-  settingsAtNote: "The reading settings are one page or two, the size, the page's look and the language. Each in the top bar: every one sits in the bar, as today. In a drawer behind one button: the bar keeps one ⚙ button, and pressing it drops the same settings under the bar. Press it again, or Escape, to put them away.",
+  settingsAtNote: "The reading settings are one page or two, the size, the page's look and the language. Each in the top bar: every one sits in the bar, as today. In a drawer behind one button: the bar keeps one ⚙︎ button, and pressing it drops the same settings under the bar. Press it again, or Escape, to put them away.",
   settingsAtTitle: "Where the reading settings sit",
   settingsDrawer: "Reading settings",
   shareApp: "App link",

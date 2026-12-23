@@ -387,6 +387,24 @@
   display: none;
 }
 
+/* In an iPadOS window the system draws its window buttons over a top corner
+   (the app sends the room they take, as it does for the top bar). This page
+   covers the top bar, so its heading keeps clear of them itself: in the
+   smallest window they sat on the heading (iPad simulator, 2026-12-23). Only
+   as much as the page's own side room does not already give; in a window wide
+   enough for the 640 column that is nothing. The sides are the screen's, not
+   the language's: the buttons do not move when the app reads right to left. */
+.sheet[data-as="page"] > .head {
+  padding-left: max(
+    0px,
+    var(--window-buttons-left, 0px) + var(--space-1) - max(var(--space-4), (100vw - 640px) / 2)
+  );
+  padding-right: max(
+    0px,
+    var(--window-buttons-right, 0px) + var(--space-1) - max(var(--space-4), (100vw - 640px) / 2)
+  );
+}
+
 /* A page of the panel standing in its place (the pens, explained): everything
    but the title row and the page itself is put away until Back. */
 .sheet[data-page] > :not(.head, .grip, .page) {

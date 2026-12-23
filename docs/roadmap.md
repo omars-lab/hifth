@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-23. Running the command again writes over it.*
 
-258 open tasks: 19 now, 171 next, 68 later. 102 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
+259 open tasks: 19 now, 171 next, 69 later. 103 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
 
-156 of 258 open tasks name nobody they are for.
+156 of 259 open tasks name nobody they are for.
 
 ## Now
 
@@ -20,7 +20,7 @@ Open it in a masjid basement, on a plane, a week after I last used it, and have 
 
 - **check-offline-survival**
 - **ipad-share-and-save-untested**: Split on 2026-12-23 from ipad-only-app-code-untested, when the app's tests began to run inside the iPad app.
-- **ipad-window-other-versions-not-looked-at**: Split on 2026-12-23 from ipad-split-view-never-tried, when its look on iPadOS 26.5 closed.
+- **english-face-differs-by-ipados**: Seen 2026-12-23 in the simulator: in English, the app's name and the words under the page slider are drawn in a sans-serif face on iPadOS 18.5 and a serif face…
 
 ### read-the-commentary-beside-my-verse
 
@@ -456,6 +456,7 @@ When a verse puzzles me, show me what a commentary I trust says about it, right 
 Open it in a masjid basement, on a plane, a week after I last used it, and have it just work.
 
 - **app-saved-pictures-out-of-date**: Found 2026-12-23, when the apps' pictures were taken again to add the Mac's.
+- **ipad-window-ipados-27-not-looked-at**: Split on 2026-12-23 from ipad-window-other-versions-not-looked-at, when its looks on iPadOS 17.4, 18.5 and 26.5 closed.
 
 ### Part of the product: native-shell
 

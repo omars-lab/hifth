@@ -180,7 +180,9 @@
  * over it (`.handle`). So the thumb keeps the `--thumb` hit target the runs are
  * measured against and turns transparent, and the knob drawn over it looks
  * the same in every browser. Both engines, because each names the thumb its
- * own way and a rule for one is silently ignored by the other.
+ * own way and a rule for one is silently ignored by the other. No shadow
+ * either: iOS gives a slider's thumb one of its own, and a see-through square
+ * still casts it, which drew a pale square behind the knob in the iPad app.
  */
 .range::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -189,6 +191,7 @@
   block-size: var(--thumb);
   background: transparent;
   border: none;
+  box-shadow: none;
 }
 
 .range::-moz-range-thumb {
@@ -196,6 +199,7 @@
   block-size: var(--thumb);
   background: transparent;
   border: none;
+  box-shadow: none;
 }
 
 /*
