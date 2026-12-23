@@ -519,7 +519,8 @@ flowchart TD
   script now lists every surah where under 95 in 100 of the note words can be set in one place
   among its pictures. Surah 87's note is fixed ([lettering ⑦](commentary-lettering.md)). Counting
   that way named four more surahs the same day, 27, 45, 46 and 65, where a page was pictured
-  twice ([lettering ⑧](commentary-lettering.md), open).
+  twice; they are fixed too ([lettering ⑧](commentary-lettering.md)), at the cost of two slanted
+  words in one note. No surah is under 95 in 100 now.
 - **Accepted, and by whom:** that remainder is accepted for the pitch by the agent, not yet by the
   owner (waiting-list row A1). Widening the set is another reading like this one.
 - **Two doubts left as they are,** both on one damaged line of a 1:7 note. Two bracketed terms are

@@ -200,7 +200,27 @@ flowchart TD
   neither place: reading every extra picture found more words and slanted 761 fewer. It now
   counts the words the build's own matcher places: 837,982 of 852,226, the middle surah at 98
   in 100. Four surahs are under 95 (27, 45, 46, 65), where a named page is pictured twice:
-  [lettering ⑧](../design/commentary-lettering.md), open.
+  [lettering ⑧](../design/commentary-lettering.md).
+
+## A page the notes name twice, the same day
+
+In those four surahs the last picture the notes name shows a page already pictured (88 to 94 in
+100 of its words repeat). A passage there stood in two pictures and was set in neither.
+
+- **What replaced it:** a named picture is taken whole unless over half of it repeats pictures
+  already taken. Then it gives only its words outside each repeated stretch of twelve words or
+  more. Named and added pictures now go through one piece of code, with their own two numbers.
+- **Why twelve and not six:** at six words, 8 notes lost 20 slanted words in the pictures' own
+  reading. Each lost word was looked up: it leans in the note's own picture, and the rule had
+  moved it to another page where the same words stand upright. So they were real losses, not
+  corrections. At twelve, 7 notes lose 12 words. At forty, fewer notes gain.
+- **Result on the built notes:** 28 verses changed in nine surahs; 26 gained; the note shared by
+  36:78 and 36:79 lost two slanted words (the kept copy of its page reads a word broken across
+  two lines differently). Placed: 839,639 of 852,226; the lowest surah went from 90 to 96 in
+  100. On the hand-read notes 1,852 slanted words are left upright (it was 1,878) and 347 are
+  slanted that should not be (it was 346).
+- **Stopped here on purpose.** This was the third change to the same rule in a day. What is
+  left is under the remainder the pitch accepts (waiting-list row A1).
 
 Code: `wordsToRead` and `placedShare` in `picture-slant.mjs`, with tests on made-up words.
 

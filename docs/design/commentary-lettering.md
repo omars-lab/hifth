@@ -183,35 +183,46 @@ flowchart TD
 - **Held by** a pitch browser test that counts the note's slanted runs, seen failing on the note
   as it was, and three tests on made-up words, each seen failing first.
 
-### ⑧ Do notes in surahs 27, 45, 46 and 65 still show quoted passages upright where the book slants them? · **open**
+### ⑧ Do notes in surahs 27, 45, 46 and 65 still show quoted passages upright where the book slants them? · **fixed**
 
-Very likely, on the last pages of each. Found on 2026-12-23, once the measuring script began to
-count the note words the build can set in exactly one place among the page pictures (only such
-a word can take its slant from the print).
+No longer, as far as the count and five looks show. Found and fixed on 2026-12-23.
 
 ```mermaid
 flowchart TD
   last["The last page picture the capture<br/>names for the surah"] --> again["shows a page already pictured:<br/>88 to 94 in 100 of its words repeat"]
-  again --> two["A passage there stands<br/>in two pictures"]
-  two --> none["The build sets it in neither,<br/>so it stays upright"]
+  again --> two["A passage there stood<br/>in two pictures, and the build<br/>set it in neither"]
+  two --> now["Now such a picture gives<br/>only its new words"]
+  now --> gain["26 verses' notes gain slant,<br/>2 verses' shared note loses two words"]
 ```
 
-| Surah | Note words the build can place, in 100 |
-| --- | --- |
-| 46 | 90 |
-| 27, 45, 65 | 94 |
-| 75, 79 | 95 |
-| the middle surah of the 114 | 98 |
+| Surah | Note words the build can place, in 100: before | after |
+| --- | --- | --- |
+| 46 | 90 | 97 |
+| 27, 45, 65 | 94 | 98, 98, 99 |
+| the lowest of the 114 | 90 | 96 |
+| the middle surah of the 114 | 98 | 98 |
 
-- **What it changes for a hafiz:** on those pages a quoted verse reads as the commentator's own
-  words, with no other sign that anything is missing.
-- **A first draft, measured and not yet kept:** let a named picture that repeats over half its
-  words give only its new words. The notes gain 305 slanted words (32 notes gain, 8 lose 20
-  words between them); on the hand-read notes 26 more slanted words come out right and 1 more
-  comes out wrong. The eight that lose have not been looked at.
-- **Tried and not kept:** setting a passage that stands in two places in the first one when both
-  lean the same way. 46 notes lost 183 slanted words and 24 notes gained, 130 fewer in all.
-
-*What would answer it:* find why the eight notes lose slant under the draft, and keep a rule
-under which none does; or read the last pages of those surahs by hand. Done when the measuring
-script names no surah under 95 in 100.
+- **What it changes for a hafiz:** on those pages a quoted verse now reads as a quotation, not
+  as the commentator's own words.
+- **The rule.** A picture the notes name is taken whole unless over half of it repeats pictures
+  already taken. Then it gives only its words outside each repeated stretch of twelve words or
+  more. A shorter repeat is a phrase that also stands elsewhere, and it stays.
+- **Counted on every built note.** 28 verses changed in nine surahs (20, 21, 27, 36, 45, 46, 65,
+  75, 79). 26 gained slant. No note's words changed, and no hand-read note changed. In the
+  notes of those verses the slanted words went from 529 to 870. On the hand-read notes 26 more
+  slanted words come out right and 1 more comes out wrong.
+- **What it cost.** One note, shared by 36:78 and 36:79, went from five slanted words to three.
+  Its page is pictured twice, and the copy now kept reads a word broken across two lines
+  differently. It is left as it is, under the remainder the pitch accepts.
+- **Looked at beside the printed page, five notes.** 46:33 matches its page. 45:31 shows both
+  quoted passages slanted, with five of their words still upright. 65:10 shows both terms, the
+  second without its first word. The first paragraph of 27:89 shows the passages its page
+  slants, two of them short by a word or two at an edge. 36:78 is the loss above. The changed
+  notes in surahs 20, 21, 75 and 79 were not looked at.
+- **Tried and not kept:** a stretch of six words (8 notes lost 20 slanted words in the pictures'
+  own reading; at twelve, 7 lose 12, and all but one of those notes keeps its slant from the
+  hand reading or the marks); a stretch of forty (fewer notes gain); setting a twice-found
+  passage in the first place when both lean the same way (46 notes lost 183 slanted words and
+  24 gained, 130 fewer in all).
+- **Held by:** three tests on made-up words, each seen failing first, and a pitch test that
+  counts the slanted runs of four of these notes (2, 0, 0 and 0 before).
