@@ -155,26 +155,63 @@ four verses into the surah.
 **The tests:** the citation reader's test "reads v. before a full citation as that citation", and
 the pitch test "a reference written after v. opens the verse it names", each watched failing first.
 
-### ⑦ In surah 87, does one note still show a quoted passage upright where the book slants it? · **open**
+### ⑦ In surah 87, does one note still show a quoted passage upright where the book slants it? · **fixed**
 
-Yes, one note, about 13 slanted words. Found on 2026-12-23 while asking why whole quoted passages
-stayed upright in the short surahs ([knowledge-graph commentary ①](knowledge-graph-commentary.md)).
+Not since 2026-12-23. The note on 87:1 showed 16 slanted words and now shows 29, in 7 runs where
+it had 2. Set beside its printed page by eye that day: the runs match, except one short joining
+word between two slanted terms, which the build slants and the print does not.
 
 ```mermaid
-flowchart LR
-  note["A note in surah 87"] --> own["Part stands on<br/>surah 87's own pictures:<br/>found, slanted"]
-  note --> next["Part stands on a picture<br/>filed under a neighbouring surah"]
+flowchart TD
+  note["The note on 87:1"] --> own["Part stands on<br/>surah 87's own pictures:<br/>found, slanted"]
+  note --> next["Part stands on a picture<br/>filed under the surah before"]
   next --> twice["That picture also shows<br/>a page already read"]
-  twice --> out["The build leaves the whole<br/>picture out: 9 in 100 of the<br/>surah's note words are not found"]
+  twice --> was["Until 2026-12-23 the build<br/>left the whole picture out"]
+  was --> now["Now the picture gives<br/>only its new words"]
 ```
 
-- **Why the picture is left out:** a passage that stands in two pictures is matched to neither,
-  so a picture that repeats a page takes slant away. Tried on 2026-12-23: letting in pictures
-  that repeat up to half their words gave this note its 13 words and took slant from six notes
-  in surahs 6, 29, 44, 45 and 101.
-- **What it changes for a hafiz:** on that one note, a quoted verse reads as the commentator's
-  own words.
+- **The rule:** an added picture that hardly repeats is taken whole. One that repeats a page
+  gives the words outside the repeat, and a repeat is a stretch of six words or more: a shorter
+  one is only a phrase that also stands elsewhere, and cutting it out left this note's opening
+  term upright.
+- **Measured on every note:** four verses changed, in surahs 5, 15 and 87, each gaining slant.
+  No note lost any, no note's words changed, and no hand-read note changed. The one word gained
+  in surah 15 leans 8 degrees in its page picture, where its neighbours stand upright; the one
+  gained in surah 5 leans 10 and opens a slanted passage at a line's end.
+- **Tried and not kept:** taking only the new words of every added picture (15 notes lost
+  slant); a repeat of twelve words or more (two notes lost slant).
+- **Held by** a pitch browser test that counts the note's slanted runs, seen failing on the note
+  as it was, and three tests on made-up words, each seen failing first.
 
-*What would answer it:* read the note by hand against its page, as the best-known verses were;
-or teach the build to take only the new part of a picture that repeats a page, with a test on
-made-up words, and measure that no note loses slant.
+### ⑧ Do notes in surahs 27, 45, 46 and 65 still show quoted passages upright where the book slants them? · **open**
+
+Very likely, on the last pages of each. Found on 2026-12-23, once the measuring script began to
+count the note words the build can set in exactly one place among the page pictures (only such
+a word can take its slant from the print).
+
+```mermaid
+flowchart TD
+  last["The last page picture the capture<br/>names for the surah"] --> again["shows a page already pictured:<br/>88 to 94 in 100 of its words repeat"]
+  again --> two["A passage there stands<br/>in two pictures"]
+  two --> none["The build sets it in neither,<br/>so it stays upright"]
+```
+
+| Surah | Note words the build can place, in 100 |
+| --- | --- |
+| 46 | 90 |
+| 27, 45, 65 | 94 |
+| 75, 79 | 95 |
+| the middle surah of the 114 | 98 |
+
+- **What it changes for a hafiz:** on those pages a quoted verse reads as the commentator's own
+  words, with no other sign that anything is missing.
+- **A first draft, measured and not yet kept:** let a named picture that repeats over half its
+  words give only its new words. The notes gain 305 slanted words (32 notes gain, 8 lose 20
+  words between them); on the hand-read notes 26 more slanted words come out right and 1 more
+  comes out wrong. The eight that lose have not been looked at.
+- **Tried and not kept:** setting a passage that stands in two places in the first one when both
+  lean the same way. 46 notes lost 183 slanted words and 24 notes gained, 130 fewer in all.
+
+*What would answer it:* find why the eight notes lose slant under the draft, and keep a rule
+under which none does; or read the last pages of those surahs by hand. Done when the measuring
+script names no surah under 95 in 100.
