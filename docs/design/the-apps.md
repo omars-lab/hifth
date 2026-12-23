@@ -198,7 +198,7 @@ Counted on 2026-12-22.
 | Check | How many | Run today? |
 | --- | --- | --- |
 | Tests of the app's own code, on the Mac | 296, in 33 groups (307 when counted again late on 2026-12-22: four changes since the first count added 11) | yes: every group passed |
-| Tests that drive the real app | 20 | no |
+| Tests that drive the real app | 20 (23 on 2026-12-23) | no (since 2026-12-23 a push that changes the app's code runs two of them, Share and Save: question ⑫) |
 | Script tests of the app's settings and build steps | 115, in 20 files | yes, with every commit |
 | Saved pictures of the app to compare against | 4: three of the iPad, one of the iPhone, none of the Mac (5 since 2026-12-23, with one of the Mac) | no (run on 2026-12-23: the four older ones do not match, question ⑪) |
 
@@ -415,16 +415,29 @@ Either way, the comparison still runs only when someone asks. To answer the rest
 
 One more difference since this comparison: the pale square behind the page slider's handle is gone (question ⑮). Of the five pictures the last comparison took, the two of the iPad on page 45 show the slider, each with the pale square, so both will differ by it. In the other three (the iPad, the iPhone and the Mac on a chosen verse) the verse's panel is in front of the slider.
 
-### ⑫ No automatic test presses Share or Save in the iPad app, or squeezes the Pencil · **open**
+### ⑫ No automatic test pressed Share or Save in the iPad app · **fixed**
 
-What question ⑨ left. Four iPad-only parts are still held by no automatic test:
+**What it changes for a hafiz:** nothing they see. If a change breaks sharing a verse or saving the bookmarks in the iPad app, a test now fails before the change leaves this laptop. Before, only a person pressing the buttons would have found it.
 
-- **The share window.** It needs a verse chosen and Share pressed in the running app.
-- **The save window** for the bookmarks file or a cropped picture. It needs a real download.
-- **A Pencil squeeze.** A test cannot make one; a double-tap is tested through the older call only. Both stay on the by-hand list (check 19).
-- **The small part that reads the room iPadOS's window buttons take.** The simulator look of question ⑥ checks it, only when someone runs it.
+![Two of Apple's own windows over the iPad app. Left: the share window, with the app's icon, the caption hifth.app, and Reminders, Copy and Add to Reading List. Right: the save window, with On My iPad chosen and "Save as hifth-bookmarks" at the bottom.](the-apps/ipad-share-and-save-windows.jpg)
 
-To answer it: one click-through test on the iPad simulator that chooses a verse, presses Share and finds Apple's sheet on screen, and one that saves the bookmarks and finds the save window. Backlog row `ipad-share-and-save-untested`.
+```mermaid
+flowchart TD
+  push["A push that changes<br/>the app's code"] --> mac["The app's own tests,<br/>built for the Mac"]
+  mac --> ipad["The same tests,<br/>inside the iPad app"]
+  ipad --> press["New: press Share and Save<br/>in the iPad app"]
+  press --> share["Apple's share window,<br/>caption hifth.app"]
+  press --> save["Apple's save window,<br/>file hifth-bookmarks"]
+```
+
+- **Share.** The test opens a verse, presses Share, then Website link, and finds Apple's share window with the caption hifth.app inside it.
+- **Save.** The test drops a bookmark, opens the list of what was opened, presses Save to a file, and finds Apple's save window with the bookmarks file's name in Apple's own name box. Then it cancels and lifts the bookmark.
+- **Seen failing first, for the real reason.** With the one line of the app that presents each window switched off (never committed), each test failed with "Apple's window never opened". Then three runs of three passed, about 35 seconds each.
+- **A push runs them** when it changes the app's code, after the two runs of the app's own tests. All three runs took 50 seconds on 2026-12-23.
+- **The store build only.** The run needs the public web build inside the app and says so when the pitch build is there. The pitch build opens its commentary where the store build shows Share, so pressing Share there is not covered by this test.
+- **Simulator only, iPadOS 26.5.** The names the test looks for are Apple's, read from the simulator that day. Other iPadOS versions, the iPhone and a real device were not run. Sending the link and tapping it stay by hand (check 36).
+
+Backlog row `ipad-share-and-save-untested`, closed.
 
 ### ⑬ With settings as a page of their own, iPadOS's window buttons sat on the page's heading · **fixed**
 
@@ -437,7 +450,8 @@ To answer it: one click-through test on the iPad simulator that chooses a verse,
 - Tests: four in the browsers (English and Arabic, buttons on the left and on the right), each at every width from 375 to 640 points and every fifth to 760. The two with the heading on the buttons' side were seen failing first. The other two are guards: they passed before the fix.
 - Seen after, in the simulator on iPadOS 26.5: in English; in Arabic with the buttons on the left; and on an iPad set to Arabic, with the buttons on the right.
 - What else could sit under the buttons, looked at in the same smallest window on 2026-12-23: the app's own Full screen hides the bar and puts nothing there. Go to, the list of what you have opened, a verse's tools and the info panel all rise from the bottom and leave the bar showing, so their close buttons are nowhere near. The look passed by itself on each.
-- Not looked at: the mus'haf picker (its button is not in the bar at this width in English), and the developer page, which exists only on this laptop's dev server.
+- The mus'haf picker: its button is not in the bar in the smallest window, in English or Arabic. In a window 699 points wide it is, and the picker rises from the bottom like the others (looked at later on 2026-12-23; the look passed by itself).
+- Not looked at: the developer page, which exists only on this laptop's dev server.
 
 Backlog row `settings-page-under-window-buttons`, closed.
 
@@ -481,6 +495,16 @@ The app asks for its Arabic faces first, in either language. Those faces do not 
 - **A real iPad.** Parked on the by-hand list (check 37): Hifth beside another app, and as a narrow strip, on the owner's iPad.
 
 Backlog row `ipad-window-ipados-27-not-looked-at`, waiting on a simulator.
+
+### ⑱ Three iPad-only parts are still held by no automatic test · **open**
+
+What question ⑫ left:
+
+- **Saving a cropped picture.** It uses the same save window as the bookmarks file, by another button. No test presses it.
+- **A Pencil squeeze.** A test cannot make one; a double-tap is tested through the older call only. Both stay on the by-hand list (check 19).
+- **The small part that reads the room iPadOS's window buttons take.** The simulator look of question ⑥ checks it, only when someone runs it.
+
+To answer the first: one more click-through test that crops a picture and presses its Save. Backlog row `ipad-crop-save-and-two-parts-untested`.
 
 ### Corrected the day this page was written
 

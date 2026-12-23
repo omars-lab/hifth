@@ -19,7 +19,7 @@ Fail a commit that pushes the JS past what a mid-tier phone on a slow connection
 Open it in a masjid basement, on a plane, a week after I last used it, and have it just work.
 
 - **check-offline-survival**
-- **ipad-share-and-save-untested**: Split on 2026-12-23 from ipad-only-app-code-untested, when the app's tests began to run inside the iPad app.
+- **ipad-crop-save-and-two-parts-untested**: Split on 2026-12-23 from ipad-share-and-save-untested, when its two tests closed.
 - **english-face-differs-by-ipados**: Seen 2026-12-23 in the simulator: in English, the app's name and the words under the page slider are drawn in a sans-serif face on iPadOS 18.5 and a serif face…
 
 ### read-the-commentary-beside-my-verse
