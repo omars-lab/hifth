@@ -197,7 +197,7 @@ Counted on 2026-12-22.
 
 | Check | How many | Run today? |
 | --- | --- | --- |
-| Tests of the app's own code, on the Mac | 296, in 33 groups | yes: every group passed |
+| Tests of the app's own code, on the Mac | 296, in 33 groups (307 when counted again late on 2026-12-22: four changes since the first count added 11) | yes: every group passed |
 | Tests that drive the real app | 20 | no |
 | Script tests of the app's settings and build steps | 115, in 20 files | yes, with every commit |
 | Saved pictures of the app to compare against | 4: three of the iPad, one of the iPhone, none of the Mac | no |

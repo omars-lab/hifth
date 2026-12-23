@@ -143,7 +143,7 @@ flowchart TD
   C --> D["The test now measures against time,<br/>and records until the page has landed"]
 ```
 
-| Run (the one test, in Chrome's engine, no second tries) | Before | After |
+| Run (the one test, no second tries; Chrome's engine unless said) | Before | After |
 |---|---|---|
 | 20 times alone | 20 pass | 20 pass |
 | 20 times, every core kept busy | 20 pass | not run |
@@ -160,7 +160,21 @@ flowchart TD
 - What the test asks now: at least three frames show the page part of the way down; a quarter
   of the glide's time after it first moves, the page is under half way; it never moves back up;
   its foot uncovers no more than the note's strip; it lands with its foot on the frame's foot.
-- Three neighbouring tests also record a set number of frames. None has failed, so they are
-  left as they are.
+- Three neighbouring tests record a set number of frames the same way. That is question ⑦.
 
 Backlog row `pitch-note-close-glide-test-flaky`.
+
+### ⑦ Could three more pitch tests pass without having watched anything? · **open**
+
+Found 2026-12-22, while fixing question ⑥. Three tests beside that one start recording before
+they press Close, and stop after a set number of frames (45, 20 and 30). On a busy laptop the
+press can land late. Then the recording can end before the note has moved, and a test that asks
+"did anything bad show in these frames" passes with nothing watched.
+
+- Not seen happening. None of the three has needed a second try in the 213 full checks on
+  record since 2026-11-19, but a pass with nothing watched would not show there.
+- They were not part of the load runs of question ⑥.
+
+What would answer it: record until the motion is over, as the test of question ⑥ now does, and
+have each test first check that the recording saw the note move. Then run each under the same
+load. Backlog row `pitch-frame-count-tests-can-miss-the-motion`.
