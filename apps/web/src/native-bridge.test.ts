@@ -3,6 +3,7 @@ import { askApp } from "./ask-app";
 import {
   exposeToShell,
   isNative,
+  nativeInfo,
   nativeShare,
   postReady,
   postRoute,
@@ -56,6 +57,24 @@ describe("isNative", () => {
   it("ignores a marker with the wrong shape", () => {
     w.__HIFTH_NATIVE__ = { platform: "ios" }; // no publicBase
     expect(isNative()).toBe(false);
+  });
+});
+
+describe("the device the app names", () => {
+  const withDevice = (device: unknown) => {
+    w.__HIFTH_NATIVE__ = { platform: "ios", publicBase: "https://hifth.app/read/", device };
+    return nativeInfo();
+  };
+  it("is kept when the app says iPad or iPhone", () => {
+    expect(withDevice("ipad")?.device).toBe("ipad");
+    expect(withDevice("iphone")?.device).toBe("iphone");
+  });
+  it("is left out when the app says nothing, or anything else", () => {
+    inShell();
+    expect(nativeInfo()).not.toHaveProperty("device");
+    expect(withDevice("watch")).not.toHaveProperty("device");
+    expect(withDevice(7)).not.toHaveProperty("device");
+    expect(withDevice("watch")?.platform).toBe("ios");
   });
 });
 

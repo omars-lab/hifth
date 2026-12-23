@@ -53,7 +53,7 @@ notes every launch; do not "fix" a caching problem by switching it.
 
 ## The ready handshake and the four messages
 
-The shell injects `window.__HIFTH_NATIVE__ = {platform, publicBase}` at document start, main
+The shell injects `window.__HIFTH_NATIVE__ = {platform, publicBase}` (plus `appVersion`, and in the iPad and iPhone app `device`: `"ipad"` or `"iphone"`, which decides whether the pencil's setting shows) at document start, main
 frame only, so `isNative()` is already true when the first module runs. The page posts to one
 handler, `webkit.messageHandlers.hifth`:
 

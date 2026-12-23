@@ -169,8 +169,10 @@ final class ShellModel {
         webViewBuilt = true
         #if os(iOS)
         let platform = "ios"
+        let device = Bridge.deviceName(isPad: UIDevice.current.userInterfaceIdiom == .pad)
         #else
         let platform = "macos"
+        let device = ""
         #endif
 
         let configuration = WKWebViewConfiguration()
@@ -187,7 +189,8 @@ final class ShellModel {
                 platform: platform,
                 publicBase: Self.publicBase,
                 appVersion: Bridge.versionLine(info: Bundle.main.infoDictionary ?? [:]),
-                deviceReports: DeviceReports.folder.map { DeviceReports.summary(in: $0) } ?? ""
+                deviceReports: DeviceReports.folder.map { DeviceReports.summary(in: $0) } ?? "",
+                device: device
             )
         )
         #if os(iOS)
