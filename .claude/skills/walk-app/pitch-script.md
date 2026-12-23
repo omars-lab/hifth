@@ -58,6 +58,12 @@ polished on the iPad. Fill in the last two columns after each walk.
   and lets the picture rule slant it. List its verse under `readUpright` in the hand file; the
   build stops if a listed verse has no note or also has rows (2026-12-23: the 17 such verses of
   21 December had been kept only in a scratch file).
+- After a reading, run the measuring script (`node packages/etl/tools/pitch/picture-slant-score.mjs`) and read its
+  last line: it names each surah where under 95 in 100 of the note words are found in the pictures
+  read for it. A surah named there has a note printed on a picture the build does not read, and whole
+  passages stay upright (2026-12-23: surahs 103 to 111, hidden for two months behind an average).
+- To set a note beside its page by eye, run the one pitch test with `HIFTH_PITCH_LOOK=<a folder outside
+  the repo>`: it saves a private picture of each note it opens. Look, describe, never quote.
 - Choose the set before reading, in this order: first what the demo's own screens offer as a tap
   (the look-alikes listed for each passage), then your own pick, labelled as yours. Write the
   set, its count of notes and "closes when read" in the backlog row first, so the row can close.

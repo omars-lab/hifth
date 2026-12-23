@@ -487,9 +487,11 @@ pick of the best-known verses, the likeliest unplanned taps: Al-Fatiha, 2:1–5,
 ```mermaid
 flowchart TD
   set["The set, written first:<br/>99 verses, 139 notes"] --> read["Five readers, each on full-size<br/>page pictures: 564 rows"]
-  read --> look["Every word a reader left upright<br/>that the build slanted: 27,<br/>looked at again at twice the size.<br/>The build was wrong on all 27"]
+  read --> look["Every word a reader left upright<br/>that the build slanted: 27,<br/>looked at again at twice the size.<br/>The build was wrong on 25;<br/>2 sit on a damaged line"]
   look --> merge["One merge, a dated copy kept"]
   merge --> check["Rebuild and compare:<br/>82 verses changed slant,<br/>no note's words changed,<br/>no unread verse changed"]
+  check --> why["Why were whole passages upright?<br/>In eleven surahs a note runs on to<br/>a page picture nobody read for it"]
+  why --> fix["The build reads those pictures too:<br/>notes in 7 surahs gained slant,<br/>none lost any"]
 ```
 
 - **The biggest gain** is in the short surahs: in eight verses the build had left whole quoted
@@ -497,18 +499,36 @@ flowchart TD
 - **Words the capture misread** turned up in four of those notes (103:1, 108:1, 109:2, 110:1), about
   two garbled lines in one of them. A sixth reader mended them from the page pictures: 14 rows on
   the private list of misreads, and 7 verses changed their words (109:2's note is shared by four).
-- **Measured again** on the larger set of hand-read notes (1,542): the picture rule slants 93 in 100
-  of the words the book slants, and 99 in 100 of what it slants is slanted in the book. The page
-  said 94 before; the rule has not changed, the set it is measured on has grown.
-- **Read by hand now:** 1,570 of the pitch build's 6,727 notes. In the other 5,157 the slant comes
-  from the page pictures, and about 7 slanted words in 100 show upright.
+- **Why whole passages were upright there.** The build reads each note against the page pictures
+  the capture names for it. In eleven surahs (87, 99 and 103 to 111) a note runs on to a picture
+  the capture does not name, so between 30 and 91 in 100 of those surahs' note words were found,
+  and the rest stayed upright with no other sign. The build now also reads the surah's other
+  pictures, and the nearest picture of the surah before and after, when their words are new.
+  Rebuilt: notes changed in 7 surahs (37, 99, 104 to 107, 111), from 89 slanted words to 362; no
+  note lost a slanted word and no hand-read note changed. The note on 106:3 was set beside its page
+  by eye: the same two opening words and the same long quoted passage are slanted, and one word
+  inside the passage still shows upright.
+- **Measured again** on the larger set of hand-read notes (1,542), after that change: the picture
+  rule slants 26,823 of the 28,703 words the book slants (93 in 100), and slants 346 it should
+  not (99 in 100 right). Before the change it left 2,106 upright; now 1,880. The page said 94
+  before today; the set it is measured on has grown.
+- **Read by hand now:** 1,570 of the pitch build's 6,727 notes: 1,542 with slanted words, and 28
+  read with nothing slanted. In the other 5,157 the slant comes from the page pictures.
+- **What is left there is not even.** On average about 7 slanted words in 100 show upright. But
+  where a note's words are not found in a picture, a whole passage goes at once. The measuring
+  script now lists every surah where under 95 in 100 of the note words are found. One is left:
+  surah 87, at 91 ([lettering ⑦](commentary-lettering.md)).
 - **Accepted, and by whom:** that remainder is accepted for the pitch by the agent, not yet by the
-  owner. Widening the set is one line in the backlog row and another reading like this one.
-- **Two doubts left as they are,** both on one damaged line of a 1:7 note: two bracketed terms are
-  upright in our page picture and the rows follow it, though the printed book may slant them; and
-  one word there has lost its first letter in our copy of the book itself.
-- **A count check holds it:** the pitch browser test opens four of the newly read notes and counts
-  their slanted runs; it fails on the notes as they were before the reading.
+  owner (waiting-list row A1). Widening the set is another reading like this one.
+- **Two doubts left as they are,** both on one damaged line of a 1:7 note. Two bracketed terms are
+  upright in our page picture and the rows follow it, though the printed book may slant them (these
+  are the 2 of the 27 above). One word there has lost its first letter in our copy of the book
+  itself. Only the paper book settles both: check 38 on the by-hand list.
+- **Count checks hold it:** one pitch browser test opens four of the newly read notes and counts
+  their slanted runs; another opens three notes of the short surahs nobody has read. Each fails on
+  the notes as they were before.
+- **Where the reading is kept:** in one private file on this laptop that no repository saves, with
+  two dated copies beside it (waiting-list row R1).
 
 **The account before today, from 2026-10-05 to 2026-12-21, kept as the record:**
 

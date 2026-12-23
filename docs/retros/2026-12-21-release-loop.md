@@ -35,6 +35,9 @@ folded: no
 - The reader brief for a slant reading asked for slant rows only. One reader found words the capture misread in four notes, and a second run had to mend them. Next time the brief asks each reader for mending rows in the same pass.
 - `docs/issues.json`, launch rows: fourteen rows whose own note ends "waits on the owner" had no waiting mark, so the loop counted them as free to build. When a note says a row waits, set what it waits on the same turn.
 - The pitch tests were started before the mend was decided and had to be stopped: decide what else will change the notes before the long run.
+- `docs/design/knowledge-graph-commentary.md`: the records first gave what was left as one rate ("about 7 in 100") when the reading itself showed 27 in 100 in ten short surahs. A reviewer caught it before the push. When one group's rate is far from the average, find out why before writing the average down. The cause was a note printed across two page pictures and read against one (`docs/issues/italics-from-page-pictures.md`, 2026-12-23).
+- `packages/etl/tools/pitch/extract.mjs`: the first commit said the build stops on a bad read-upright list, and nothing ran that stop. A check written inline in a build script gets a function and a test in the same commit.
+- `docs/raid.md`: a second row for the hand readings kept on one disk was added when row R1 already held it. Search the waiting list for the subject before adding a row.
 
 ## Worth copying
 - Pictures for a design page from a store-like copy built to a folder outside the repo (`scripts/shoot-left-out-features.mjs`): the first set came from the dev server and showed two buttons no reader has. Looking at each picture before writing also showed the app's own caveat (the colours mark whole verses and are unchecked), which the page had to say.
@@ -50,6 +53,7 @@ folded: no
 - Worth copying, `native/HifthUITests/SmokeTests.swift`: a test of behaviour that already works was made to fail once by switching off the one line that does the work, uncommitted, then restored. That is the only proof such a test can fail.
 - Worth copying, `apps/web/src/share-links.ts`: to see a "nothing leaks" test fail, the leak was put in the one function every link passes through, so one red run showed all four reads are live.
 - Writing down, before a reading, the set of notes that closes the row and its count (2026-12-23): the row could close the same day, and the pick the agent made is labelled as the agent's.
+- Counting how much of each note's words the pictures hold, per surah, found in minutes what months of average rates had hidden; the measuring script prints it now.
 - A count test for private data seen failing honestly: put the morning's copy of the built notes back, run the one test, put the final notes back and check they match the kept copy byte for byte.
 
 ## Didn't work
