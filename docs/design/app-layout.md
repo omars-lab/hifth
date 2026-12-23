@@ -447,6 +447,7 @@ Since then (2026-12-23):
 - **The phone test of a tap on an initial** was mended in the test: it asked the page about a spot that was off the screen.
 - **Reading the app for the chips found a real fault,** fixed in ⑮. Whether it is why these tests waited was not seen.
 - **The phone test of the tajweed key's "more below" cue** failed twice in about 200 runs by hand. Cause not found; one guess was tried and was wrong. It now scrolls to the end again if the end moved, and says where things stood if it fails: 168 of 168 after that.
+- **The large iPad's swipe test** needed a second try in the push of 2026-12-23, and then failed 3 to 6 runs in 80 with every core busy. Cause found and checked, a fault of the test: it dragged 251 px, and the app turns a page for a slow drag only past a quarter of the screen, 256 px there. It passed only while the release was quick enough to count as a flick. With a slow release it failed 6 of 6; ten pixels longer it passed 6 of 6. The test now drags 35 % of the screen and lets go slowly: 160 of 160.
 
 *What would answer it:* the next time one of them needs a second try, the push prints the first line of what it saw, and the saved history keeps it.
 
