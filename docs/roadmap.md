@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-23. Running the command again writes over it.*
 
-262 open tasks: 22 now, 154 next, 86 later. 107 name a use case, 13 name only a part of the product, 142 are tied to nothing yet.
+263 open tasks: 23 now, 154 next, 86 later. 108 name a use case, 13 name only a part of the product, 142 are tied to nothing yet.
 
-155 of 262 open tasks name nobody they are for.
+155 of 263 open tasks name nobody they are for.
 
 ## Now
 
@@ -74,6 +74,7 @@ Leave my email once, hear when the Mac app is out, and be able to take it off th
 Colour the rules while I revise, and take the colour away again without moving a single glyph.
 
 - **tajweed-colours-on-the-letter**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
+- **letter-cut-two-letters-one-region**: Names no goal.
 
 ### find-hifth-and-open-it
 

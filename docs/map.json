@@ -1213,7 +1213,7 @@
         {
           "file": "packages/etl/data/tajweed/tajweed-letters.probe.json",
           "symbol": "$classes",
-          "note": "The saved measurement of 2026-12-23. Of 60,057 annotations: 47,049 cover letters in words that have their dividing lines, 2,961 cover a letter in a word the cutter left whole, 10,039 cover signs only (9,021 of them the two-count madd), 8 touch no word. All 81,775 words in the letter files agree on lines = letters - 1. 102 annotations sit in the ten verses `tajweed-words.probe.json` names as not lining up, and their letters are not to be trusted. No text in the file."
+          "note": "The saved measurement of 2026-12-23. Of 60,057 annotations: 47,049 cover letters in words that have their dividing lines, 2,961 cover a letter in a word the cutter left whole, 10,039 cover signs only (9,021 of them the two-count madd), 8 touch no word. All 81,775 words in the letter files agree on lines = letters - 1. 5,332 of the 47,049 also cover a sign on a letter they do not cover. 28 places get a different letter number if letters are counted on the typed text; their verse numbers are saved. 102 annotations sit in the ten verses `tajweed-words.probe.json` names as not lining up, and their letters are not to be trusted. No text in the file."
         }
       ],
       "extend": [

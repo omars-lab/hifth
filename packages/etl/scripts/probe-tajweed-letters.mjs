@@ -133,6 +133,11 @@ const start = { onLetter: 0, onSign: 0, respelled: 0, notInWord: 0 };
 // What counting letters on the typed text would have got wrong: spans whose
 // first letter has a different number there than on the print's own spelling.
 const typedCount = { same: 0, differs: 0 };
+const typedCountVerses = new Set();
+// Inside lettersCut: places that ALSO cover a sign whose own letter they do
+// not cover (a vowel or a small madd letter, then the next letter). Filling
+// the letters alone draws only part of such a place.
+const alsoSigns = { lettersOnly: 0, lettersAndSigns: 0 };
 let annotations = 0;
 let ayahsRead = 0;
 let oracleHits = 0;
@@ -181,6 +186,8 @@ function classify(key, fold, a) {
   if (lettered.length === 1) shape.oneWord += 1;
   else if (lettered.length === 2) shape.twoWords += 1;
   else shape.moreWords += 1;
+  if (pieces.some((p) => p.signsOn.length)) alsoSigns.lettersAndSigns += 1;
+  else alsoSigns.lettersOnly += 1;
   const n = lettered.reduce((t, p) => t + p.letters.length, 0);
   if (n === 1) width.oneLetter += 1;
   else if (n === 2) width.twoLetters += 1;
@@ -212,6 +219,7 @@ for (const rec of tajweed) {
     if (fold && (cls === "lettersCut" || cls === "lettersNotCut")) {
       const first = firstLetterOnTypedText(fold, a);
       if (first) typedCount[first.typed === first.print ? "same" : "differs"] += 1;
+      if (first && first.typed !== first.print) typedCountVerses.add(key);
     }
 
     // Where the span STARTS, for the spans whose first codepoint is the one
@@ -254,6 +262,8 @@ line("across more", shape.moreWords, total.lettersCut);
 line("one letter", width.oneLetter, total.lettersCut);
 line("two letters", width.twoLetters, total.lettersCut);
 line("three or more", width.threeOrMore, total.lettersCut);
+line("letters only", alsoSigns.lettersOnly, total.lettersCut);
+line("letters, and a sign besides", alsoSigns.lettersAndSigns, total.lettersCut);
 
 console.log("\n  spans on signs only");
 line("the letter under them has its lines", signs.carrierCut, total.signsOnly);
@@ -311,11 +321,14 @@ if (write) {
           spans: leftoverSpans,
           ...inLeftover,
         },
-        lettersCut: { ...shape, ...width },
+        lettersCut: { ...shape, ...width, ...alsoSigns },
         signsOnly: signs,
         byRule: Object.fromEntries([...byRule].sort((a, b) => a[0].localeCompare(b[0]))),
         startOfSpan: { checked: oracleHits, ...start },
-        firstLetterCountedOnTypedText: typedCount,
+        firstLetterCountedOnTypedText: {
+          ...typedCount,
+          verses: [...typedCountVerses].sort((a, b) => a.localeCompare(b, "en", { numeric: true })),
+        },
         verses: Object.fromEntries(
           [...odd].filter(([, set]) => set.size).map(([c, set]) => [c, [...set].sort((a, b) => a.localeCompare(b, "en", { numeric: true })).slice(0, 40)]),
         ),

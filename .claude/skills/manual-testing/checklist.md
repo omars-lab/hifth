@@ -306,7 +306,9 @@ Two ways to open the app: this laptop, `make pitch` then `http://localhost:7122/
     three pages you know well and three rules. Right: every filled letter is the letter that
     rule lands on, and no letter that should be filled is black. A word boxed in orange has no
     dividing lines and stays black on purpose. Why not a machine: the measurement checks letter
-    numbers, not ink, and only page 7 was looked at, by Claude, for three rules (2026-12-23).
+    numbers, not ink, and only page 7 (five rules) and four single words were looked at, by
+    Claude (2026-12-23). A fill that covers two letters is the letter cut's fault, not the
+    rule's (backlog row `letter-cut-two-letters-one-region`); note the verse and word.
     Each wrong letter becomes a named verse in a test (10 minutes). The picture shows the
     print's ink, so it stays in the scratch folder. Owed by the left-out-features page,
     question ①.
