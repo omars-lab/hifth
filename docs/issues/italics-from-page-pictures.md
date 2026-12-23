@@ -170,12 +170,39 @@ flowchart TD
   runs already stand in the pictures taken. Notes in 7 surahs gained slant (89 slanted words to
   362); no note lost any; no hand-read note changed. On the hand-read notes the rule now leaves
   1,880 slanted words upright (it was 2,106) and slants 346 it should not (it was 342).
-- **Tried after: one in two.** Surah 87's last note gained 13 words and six notes elsewhere lost
-  slant. Kept at one in ten; surah 87 has its own open question.
-- **So it shows next time:** the scoring script prints how many of every note's words are found
-  in the pictures read for its surah, and names each surah under 95 in 100.
+- **Tried after: one in two.** The note on 87:1 gained 13 words and six notes elsewhere lost
+  slant. Kept at one in ten.
+- **So it shows next time:** the scoring script names each surah where under 95 in 100 of the
+  note words can be placed (see below).
 
-Code: `wordsToRead` and `foundShare` in `picture-slant.mjs`, with tests on made-up words.
+### The new part of a picture that repeats a page, later the same day
+
+```mermaid
+flowchart TD
+  pic["An added picture"] --> q{"Over one in ten of its<br/>three-word runs already taken?"}
+  q -- "no" --> whole["Taken whole"]
+  q -- "yes" --> part["Gives its words outside each<br/>repeated stretch of six words or more"]
+```
+
+- **Why:** the note on 87:1 runs on to a picture filed under the surah before, which also shows
+  a page already read. Left out whole, it cost the note 13 slanted words.
+- **Tried first: only the new words of every added picture.** 15 notes lost slant, in the very
+  surahs the one-in-ten rule had fixed: a three-word phrase that also stands elsewhere cut a
+  picture's own lines in two. So a picture under one in ten stays whole.
+- **Then the stretch:** by eye, the 87:1 note still had its opening term upright, cut out as a
+  "repeat" of the same three words further on. Counting only a stretch of six words or more as a
+  repeat fixed it; at six no note loses slant, at twelve two do.
+- **Result:** 87:1 went from 16 slanted words to 29. Four verses changed in all (surahs 5, 15,
+  87), each gaining. On the hand-read notes 1,878 slanted words are left upright (it was 1,880)
+  and 346 are slanted that should not be (unchanged).
+- **The count that shows a gap is "placed", not "found".** The script first counted note words
+  found anywhere in the pictures. That missed a passage found twice, which the build sets in
+  neither place: reading every extra picture found more words and slanted 761 fewer. It now
+  counts the words the build's own matcher places: 837,982 of 852,226, the middle surah at 98
+  in 100. Four surahs are under 95 (27, 45, 46, 65), where a named page is pictured twice:
+  [lettering ⑧](../design/commentary-lettering.md), open.
+
+Code: `wordsToRead` and `placedShare` in `picture-slant.mjs`, with tests on made-up words.
 
 ## What was tried before this
 

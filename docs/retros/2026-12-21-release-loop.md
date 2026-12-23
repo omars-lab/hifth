@@ -38,6 +38,9 @@ folded: no
 - `docs/design/knowledge-graph-commentary.md`: the records first gave what was left as one rate ("about 7 in 100") when the reading itself showed 27 in 100 in ten short surahs. A reviewer caught it before the push. When one group's rate is far from the average, find out why before writing the average down. The cause was a note printed across two page pictures and read against one (`docs/issues/italics-from-page-pictures.md`, 2026-12-23).
 - `packages/etl/tools/pitch/extract.mjs`: the first commit said the build stops on a bad read-upright list, and nothing ran that stop. A check written inline in a build script gets a function and a test in the same commit.
 - `docs/raid.md`: a second row for the hand readings kept on one disk was added when row R1 already held it. Search the waiting list for the subject before adding a row.
+- Snag, `docs/raid.md`: a new waiting-list row linked a design-site page that did not exist, and nothing checked. The publish step only checks the pages it uploads. `scripts/record-links.test.mjs` now reads the records' links.
+- Snag, `packages/etl/tools/pitch/picture-slant-score.mjs`: the count added to show a gap ("found") measured the wrong thing, so four surahs stayed hidden one more pass. Count what the build's own matcher does, not a stand-in for it.
+- Snag, task-management-manager `hooks/guard-task-deletion.py`: the delete guard cannot be switched on in a repo whose done list uses plain bullets (`- **date, what:** …`). Its `BULLET_RE` reads only `- [x]` and `- [ ]` lines, so tried by hand it refused all seven real done lines and would refuse every later one. It should read plain bullets in the done file too. Until then the archive here is matched by hand, each pass, not in a pile.
 
 ## Worth copying
 - Pictures for a design page from a store-like copy built to a folder outside the repo (`scripts/shoot-left-out-features.mjs`): the first set came from the dev server and showed two buttons no reader has. Looking at each picture before writing also showed the app's own caveat (the colours mark whole verses and are unchecked), which the page had to say.
@@ -55,6 +58,7 @@ folded: no
 - Writing down, before a reading, the set of notes that closes the row and its count (2026-12-23): the row could close the same day, and the pick the agent made is labelled as the agent's.
 - Counting how much of each note's words the pictures hold, per surah, found in minutes what months of average rates had hidden; the measuring script prints it now.
 - A count test for private data seen failing honestly: put the morning's copy of the built notes back, run the one test, put the final notes back and check they match the kept copy byte for byte.
+- Worth copying, `packages/etl/tools/pitch/picture-slant.mjs`: after the numbers said "no note loses", setting the one fixed note beside its page by eye still found its opening term upright. The numbers could not show it; the look took one picture.
 
 ## Didn't work
 - Dropping table rows from the loop page with a prefix filter and no count check. It worked, but nothing would have said if it had not; every other replacement in the same script asserted its count.
@@ -150,3 +154,4 @@ folded: no
 - Worth copying, `native/HifthTests/IPadOnlyTests.swift`: tests of code that already works pass the moment they are written. Putting five deliberate faults into the app for one run showed all seven could fail; the app's files were copied aside first and copied back after.
 - Snag, `native/shots/baseline/`: a comparison that runs only when asked was eleven weeks out of date, and nobody knew. A check nobody runs is not a check; give each one a place where it runs by itself, or say on the page that it does not.
 - Snag, the safety check: one command that mixed an edit written inline with a make run was refused whole, because the check could not read it. Keep the edit script in a file and the run in its own command.
+- Didn't work, `picture-slant.mjs`: setting a twice-found passage in the first place when both lean the same way. It read as safe by construction, and 46 notes lost 183 slanted words while 24 gained (130 fewer in all); placing more words changes what the next match can take.
