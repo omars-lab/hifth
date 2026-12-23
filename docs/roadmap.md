@@ -2,7 +2,7 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-23. Running the command again writes over it.*
 
-259 open tasks: 21 now, 156 next, 82 later. 103 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
+259 open tasks: 20 now, 156 next, 83 later. 103 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
 
 156 of 259 open tasks name nobody they are for.
 
@@ -67,12 +67,6 @@ Show me every ayah built on the same Arabic root — the other way ayahs rhyme.
 Leave my email once, hear when the Mac app is out, and be able to take it off the list.
 
 - **notify-mail-lands-in-junk**: The first confirm email (2026-12-06, from list@news.hifth.app through Resend) was delivered but landed in the owner's spam folder.
-
-### know-where-this-text-came-from
-
-Tell me whose mushaf this is and under what terms, without making me hunt for it.
-
-- **launch-artwork-font-or-drawings**: Found 2026-11-17 by the checker on the terms research.
 
 ### find-hifth-and-open-it
 
@@ -426,6 +420,12 @@ Show me every ayah built on the same Arabic root — the other way ayahs rhyme.
 
 - **roots-panel-back-on**: Switch the "same root" panel back on, once our own root table is checked and swapped in (owner, 2026-12-15).
 - **own-root-table**: Owner, 2026-12-09: build our own root for every word of the Qur'an from openly licensed sources, so the "same root" panel can stay in every build once the GPL…
+
+### know-where-this-text-came-from
+
+Tell me whose mushaf this is and under what terms, without making me hunt for it.
+
+- **launch-artwork-font-or-drawings**: Found 2026-11-17 by the checker on the terms research.
 
 ### send-apple-only-the-build-we-checked
 
