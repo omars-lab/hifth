@@ -1,0 +1,296 @@
+{
+  "$comment": "Which printed letters does each tajweed span cover, and can the app already outline them? Counts, rule names and verse numbers only; no text. Written by probe-tajweed-letters.mjs --write, which reads the gitignored page cache, so this file is a saved measurement and not a gate.",
+  "$classes": {
+    "lettersCut": "covers at least one letter, and every word it takes a letter from has its dividing lines",
+    "lettersNotCut": "covers a letter in a word the letter cut left out",
+    "signsOnly": "covers no letter, only signs that sit on one",
+    "noLetterUnder": "covers only codepoints that sit on no letter",
+    "openingLine": "touches the opening line the source sets before a surah's first verse",
+    "noWord": "touches no word",
+    "pastEnd": "runs past the end of the rebuilt text",
+    "foldRefused": "the verse's words and the rebuilt text did not line up"
+  },
+  "$blindSpots": "Numbers, not ink: a letter's number is right only if the cut's outlines are in reading order, which was looked at by eye on three pages when the cuts were made and not here. Whether the letter found is the one a reader would point to for a rule is not checked.",
+  "ranOn": "2026-12-23",
+  "verdict": "every span classed",
+  "candidate": {
+    "repo": "mushafdatabase/MushafDatabase-Ligature-Based-SVG",
+    "commit": "ae5786ab08597f8123575dec4e774f1eca195e0f"
+  },
+  "letterFiles": {
+    "words": 81775,
+    "linesDisagree": 0,
+    "printWordsWithLetters": 86965,
+    "leftOut": 5190
+  },
+  "ayahsRead": 6236,
+  "spans": {
+    "total": 60057,
+    "lettersCut": 47049,
+    "lettersNotCut": 2961,
+    "signsOnly": 10039,
+    "noLetterUnder": 0,
+    "openingLine": 0,
+    "noWord": 8,
+    "pastEnd": 0,
+    "foldRefused": 0,
+    "sum": 60057
+  },
+  "inVersesThatDoNotLineUp": {
+    "$comment": "The verses tajweed-words.probe.json names under residual.named. Spans here are classed, but their places are known to be off, so their letters are not to be trusted.",
+    "verses": 10,
+    "spans": 102,
+    "lettersCut": 71,
+    "lettersNotCut": 4,
+    "signsOnly": 19,
+    "noLetterUnder": 0,
+    "openingLine": 0,
+    "noWord": 8,
+    "pastEnd": 0,
+    "foldRefused": 0
+  },
+  "lettersCut": {
+    "oneWord": 41459,
+    "twoWords": 5589,
+    "moreWords": 1,
+    "oneLetter": 39520,
+    "twoLetters": 7526,
+    "threeOrMore": 3,
+    "lettersOnly": 41717,
+    "lettersAndSigns": 5332
+  },
+  "signsOnly": {
+    "carrierCut": 8977,
+    "carrierNotCut": 1062
+  },
+  "byRule": {
+    "ghunnah": {
+      "lettersCut": 4726,
+      "lettersNotCut": 220,
+      "signsOnly": 0,
+      "noLetterUnder": 0,
+      "openingLine": 0,
+      "noWord": 0,
+      "pastEnd": 0,
+      "foldRefused": 0
+    },
+    "hamzat_wasl": {
+      "lettersCut": 12638,
+      "lettersNotCut": 607,
+      "signsOnly": 1,
+      "noLetterUnder": 0,
+      "openingLine": 0,
+      "noWord": 6,
+      "pastEnd": 0,
+      "foldRefused": 0
+    },
+    "idghaam_ghunnah": {
+      "lettersCut": 3750,
+      "lettersNotCut": 183,
+      "signsOnly": 0,
+      "noLetterUnder": 0,
+      "openingLine": 0,
+      "noWord": 0,
+      "pastEnd": 0,
+      "foldRefused": 0
+    },
+    "idghaam_mutajanisayn": {
+      "lettersCut": 52,
+      "lettersNotCut": 6,
+      "signsOnly": 0,
+      "noLetterUnder": 0,
+      "openingLine": 0,
+      "noWord": 0,
+      "pastEnd": 0,
+      "foldRefused": 0
+    },
+    "idghaam_mutaqaribayn": {
+      "lettersCut": 13,
+      "lettersNotCut": 0,
+      "signsOnly": 0,
+      "noLetterUnder": 0,
+      "openingLine": 0,
+      "noWord": 0,
+      "pastEnd": 0,
+      "foldRefused": 0
+    },
+    "idghaam_no_ghunnah": {
+      "lettersCut": 895,
+      "lettersNotCut": 140,
+      "signsOnly": 0,
+      "noLetterUnder": 0,
+      "openingLine": 0,
+      "noWord": 0,
+      "pastEnd": 0,
+      "foldRefused": 0
+    },
+    "idghaam_shafawi": {
+      "lettersCut": 782,
+      "lettersNotCut": 50,
+      "signsOnly": 0,
+      "noLetterUnder": 0,
+      "openingLine": 0,
+      "noWord": 0,
+      "pastEnd": 0,
+      "foldRefused": 0
+    },
+    "ikhfa": {
+      "lettersCut": 4848,
+      "lettersNotCut": 453,
+      "signsOnly": 0,
+      "noLetterUnder": 0,
+      "openingLine": 0,
+      "noWord": 0,
+      "pastEnd": 0,
+      "foldRefused": 0
+    },
+    "ikhfa_shafawi": {
+      "lettersCut": 453,
+      "lettersNotCut": 43,
+      "signsOnly": 0,
+      "noLetterUnder": 0,
+      "openingLine": 0,
+      "noWord": 0,
+      "pastEnd": 0,
+      "foldRefused": 0
+    },
+    "iqlab": {
+      "lettersCut": 537,
+      "lettersNotCut": 25,
+      "signsOnly": 0,
+      "noLetterUnder": 0,
+      "openingLine": 0,
+      "noWord": 0,
+      "pastEnd": 0,
+      "foldRefused": 0
+    },
+    "lam_shamsiyyah": {
+      "lettersCut": 2604,
+      "lettersNotCut": 129,
+      "signsOnly": 0,
+      "noLetterUnder": 0,
+      "openingLine": 0,
+      "noWord": 0,
+      "pastEnd": 0,
+      "foldRefused": 0
+    },
+    "madd_2": {
+      "lettersCut": 5,
+      "lettersNotCut": 0,
+      "signsOnly": 9021,
+      "noLetterUnder": 0,
+      "openingLine": 0,
+      "noWord": 2,
+      "pastEnd": 0,
+      "foldRefused": 0
+    },
+    "madd_246": {
+      "lettersCut": 4319,
+      "lettersNotCut": 162,
+      "signsOnly": 62,
+      "noLetterUnder": 0,
+      "openingLine": 0,
+      "noWord": 0,
+      "pastEnd": 0,
+      "foldRefused": 0
+    },
+    "madd_6": {
+      "lettersCut": 136,
+      "lettersNotCut": 6,
+      "signsOnly": 6,
+      "noLetterUnder": 0,
+      "openingLine": 0,
+      "noWord": 0,
+      "pastEnd": 0,
+      "foldRefused": 0
+    },
+    "madd_munfasil": {
+      "lettersCut": 2571,
+      "lettersNotCut": 84,
+      "signsOnly": 517,
+      "noLetterUnder": 0,
+      "openingLine": 0,
+      "noWord": 0,
+      "pastEnd": 0,
+      "foldRefused": 0
+    },
+    "madd_muttasil": {
+      "lettersCut": 1445,
+      "lettersNotCut": 120,
+      "signsOnly": 432,
+      "noLetterUnder": 0,
+      "openingLine": 0,
+      "noWord": 0,
+      "pastEnd": 0,
+      "foldRefused": 0
+    },
+    "qalqalah": {
+      "lettersCut": 3575,
+      "lettersNotCut": 259,
+      "signsOnly": 0,
+      "noLetterUnder": 0,
+      "openingLine": 0,
+      "noWord": 0,
+      "pastEnd": 0,
+      "foldRefused": 0
+    },
+    "silent": {
+      "lettersCut": 3700,
+      "lettersNotCut": 474,
+      "signsOnly": 0,
+      "noLetterUnder": 0,
+      "openingLine": 0,
+      "noWord": 0,
+      "pastEnd": 0,
+      "foldRefused": 0
+    }
+  },
+  "startOfSpan": {
+    "checked": 59975,
+    "onLetter": 44264,
+    "onSign": 15711,
+    "respelled": 0,
+    "notInWord": 0
+  },
+  "firstLetterCountedOnTypedText": {
+    "same": 49982,
+    "differs": 28,
+    "verses": [
+      "4:67",
+      "4:119",
+      "5:106",
+      "6:76",
+      "7:17",
+      "13:15",
+      "18:5",
+      "23:20",
+      "24:36",
+      "26:64",
+      "26:66",
+      "26:84",
+      "26:172",
+      "28:31",
+      "33:5",
+      "37:78",
+      "37:82",
+      "37:108",
+      "37:119",
+      "37:129",
+      "37:136",
+      "43:56",
+      "56:14",
+      "56:40",
+      "56:49",
+      "77:17"
+    ]
+  },
+  "verses": {
+    "noWord": [
+      "2:97",
+      "2:181",
+      "8:6",
+      "12:41",
+      "13:37"
+    ]
+  }
+}

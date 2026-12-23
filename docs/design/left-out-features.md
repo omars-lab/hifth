@@ -135,10 +135,10 @@ flowchart LR
   files --> app["The app tints each verse<br/>by its rarest rule"]
   shapes["Verse shapes on each page<br/>from the print"] --> app
   letters["Letter dividing lines<br/>from the print's own ink, for the words<br/>the cutter could cut safely"] -. "built, not yet used for colours" .-> target["Decided target:<br/>the exact letter"]
-  files -. "needs: text position → printed letter" .-> target
+  files -. "text position → printed letter:<br/>built 2026-12-23, not yet used by the app" .-> target
 ```
 
-Nothing runs on a server here either. The gap is the dotted part. The rule data counts letters in a typed text. The app draws a printed page. Since 2026-12-10 the build knows where one printed letter ends and the next begins, for most words on every page; a word it cannot cut safely is left whole, never guessed. What is missing is the step that says "the 14th letter of this verse's text is that printed letter", and a check that it is right.
+Nothing runs on a server here either. The gap is the dotted part. The rule data counts characters in a typed text. The app draws a printed page. Since 2026-12-10 the build knows where one printed letter ends and the next begins, for most words on every page; a word it cannot cut safely is left whole, never guessed. Since 2026-12-23 the build can also say "this place in the verse's typed text is that printed letter" (question ① below has what it measured). The app does not use it yet: it still tints a whole verse.
 
 ### What does the data look like?
 
@@ -198,11 +198,37 @@ The "same root" panel's seven steps are on [the root table's page](own-root-tabl
 
 ### ① Can each tajweed rule be put on its exact printed letter? · **open**
 
-The step that ties a place in the rule data to a printed letter, with a test on pages where the answer is known. It is the same step whichever road the data takes. Backlog row `tajweed-colours-on-the-letter`.
+**For most places, yes, in the build. The app does not draw it yet, and no reciter has looked.** The step is built (2026-12-23) and was run over every place in today's rule data. It is the same step whichever road the data takes. Backlog row `tajweed-colours-on-the-letter`.
+
+```mermaid
+flowchart LR
+  all["60,057 places<br/>in the rule data"] --> a["47,049 on letters<br/>the build can outline"]
+  all --> b["2,961 on a letter in a word<br/>the letter cut left whole"]
+  all --> c["10,039 on signs only,<br/>no letter (9,021 are<br/>the two-count madd)"]
+  all --> d["8 on no word"]
+```
+
+*Counted 2026-12-23 by the build's own measurement, which saves counts and verse numbers only.*
+
+> [!note]- What was checked, what was not, and what is still open
+> - **Checked first, and it must be zero:** for each of the 81,775 words in the letter files, the dividing lines are one fewer than the letters this step counts. None disagree. That shows the step numbers words and letters the way the letter cut does.
+> - **Checked by eye, by Claude and not a reciter:** page 7 was drawn with the letters of five rules filled (qalqalah, ghunnah, the lam that is not sounded before a sun letter, ikhfa, idghaam with ghunnah). Each filled letter was a letter that rule is about. A place that crosses two words filled the end of one and the start of the next.
+> - **Checked by eye, the hard case:** in 28 places the letter's number depends on how letters are counted, because the typed text spells one printed letter as two. Four of them were drawn (pages 89, 97, 294, 450). In all four the number counted on the print's own spelling is the letter the rule is about.
+> - **Found while looking, a fault in the letter cut, not in this step:** in one of those four words the cut puts two letters in one region, so the fill covers both. It is question ③ below.
+> - **Not checked:** any other page, and whether a reciter would point to the same letter. That check is parked on the manual-testing list.
+> - **Not to be trusted:** 102 places sit in ten verses where the typed text and the print are known not to line up. 71 of them are inside the 47,049.
+> - **The opening line of a surah gets no colours from this data.** The rule data has no place inside it, in any of the 112 surahs that have one before verse 1.
+> - **Open, signs:** a place that covers only a sign (a small madd letter, a vowel) has no letter to fill. The letter under the sign has dividing lines for 8,977 of the 10,039. And 5,332 of the 47,049 cover a letter and a sign on another letter besides; filling letters alone draws only part of those. Whether to fill the letter under the sign, or draw the sign itself, is a choice to build and look at.
+> - **Open, whole words:** for the 2,961, fill the whole word or nothing.
+> - **Open, the app:** nothing in the app reads this yet.
 
 ### ② Can we work out the tajweed rules ourselves from the print's own marks? · **open**
 
 A rough build on a few pages first, set beside today's data to find where the two differ. The differences are what a reciter is asked about. Backlog row `tajweed-own-rules`.
+
+### ③ How often does the letter cut put two letters in one region? · **open**
+
+**Not measured. Two words were seen on 2026-12-23, among about ten looked at at full size.** The letter cut gives every word the right number of regions, and the count check above cannot see where the lines fall. In chapter 4, verse 67, word 3 (page 89), a ha and the final meem after it share one region, and a short joining stroke has a region to itself. On page 7 (chapter 2, verse 48), the two dots of a ya sit in the region of the sheen before it. A colour on the letter, and the reader's own mark on a letter, both draw the region. What would answer it: a measurement over all 604 pages of how many words have a region that holds almost no ink, then a look at a sample of them. Backlog row `letter-cut-two-letters-one-region`.
 
 ## What is this not settling?
 

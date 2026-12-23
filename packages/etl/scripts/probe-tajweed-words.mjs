@@ -170,8 +170,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { candidatePage, pin } from "./lib/candidate-pages.mjs";
-import { WAQF } from "./lib/mushaf-frame.mjs";
+import { pin } from "./lib/candidate-pages.mjs";
+import { readPrintWords, wordsOf as printWordsOf } from "./lib/print-word-text.mjs";
 import { ORACLE, foldAyah, oracleDensity, oracleOf, touched } from "./lib/tajweed-fold.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -213,66 +213,24 @@ const NAMED = {
 
 // ------------------------------------------------------------------ reading --
 
-// A local attribute scan rather than `readTheirs`: that reader exists to build
-// geometry and parses every path in the file to do it, which is minutes of work
-// for a question that needs no boxes at all — and it drops `data-waw-alatf`,
-// which correction 2 is entirely about.
-const WORD = /<g id="md-word-\d+"([^>]*)>/g;
-const attr = (s, name) => {
-  const m = s.match(new RegExp(`${name}="([^"]*)"`));
-  return m ? m[1] : null;
-};
-const unescape = (s) =>
-  s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
-
-/** A word that is nothing but pause/hizb marks — ink the Tanzil text does not carry. */
-const isMark = (text) => [...text].length > 0 && [...text].every((c) => WAQF.has(c));
-
-/** "surah:ayah" → Map(printIndex → { hafs, waw, mark }), over every page read. */
-const byAyah = new Map();
-
-async function readPages() {
-  let bytes = 0;
-  for (let page = 1; page <= 604; page += 1) {
-    const { body } = await candidatePage(page, { offline: !fetchMissing });
-    bytes += body.length;
-    const svg = body.toString("utf8");
-    for (const m of svg.matchAll(WORD)) {
-      const a = m[1];
-      const surah = Number(attr(a, "data-surah"));
-      const aya = Number(attr(a, "data-aya"));
-      const idx = Number(attr(a, "data-word-index-in-ayah"));
-      const hafs = attr(a, "data-hafs");
-      if (!surah || !aya || !idx || hafs == null) continue;
-      const key = `${surah}:${aya}`;
-      if (!byAyah.has(key)) byAyah.set(key, new Map());
-      const text = unescape(hafs);
-      // `mark` is decided here, not in the fold: WAQF is a fact about this
-      // corpus and the fold is arithmetic over it. See lib/tajweed-fold.mjs.
-      byAyah
-        .get(key)
-        .set(idx, { hafs: text, waw: attr(a, "data-waw-alatf") === "true", mark: isMark(text) });
-    }
-    if (page % 100 === 0) process.stdout.write(`  … ${page}/604 pages\n`);
-  }
-  return bytes;
-}
-
-/** The print's words for one ayah, or null if the indices are not 1..n contiguous. */
-function wordsOf(key) {
-  const m = byAyah.get(key);
-  if (!m) return null;
-  const idxs = [...m.keys()].sort((a, b) => a - b);
-  for (let i = 0; i < idxs.length; i += 1) if (idxs[i] !== i + 1) return null;
-  return idxs.map((i) => m.get(i));
-}
+// The read of the print's words lives in `lib/print-word-text.mjs` since
+// 2026-12-23, shared with `probe-tajweed-letters.mjs`.
+let byAyah = new Map();
+const wordsOf = (key) => printWordsOf(byAyah, key);
 
 // --------------------------------------------------------------------- run --
 
 console.log(`\n  probe:tajweed-words — ${pin.candidate.repo} @ ${pin.candidate.commit.slice(0, 12)}`);
 console.log("  folding the print's per-word text against the tajweed codepoint offsets\n");
 
-const bytes = await readPages();
+const read = await readPrintWords({
+  fetchMissing,
+  onPage: (page) => {
+    if (page % 100 === 0) process.stdout.write(`  … ${page}/604 pages\n`);
+  },
+});
+byAyah = read.byAyah;
+const bytes = read.bytes;
 
 const tajweed = JSON.parse(readFileSync(TAJWEED, "utf8"));
 const basmala = wordsOf("1:1");

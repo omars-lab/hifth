@@ -64,6 +64,7 @@
     "probe:ligature-print": "node packages/etl/scripts/probe-ligature-print.mjs",
     "probe:word-registration": "node packages/etl/scripts/probe-word-registration.mjs",
     "probe:tajweed-words": "node packages/etl/scripts/probe-tajweed-words.mjs",
+    "probe:tajweed-letters": "node packages/etl/scripts/probe-tajweed-letters.mjs",
     "probe:encodings": "node packages/etl/scripts/probe-encodings.mjs",
     "probe:diacritics": "node packages/etl/scripts/probe-diacritics.mjs",
     "probe:mark-ink": "node packages/etl/scripts/probe-mark-ink.mjs",

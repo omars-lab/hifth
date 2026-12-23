@@ -32,6 +32,7 @@ import {
   oracleDensity,
   ORACLE,
   respellerFor,
+  respellTracked,
   touchClass,
   touched,
 } from "./tajweed-fold.mjs";
@@ -189,6 +190,66 @@ describe("respellerFor", () => {
   it("composes all four, and none of them overlaps another", () => {
     const text = CP.ALEF_MADDA + "\u0628" + CP.TATWEEL_YEH + CP.SMALL_MADDA + "\u064a" + CP.HAMZA_BELOW;
     expect(respellerFor(all)(text)).toBe("\u0621\u064e\u0627" + "\u0628" + "\u06e7" + "\u064a");
+  });
+});
+
+describe("respellTracked", () => {
+  // What a respell throws away: which of the print's own codepoints each typed
+  // codepoint stands for. A letter can only be counted on the print's spelling
+  // (the letter cut's), so the way back has to be kept.
+  const B = "\u0628";
+  const J = "\u062c";
+
+  it("carries every codepoint back to itself when no spelling correction is on", () => {
+    const t = respellTracked(CP.ALEF_MADDA + B + CP.SMALL_MADDA, new Set(["basmala", "waw", "marks"]));
+    expect(str(t.cps)).toBe(CP.ALEF_MADDA + B + CP.SMALL_MADDA);
+    expect(t.origin).toEqual([0, 1, 2, 3]);
+  });
+
+  it("5 — carries all three typed codepoints back to the print's one letter", () => {
+    // The typed text spends hamza + fatha + alef (two letters) where the print
+    // spends alef-with-hamza + madda (one letter). Counted on the typed text,
+    // every later letter of the word would be one too far.
+    const t = respellTracked(CP.ALEF_MADDA + B, all);
+    expect(str(t.cps)).toBe("\u0621\u064e\u0627" + B);
+    expect(t.origin).toEqual([0, 0, 0, 2]);
+  });
+
+  it("4 — the small high mark keeps its own place, and the tatweel under it is gone", () => {
+    const t = respellTracked(B + CP.TATWEEL_YEH + J, all);
+    expect(str(t.cps)).toBe(B + "\u06e7" + J);
+    expect(t.origin).toEqual([0, 2, 3]);
+  });
+
+  it("6, 7 and 8 — a dropped mark leaves a gap in the places, not a shift", () => {
+    const t = respellTracked(B + CP.SMALL_MADDA + J + CP.HAMZA_BELOW + B + "\u06dc", all);
+    expect(str(t.cps)).toBe(B + J + B);
+    expect(t.origin).toEqual([0, 2, 4]);
+  });
+
+  it("spells exactly what respellerFor spells, for each correction alone and for all", () => {
+    const specimens = [
+      "",
+      B,
+      CP.ALEF_MADDA + B + CP.TATWEEL_YEH + CP.SMALL_MADDA + "\u064a" + CP.HAMZA_BELOW,
+      CP.ALEF_MADDA + CP.ALEF_MADDA,
+      B + CP.TATWEEL_NOON + J + "\u06dc",
+      CP.BARE_TATWEEL,
+      "\u0628\u0635\u06dc\u06e1\u0637",
+    ];
+    const sets = [new Set(), ...CORRECTIONS.filter((c) => c.respell).map((c) => new Set([c.id])), all];
+    for (const on of sets) {
+      for (const text of specimens) {
+        const t = respellTracked(text, on);
+        expect(str(t.cps)).toBe(respellerFor(on)(text));
+        expect(t.origin).toHaveLength(t.cps.length);
+        // Places never go backwards, and never point outside the print's word.
+        for (let i = 0; i < t.origin.length; i += 1) {
+          expect(t.origin[i]).toBeGreaterThanOrEqual(i === 0 ? 0 : t.origin[i - 1]);
+          expect(t.origin[i]).toBeLessThan([...text].length);
+        }
+      }
+    }
   });
 });
 

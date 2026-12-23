@@ -758,7 +758,7 @@
         {
           "file": "packages/etl/scripts/probe-letter-cuts.mjs",
           "symbol": "cutPage",
-          "note": "Draws one page of the letter cut for the eye: each letter coloured by the region its dividing lines give it (what ships, not the cutter's own labels), the lines in red, words left uncut boxed in orange. Writes a picture and a JSON report to a scratch directory; ships nothing, and both carry the print's ink so they stay out of docs/."
+          "note": "Draws one page of the letter cut for the eye: each letter coloured by the region its dividing lines give it (what ships, not the cutter's own labels), the lines in red, words left uncut boxed in orange. Writes a picture and a JSON report to a scratch directory; ships nothing, and both carry the print's ink so they stay out of docs/. With `--tajweed <rule|all>` it fills only the letters `lib/tajweed-letters.mjs` says a rule covers, every other letter black, for looking at whether the letter the numbers name is the one a reader would point to."
         },
         {
           "file": "packages/etl/scripts/probe-letter-spelling.mjs",
@@ -1189,6 +1189,31 @@
           "file": "packages/etl/data/tajweed/tajweed-words.probe.json",
           "symbol": "$verdict",
           "note": "What ⑤ was waiting for. The oracle lands 99.86% over ALL 60,057 annotations, 83.31% of them fall inside one print word, 16.69% touch two ADJACENT words — the cross-word phonology, idghaam and ikhfa and iqlab, which are two-word by nature and paintable on both boxes — exactly 1 touches more than two and 0 run past the end. Quote the coverage as two numbers: 100% of annotations checked, 93.65% once each check is weighted by `1 − oracleDensity`, the chance it would have caught a one-codepoint drift. The residual is TEN ayahs (0.16%) and it is orthographic rather than structural: all but one miss sits within ±2 codepoints and 7 of the 10 ayahs drift by a single constant amount. It is not a rate — `residual.named` names each one, and 12:39, 12:41 and 15:7 are exceptions `segmentation.mjs` ALREADY names for the print↔QAC alignment, reached here from a third text neither of those involves. That is the strongest evidence the class is orthographic. So ⑤'s premise is falsified: a build change with a ten-entry exception list, not a third text."
+        },
+        {
+          "file": "packages/etl/scripts/lib/tajweed-letters.mjs",
+          "symbol": "piecesOf",
+          "note": "From a tajweed annotation to the printed letters it covers. `lettersUnder` says, for each codepoint of a print word, which letter it is or sits on, counting letters on the PRINT's spelling (the one the letter cut counted on), because one correction of the fold turns one printed letter into two typed ones. `foldWithLetters` is the fold with each word carrying the way back from a typed codepoint to a print codepoint (`respellTracked` in `lib/tajweed-fold.mjs`). `piecesOf` gives one piece per word an annotation touches: the letters covered, the letters whose signs alone are covered, and how many letters the word has. Throws when a verse's words and numbers do not line up; never guesses."
+        },
+        {
+          "file": "packages/etl/scripts/lib/tajweed-letters.test.mjs",
+          "symbol": "piecesOf",
+          "note": "Thirteen tests on bare letters and single marks written as escapes, never a passage: a sign before any letter, the correction that makes two typed letters of one printed one, a dropped mark, a pause mark keeping the print's word numbers, an opening-line word, the space between two words, and the refusal when words and numbers do not line up."
+        },
+        {
+          "file": "packages/etl/scripts/lib/print-word-text.mjs",
+          "symbol": "readPrintWords",
+          "note": "The one read of the print's words from the cached pages, verse by verse (text, the split-waw flag, whether a word is only a pause mark). Moved out of `probe-tajweed-words.mjs` on 2026-12-23, unchanged, when a second probe needed it; that probe's output was compared before and after, byte for byte. Reads the gitignored cache and writes nothing."
+        },
+        {
+          "file": "packages/etl/scripts/probe-tajweed-letters.mjs",
+          "symbol": "classify",
+          "note": "`pnpm probe:tajweed-letters`. Runs `piecesOf` over all 60,057 annotations and puts each in exactly one class, which must sum to the total. It stops first if any word in the shipped letter files has a number of dividing lines other than its letters minus one, as this probe counts them: that is what proves the word numbers and the spelling here are the cutter's. It checks numbers, not ink. `--write` saves counts, rule names and verse numbers only. A probe and not a gate, because it reads the gitignored page cache."
+        },
+        {
+          "file": "packages/etl/data/tajweed/tajweed-letters.probe.json",
+          "symbol": "$classes",
+          "note": "The saved measurement of 2026-12-23. Of 60,057 annotations: 47,049 cover letters in words that have their dividing lines, 2,961 cover a letter in a word the cutter left whole, 10,039 cover signs only (9,021 of them the two-count madd), 8 touch no word. All 81,775 words in the letter files agree on lines = letters - 1. 5,332 of the 47,049 also cover a sign on a letter they do not cover. 28 places get a different letter number if letters are counted on the typed text; their verse numbers are saved. 102 annotations sit in the ten verses `tajweed-words.probe.json` names as not lining up, and their letters are not to be trusted. No text in the file."
         }
       ],
       "extend": [

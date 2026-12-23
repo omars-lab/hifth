@@ -10,17 +10,28 @@
  * is what a reader gets.
  *
  *   node packages/etl/scripts/probe-letter-cuts.mjs --page 7 --out <dir> [--word 2:38#1] [--spelling print|corpus]
+ *   node packages/etl/scripts/probe-letter-cuts.mjs --page 7 --out <dir> --tajweed <rule|all>
  *
  * Writes <dir>/letter-cuts-<page>.png (each word's letters coloured by the
  * region its dividing lines give them, the lines in red, signs pale, words left
  * uncut boxed in orange with their ink black) and <dir>/letter-cuts-<page>.json.
  * Both carry the print's ink, so they belong in a scratch folder, never docs/.
+ *
+ * With --tajweed, the letters are not coloured by region: every letter a span
+ * of that rule covers (lib/tajweed-letters.mjs) is filled, one colour per rule,
+ * and every other letter is black. It writes
+ * <dir>/letter-cuts-<page>-tajweed-<rule>.png, for looking at whether the
+ * letter the numbers name is the letter a reader would point to. The rule
+ * names are the tajweed source's own (ghunnah, qalqalah, madd_6, ...).
  */
-import { writeFileSync, mkdirSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { deflateSync, crc32 } from "node:zlib";
 import { rasterise } from "./lib/ink.mjs";
 import { cutPage, dividers } from "./lib/letter-cuts.mjs";
+import { readPrintWords, wordsOf } from "./lib/print-word-text.mjs";
+import { foldWithLetters, piecesOf } from "./lib/tajweed-letters.mjs";
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(name);
@@ -30,6 +41,7 @@ const PAGE = Number(arg("--page", "7"));
 const OUT = arg("--out", ".");
 const RES = Number(arg("--res", "12"));
 const WORD = arg("--word", null);
+const TAJWEED = arg("--tajweed", null);
 
 // --word-line: every body cuts on the word's one writing line (the old way), for comparison.
 const { vb, shapes, results, unshared } = cutPage(PAGE, { res: RES, word: WORD, perBody: !process.argv.includes("--word-line"), spelling: arg("--spelling", "print") });
@@ -57,6 +69,34 @@ const frame = (x0, y0, w, h, colour) => {
   for (let i = x0; i <= x0 + w; i += 1) { put(i, y0, colour); put(i, y0 + h, colour); put(i, y0 + 1, colour); }
   for (let j = y0; j <= y0 + h; j += 1) { put(x0, j, colour); put(x0 + w, j, colour); put(x0 + 1, j, colour); }
 };
+// --tajweed: word tag → Map(letter number → which rule, as an index into the rules seen).
+const covered = new Map();
+const rulesSeen = [];
+if (TAJWEED) {
+  const source = join(dirname(fileURLToPath(import.meta.url)), "..", "data", "tajweed", "tajweed.hafs.uthmani-pause-sajdah.json");
+  const { byAyah } = await readPrintWords();
+  const basmala = wordsOf(byAyah, "1:1");
+  const onPage = new Set(results.map((r) => r.key));
+  for (const rec of JSON.parse(readFileSync(source, "utf8"))) {
+    const key = `${rec.surah}:${rec.ayah}`;
+    if (!onPage.has(key)) continue;
+    const words = wordsOf(byAyah, key);
+    if (!words) continue;
+    const fold = foldWithLetters({ surah: rec.surah, ayah: rec.ayah, words, basmala });
+    for (const a of rec.annotations) {
+      if (TAJWEED !== "all" && a.rule !== TAJWEED) continue;
+      if (!rulesSeen.includes(a.rule)) rulesSeen.push(a.rule);
+      for (const piece of piecesOf(fold.hosts, a.start, a.end)) {
+        if (piece.print === null) continue;
+        const tag = `${key}#${piece.print}`;
+        if (!covered.has(tag)) covered.set(tag, new Map());
+        for (const k of piece.letters) covered.get(tag).set(k, rulesSeen.indexOf(a.rule));
+      }
+    }
+  }
+  report.tajweed = { rule: TAJWEED, rules: rulesSeen, wordsWithALetter: covered.size };
+}
+
 let first = 0;
 for (const r of results) {
   if (r.status === "skip") { report.skipped[r.why] = (report.skipped[r.why] ?? 0) + 1; continue; }
@@ -94,10 +134,13 @@ for (const r of results) {
       const i = q % cols, j = Math.floor(q / cols);
       const x = (x0 + i + 0.5) / RES, y = (y0 + j + 0.5) / RES;
       const region = lines.filter((l) => x < xAt(l, y)).length;
-      put(x0 + i, y0 + j, PALETTE[(first + region) % PALETTE.length]);
+      if (TAJWEED) {
+        const rule = covered.get(r.tag)?.get(region);
+        put(x0 + i, y0 + j, rule === undefined ? [0, 0, 0] : PALETTE[rule % PALETTE.length]);
+      } else put(x0 + i, y0 + j, PALETTE[(first + region) % PALETTE.length]);
     }
   }
-  for (const l of lines) for (let j = 0; j < rows; j += 1) put(Math.round(xAt(l, (y0 + j + 0.5) / RES) * RES), y0 + j, RED);
+  if (!TAJWEED) for (const l of lines) for (let j = 0; j < rows; j += 1) put(Math.round(xAt(l, (y0 + j + 0.5) / RES) * RES), y0 + j, RED);
   first += r.n;
 }
 
@@ -121,6 +164,7 @@ function png(w, h, rgb) {
 }
 
 mkdirSync(OUT, { recursive: true });
-writeFileSync(join(OUT, `letter-cuts-${PAGE}.png`), png(CW, CH, img));
-writeFileSync(join(OUT, `letter-cuts-${PAGE}.json`), JSON.stringify(report, null, 1));
+const name = TAJWEED ? `letter-cuts-${PAGE}-tajweed-${TAJWEED}` : `letter-cuts-${PAGE}`;
+writeFileSync(join(OUT, `${name}.png`), png(CW, CH, img));
+writeFileSync(join(OUT, `${name}.json`), JSON.stringify(report, null, 1));
 console.log(`page ${PAGE}: ${report.words} words, ${report.cut} cut, ${report.mismatched.length} body/run mismatches, ${Object.keys(report.thin).length} with a letter of nothing, ${Object.keys(report.overlap).length} with a line crossing ink, skipped ${JSON.stringify(report.skipped)}`);

@@ -1170,6 +1170,13 @@ export function App(): JSX.Element {
 
   // Fetch a surah's shard at most once per session; a null result (missing
   // file) still counts as requested so we don't hammer a broken deploy.
+  // A request that got no answer at all (the network dropped) is another
+  // thing. Until 2026-12-23 that counted as asked for too, so one dropped
+  // request left every verse of the surah without its look-alikes until the
+  // page was loaded again. Now the next verse chosen or page drawn in that
+  // surah asks once more: asked when the reader does something, never in a
+  // loop. Nothing here may run again because a request settled, or a network
+  // that is down would be asked without end (a test holds that).
   const requestedShards = useRef(new Set<number>());
   // The surahs whose shard request has come back, empty or not: what a link's
   // `?open=lookalikes` waits for, since a surah with no look-alikes (1) never
@@ -1182,6 +1189,9 @@ export function App(): JSX.Element {
       void loadShard(manifest.edition, surah)
         .then((shard) => {
           if (shard) setShards((m) => new Map(m).set(surah, shard));
+        })
+        .catch(() => {
+          requestedShards.current.delete(surah);
         })
         .finally(() => setSettledShards((s) => new Set(s).add(surah)));
     },
@@ -1880,6 +1890,11 @@ export function App(): JSX.Element {
         void loadTajweedShard(manifest.edition, surah)
           .then((shard) => {
             if (shard) setTajweedShards((m) => new Map(m).set(surah, shard));
+          })
+          // No answer at all: ask again the next time the colours are switched
+          // on or a page is drawn, as the look-alike files do (`ensureShard`).
+          .catch(() => {
+            requestedTajweed.current.delete(surah);
           })
           .finally(() => setSettledTajweed((s) => new Set(s).add(surah)));
       }

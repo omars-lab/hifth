@@ -2922,6 +2922,104 @@ test.describe("Hifth · the look-alike chips sit beside their page", () => {
     });
   }
 
+  // The look-alike file of surah 2, as the app asks for it.
+  const LOOKALIKES_OF_2 = /\/assets\/adj\/[^/]+\/2\.json(\?.*)?$/;
+  // Waits until a count has stopped moving for 700 ms, and gives it back.
+  const settled = async (read: () => number): Promise<number> => {
+    let last = -1;
+    await expect
+      .poll(() => {
+        const now = read();
+        const same = now === last;
+        last = now;
+        return same;
+      }, { intervals: [700], timeout: 15_000, message: "the count stops moving" })
+      .toBe(true);
+    return last;
+  };
+  // Another verse of the same surah, then back: what a reader does next.
+  const chooseAnotherVerseAndComeBack = async (page: Page) => {
+    await page.evaluate(() => (location.hash = "#/hafs-kfqc/2:50"));
+    await page.waitForTimeout(150);
+    await page.evaluate(() => (location.hash = "#/hafs-kfqc/2:49"));
+    await page.waitForTimeout(150);
+  };
+
+  test("a look-alike file that does not arrive once is asked for again, and its chips then show", async ({ browser }) => {
+    // The app asked for a surah's look-alike file once a session and counted a
+    // request that got no answer as asked for, so one dropped request left
+    // every verse of that surah without its look-alike chips until the page
+    // was loaded again (found 2026-12-23 by reading the app, after three tests
+    // of this group had each once waited ten seconds for chips that never
+    // showed; whether the file failed to arrive in those runs was not seen).
+    const context = await browser.newContext({ viewport: { width: 1024, height: 1366 }, serviceWorkers: "block" });
+    const page = await context.newPage();
+    let asked = 0;
+    await page.route(LOOKALIKES_OF_2, async (route) => {
+      asked += 1;
+      if (asked === 1) await route.abort("failed");
+      else await route.continue();
+    });
+    await page.goto("/#/hafs-kfqc/2:49");
+    await expect(pageSvg(page, 8)).toBeVisible({ timeout: 20_000 });
+    await expect.poll(() => asked, { message: "the look-alike file is asked for" }).toBeGreaterThanOrEqual(1);
+    // Tried again until it shows: the first try can reach the page before it
+    // has heard that the request failed.
+    await expect(async () => {
+      await chooseAnotherVerseAndComeBack(page);
+      expect(asked, "times the look-alike file was asked for").toBeGreaterThanOrEqual(2);
+    }).toPass({ timeout: 15_000 });
+    await expect(page.locator("button[data-direction]").first()).toBeVisible();
+    await context.close();
+  });
+
+  test("a look-alike file that keeps failing is asked for when the reader does something, never in a loop", async ({ browser }) => {
+    // The other half of asking again: with the network down, a re-ask that set
+    // off its own next ask would hammer the site for as long as the page is
+    // open. A dropped request fails at once here, so a loop would ask
+    // hundreds of times in the two seconds watched.
+    const context = await browser.newContext({ viewport: { width: 1024, height: 1366 }, serviceWorkers: "block" });
+    const page = await context.newPage();
+    let asked = 0;
+    await page.route(LOOKALIKES_OF_2, async (route) => {
+      asked += 1;
+      await route.abort("failed");
+    });
+    await page.goto("/#/hafs-kfqc/2:49");
+    await expect(pageSvg(page, 8)).toBeVisible({ timeout: 20_000 });
+    await expect.poll(() => asked, { message: "the look-alike file is asked for" }).toBeGreaterThanOrEqual(1);
+    const resting = await settled(() => asked);
+    // Left alone for two seconds. A page that is drawn late may ask once more.
+    await page.waitForTimeout(2000);
+    expect(asked - resting, "asks while the reader does nothing").toBeLessThanOrEqual(2);
+    // One more verse chosen and back: a few more asks at most, then quiet.
+    const before = await settled(() => asked);
+    await chooseAnotherVerseAndComeBack(page);
+    const after = await settled(() => asked);
+    expect(after - before, "asks for one more verse chosen, and back").toBeLessThanOrEqual(6);
+    await context.close();
+  });
+
+  test("a look-alike file answered with a page in its place is asked for once only", async ({ browser }) => {
+    // How a file the site does not have can look: a page, with status 200.
+    // That is an answer, and asking again would get the same one.
+    const context = await browser.newContext({ viewport: { width: 1024, height: 1366 }, serviceWorkers: "block" });
+    const page = await context.newPage();
+    let asked = 0;
+    await page.route(LOOKALIKES_OF_2, async (route) => {
+      asked += 1;
+      await route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>made-up page</title>" });
+    });
+    await page.goto("/#/hafs-kfqc/2:49");
+    await expect(pageSvg(page, 8)).toBeVisible({ timeout: 20_000 });
+    await expect.poll(() => asked, { message: "the look-alike file is asked for" }).toBeGreaterThanOrEqual(1);
+    await settled(() => asked);
+    await chooseAnotherVerseAndComeBack(page);
+    await chooseAnotherVerseAndComeBack(page);
+    expect(await settled(() => asked), "times the look-alike file was asked for").toBe(1);
+    await context.close();
+  });
+
   test("a drawer that grows after it opens still takes the chips it then covers", async ({ page }) => {
     // Once in a full run the drawer measured itself while still short, decided
     // it covered no bar button, and never measured again: the chips stayed in

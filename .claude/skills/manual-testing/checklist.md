@@ -299,6 +299,19 @@ Two ways to open the app: this laptop, `make pitch` then `http://localhost:7122/
     in the app. Right: we learn both, and each becomes a row on the private hand list, held by
     a count test. Why not a machine: our only copy of that page is the damaged picture (3
     minutes, with the book in hand). Owed by the knowledge-graph commentary page, question ①.
+39. **Is the filled letter the one the tajweed rule is about?** Draw a page with one rule's
+    letters filled: `node packages/etl/scripts/probe-letter-cuts.mjs --page 7 --out <a scratch
+    folder> --tajweed qalqalah` (the rule names are the data's own: `ghunnah`, `ikhfa`,
+    `iqlab`, `idghaam_ghunnah`, `lam_shamsiyyah`, `madd_6`, ...; `all` fills every rule). Pick
+    three pages you know well and three rules. Right: every filled letter is the letter that
+    rule lands on, and no letter that should be filled is black. A word boxed in orange has no
+    dividing lines and stays black on purpose. Why not a machine: the measurement checks letter
+    numbers, not ink, and only page 7 (five rules) and four single words were looked at, by
+    Claude (2026-12-23). A fill that covers two letters is the letter cut's fault, not the
+    rule's (backlog row `letter-cut-two-letters-one-region`); note the verse and word.
+    Each wrong letter becomes a named verse in a test (10 minutes). The picture shows the
+    print's ink, so it stays in the scratch folder. Owed by the left-out-features page,
+    question ①.
 
 ## Done
 

@@ -145,9 +145,10 @@ export async function loadShard(
   edition: string,
   surah: number,
 ): Promise<AdjacencyShard | null> {
-  const res = await packedFetch(shardUrl(edition, surah), CHECK_FIRST);
-  if (!res.ok) return null; // no shard → no hops, not an error
-  return (await res.json()) as AdjacencyShard;
+  // `null` is the site's answer that it has no such file: no hops, not an
+  // error. A request that got no answer rejects, and the app asks that one
+  // again (`json` below draws the line; `ensureShard` in App.tsx re-asks).
+  return json<AdjacencyShard>(shardUrl(edition, surah));
 }
 
 /*
@@ -161,14 +162,21 @@ export async function loadShard(
  * 404: a service worker's navigation fallback answers a missing asset with the
  * app shell at status 200, so "not JSON" is the offline-PWA shape of a miss.
  * The lens is an enhancement — it goes quiet rather than taking the page down.
+ *
+ * Only "not JSON" is swallowed. A download cut off part-way is no answer at
+ * all, like a request that never left: it rejects, so a caller that asks again
+ * after a failure (look-alikes and tajweed do, since 2026-12-23) asks again
+ * for it too. Before that day every failure to read the body counted as "the
+ * site has no such file", which is kept for the whole session.
  */
 async function json<T>(url: string): Promise<T | null> {
   const res = await packedFetch(url, CHECK_FIRST);
   if (!res.ok) return null;
   try {
     return (await res.json()) as T;
-  } catch {
-    return null;
+  } catch (error) {
+    if (error instanceof SyntaxError) return null;
+    throw error;
   }
 }
 

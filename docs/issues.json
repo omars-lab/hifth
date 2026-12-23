@@ -8598,7 +8598,7 @@
       "status": "suspected",
       "severity": "defect",
       "owner": "agent",
-      "note": "Read 2026-12-21 from the push's list of second tries (make second-tries): three browser checks each failed their first try once in the last 20 runs. The laptop's look-alike chips with no desk either side of the book (desktop.spec.ts; the bottom row's chips never showed in ten seconds), the Android ribbon on page 549 (bookmarks.spec.ts) and, in the private pitch build, a tap on an initial inside a bracket on a phone (pitch.spec.ts). Run alone with no second try, eight at once, none failed: 60 of 60, 40 of 40 and 20 of 20. A fourth test on that list did hide a real fault (edge-tools-miss-a-resting-pointer), so these are not waved off. Next: when one needs a second try again, keep that run's picture and error before anything else runs. It serves the launch page's unsteady-tests measure and names no goal, since it would not stop an upload or a review."
+      "note": "Read 2026-12-21 from the push's list of second tries (make second-tries): three browser checks each failed their first try once in the last 20 runs. The laptop's look-alike chips with no desk either side of the book (desktop.spec.ts; the bottom row's chips never showed in ten seconds), the Android ribbon on page 549 (bookmarks.spec.ts) and, in the private pitch build, a tap on an initial inside a bracket on a phone (pitch.spec.ts). Run alone with no second try, eight at once, none failed: 60 of 60, 40 of 40 and 20 of 20. A fourth test on that list did hide a real fault (edge-tools-miss-a-resting-pointer), so these are not waved off. Next: when one needs a second try again, keep that run's picture and error before anything else runs. It serves the launch page's unsteady-tests measure and names no goal, since it would not stop an upload or a review. 2026-12-23: two more tests of the same laptop group each needed a second try once, in one push and at the same moment in two test browsers (a drawer that grows after it opens; the info panel moving the chips between the two rows). Both waited ten seconds for look-alike chips that never showed, as the first one did. First time for each in 245 saved runs. Whether the look-alike file failed to arrive in those runs was not seen. Reading the app for it found a real fault, fixed the same day in its own row (lookalike-file-missed-once-never-asked-again). The phone test of a tap on an initial was mended in the test the same day (row pitch-tests-second-try-when-busy). The saved history now keeps what a first try saw, so the next one starts from more than a name. Also 2026-12-23, in runs by hand with no second tries: the phone browser's test of the tajweed key's \"more below\" cue failed twice in about 200 runs with every core busy. Once the key's last link was not in sight after scrolling to the end; once the cue stayed on after that scroll. Cause not found. One guess was tried and was wrong: the cue does follow the key when only the key changes size. The test now scrolls to the end again if the end moved, as a reader would, and says where things stood if it fails at either step; 168 of 168 after that."
     },
     {
       "id": "jump-mark-check-reloads-before-save",
@@ -8697,7 +8697,21 @@
       "status": "open",
       "severity": "question",
       "owner": "agent",
-      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (a design for bringing the tajweed colours back). The owner chose colours on the exact letter on 2026-08-19 (mark-granularity = B); the app still tints a whole verse. Since 2026-12-10 the build knows where each printed letter ends on all 604 pages. Missing: the step that ties a place in the rule data's typed text to a printed letter, with a test on pages where the answer is known. It is the same step whether the data is today's or our own.",
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The owner asked for it that day (a design for bringing the tajweed colours back). The owner chose colours on the exact letter on 2026-08-19 (mark-granularity = B); the app still tints a whole verse. Since 2026-12-10 the build knows where each printed letter ends on all 604 pages. Built 2026-12-23, in the build only: the step that ties a place in the rule data's typed text to a printed letter (packages/etl/scripts/lib/tajweed-letters.mjs), with 13 tests, and a measurement over all 60,057 places (pnpm probe:tajweed-letters; counts saved, no text): 47,049 land on letters in words that have their dividing lines, 2,961 on a letter in a word the letter cut left whole, 10,039 on signs only (9,021 of them the two-count madd), 8 on no word. All 81,775 words in the letter files agree with the step's letter count. 102 places sit in the ten verses known not to line up and are not to be trusted. Looked at by eye by Claude: page 7 for five rules, and four of the 28 places where the letter's number depends on which spelling is counted (the print's count was right in all four); the reader's check is parked (manual-testing list, item 39). It is the same step whether the data is today's or our own. The app still tints a whole verse.",
+      "useCase": "read-with-tajweed-colouring",
+      "next": "First move the rule that sorts a place into its class out of the measurement script into the shared file, with tests. Then a rough build in the app, behind the tajweed switch: fill the letters for the 47,049, and build the choices for a sign (10,039 places cover signs only, and 5,332 cover a letter and a sign besides: fill the letter under the sign, or draw the sign) and for a word with no dividing lines (the whole word, or nothing), so the owner picks by looking. Leave out the ten verses that do not line up."
+    },
+    {
+      "id": "letter-cut-two-letters-one-region",
+      "source": {
+        "file": "docs/design/left-out-features.md",
+        "item": "③"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "note": "Names no goal. Found 2026-12-23 by drawing tajweed letters on real pages. The letter cut gives a word the right number of regions, but in some words the lines fall in the wrong place: in 4:67 word 3 (page 89) a ha and the final meem after it share one region and a short joining stroke has a region to itself; on page 7, in 2:48, the two dots of a ya sit in the region of the sheen before it. How many words: not measured. Two were seen among about ten words looked at at full size. The check that every word has lines = letters - 1 cannot see this. It matters to a colour on the letter and to the reader's own mark on a letter, which both draw the region. See also docs/issues/letter-cut-lam-stroke.md, an earlier fault of the same kind that was fixed.",
+      "next": "Measure over all 604 pages how many cut words have a region that holds almost no ink (packages/etl/scripts/probe-letter-cuts.mjs already draws regions; the count belongs in the cutter's own report). Look at a sample. Then mend the cutter's rule for that shape, re-draw pages 7, 50, 89 and 300 and check them by eye before rebuilding the print.",
       "useCase": "read-with-tajweed-colouring"
     },
     {
@@ -9837,6 +9851,32 @@
       ],
       "launch": true,
       "note": "The owner asked on 2026-12-22 for one table that shows each email we need to send and whether it was sent, reached from an Outbox link, with the Yahoo mail helper extended to iCloud Mail and page comments on the helper's local pages. The helper is a private tool on this Mac owned by another session, which answered the same day: it grows the helper (several jobs and the Outbox page first), and waits on one pick that is the owner's, because a script inside iCloud Mail's page may break Apple's terms for that service. Hifth brings four emails, drafted and not sent (waiting-list rows T5 and T7): 1,130 to 2,235 characters each, no copy line, no attachment, and no recipient's address found yet. The owner presses Send; the table only records what it saw. Addresses, filled-in emails, send state and replies stay on this Mac; since 2026-12-22 the check before each commit refuses a real mail address in a file."
+    },
+    {
+      "id": "lookalike-file-missed-once-never-asked-again",
+      "source": {
+        "file": "docs/design/app-layout.md",
+        "item": "⑮"
+      },
+      "status": "fixed",
+      "severity": "defect",
+      "owner": "agent",
+      "useCase": "hop-to-something-that-resembles-it",
+      "closedBy": "apps/web/e2e/desktop.spec.ts",
+      "note": "Found 2026-12-23 by reading the app after three look-alike tests had each once waited ten seconds for chips that never showed. The app asked for a surah's look-alike file once a session and counted a request that got no answer as asked for. So one dropped request (a train tunnel, a wifi that blinks) left every verse of that surah without its look-alike buttons until the page was loaded again, with nothing on screen to say so. The tajweed colours' file had the same fault and is fixed with it. Five browser tests, each seen failing. Look-alikes (apps/web/e2e/desktop.spec.ts): the file dropped once is asked for again and the buttons show (its first cut was seen failing: asked once, never again; the steadier version that tries the reader's step until it shows has only been seen passing); the file failing every time is asked for only when the reader does something, never in a loop (seen failing against a build made to re-ask by itself); an answer that is a page in the file's place is asked for once only (before the parse was guarded: 5 asks). Tajweed (apps/web/e2e/skin.spec.ts): dropped once then asked again and the colours show; failing every time, never in a loop. Run 40 times each with every core busy and no second tries: 120 of 120 and 160 of 160. Now: a request that got no answer is asked again the next time the reader chooses a verse, a page is drawn, or the colours are switched on. A file the site answers it does not have is still asked for once, and a page sent in the file's place counts as that answer. A download cut off part-way does not: it is a failure, asked again (a unit test in apps/web/src/assets.test.ts, seen failing first). Not shown: that this is why the three tests waited (whether the file failed to arrive in those runs was not seen). Not run: a browser that has the offline worker. Read from its rule for data files: a file it already keeps is answered from its store with a refresh behind, and one it does not keep fails with the network, which is the case the tests make. The same fault in the root files and the private pitch files is row root-and-pitch-files-missed-once-never-asked-again. It names no goal. Readers of hifth.app get it with the next upload (waiting-list row T11)."
+    },
+    {
+      "id": "root-and-pitch-files-missed-once-never-asked-again",
+      "source": {
+        "file": "docs/design/app-layout.md",
+        "item": "⑯"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "useCase": "find-everything-about-my-verse-in-one-place",
+      "next": "With the next change to either loader: write a test that drops the file once, then let a request that got no answer be asked again. The private pitch loader keeps the failed answer in its own list, so the fix is there as well as in the app's once-a-session mark.",
+      "note": "Read 2026-12-23 while fixing the same fault for look-alikes and tajweed colours (row lookalike-file-missed-once-never-asked-again): three more loaders count a request that got no answer as asked for, for the rest of the session. The two same-root loaders (a surah's roots, and a root's list): the same-root panel is off in every build today, so no reader meets it. The private pitch build's loader of the book's notes for a surah: it also keeps the failed answer itself. In the iPad app those files are read from the app's own copy, not the network, so a drop is unlikely there; on a laptop served over wifi it could leave a surah without its notes until reload. Not reproduced; read from the code only. The loader of notes a reader brings in themselves reads the device's own store and does not have the fault. It names no goal: the panel is off, and the pitch on the iPad does not use the network for these files."
     }
   ]
 }
