@@ -37,18 +37,22 @@ const WINDOW = 20;
  * test's own expectation carries), with the terminal's colour codes taken out. The lines after
  * it can quote what the page showed, and the pitch build's pages show a book's words, so they
  * are dropped, and any quoted text of 40 characters or more on the first line is cut to "…".
+ * One thing is kept from the later lines: a report the test itself marked as {saw: …}, which a
+ * test writes in numbers and element states only (up to 600 characters).
  * @returns {{saw?: string, sawAt?: string}}
  */
 export function whatItSaw(result) {
   const error = result?.error ?? result?.errors?.[0];
-  const line = stripVTControlCharacters(String(error?.message ?? ""))
+  const message = stripVTControlCharacters(String(error?.message ?? ""));
+  const marked = message.match(/\{saw: ([^{}]*)\}/)?.[1]?.trim().slice(0, 600);
+  const line = message
     .split("\n")[0]
     .replace(/(["'`])[^"'`]{40,}\1/g, "$1…$1")
     .trim()
     .slice(0, 200);
   if (!line) return {};
   const at = error.location;
-  return { saw: line, ...(at?.file ? { sawAt: `${at.file.split("/").pop()}:${at.line}` } : {}) };
+  return { saw: marked ? `${line} | ${marked}` : line, ...(at?.file ? { sawAt: `${at.file.split("/").pop()}:${at.line}` } : {}) };
 }
 
 /**

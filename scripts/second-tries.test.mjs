@@ -190,3 +190,22 @@ test("the push prints what the first try saw and keeps it in the history", () =>
   assert.equal(kept.tests[0].saw, "Error: where the made-up buttons stand");
   assert.doesNotMatch(JSON.stringify(kept), /made-up sentence|somewhere\/on/);
 });
+
+// The two tests made to describe themselves put their report in the poll's answer, which
+// lands on a later line of the error. Kept only when the test marks it, so a page's words
+// on such a line still never reach the history (2026-12-23).
+test("a report the test marked with {saw: …} is kept beside the first line, and nothing else from that line", () => {
+  const error = {
+    message:
+      'Error: where the made-up buttons stand\n\nExpected: "on the card"\nReceived: "made-up words before {saw: outside; buttons 10..40 x 5..20; card 50..90 x 0..60; holder: seated=true card=-} made-up words after"',
+  };
+  const [t] = secondTries(results({ error }));
+  assert.equal(t.saw, "Error: where the made-up buttons stand | outside; buttons 10..40 x 5..20; card 50..90 x 0..60; holder: seated=true card=-");
+  assert.doesNotMatch(t.saw, /made-up words/);
+});
+
+test("a marked report is cut at 600 characters, on top of the first line's 200", () => {
+  const error = { message: `Error: made-up label\nReceived: "{saw: ${"9".repeat(900)}}"` };
+  const [t] = secondTries(results({ error }));
+  assert.equal(t.saw.length, "Error: made-up label | ".length + 600);
+});

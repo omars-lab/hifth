@@ -205,13 +205,13 @@ Worked later on 2026-12-23, with every core busy and no second tries:
 | Test | What the runs showed | Now |
 |---|---|---|
 | 3857, a tap on an initial, phone | Failed 13 of 40, then 21 of 72 with a record of the missed spot: the bracket sat on the screen's last line, so the spot 6 pixels below it was off the screen. A fault of the test | Fixed: the bracket is brought to the middle first. 72 of 72 |
-| 1510, a note read to its end | Failed 7 of 80 one step before the recorded failure: read once after the card settled, 7 to 9 percent of the verse lay under it. A fault of the test | That read is looked for. 160 of 160. The recorded failure (the card never grew) did not show; cause not checked |
+| 1510, a note read to its end | Failed 7 of 80 one step before the recorded failure: read once after the card settled, 7 to 9 percent of the verse lay under it. What still moved was not looked at | Mended in the test: that read is looked for. 160 of 160. The recorded failure (the card never grew) did not show; cause not checked |
 | 1437, the Mark up button | 160 of 160 passed | Not found. Its failure now says where the tools are and whether the page reads a finger as the pointer |
 | 1584, the look-alike buttons | 160 of 160 passed; holding the note short, or its data late, then letting it grow passed too | Not found. Its failure now gives the buttons' and the card's edges and their states |
 
 - Each of the two not found has needed a second try once in 243 saved runs, so more repeats
   will not find them.
-- The saved history now keeps the first line of what a first try saw.
+- The saved history now keeps the first line of what a first try saw, and the report these two tests mark for it.
 
 *What would answer the rest:* the next time one of them needs a second try, the push prints
 what it saw. Backlog row `pitch-tests-second-try-when-busy`.

@@ -1455,7 +1455,8 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
             if (await markUp.isVisible()) return "there";
             return page.evaluate(() => {
               const homes = [...document.querySelectorAll<HTMLElement>("[data-pen-home]")].map((el) => el.dataset.penHome);
-              return `not there; tools at [${homes.join(", ")}]; finger pointer: ${matchMedia("(pointer: coarse)").matches}; window ${innerWidth}x${innerHeight}`;
+              // {saw: …} is what the history of second tries keeps (scripts/second-tries.mjs).
+              return `{saw: not there; tools at [${homes.join(", ")}]; finger pointer: ${matchMedia("(pointer: coarse)").matches}; window ${innerWidth}x${innerHeight}}`;
             });
           },
           { message: "the Mark up button in the bottom row", timeout: 10_000 },
@@ -1644,7 +1645,8 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
             return `buttons' holder: ${of(rail, ["seated", "card", "crossed", "beside", "home", "away"])}; note: ${of(note, ["side", "standing", "tall"])}`;
           });
           const boxes = await Promise.all((await chips.all()).map(async (chip) => edges((await chip.boundingBox())!)));
-          return `${out.join(", ")}; buttons ${boxes.join(" | ")}; card ${edges(card)}; ${states}`;
+          // {saw: …} is what the history of second tries keeps (scripts/second-tries.mjs).
+          return `{saw: ${out.join(", ")}; buttons ${boxes.join(" | ")}; card ${edges(card)}; ${states}}`;
         }, { message: "where the look-alike buttons stand", timeout: 8_000 })
         .toBe("on the card");
       await context.close();
@@ -3930,10 +3932,10 @@ test.describe("Hifth · who the initials in a note stand for", () => {
       await expect(card).toBeHidden();
       // The bracket is brought to the middle of the screen first, and measured and asked
       // about in one look at the page. Without that, one run in three with every core busy
-      // left the bracket on the last line of the screen (the note grows as it is scrolled,
-      // so where the scroll stops depends on timing), and "6 pixels below" was off the
+      // had the bracket on the last line of the screen, and "6 pixels below" was off the
       // screen, where the page has nothing to answer with (2026-12-23: 21 of 72 runs, each
-      // with the initial at 817 to 844 of an 844-pixel screen).
+      // with the initial at 817 to 844 of an 844-pixel screen). Why the scroll sometimes
+      // stops there was not looked at.
       await expect
         .poll(
           () =>
