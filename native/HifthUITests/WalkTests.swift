@@ -93,22 +93,44 @@ final class WalkTests: XCTestCase {
             try app.debugDescription.write(toFile: "\(out)/\(name)-app.txt", atomically: true, encoding: .utf8)
             let page = app.webViews.firstMatch
             let frame = page.frame
-            // iPadOS's window buttons must not sit on a button of the app
-            // (2026-12-23: they covered the app's name, and in Arabic the
-            // mus'haf button). Checked while they are the small closed pill;
-            // once held they are a wider group that opens over the app on
-            // purpose, and that is not a fault.
+            // iPadOS's window buttons must not sit on anything of the page a
+            // finger could press (2026-12-23: they covered the app's name,
+            // and in Arabic the mus'haf button). Checked while they are the
+            // small closed pill; once held they are a wider group that opens
+            // over the app on purpose, and that is not a fault. The page's
+            // parts are read in one snapshot: its top bar is the part named
+            // `banner`, and its buttons arrive as plain parts, not as buttons.
             var theirs = "none: the window fills the screen"
+            var bar = "not looked for"
             var under: [String] = []
             if buttons.exists {
                 let pill = buttons.frame
                 theirs = "\(Int(pill.minX)),\(Int(pill.minY)) \(Int(pill.width))x\(Int(pill.height))"
                 if pill.width <= 70 {
-                    // The page's top bar is its `banner`; its buttons reach
-                    // the test as plain elements, not as buttons.
-                    under = page.otherElements["banner"].descendants(matching: .any).allElementsBoundByIndex
-                        .filter { $0.exists && $0.frame.width > 0 && $0.frame.intersects(pill) }
-                        .map(\.label)
+                    var parts: [XCUIElementSnapshot] = []
+                    func gather(_ part: XCUIElementSnapshot) {
+                        parts.append(part)
+                        part.children.forEach(gather)
+                    }
+                    let whole = try page.snapshot()
+                    gather(whole)
+                    // A snapshot gives places from the window's corner and the
+                    // home screen gives the pill's from the screen's (seen
+                    // 2026-12-23: two buttons at the window's foot were
+                    // reported under the pill). Move the pill into the
+                    // snapshot's own measure before comparing.
+                    let pill = pill.offsetBy(dx: whole.frame.minX - frame.minX, dy: whole.frame.minY - frame.minY)
+                    // Something to press: it has a name and is no bigger than a wide button.
+                    let pressable = parts.filter { !$0.label.isEmpty && $0.frame.width > 0 && $0.frame.width <= 220 && $0.frame.height <= 120 }
+                    // A look that finds nothing to press has not looked: fail it.
+                    XCTAssertFalse(pressable.isEmpty, "\(name): found none of the page's buttons, so the check has nothing to compare")
+                    if let banner = parts.first(where: { $0.label == "banner" }) {
+                        bar = "\(banner.children.count) parts"
+                        XCTAssertFalse(banner.children.isEmpty, "\(name): the top bar is there and holds nothing the test can see")
+                    } else {
+                        bar = "not shown (the app's own full screen hides it)"
+                    }
+                    under = pressable.filter { $0.frame.intersects(pill) }.map(\.label)
                 } else {
                     theirs += " (open: not checked)"
                 }
@@ -116,6 +138,7 @@ final class WalkTests: XCTestCase {
             try """
             web view: \(Int(frame.minX)),\(Int(frame.minY)) \(Int(frame.width))x\(Int(frame.height))
             window buttons: \(theirs)
+            the top bar: \(bar)
             the app's buttons under them: \(under.isEmpty ? "none" : under.joined(separator: " | "))
 
             """.write(toFile: "\(out)/\(name)-frame.txt", atomically: true, encoding: .utf8)

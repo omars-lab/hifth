@@ -218,36 +218,55 @@ async function tellThePage(page: Page, left: number, right: number) {
 }
 
 test.describe("Hifth · the top bar and iPadOS's window buttons", () => {
+  // An iPadOS 26 window can be any width from 375 points up, so every width is
+  // tried, not the three the simulator's menu offers. The first version of
+  // these tests pinned 375 and 511 and passed while the bar grew a line at 426
+  // to 437 (Arabic) and 522 to 536 (English), just past each rule's end. And
+  // the buttons are tried on the right as well: the app sends that when the
+  // iPad itself reads right to left.
   for (const lang of ["ar", "en"] as const) {
-    for (const [width, height] of [
-      [375, 486],
-      [511, 1253],
-    ] as const) {
-      test(`nothing in the bar sits under the buttons at ${width} wide, in ${lang}`, async ({ page }) => {
-        await page.setViewportSize({ width, height });
+    for (const side of ["left", "right"] as const) {
+      test(`nothing in the bar sits under the buttons at any width, in ${lang}, buttons on the ${side}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: 375, height: 800 });
         await page.goto(`/?lang=${lang}#/hafs-kfqc/p604`);
         await expect(page.locator("main svg[aria-labelledby='page-label-604']")).toBeVisible({
           timeout: 20_000,
         });
-        await expect.poll(async () => (await measure(page)).headerClient, { timeout: 5_000 }).toBe(width);
         const before = await measure(page);
+        const edges = () =>
+          page.evaluate(() => {
+            const boxes = [...document.querySelectorAll("header button, header a, header input, header select")]
+              .map((el) => el.getBoundingClientRect())
+              .filter((box) => box.width > 0 && box.height > 0);
+            return {
+              controls: boxes.length,
+              left: Math.round(Math.min(...boxes.map((box) => box.left))),
+              right: Math.round(Math.max(...boxes.map((box) => box.right))),
+            };
+          });
+        // Before the app speaks, the bar's end control starts inside the buttons' 66 points.
+        const bare = await edges();
+        expect(side === "left" ? bare.left : 375 - bare.right, "the bar already keeps clear").toBeLessThan(66);
 
-        await tellThePage(page, 66, 0);
-        const lefts = await page.evaluate(() =>
-          [...document.querySelectorAll("header button, header a, header input, header select")]
-            .map((el) => el.getBoundingClientRect())
-            .filter((box) => box.width > 0 && box.height > 0)
-            .map((box) => Math.round(box.left)),
-        );
-        expect(lefts.length, "controls found in the top bar").toBeGreaterThan(0);
-        expect(Math.min(...lefts), "the leftmost control starts under the window buttons").toBeGreaterThanOrEqual(66);
-
-        const after = await measure(page);
-        expect(after.headerScroll, "the bar overflows once it makes room").toBeLessThanOrEqual(after.headerClient);
-        expect(after.docScroll, "the document scrolls sideways once the bar makes room").toBeLessThanOrEqual(
-          after.docClient,
-        );
-        expect(after.headerHeight, "making room changed the bar's height").toBe(before.headerHeight);
+        await tellThePage(page, side === "left" ? 66 : 0, side === "right" ? 66 : 0);
+        const wrong: string[] = [];
+        // Every point to 640, where a 13-inch iPad's half screen and the wide
+        // rules are well behind; then every fifth to 760.
+        for (let width = 375; width <= 760; width += width < 640 ? 1 : 5) {
+          await page.setViewportSize({ width, height: 800 });
+          await page.waitForFunction((w) => document.querySelector("header")!.clientWidth === w, width);
+          const m = await measure(page);
+          const at = await edges();
+          const clear = side === "left" ? at.left >= 66 : at.right <= width - 66;
+          if (at.controls === 0) wrong.push(`${width}: no controls found`);
+          if (!clear) wrong.push(`${width}: a control under the buttons`);
+          if (m.headerScroll > m.headerClient) wrong.push(`${width}: the bar spills ${m.headerScroll - m.headerClient}`);
+          if (m.docScroll > m.docClient) wrong.push(`${width}: the page scrolls sideways`);
+          if (m.headerHeight !== before.headerHeight) wrong.push(`${width}: the bar is ${m.headerHeight} tall`);
+        }
+        expect(wrong, "widths where the windowed bar is wrong").toEqual([]);
       });
     }
   }

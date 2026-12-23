@@ -188,10 +188,13 @@
 }
 
 /* The same in an iPad window that carries iPadOS's own buttons: they take 66 px
-   of the bar, so the name line wraps up to 66 px later (seen at 511 px, half
-   the screen of a 13-inch iPad: the bar grew to 82 px). The app marks the root
-   when it has made room for them (Bridge.windowButtonsScript). */
-@media (max-width: 520px) {
+   of the bar, so the name line wraps later (seen at 511 px, half the screen of
+   a 13-inch iPad: the bar grew to 82 px). An iPadOS 26 window can be any width,
+   so e2e/chrome-fit sweeps every one: the line wrapped up to 536 px, and the
+   rule ends a little past that, since the iPad measures text a little
+   differently. The app marks the root when it has made room for the buttons
+   (Bridge.windowButtonsScript). */
+@media (max-width: 560px) {
   :root[lang="en"][data-window-buttons] .tagline {
     display: none;
   }
@@ -211,8 +214,10 @@
    window and Slide Over are 375 px wide, which leaves the bar about 305 px,
    less than a 320 px phone has. Measured 2026-12-23: English spilled 16 to
    20 px, and Arabic, which fits a 320 px phone with nothing to spare, squeezed
-   the tajweed switch onto a third line (the bar grew from 69 to 76 px). */
-@media (max-width: 425px) {
+   the tajweed switch onto a third line (the bar grew from 69 to 76 px). The
+   sweep in e2e/chrome-fit found the bar still too full up to 437 px; the rule
+   ends a little past that. */
+@media (max-width: 460px) {
   :root[data-window-buttons] .mushafBtn {
     display: none;
   }

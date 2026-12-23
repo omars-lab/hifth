@@ -299,12 +299,17 @@ iPadOS 26 draws three window buttons (close, minimise, full screen) over the top
 | Slide Over (375 points wide) | buttons on the bar | clear, Arabic and English upright; Arabic on its side |
 | The window fills the screen | no buttons, no fault | the bar is where it was |
 | The info panel, opened in the smallest window | not looked at | opens under the bar, clear of the buttons |
+| The app's own Full screen, in the smallest window | not looked at | the bar goes and the page's corner starts about 20 points clear of the buttons; "Show the bars" is at the foot |
+| The app started cold in a small window kept from the last use | not looked at | the bar opens already clear |
+| The app told that the iPad is in Arabic | not looked at | clear; the buttons stayed on the left |
+| The iPhone app | no buttons, no fault | its page is told of no buttons, and the mus'haf button is in its bar |
 
-- **In a 375-point window the bar has less room than the narrowest phone.** So there the mus'haf button steps aside in both languages, as it already does in English on a 320-point phone; "Choose the mus'haf" in the info panel is the way to it. In English the line under the name goes in any window up to 520 points wide.
+- **In a narrow window the bar has less room than the narrowest phone.** So in a window up to 460 points wide the mus'haf button steps aside in both languages, as it already does in English on a 320-point phone; "Choose the mus'haf" in the info panel is the way to it. In English the line under the name goes in a window up to 560 points wide.
+- **An iPadOS 26 window can be any width, so every width is tried.** A browser test tries each point from 375 to 640 and every fifth to 760, in both languages, with the buttons on the left and on the right. My first tests tried two widths and passed while the bar grew a line just past each cut-off (426 to 437 points in Arabic, 522 to 536 in English). A second reader of the change asked for the sweep, and it found them.
 - **The page keeps its size in the smallest window, so its lower lines start under the bottom bars.** The reader drags it up, as on a phone on its side. Seen in a touch test browser at that size, and held by a test; not tried by hand in the simulator.
 - **Moving the bar down under the buttons was not built.** It would take 43 of the about 276 points the page has in the smallest window, and moving sideways fits.
 - **Apple's kit reports the corner's size even when the window fills the screen and shows no buttons** (66 by 53 points every time, on iPadOS 26.5). So the app compares the window with the screen, and tells the page of no buttons when they match.
-- Tests seen failing first: four in the browsers (the bar's leftmost control starts past the buttons, at 375 and 511 wide, in both languages), four of the app's own (which side, a full-screen window, the script, when the page is told), three for the make target, and the simulator look, which failed with the fix switched off (two of the app's buttons under the pill) and passes with it on. Three are guards that passed when written: the bar is unchanged with no buttons, the page drags up in the smallest window, and a window with no buttons sends the page nothing.
+- Tests seen failing first: four in the browsers (one for each language and side, each trying every width; seen failing before the fix in their first form, and again as the sweep against the first cut-offs), four of the app's own (which side, a full-screen window, the script, when the page is told), three for the make target, and the simulator look, which failed with the fix switched off (two of the app's buttons under the buttons) and passes with it on. Three are guards that passed when written: the bar is unchanged with no buttons, the page drags up in the smallest window, and a window with no buttons sends the page nothing.
 - The simulator look is `make app-shared-screen`; it runs only when asked. The part of the app that measures the corner exists only on the iPad, so no automatic test runs it (question ⑨).
 
 Backlog row `ipad-split-view-never-tried`, closed. What was not looked at is question ⑩.
@@ -337,8 +342,10 @@ Question ⑥ was answered in the simulator on iPadOS 26.5. Not looked at:
 - **iPadOS 17 and 18**, where two apps share the screen in Split View and Slide Over and there are no window buttons. The top bar's fit at their widths (320 points and up) is held by the browser tests; the app itself has not been put there. An 18.5 simulator can be made on this laptop.
 - **iPadOS 27.** No simulator for it is installed.
 - **A real iPad.** It joins the owner's sitting with the iPad.
+- **An iPad whose own language is Arabic.** iPadOS may draw the buttons on the right there. The app tells the page which side, and a browser test holds the right side; the simulator's own language was English in every look.
+- **Settings as a page of their own, in a window.** Only a reader who switched on the row of page icons has it (off unless chosen). That page covers the top bar, so its first control may sit under the buttons.
 
-To answer it: make an iPad simulator on 18.5, put the app in Split View and Slide Over, and add what is found to the walk's checklist. Backlog row `ipad-window-other-versions-not-looked-at`.
+To answer it: make an iPad simulator on 18.5, start the app plainly first (an earlier build would not start there), then put it in Split View and Slide Over, and add what is found to the walk's checklist. Backlog row `ipad-window-other-versions-not-looked-at`.
 
 ### Corrected the day this page was written
 
