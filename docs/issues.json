@@ -8471,6 +8471,18 @@
       "note": "Read 2026-12-21 from the push's list of second tries (make second-tries): three browser checks each failed their first try once in the last 20 runs. The laptop's look-alike chips with no desk either side of the book (desktop.spec.ts; the bottom row's chips never showed in ten seconds), the Android ribbon on page 549 (bookmarks.spec.ts) and, in the private pitch build, a tap on an initial inside a bracket on a phone (pitch.spec.ts). Run alone with no second try, eight at once, none failed: 60 of 60, 40 of 40 and 20 of 20. A fourth test on that list did hide a real fault (edge-tools-miss-a-resting-pointer), so these are not waved off. Next: when one needs a second try again, keep that run's picture and error before anything else runs. It serves the launch page's unsteady-tests measure and names no goal, since it would not stop an upload or a review."
     },
     {
+      "id": "jump-mark-check-reloads-before-save",
+      "source": {
+        "file": "docs/design/app-layout.md",
+        "item": "⑭"
+      },
+      "status": "fixed",
+      "severity": "defect",
+      "owner": "agent",
+      "closedBy": "apps/web/e2e/confusions.spec.ts",
+      "note": "The laptop check \"a jump marked before the saved jumps are read in counts with them, and a mistake stays one\" needed a second try in 3 of 214 full checks before a push (2026-12-02, and twice on 2026-12-22, the second in the check of pull request 735). Each time the second mark was counted as a new jump, as if the first had never been saved. The check loaded the page again as soon as the first mark's message showed, and that message comes from memory; the write to the browser's store follows. Run 96 times with 16 browsers at once and every core busy, the old check never failed, so the cause was not seen. It was shown to fit: with the app's save slowed by 400 ms on purpose, the old check failed 3 of 3 with the same message. The check now waits until the first mark is in the browser's store before the reload: 5 of 5 on the slowed build, 20 of 20 alone, 64 of 64 under load. If it fails again, its message says how many jumps the store held and how long after the reload. Not measured: how long a mark is in memory before it is on disk; a page closed in that moment loses that one mark. It names no goal, like the row before it: it would not stop an upload or a review."
+    },
+    {
       "id": "hifth-app-csp-for-the-app",
       "source": {
         "file": "docs/design/hifth-app-site.md",

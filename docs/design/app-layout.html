@@ -643,6 +643,44 @@ tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 <li><strong>The private pitch build, on a phone, a tap on an initial inside a bracket.</strong> Alone: 20 of 20.</li>
 </ul>
 <p><em>What would answer it:</em> the next time one of them needs a second try, keep that run&#39;s picture and its error before anything else runs (the pictures from this run were gone by the time it was read). If the chips never loaded, look at whether a look-alike file that fails to arrive is ever asked for again.</p>
+<h3>⑭ A check of a jump marked right after the page loads needed a second try three times. Was it the app, or the check? · <strong>fixed</strong></h3>
+<p><strong>What it changes for a hafiz:</strong> nothing seen. The check was at fault, as far as could be shown. One thing about the app is true and stays: a mark is in memory at once and on disk a moment later, so a page closed in that moment loses that one mark. How long the moment is was not measured.</p>
+<p>The check marks a jump, loads the page again, and marks the same jump before the saved ones are read in. It loaded the page again as soon as the message showed, and the message comes from memory. If the reload won, the first mark was never on disk, and the second half failed.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Run on 2026-12-22 (the laptop&#39;s Chrome, no second tries)</th>
+<th>The check as it was</th>
+<th>The check now</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>In the full check before a push</td>
+<td>needed a second try in 3 of 214 (2 December, and twice on 22 December)</td>
+<td>not yet run there</td>
+</tr>
+<tr>
+<td>96 times, 16 browsers at once, every core kept busy</td>
+<td>96 pass</td>
+<td>64 of 64 pass</td>
+</tr>
+<tr>
+<td>The app&#39;s save slowed by 400 ms on purpose</td>
+<td>3 of 3 fail, with the same message as in the full check</td>
+<td>5 of 5 pass</td>
+</tr>
+<tr>
+<td>20 times alone</td>
+<td>not run</td>
+<td>20 pass</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>The failure did not come back under load, so the cause is shown to fit, not seen: a slow save gives exactly the message the full check gave.</li>
+<li>The check now waits until the first mark is in the browser&#39;s store before it loads the page again.</li>
+<li>If it fails again, its message says how many jumps the store held and how long after the reload, which tells a lost mark from a message that did not follow.</li>
+</ul>
+<p>Backlog row <code>jump-mark-check-reloads-before-save</code>, closed.</p>
 <h2>What else could be considered, and why is it not here?</h2>
 <ul>
 <li><strong>A row of page icons along the bottom, like a Mac app.</strong> It is built and switched off. It costs 52 points of height on every screen, and this plan is about giving height back. It stays a switch.</li>
