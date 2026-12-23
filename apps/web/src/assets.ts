@@ -147,7 +147,14 @@ export async function loadShard(
 ): Promise<AdjacencyShard | null> {
   const res = await packedFetch(shardUrl(edition, surah), CHECK_FIRST);
   if (!res.ok) return null; // no shard → no hops, not an error
-  return (await res.json()) as AdjacencyShard;
+  // An answer that is not the file (a page, with status 200) is the site
+  // saying it has no such file: also "no hops". Only a request that got no
+  // answer at all throws, and the app asks that one again (2026-12-23).
+  try {
+    return (await res.json()) as AdjacencyShard;
+  } catch {
+    return null;
+  }
 }
 
 /*

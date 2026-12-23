@@ -80,6 +80,68 @@ test.describe("Hifth · tajweed skin (spec §8)", () => {
     expect(classes).toMatch(/\btj-mark-[a-z-]+\b/);
   });
 
+  test("a tajweed file that does not arrive once is asked for again, and the colours then show", async ({ browser }) => {
+    // The same fault as the look-alike file's (2026-12-23): a request that got
+    // no answer counted as asked for, so the surah stayed uncoloured until the
+    // page was loaded again.
+    const context = await browser.newContext({ serviceWorkers: "block" });
+    const page = await context.newPage();
+    let asked = 0;
+    await page.route(/\/assets\/skins\/[^/]+\/tajweed\/2\.json(\?.*)?$/, async (route) => {
+      asked += 1;
+      if (asked === 1) await route.abort("failed");
+      else await route.continue();
+    });
+    await page.goto("/#/hafs-kfqc/2:38");
+    await expect(page.locator("main svg[role='group']").first()).toBeVisible();
+    await page.locator(toggle).click();
+    await expect.poll(() => asked, { message: "the tajweed file is asked for" }).toBeGreaterThanOrEqual(1);
+    // Colours off and on again, tried until it shows: the first try can reach
+    // the page before it has heard that the request failed.
+    await expect(async () => {
+      await page.locator(toggle).click();
+      await page.locator(toggle).click();
+      await page.waitForTimeout(150);
+      expect(asked, "times the tajweed file was asked for").toBeGreaterThanOrEqual(2);
+    }).toPass({ timeout: 15_000 });
+    await expect(page.locator(toggle)).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("main svg .ayahPolygon[data-tj]").first()).toBeAttached({ timeout: 10_000 });
+    await context.close();
+  });
+
+  test("a tajweed file that keeps failing is asked for when the reader does something, never in a loop", async ({ browser }) => {
+    // With the network down, a re-ask that set off its own next ask would
+    // hammer the site. A dropped request fails at once here, so a loop would
+    // ask hundreds of times in the two seconds watched.
+    const context = await browser.newContext({ serviceWorkers: "block" });
+    const page = await context.newPage();
+    let asked = 0;
+    await page.route(/\/assets\/skins\/[^/]+\/tajweed\/2\.json(\?.*)?$/, async (route) => {
+      asked += 1;
+      await route.abort("failed");
+    });
+    const settled = async (): Promise<number> => {
+      let last = -1;
+      await expect
+        .poll(() => {
+          const same = asked === last;
+          last = asked;
+          return same;
+        }, { intervals: [700], timeout: 15_000, message: "the count stops moving" })
+        .toBe(true);
+      return last;
+    };
+    await page.goto("/#/hafs-kfqc/2:38");
+    await expect(page.locator("main svg[role='group']").first()).toBeVisible();
+    await page.locator(toggle).click();
+    await expect.poll(() => asked, { message: "the tajweed file is asked for" }).toBeGreaterThanOrEqual(1);
+    const resting = await settled();
+    // Left alone for two seconds. A page that is drawn late may ask once more.
+    await page.waitForTimeout(2000);
+    expect(asked - resting, "asks while the reader does nothing").toBeLessThanOrEqual(2);
+    await context.close();
+  });
+
   test("switching off removes every rule class again", async ({ page }) => {
     await page.goto("/#/hafs-kfqc/2:38");
     await page.locator(toggle).click();
