@@ -284,9 +284,30 @@ The app told the page only "the iPad and iPhone app". It now also names the devi
 
 Backlog row `pen-layout-setting-on-iphone`, closed.
 
-### ⑥ Nobody has put the iPad app beside another app · **open**
+### ⑥ In a window that shares the screen, iPadOS's own buttons sat on the app's top bar · **fixed**
 
-The iPad app does not ask for the whole screen, so iPadOS may show it in half the screen or in a narrow strip. No test and no by-hand check tries it. To answer it: try both in the simulator, and add what is found to the walk's checklist. Backlog row `ipad-split-view-never-tried`.
+**What it changes for a hafiz:** on an iPad with iPadOS 26, a reader who keeps Hifth in a window beside another app can reach every button in the top bar. Fixed in the code on 2026-12-23; no reader has a build with it, because no build has gone to Apple.
+
+iPadOS 26 draws three window buttons (close, minimise, full screen) over the top-left corner of any window that does not fill the screen. They sat on the app's name in English, and in Arabic on the mus'haf button and the edge of the "Go to" button. The page cannot see them, so the app now measures the room they take and the top bar starts past it.
+
+![Three strips of the top of the smallest iPad window. First, before the fix, in Arabic on page 7: the three window buttons sit on the left end of the bar, over the mus'haf button. Second, after, in Arabic on page 604: the buttons stand alone and the bar's first button starts to their right. Third, after, in English: the app's name starts to the right of the buttons.](the-apps/ipad-window-buttons.jpg)
+
+| Looked at on 2026-12-23, iPad Pro 13-inch simulator, iPadOS 26.5, a build made as the store build is | Before | After |
+|---|---|---|
+| The smallest window (375 by 486 points upright, 375 by 734 on its side) | buttons on the bar | clear, Arabic and English upright; Arabic on its side |
+| Half the screen (511 points wide upright, 683 on its side) | buttons on the bar | clear, Arabic and English upright; Arabic on its side |
+| Slide Over (375 points wide) | buttons on the bar | clear, Arabic and English upright; Arabic on its side |
+| The window fills the screen | no buttons, no fault | the bar is where it was |
+| The info panel, opened in the smallest window | not looked at | opens under the bar, clear of the buttons |
+
+- **In a 375-point window the bar has less room than the narrowest phone.** So there the mus'haf button steps aside in both languages, as it already does in English on a 320-point phone; "Choose the mus'haf" in the info panel is the way to it. In English the line under the name goes in any window up to 520 points wide.
+- **The page keeps its size in the smallest window, so its lower lines start under the bottom bars.** The reader drags it up, as on a phone on its side. Seen in a touch test browser at that size, and held by a test; not tried by hand in the simulator.
+- **Moving the bar down under the buttons was not built.** It would take 43 of the about 276 points the page has in the smallest window, and moving sideways fits.
+- **Apple's kit reports the corner's size even when the window fills the screen and shows no buttons** (66 by 53 points every time, on iPadOS 26.5). So the app compares the window with the screen, and tells the page of no buttons when they match.
+- Tests seen failing first: four in the browsers (the bar's leftmost control starts past the buttons, at 375 and 511 wide, in both languages), four of the app's own (which side, a full-screen window, the script, when the page is told), three for the make target, and the simulator look, which failed with the fix switched off (two of the app's buttons under the pill) and passes with it on. Three are guards that passed when written: the bar is unchanged with no buttons, the page drags up in the smallest window, and a window with no buttons sends the page nothing.
+- The simulator look is `make app-shared-screen`; it runs only when asked. The part of the app that measures the corner exists only on the iPad, so no automatic test runs it (question ⑨).
+
+Backlog row `ipad-split-view-never-tried`, closed. What was not looked at is question ⑩.
 
 ### ⑦ One record says the Apple team's number is never written into the repo, and it is · **open**
 
@@ -307,7 +328,17 @@ Backlog row `older-app-records-are-stale`. It serves no goal, and waits.
 
 ### ⑨ Nothing tests the code that only the iPad and iPhone have, and there is no saved picture of the Mac app · **open**
 
-Split from question ④ on 2026-12-22, when its first part closed. The app's tests build for the Mac, so code that exists only on the iPad and iPhone is in none of them: the part that hears the Pencil, the share window, the save window, the silent-switch setting. And of the four saved comparison pictures, three are of the iPad and one of the iPhone; none is of the Mac. To answer it: build the app's tests for the iPad simulator too, or move what can be moved out of the iPad-only part; add one Mac picture. Backlog row `ipad-only-app-code-untested`.
+Split from question ④ on 2026-12-22, when its first part closed. The app's tests build for the Mac, so code that exists only on the iPad and iPhone is in none of them: the part that hears the Pencil, the share window, the save window, the silent-switch setting, and since 2026-12-23 the part that measures the room iPadOS's window buttons take (the look of question ⑥ checks it, only when someone runs it). And of the four saved comparison pictures, three are of the iPad and one of the iPhone; none is of the Mac. To answer it: build the app's tests for the iPad simulator too, or move what can be moved out of the iPad-only part; add one Mac picture. Backlog row `ipad-only-app-code-untested`.
+
+### ⑩ The iPad app in a window has been looked at on one iPadOS only · **open**
+
+Question ⑥ was answered in the simulator on iPadOS 26.5. Not looked at:
+
+- **iPadOS 17 and 18**, where two apps share the screen in Split View and Slide Over and there are no window buttons. The top bar's fit at their widths (320 points and up) is held by the browser tests; the app itself has not been put there. An 18.5 simulator can be made on this laptop.
+- **iPadOS 27.** No simulator for it is installed.
+- **A real iPad.** It joins the owner's sitting with the iPad.
+
+To answer it: make an iPad simulator on 18.5, put the app in Split View and Slide Over, and add what is found to the walk's checklist. Backlog row `ipad-window-other-versions-not-looked-at`.
 
 ### Corrected the day this page was written
 

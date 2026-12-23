@@ -506,8 +506,53 @@ a kept report:    2026-12-20 08:30 crash (exception 1, signal 11), app 0.1.0 (1)
 <li>Not looked at: a real iPhone or iPad, and the Mac app, which names no device and never had the setting.</li>
 </ul>
 <p>Backlog row <code>pen-layout-setting-on-iphone</code>, closed.</p>
-<h3>⑥ Nobody has put the iPad app beside another app · <strong>open</strong></h3>
-<p>The iPad app does not ask for the whole screen, so iPadOS may show it in half the screen or in a narrow strip. No test and no by-hand check tries it. To answer it: try both in the simulator, and add what is found to the walk&#39;s checklist. Backlog row <code>ipad-split-view-never-tried</code>.</p>
+<h3>⑥ In a window that shares the screen, iPadOS&#39;s own buttons sat on the app&#39;s top bar · <strong>fixed</strong></h3>
+<p><strong>What it changes for a hafiz:</strong> on an iPad with iPadOS 26, a reader who keeps Hifth in a window beside another app can reach every button in the top bar. Fixed in the code on 2026-12-23; no reader has a build with it, because no build has gone to Apple.</p>
+<p>iPadOS 26 draws three window buttons (close, minimise, full screen) over the top-left corner of any window that does not fill the screen. They sat on the app&#39;s name in English, and in Arabic on the mus&#39;haf button and the edge of the &quot;Go to&quot; button. The page cannot see them, so the app now measures the room they take and the top bar starts past it.</p>
+<p><img src="the-apps/ipad-window-buttons.jpg" alt="Three strips of the top of the smallest iPad window. First, before the fix, in Arabic on page 7: the three window buttons sit on the left end of the bar, over the mus'haf button. Second, after, in Arabic on page 604: the buttons stand alone and the bar's first button starts to their right. Third, after, in English: the app's name starts to the right of the buttons."></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Looked at on 2026-12-23, iPad Pro 13-inch simulator, iPadOS 26.5, a build made as the store build is</th>
+<th>Before</th>
+<th>After</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The smallest window (375 by 486 points upright, 375 by 734 on its side)</td>
+<td>buttons on the bar</td>
+<td>clear, Arabic and English upright; Arabic on its side</td>
+</tr>
+<tr>
+<td>Half the screen (511 points wide upright, 683 on its side)</td>
+<td>buttons on the bar</td>
+<td>clear, Arabic and English upright; Arabic on its side</td>
+</tr>
+<tr>
+<td>Slide Over (375 points wide)</td>
+<td>buttons on the bar</td>
+<td>clear, Arabic and English upright; Arabic on its side</td>
+</tr>
+<tr>
+<td>The window fills the screen</td>
+<td>no buttons, no fault</td>
+<td>the bar is where it was</td>
+</tr>
+<tr>
+<td>The info panel, opened in the smallest window</td>
+<td>not looked at</td>
+<td>opens under the bar, clear of the buttons</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>In a 375-point window the bar has less room than the narrowest phone.</strong> So there the mus&#39;haf button steps aside in both languages, as it already does in English on a 320-point phone; &quot;Choose the mus&#39;haf&quot; in the info panel is the way to it. In English the line under the name goes in any window up to 520 points wide.</li>
+<li><strong>The page keeps its size in the smallest window, so its lower lines start under the bottom bars.</strong> The reader drags it up, as on a phone on its side. Seen in a touch test browser at that size, and held by a test; not tried by hand in the simulator.</li>
+<li><strong>Moving the bar down under the buttons was not built.</strong> It would take 43 of the about 276 points the page has in the smallest window, and moving sideways fits.</li>
+<li><strong>Apple&#39;s kit reports the corner&#39;s size even when the window fills the screen and shows no buttons</strong> (66 by 53 points every time, on iPadOS 26.5). So the app compares the window with the screen, and tells the page of no buttons when they match.</li>
+<li>Tests seen failing first: four in the browsers (the bar&#39;s leftmost control starts past the buttons, at 375 and 511 wide, in both languages), four of the app&#39;s own (which side, a full-screen window, the script, when the page is told), three for the make target, and the simulator look, which failed with the fix switched off (two of the app&#39;s buttons under the pill) and passes with it on. Three are guards that passed when written: the bar is unchanged with no buttons, the page drags up in the smallest window, and a window with no buttons sends the page nothing.</li>
+<li>The simulator look is <code>make app-shared-screen</code>; it runs only when asked. The part of the app that measures the corner exists only on the iPad, so no automatic test runs it (question ⑨).</li>
+</ul>
+<p>Backlog row <code>ipad-split-view-never-tried</code>, closed. What was not looked at is question ⑩.</p>
 <h3>⑦ One record says the Apple team&#39;s number is never written into the repo, and it is · <strong>open</strong></h3>
 <p>The launch note says so. Ten checked-in files hold the number, a skill that is meant to hold such numbers among them. It is the owner&#39;s call which is right: the number is not a password and is printed inside every signed app, but the project&#39;s rule is that numbers like it are read from saved settings. Backlog row <code>team-number-in-tracked-files</code>. It serves no goal, and waits.</p>
 <h3>⑧ Older records describe the apps as they stood in the autumn · <strong>open</strong></h3>
@@ -522,7 +567,15 @@ a kept report:    2026-12-20 08:30 crash (exception 1, signal 11), app 0.1.0 (1)
 </ul>
 <p>Backlog row <code>older-app-records-are-stale</code>. It serves no goal, and waits.</p>
 <h3>⑨ Nothing tests the code that only the iPad and iPhone have, and there is no saved picture of the Mac app · <strong>open</strong></h3>
-<p>Split from question ④ on 2026-12-22, when its first part closed. The app&#39;s tests build for the Mac, so code that exists only on the iPad and iPhone is in none of them: the part that hears the Pencil, the share window, the save window, the silent-switch setting. And of the four saved comparison pictures, three are of the iPad and one of the iPhone; none is of the Mac. To answer it: build the app&#39;s tests for the iPad simulator too, or move what can be moved out of the iPad-only part; add one Mac picture. Backlog row <code>ipad-only-app-code-untested</code>.</p>
+<p>Split from question ④ on 2026-12-22, when its first part closed. The app&#39;s tests build for the Mac, so code that exists only on the iPad and iPhone is in none of them: the part that hears the Pencil, the share window, the save window, the silent-switch setting, and since 2026-12-23 the part that measures the room iPadOS&#39;s window buttons take (the look of question ⑥ checks it, only when someone runs it). And of the four saved comparison pictures, three are of the iPad and one of the iPhone; none is of the Mac. To answer it: build the app&#39;s tests for the iPad simulator too, or move what can be moved out of the iPad-only part; add one Mac picture. Backlog row <code>ipad-only-app-code-untested</code>.</p>
+<h3>⑩ The iPad app in a window has been looked at on one iPadOS only · <strong>open</strong></h3>
+<p>Question ⑥ was answered in the simulator on iPadOS 26.5. Not looked at:</p>
+<ul>
+<li><strong>iPadOS 17 and 18</strong>, where two apps share the screen in Split View and Slide Over and there are no window buttons. The top bar&#39;s fit at their widths (320 points and up) is held by the browser tests; the app itself has not been put there. An 18.5 simulator can be made on this laptop.</li>
+<li><strong>iPadOS 27.</strong> No simulator for it is installed.</li>
+<li><strong>A real iPad.</strong> It joins the owner&#39;s sitting with the iPad.</li>
+</ul>
+<p>To answer it: make an iPad simulator on 18.5, put the app in Split View and Slide Over, and add what is found to the walk&#39;s checklist. Backlog row <code>ipad-window-other-versions-not-looked-at</code>.</p>
 <h3>Corrected the day this page was written</h3>
 <ul>
 <li><strong>Three comments in the page&#39;s code said the page inside the apps has no clipboard and no share call.</strong> The app&#39;s own probe says it has both, in the Mac app and in the iPad simulator. So the Copy button in &quot;Report a problem&quot; shows inside the apps, as the report&#39;s page says. The comments now say what was measured. Whether a press of Copy works on a real device is added to by-hand check 29.</li>
