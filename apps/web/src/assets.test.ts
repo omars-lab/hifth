@@ -89,6 +89,40 @@ describe("the pack is read before the network", () => {
   });
 });
 
+describe("what counts as an answer to a look-alike file", () => {
+  // The app asks again only for a request that got no answer (App.tsx,
+  // `ensureShard`), so the loader has to tell the two apart: `null` is "the
+  // site answered, and has no such file", a rejection is "no answer".
+  it("a page sent in the file's place is an answer: no look-alikes", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("<!doctype html><title>made-up page</title>")));
+    await expect(loadShard(EDITION, 2)).resolves.toBeNull();
+  });
+
+  it("a file the site says it does not have is an answer: no look-alikes", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("no such file", { status: 404 })));
+    await expect(loadShard(EDITION, 2)).resolves.toBeNull();
+  });
+
+  it("a download cut off part-way is no answer, so it is a failure", async () => {
+    const cutOff = () =>
+      new Response(
+        new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(new TextEncoder().encode('{"surah": 2, "ayahs": ['));
+            controller.error(new TypeError("the connection dropped"));
+          },
+        }),
+      );
+    vi.stubGlobal("fetch", vi.fn(async () => cutOff()));
+    await expect(loadShard(EDITION, 2)).rejects.toThrow("the connection dropped");
+  });
+
+  it("a request that never reaches the site is a failure", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("offline"))));
+    await expect(loadShard(EDITION, 2)).rejects.toThrow("offline");
+  });
+});
+
 describe("packUrls", () => {
   const plan: PackPlan = { juz: 30, pages: [582, 583], surahs: [78, 79], absentAyahs: 0 };
 
