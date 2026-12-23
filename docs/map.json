@@ -753,12 +753,17 @@
         {
           "file": "packages/etl/scripts/lib/letter-cuts.mjs",
           "symbol": "cutPage",
-          "note": "The letter cutter behind decision letter-parts = A, shared by the probe and the build: finds where one letter joins the next in the print's own ink. Each word box is split into connected pieces (signs, dots, a neighbour's tail, and the letter bodies); the word's spelling is split into runs of joined letters, one per body, and each body is cut by a least-cost pass over its columns that prefers thin strokes on the body's own writing line and letter widths near a per-letter prior, then a seam follows the thinnest path through the ink. A word whose bodies and runs disagree in number, or where a letter would keep almost no ink, is left uncut, never guessed. `dividers` turns a cut into the lines between letters and `encodeLines` writes them small."
+          "note": "The letter cutter behind decision letter-parts = A, shared by the probe and the build: finds where one letter joins the next in the print's own ink. Each word box is split into connected pieces (signs, dots, a neighbour's tail, and the letter bodies); the word's spelling is split into runs of joined letters, one per body, and each body is cut by a least-cost pass over its columns that prefers thin strokes on the body's own writing line and letter widths near a per-letter prior, then a seam follows the thinnest path through the ink. A word whose bodies and runs disagree in number, or where a letter would keep almost no ink, is left uncut, never guessed. `dividers` turns a cut into the lines between letters and `encodeLines` writes them small. A second rule for a run's writing line is in as an option that is off (`line: \"text\"`: the run joins on the line of text, found by `busiestRowIn` over the page's rows of letter ink); what was seen of it is in docs/issues/letter-cut-tail-taken-for-the-line.md."
+        },
+        {
+          "file": "packages/etl/scripts/lib/letter-cuts.test.mjs",
+          "symbol": "lineOf",
+          "note": "Eight tests on made-up shapes, no print: the rule on trial keeps the text's line for a run with a long flat tail (today's rule answers the tail's row), gives a run that sits off the line its own row, and `busiestRowIn` finds the text's line inside a word's box and not the next line's."
         },
         {
           "file": "packages/etl/scripts/probe-letter-cuts.mjs",
           "symbol": "cutPage",
-          "note": "Draws one page of the letter cut for the eye: each letter coloured by the region its dividing lines give it (what ships, not the cutter's own labels), the lines in red, words left uncut boxed in orange. Writes a picture and a JSON report to a scratch directory; ships nothing, and both carry the print's ink so they stay out of docs/. With `--tajweed <rule|all>` it fills only the letters `lib/tajweed-letters.mjs` says a rule covers, every other letter black, for looking at whether the letter the numbers name is the one a reader would point to."
+          "note": "Draws one page of the letter cut for the eye: each letter coloured by the region its dividing lines give it (what ships, not the cutter's own labels), the lines in red, words left uncut boxed in orange. Writes a picture and a JSON report to a scratch directory; ships nothing, and both carry the print's ink so they stay out of docs/. With `--tajweed <rule|all>` it fills only the letters `lib/tajweed-letters.mjs` says a rule covers, every other letter black, for looking at whether the letter the numbers name is the one a reader would point to. Its report also gives the letter ink in each region (`ink`); `--no-picture` writes only the report, and `--line text` draws the line rule on trial."
         },
         {
           "file": "packages/etl/scripts/probe-letter-spelling.mjs",

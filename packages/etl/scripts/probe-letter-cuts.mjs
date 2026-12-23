@@ -28,6 +28,7 @@
  * letter ink fall in each region, right to left. A region with almost none is
  * the sign of a line in the wrong place (two letters share the region next to
  * it). With --no-picture only the report is written, for a run over many pages.
+ * With --line text the cut uses the line rule on trial (lib/letter-cuts.mjs).
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -50,7 +51,7 @@ const TAJWEED = arg("--tajweed", null);
 const PICTURE = !process.argv.includes("--no-picture");
 
 // --word-line: every body cuts on the word's one writing line (the old way), for comparison.
-const { vb, shapes, results, unshared } = cutPage(PAGE, { res: RES, word: WORD, perBody: !process.argv.includes("--word-line"), spelling: arg("--spelling", "print") });
+const { vb, shapes, results, unshared } = cutPage(PAGE, { res: RES, word: WORD, perBody: !process.argv.includes("--word-line"), line: arg("--line", "busiest"), spelling: arg("--spelling", "print") });
 
 const CW = Math.ceil(vb[2] * RES), CH = Math.ceil(vb[3] * RES);
 const img = new Uint8Array(CW * CH * 3).fill(255);

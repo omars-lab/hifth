@@ -204,13 +204,56 @@ const THIN = 0.8;
  * A body that sits off the word's line — a kaf's meem dropping below it — joins
  * on its own line, not the word's. A body with no run along a row (a lone
  * upright) keeps the word's.
+ *
+ * Today's rule, and what ships. It is wrong for a body that ends in a long
+ * flat tail (a waw, a ra, the bowl of a final letter): the tail's row is the
+ * busiest, so the cut takes the tail for the place letters join and cuts its
+ * tip off (seen 2026-12-23). `lineOf` is the rule on trial in its place.
  */
-function lineOf(body, cols, rows, wordLine, RES) {
+function busiestRowOf(body, cols, rows, wordLine, RES) {
   const perRow = new Int32Array(rows);
   for (const q of body.px) perRow[Math.floor(q / cols)] += 1;
   let line = wordLine;
   for (let j = 0; j < rows; j += 1) if (perRow[j] > perRow[line]) line = j;
   return perRow[line] >= 2.5 * RES ? line : wordLine;
+}
+
+/**
+ * The writing line through one body, on trial (`line: "text"`): a body with a
+ * run of ink along the line of text it sits on joins there, however long a
+ * tail it drops below. A body with none — a kaf's meem dropping below the
+ * line — joins on its own busiest row. A body with no run along any row (a
+ * lone upright) keeps the text's line.
+ */
+export function lineOf(body, cols, rows, textLine, RES) {
+  const perRow = new Int32Array(rows);
+  for (const q of body.px) perRow[Math.floor(q / cols)] += 1;
+  const run = 2.5 * RES;
+  const at = Math.min(rows - 1, Math.max(0, textLine));
+  const near = Math.round(0.8 * RES);
+  let on = at;
+  for (let j = Math.max(0, at - near); j <= Math.min(rows - 1, at + near); j += 1) if (perRow[j] > perRow[on]) on = j;
+  if (perRow[on] >= run) return on;
+  let line = at;
+  for (let j = 0; j < rows; j += 1) if (perRow[j] > perRow[line]) line = j;
+  return perRow[line] >= run ? line : at;
+}
+
+/**
+ * The row from `from` to `to` that holds the most ink, the first of equals;
+ * null when none of them holds any. `rowsInk` maps a row to its ink.
+ *
+ * With the letter ink of a whole page, and a word's box as the span, this is
+ * the writing line of the line of text the word sits on: every word on that
+ * line joins along it, so one word's long tail cannot outweigh it.
+ */
+export function busiestRowIn(rowsInk, from, to) {
+  let best = null;
+  for (let row = from; row <= to; row += 1) {
+    const c = rowsInk.get(row) ?? 0;
+    if (c > 0 && (best === null || c > rowsInk.get(best))) best = row;
+  }
+  return best;
 }
 
 let shared = null;
@@ -231,7 +274,7 @@ function corpus() {
  * `{ paths, line, band }` per body). Other statuses are "mismatch" (bodies and
  * runs disagree in number) and "skip" with a `why`.
  */
-export function cutPage(page, { res = 12, word = null, perBody = true, spelling = "corpus" } = {}) {
+export function cutPage(page, { res = 12, word = null, perBody = true, spelling = "corpus", line: lineRule = "busiest" } = {}) {
   const RES = res;
   const fromPrint = spelling === "print";
   const { align, qac } = fromPrint ? { align: null, qac: null } : corpus();
@@ -247,6 +290,64 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
   const results = [];
   const unshared = [];
 
+  // The ink of one print word: its separate pieces, sorted into bodies, dots and signs.
+  const analysed = new Map();
+  const analyseBox = (here) => {
+    if (analysed.has(here)) return analysed.get(here);
+    const [bx, by, bw, bh] = here;
+    // A margin past the box, so a neighbour's letter the box clips is seen whole
+    // and can be told apart by how much of it sits outside.
+    const M = GRID_MARGIN;
+    const x0 = Math.floor((bx - M) * RES), y0 = Math.floor((by - M) * RES);
+    const cols = Math.ceil((bw + 2 * M) * RES), rows = Math.ceil((bh + 2 * M) * RES);
+    const mask = rasterise(shapes, x0 / RES, y0 / RES, cols, rows, RES);
+    const { pieces } = piecesOf(mask, cols, rows);
+    const at = (q) => [(x0 + (q % cols) + 0.5) / RES, (y0 + Math.floor(q / cols) + 0.5) / RES];
+    const inSign = (p) => {
+      let hit = 0;
+      for (const q of p.px) {
+        const [x, y] = at(q);
+        if (ALL_SIGNS.some(([rx, ry, rw, rh]) => x >= rx - 0.3 && x <= rx + rw + 0.3 && y >= ry - 0.3 && y <= ry + rh + 0.3)) hit += 1;
+      }
+      return hit / p.px.length >= 0.8;
+    };
+    const kept = pieces.filter((p) => {
+      if (inSign(p)) { p.kind = "sign"; return false; }
+      // Ink poking in from a neighbouring word: some other word's box holds
+      // more of it than this one does.
+      const share = (b) => p.px.filter((q) => {
+        const [x, y] = at(q);
+        return x >= b[0] && x <= b[0] + b[2] && y >= b[1] && y <= b[1] + b[3];
+      }).length;
+      const inside = share(here);
+      if (ALL_BOXES.some((b) => b !== here && share(b) > inside)) { p.kind = "other"; return false; }
+      if (inside / p.px.length < 0.6) { p.kind = "other"; return false; }
+      return true;
+    });
+    // Dots, alone or run together in twos and threes, stay under five units a
+    // side; every letter body in this print is taller than that.
+    const isDot = (p) => p.j1 - p.j0 + 1 <= 5 * RES && p.i1 - p.i0 + 1 <= 5.5 * RES && p.px.length <= 10 * RES * RES;
+    const bodies = kept.filter((p) => !isDot(p)).sort((a, b) => b.i1 - a.i1);
+    const dots = kept.filter((p) => !bodies.includes(p));
+    for (const p of bodies) p.kind = "body";
+    for (const p of dots) p.kind = "dot";
+    const got = { x0, y0, cols, rows, pieces, kept, bodies, dots };
+    analysed.set(here, got);
+    return got;
+  };
+  // On trial: how much letter ink the whole page has on each row, so each word
+  // can take the writing line of the line of text it sits on (`busiestRowIn`).
+  const pageRows = new Map();
+  if (lineRule === "text") {
+    for (const box of ALL_BOXES) {
+      const { y0, cols, bodies } = analyseBox(box);
+      for (const body of bodies) for (const q of body.px) {
+        const row = y0 + Math.floor(q / cols);
+        pageRows.set(row, (pageRows.get(row) ?? 0) + 1);
+      }
+    }
+  }
+
   for (const [key, entry] of Object.entries(words)) {
     // From the print, each print word is its own spelling: one row per word, no sharing out.
     const ownWords = fromPrint ? printSpelled.get(key) : null;
@@ -261,48 +362,7 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
       for (let i = 0; i < entry.boxes.length; i += 1) results.push({ tag: `${key}#${entry.from + i}`, key, print: entry.from + i, status: "skip", why: "no alignment" });
       continue;
     }
-    // The ink of one print word: its separate pieces, sorted into bodies, dots and signs.
-    const analyse = (print) => {
-      const [bx, by, bw, bh] = entry.boxes[print - entry.from];
-      // A margin past the box, so a neighbour's letter the box clips is seen whole
-      // and can be told apart by how much of it sits outside.
-      const M = GRID_MARGIN;
-      const x0 = Math.floor((bx - M) * RES), y0 = Math.floor((by - M) * RES);
-      const cols = Math.ceil((bw + 2 * M) * RES), rows = Math.ceil((bh + 2 * M) * RES);
-      const mask = rasterise(shapes, x0 / RES, y0 / RES, cols, rows, RES);
-      const { pieces } = piecesOf(mask, cols, rows);
-      const at = (q) => [(x0 + (q % cols) + 0.5) / RES, (y0 + Math.floor(q / cols) + 0.5) / RES];
-      const inSign = (p) => {
-        let hit = 0;
-        for (const q of p.px) {
-          const [x, y] = at(q);
-          if (ALL_SIGNS.some(([rx, ry, rw, rh]) => x >= rx - 0.3 && x <= rx + rw + 0.3 && y >= ry - 0.3 && y <= ry + rh + 0.3)) hit += 1;
-        }
-        return hit / p.px.length >= 0.8;
-      };
-      const here = entry.boxes[print - entry.from];
-      const kept = pieces.filter((p) => {
-        if (inSign(p)) { p.kind = "sign"; return false; }
-        // Ink poking in from a neighbouring word: some other word's box holds
-        // more of it than this one does.
-        const share = (b) => p.px.filter((q) => {
-          const [x, y] = at(q);
-          return x >= b[0] && x <= b[0] + b[2] && y >= b[1] && y <= b[1] + b[3];
-        }).length;
-        const inside = share(here);
-        if (ALL_BOXES.some((b) => b !== here && share(b) > inside)) { p.kind = "other"; return false; }
-        if (inside / p.px.length < 0.6) { p.kind = "other"; return false; }
-        return true;
-      });
-      // Dots, alone or run together in twos and threes, stay under five units a
-      // side; every letter body in this print is taller than that.
-      const isDot = (p) => p.j1 - p.j0 + 1 <= 5 * RES && p.i1 - p.i0 + 1 <= 5.5 * RES && p.px.length <= 10 * RES * RES;
-      const bodies = kept.filter((p) => !isDot(p)).sort((a, b) => b.i1 - a.i1);
-      const dots = kept.filter((p) => !bodies.includes(p));
-      for (const p of bodies) p.kind = "body";
-      for (const p of dots) p.kind = "dot";
-      return { x0, y0, cols, rows, pieces, kept, bodies, dots };
-    };
+    const analyse = (print) => analyseBox(entry.boxes[print - entry.from]);
     // Where the corpus holds one word and the print draws several, share the
     // spelling out: the first split, shortest prefix first, whose runs match
     // every piece's bodies.
@@ -335,7 +395,8 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
       const letters = lettersOf.get(row.print);
       if (!letters) { results.push({ ...base, status: "skip", why: "no way to share a word's letters between its pieces" }); continue; }
       if (!letters.length) { results.push({ ...base, status: "skip", why: "no letters in the word's spelling" }); continue; }
-      const { x0, y0, cols, rows, pieces, kept, bodies, dots } = analyse(row.print);
+      const here = entry.boxes[row.print - entry.from];
+      const { x0, y0, cols, rows, pieces, kept, bodies, dots } = analyseBox(here);
       const runs = runsOf(letters);
       const grid = { x0, y0, cols, rows, pieces };
       if (bodies.length !== runs.length) {
@@ -356,7 +417,10 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
       let n = 0;
       bodies.forEach((body, r) => {
         const run = runs[r];
-        const line = perBody ? lineOf(body, cols, rows, wordLine, RES) : wordLine;
+        const onText = lineRule === "text" ? busiestRowIn(pageRows, Math.floor(here[1] * RES), Math.ceil((here[1] + here[3]) * RES)) : null;
+        const line = !perBody ? wordLine
+          : onText !== null ? lineOf(body, cols, rows, onText - y0, RES)
+          : busiestRowOf(body, cols, rows, wordLine, RES);
         const bmask = new Uint8Array(cols * rows);
         for (const q of body.px) bmask[q] = 1;
         const prof = new Int32Array(cols);
