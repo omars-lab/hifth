@@ -17,6 +17,10 @@
  *                         keeping the rest; one record edited in place, never a second
  *   --google-verify LINE  add Google Postmaster Tools' site-check line (google-site-verification=…,
  *                         or just the token) to hifth.app; only adds, never a second copy
+ *   --cache               read only: how long Cloudflare tells browsers to keep a file from
+ *                         hifth.app, and how many cache rules and page rules the domain has.
+ *                         These decide what a visitor still gets from before an upload. Changes
+ *                         nothing; changing one is a live change and the owner's yes.
  *   --send NAME[,NAME…]   send these saved settings to the project as secrets (only the names in
  *                         SENDABLE, and only ones saved in the keys file)
  *
@@ -290,6 +294,53 @@ async function stopCounting({ env, fetch, say }) {
   return ok;
 }
 
+/**
+ * Read only: what the domain's own cache does with a file from hifth.app. Three things can keep
+ * a visitor on a file from before an upload, and each is a setting of the domain, not of the
+ * site's header file:
+ *   - the browser time: Cloudflare rewrites a shorter "keep this" time in a cached file's header
+ *     up to this many seconds (0 means it leaves the site's own headers alone);
+ *   - cache rules and the older page rules, which can hold a file at Cloudflare itself.
+ * Source: Cloudflare's "Set Browser Cache TTL" and "Serving Pages" pages, read 2026-12-23.
+ */
+async function lookAtCache({ env, fetch, say }) {
+  const zones = await askZone(fetch, env, `/zones?name=${DOMAIN}&account.id=${env.CLOUDFLARE_ACCOUNT_ID}`);
+  const zone = zones.ok ? zones.body.result?.[0] : null;
+  if (!zone) {
+    say(`✗ Could not find ${DOMAIN}'s zone on this account (${zones.status}, ${errorsOf(zones.body)}). The cache settings were not read.`);
+    return false;
+  }
+  let ok = true;
+  const ttl = await askZone(fetch, env, `/zones/${zone.id}/settings/browser_cache_ttl`);
+  if (!ttl.ok) {
+    say(`✗ ${DOMAIN}: the browser time was not read (${ttl.status}, ${errorsOf(ttl.body)}). The saved key may lack Zone Settings: Read.`);
+    ok = false;
+  } else {
+    const seconds = Number(ttl.body.result?.value);
+    if (seconds === 0) say(`  ${DOMAIN}: browsers are told what the site's own headers say (Cloudflare changes nothing)`);
+    else {
+      const hours = seconds / 3600;
+      const span = Number.isInteger(hours) ? `${hours} hour${hours === 1 ? "" : "s"}` : `${seconds} seconds`;
+      say(`  ${DOMAIN}: browsers are told to keep a cached file at least ${span}, even when the site's own header says less`);
+    }
+  }
+  const count = (n, one) => (n === 0 ? `no ${one}` : `${n} ${one}${n === 1 ? "" : "s"}`);
+  const rules = await askZone(fetch, env, `/zones/${zone.id}/rulesets/phases/http_request_cache_settings/entrypoint`);
+  // No rule set at all answers "not found": that is the plain state of a domain with no cache rule.
+  if (rules.ok || rules.status === 404) say(`  ${DOMAIN}: ${count(rules.ok ? (rules.body.result?.rules ?? []).length : 0, "cache rule")}`);
+  else {
+    say(`✗ ${DOMAIN}: the cache rules were not read (${rules.status}, ${errorsOf(rules.body)}).`);
+    ok = false;
+  }
+  const pages = await askZone(fetch, env, `/zones/${zone.id}/pagerules`);
+  if (pages.ok) say(`  ${DOMAIN}: ${count((pages.body.result ?? []).length, "page rule")}`);
+  else {
+    say(`✗ ${DOMAIN}: the page rules were not read (${pages.status}, ${errorsOf(pages.body)}).`);
+    ok = false;
+  }
+  return ok;
+}
+
 /** The whole job, with the network and the printing handed in, so it can be tested. */
 export async function siteSetup({
   env = process.env,
@@ -303,6 +354,7 @@ export async function siteSetup({
   dmarc = false,
   spfTidy = false,
   googleVerify,
+  cache = false,
   send = [],
 } = {}) {
   const missing = ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"].filter((k) => !env[k]);
@@ -357,6 +409,7 @@ export async function siteSetup({
   if (dmarc) ok = (await addDmarc({ env, fetch, say })) && ok;
   if (spfTidy) ok = (await tidySpf({ env, fetch, say })) && ok;
   if (googleVerify !== undefined) ok = (await addGoogleVerify({ env, fetch, say, given: googleVerify })) && ok;
+  if (cache) ok = (await lookAtCache({ env, fetch, say })) && ok;
 
   if (send.length) {
     const env_vars = Object.fromEntries(send.map((n) => [n, { type: "secret_text", value: env[n] }]));
@@ -393,6 +446,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(dirname(proces
     dmarc: args.includes("--dmarc"),
     spfTidy: args.includes("--spf-tidy"),
     googleVerify: value("--google-verify"),
+    cache: args.includes("--cache"),
     send: sendList ? sendList.split(",").filter(Boolean) : [],
   });
   process.exit(ok ? 0 : 1);
