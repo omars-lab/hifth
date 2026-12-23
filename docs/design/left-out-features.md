@@ -228,7 +228,21 @@ A rough build on a few pages first, set beside today's data to find where the tw
 
 ### ③ How often does the letter cut put two letters in one region? · **open**
 
-**Not measured. Two words were seen on 2026-12-23, among about ten looked at at full size.** The letter cut gives every word the right number of regions, and the count check above cannot see where the lines fall. In chapter 4, verse 67, word 3 (page 89), a ha and the final meem after it share one region, and a short joining stroke has a region to itself. On page 7 (chapter 2, verse 48), the two dots of a ya sit in the region of the sheen before it. A colour on the letter, and the reader's own mark on a letter, both draw the region. What would answer it: a measurement over all 604 pages of how many words have a region that holds almost no ink, then a look at a sample of them. Backlog row `letter-cut-two-letters-one-region`.
+**On two pages, at least 18 of 284 cut words are cut wrong. Over the whole print: not measured.** Counted by eye on 2026-12-23 on pages 7 and 89, among 31 words picked because they looked suspect; the other 253 were not looked at. In each, two letters share one region and a small piece of one letter has a region to itself. A colour on the letter, and the reader's own mark on a letter, both draw the region.
+
+```mermaid
+flowchart TD
+  bad["Thirteen badly cut words looked into"] --> nine["Nine: a run of letters ends in a long flat tail,<br/>and the cut takes the tail's row for the writing line"]
+  nine --> tip["It cuts the tail's tip off,<br/>and two letters share a region"]
+  bad --> four["Four sit on the right line already"]
+  four --> unknown["Cause not checked"]
+```
+
+- **One cause is found,** checked by the cutter's own numbers on one word and seen in eight more.
+- **A mend is built and is off.** On the two pages it mended five words and made one right cut wrong, among 28 looked at. The letter files that ship are unchanged.
+- **A count of regions with almost no ink does not answer the question.** It finds some bad cuts and misses others.
+
+What would answer it: every word of a few pages looked at, old cut beside new. Backlog row `letter-cut-two-letters-one-region`.
 
 ## What is this not settling?
 
