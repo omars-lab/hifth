@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What replaces the invite code when sign-in opens to everyone? The checked research</title>
+<meta name="description" content="What replaces the invite code when sign-in opens to everyone? (checker's note)">
+<!-- Built by scripts/build-design-note.mjs from research/sign-in-limit-consolidated.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; --hafiz: #fff3c4; --flow: #4b5563; --marks: #b4690e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.8rem; }
+a { color: var(--link); overflow-wrap: anywhere; }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.callout + .callout, p + .callout, table + .callout { margin-top: 14px; }
+details.callout > summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
+.callout.important, .callout.warning { background: var(--hafiz); border-left-color: var(--marks); }
+img { max-width: 100%; height: auto; }
+pre { overflow-x: auto; max-width: 100%; }
+code.language-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+thead:not(:has(th:not(:empty))) { display: none; }
+table:has(thead th:nth-child(5)) { min-width: 35rem; }
+table:has(thead th:nth-child(6)) { min-width: 42rem; }
+table:has(thead th:nth-child(7)) { min-width: 49rem; }
+tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.diagram svg .flowchart-link.edge-pattern-solid { stroke: var(--flow) !important; stroke-dasharray: 8 5 !important; animation: note-flow 0.9s linear infinite; }
+.diagram svg .flowchart-link.edge-thickness-thick { stroke: var(--marks) !important; stroke-width: 3.5px !important; }
+.diagram svg .flowchart-link.edge-pattern-dotted { stroke-dasharray: 2 6 !important; stroke-linecap: round; animation: none; }
+@keyframes note-flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .diagram svg .flowchart-link { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>What replaces the invite code when sign-in opens to everyone? (checker&#39;s note)</h1>
+<p>This is the one note to act on. It was built from two independent searches of the same question, then checked: the sources behind the claims the recommendation rests on were opened again.
+The two searches are kept as the record it was built from: researcher A&#39;s design note and raw findings, and researcher B&#39;s design note and raw findings.
+The question is item ⑰ of the sign-in design note. The choice it leaves for the owner is drawn on <a href="../design/sign-in-limit.html">the options page</a>. No app or server code was changed.</p>
+<p><em>How this research was run:</em> the two researchers wrote to a scratch folder, not each to a branch and a pull request of their own, because a full test run was using the laptop at the time. Neither read the other&#39;s files.</p>
+<p><em>Four corrections made after the checker finished, 2026-12-23, by the session that asked for the research:</em></p>
+<ol>
+<li>The checker named a project command as able to say whether Cloudflare&#39;s free limit rule is on. It cannot: no script in the project reads Cloudflare&#39;s limit rules today. The project&#39;s records say adding the rule is the owner&#39;s step after sign-in is switched on, and do not say it was added. It was not looked at live.</li>
+<li>The burst test in the order of steps is the owner&#39;s to run, or it stays under &quot;not confirmed&quot;. The agent does not send bursts at the live site.</li>
+<li>The limit per Apple account and the variant with no server secret are the checker&#39;s own proposals. Nobody reviewed them. They are marked as proposals below.</li>
+<li>What the server writes today when a sign-in starts was read from the code by the same session. It is now the last section of this note.</li>
+</ol>
+<p>Written 2026-12-23 by the checker, from researcher A&#39;s and researcher B&#39;s notes and from the pages themselves.
+Nothing was built, measured or changed.</p>
+<p>How each finding is marked:</p>
+<ul>
+<li><strong>read</strong> = I downloaded the page today and read its text myself.</li>
+<li><strong>summary tool</strong> = a tool read the page and quoted it to me. I did not see the raw page.</li>
+<li><strong>researcher only</strong> = one or both researchers read it. I did not reopen it.</li>
+<li><strong>snippet</strong> = a search result line only. Nobody read the page.</li>
+<li><strong>code</strong> = I read the project&#39;s own code (read only).</li>
+<li><strong>my reasoning</strong> = no page says it. It is an argument, not a fact.</li>
+</ul>
+<p>Words used below, each explained once:</p>
+<ul>
+<li><strong>App Attest</strong>: Apple&#39;s service that lets a server check a request comes from the real app on a real Apple device.</li>
+<li><strong>Turnstile</strong>: Cloudflare&#39;s free &quot;are you a person&quot; check. It runs as a script in a web page.</li>
+<li><strong>Web view</strong>: a small browser window shown inside an app.</li>
+<li><strong>Code run</strong>: one time Cloudflare runs our server code for a request. The free plan allows 100,000 a day, shared by every project on the account.</li>
+<li><strong>Edge rule</strong>: a limit Cloudflare applies itself, before a request reaches our code.</li>
+<li><strong>The word</strong>: the one-time value the server hands the app at the start of a sign-in, which Apple signs into its answer.</li>
+</ul>
+<h2>1. Short version</h2>
+<ol>
+<li><strong>Do this:</strong> make the start of a sign-in write nothing. Write only after Apple&#39;s signed answer is checked. Add a small limit per Apple account. Then remove the shared limit of 60. The apps do not change.</li>
+<li><strong>What it fixes:</strong> one person asking every ten seconds can no longer keep readers out.</li>
+<li><strong>What it does not fix:</strong> the 100,000 daily code runs. Nothing inside the server code can protect those, today or after. When they run out, everything that runs code stops until midnight UTC, sign-out and &quot;delete my account&quot; included. Cloudflare&#39;s free edge rule only slows a flood on the addresses it names. Only the 5 dollar plan gives real room: there a flood becomes a small bill, not an outage. Opening sign-in does not make this worse.</li>
+<li><strong>Do not build App Attest now.</strong> It cannot cover a Mac below macOS 27 or a website, so it cannot be the gate. Keep the 5 dollar plan as a switch for when traffic or a flood needs it.</li>
+<li><strong>Confirm first:</strong> is Cloudflare&#39;s free limit rule switched on, which addresses does it cover, and does a blocked burst stay off the count of code runs? The answer decides whether the free plan is enough on the day sign-in opens, or whether to pay from that day.</li>
+</ol>
+<h2>2. Where the two agree</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>The claim</th>
+<th>Source</th>
+<th>Did I reopen it?</th>
+<th>Does it hold?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>App Attest proves the request comes from the real app on a real Apple device. It does not prove who the person is.</td>
+<td>Apple, &quot;Establishing your app&#39;s integrity&quot;</td>
+<td>read</td>
+<td>Yes. &quot;certify that the key belongs to a valid instance of your app&quot;.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>A native Mac app can use it only from macOS 27.</td>
+<td>Apple&#39;s 2026 talk (session 201)</td>
+<td>read</td>
+<td>Yes, as Apple&#39;s statement: &quot;App Attest is supported on all Apple platforms, including macOS 27 and higher, which was previously not supported.&quot; The talk adds it &quot;may not be available for use through all app types&quot;.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Apple&#39;s own reference page for <code>isSupported</code> disagrees.</td>
+<td>Apple, <code>isSupported</code></td>
+<td>read</td>
+<td>Yes. It still says today: &quot;If you read isSupported from an app running on a Mac device, the value is false. This includes Mac Catalyst apps, and iOS or iPadOS apps running on Apple silicon.&quot; The page has not been updated.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Apple&#39;s server page already has Mac-only steps.</td>
+<td>Apple, &quot;Validating apps that connect to your server&quot;</td>
+<td>read</td>
+<td>Yes. It has a macOS access-policy check and says the Mac uses the signing identifier. This backs the talk, not the <code>isSupported</code> page.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>On a device without support, the proof cannot be demanded.</td>
+<td>Apple, &quot;Establishing your app&#39;s integrity&quot;</td>
+<td>read</td>
+<td>The sentence is there. Both researchers lean on it a little too hard. See section 3, point 1.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>The app must ask the server for a one-time challenge before each proof. Apple says to &quot;remember the value&quot;.</td>
+<td>Apple, &quot;Validating apps...&quot;</td>
+<td>read</td>
+<td>Yes. &quot;Every time your app needs to communicate attestation data to your server, the app first asks the server for a unique, one-time challenge.&quot; And: &quot;provide a randomized data value, and remember the value for use when verifying&quot;.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Whether a signed challenge that the server does not store is acceptable.</td>
+<td>Same page</td>
+<td>read</td>
+<td>Not stated on the pages read. Apple says &quot;remember&quot; and does not say how.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Two Apple pages name the development marker differently.</td>
+<td>Apple, &quot;Validating apps...&quot; and &quot;Preparing to use the App Attest service&quot;</td>
+<td>read (both)</td>
+<td>Yes. One says <code>appattestdevelop</code>, the other <code>appattestsandbox</code>.</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Keys are lost on reinstall, device move or restore. No limit on signed requests per key. About 100 new-key calls a second across the whole app.</td>
+<td>Apple, &quot;Establishing...&quot; and &quot;Preparing...&quot;</td>
+<td>read</td>
+<td>Yes, all three.</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Sign in with Apple: the server must check the one-time word inside Apple&#39;s answer. No Apple page says to store it at the start.</td>
+<td>Apple, five pages (see section 8)</td>
+<td>read</td>
+<td>Yes. See section 3, point 2, and section 6. Only A read these pages; B assumed it.</td>
+</tr>
+<tr>
+<td>11</td>
+<td>A request that our code refuses still counts as one of the 100,000 daily code runs.</td>
+<td>Cloudflare, Workers pricing</td>
+<td>read</td>
+<td>Yes. &quot;Only requests that hit a Worker will count against your limits and your bill.&quot; The Pages page adds that the 100,000 are shared by every project on the same Cloudflare account.</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Free plan: 10 ms of processor time per request.</td>
+<td>Cloudflare, Workers pricing and limits</td>
+<td>read</td>
+<td>Yes. Waiting on the network or the database does not count. Cloudflare adds: &quot;Heavier workloads that handle authentication, server-side rendering, or parse large payloads typically use 10-20 ms&quot;, and there is &quot;some built-in flexibility&quot; for rare overruns.</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Paid plan: 5 dollars a month, 10 million code runs a month then 0.30 dollars a million, 50 million database rows written a month then 1 dollar a million.</td>
+<td>Cloudflare, Workers pricing and D1 pricing</td>
+<td>read</td>
+<td>Yes. No daily cap on the paid plan.</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Turnstile is free with unlimited checks. The server check is one call and we store nothing.</td>
+<td>Cloudflare, Turnstile plans and server-side validation</td>
+<td>read</td>
+<td>Yes. &quot;Unlimited challenges (traffic or verification requests): Yes&quot;. A token lasts 300 seconds.</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Turnstile does not run natively in an app. It needs a web view.</td>
+<td>Cloudflare, Turnstile mobile implementation</td>
+<td>read</td>
+<td>Yes. &quot;For native mobile applications, Turnstile does not run natively. Instead, you use a WebView&quot;. The page shows iPhone and Android. It does not name the Mac.</td>
+</tr>
+<tr>
+<td>16</td>
+<td>The free edge rule: one rule, counted by IP address, over 10 seconds, blocking for 10 seconds.</td>
+<td>Cloudflare, rate limiting rules</td>
+<td>read</td>
+<td>Yes. One more limit neither stated: on the free plan the rule can pick requests only by path (and &quot;verified bot&quot;).</td>
+</tr>
+<tr>
+<td>17</td>
+<td>No ready-made library does the whole App Attest check on Cloudflare with the Mac and iOS 27 parts.</td>
+<td>npm records and library source</td>
+<td>researcher only</td>
+<td>Not reopened. Two independent reads agree, which is fair evidence.</td>
+</tr>
+<tr>
+<td>18</td>
+<td>The shared pick: make the start write nothing; App Attest not now; the paid plan in reserve; Turnstile on the website&#39;s sign-in page later.</td>
+<td>Both designs</td>
+<td>n/a</td>
+<td>Holds, with the additions in section 6.</td>
+</tr>
+</tbody></table></div>
+<h2>3. Where they disagree, and which side the source supports</h2>
+<p><strong>1. How strong is Apple&#39;s &quot;cannot require&quot; sentence? (Both use it the same way; I disagree with both a little.)</strong>
+Apple&#39;s sentence: &quot;You change the behavior of both your app, as the example above shows, and your server — which can no longer require assertions — when you find that the device doesn&#39;t support the service.&quot;
+The 2026 talk says something softer: &quot;You should decide if the user should be allowed to proceed to use your app functions when App Attest is not supported.&quot; (read)
+So Apple does not forbid turning such a device away. The open door comes from this app&#39;s own choices: it supports Macs on macOS 14 to 26, and later a website. Those readers cannot show the proof. A script only has to say &quot;I am one of those&quot;.
+What follows: &quot;scripts cannot start sign-ins at all&quot; is on offer only if every Mac below macOS 27 and every browser is turned away. The researchers&#39; conclusion holds. The reason is the app&#39;s floor, not an Apple rule.</p>
+<p><strong>2. Is the Mac &quot;unknown until tried&quot; (B) or &quot;yes on paper, mixed reports&quot; (A)?</strong>
+The sources support B&#39;s more careful wording.</p>
+<ul>
+<li>An Apple engineer&#39;s forum reply (June 2026, summary tool): &quot;on macOS 27, AppAttest is only supported for full Mac apps running in a user context, and not available in daemons, system extensions, and other non-app processes.&quot; The person asking was on an early test build. They said the check was false even in a sandboxed app, and the reply did not explain that.</li>
+<li>One unanswered post (October 2026, summary tool): a development-signed native Mac app on macOS 27.0.1 did get an answer from Apple, but it carried the production marker, and the development setting was missing from the signed app.</li>
+<li>A&#39;s line that the check was true on macOS 27.2.1 &quot;with keys failing after a reboot&quot; came from a search summary with no thread named. I could not find it. Treat it as not confirmed.</li>
+</ul>
+<p><strong>3. Does Turnstile work in a web view inside the Mac app?</strong>
+A expects yes (A&#39;s own inference). B says it is not on Cloudflare&#39;s page. The page supports B: it names only mobile apps. Nobody tried it.
+The project&#39;s own record matters more here: on 2026-11-18 a web view in front of Apple&#39;s sheet was already set aside, because it &quot;would put a second screen in front of Apple&#39;s sheet&quot; (the issue record on the sign-in limit). Both researchers&#39; fallback plans reopen that choice without knowing it.</p>
+<p><strong>4. How big is Turnstile inside the apps?</strong>
+A: small to medium, about 100 shared lines. B: medium, about 150 lines per platform, with a worse experience. No source settles an estimate. B&#39;s is the safer one to plan with.</p>
+<p><strong>5. If the main pick fails, what then?</strong>
+A: Turnstile as the gate for everyone, the paid plan for room, App Attest later. B: App Attest for iPhone and iPad, Turnstile for the website and the Mac, the paid plan if the 10 ms limit bites.
+This no longer needs settling. The code facts show the main pick fits (section 6). If it ever did fail, A&#39;s fallback is the smaller build and covers every reader; B&#39;s is the larger one and still leaves the website lane open to a script.</p>
+<p><strong>6. Should the shared limit of 60 stay as &quot;a loose backstop&quot; (B) or go (A)?</strong>
+It should go. Today it is counted with a database write at the start. Keeping it keeps a write before proof, which is the hole itself. After the change it protects nothing at the start. (my reasoning, from the code facts)</p>
+<p><strong>7. Are database charges inside Cloudflare&#39;s spending limit?</strong>
+A did not check. B read it as &quot;outside&quot;. The source supports B, and more firmly than B put it. Cloudflare&#39;s billing page (read): spending limits exist &quot;for Workers and Durable Objects&quot; only; &quot;Support for more products is coming soon&quot;; &quot;A limit does not guarantee a maximum invoice amount.&quot; The database is not on the list. See section 5, the paid plan.</p>
+<p><strong>8. Small differences in arithmetic.</strong>
+B assumed 5 written rows per start. The code gives 3 to 5: one counter row, one word row, the same word row deleted later, and up to one more each time because the word table&#39;s key is an index and Cloudflare counts an index as a written row. So B&#39;s 5 may stand, and B&#39;s &quot;5.30 dollars per million scripted starts&quot; on the paid plan is 3.30 to 5.30 dollars. A&#39;s &quot;ten times larger&quot; and B&#39;s &quot;about twenty times&quot; for the paid plan&#39;s room are both rough; B shows the sums. None of this changes the pick.</p>
+<h2>4. What only one found</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Who</th>
+<th>The finding</th>
+<th>Could I confirm it?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A</td>
+<td>Apple&#39;s pages on the one-time word in Sign in with Apple.</td>
+<td>Yes, read. This is the base of the shared pick, and only A sourced it.</td>
+</tr>
+<tr>
+<td>A</td>
+<td>Apple says &quot;User interaction is required any time a new identity token is requested&quot;, and asking too often &quot;can result in your request failing due to throttling&quot;.</td>
+<td>Yes, read. The size of the throttle is not stated.</td>
+</tr>
+<tr>
+<td>A</td>
+<td>Two Apple pages disagree on which app extensions can use App Attest.</td>
+<td>Yes, read. It does not matter for this app.</td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>isSupported</code> true on macOS 27.2.1 with keys failing after a reboot.</td>
+<td>Not confirmed. A had no thread for it. It is not in the two threads I opened, and I did not search further.</td>
+</tr>
+<tr>
+<td>B</td>
+<td>The Apple engineer&#39;s reply about &quot;full Mac apps running in a user context&quot;.</td>
+<td>Yes, through the summary tool. B&#39;s six saved forum files are all the same &quot;Security Verification&quot; block page, so they are not copies of the threads.</td>
+</tr>
+<tr>
+<td>B</td>
+<td>A Mac app may need an extra opt-in capability for App Attest.</td>
+<td>Partly. The person asking in that thread names it. B tried two guessed addresses for a reference page and got nothing. I did not look for one.</td>
+</tr>
+<tr>
+<td>B</td>
+<td>About 0.23% of real devices report no support.</td>
+<td>No. Snippet only.</td>
+</tr>
+<tr>
+<td>B</td>
+<td>The sample certificate in Apple&#39;s guide is valid for 3 days.</td>
+<td>Not reopened.</td>
+</tr>
+<tr>
+<td>B</td>
+<td>One library measures a first-time check at about 6 ms and an everyday check at about 0.1 ms on a laptop.</td>
+<td>Not reopened. A laptop is not Cloudflare.</td>
+</tr>
+<tr>
+<td>B</td>
+<td>One tampered real device could register about 86,000 new keys a day, so new keys need their own shared cap.</td>
+<td>No. It is B&#39;s arithmetic from one library&#39;s timing.</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Cloudflare&#39;s &quot;auth work typically uses 10-20 ms&quot; line.</td>
+<td>Yes, read. It matters: the free limit is 10 ms.</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Do not send the reader&#39;s address (<code>remoteip</code>) with a Turnstile check.</td>
+<td>Yes, read. The field is optional.</td>
+</tr>
+<tr>
+<td>B</td>
+<td>&quot;I read no page on what Turnstile&#39;s script collects.&quot;</td>
+<td>I found the page. See section 5, Turnstile.</td>
+</tr>
+<tr>
+<td>B</td>
+<td>The in-code rate limiter is not listed for Pages Functions.</td>
+<td>Yes, read: the Pages bindings page does not mention it. It would cost a code run per check anyway.</td>
+</tr>
+</tbody></table></div>
+<p><strong>What neither found (checker&#39;s additions):</strong></p>
+<ul>
+<li><strong>A blocked request does not count as a code run, by Cloudflare&#39;s own metrics page</strong> (read): &quot;Invocations: All invocations of your Worker. Requests blocked by WAF or other security features do not count.&quot; Both researchers had only a community post. This is an official page, but it defines a dashboard number, not the bill. It is one step from the billing claim. A burst test settles it (section 7).</li>
+<li><strong>The edge rule on our own domain probably does not cover the site&#39;s <code>pages.dev</code> address</strong> (read, by inference). Cloudflare&#39;s page says this about a different check, its Browser Integrity Check: a rule in your own domain &quot;only affects your zone. It does not affect the check on the <code>pages.dev</code> zone.&quot; I assume the same holds for a limit rule. Cloudflare also suggests redirecting the <code>pages.dev</code> address to the custom domain. If the assumption is right, a script could call the <code>pages.dev</code> address and skip the rule.</li>
+<li><strong>Ten addresses on the site run code, and the edge rule is written to name one of them</strong> (code, and the project&#39;s issue record; whether the rule is switched on was not checked). A script can spend the daily code runs on any of the other nine at any speed. On the covered address, one caller still gets about one ask every ten seconds, about 8,640 a day, so about a dozen callers spend the allowance there too. The free rule slows a flood; it does not make the allowance safe. This is true today.</li>
+<li><strong>When the day&#39;s database writes run out, every database query fails, not only writes</strong> (read): &quot;you will not be able to run queries against D1&quot;. So readers who are already signed in are hit too, until midnight UTC.</li>
+<li><strong>Database writes are counted per row, not per statement, and a delete counts</strong> (read). An index adds one more written row.</li>
+<li><strong>When the daily code runs run out, Cloudflare either shows an error page or skips our code, by a setting, until midnight UTC</strong> (read). Both researchers had this. What neither said: it stops sign-out, &quot;delete my account&quot; and Apple&#39;s notices as well, which is wider than today&#39;s sign-in lock-out. That is true today too. (my reasoning, from the code)</li>
+<li><strong>The project already uses Turnstile on the website&#39;s &quot;tell me when it&#39;s out&quot; form</strong> (the project&#39;s own issue record). So Turnstile on a web sign-in page is not a new privacy decision. Turnstile inside the apps would be.</li>
+<li><strong>The apps pass the word through as plain text of any length up to 256 characters</strong> (code). So a longer, signed word needs no app change.</li>
+<li><strong>The server pins the signature method to one kind and keeps Apple&#39;s key list for ten minutes, refetching at most once every 30 seconds, in each running copy of the code, when a note names an unknown key</strong> (code, and the library&#39;s own file). So junk notes cannot make the server call Apple on every request.</li>
+</ul>
+<h2>5. The options side by side</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>What changes for a reader signing in</th>
+<th>What it buys</th>
+<th>Cost to build and run</th>
+<th>What it commits to</th>
+<th>What it leaves open</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Write nothing at start</strong></td>
+<td>Nothing they can see.</td>
+<td>The cheap lock-out is gone, on every device and on a future website. No write happens before Apple&#39;s answer is checked.</td>
+<td>Small server change, no app change, 0 dollars. Possibly one new server secret.</td>
+<td>A limit per Apple account. Keeping &quot;good only once&quot; as a record written after proof.</td>
+<td>The 100,000 daily code runs. A person looping real sign-ins with their own Apple account (held by the per-account limit).</td>
+</tr>
+<tr>
+<td><strong>App Attest</strong></td>
+<td>Nothing visible on iPhone and iPad; about a second of waiting on an install&#39;s first run (B&#39;s figure, not measured). Mac below macOS 27 and the website get nothing.</td>
+<td>A script with no real device cannot use that lane. Each install can be slowed alone.</td>
+<td>The largest build: about 200 to 300 lines in the apps and 400 to 600 on the server (both researchers&#39; estimates). 0 dollars. The first-time check may not fit 10 ms on the free plan.</td>
+<td>Owning security code for a format Apple changed twice in 2026. A second lane, for ever, for readers who cannot prove. A stored key per install before sign-in, which the owner must square with &quot;store nothing about who asks&quot;.</td>
+<td>The second lane is the script&#39;s lane. The Mac is unproven. Code runs (each sign-in start becomes two runs).</td>
+</tr>
+<tr>
+<td><strong>Turnstile</strong></td>
+<td>On a website: usually nothing, sometimes a tick box. In the apps: a web view before Apple&#39;s sheet, which the project set aside on 2026-11-18.</td>
+<td>One gate that works for a browser. We store nothing.</td>
+<td>Web: a few lines and one server call. Apps: about 100 to 150 lines per platform. 0 dollars.</td>
+<td>Cloudflare&#39;s script running on the sign-in screen. Naming Cloudflare&#39;s Turnstile privacy page in our own privacy text if the invisible mode is used.</td>
+<td>It proves a browser passed a bot check, not our app. A token can be reused for a few seconds (Cloudflare aims to refuse 99% of repeats after five seconds). Code runs. The Mac web view is untried.</td>
+</tr>
+<tr>
+<td><strong>The paid plan</strong></td>
+<td>Nothing.</td>
+<td>The only option that gives room on code runs: 10 million a month, no daily stop. Up to 5 minutes of processor time per request.</td>
+<td>5 dollars a month, then 0.30 dollars per million runs and 1 dollar per million written rows. No build.</td>
+<td>Watching a bill. A flood becomes money, not an outage.</td>
+<td>The shared limit is still shared; a script fills a bigger one with about 2 requests a second (B&#39;s sum). The spending limit covers code runs and processor time only, not the database, and &quot;is not an exact maximum bill&quot;.</td>
+</tr>
+<tr>
+<td><strong>A mix (recommended)</strong></td>
+<td>Nothing they can see.</td>
+<td>Lock-out gone now; a flood on the sign-in addresses slowed at Cloudflare&#39;s edge for free; a paid switch ready; a bot check on the web page when there is one.</td>
+<td>Small. 0 dollars until the switch is flipped.</td>
+<td>The edge rule counts by IP address at Cloudflare. We still store nothing.</td>
+<td>Until the paid switch is flipped, a script can still spend the daily code runs, through the addresses the rule does not name or from about a dozen callers. That stops every server feature until midnight UTC.</td>
+</tr>
+</tbody></table></div>
+<p><strong>More on Turnstile and the privacy promise.</strong> Cloudflare&#39;s Turnstile privacy page (read) says it processes &quot;client-side signals ... such as client IP address, TLS Fingerprint, User-Agent Header and Sitekey and associated origin&quot;. Its docs say it runs &quot;small non-interactive JavaScript challenges to gather signals about the visitor or browser environment&quot; and &quot;does not access, store, or transmit user communications, form entries, or other page inputs&quot;. Cloudflare acts for the site when it blocks bots, and for itself when it uses the same signals &quot;to improve Turnstile&quot;. How long it keeps them is not stated on the pages read. So: our server would still store nothing, but Cloudflare would see more than it sees as the site&#39;s host today, and would use it for its own product.</p>
+<p><strong>More on the paid plan and a spending cap.</strong> A Workers spending limit stops new code runs once reached, and &quot;Requests rejected by the spending limit are not billed&quot;. Database charges are not counted toward it and have no limit of their own. But the database is written only by our code, so once the code is stopped the writes stop too (my reasoning). Under the recommended change a script cannot cause writes at all, so the database bill is not the worry; the code-run bill is, and that one can be capped, loosely.</p>
+<h2>6. Recommendation</h2>
+<p><strong>Pick the mix: write nothing at start, a limit per Apple account, the free edge rule, the paid plan as a switch. No App Attest now.</strong></p>
+<h3>The pick, tested against the code</h3>
+<p><em>The limit per Apple account, where its count is kept, and the variant at the end of this section are the checker&#39;s own proposals. No researcher proposed them and nobody reviewed them. Treat them as a starting point for the build, not as findings.</em></p>
+<figure class="diagram"><svg id="note-diagram-0" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: min(530.2px, 560px); min-width: min(318px, 560px);" viewBox="4 4 530.2 1890.5" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#note-diagram-0{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#note-diagram-0 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#note-diagram-0 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#note-diagram-0 .error-icon{fill:#552222;}#note-diagram-0 .error-text{fill:#552222;stroke:#552222;}#note-diagram-0 .edge-thickness-normal{stroke-width:1px;}#note-diagram-0 .edge-thickness-thick{stroke-width:3.5px;}#note-diagram-0 .edge-pattern-solid{stroke-dasharray:0;}#note-diagram-0 .edge-thickness-invisible{stroke-width:0;fill:none;}#note-diagram-0 .edge-pattern-dashed{stroke-dasharray:3;}#note-diagram-0 .edge-pattern-dotted{stroke-dasharray:2;}#note-diagram-0 .marker{fill:#666;stroke:#666;}#note-diagram-0 .marker.cross{stroke:#666;}#note-diagram-0 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#note-diagram-0 p{margin:0;}#note-diagram-0 .label{font-family:ui-sans-serif,system-ui,sans-serif;color:#000000;}#note-diagram-0 .cluster-label text{fill:#333;}#note-diagram-0 .cluster-label span{color:#333;}#note-diagram-0 .cluster-label span p{background-color:transparent;}#note-diagram-0 .label text,#note-diagram-0 span{fill:#000000;color:#000000;}#note-diagram-0 .node rect,#note-diagram-0 .node circle,#note-diagram-0 .node ellipse,#note-diagram-0 .node polygon,#note-diagram-0 .node path{fill:#eee;stroke:#999;stroke-width:1px;}#note-diagram-0 .rough-node .label text,#note-diagram-0 .node .label text,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-anchor:middle;}#note-diagram-0 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#note-diagram-0 .rough-node .label,#note-diagram-0 .node .label,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-align:center;}#note-diagram-0 .node.clickable{cursor:pointer;}#note-diagram-0 .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}#note-diagram-0 .arrowheadPath{fill:#333333;}#note-diagram-0 .edgePaths .path{stroke:#666;stroke-width:1px;}#note-diagram-0 .flowchart-link{stroke:#666;fill:none;}#note-diagram-0 .edgeLabel{background-color:white;text-align:center;}#note-diagram-0 .edgeLabel p{background-color:white;}#note-diagram-0 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#note-diagram-0 .cluster rect{fill:hsl(0, 0%, 98.9%);stroke:#707070;stroke-width:1px;}#note-diagram-0 .cluster text{fill:#333;}#note-diagram-0 .cluster span{color:#333;}#note-diagram-0 .node .collapsed-indicator{fill:#707070;stroke:none;opacity:0.6;}#note-diagram-0 .node .collapsed-separator{stroke:#707070;stroke-width:0.7px;}#note-diagram-0 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#note-diagram-0 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#note-diagram-0 rect.text{fill:none;stroke-width:0;}#note-diagram-0 .icon-shape,#note-diagram-0 .image-shape{background-color:white;text-align:center;}#note-diagram-0 .icon-shape p,#note-diagram-0 .image-shape p{background-color:white;padding:2px;}#note-diagram-0 .icon-shape .label rect,#note-diagram-0 .image-shape .label rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.1em;}#note-diagram-0 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#note-diagram-0 .node .neo-node{stroke:#999;}#note-diagram-0 [data-look="neo"].node rect,#note-diagram-0 [data-look="neo"].cluster rect,#note-diagram-0 [data-look="neo"].node polygon{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].swimlane.cluster rect{filter:none;}#note-diagram-0 [data-look="neo"].node path{stroke:url(#note-diagram-0-gradient);stroke-width:1px;}#note-diagram-0 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#note-diagram-0 [data-look="neo"].node circle{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node circle .state-start{fill:#000000;}#note-diagram-0 [data-look="neo"].icon-shape .icon{fill:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}</style><g><marker id="note-diagram-0_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="note-diagram-0_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.2" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M151.3,60L151.3,96" id="note-diagram-0-L_S_W_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_S_W_0" data-points="W3sieCI6MTUxLjM2MTQ1ODMzMzMzMzMsInkiOjYwfSx7IngiOjE1MS4zNjE0NTgzMzMzMzMzLCJ5IjoxMDB9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M151.3,220L151.3,256" id="note-diagram-0-L_W_A_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_W_A_0" data-points="W3sieCI6MTUxLjM2MTQ1ODMzMzMzMzMsInkiOjIyMH0seyJ4IjoxNTEuMzYxNDU4MzMzMzMzMywieSI6MjYwfV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M151.3,308L151.3,344" id="note-diagram-0-L_A_I_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_A_I_0" data-points="W3sieCI6MTUxLjM2MTQ1ODMzMzMzMzMsInkiOjMwOH0seyJ4IjoxNTEuMzYxNDU4MzMzMzMzMywieSI6MzQ4fV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M151.3,420L151.3,456" id="note-diagram-0-L_I_C1_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_I_C1_0" data-points="W3sieCI6MTUxLjM2MTQ1ODMzMzMzMzMsInkiOjQyMH0seyJ4IjoxNTEuMzYxNDU4MzMzMzMzMywieSI6NDYwfV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M112.6,673.3L112.6,712L112.6,724.9Q112.6,732 105.6,732L70.5,732Q63.5,732 63.5,739.0L63.5,764L63.5,942L63.5,1120L63.5,1476L63.5,1576L63.5,1676L63.5,1705.2Q63.5,1708 60.7,1708L60.7,1708Q58.0,1708 58.0,1710.7L58.0,1764" id="note-diagram-0-L_C1_R_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 1133.9 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_C1_R_0" data-points="W3sieCI6MTEyLjY5NDc5MTY2NjY2NjY1LCJ5Ijo2NzMuMzMzMjQwNTA5MDMzMn0seyJ4IjoxMTIuNjk0NzkxNjY2NjY2NjUsInkiOjcxMn0seyJ4IjoxMTIuNjk0NzkxNjY2NjY2NjUsInkiOjczMn0seyJ4Ijo2My41MTg3NSwieSI6NzMyfSx7IngiOjYzLjUxODc1LCJ5Ijo3NjR9LHsieCI6NjMuNTE4NzUsInkiOjk0Mn0seyJ4Ijo2My41MTg3NSwieSI6MTEyMH0seyJ4Ijo2My41MTg3NSwieSI6MTQ3Nn0seyJ4Ijo2My41MTg3NSwieSI6MTU3Nn0seyJ4Ijo2My41MTg3NSwieSI6MTY3Nn0seyJ4Ijo2My41MTg3NSwieSI6MTcwOH0seyJ4Ijo1OC4wMDkzNzUsInkiOjE3MDh9LHsieCI6NTguMDA5Mzc1LCJ5IjoxNzY4fV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M190.0,673.3L190.0,712L190.0,724.9Q190.0,732 197.0,732L217.7,732Q224.8,732 224.8,739.0L224.8,812" id="note-diagram-0-L_C1_C2_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 164.1 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_C1_C2_0" data-points="W3sieCI6MTkwLjAyODEyNSwieSI6NjczLjMzMzI0MDUwOTAzMzJ9LHsieCI6MTkwLjAyODEyNSwieSI6NzEyfSx7IngiOjE5MC4wMjgxMjUsInkiOjczMn0seyJ4IjoyMjQuODYxNDU4MzMzMzMzMzMsInkiOjczMn0seyJ4IjoyMjQuODYxNDU4MzMzMzMzMzMsInkiOjgxNn1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M186.1,1029.3L186.1,1068L186.1,1080.9Q186.1,1088 179.1,1088L140.0,1088Q132.9,1088 132.9,1095.0L132.9,1120L132.9,1298L132.9,1576L132.9,1676L132.9,1700.9Q132.9,1708 125.8,1708L101.0,1708Q94.0,1708 94.0,1715.0L94.0,1764" id="note-diagram-0-L_C2_R_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 812.1 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_C2_R_0" data-points="W3sieCI6MTg2LjE5NDc5MTY2NjY2NjY3LCJ5IjoxMDI5LjMzMzI0MDUwOTAzMzJ9LHsieCI6MTg2LjE5NDc5MTY2NjY2NjY3LCJ5IjoxMDY4fSx7IngiOjE4Ni4xOTQ3OTE2NjY2NjY2NywieSI6MTA4OH0seyJ4IjoxMzIuOTM1NDE2NjY2NjY2NjcsInkiOjEwODh9LHsieCI6MTMyLjkzNTQxNjY2NjY2NjY3LCJ5IjoxMTIwfSx7IngiOjEzMi45MzU0MTY2NjY2NjY2NywieSI6MTI5OH0seyJ4IjoxMzIuOTM1NDE2NjY2NjY2NjcsInkiOjE1NzZ9LHsieCI6MTMyLjkzNTQxNjY2NjY2NjY3LCJ5IjoxNjc2fSx7IngiOjEzMi45MzU0MTY2NjY2NjY2NywieSI6MTcwOH0seyJ4Ijo5NC4wMTg3NSwieSI6MTcwOH0seyJ4Ijo5NC4wMTg3NSwieSI6MTc2OH1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M263.5,1029.3L263.5,1068L263.5,1080.9Q263.5,1088 270.5,1088L291.2,1088Q298.3,1088 298.3,1095.0L298.3,1168" id="note-diagram-0-L_C2_C3_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 164.1 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_C2_C3_0" data-points="W3sieCI6MjYzLjUyODEyNTAwMDAwMDA1LCJ5IjoxMDI5LjMzMzI0MDUwOTAzMzJ9LHsieCI6MjYzLjUyODEyNTAwMDAwMDA1LCJ5IjoxMDY4fSx7IngiOjI2My41MjgxMjUwMDAwMDAwNSwieSI6MTA4OH0seyJ4IjoyOTguMzYxNDU4MzMzMzMzMywieSI6MTA4OH0seyJ4IjoyOTguMzYxNDU4MzMzMzMzMywieSI6MTE3Mn1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M259.6,1385.3L259.6,1424L259.6,1436.9Q259.6,1444 252.6,1444L209.4,1444Q202.3,1444 202.3,1451.0L202.3,1476L202.3,1676L202.3,1720.9Q202.3,1728 195.2,1728L137.0,1728Q130.0,1728 130.0,1735.0L130.0,1764" id="note-diagram-0-L_C3_R_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 493.6 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_C3_R_0" data-points="W3sieCI6MjU5LjY5NDc5MTY2NjY2NjcsInkiOjEzODUuMzMzMjQwNTA5MDMzMn0seyJ4IjoyNTkuNjk0NzkxNjY2NjY2NywieSI6MTQyNH0seyJ4IjoyNTkuNjk0NzkxNjY2NjY2NywieSI6MTQ0NH0seyJ4IjoyMDIuMzUyMDgzMzMzMzMzMzMsInkiOjE0NDR9LHsieCI6MjAyLjM1MjA4MzMzMzMzMzMzLCJ5IjoxNDc2fSx7IngiOjIwMi4zNTIwODMzMzMzMzMzMywieSI6MTY3Nn0seyJ4IjoyMDIuMzUyMDgzMzMzMzMzMzMsInkiOjE3Mjh9LHsieCI6MTMwLjAyODEyNSwieSI6MTcyOH0seyJ4IjoxMzAuMDI4MTI1LCJ5IjoxNzY4fV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M337.0,1385.3L337.0,1424L337.0,1436.9Q337.0,1444 344.0,1444L368.6,1444Q375.6,1444 375.6,1451.0L375.6,1524" id="note-diagram-0-L_C3_U_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 168.0 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_C3_U_0" data-points="W3sieCI6MzM3LjAyODEyNTAwMDAwMDA1LCJ5IjoxMzg1LjMzMzI0MDUwOTAzMzJ9LHsieCI6MzM3LjAyODEyNTAwMDAwMDA1LCJ5IjoxNDI0fSx7IngiOjMzNy4wMjgxMjUwMDAwMDAwNSwieSI6MTQ0NH0seyJ4IjozNzUuNjk3Mzk1ODMzMzMzMywieSI6MTQ0NH0seyJ4IjozNzUuNjk3Mzk1ODMzMzMzMywieSI6MTUyOH1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M343.6,1624L343.6,1636.9Q343.6,1644 336.6,1644L334.2,1644Q327.1,1644 327.1,1651.0L327.1,1740.9Q327.1,1748 320.1,1748L173.1,1748Q166.0,1748 166.0,1755.0L166.0,1764" id="note-diagram-0-L_U_R_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 303.0 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_U_R_0" data-points="W3sieCI6MzQzLjY5NzM5NTgzMzMzMzMsInkiOjE2MjR9LHsieCI6MzQzLjY5NzM5NTgzMzMzMzMsInkiOjE2NDR9LHsieCI6MzI3LjE4MTc3MDgzMzMzMzMsInkiOjE2NDR9LHsieCI6MzI3LjE4MTc3MDgzMzMzMzMsInkiOjE3NDh9LHsieCI6MTY2LjAzNzUsInkiOjE3NDh9LHsieCI6MTY2LjAzNzUsInkiOjE3Njh9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M407.6,1624L407.6,1636.9Q407.6,1644 414.7,1644L417.1,1644Q424.2,1644 424.2,1651.0L424.2,1764" id="note-diagram-0-L_U_D_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 147.1 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_U_D_0" data-points="W3sieCI6NDA3LjY5NzM5NTgzMzMzMzMsInkiOjE2MjR9LHsieCI6NDA3LjY5NzM5NTgzMzMzMzMsInkiOjE2NDR9LHsieCI6NDI0LjIxMzAyMDgzMzMzMzMsInkiOjE2NDR9LHsieCI6NDI0LjIxMzAyMDgzMzMzMzMsInkiOjE3Njh9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(63.1, 1298)"><g class="label" data-id="L_C1_R_0" transform="translate(-9.0, -12)"><foreignObject width="18.1" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>no</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(224.8, 764)"><g class="label" data-id="L_C1_C2_0" transform="translate(-12.4, -12)"><foreignObject width="24.9" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>yes</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(132.5, 1476)"><g class="label" data-id="L_C2_R_0" transform="translate(-9.0, -12)"><foreignObject width="18.1" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>no</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(298.3, 1120)"><g class="label" data-id="L_C2_C3_0" transform="translate(-12.4, -12)"><foreignObject width="24.9" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>yes</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(201.9, 1576)"><g class="label" data-id="L_C3_R_0" transform="translate(-9.0, -12)"><foreignObject width="18.1" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>no</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(375.6, 1476)"><g class="label" data-id="L_C3_U_0" transform="translate(-12.4, -12)"><foreignObject width="24.9" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>yes</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(326.6, 1676)"><g class="label" data-id="L_U_R_0" transform="translate(-47.5, -12)"><foreignObject width="95.0" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>already there</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(423.8, 1676)"><g class="label" data-id="L_U_D_0" transform="translate(-29.6, -12)"><foreignObject width="59.2" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>inserted</p></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default" id="note-diagram-0-flowchart-S-0" data-look="neo" transform="translate(151.3, 36)"><rect class="basic label-container" style="" x="-87.6" y="-24" width="175.3" height="48"></rect><g class="label" style="" transform="translate(-71.6, -12)"><rect></rect><foreignObject width="143.3" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>App asks for a word</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-W-1" data-look="neo" transform="translate(151.3, 160)"><rect class="basic label-container" style="" x="-106" y="-60" width="212" height="120"></rect><g class="label" style="" transform="translate(-90, -48)"><rect></rect><foreignObject width="180" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Server hands back a word it can recognise later<br>no database call</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-A-3" data-look="neo" transform="translate(151.3, 284)"><rect class="basic label-container" style="" x="-76" y="-24" width="152" height="48"></rect><g class="label" style="" transform="translate(-60, -12)"><rect></rect><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center; width: 120px;"><span class="nodeLabel"><p>Apple's sheet</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-I-5" data-look="neo" transform="translate(151.3, 384)"><rect class="basic label-container" style="" x="-106" y="-36" width="212" height="72"></rect><g class="label" style="" transform="translate(-90, -24)"><rect></rect><foreignObject width="180" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>App sends the word and Apple's answer</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-C1-7" data-look="neo" transform="translate(151.3, 586)"><polygon points="126,0 252,-126 126,-252 0,-126" class="label-container" transform="translate(-125.5, 126)"></polygon><g class="label" style="" transform="translate(-90, -24)"><rect></rect><foreignObject width="180" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Word genuine and in date?</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-R-9" data-look="neo" transform="translate(112.0, 1792)"><rect class="basic label-container" style="" x="-100.0" y="-24" width="200.0" height="48"></rect><g class="label" style="" transform="translate(-84.0, -12)"><rect></rect><foreignObject width="168.0" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>Refuse, nothing written</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-C2-11" data-look="neo" transform="translate(224.8, 942)"><polygon points="126,0 252,-126 126,-252 0,-126" class="label-container" transform="translate(-125.5, 126)"></polygon><g class="label" style="" transform="translate(-90, -24)"><rect></rect><foreignObject width="180" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Apple's signature, app, expiry, word match?</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-C3-15" data-look="neo" transform="translate(298.3, 1298)"><polygon points="126,0 252,-126 126,-252 0,-126" class="label-container" transform="translate(-125.5, 126)"></polygon><g class="label" style="" transform="translate(-90, -24)"><rect></rect><foreignObject width="180" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>This Apple account under its limit?</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-U-19" data-look="neo" transform="translate(375.6, 1576)"><rect class="basic label-container" style="" x="-106" y="-48" width="212" height="96"></rect><g class="label" style="" transform="translate(-90, -36)"><rect></rect><foreignObject width="180" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Record the word as used<br>an insert that can succeed only once</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-D-23" data-look="neo" transform="translate(424.2, 1827.2)"><path d="M0,15.5 a102,15.5 0,0,0 204,0 a102,15.5 0,0,0 -204,0 l0,87.5 a102,15.5 0,0,0 204,0 l0,-87.5" class="basic label-container outer-path" style="" transform="translate(-102, -59.2)"></path><g class="label" style="" transform="translate(-90, -16)"><rect></rect><foreignObject width="180" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 180px; text-align: center; width: 180px;"><span class="nodeLabel"><p>Account, session: as today</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="note-diagram-0-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="note-diagram-0-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="note-diagram-0-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<ul>
+<li><strong>Does Apple require the word to be stored at the start? No.</strong> Apple&#39;s pages say the server must &quot;Verify the <code>nonce</code> for the authentication&quot;, and that the word is &quot;for associating a client session with the identity token. This value mitigates replay attacks&quot;. No page read says who makes it or that it is stored. (read)</li>
+<li><strong>The order must change.</strong> Today the server deletes the stored word first and checks Apple&#39;s answer second (code). The new order is the one drawn above. Any order that writes before the second check brings the hole back.</li>
+<li><strong>How &quot;good only once&quot; is kept.</strong> By the &quot;record the word as used&quot; step, after proof. The word&#39;s hash is the row&#39;s key, so of two sign-ins racing with the same word only one insert wins. That is the same guard today&#39;s delete gives. Used rows can be cleared once the word&#39;s ten minutes are over.</li>
+<li><strong>What &quot;good only once&quot; protects.</strong> It stops a captured word-and-answer pair from being sent a second time to get a second session. It does not protect any allowance.</li>
+<li><strong>What a replayed pair costs.</strong> One code run, one signature check, one or two database reads, and no write. (The &quot;no write&quot; should be shown by a test: Cloudflare returns the rows written for every query.)</li>
+<li><strong>Junk answers.</strong> One code run and at most one signature check each. No database call. The server already fetches Apple&#39;s key list at most once every 30 seconds per running copy for unknown key names (code). Processor time was not measured; this kind of check is light, and it is the same check the server does today.</li>
+<li><strong>A real Apple account in a loop.</strong> This is the one way left to make the server write before anyone is stopped. Each completed sign-in writes about 4 to 10 rows (used word, session, their later clean-up, and index rows) and the session lasts 60 days (code). Apple asks for a person&#39;s action for each new answer and may throttle, but the size is not stated. So <strong>a limit per Apple account is needed, after Apple&#39;s check and before any insert.</strong> Do not count session rows for it, and do not keep the count on the account row: signing out deletes the first and &quot;delete my account&quot; deletes the second, so a loop of sign-in then sign-out, or sign-in then delete, would never reach the limit. Count against Apple&#39;s user id in something neither can erase, for ten minutes; the used-word rows can carry a scrambled copy of it. That keeps a ten-minute row about a reader who has just deleted their account. Whether that is acceptable is the owner&#39;s call, beside the question already waiting on what &quot;delete my account&quot; promises (<a href="../design/accounts-and-marks.html">accounts and marks</a>, question 2).Whether that fits the promise to delete everything is the owner&#39;s call.</li>
+<li><strong>Size of the remaining risk.</strong> With, say, 5 sign-ins per account per ten minutes, one account can cause about 2,900 to 7,200 written rows a day. Spending the 100,000 would take about 14 to 35 real Apple accounts working all day. (my arithmetic)</li>
+<li><strong>Is a shared limit still needed? Not in our code.</strong> The only limit still needed is against code-run floods. It must sit at Cloudflare, because a check inside the code has already cost the run. The free edge rule gives part of it. The paid plan removes the daily stop and turns a flood into a bill.</li>
+<li><strong>No app change.</strong> Checked in the apps&#39; sign-in code.</li>
+</ul>
+<p><strong>A simpler variant to weigh when building (mine; neither researcher proposed it, nobody reviewed it).</strong> Both researchers sign the word with a server secret, which means one more secret for the owner to save and rotate. The word could instead be plain random text, with freshness taken from Apple&#39;s own signed issue time: Apple&#39;s answer carries &quot;the time that Apple issues the identity token&quot; (read), and the server would accept only answers less than ten minutes old. That needs no secret. It gives up the first of the stored word&#39;s two jobs in the code facts, proof that the server handed the word out, and leans on Apple&#39;s clock and claim instead. Decide between the two with a quick build, not here.</p>
+<h3>Order of steps</h3>
+<ol>
+<li><strong>Confirm first (the owner&#39;s, in their own Cloudflare account; the agent does not send bursts at the live site):</strong> the free limit rule is on, and which address it names. Then send a short burst past it and look at the code-run count. If it does not rise for blocked requests, the rule does slow a flood on the addresses it names. It still does not make the allowance safe (section 4).</li>
+<li><strong>Build the change with its tests first:</strong> a start writes zero rows; a junk answer writes zero rows; a replayed pair is refused; two racing sign-ins give one winner; an account over its limit is refused with no write; an expired word is refused.</li>
+<li><strong>Remove the shared limit of 60 and its counter.</strong> Keep the invite code until this is live.</li>
+<li><strong>Decide how wide the one edge rule is.</strong> Narrow (the sign-in addresses only) leaves the other addresses open to a flood. Wide (every address that runs code) must be loose enough never to turn away &quot;delete my account&quot; or Apple&#39;s notices, which the earlier review ruled out for a tight rule. Whether the free plan allows a loose enough number was not checked. Redirect the <code>pages.dev</code> address to the real domain so the rule cannot be skipped.</li>
+<li><strong>Set the trigger for the 5 dollar plan</strong> and write it down: for example, ordinary days passing half the daily code runs, or one flood. The cost of waiting is one outage of every server feature, up to a day long, before the switch is flipped. No page read offers a warning as the free allowance runs low, so the number must be looked at by hand. When flipped, set a spending limit and an email alert the same day.</li>
+<li><strong>When a website sign-in is built,</strong> put Turnstile on that page. It is already on the site&#39;s form.</li>
+<li><strong>App Attest only if</strong> abuse by real Apple accounts through a changed app is actually seen. Then iPhone and iPad first, and try the Mac on a real macOS 27 machine before promising anything.</li>
+</ol>
+<h3>What would change this</h3>
+<ul>
+<li>The burst test shows blocked requests do count as code runs. Then the edge rule does nothing for the allowance, and the paid plan is the only guard: flip it before opening sign-in.</li>
+<li>The owner wants &quot;delete my account&quot; and sign-out never to be stoppable by a script. Then pay from the day sign-in opens, with a spending limit set high enough that a flood does not reach it; the free rule cannot promise that.</li>
+<li>The owner decides that Cloudflare counting by IP address, even though we store nothing, breaks the privacy promise. Then there is no free guard on code runs, and the same follows.</li>
+<li>Looping real accounts shows up in practice and the per-account limit is not enough. Then App Attest for iPhone and iPad earns its cost.</li>
+<li>The Mac app&#39;s floor rises to macOS 27 and Apple&#39;s Mac support is proven on a real machine. Then App Attest could cover every native reader, and the &quot;second lane&quot; shrinks to the website.</li>
+</ul>
+<h2>7. Not confirmed</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>What would settle it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Is the free edge rule switched on today, and on which address?</td>
+<td>The owner&#39;s Cloudflare dashboard. No script in the project reads the limit rules today. The project&#39;s records do not say the rule was added; it was not looked at live.</td>
+</tr>
+<tr>
+<td>Does a request blocked by the edge rule stay off the daily code-run count? Official pages say so in two halves; no single sentence says it about the bill.</td>
+<td>A burst of blocked requests, then the code-run number in Cloudflare&#39;s dashboard.</td>
+</tr>
+<tr>
+<td>Does the edge rule cover the <code>pages.dev</code> address? Cloudflare&#39;s pages imply no.</td>
+<td>The owner calls the start address on the <code>pages.dev</code> name in a burst and sees if it is blocked.</td>
+</tr>
+<tr>
+<td>Can one free edge rule cover every address that runs code without ever turning away &quot;delete my account&quot; or Apple&#39;s notices?</td>
+<td>The rule&#39;s allowed numbers on the free plan (owner&#39;s dashboard), then the earlier review&#39;s test.</td>
+</tr>
+<tr>
+<td>Does Cloudflare warn when the free daily code runs are nearly spent? Not stated on the pages read.</td>
+<td>Cloudflare&#39;s notification settings in the dashboard.</td>
+</tr>
+<tr>
+<td>Does a refused &quot;record as used&quot; insert count as zero written rows?</td>
+<td>One test that reads the rows-written number Cloudflare returns.</td>
+</tr>
+<tr>
+<td>How large is Apple&#39;s throttle on new sign-in answers, and how long does an answer stay valid? Not stated on the pages read.</td>
+<td>Only a trial with a test account. The per-account limit makes it not matter.</td>
+</tr>
+<tr>
+<td>Does <code>isSupported</code> return true in this Mac app on macOS 27, and which marker does a development build send?</td>
+<td>A real Mac on macOS 27. Not needed for the pick.</td>
+</tr>
+<tr>
+<td>Is an extra opt-in capability needed for App Attest on the Mac?</td>
+<td>An Apple reference page for it, or the same real-Mac trial.</td>
+</tr>
+<tr>
+<td>Does a full first-time App Attest check fit in 10 ms on the free plan?</td>
+<td>A timing run on Cloudflare. Not needed for the pick.</td>
+</tr>
+<tr>
+<td>Does Turnstile work in a web view in a Mac app, and how often does a reader see a step?</td>
+<td>A throwaway build. Not needed for the pick.</td>
+</tr>
+<tr>
+<td>How long Cloudflare keeps Turnstile&#39;s signals.</td>
+<td>Not on the pages read. Ask Cloudflare, or accept as unknown.</td>
+</tr>
+<tr>
+<td>Does Apple accept an unstored, signed App Attest challenge?</td>
+<td>Apple&#39;s text says &quot;remember&quot; and no more. Only matters if App Attest is built.</td>
+</tr>
+<tr>
+<td>The forum threads &quot;AppAttest for MacOS27&quot;, &quot;macOS support?&quot;, the 0.23% report, and the iOS 27 failure on Cloudflare.</td>
+<td>Snippets only. The forum blocks automated reads; open them in a browser.</td>
+</tr>
+<tr>
+<td>Cloudflare&#39;s &quot;traffic sequence&quot; page (the order of its products).</td>
+<td>It answered &quot;not found&quot; to me. The firewall page (read) gives the order of the security steps but does not place our code in it.</td>
+</tr>
+</tbody></table></div>
+<h2>8. Sources</h2>
+<p><strong>Fetched by me (read).</strong> Apple pages were read from their data-file form, as both researchers did.</p>
+<ul>
+<li><a href="https://developer.apple.com/documentation/devicecheck/dcappattestservice/issupported">https://developer.apple.com/documentation/devicecheck/dcappattestservice/issupported</a></li>
+<li><a href="https://developer.apple.com/documentation/devicecheck/dcappattestservice">https://developer.apple.com/documentation/devicecheck/dcappattestservice</a></li>
+<li><a href="https://developer.apple.com/documentation/devicecheck/establishing-your-app-s-integrity">https://developer.apple.com/documentation/devicecheck/establishing-your-app-s-integrity</a></li>
+<li><a href="https://developer.apple.com/documentation/devicecheck/validating-apps-that-connect-to-your-server">https://developer.apple.com/documentation/devicecheck/validating-apps-that-connect-to-your-server</a> (the challenge, Mac and marker lines; not every step)</li>
+<li><a href="https://developer.apple.com/documentation/devicecheck/preparing-to-use-the-app-attest-service">https://developer.apple.com/documentation/devicecheck/preparing-to-use-the-app-attest-service</a></li>
+<li><a href="https://developer.apple.com/videos/play/wwdc2026/201/">https://developer.apple.com/videos/play/wwdc2026/201/</a> (transcript text searched for each quoted line)</li>
+<li><a href="https://developer.apple.com/documentation/authenticationservices/asauthorizationopenidrequest/nonce">https://developer.apple.com/documentation/authenticationservices/asauthorizationopenidrequest/nonce</a></li>
+<li><a href="https://developer.apple.com/documentation/signinwithapple/verifying-a-user">https://developer.apple.com/documentation/signinwithapple/verifying-a-user</a></li>
+<li><a href="https://developer.apple.com/documentation/signinwithapple/authenticating-users-with-sign-in-with-apple">https://developer.apple.com/documentation/signinwithapple/authenticating-users-with-sign-in-with-apple</a></li>
+<li><a href="https://developer.apple.com/documentation/signinwithapple/receiving-a-users-identity-token">https://developer.apple.com/documentation/signinwithapple/receiving-a-users-identity-token</a> (no line about the word)</li>
+<li><a href="https://developer.apple.com/documentation/signinwithapplejs/authorizationi/id_token">https://developer.apple.com/documentation/signinwithapplejs/authorizationi/id_token</a></li>
+<li><a href="https://developer.apple.com/documentation/signinwithapplerestapi/generate-and-validate-tokens">https://developer.apple.com/documentation/signinwithapplerestapi/generate-and-validate-tokens</a> (no line about the word)</li>
+<li><a href="https://developers.cloudflare.com/workers/platform/pricing/">https://developers.cloudflare.com/workers/platform/pricing/</a></li>
+<li><a href="https://developers.cloudflare.com/workers/platform/limits/">https://developers.cloudflare.com/workers/platform/limits/</a></li>
+<li><a href="https://developers.cloudflare.com/pages/functions/pricing/">https://developers.cloudflare.com/pages/functions/pricing/</a></li>
+<li><a href="https://developers.cloudflare.com/pages/platform/limits/">https://developers.cloudflare.com/pages/platform/limits/</a></li>
+<li><a href="https://developers.cloudflare.com/pages/platform/known-issues/">https://developers.cloudflare.com/pages/platform/known-issues/</a></li>
+<li><a href="https://developers.cloudflare.com/pages/configuration/custom-domains/">https://developers.cloudflare.com/pages/configuration/custom-domains/</a></li>
+<li><a href="https://developers.cloudflare.com/pages/functions/bindings/">https://developers.cloudflare.com/pages/functions/bindings/</a> (searched for the rate limiter only)</li>
+<li><a href="https://developers.cloudflare.com/d1/platform/pricing/">https://developers.cloudflare.com/d1/platform/pricing/</a></li>
+<li><a href="https://developers.cloudflare.com/workers/platform/spend-management/">https://developers.cloudflare.com/workers/platform/spend-management/</a></li>
+<li><a href="https://developers.cloudflare.com/billing/manage/spend-management/">https://developers.cloudflare.com/billing/manage/spend-management/</a></li>
+<li><a href="https://developers.cloudflare.com/workers/observability/metrics-and-analytics/">https://developers.cloudflare.com/workers/observability/metrics-and-analytics/</a></li>
+<li><a href="https://developers.cloudflare.com/waf/rate-limiting-rules/">https://developers.cloudflare.com/waf/rate-limiting-rules/</a></li>
+<li><a href="https://developers.cloudflare.com/waf/feature-interoperability/">https://developers.cloudflare.com/waf/feature-interoperability/</a></li>
+<li><a href="https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/">https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/</a> (key lines only)</li>
+<li><a href="https://developers.cloudflare.com/turnstile/">https://developers.cloudflare.com/turnstile/</a></li>
+<li><a href="https://developers.cloudflare.com/turnstile/plans/">https://developers.cloudflare.com/turnstile/plans/</a></li>
+<li><a href="https://developers.cloudflare.com/turnstile/concepts/widget/">https://developers.cloudflare.com/turnstile/concepts/widget/</a></li>
+<li><a href="https://developers.cloudflare.com/turnstile/get-started/mobile-implementation/">https://developers.cloudflare.com/turnstile/get-started/mobile-implementation/</a></li>
+<li><a href="https://developers.cloudflare.com/turnstile/get-started/server-side-validation/">https://developers.cloudflare.com/turnstile/get-started/server-side-validation/</a></li>
+<li><a href="https://www.cloudflare.com/turnstile-privacy-policy/">https://www.cloudflare.com/turnstile-privacy-policy/</a></li>
+</ul>
+<p><strong>Fetched by me through the summary tool.</strong></p>
+<ul>
+<li><a href="https://developer.apple.com/forums/thread/836329">https://developer.apple.com/forums/thread/836329</a> (the Apple engineer&#39;s reply on the Mac)</li>
+<li><a href="https://developer.apple.com/forums/thread/850096">https://developer.apple.com/forums/thread/850096</a> (the development Mac build with a production marker; no replies)</li>
+</ul>
+<p><strong>Tried by me, not opened.</strong></p>
+<ul>
+<li><a href="https://developers.cloudflare.com/fundamentals/concepts/traffic-sequence/">https://developers.cloudflare.com/fundamentals/concepts/traffic-sequence/</a> (answered &quot;not found&quot;)</li>
+</ul>
+<p><strong>Fetched by a researcher only.</strong></p>
+<ul>
+<li><a href="https://developer.apple.com/documentation/devicecheck/assessing-fraud-risk">https://developer.apple.com/documentation/devicecheck/assessing-fraud-risk</a> (A, B)</li>
+<li><a href="https://developer.apple.com/documentation/devicecheck/attestation-object-validation-guide">https://developer.apple.com/documentation/devicecheck/attestation-object-validation-guide</a> (A, B)</li>
+<li><a href="https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.devicecheck.appattest-environment">https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.devicecheck.appattest-environment</a> (A, B)</li>
+<li><a href="https://developer.apple.com/documentation/devicecheck">https://developer.apple.com/documentation/devicecheck</a> (A, B)</li>
+<li><a href="https://developer.apple.com/documentation/devicecheck/dcerror-swift.struct/code/invalidkey">https://developer.apple.com/documentation/devicecheck/dcerror-swift.struct/code/invalidkey</a> (B)</li>
+<li><a href="https://developer.apple.com/documentation/devicecheck/dcdevice">https://developer.apple.com/documentation/devicecheck/dcdevice</a> and its <code>generateToken</code>, <code>isSupported</code> pages (A, B)</li>
+<li><a href="https://developer.apple.com/documentation/devicecheck/accessing-and-modifying-per-device-data">https://developer.apple.com/documentation/devicecheck/accessing-and-modifying-per-device-data</a> (A, B)</li>
+<li><a href="https://developer.apple.com/news/?id=huqjyh7k">https://developer.apple.com/news/?id=huqjyh7k</a> (A through a summary tool, B)</li>
+<li><a href="https://developer.apple.com/videos/play/wwdc2022/10077/">https://developer.apple.com/videos/play/wwdc2022/10077/</a> (A through a summary tool, B)</li>
+<li><a href="https://developers.cloudflare.com/cloudflare-challenges/reference/private-access-tokens/">https://developers.cloudflare.com/cloudflare-challenges/reference/private-access-tokens/</a> (A through a summary tool, B)</li>
+<li><a href="https://developers.cloudflare.com/privacy-pass/">https://developers.cloudflare.com/privacy-pass/</a> (A through a summary tool)</li>
+<li><a href="https://developers.cloudflare.com/workers/runtime-apis/web-crypto/">https://developers.cloudflare.com/workers/runtime-apis/web-crypto/</a> (A through a summary tool, B)</li>
+<li><a href="https://developers.cloudflare.com/workers/runtime-apis/nodejs/crypto/">https://developers.cloudflare.com/workers/runtime-apis/nodejs/crypto/</a> (A through a summary tool, B)</li>
+<li><a href="https://registry.npmjs.org">https://registry.npmjs.org</a> records, <a href="https://github.com/bradford-tech/supabase-integrity-attest">https://github.com/bradford-tech/supabase-integrity-attest</a> and <a href="https://github.com/uebelack/node-app-attest">https://github.com/uebelack/node-app-attest</a> (A, B)</li>
+</ul>
+<p><strong>Snippet only (nobody read the page).</strong></p>
+<ul>
+<li><a href="https://developer.apple.com/forums/thread/831492">https://developer.apple.com/forums/thread/831492</a></li>
+<li><a href="https://developer.apple.com/forums/thread/831560">https://developer.apple.com/forums/thread/831560</a></li>
+<li><a href="https://developer.apple.com/forums/thread/802590">https://developer.apple.com/forums/thread/802590</a></li>
+<li><a href="https://developer.apple.com/forums/thread/852281">https://developer.apple.com/forums/thread/852281</a></li>
+<li><a href="https://developer.apple.com/forums/thread/682488">https://developer.apple.com/forums/thread/682488</a></li>
+<li><a href="https://developer.apple.com/forums/thread/806866">https://developer.apple.com/forums/thread/806866</a></li>
+<li><a href="https://community.cloudflare.com/t/will-i-be-charged-for-requests-intercepted-by-waf/751142">https://community.cloudflare.com/t/will-i-be-charged-for-requests-intercepted-by-waf/751142</a></li>
+</ul>
+<p><strong>The project&#39;s own files (read only).</strong></p>
+<ul>
+<li>The code facts in section 9 of this note.</li>
+<li><code>apps/landing/lib/accounts.mjs</code>, <code>apps/landing/lib/sign-in-api.mjs</code>, <code>apps/landing/lib/apple-signin.mjs</code>, <code>native/Hifth/Account/SignIn.swift</code></li>
+<li><code>docs/issues/sign-in-limit-not-the-person-check.md</code></li>
+<li><code>apps/landing/migrations/0001_accounts.sql</code>, <code>apps/landing/migrations/0003_sign_in_counts.sql</code>, and the list of files under <code>apps/landing/functions/api/</code></li>
+<li>the installed key-list helper, <code>node_modules/jose/dist/webapi/jwks/remote.js</code></li>
+</ul>
+<h2>9. What the server does today when a sign-in starts</h2>
+<p>Read in <code>apps/landing/lib/sign-in-api.mjs</code> (<code>handleWord</code>) and <code>apps/landing/lib/accounts.mjs</code>
+(<code>handOutWord</code>, <code>signIn</code>). Nothing was run.</p>
+<ol>
+<li>The start is refused before any database call when sign-in is off, or when invite codes are
+set and the caller has none.</li>
+<li>Otherwise the start makes four database statements:<ul>
+<li>one insert-or-update on the ten-minute counter row (this is the shared limit of 60);</li>
+<li>one delete of one-time words that ran out;</li>
+<li>one delete of counter rows for stretches that are over;</li>
+<li>one insert of the new one-time word&#39;s scrambled copy, good for ten minutes.
+A start refused by the limit writes nothing after the counter statement fails to change a row.</li>
+</ul>
+</li>
+<li>Nothing else is written at start: no account, no session, nothing about the caller.</li>
+<li>At sign-in, the word is spent first with one delete (so two sign-ins racing with the same word
+cannot both win), and only then is Apple&#39;s note checked.</li>
+<li>So the stored word does two jobs: it proves the server handed the word out, and it makes the
+word good only once. A signed, unstored word would keep the first job. The second job (good
+only once) would need a record written at sign-in time, after Apple&#39;s note has been checked.</li>
+</ol>
+
+</main>
+</body>
+</html>
