@@ -267,9 +267,22 @@ Backlog row `swift-tests-not-in-push-checks`, closed.
 
 </details>
 
-### ⑤ The setting for the pens at the Pencil's tip would show on an iPhone · **open**
+### ⑤ The setting for the pens at the Pencil's tip showed on an iPhone · **fixed**
 
-The info panel shows "The pens at the pencil's tip" when the app says it is the iPad and iPhone app. No Pencil works with an iPhone, so there the setting changes nothing. Read from the code; not looked at on an iPhone. To answer it: the app tells the page which of the two devices it is on. Backlog row `pen-layout-setting-on-iphone`.
+**What it changes for a hafiz:** on an iPhone, settings no longer offer a choice that does nothing there. On an iPad nothing changes. Fixed in the code on 2026-12-22; no reader has a build with it yet.
+
+The app told the page only "the iPad and iPhone app". It now also names the device, and the page offers the setting on an iPad alone.
+
+| Looked at on 2026-12-22, in the simulators, English | Before | After |
+|---|---|---|
+| iPhone 17: settings offer "The pens at the pencil's tip" | yes | no |
+| iPad Pro 13-inch: settings offer it | not looked at | yes |
+| The device the app names to the page | none | "iphone" on the iPhone, "ipad" on the iPad |
+
+- Tests seen failing first: a browser test of the iPhone app's settings, a test that the page keeps the device the app names, and two tests of the app's own code. A third page test (an unknown device is left out) passed at once and is a guard.
+- Not looked at: a real iPhone or iPad, and the Mac app, which names no device and never had the setting.
+
+Backlog row `pen-layout-setting-on-iphone`, closed.
 
 ### ⑥ Nobody has put the iPad app beside another app · **open**
 

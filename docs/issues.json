@@ -8480,7 +8480,7 @@
       "severity": "defect",
       "owner": "agent",
       "closedBy": "apps/web/e2e/confusions.spec.ts",
-      "note": "The laptop check \"a jump marked before the saved jumps are read in counts with them, and a mistake stays one\" needed a second try in 3 of 214 full checks before a push (2026-12-02, and twice on 2026-12-22, the second in the check of pull request 735). Each time the second mark was counted as a new jump, as if the first had never been saved. The check loaded the page again as soon as the first mark's message showed, and that message comes from memory; the write to the browser's store follows. Run 96 times with 16 browsers at once and every core busy, the old check never failed, so the cause was not seen. It was shown to fit: with the app's save slowed by 400 ms on purpose, the old check failed 3 of 3 with the same message. The check now waits until the first mark is in the browser's store before the reload: 5 of 5 on the slowed build, 20 of 20 alone, 64 of 64 under load. If it fails again, its message says how many jumps the store held and how long after the reload. Not measured: how long a mark is in memory before it is on disk; a page closed in that moment loses that one mark. It names no goal, like the row before it: it would not stop an upload or a review."
+      "note": "The laptop check \"a jump marked before the saved jumps are read in counts with them, and a mistake stays one\" needed a second try in 3 of 214 full checks before a push (2026-12-02, and twice on 2026-12-22, the second in the check of pull request 735). Each time the second mark was counted as a new jump, as if the first had never been saved. The check loaded the page again as soon as the first mark's message showed, and that message comes from memory; the write to the browser's store follows. Run 96 times with 16 browsers at once and every core busy, the old check never failed, so the cause was not seen. It was shown to fit: with the app's save slowed by 400 ms on purpose, the old check failed 3 of 3 with the same message. The check now waits until the first mark is in the browser's store before the reload: 5 of 5 on the slowed build, 20 of 20 alone, 64 of 64 under load. If it fails again, its message says how many jumps the store held and how long after the reload. Measured afterwards on a quiet laptop, 10 runs each: the mark reached the store 1 to 4 ms after its message in Chrome's engine and 1 to 2 ms in Safari's, too short for a hand to close the page in, so it has no row of its own. Not measured: Firefox, the iPad app, a busy device. It names no goal, like the row before it: it would not stop an upload or a review."
     },
     {
       "id": "hifth-app-csp-for-the-app",
@@ -9327,13 +9327,14 @@
         "file": "docs/design/the-apps.md",
         "item": "⑤"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "defect",
       "owner": "agent",
       "useCase": "revise-with-no-network",
       "feature": "native-shell",
-      "note": "Found 2026-12-22 by reading the code; not looked at on an iPhone. The info panel shows the setting \"The pens at the pencil's tip\" when the app says its platform is the iPad and iPhone one. No Apple Pencil works with an iPhone, so there the setting changes nothing. To close it: look at the info panel in the iPhone simulator; if the setting shows, have the app tell the page which of the two devices it is on, and show the setting on an iPad only, with a test. Serves the App Store launch: a store reader on an iPhone would see it.",
-      "launch": true
+      "note": "Found 2026-12-22 by reading the code; not looked at on an iPhone. The info panel shows the setting \"The pens at the pencil's tip\" when the app says its platform is the iPad and iPhone one. No Apple Pencil works with an iPhone, so there the setting changes nothing. To close it: look at the info panel in the iPhone simulator; if the setting shows, have the app tell the page which of the two devices it is on, and show the setting on an iPad only, with a test. Serves the App Store launch: a store reader on an iPhone would see it. Fixed 2026-12-22 in the code; no reader has a build with it. Looked first: in the iPhone 17 simulator, settings did offer the setting. The app now names its device to the page (\"ipad\" or \"iphone\"; the Mac app names none), and the page offers the setting only when the device is an iPad. Looked again after: the iPhone app names \"iphone\" and offers no such setting; the iPad Pro 13-inch app names \"ipad\" and offers it. Tests seen failing first: the browser test of the iPhone app's settings, the page test that the device is kept, and two tests of the app's own code (with the new argument taken and ignored); one page test, that an unknown device is left out, is a guard. The accessibility scan of settings stands in for an iPad, so it still covers the setting. Not looked at: a real iPhone or iPad.",
+      "launch": true,
+      "closedBy": "apps/web/e2e/pencil.spec.ts"
     },
     {
       "id": "ipad-split-view-never-tried",
