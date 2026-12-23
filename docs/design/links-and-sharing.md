@@ -13,7 +13,7 @@
 > **What this page found:** four gaps, each on the backlog. The one a reader would care about: a link copied from a verse's menu carries the look-alike verse the sender hopped from, and nothing says so (run in a browser).
 
 ```mermaid
-flowchart LR
+flowchart TD
   view["What is on screen<br/>a page, a verse<br/>or a passage"]
   link["A link<br/>the mus'haf and the place<br/>shared or copied"]
   same["The same place<br/>for whoever opens it<br/>the verse chosen"]
@@ -139,9 +139,13 @@ flowchart TD
   c["A request from another app<br/>Shortcuts, a script"]
   app["Hifth opens on that place"]
   ans["Hifth answers the caller<br/>the place, and its website link"]
-  a --> app
-  b --> app
-  c --> app
+  subgraph ways["Three ways in"]
+    direction LR
+    a
+    b
+    c
+  end
+  ways --> app
   app -->|"a request only"| ans
 ```
 
@@ -167,7 +171,7 @@ A launch file on hifth.app can switch links from other apps off for one version,
 | which language their app is in (from the short phrase) | the verse's words |
 | which panel they chose in the share sheet | zoom, the tool in hand, one page or two |
 
-A check that runs with the others guards the reader's three private records (what they opened, where they slipped, what they used). It refuses any file but a short named list from reading them, and no share file is on that list. Its limit: the link is built inside one large file that is on the list, so "the link carries none of the record" rests on reading that one function, not on the check.
+A check that runs with the others guards the reader's three private records (what they opened, where they slipped, what they used). It refuses any file but a short named list from reading them, and no share file is on that list. Its limit: the link is built inside one large file that is on the list, so that check cannot see it. Since 2026-12-23 a browser test covers it instead: it reads every link the app hands out with and without a bookmark, a note, a mistake mark and a revision record on the page, and each must be the same (question ④).
 
 ## Can a reader send their marks to a teacher?
 
@@ -182,9 +186,9 @@ Counted on 2026-12-22 by the lines that start a test. Loops mean more cases run 
 | Check | How many | Run today? |
 | --- | --- | --- |
 | Tests of the link reader, the link builder, the contract's lists and the share links | 98, in 8 files | yes, with every commit |
-| Tests in a browser: opening links, the share sheet, the builder | 65, in 7 files | yes, in the full check before the last push |
+| Tests in a browser: opening links, the share sheet, the builder | 65, in 7 files (66 in 8 since 2026-12-23: every link read with and without the reader's record) | yes, in the full check before the last push |
 | Tests of the apps' link reader and answers | 76, in 7 files | yes, earlier today; nothing runs them before a push |
-| A check that every key a link can carry is written back, and is in the catalogue | 1 | yes, with every commit |
+| A check that every key a link can carry is written back, and is in the catalogue (since 2026-12-23 it also names a key the app reads and ignores) | 1 | yes, with every commit |
 
 The contract is held from four sides: the apps' tests read it, a JavaScript copy of the rules is tested against it, the web app's lists of panels and tools are compared with it, and a test fails when its readable page is not what the contract renders today.
 
@@ -210,11 +214,26 @@ In the apps, any other app may ask "where are you now", and Hifth answers at onc
 
 ### ③ Three records say a link can turn on the tajweed colours · **open**
 
-The app ignores that key on purpose, and a note beside the saved-picture tests says why. But the link reader still accepts the key, the contract passes it through, and the first link note still lists it as working. The catalogue of keys was corrected today. To answer it: either stop reading the key at all, or keep it for a test-only switch and say so in the contract. Backlog row `tajweed-link-key-read-and-ignored`. It serves no goal, and waits.
+The app ignores that key on purpose, and a note beside the saved-picture tests says why. But the link reader still accepts the key, the contract passes it through, and the first link note still lists it as working. The catalogue of keys was corrected today. To answer it: either stop reading the key at all, or keep it for a test-only switch and say so in the contract. Since 2026-12-23 the catalogue's row for the key begins "Read and ignored", and the key check names it each time it runs (question ④). Whether to stop reading the key is still open. Backlog row `tajweed-link-key-read-and-ignored`. It serves no goal, and waits.
 
-### ④ Three holes in the checks · **open**
+### ④ Three holes in the checks · **fixed**
 
-The check on link keys proves the link reader accepts each key; it does not prove the app acts on it, which is how the tajweed key passes. The privacy check cannot see inside the one large file where the link is built. And no test presented Apple's real share window, so by-hand check 36 was added; since 2026-12-23 one does, in the iPad simulator, for the store build ([the apps page](the-apps.md), question ⑫), and check 36 keeps the real device. To answer it: one test that a link built from a view holding private marks carries none of them; and a line in the key check for a key the app reads and ignores. Backlog row `link-checks-three-holes`.
+**What it changes for a hafiz:** nothing they see. The promise that a link they send shows the place and none of their own marks was held by reading the code. It is now held by a test that fails if a link changes when their marks are on the page.
+
+```mermaid
+flowchart LR
+  h1["A key the app reads<br/>and ignores passed"] --> f1["The key check<br/>names it"]
+  h2["No check saw inside<br/>the file that builds<br/>the link"] --> f2["A test reads every link,<br/>with and without<br/>the reader's record"]
+  h3["No test opened<br/>Apple's share window"] --> f3["A test finds it<br/>in the iPad simulator"]
+```
+
+- **Every link, with and without the record.** The app hands out a link in three places: the share sheet (two links), Copy on a verse, and Copy for a held page number. A browser test reads all four texts with nothing kept, then again with a named bookmark, a written note, a mistake mark and a revision record on the same page. Each must be the same, letter for letter. It also copies a link with the Mistake tool in hand, and that link is the same too.
+- **Seen failing first.** With a change (never committed) that added a count of the page's notes to the link, all four texts differed.
+- **The key the app ignores.** The key check now also asks whether the app reads each key from a link. The tajweed key is the one it does not, and the check refused it until its row in the catalogue began "Read and ignored". The check now ends by naming it.
+- **Apple's share window.** Closed for the iPad simulator and the store build on [the apps page](the-apps.md), question ⑫. By-hand check 36 keeps the real device.
+- **Limits.** The browser test runs on the desktop only, with one bookmark, one note and one mistake mark; highlights and a link made after a hop between look-alikes are not in it (question ① covers what a hop adds, on purpose). The key check reads the code as text: it catches a key that was never wired, and is not proof a key works.
+
+Backlog row `link-checks-three-holes`, closed.
 
 ### Corrected the day this page was written
 

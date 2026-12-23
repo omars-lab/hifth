@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-23. Running the command again writes over it.*
 
-259 open tasks: 19 now, 171 next, 69 later. 103 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
+258 open tasks: 19 now, 170 next, 69 later. 102 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
 
-156 of 259 open tasks name nobody they are for.
+156 of 258 open tasks name nobody they are for.
 
 ## Now
 
@@ -217,7 +217,6 @@ Send this exact view to someone else, and have them see what I see.
 - **share-menu-too-plain**: Owner, 2026-11-12 (page comment t_bffcd4): the share menu looks too plain.
 - **design-page-links**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 - **tajweed-link-key-read-and-ignored**: Found 2026-12-22; run in a browser on that day's build: a link carrying the tajweed key opens the verse with the colours off, and the key leaves the address.
-- **link-checks-three-holes**: Found 2026-12-22 for the links design page.
 
 ### know-where-this-text-came-from
 

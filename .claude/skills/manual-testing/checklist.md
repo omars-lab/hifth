@@ -282,8 +282,8 @@ Two ways to open the app: this laptop, `make pitch` then `http://localhost:7122/
     decisions: the browser opens the design pages (held by a unit test only; never tapped in
     an app). Why not a machine: since 2026-12-23 a test opens Apple's share window
     in the iPad simulator and finds the hifth.app caption in it (`make app-press-test`),
-    but no test can send the message, tap it, or run on a real device (5 minutes). Owed by the links design page;
-    backlog row `link-checks-three-holes`.
+    but no test can send the message, tap it, or run on a real device (5 minutes). Owed by the links design page
+    (question ④, whose backlog row `link-checks-three-holes` closed on 2026-12-23; this check stays).
 37. **Hifth beside another app, on your real iPad.** In a build on your iPad: open Hifth, then
     put a second app beside it (on iPadOS 17 or 18: Split View, then Slide Over; on iPadOS 26:
     drag the window's corner to make it small, then half the screen). Right: every button in

@@ -152,6 +152,14 @@ test.describe("Hifth · a link carries none of the reader's record", () => {
     await page.mouse.click(wrongAt.x, wrongAt.y);
     await page.getByRole("dialog", { name: /^What went wrong in / }).getByRole("button", { name: "The whole word" }).click();
     await expect(washes(page)).toHaveCount(1);
+
+    // The Mistake tool is still in hand. The tool in hand is not part of a link the app
+    // hands out either (the links page's table of what a link never shows).
+    const head = (await page.locator('[data-host-page="7"] [data-running-head="page"]').boundingBox())!;
+    await holdAt(page, head.x + head.width / 2, head.y + head.height / 2);
+    await menu(page).getByRole("menuitem", { name: "Copy", exact: true }).click();
+    await expect.poll(async () => (await copied(page)).length).toBe(1);
+    expect((await copied(page))[0]).toBe(before[3]);
     await page.keyboard.press("Escape");
 
     const after = await everyLink(page);
