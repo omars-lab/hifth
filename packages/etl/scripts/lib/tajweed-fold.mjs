@@ -229,6 +229,70 @@ export function respellerFor(on) {
   return (text) => rules.reduce((s, [re, to]) => s.replace(re, to), text);
 }
 
+/**
+ * The same respell, keeping the way back: for each codepoint of the respelled
+ * word, which codepoint of the print's own word it stands for.
+ *
+ * `respellerFor` answers "what string do the offsets address"; this answers
+ * "and which printed mark is that". The second is needed the moment anything
+ * is counted on the print's spelling rather than the typed one: a letter's
+ * number in its word is the letter cut's number, and correction 5 spends two
+ * typed letters on one printed letter, so letters counted on the respelled
+ * string run one too far for the rest of that word.
+ *
+ * Returns `cps` (the respelled word as single-codepoint strings; joined, it is
+ * exactly `respellerFor(on)(text)`) and `origin`, parallel to it: indices into
+ * `[...text]`. The mapping is many-to-one where a correction spends more
+ * codepoints than the print does, and has gaps where it drops a mark. A
+ * replacement codepoint that is one of the codepoints it replaced keeps that
+ * codepoint's place (the small high mark of correction 4); any other stands
+ * for the first codepoint replaced (correction 5's three, for the one letter).
+ *
+ * Same table, same order, same file as `respellerFor`, so the two cannot
+ * drift: a correction added to `CORRECTIONS` is tracked with no edit here. The
+ * replacement must be a plain string; a `$1` in one would be copied literally
+ * by this function and expanded by `String.replace`, so it is refused.
+ */
+export function respellTracked(text, on) {
+  let cps = [...text];
+  let origin = cps.map((_, i) => i);
+  const rules = CORRECTIONS.filter((c) => c.respell && on.has(c.id)).flatMap((c) => c.respell);
+  for (const [re, to] of rules) {
+    if (to.includes("$")) throw new Error(`respellTracked: the replacement for ${re} is not a plain string`);
+    // Regex offsets are UTF-16 units; `cps` is codepoints. Every codepoint the
+    // corrections touch is one unit wide, but a word may hold others.
+    const cpAt = [];
+    for (let i = 0; i < cps.length; i += 1) for (let u = 0; u < cps[i].length; u += 1) cpAt.push(i);
+    cpAt.push(cps.length);
+    const global = new RegExp(re.source, re.flags.includes("g") ? re.flags : `${re.flags}g`);
+    const nextCps = [];
+    const nextOrigin = [];
+    let at = 0;
+    for (const m of cps.join("").matchAll(global)) {
+      const from = cpAt[m.index];
+      const until = cpAt[m.index + m[0].length];
+      for (let i = at; i < from; i += 1) {
+        nextCps.push(cps[i]);
+        nextOrigin.push(origin[i]);
+      }
+      const replaced = cps.slice(from, until);
+      for (const ch of to) {
+        const same = replaced.indexOf(ch);
+        nextCps.push(ch);
+        nextOrigin.push(origin[from + (same === -1 ? 0 : same)]);
+      }
+      at = until;
+    }
+    for (let i = at; i < cps.length; i += 1) {
+      nextCps.push(cps[i]);
+      nextOrigin.push(origin[i]);
+    }
+    cps = nextCps;
+    origin = nextOrigin;
+  }
+  return { cps, origin };
+}
+
 /** Does the tajweed source prefix the basmala to this ayah? */
 export function hasBasmala(surah, ayah) {
   return ayah === 1 && surah !== 1 && surah !== 9;
