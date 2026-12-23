@@ -225,9 +225,52 @@ test.describe("Hifth · tajweed skin (spec §8)", () => {
     // load is a beat after the card opens: measure once it has filled.
     await expect.poll(() => legend.evaluate((el) => el.scrollHeight > el.clientHeight + 1)).toBe(true);
     await expect(legend).toHaveAttribute("data-more", "below");
-    await legend.evaluate((el) => el.scrollTo({ top: el.scrollHeight }));
-    await expect(legend).not.toHaveAttribute("data-more", "below");
-    await expect(legend.locator("a[href]").last()).toBeInViewport();
+    // Scrolled to the end as a reader would, again if the end moved after the
+    // first try. Twice in about 200 runs on the phone browser, with every core
+    // busy, this test failed here or at the next step (2026-12-23). The cause
+    // was not found: the cue does follow the card when only the card changes
+    // size (tried, and it does). So a failure at either step says where
+    // things stood.
+    await expect
+      .poll(
+        async () => {
+          await legend.evaluate((el) => el.scrollTo({ top: el.scrollHeight }));
+          return legend.evaluate((el) => {
+            const more = el.getAttribute("data-more");
+            if (!more) return "no cue";
+            const box = el.getBoundingClientRect();
+            return (
+              `{saw: cue=${more}; scrolled ${Math.round(el.scrollTop)} of ${el.scrollHeight - el.clientHeight}; ` +
+              `key ${Math.round(box.top)}..${Math.round(box.bottom)}; window ${window.innerWidth}x${window.innerHeight}}`
+            );
+          });
+        },
+        { message: "the cue once the key is scrolled to its end" },
+      )
+      .toBe("no cue");
+    // The key's last link is in sight: some of it inside the key's box and
+    // the window.
+    await expect
+      .poll(
+        () =>
+          legend.evaluate((el) => {
+            const link = [...el.querySelectorAll("a[href]")].pop();
+            if (!link) return "{saw: no link in the key}";
+            const l = link.getBoundingClientRect();
+            const box = el.getBoundingClientRect();
+            const top = Math.max(box.top, 0);
+            const bottom = Math.min(box.bottom, window.innerHeight);
+            if (l.bottom > top && l.top < bottom && l.height > 0) return "in sight";
+            const n = Math.round;
+            return (
+              `{saw: last link at ${n(l.top)}..${n(l.bottom)}; key at ${n(box.top)}..${n(box.bottom)}; ` +
+              `scrolled ${n(el.scrollTop)} of ${el.scrollHeight - el.clientHeight}; ` +
+              `more=${el.getAttribute("data-more")}; window ${window.innerWidth}x${window.innerHeight}}`
+            );
+          }),
+        { message: "where the key's last link stands" },
+      )
+      .toBe("in sight");
   });
 
   test("a key that fits its card shows no cue", async ({ page }) => {

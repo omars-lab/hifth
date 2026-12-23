@@ -647,6 +647,7 @@ tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 <li><strong>Two more tests of the same laptop group</strong> each needed a second try once, in one push and at the same moment in two test browsers. Both waited ten seconds for look-alike chips that never showed, as the first did. First time for each in 245 saved runs.</li>
 <li><strong>The phone test of a tap on an initial</strong> was mended in the test: it asked the page about a spot that was off the screen.</li>
 <li><strong>Reading the app for the chips found a real fault,</strong> fixed in ⑮. Whether it is why these tests waited was not seen.</li>
+<li><strong>The phone test of the tajweed key&#39;s &quot;more below&quot; cue</strong> failed twice in about 200 runs by hand. Cause not found; one guess was tried and was wrong. It now scrolls to the end again if the end moved, and says where things stood if it fails: 168 of 168 after that.</li>
 </ul>
 <p><em>What would answer it:</em> the next time one of them needs a second try, the push prints the first line of what it saw, and the saved history keeps it.</p>
 <h3>⑭ A check of a jump marked right after the page loads needed a second try three times. Was it the app, or the check? · <strong>fixed</strong></h3>
@@ -694,7 +695,8 @@ tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 
 <ul>
 <li><strong>Found</strong> 2026-12-23 by reading the app, after three tests in ⑬ had each once waited ten seconds for chips that never showed.</li>
-<li><strong>Five tests, each seen failing first.</strong> For look-alikes and for tajweed colours: a file dropped once is asked for again and then shows; a file that fails every time is asked for only when the reader does something, never in a loop. For look-alikes also: a page sent in the file&#39;s place is asked for once only.</li>
+<li><strong>Five browser tests, each seen failing.</strong> For look-alikes and for tajweed colours: a file dropped once is asked for again and then shows; a file that fails every time is asked for only when the reader does something, never in a loop. For look-alikes also: a page sent in the file&#39;s place is asked for once only.</li>
+<li><strong>A download cut off part-way</strong> counts as no answer, so it is asked again too (a unit test, seen failing first).</li>
 <li><strong>Run 40 times each</strong> with every core busy and no second tries: 120 of 120 (look-alikes) and 160 of 160 (tajweed, on two phone browsers).</li>
 <li><strong>Not shown:</strong> that this is why the tests in ⑬ waited.</li>
 <li><strong>Not run:</strong> a browser that has the offline worker. Read from its rule for data files: a file it keeps is answered from its store, and one it does not keep fails with the network, which is the case the tests make.</li>

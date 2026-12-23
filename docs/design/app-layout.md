@@ -446,6 +446,7 @@ Since then (2026-12-23):
 - **Two more tests of the same laptop group** each needed a second try once, in one push and at the same moment in two test browsers. Both waited ten seconds for look-alike chips that never showed, as the first did. First time for each in 245 saved runs.
 - **The phone test of a tap on an initial** was mended in the test: it asked the page about a spot that was off the screen.
 - **Reading the app for the chips found a real fault,** fixed in ⑮. Whether it is why these tests waited was not seen.
+- **The phone test of the tajweed key's "more below" cue** failed twice in about 200 runs by hand. Cause not found; one guess was tried and was wrong. It now scrolls to the end again if the end moved, and says where things stood if it fails: 168 of 168 after that.
 
 *What would answer it:* the next time one of them needs a second try, the push prints the first line of what it saw, and the saved history keeps it.
 
@@ -481,7 +482,8 @@ flowchart TD
 ```
 
 - **Found** 2026-12-23 by reading the app, after three tests in ⑬ had each once waited ten seconds for chips that never showed.
-- **Five tests, each seen failing first.** For look-alikes and for tajweed colours: a file dropped once is asked for again and then shows; a file that fails every time is asked for only when the reader does something, never in a loop. For look-alikes also: a page sent in the file's place is asked for once only.
+- **Five browser tests, each seen failing.** For look-alikes and for tajweed colours: a file dropped once is asked for again and then shows; a file that fails every time is asked for only when the reader does something, never in a loop. For look-alikes also: a page sent in the file's place is asked for once only.
+- **A download cut off part-way** counts as no answer, so it is asked again too (a unit test, seen failing first).
 - **Run 40 times each** with every core busy and no second tries: 120 of 120 (look-alikes) and 160 of 160 (tajweed, on two phone browsers).
 - **Not shown:** that this is why the tests in ⑬ waited.
 - **Not run:** a browser that has the offline worker. Read from its rule for data files: a file it keeps is answered from its store, and one it does not keep fails with the network, which is the case the tests make.
