@@ -18,7 +18,9 @@ in the room might open any verse.
   lean are slanted.
 - **How good it is:** measured on the 1,012 notes read by hand, it slants 94 in 100 of the words
   the book slants. Of the words it slants, 99 in 100 are slanted in the book: it wrongly slanted
-  204 of the 135,851 words the book sets upright.
+  204 of the 135,851 words the book sets upright. Measured again on 2026-12-23, on the 1,542
+  notes read by hand by then: 93 in 100 and 99 in 100 (2,106 slanted words left upright, 342
+  upright words slanted). The rule is the same; the set it is measured on grew.
 - **What changed for a reader:** notes nobody read that show any slant went from 1,967 to 5,087
   of 5,716. Their slanted runs went from 4,197 to 20,836, and runs of two or more words, which
   the marks rule almost never finds, from 319 to 12,851.

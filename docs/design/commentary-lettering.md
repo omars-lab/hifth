@@ -43,6 +43,8 @@ in the private build (they hold the book's text, and stay on this laptop). On a 
 runs as the others did and its rows are checked against the notes before they go in.
 
 **What this is not settling:** whether to read the slant for notes further out than two taps.
+(Settled since for one named set: on 2026-12-23 the look-alike verses the demo lists and the
+best-known verses were read, [knowledge-graph commentary ①](knowledge-graph-commentary.md).)
 
 ### ② Does a note ever show a space where the book has none, before a semicolon or its last full stop? · **fixed**
 

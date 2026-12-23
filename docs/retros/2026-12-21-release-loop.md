@@ -31,6 +31,10 @@ folded: no
 - Snag, `apps/web/e2e/runs.json`: I added a new test file to this list by hand and the test runner found no tests. The list is written by `pnpm gate:e2e-runs --write` from the runner's settings, and its first line says so. The phone runs also picked the new file up until it was added to their leave-out lists.
 - Snag, the reviewer's read of my first draft test: it read only the share sheet's links, and the hole was about the two links built inside the large file. Before writing a test for "the code in file X", list every place in X that does the thing.
 - Snag, `docs/design/links-and-sharing.md`: the new diagram ran off a phone, and so did two older ones on the same page that had been published that way. Three boxes side by side do not fit 390 px. When checking a page at phone width, measure every diagram on it, not only the new one; short rows (`flowchart LR`, one pair per row) or a stacked group fit.
+- `.claude/skills/walk-app/pitch-script.md` (reading the slant): a note read with nothing slanted left no row, and the 21 December list of 17 such verses lived only in a scratch file. The hand file now lists them (`readUpright`) and the method says so (2026-12-23).
+- The reader brief for a slant reading asked for slant rows only. One reader found words the capture misread in four notes, and a second run had to mend them. Next time the brief asks each reader for mending rows in the same pass.
+- `docs/issues.json`, launch rows: fourteen rows whose own note ends "waits on the owner" had no waiting mark, so the loop counted them as free to build. When a note says a row waits, set what it waits on the same turn.
+- The pitch tests were started before the mend was decided and had to be stopped: decide what else will change the notes before the long run.
 
 ## Worth copying
 - Pictures for a design page from a store-like copy built to a folder outside the repo (`scripts/shoot-left-out-features.mjs`): the first set came from the dev server and showed two buttons no reader has. Looking at each picture before writing also showed the app's own caveat (the colours mark whole verses and are unchecked), which the page had to say.
@@ -45,6 +49,8 @@ folded: no
 - Worth copying, `make app-shared-screen`: the look that presses named buttons and writes the screen's parts to a file found Apple's own element names for the share and save windows in two runs, before a line of test code was written.
 - Worth copying, `native/HifthUITests/SmokeTests.swift`: a test of behaviour that already works was made to fail once by switching off the one line that does the work, uncommitted, then restored. That is the only proof such a test can fail.
 - Worth copying, `apps/web/src/share-links.ts`: to see a "nothing leaks" test fail, the leak was put in the one function every link passes through, so one red run showed all four reads are live.
+- Writing down, before a reading, the set of notes that closes the row and its count (2026-12-23): the row could close the same day, and the pick the agent made is labelled as the agent's.
+- A count test for private data seen failing honestly: put the morning's copy of the built notes back, run the one test, put the final notes back and check they match the kept copy byte for byte.
 
 ## Didn't work
 - Dropping table rows from the loop page with a prefix filter and no count check. It worked, but nothing would have said if it had not; every other replacement in the same script asserted its count.

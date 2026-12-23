@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-23. Running the command again writes over it.*
 
-258 open tasks: 19 now, 157 next, 82 later. 102 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
+257 open tasks: 18 now, 156 next, 83 later. 101 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
 
-156 of 258 open tasks name nobody they are for.
+156 of 257 open tasks name nobody they are for.
 
 ## Now
 
@@ -27,7 +27,6 @@ Open it in a masjid basement, on a plane, a week after I last used it, and have 
 When a verse puzzles me, show me what a commentary I trust says about it, right beside the verse, and tell me whose words they are.
 
 - **pitch-first-passage-ready**: The next most important thing for the pitch (2026-11-09): none of the six chosen passages is demo-ready yet.
-- **pitch-commentary-differs-from-print**: Found walking the desktop pitch: 125 notes repeated a passage where the capture took a paragraph twice across a page break; joined in…
 - **iphone-walk-pitch**: Walk the pitch build in the iPhone simulator app, upright and on its side, as a reader would; every fault found gets a test and a walk-checklist line.
 
 ### sign-in-so-my-marks-follow-me
@@ -183,7 +182,6 @@ Sign and send to Apple only the archive the release command made and checked, so
 
 Show me every ayah built on the same Arabic root — the other way ayahs rhyme.
 
-- **own-root-table**: Owner, 2026-12-09: build our own root for every word of the Qur'an from openly licensed sources, so the "same root" panel can stay in every build once the GPL…
 - **root-validator-corpus-totals**: 2026-12-09: may the public root validator compare our root table's totals with the GPL corpus's?
 - **shaykh-review-card**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 - **two-features-design-page**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
@@ -419,6 +417,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 Show me every ayah built on the same Arabic root — the other way ayahs rhyme.
 
 - **roots-panel-back-on**: Switch the "same root" panel back on, once our own root table is checked and swapped in (owner, 2026-12-15).
+- **own-root-table**: Owner, 2026-12-09: build our own root for every word of the Qur'an from openly licensed sources, so the "same root" panel can stay in every build once the GPL…
 
 ### know-where-this-text-came-from
 
