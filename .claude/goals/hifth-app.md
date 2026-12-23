@@ -24,8 +24,8 @@ addresses (1 on the list, 0 still to confirm), and the daily clean-up has run ev
 through 2026-12-21. Four of the five "done looks like" lines hold on the live site. The fifth,
 a sign-up that leaves again, waits on the owner's three test sign-ups. Two rows were found
 while checking the upload of 2026-12-22. Old files served for some hours after an upload
-(item 14 under "What comes next") was looked at again on 2026-12-23 and now waits on the
-owner's pick. The other, a kept juz that never got a corrected data file, was run and fixed in
+(item 14 under "What comes next") is explained and fixed in the code since 2026-12-22; the fix needs
+the next upload, and one live setting waits on the owner's pick. The other, a kept juz that never got a corrected data file, was run and fixed in
 the code on 2026-12-22 (item 15).
 
 ### Where the work stands, for the next session (2026-12-21)
@@ -236,9 +236,11 @@ the code on 2026-12-22 (item 15).
    for data files a returning reader's browser kept (`data-files-told-never-change`) and
    the one that brings a kept juz up to date (`pinned-juz-keeps-old-data-files`).
 14. **Old files for some hours after an upload** (`site-cache-holds-files-after-upload`):
-   looked at again 2026-12-23 and the domain's setting read (browsers are told to keep a
-   cached file at least four hours). Waits on the owner's pick: clear the cache after each
-   upload, and let the browser time follow the site's own headers (waiting-list row D24).
+   explained and fixed in the code 2026-12-22 (the site's header file had no line for the
+   front page's pictures, style, script and font; each is now asked for each time, and the
+   release refuses one with no line). It reaches hifth.app with the next upload. What is
+   left waits on the owner's pick: let the browser time follow the site's own headers
+   (waiting-list row D24).
 15. ~~**A kept juz and corrected data** (`pinned-juz-keeps-old-data-files`)~~ Run and fixed
    in the code 2026-12-22: a kept juz is brought up to date once per version of the app.
    Readers get it with the upload in item 13.

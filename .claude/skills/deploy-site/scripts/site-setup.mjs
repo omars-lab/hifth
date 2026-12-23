@@ -301,7 +301,7 @@ async function stopCounting({ env, fetch, say }) {
  *   - the browser time: Cloudflare rewrites a shorter "keep this" time in a cached file's header
  *     up to this many seconds (0 means it leaves the site's own headers alone);
  *   - cache rules and the older page rules, which can hold a file at Cloudflare itself.
- * Source: Cloudflare's "Set Browser Cache TTL" and "Serving Pages" pages, read 2026-12-23.
+ * Source: Cloudflare's "Set Browser Cache TTL" and "Serving Pages" pages, read 2026-12-22.
  */
 async function lookAtCache({ env, fetch, say }) {
   const zones = await askZone(fetch, env, `/zones?name=${DOMAIN}&account.id=${env.CLOUDFLARE_ACCOUNT_ID}`);

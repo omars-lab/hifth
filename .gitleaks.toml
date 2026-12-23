@@ -64,7 +64,7 @@ regexes = [
   '''(?i)^git@''',
   '''(?i)^(?:no-?reply|[0-9]+\+[a-z0-9-]+)@|@users\.noreply\.github\.com$''',
   '''(?i)\.pooler\.supabase\.com$''',
-  # Made-up strings already in tests and pages when the rule was added (2026-12-23):
+  # Made-up strings already in tests and pages when the rule was added (2026-12-22):
   # two test rows, a "name@" placeholder on two design pages, the default line in
   # Supabase's own settings file, and Apple's relay domain in a quoted example.
   '''(?i)^(?:a@b\.co|name(?:\+anything)?@gmail\.com|name@place\.tld|admin@email\.com|[a-z]+@signs\.org)$''',

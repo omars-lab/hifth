@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-22. Running the command again writes over it.*
 
-259 open tasks: 18 now, 174 next, 67 later. 101 name a use case, 14 name only a part of the product, 144 are tied to nothing yet.
+259 open tasks: 18 now, 174 next, 67 later. 102 name a use case, 13 name only a part of the product, 144 are tied to nothing yet.
 
-158 of 259 open tasks name nobody they are for.
+157 of 259 open tasks name nobody they are for.
 
 ## Now
 
@@ -66,17 +66,17 @@ Leave my email once, hear when the Mac app is out, and be able to take it off th
 
 - **notify-mail-lands-in-junk**: The first confirm email (2026-12-06, from list@news.hifth.app through Resend) was delivered but landed in the owner's spam folder.
 
+### find-hifth-and-open-it
+
+Type one short address, see what Hifth is for, and open it in my browser.
+
+- **site-cache-holds-files-after-upload**: Seen 2026-12-22, in the minutes after that day's upload (18:43 UTC): hifth.app's plain address served 2 of the 20 front-page pictures as released and 18 old…
+
 ### send-someone-what-i-am-looking-at
 
 Send this exact view to someone else, and have them see what I see.
 
 - **written-notes-have-no-hub-page**: The owner asked on 2026-12-22 why the drafts opened in a code editor and were not on the design site.
-
-### Part of the product: hifth-app-site
-
-Typing hifth.app shows what Hifth is for, opens the app, and lets a reader leave an email to hear when the Mac app ships.
-
-- **site-cache-holds-files-after-upload**: Seen 2026-12-22, in the minutes after that day's upload (18:43 UTC): hifth.app's plain address served 2 of the 20 front-page pictures as released and 18 old…
 
 ### Tied to nothing yet (3)
 
