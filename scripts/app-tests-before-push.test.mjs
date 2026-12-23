@@ -243,3 +243,17 @@ test("a failure in the simulator alone is a failure, and says it was the iPad ru
   // The whole output handed back is the failed run's, for the file the last line names.
   assert.match(r.out, /no simulator named/);
 });
+
+// A push that changes the app's code leaves the public web build in the app's folder
+// (the run above builds it). The install on a plugged-in iPad takes whatever is there,
+// so it says which build that is: a pitch walk must not start on the public one unseen.
+test("the install on a plugged-in iPad says which web build it is putting on it", () => {
+  const native = readFileSync(new URL("../native/Makefile.native", import.meta.url), "utf8");
+  const start = native.indexOf("\napp-device-install:");
+  assert.ok(start > 0, "native/Makefile.native has an app-device-install target");
+  const body = native.slice(start, native.indexOf("\n\n", start + 1));
+  const says = body.indexOf(".hifth-web-flavour");
+  assert.ok(says > 0, "it reads which web build is in the app's folder");
+  assert.ok(says < body.indexOf("devicectl device install"), "and says so before the install, not after");
+  assert.match(body, /make app-web FLAVOUR=pitch/, "it names the command that puts the pitch build there");
+});

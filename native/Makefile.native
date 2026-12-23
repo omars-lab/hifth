@@ -527,6 +527,9 @@ app-profile-allows: ## Say whether each signing profile Xcode downloaded allows 
 app-device-install: app-generate ## Build for a plugged-in iPad, install and launch at ROUTE (DEVICE=<name from `xcrun devicectl list devices`>)
 	@test -n "$(DEVICE)" || { echo ""; echo "  DEVICE= is empty. Pick a name from:"; xcrun devicectl list devices; echo ""; exit 1; }
 	@test -n "$(TEAM)" || { echo "  no Apple Development identity in the keychain (TEAM= to override)"; exit 1; }
+	@# Either build may go on the owner's iPad, so say which one is here. A push that changes
+	@# the app's code leaves the public one (scripts/app-tests-before-push.mjs).
+	@echo "  the web build going on the iPad: $$(cat $(WEB_BUNDLE)/.hifth-web-flavour 2>/dev/null || echo none). For the pitch walk it must say pitch: make app-web FLAVOUR=pitch"
 	@sh native/scripts/xcode-account.sh
 	set -o pipefail; $(XCB) -scheme Hifth-iOS -destination 'generic/platform=iOS' -allowProvisioningUpdates \
 	  DEVELOPMENT_TEAM=$(TEAM) build | $(XCPRETTY)
