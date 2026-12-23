@@ -9319,7 +9319,7 @@
       "feature": "native-shell",
       "launch": true,
       "next": "Build the app's tests for the iPad simulator too, or move what can be moved out of the iPad-only part into code the Mac build also has. Then add one saved picture of the Mac app, taken without the Mac keyboard test (it types on the real keyboard).",
-      "note": "Split on 2026-12-22 from swift-tests-not-in-push-checks, when the push check was added. The app's own tests build for the Mac only, so code that exists only on the iPad and iPhone is in none of them: the part that hears the Pencil, the share window, the save window, the silent-switch setting. And there is no saved comparison picture of the Mac app (there are four: three of the iPad, one of the iPhone). Serves the App Store launch: part of the store apps' code is held by no test."
+      "note": "Split on 2026-12-22 from swift-tests-not-in-push-checks, when the push check was added. The app's own tests build for the Mac only, so code that exists only on the iPad and iPhone is in none of them: the part that hears the Pencil, the share window, the save window, the silent-switch setting, and since 2026-12-23 the part that measures the room iPadOS's window buttons take (make app-shared-screen checks it in the simulator, only when someone runs it). And there is no saved comparison picture of the Mac app (there are four: three of the iPad, one of the iPhone). Serves the App Store launch: part of the store apps' code is held by no test."
     },
     {
       "id": "pen-layout-setting-on-iphone",
@@ -9356,13 +9356,29 @@
         "file": "docs/design/the-apps.md",
         "item": "⑥"
       },
+      "status": "fixed",
+      "severity": "defect",
+      "owner": "agent",
+      "useCase": "revise-with-no-network",
+      "feature": "native-shell",
+      "note": "Found 2026-12-22 as a question: nobody had put the iPad app in half the screen or a narrow strip. Tried 2026-12-23 in the iPad Pro 13-inch simulator on iPadOS 26.5, in a build made as the store build is. One fault: in any window that does not fill the screen, iPadOS's three window buttons sat on the top bar's left end (the app's name in English; the mus'haf button and the edge of Go to in Arabic). Fixed the same day: the app measures the room the buttons take and tells the page, and the bar starts past it; in a window up to 460 points wide the mus'haf button steps aside (the info panel has the way to it). An iPadOS 26 window can be any width, so a browser test tries every width from 375 to 640 points, with the buttons on either side; the first tests tried two widths and missed a bar that grew a line just past each cut-off. Seen after in the smallest window, half the screen and Slide Over, in Arabic and English upright and in Arabic on its side; with the window filling the screen (unchanged); in the app's own Full screen; started cold in a kept small window; with the app told the iPad is in Arabic; and the iPhone app is told of no buttons. Also held by apps/web/e2e/chrome-fit.spec.ts and by the simulator look, make app-shared-screen, which failed with the fix switched off. The page's lower lines start under the bottom bars in the smallest window; the reader drags the page up (seen in a touch test browser, held by a test). Fixed in the code; no reader has a build. What was not looked at is ipad-window-other-versions-not-looked-at.",
+      "launch": true,
+      "closedBy": "native/HifthTests/WindowButtonsTests.swift"
+    },
+    {
+      "id": "ipad-window-other-versions-not-looked-at",
+      "source": {
+        "file": "docs/design/the-apps.md",
+        "item": "⑩"
+      },
       "status": "open",
       "severity": "question",
       "owner": "agent",
       "useCase": "revise-with-no-network",
       "feature": "native-shell",
-      "note": "Found 2026-12-22. The iPad app does not ask for the whole screen, so iPadOS may show it beside another app in half the screen, or in a narrow strip over one. No test and no by-hand check tries either (searched the app's click-through tests and the by-hand list). To close it: try both in the iPad simulator, add what is found to the walk's checklist, and fix or record each fault. Serves the App Store launch: a store reader on an iPad can do this on the first day.",
-      "launch": true
+      "launch": true,
+      "next": "Make an iPad simulator on iPadOS 18.5 (the runtime is installed), start the app plainly first (an earlier build would not start there), then put it in Split View and Slide Over, and add what is found to the walk's checklist. A real iPad joins the owner's sitting with the iPad. iPadOS 27 waits for a simulator.",
+      "note": "Split on 2026-12-23 from ipad-split-view-never-tried, when its look on iPadOS 26.5 closed. Not looked at: iPadOS 17 and 18, where two apps share the screen in Split View and Slide Over with no window buttons (the top bar's fit from 320 points wide is held by the browser tests, but the app itself has not been put there); iPadOS 27 (no simulator installed); a real iPad; an iPad whose own language is Arabic, where the buttons may be on the right (the app tells the page which side and a browser test holds the right side, but every look had the simulator in English); and settings as a page of their own in a window, which only a reader who switched on the row of page icons has. Serves the App Store launch: the store app runs from iPadOS 17."
     },
     {
       "id": "team-number-in-tracked-files",

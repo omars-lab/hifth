@@ -2,7 +2,7 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-23. Running the command again writes over it.*
 
-257 open tasks: 18 now, 172 next, 67 later. 101 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
+257 open tasks: 19 now, 171 next, 67 later. 101 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
 
 156 of 257 open tasks name nobody they are for.
 
@@ -20,6 +20,7 @@ Open it in a masjid basement, on a plane, a week after I last used it, and have 
 
 - **check-offline-survival**
 - **ipad-only-app-code-untested**: Split on 2026-12-22 from swift-tests-not-in-push-checks, when the push check was added.
+- **ipad-window-other-versions-not-looked-at**: Split on 2026-12-23 from ipad-split-view-never-tried, when its look on iPadOS 26.5 closed.
 
 ### read-the-commentary-beside-my-verse
 
@@ -303,7 +304,6 @@ Regenerate the mutashabihat shards and know the output is the same as anyone els
 Open it in a masjid basement, on a plane, a week after I last used it, and have it just work.
 
 - **design-page-apps**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
-- **ipad-split-view-never-tried**: Found 2026-12-22.
 - **team-number-in-tracked-files**: Found 2026-12-22.
 - **older-app-records-are-stale**: Found 2026-12-22 by reading the older records about the apps against the code.
 

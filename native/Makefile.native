@@ -12,6 +12,7 @@
 #   make app-callback-check an x-callback request through macOS, answer received by a second process
 #   make app-test           route/bundle unit tests + the XCUITest smoke
 #   make app-walk ROUTES='/hafs-kfqc/2:255?open=commentary …' [SIDEWAYS=1] [LOCALE=ar|en]   a picture per route, to look at
+#   make app-shared-screen LOOK='shrink menu label:Left' [SIDEWAYS=1] [LOCALE=ar|en]     the iPad app in a window that shares the screen, a picture per step
 #   make app-golden         the real app's screenshots against native/shots/baseline/
 #   make app-device-install build for a plugged-in iPad, install and launch (DEVICE=…)
 #   make app-release-ipad DEVICE=…   the iPad checks, install, open it watched; fails on a new crash report
@@ -120,6 +121,14 @@ TURNS        ?=
 STEPS        ?=
 # app-test: some XCUITests instead of the whole run, space-separated, e.g. ONLY=SmokeTests/testOpensAtAVerse
 ONLY         ?=
+# app-shared-screen: the steps of the look, space-separated. The list of steps
+# is beside the test that runs them (testLookAtASharedScreen in WalkTests.swift).
+# PAD_LOCALE is the language the app is told the iPad is in; LEAVE=1 keeps the
+# window as the last step left it, for a probe to follow.
+LOOK         ?=
+PAD_LOCALE   ?=
+LEAVE        ?=
+SHARED_OUT   ?= $(SHOTS)/shared-screen
 # app-walk: the routes to open, space-separated, and whether to hold it sideways.
 ROUTES       ?= $(ROUTE)
 SIDEWAYS     ?=
@@ -154,7 +163,7 @@ DEVICE       ?=
 SHOT_NAME     = $(TARGET)-$(subst /,_,$(subst ?,_,$(subst =,-,$(subst :,-,$(patsubst /%,%,$(ROUTE))))))$(if $(filter-out light,$(APPEARANCE)),-$(APPEARANCE),)$(if $(LOCALE),-$(LOCALE)).png
 
 .PHONY: app-icon app-generate app-web app-build-mac app-build-ipad app-run-mac app-run-mac-stdout app-callback-check \
-        app-run-ipad app-shot app-probe app-open app-test app-walk app-test-mac-ui app-unit-test app-logs app-clean \
+        app-run-ipad app-shot app-probe app-open app-test app-walk app-shared-screen need-look app-test-mac-ui app-unit-test app-logs app-clean \
         app-golden app-golden-update app-device-install app-device-open app-release-ipad app-crash-logs app-devices app-device-register app-archive app-export app-testflight \
         walk-pull walk-gallery walk-list walk-current
 
@@ -407,6 +416,25 @@ app-walk: app-generate ## Open each of ROUTES in the iPad app (SIDEWAYS=1 to tur
 	  -only-testing:HifthUITests-iOS/WalkTests test | $(XCPRETTY)
 	xcrun xcresulttool export attachments --path $(SHOTS)/ipad-walk.xcresult --output-path $(WALK_OUT) > /dev/null
 	@node $(NATIVE)/scripts/name-attachments.mjs $(WALK_OUT)
+
+need-look:
+	@test -n '$(LOOK)' || { echo "  ✗ give the steps, for example LOOK='shrink menu label:Left menu label:Enter_Slide_Over' (every step is listed in native/HifthUITests/WalkTests.swift)"; exit 2; }
+
+app-shared-screen: need-look app-generate ## Put the iPad app in a window that shares the screen (iPadOS 26: LOOK='shrink menu label:Left'), one picture per step into native/shots/shared-screen [LOCALE=ar|en SIDEWAYS=1]
+	@mkdir -p $(SHARED_OUT) && rm -f $(SHARED_OUT)/*.png $(SHARED_OUT)/*.txt
+	@rm -rf $(SHOTS)/ipad-shared-screen.xcresult
+	@# The simulator sometimes stops turning (it says sideways and stays
+	@# upright); a restart cures it, so a sideways look starts from one.
+	$(if $(SIDEWAYS),-xcrun simctl shutdown $(IPAD_UDID))
+	$(if $(SIDEWAYS),xcrun simctl boot $(IPAD_UDID))
+	$(if $(SIDEWAYS),xcrun simctl bootstatus $(IPAD_UDID) -b > /dev/null)
+	set -o pipefail; TEST_RUNNER_SHARED_SCREEN_OUT='$(abspath $(SHARED_OUT))' TEST_RUNNER_SHARED_SCREEN_STEPS='$(LOOK)' \
+	  TEST_RUNNER_SHARED_SCREEN_ROUTE='$(ROUTE)' TEST_RUNNER_SHARED_SCREEN_LANG='$(LOCALE)' TEST_RUNNER_SHARED_SCREEN_IPAD_LANG='$(PAD_LOCALE)' \
+	  TEST_RUNNER_SHARED_SCREEN_SIDEWAYS='$(SIDEWAYS)' TEST_RUNNER_SHARED_SCREEN_LEAVE='$(LEAVE)' \
+	  $(XCB) -scheme Hifth-iOS -destination 'platform=iOS Simulator,id=$(IPAD_UDID)' \
+	  CODE_SIGNING_ALLOWED=NO -resultBundlePath $(SHOTS)/ipad-shared-screen.xcresult \
+	  -only-testing:HifthUITests-iOS/WalkTests/testLookAtASharedScreen test | $(XCPRETTY)
+	@echo "  pictures, the home screen's controls and the window's place, one set per step: $(SHARED_OUT)"
 
 app-test-mac-ui: app-generate ## The XCUITest smoke on the Mac (needs Accessibility permission for your terminal — see docs/design/native-shell.md)
 	@rm -rf $(SHOTS)/mac-smoke.xcresult

@@ -379,6 +379,10 @@ tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 <td>none: every such build deletes them as it is made. Looked on 2026-12-23: the website build and the app&#39;s copy hold no such folder, and the offline list names no root file</td>
 </tr>
 <tr>
+<td>The table that lines the corpus&#39;s words up with the print&#39;s</td>
+<td>none: it is made from the corpus, kept in the repo for the builders, and put in no build. Only the root builder, the builder of the table itself, probes, tests and the letter cutter&#39;s comparison mode (off unless asked for) open it. Read from the code on 2026-12-23</td>
+</tr>
+<tr>
 <td>Every other data folder</td>
 <td>none: each rebuilds byte for byte with the corpus&#39;s file locked (the inventory of 2026-12-21). The quick rebuild ran in the push check of 2026-12-23. The slow one (word boxes, mark places, letter lines) was not rerun; those folders have not changed since 2026-12-10</td>
 </tr>

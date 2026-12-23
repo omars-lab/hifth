@@ -48,6 +48,155 @@ final class WalkTests: XCTestCase {
         }
     }
 
+    /// Not a check: the camera for looking at the app when iPadOS shows it in
+    /// part of the screen (beside another app, in Slide Over, or as a small
+    /// window). It keeps a picture of the whole screen, the home screen's list
+    /// of controls and the web view's place at each step, in the folder `make`
+    /// names. iPadOS keeps a window's size across launches, so the look fills
+    /// the screen before its first step and again when it ends. Skipped unless
+    /// the folder is named, so `make app-test` never runs it.
+    func testLookAtASharedScreen() throws {
+        let env = ProcessInfo.processInfo.environment
+        let out = env["SHARED_SCREEN_OUT"] ?? ""
+        try XCTSkipIf(out.isEmpty, "no SHARED_SCREEN_OUT: run it with make app-shared-screen LOOK=…")
+        let steps = (env["SHARED_SCREEN_STEPS"] ?? "").split(separator: " ").map(String.init)
+        // The app's own language for this launch (`ar` or `en`), and the
+        // language the app is told the iPad is in; either may be empty.
+        let appLanguage = env["SHARED_SCREEN_LANG"] ?? ""
+        let padLanguage = env["SHARED_SCREEN_IPAD_LANG"] ?? ""
+        if env["SHARED_SCREEN_SIDEWAYS"] == "1" { XCUIDevice.shared.orientation = .landscapeLeft }
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = XCUIApplication()
+        app.launchArguments = ["--route=\(env["SHARED_SCREEN_ROUTE"].flatMap { $0.isEmpty ? nil : $0 } ?? "/hafs-kfqc/p7")"]
+            + (padLanguage.isEmpty ? [] : ["-AppleLanguages", "(\(padLanguage))"])
+            + (appLanguage.isEmpty ? [] : ["--lang=\(appLanguage)"])
+        app.launch()
+        let label = app.staticTexts["hifth.route"]
+        expectation(for: NSPredicate(format: "label BEGINSWITH '#/'"), evaluatedWith: label)
+        waitForExpectations(timeout: 20)
+        sleep(2)
+        let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        // iPadOS's own window buttons. They are a button until touched and a
+        // group after, under one name, and a window that fills the screen has none.
+        let buttons = home.descendants(matching: .any)["window-controls:\(env["SHARED_SCREEN_APP"] ?? "com.bytesofpurpose.hifth")"].firstMatch
+        func fill() {
+            guard buttons.waitForExistence(timeout: 3) else { return }
+            buttons.press(forDuration: 1.2)
+            let fill = home.buttons["Fill"]
+            if fill.waitForExistence(timeout: 3) { fill.tap() }
+            sleep(2)
+        }
+        func keep(_ name: String) throws {
+            try XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "\(out)/\(name).png"))
+            try home.debugDescription.write(toFile: "\(out)/\(name)-home.txt", atomically: true, encoding: .utf8)
+            try app.debugDescription.write(toFile: "\(out)/\(name)-app.txt", atomically: true, encoding: .utf8)
+            let page = app.webViews.firstMatch
+            let frame = page.frame
+            // iPadOS's window buttons must not sit on anything of the page a
+            // finger could press (2026-12-23: they covered the app's name,
+            // and in Arabic the mus'haf button). Checked while they are the
+            // small closed pill; once held they are a wider group that opens
+            // over the app on purpose, and that is not a fault. The page's
+            // parts are read in one snapshot: its top bar is the part named
+            // `banner`, and its buttons arrive as plain parts, not as buttons.
+            var theirs = "none: the window fills the screen"
+            var bar = "not looked for"
+            var under: [String] = []
+            if buttons.exists {
+                let pill = buttons.frame
+                theirs = "\(Int(pill.minX)),\(Int(pill.minY)) \(Int(pill.width))x\(Int(pill.height))"
+                if pill.width <= 70 {
+                    var parts: [XCUIElementSnapshot] = []
+                    func gather(_ part: XCUIElementSnapshot) {
+                        parts.append(part)
+                        part.children.forEach(gather)
+                    }
+                    let whole = try page.snapshot()
+                    gather(whole)
+                    // A snapshot gives places from the window's corner and the
+                    // home screen gives the pill's from the screen's (seen
+                    // 2026-12-23: two buttons at the window's foot were
+                    // reported under the pill). Move the pill into the
+                    // snapshot's own measure before comparing.
+                    let pill = pill.offsetBy(dx: whole.frame.minX - frame.minX, dy: whole.frame.minY - frame.minY)
+                    // Something to press: it has a name and is no bigger than a wide button.
+                    let pressable = parts.filter { !$0.label.isEmpty && $0.frame.width > 0 && $0.frame.width <= 220 && $0.frame.height <= 120 }
+                    // A look that finds nothing to press has not looked: fail it.
+                    XCTAssertFalse(pressable.isEmpty, "\(name): found none of the page's buttons, so the check has nothing to compare")
+                    if let banner = parts.first(where: { $0.label == "banner" }) {
+                        bar = "\(banner.children.count) parts"
+                        XCTAssertFalse(banner.children.isEmpty, "\(name): the top bar is there and holds nothing the test can see")
+                    } else {
+                        bar = "not shown (the app's own full screen hides it)"
+                    }
+                    under = pressable.filter { $0.frame.intersects(pill) }.map(\.label)
+                } else {
+                    theirs += " (open: not checked)"
+                }
+            }
+            try """
+            web view: \(Int(frame.minX)),\(Int(frame.minY)) \(Int(frame.width))x\(Int(frame.height))
+            window buttons: \(theirs)
+            the top bar: \(bar)
+            the app's buttons under them: \(under.isEmpty ? "none" : under.joined(separator: " | "))
+
+            """.write(toFile: "\(out)/\(name)-frame.txt", atomically: true, encoding: .utf8)
+            XCTAssertTrue(under.isEmpty, "\(name): iPadOS's window buttons sit on \(under.count) of the app's buttons (\(under.joined(separator: " | ")))")
+        }
+        fill()
+        // A look that ends in a window leaves every later picture of the iPad
+        // in that window; SHARED_SCREEN_LEAVE=1 keeps it, for a probe to follow.
+        defer { if env["SHARED_SCREEN_LEAVE"] != "1" { fill() } }
+        try keep("0-start")
+        // Each step is `shrink` (drag the window's resize corner to the middle
+        // of the screen, found by its name: with the iPad on its side a drag
+        // given as parts of the screen missed it and tucked the app away,
+        // 2026-12-23), `drag:x1,y1,x2,y2`, `tap:x,y`, `hold:x,y` (parts of the
+        // whole screen, 0 to 1), `menu` (hold iPadOS's window buttons), `label:Name`
+        // (tap the control with that name, `_` for a space), `settings`, `app`, or
+        // `wait`. One picture after each. A step that cannot be done fails the look.
+        for (index, step) in steps.enumerated() {
+            let parts = step.split(separator: ":", maxSplits: 1).map(String.init)
+            let numbers = (parts.count > 1 ? parts[1] : "").split(separator: ",").compactMap { Double($0) }
+            func at(_ x: Double, _ y: Double) -> XCUICoordinate {
+                home.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y))
+            }
+            switch parts[0] {
+            case "shrink":
+                let corner = home.descendants(matching: .any)["resize-grabber"].firstMatch
+                XCTAssertTrue(corner.waitForExistence(timeout: 5), "step \(index + 1): the window has no resize corner")
+                corner.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                    .press(forDuration: 0.4, thenDragTo: at(0.5, 0.6))
+            case "drag" where numbers.count == 4:
+                at(numbers[0], numbers[1]).press(forDuration: 0.4, thenDragTo: at(numbers[2], numbers[3]))
+            case "tap" where numbers.count == 2:
+                at(numbers[0], numbers[1]).tap()
+            case "hold" where numbers.count == 2:
+                at(numbers[0], numbers[1]).press(forDuration: 1.2)
+            case "menu":
+                XCTAssertTrue(buttons.waitForExistence(timeout: 5), "step \(index + 1): no window buttons to hold; the window fills the screen")
+                buttons.press(forDuration: 1.2)
+            case "settings":
+                settings.activate()
+            case "app":
+                app.activate()
+            case "label" where parts.count > 1:
+                let wanted = parts[1].replacingOccurrences(of: "_", with: " ")
+                let found = [home, settings, app].lazy
+                    .map { $0.descendants(matching: .any)[wanted].firstMatch }
+                    .first { $0.waitForExistence(timeout: 2) }
+                try XCTUnwrap(found, "step \(index + 1): nothing on the screen is named \(wanted)").tap()
+            case "wait":
+                break
+            default:
+                XCTFail("step \(index + 1): \(step) is not a step this look knows")
+            }
+            sleep(2)
+            try keep("\(index + 1)-\(parts[0])")
+        }
+    }
+
     /// The probe on the open book (make app-probe SIDEWAYS=1). The app may not
     /// turn itself on an iPad that can share its screen, so this test turns
     /// the simulator, starts the app with the probe's question, and waits for

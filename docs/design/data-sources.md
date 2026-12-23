@@ -246,6 +246,7 @@ It was not true. The list of sources in settings already left out the tajweed co
 | What a build without the panel carries from the corpus | How it is known |
 |---|---|
 | The root files | none: every such build deletes them as it is made. Looked on 2026-12-23: the website build and the app's copy hold no such folder, and the offline list names no root file |
+| The table that lines the corpus's words up with the print's | none: it is made from the corpus, kept in the repo for the builders, and put in no build. Only the root builder, the builder of the table itself, probes, tests and the letter cutter's comparison mode (off unless asked for) open it. Read from the code on 2026-12-23 |
 | Every other data folder | none: each rebuilds byte for byte with the corpus's file locked (the inventory of 2026-12-21). The quick rebuild ran in the push check of 2026-12-23. The slow one (word boxes, mark places, letter lines) was not rerun; those folders have not changed since 2026-12-10 |
 
 | Looked at on 2026-12-23 | Sources named in settings |
