@@ -4,6 +4,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { pageNumber } from "./page-number";
 import { NEW_LAYOUT_KEY } from "../src/new-layout";
 import { SETTINGS_AT_KEY } from "../src/settings-at";
+import { APP_PAGES_KEY } from "../src/app-pages";
 
 /*
  * The chrome fits the phone — at every width a phone actually has.
@@ -303,6 +304,71 @@ test.describe("Hifth · the top bar and iPadOS's window buttons", () => {
     await expect.poll(foot, { timeout: 5_000 }).toBeLessThanOrEqual(2);
     expect(page.url()).toContain("#/hafs-kfqc/p7");
   });
+
+  // Settings as a page of their own (the row of page icons, off unless
+  // chosen) cover the top bar, so the bar's room for the buttons did not help
+  // them: in the iPad simulator on 2026-12-23 the buttons sat on the page's
+  // heading, in the smallest window. Every width again, both sides.
+  for (const lang of ["ar", "en"] as const) {
+    for (const side of ["left", "right"] as const) {
+      test(`settings as a page keep their heading clear of the buttons at any width, in ${lang}, buttons on the ${side}`, async ({
+        page,
+      }) => {
+        await page.addInitScript((key) => localStorage.setItem(key, "row"), APP_PAGES_KEY);
+        await page.setViewportSize({ width: 375, height: 800 });
+        await page.goto(`/?lang=${lang}#/hafs-kfqc/p604`);
+        await expect(page.locator("main svg[aria-labelledby='page-label-604']")).toBeVisible({
+          timeout: 20_000,
+        });
+        await page.locator("nav [data-app-page='settings']").click();
+        const heading = page.locator("[data-as='page'] > header");
+        await expect(heading.locator("h2")).toBeVisible();
+        // What a reader sees in the heading's row: the mark and the words, not the row's empty end.
+        const edges = () =>
+          heading.evaluate((row) => {
+            const boxes = [...row.children].flatMap((child) => {
+              const range = document.createRange();
+              range.selectNodeContents(child);
+              return [...range.getClientRects()].filter((box) => box.width > 0 && box.height > 0);
+            });
+            const column = row.parentElement!.querySelector("section, [role='region']")?.getBoundingClientRect();
+            return {
+              found: boxes.length,
+              left: Math.round(Math.min(...boxes.map((box) => box.left))),
+              right: Math.round(Math.max(...boxes.map((box) => box.right))),
+              top: Math.round(Math.min(...boxes.map((box) => box.top))),
+              below: column ? Math.round(column.top) : -1,
+              sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            };
+          });
+        // Before the app speaks, the heading starts inside the buttons' corner (66 wide, 53 tall).
+        const bare = await edges();
+        expect(bare.found, "the heading's parts").toBeGreaterThan(0);
+        expect(bare.top, "the heading is level with the buttons").toBeLessThan(53);
+        // The heading starts on the left in English and on the right in Arabic.
+        // When the buttons are on its side it starts under them; on the other
+        // side only the row's empty end is there, and that case is a guard.
+        const headingOnTheButtonsSide = (lang === "en") === (side === "left");
+        if (headingOnTheButtonsSide) {
+          expect(side === "left" ? bare.left : 375 - bare.right, "the heading already keeps clear").toBeLessThan(66);
+        }
+
+        await tellThePage(page, side === "left" ? 66 : 0, side === "right" ? 66 : 0);
+        const wrong: string[] = [];
+        for (let width = 375; width <= 760; width += width < 640 ? 1 : 5) {
+          await page.setViewportSize({ width, height: 800 });
+          await page.waitForFunction((w) => document.documentElement.clientWidth === w, width);
+          const at = await edges();
+          const clear = side === "left" ? at.left >= 66 : at.right <= width - 66;
+          if (at.found === 0) wrong.push(`${width}: no heading found`);
+          if (!clear) wrong.push(`${width}: the heading is under the buttons`);
+          if (at.below !== -1 && at.below < 53) wrong.push(`${width}: the first setting starts at ${at.below}, level with the buttons`);
+          if (at.sideways > 0) wrong.push(`${width}: the page scrolls sideways`);
+        }
+        expect(wrong, "widths where the windowed settings page is wrong").toEqual([]);
+      });
+    }
+  }
 
   test("with no window buttons the bar is where it always was", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 844 });
