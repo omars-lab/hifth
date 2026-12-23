@@ -2260,6 +2260,14 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
     await expectSlantedRuns(page, [["106:3", 2], ["107:6", 3], ["104:8", 3]]);
   });
 
+  test("a note that runs on to a picture which also repeats a page takes the new part's slant", async ({ page }) => {
+    // Part of this note stands on a picture filed under the surah before, and
+    // that picture also shows a page already read, so the build left it out
+    // whole: 2 slanted runs until 2026-12-23, 7 once the picture gives its new
+    // words (picture-slant.mjs, wordsToRead). Nobody has read it by hand.
+    await expectSlantedRuns(page, [["87:1", 7]]);
+  });
+
   test("a note the book prints upright, one tap from a demo note, stays upright", async ({ page }) => {
     // 2:34's note, linked from the note 15:30 shares with 15:31, is a list of
     // references in plain type on its printed page; nothing in it may slant.
