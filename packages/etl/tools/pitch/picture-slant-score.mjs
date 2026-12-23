@@ -13,7 +13,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SLANT_END, SLANT_START, slantMarkedTerms } from "./italics.mjs";
-import { foundShare, slantFromPictures, wordsToRead } from "./picture-slant.mjs";
+import { placedShare, slantFromPictures, wordsToRead } from "./picture-slant.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, "../../../..");
@@ -111,24 +111,31 @@ for (const name of Object.keys(tally)) {
   console.log(`${name}: edges that differ ${JSON.stringify(Object.entries(edges[name]).sort((x, y) => y[1] - x[1]))}`);
 }
 
-// Every note, read by hand or not: how much of it stands in the pictures the build reads for its
-// surah. Where much does not, a note is printed on a picture nobody read for it (surahs 103 to
-// 111 until 2026-12-23), and whole passages stay upright with no other sign.
+// Every note, read by hand or not: how many of its words the build can set in one place among the
+// pictures it reads for the surah. Only such a word can take its slant from the print. Where many
+// cannot, a note is printed on a picture nobody read for it (surahs 103 to 111 until 2026-12-23) or
+// its passages stand in two pictures, and whole passages stay upright with no other sign.
 const leanWords = (png) => {
   const path = join(book, ".work/slant", png.replace(/\.png$/, ".json"));
   return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
 };
-const share = { words: 0, found: 0 };
+const LEAST = Number(process.env.LEAST_PLACED ?? 95);
+const share = { words: 0, placed: 0 };
 const thin = [];
+const per = [];
 for (let surah = 1; surah <= 114; surah++) {
   const shard = join(built, `${surah}.json`);
   const src = join(book, "tafseer-bundle", `${String(surah).padStart(3, "0")}.json`);
   if (!existsSync(shard) || !existsSync(src)) continue;
   const all = new Set(Object.values(JSON.parse(readFileSync(shard, "utf8")).verses).flatMap((v) => v.commentary ?? []));
-  const one = foundShare([...all], wordsToRead(surah, JSON.parse(readFileSync(src, "utf8")), readPictures, leanWords).words);
+  const one = placedShare([...all], wordsToRead(surah, JSON.parse(readFileSync(src, "utf8")), readPictures, leanWords).words);
   share.words += one.words;
-  share.found += one.found;
-  if (one.found < 0.95 * one.words) thin.push(`${surah} (${Math.floor((100 * one.found) / one.words)} in 100)`);
+  share.placed += one.placed;
+  const in100 = Math.floor((100 * one.placed) / one.words);
+  per.push(in100);
+  if (in100 < LEAST) thin.push(`${surah} (${in100} in 100)`);
 }
-console.log(`every note's words found in the pictures read for its surah: ${share.found} of ${share.words}`);
-console.log(`surahs where under 95 in 100 are found: ${thin.length ? thin.join(", ") : "none"}`);
+per.sort((a, b) => a - b);
+console.log(`every note's words the build can place in the pictures read for its surah: ${share.placed} of ${share.words}`);
+console.log(`by surah, in 100: lowest ${per[0]}, middle ${per[per.length >> 1]}, highest ${per.at(-1)}`);
+console.log(`surahs where under ${LEAST} in 100 are placed: ${thin.length ? thin.join(", ") : "none"}`);
