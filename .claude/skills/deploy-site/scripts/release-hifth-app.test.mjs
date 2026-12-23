@@ -22,6 +22,12 @@ import { APP_LINKS_FILE, appSiteAssociation } from "./app-links.mjs";
 
 const MADE_UP_TEAM = "Q9Z8Y7X6W5";
 
+/**
+ * A made-up header file in which every picture, style, script and font is asked for each time.
+ * The release refuses such a file with no cache line of its own (shipped.mjs).
+ */
+const ASK_EACH_TIME = "/shots/*\n  Cache-Control: no-cache\n\n/styles.css\n  Cache-Control: no-cache\n\n/notify.js\n  Cache-Control: no-cache\n\n/fonts/*\n  Cache-Control: no-cache\n\n/read/*\n  Cache-Control: no-cache\n\n";
+
 function tree(root, files) {
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
@@ -50,7 +56,7 @@ function fixture(appExtra = {}) {
     "shots/notes.md": "draft",
     "fonts/aref-ruqaa-wordmark.woff2": "woff2",
     "fonts/aref-ruqaa-OFL.txt": "licence",
-    "_headers": "/read/sw.js\n  Cache-Control: no-cache\n",
+    "_headers": ASK_EACH_TIME,
     "_redirects": "/read/*  /read/index.html  200\n",
     "app-status.json": '{"format":1,"lowest":{"ios":"0.1.0","macos":"0.1.0"},"notice":null,"off":[]}',
     "package.json": "{}",
@@ -104,11 +110,11 @@ test("putting it together writes the fingerprint of the app page's own script in
   const { landing, app, out } = fixture({
     "index.html": "<script>window.lang='en'</script><script src=\"./assets/index-abc.js\"></script>",
   });
-  writeFileSync(join(landing, "_headers"), "/read/\n  Cache-Control: no-cache, no-transform\n  Content-Security-Policy: script-src 'self' {app-inline-scripts}; object-src 'none'\n");
+  writeFileSync(join(landing, "_headers"), `${ASK_EACH_TIME}/read/\n  Cache-Control: no-cache, no-transform\n  Content-Security-Policy: script-src 'self' {app-inline-scripts}; object-src 'none'\n`);
   assemble({ landing, app, out });
   const headers = readFileSync(join(out, "_headers"), "utf8");
   const [hash] = inlineScriptHashes("<script>window.lang='en'</script>");
-  assert.equal(headers, `/read/\n  Cache-Control: no-cache, no-transform\n  Content-Security-Policy: script-src 'self' ${hash}; object-src 'none'\n`);
+  assert.equal(headers, `${ASK_EACH_TIME}/read/\n  Cache-Control: no-cache, no-transform\n  Content-Security-Policy: script-src 'self' ${hash}; object-src 'none'\n`);
   assert.deepEqual(auditShipped(readFolder(out).files).problems.filter((p) => /script/.test(p.why)), []);
   // The front page's own copy keeps the gap, so the next build fills it again.
   assert.match(readFileSync(join(landing, "_headers"), "utf8"), /\{app-inline-scripts\}/);
