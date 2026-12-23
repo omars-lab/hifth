@@ -122,3 +122,37 @@ test("run from a commit hook, it leaves the hook's own repository alone", { skip
     rmSync(top, { recursive: true, force: true });
   }
 });
+
+// A real mail address stays out of this public repo: a recipient's, a reader's, the owner's
+// (the owner, 2026-12-22: "make sure sensitive email content is not checked in"). Ours and
+// made-up ones pass. Every address below is put together at run time, so this file holds
+// none for the scan to trip on.
+const at = (who, where) => [who, where].join("@");
+
+test("the scan refuses a staged file that holds a real-looking mail address", () => {
+  const r = scanStaged("recipients.md", `Send it to ${at("dana.rivers", "mailbox-co.net")} by Friday.\n`);
+  assert.equal(r.status, 1, `the scan let a mail address through:\n${r.stdout}${r.stderr}`);
+  // The same sentence with one of our own addresses passes, so it is the address that is refused.
+  const ours = scanStaged("recipients.md", `Send it to ${at("hello", "hifth.app")} by Friday.\n`);
+  assert.equal(ours.status, 0, `the scan refused our own address:\n${ours.stdout}${ours.stderr}`);
+});
+
+test("the scan refuses one inside a JSON job file too", () => {
+  const r = scanStaged("job.json", JSON.stringify({ mails: [{ to: at("k.adams", "uni-example-dept.ac.uk") }] }));
+  assert.equal(r.status, 1, `the scan let a mail address through:\n${r.stdout}${r.stderr}`);
+});
+
+for (const [what, text] of [
+  ["our own addresses", `Write to ${at("hello", "hifth.app")} or ${at("list", "news.hifth.app")}.`],
+  ["a made-up address on a domain kept for examples", `${at("reader", "example.com")} ${at("a", "db.example.test")} ${at("x", "privaterelay.example")} ${at("Mixed", "Example.ORG")}`],
+  ["a picture's file name", `<img src="shots/${at("hero", "2x.png")}">`],
+  ["a git address", `git clone ${at("git", "github.com")}:someone/repo.git`],
+  ["a tool's no-reply address", `Co-Authored-By: A Tool <${at("noreply", "tool-maker.com")}>`],
+  ["a database host", `postgres://${at("user", "aws-0-us-east-1.pooler.supabase.com")}:6543/postgres`],
+  ["a package and its version", `${at("vite", "7.1.1")} ${at("@types/node", "22.0.0")}`],
+]) {
+  test(`the scan lets ${what} through`, () => {
+    const r = scanStaged("notes.md", `${text}\n`);
+    assert.equal(r.status, 0, `the scan refused ${what}:\n${r.stdout}${r.stderr}`);
+  });
+}

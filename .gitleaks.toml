@@ -37,6 +37,43 @@ regex = '''(?:--project-ref[ =]|project-ref:\s*|project_ref\s*=\s*["']?)([a-z]{2
 secretGroup = 1
 keywords = ["project-ref", "project_ref"]
 
+# A real mail address stays out of this public repo: a person we write to, a reader, the
+# owner. (The owner, 2026-12-22: "make sure sensitive email content is not checked in",
+# when the list of emails to send got an outbox on the laptop.) What this is for: the slip
+# of pasting a recipient's address into a draft, a job file or a note. It is not a net for
+# an address written to get past it. An address that must be in the repo is added to the
+# list below on purpose, with where it came from.
+[[rules]]
+id = "real-mail-address"
+description = "A mail address that is not ours and not a made-up example"
+regex = '''(?i)\b[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b'''
+keywords = ["@"]
+
+[[rules.allowlists]]
+description = "Ours, made-up ones, and text that only looks like an address"
+regexTarget = "match"
+regexes = [
+  # Ours: the project's own domain and its mail-sending name.
+  '''(?i)@(?:[a-z0-9-]+\.)*hifth\.app$''',
+  # Domains kept for examples and tests (RFC 2606 and RFC 6761).
+  '''(?i)@(?:[a-z0-9-]+\.)*example\.(?:com|org|net)$''',
+  '''(?i)\.(?:example|test|invalid|localhost)$''',
+  # A picture's file name (hero@2x.png), a git address (git@host:repo), a tool's no-reply
+  # address in a commit's credit line, and a shared database host in a connection line.
+  '''(?i)@[0-9]x\.[a-z]+$''',
+  '''(?i)^git@''',
+  '''(?i)^(?:no-?reply|[0-9]+\+[a-z0-9-]+)@|@users\.noreply\.github\.com$''',
+  '''(?i)\.pooler\.supabase\.com$''',
+  # Made-up strings already in tests and pages when the rule was added (2026-12-23):
+  # two test rows, a "name@" placeholder on two design pages, the default line in
+  # Supabase's own settings file, and Apple's relay domain in a quoted example.
+  '''(?i)^(?:a@b\.co|name(?:\+anything)?@gmail\.com|name@place\.tld|admin@email\.com|[a-z]+@signs\.org)$''',
+  '''(?i)@privaterelay\.appleid\.com$''',
+  # Three organisations' own published contact addresses, quoted in research notes
+  # (docs/research, November 2026). None is a person's, and none is someone we write to.
+  '''(?i)^(?:info@qurancomplex\.gov\.sa|dpo@bitsmedia\.com|hello@quranacademy\.io)$''',
+]
+
 [allowlist]
 description = "Mushaf SVG assets are glyph geometry (numeric path data), not secrets."
 paths = [
