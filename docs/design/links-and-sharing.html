@@ -287,7 +287,7 @@ hifth:///hafs-kfqc/2:255
 <td>zoom, the tool in hand, one page or two</td>
 </tr>
 </tbody></table></div>
-<p>A check that runs with the others guards the reader&#39;s three private records (what they opened, where they slipped, what they used). It refuses any file but a short named list from reading them, and no share file is on that list. Its limit: the link is built inside one large file that is on the list, so that check cannot see it. Since 2026-12-23 a browser test covers it instead: it reads every link the app hands out with and without a bookmark, a note, a mistake mark and a revision record on the page, and each must be the same (question ④).</p>
+<p>A check that runs with the others guards the reader&#39;s three private records (what they opened, where they slipped, what they used). It refuses any file but a short named list from reading them, and no share file is on that list. Its limit: the link is built inside one large file that is on the list, so that check cannot see it. Since 2026-12-23 a browser test covers it instead: it reads every link the app hands out with and without a bookmark, a note and a mistake mark on the page, and each must be the same (question ④, which also says what it proves about the record of what was opened).</p>
 <h2>Can a reader send their marks to a teacher?</h2>
 <p>No. Nothing built does it. The app&#39;s code was searched on 2026-12-22 for a teacher&#39;s view and for iCloud sharing: the words appear only in comments. A locked link and a share server were searched for by a helper; not checked again.</p>
 <p>It is a plan. An older note lays out three ways: a file sent by hand, a live link locked with a key only the two people hold, and accounts. Which comes first is an open question there. The owner&#39;s rule already governs it: the reader decides who sees their data, by a button that says what goes and to whom, with a place to see who has it and take it back. The owner said it comes after the Study Quran demo. The front page lists it under &quot;Coming next&quot;. That note is not linked here: its other half is behind the code, since marks following a reader between their own devices were later built another way, by signing in (<a href="accounts-and-marks.html">the accounts page</a>, switched off).</p>
@@ -308,7 +308,7 @@ hifth:///hafs-kfqc/2:255
 </tr>
 <tr>
 <td>Tests in a browser: opening links, the share sheet, the builder</td>
-<td>65, in 7 files (66 in 8 since 2026-12-23: every link read with and without the reader&#39;s record)</td>
+<td>65, in 7 files. One more file with one test since 2026-12-23: every link read with and without the reader&#39;s marks</td>
 <td>yes, in the full check before the last push</td>
 </tr>
 <tr>
@@ -344,11 +344,12 @@ hifth:///hafs-kfqc/2:255
 
 
 <ul>
-<li><strong>Every link, with and without the record.</strong> The app hands out a link in three places: the share sheet (two links), Copy on a verse, and Copy for a held page number. A browser test reads all four texts with nothing kept, then again with a named bookmark, a written note, a mistake mark and a revision record on the same page. Each must be the same, letter for letter. It also copies a link with the Mistake tool in hand, and that link is the same too.</li>
-<li><strong>Seen failing first.</strong> With a change (never committed) that added a count of the page&#39;s notes to the link, all four texts differed.</li>
+<li><strong>Every link, with and without the reader&#39;s marks.</strong> The app&#39;s code builds a link in three places: the share sheet (two links), Copy on a verse, and Copy or Share for a held page number, surah name or juz number. A browser test reads those nine texts and the address bar twice over (eleven in all) with nothing kept, then again with a named bookmark, a written note and a mistake mark on the same page. The marks must be drawn on the page before each read. Each text must be the same, letter for letter. It also copies a link with the Mistake tool in hand, and that link is the same too.</li>
+<li><strong>The record of what was opened is proved less.</strong> Opening a page writes that record, so it is never empty when a link is read. The test checks it holds a day at both reads. That shows a link carries none of it; it does not compare a reader who has a record with one who has none.</li>
+<li><strong>Seen failing first.</strong> With a change (never committed) that added a count of the page&#39;s notes to the link, the test&#39;s first version showed all four of its texts differ, and today&#39;s version fails at its first read after the marks are added.</li>
 <li><strong>The key the app ignores.</strong> The key check now also asks whether the app reads each key from a link. The tajweed key is the one it does not, and the check refused it until its row in the catalogue began &quot;Read and ignored&quot;. The check now ends by naming it.</li>
 <li><strong>Apple&#39;s share window.</strong> Closed for the iPad simulator and the store build on <a href="the-apps.html">the apps page</a>, question ⑫. By-hand check 36 keeps the real device.</li>
-<li><strong>Limits.</strong> The browser test runs on the desktop only, with one bookmark, one note and one mistake mark; highlights and a link made after a hop between look-alikes are not in it (question ① covers what a hop adds, on purpose). The key check reads the code as text: it catches a key that was never wired, and is not proof a key works.</li>
+<li><strong>Limits.</strong> The browser test runs on the desktop only, with one bookmark, one note and one mistake mark. Copy on a verse is pressed from the hold menu, not from the verse drawer&#39;s own Copy, which runs the same code. Highlights and a link made after a hop between look-alikes are not in it (question ① covers what a hop adds, on purpose). The key check reads the code as text: it catches a key that was never wired, and is not proof a key works.</li>
 </ul>
 <p>Backlog row <code>link-checks-three-holes</code>, closed.</p>
 <h3>Corrected the day this page was written</h3>

@@ -171,7 +171,7 @@ A launch file on hifth.app can switch links from other apps off for one version,
 | which language their app is in (from the short phrase) | the verse's words |
 | which panel they chose in the share sheet | zoom, the tool in hand, one page or two |
 
-A check that runs with the others guards the reader's three private records (what they opened, where they slipped, what they used). It refuses any file but a short named list from reading them, and no share file is on that list. Its limit: the link is built inside one large file that is on the list, so that check cannot see it. Since 2026-12-23 a browser test covers it instead: it reads every link the app hands out with and without a bookmark, a note, a mistake mark and a revision record on the page, and each must be the same (question ④).
+A check that runs with the others guards the reader's three private records (what they opened, where they slipped, what they used). It refuses any file but a short named list from reading them, and no share file is on that list. Its limit: the link is built inside one large file that is on the list, so that check cannot see it. Since 2026-12-23 a browser test covers it instead: it reads every link the app hands out with and without a bookmark, a note and a mistake mark on the page, and each must be the same (question ④, which also says what it proves about the record of what was opened).
 
 ## Can a reader send their marks to a teacher?
 
@@ -186,7 +186,7 @@ Counted on 2026-12-22 by the lines that start a test. Loops mean more cases run 
 | Check | How many | Run today? |
 | --- | --- | --- |
 | Tests of the link reader, the link builder, the contract's lists and the share links | 98, in 8 files | yes, with every commit |
-| Tests in a browser: opening links, the share sheet, the builder | 65, in 7 files (66 in 8 since 2026-12-23: every link read with and without the reader's record) | yes, in the full check before the last push |
+| Tests in a browser: opening links, the share sheet, the builder | 65, in 7 files. One more file with one test since 2026-12-23: every link read with and without the reader's marks | yes, in the full check before the last push |
 | Tests of the apps' link reader and answers | 76, in 7 files | yes, earlier today; nothing runs them before a push |
 | A check that every key a link can carry is written back, and is in the catalogue (since 2026-12-23 it also names a key the app reads and ignores) | 1 | yes, with every commit |
 
@@ -227,11 +227,12 @@ flowchart LR
   h3["No test opened<br/>Apple's share window"] --> f3["A test finds it<br/>in the iPad simulator"]
 ```
 
-- **Every link, with and without the record.** The app hands out a link in three places: the share sheet (two links), Copy on a verse, and Copy for a held page number. A browser test reads all four texts with nothing kept, then again with a named bookmark, a written note, a mistake mark and a revision record on the same page. Each must be the same, letter for letter. It also copies a link with the Mistake tool in hand, and that link is the same too.
-- **Seen failing first.** With a change (never committed) that added a count of the page's notes to the link, all four texts differed.
+- **Every link, with and without the reader's marks.** The app's code builds a link in three places: the share sheet (two links), Copy on a verse, and Copy or Share for a held page number, surah name or juz number. A browser test reads those nine texts and the address bar twice over (eleven in all) with nothing kept, then again with a named bookmark, a written note and a mistake mark on the same page. The marks must be drawn on the page before each read. Each text must be the same, letter for letter. It also copies a link with the Mistake tool in hand, and that link is the same too.
+- **The record of what was opened is proved less.** Opening a page writes that record, so it is never empty when a link is read. The test checks it holds a day at both reads. That shows a link carries none of it; it does not compare a reader who has a record with one who has none.
+- **Seen failing first.** With a change (never committed) that added a count of the page's notes to the link, the test's first version showed all four of its texts differ, and today's version fails at its first read after the marks are added.
 - **The key the app ignores.** The key check now also asks whether the app reads each key from a link. The tajweed key is the one it does not, and the check refused it until its row in the catalogue began "Read and ignored". The check now ends by naming it.
 - **Apple's share window.** Closed for the iPad simulator and the store build on [the apps page](the-apps.md), question ⑫. By-hand check 36 keeps the real device.
-- **Limits.** The browser test runs on the desktop only, with one bookmark, one note and one mistake mark; highlights and a link made after a hop between look-alikes are not in it (question ① covers what a hop adds, on purpose). The key check reads the code as text: it catches a key that was never wired, and is not proof a key works.
+- **Limits.** The browser test runs on the desktop only, with one bookmark, one note and one mistake mark. Copy on a verse is pressed from the hold menu, not from the verse drawer's own Copy, which runs the same code. Highlights and a link made after a hop between look-alikes are not in it (question ① covers what a hop adds, on purpose). The key check reads the code as text: it catches a key that was never wired, and is not proof a key works.
 
 Backlog row `link-checks-three-holes`, closed.
 

@@ -11,12 +11,17 @@ import { COACH_STORAGE_KEY } from "../src/coach";
  * large file that also reads the reader's bookmarks, notes and mistake marks.
  * The privacy check cannot see inside that file. So this asks the running app:
  * every link is read once with nothing kept, and again with a named bookmark,
- * a written note, a mistake mark and a revision record on that same page.
- * Each must be the same text, letter for letter.
+ * a written note and a mistake mark on that same page. Each must be the same
+ * text, letter for letter.
  *
  *   1. the share sheet's two links (the website's and the app's)
  *   2. Copy in a verse's small menu
- *   3. Copy in the menu of a held page number
+ *   3. Copy and Share in the menu of a held page number, surah name and juz number
+ *   and the address bar, which a reader can copy too
+ *
+ * The revision record (which pages were opened) cannot be empty for the first
+ * read: opening a page writes it. So for that record the test proves less: the
+ * links hold none of it while it holds a day, both times.
  *
  * Desktop, because the note and mistake tools live on the desktop's bar. A
  * headless browser has no share sheet, so the clipboard is replaced before the
@@ -29,6 +34,7 @@ test.use({ locale: "en-US" });
 const MARKER = "Zebraquartz";
 /** Every key the link grammar may write (docs/query-params.md). */
 const KEYS = new Set(["w", "skin", "field", "via", "trail", "view", "tool", "open"]);
+const CORNERS = ["page", "surah", "juz"] as const;
 
 const pageSvg = (page: Page): Locator => page.locator("svg[aria-labelledby='page-label-7']:visible");
 const bar = (page: Page): Locator => page.getByRole("toolbar", { name: "Page tools" });
@@ -55,11 +61,18 @@ async function prepare(page: Page): Promise<void> {
   }, COACH_STORAGE_KEY);
 }
 
-/** A fresh load of one address: a change after the `#` alone would keep the old page. */
-async function load(page: Page, hash: string): Promise<void> {
+/**
+ * A fresh load of one address: a change after the `#` alone would keep the old page.
+ * With `kept`, the reader's record must be drawn before any link is read, so a
+ * slow read of the store cannot pass as "the link ignored it".
+ */
+async function load(page: Page, hash: string, kept: boolean): Promise<void> {
   await page.goto(`/?lang=en${hash}`);
   await page.reload();
   await expect(pageSvg(page)).toBeVisible({ timeout: 20_000 });
+  await expect(ribbon(page)).toHaveCount(kept ? 1 : 0);
+  await expect(pins(page)).toHaveCount(kept ? 1 : 0);
+  await expect(washes(page)).toHaveCount(kept ? 1 : 0);
 }
 
 async function holdAt(page: Page, x: number, y: number): Promise<void> {
@@ -67,6 +80,15 @@ async function holdAt(page: Page, x: number, y: number): Promise<void> {
   await page.mouse.down();
   await page.waitForTimeout(600);
   await page.mouse.up();
+}
+
+/** Hold one of the page's corners and pick an item from its menu. */
+async function fromCorner(page: Page, which: (typeof CORNERS)[number], item: "Copy" | "Share"): Promise<void> {
+  const before = (await copied(page)).length;
+  const b = (await page.locator(`[data-host-page="7"] [data-running-head="${which}"]`).boundingBox())!;
+  await holdAt(page, b.x + b.width / 2, b.y + b.height / 2);
+  await menu(page).getByRole("menuitem", { name: item, exact: true }).click();
+  await expect.poll(async () => (await copied(page)).length).toBe(before + 1);
 }
 
 /** How many days the revision record holds, asked of the browser's own store. */
@@ -97,9 +119,10 @@ const revisionDays = (page: Page): Promise<number> =>
   );
 
 /** Every link the app hands out for verse 2:39 and its page, in a fixed order. */
-async function everyLink(page: Page): Promise<string[]> {
+async function everyLink(page: Page, kept: boolean): Promise<string[]> {
   // 1. The share sheet, opened from the verse's tools.
-  await load(page, "#/hafs-kfqc/2:39");
+  await load(page, "#/hafs-kfqc/2:39", kept);
+  const verseAddress = page.url();
   await page.getByRole("button", { name: "Share this ayah as a link" }).click();
   const sheet = page.getByRole("dialog", { name: "Share this ayah as a link" });
   await expect(sheet).toBeVisible();
@@ -109,29 +132,32 @@ async function everyLink(page: Page): Promise<string[]> {
   await expect.poll(async () => (await copied(page)).length).toBe(2);
   const fromSheet = await copied(page);
 
-  // 2. Copy in the verse's small menu, and 3. Copy for the held page number.
-  await load(page, "#/hafs-kfqc/p7");
+  // 2. Copy in the verse's small menu, and 3. Copy and Share for each held corner.
+  await load(page, "#/hafs-kfqc/p7", kept);
+  const pageAddress = page.url();
   const at = await ayahTarget(page, "#verse-46");
   await holdAt(page, at.x, at.y);
   await menu(page).getByRole("menuitem", { name: "Copy", exact: true }).click();
   await expect.poll(async () => (await copied(page)).length).toBe(1);
-  const b = (await page.locator('[data-host-page="7"] [data-running-head="page"]').boundingBox())!;
-  await holdAt(page, b.x + b.width / 2, b.y + b.height / 2);
-  await menu(page).getByRole("menuitem", { name: "Copy", exact: true }).click();
-  await expect.poll(async () => (await copied(page)).length).toBe(2);
-  return [...fromSheet, ...(await copied(page))];
+  for (const which of CORNERS) {
+    await fromCorner(page, which, "Copy");
+    await fromCorner(page, which, "Share");
+  }
+  return [verseAddress, ...fromSheet, pageAddress, ...(await copied(page))];
 }
 
 test.describe("Hifth · a link carries none of the reader's record", () => {
-  test("every link is the same with a bookmark, a note, a mistake mark and a revision record as with none", async ({ page }) => {
+  test("every link is the same with a bookmark, a note and a mistake mark on the page as with none", async ({ page }) => {
     test.setTimeout(120_000);
     await prepare(page);
-    const before = await everyLink(page);
-    expect(before).toHaveLength(4);
-    expect(before[0]).toBe("hifth:///hafs-kfqc/2:39");
+    const before = await everyLink(page, false);
+    // Two addresses, the sheet's two links, the verse's Copy, and Copy and Share for three corners.
+    expect(before).toHaveLength(11);
+    expect(before[1]).toBe("hifth:///hafs-kfqc/2:39");
+    // Opening a page writes the revision record, so it already holds a day here.
+    expect(await revisionDays(page), "the revision record holds a day at the first read").toBeGreaterThan(0);
 
     // The reader's own record, on the page the links are about.
-    await load(page, "#/hafs-kfqc/p7");
     await page.getByRole("button", { name: "Drop a bookmark on this page" }).first().click();
     const drawer = page.getByRole("dialog", { name: "Bookmark" });
     await drawer.getByLabel("Name").fill(`${MARKER} ribbon`);
@@ -155,24 +181,18 @@ test.describe("Hifth · a link carries none of the reader's record", () => {
 
     // The Mistake tool is still in hand. The tool in hand is not part of a link the app
     // hands out either (the links page's table of what a link never shows).
-    const head = (await page.locator('[data-host-page="7"] [data-running-head="page"]').boundingBox())!;
-    await holdAt(page, head.x + head.width / 2, head.y + head.height / 2);
-    await menu(page).getByRole("menuitem", { name: "Copy", exact: true }).click();
-    await expect.poll(async () => (await copied(page)).length).toBe(1);
-    expect((await copied(page))[0]).toBe(before[3]);
+    await page.evaluate(() => void ((window as unknown as { copied: string[] }).copied = []));
+    await fromCorner(page, "page", "Copy");
+    expect((await copied(page))[0]).toBe(before[5]);
     await page.keyboard.press("Escape");
 
-    const after = await everyLink(page);
-    // The record is on the page while the last links are read, so this cannot pass with nothing kept.
-    await expect(ribbon(page)).toBeVisible();
-    await expect(pins(page)).toHaveCount(1);
-    await expect(washes(page)).toHaveCount(1);
-    expect(await revisionDays(page), "the revision record holds at least one day").toBeGreaterThan(0);
+    const after = await everyLink(page, true);
+    expect(await revisionDays(page), "the revision record holds a day at the second read").toBeGreaterThan(0);
 
     expect(after).toEqual(before);
     for (const text of after) {
       expect(decodeURIComponent(text).toLowerCase()).not.toContain(MARKER.toLowerCase());
-      const query = text.split("?")[1] ?? "";
+      const query = text.includes("#") ? (text.split("#")[1]!.split("?")[1] ?? "") : (text.split("?")[1] ?? "");
       for (const pair of query.split("&").filter(Boolean)) {
         const key = pair.split("=")[0]!;
         expect(KEYS.has(key), `a link key the grammar does not have: ${key}`).toBe(true);
