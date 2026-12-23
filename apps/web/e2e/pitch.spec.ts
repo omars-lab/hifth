@@ -2217,6 +2217,30 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
     }
   });
 
+  test("the best-known notes far from the demo take their slant from the hand reading", async ({ page }) => {
+    // Read against the page pictures on 2026-12-23: the look-alike verses the
+    // demo's passages list, and the best-known verses a visitor might tap.
+    // The slant read off the pictures alone had left whole quoted passages
+    // upright in the short surahs. Each count is the fewest slanted runs the
+    // hand reading gives; the pictures alone gave 3, 6, 3 and 15, so this
+    // fails if the hand-read rows are lost. Counts only, never a note's words.
+    let was = "";
+    for (const [verse, least] of [["109:6", 8], ["110:3", 11], ["108:3", 7], ["2:2", 19]] as const) {
+      await page.goto(`/#/hafs-kfqc/${verse}?open=commentary`);
+      const note = sheet(page).getByRole("region", { name: "Commentary" });
+      await expect(note).toBeVisible({ timeout: 20_000 });
+      await expect
+        .poll(async () => {
+          const now = (await note.textContent()) ?? "";
+          return now !== "" && now !== was;
+        }, { message: `${verse}'s note in place of the last one`, timeout: 20_000 })
+        .toBe(true);
+      was = (await note.textContent()) ?? "";
+      await expect.poll(() => note.locator("em").count(), { message: verse, timeout: 20_000 }).toBeGreaterThanOrEqual(least);
+      expect(await note.textContent()).not.toMatch(/[\uE000\uE001]/);
+    }
+  });
+
   test("a note the book prints upright, one tap from a demo note, stays upright", async ({ page }) => {
     // 2:34's note, linked from the note 15:30 shares with 15:31, is a list of
     // references in plain type on its printed page; nothing in it may slant.
