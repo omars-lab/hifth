@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-23. Running the command again writes over it.*
 
-263 open tasks: 23 now, 154 next, 86 later. 108 name a use case, 13 name only a part of the product, 142 are tied to nothing yet.
+263 open tasks: 23 now, 154 next, 86 later. 109 name a use case, 13 name only a part of the product, 141 are tied to nothing yet.
 
-155 of 263 open tasks name nobody they are for.
+154 of 263 open tasks name nobody they are for.
 
 ## Now
 
@@ -74,7 +74,7 @@ Leave my email once, hear when the Mac app is out, and be able to take it off th
 Colour the rules while I revise, and take the colour away again without moving a single glyph.
 
 - **tajweed-colours-on-the-letter**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
-- **letter-cut-two-letters-one-region**: Names no goal.
+- **letter-cut-two-letters-one-region**: Serves the pitch and the launch: the word tool offers a word's letters in every build with no setting or build switch in front of them (read in the app's code…
 
 ### find-hifth-and-open-it
 
@@ -245,6 +245,15 @@ Get from where I am to somewhere far away in the book by dragging, and know befo
 - **pagebar-fisheye-marker-flees**: Found 2026-11-18 while fixing a Back-button test that failed in Firefox.
 - **go-to-takes-no-page-number**: Found 2026-12-22 while writing the design page for the page and getting around.
 
+### turn-the-page
+
+Move to the next page the way a mushaf moves — right to left — and be told honestly when there is no next page.
+
+- **three-checks-needed-a-second-try-once**: Read 2026-12-21 from the push's list of second tries (make second-tries): three browser checks each failed their first try once in the last 20 runs.
+- **design-page-the-page**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
+- **two-page-rules-have-no-record**: Found 2026-12-22 while writing the design page for the page and getting around.
+- **desktop-vs-mobile-record-is-stale**: Found 2026-12-22 while writing the design page for the page and getting around.
+
 ### read-with-tajweed-colouring
 
 Colour the rules while I revise, and take the colour away again without moving a single glyph.
@@ -266,14 +275,6 @@ Show me the ayahs I keep confusing this one with — the reason I opened this ap
 - **look-alikes-the-list-lacks**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 - **same-root-links-ship-unseen**: Names no goal (2026-12-21): no reader sees it and it blocks no upload.
 - **credits-name-the-qari**: Names no goal (2026-12-21): the licence does not require it and no upload waits on it.
-
-### turn-the-page
-
-Move to the next page the way a mushaf moves — right to left — and be told honestly when there is no next page.
-
-- **design-page-the-page**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
-- **two-page-rules-have-no-record**: Found 2026-12-22 while writing the design page for the page and getting around.
-- **desktop-vs-mobile-record-is-stale**: Found 2026-12-22 while writing the design page for the page and getting around.
 
 ### rebuild-the-hop-edges-from-the-dataset
 
@@ -338,7 +339,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 
 - **layout-where-losing-options-go**: Most of the 47 groups of settings are options that lost a choice and were kept as a switch, by the owner's rule.
 
-### Tied to nothing yet (77)
+### Tied to nothing yet (76)
 
 - **does-a-real-fore-edge-stack-vary**: Curiosity, not a blocker — SS4.6 fixes it constant here regardless.
 - **check-perf-verdict-on-device**
@@ -415,7 +416,6 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **layout-tour-starts-by-itself**: On 2026-09-25 the owner chose that tips wait until asked for.
 - **layout-messages-in-app-or-device**: "Notices like a Mac's" can mean a card the app draws, or the device's own notifications, which need permission and suit reminders more than "Bookmark kept".
 - **hide-bars-while-reading**: The layout plan first set aside hiding the bars until the page is tapped.
-- **three-checks-needed-a-second-try-once**: Read 2026-12-21 from the push's list of second tries (make second-tries): three browser checks each failed their first try once in the last 20 runs.
 - **influence-catalog**: Owner, 2026-11-16: look at well-used open apps that run on a Mac, an iPhone and the web, keep what we learn as a catalog in docs, and add a skill for carrying…
 
 ## Later, waiting on something

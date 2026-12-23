@@ -124,3 +124,24 @@ export function piecesOf(hosts, start, end) {
   }
   return pieces;
 }
+
+/** Every class a place can fall in. A place falls in exactly one. */
+export const CLASSES = ["lettersCut", "lettersNotCut", "signsOnly", "noLetterUnder", "openingLine", "noWord", "pastEnd", "foldRefused"];
+
+/**
+ * The one class a place falls in, from its pieces (`piecesOf`).
+ *
+ * `pastEnd` is whether the place runs past the end of the rebuilt text, and
+ * `hasLines(piece)` says whether that piece's word has its dividing lines.
+ * Only a word the place takes a LETTER from needs lines; a word it takes only
+ * a sign from does not. `foldRefused` is the caller's: it is for a verse whose
+ * fold threw, where there are no pieces to ask about.
+ */
+export function classOf(pieces, { pastEnd = false, hasLines }) {
+  if (pastEnd) return "pastEnd";
+  if (!pieces.length) return "noWord";
+  if (pieces.some((p) => p.print === null)) return "openingLine";
+  const lettered = pieces.filter((p) => p.letters.length);
+  if (!lettered.length) return pieces.some((p) => p.signsOn.length) ? "signsOnly" : "noLetterUnder";
+  return lettered.every(hasLines) ? "lettersCut" : "lettersNotCut";
+}

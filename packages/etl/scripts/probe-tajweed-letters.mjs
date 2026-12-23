@@ -52,7 +52,7 @@ import { pin } from "./lib/candidate-pages.mjs";
 import { printLetters } from "./lib/letter-spelling.mjs";
 import { readPrintWords, wordsOf } from "./lib/print-word-text.mjs";
 import { oracleOf } from "./lib/tajweed-fold.mjs";
-import { foldWithLetters, piecesOf } from "./lib/tajweed-letters.mjs";
+import { CLASSES, classOf, foldWithLetters, piecesOf } from "./lib/tajweed-letters.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TAJWEED = join(HERE, "..", "data", "tajweed", "tajweed.hafs.uthmani-pause-sajdah.json");
@@ -121,7 +121,6 @@ if (mismatches.length) {
 
 // ----------------------------------------------------------------- the spans --
 
-const CLASSES = ["lettersCut", "lettersNotCut", "signsOnly", "noLetterUnder", "openingLine", "noWord", "pastEnd", "foldRefused"];
 const zero = () => Object.fromEntries(CLASSES.map((c) => [c, 0]));
 const total = zero();
 const byRule = new Map();
@@ -169,20 +168,18 @@ function firstLetterOnTypedText(fold, a) {
   return null;
 }
 
+/** The place's class (`classOf` in the shared file), and the tallies only this report keeps. */
 function classify(key, fold, a) {
-  if (a.end > fold.cps.length) return "pastEnd";
-  const pieces = piecesOf(fold.hosts, a.start, a.end);
-  if (!pieces.length) return "noWord";
-  if (pieces.some((p) => p.print === null)) return "openingLine";
-  const lettered = pieces.filter((p) => p.letters.length);
-  if (!lettered.length) {
+  const pastEnd = a.end > fold.cps.length;
+  const pieces = pastEnd ? [] : piecesOf(fold.hosts, a.start, a.end);
+  const cls = classOf(pieces, { pastEnd, hasLines: (p) => hasCut(key, p) });
+  if (cls === "signsOnly") {
     const carried = pieces.filter((p) => p.signsOn.length);
-    if (!carried.length) return "noLetterUnder";
     if (carried.every((p) => hasCut(key, p))) signs.carrierCut += 1;
     else signs.carrierNotCut += 1;
-    return "signsOnly";
   }
-  if (!lettered.every((p) => hasCut(key, p))) return "lettersNotCut";
+  if (cls !== "lettersCut") return cls;
+  const lettered = pieces.filter((p) => p.letters.length);
   if (lettered.length === 1) shape.oneWord += 1;
   else if (lettered.length === 2) shape.twoWords += 1;
   else shape.moreWords += 1;
@@ -192,7 +189,7 @@ function classify(key, fold, a) {
   if (n === 1) width.oneLetter += 1;
   else if (n === 2) width.twoLetters += 1;
   else width.threeOrMore += 1;
-  return "lettersCut";
+  return cls;
 }
 
 for (const rec of tajweed) {

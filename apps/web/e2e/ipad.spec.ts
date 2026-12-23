@@ -86,11 +86,43 @@ test.describe("Hifth · on an iPad", () => {
 
     const box = (await leaf(page, 8).boundingBox())!;
     const y = box.y + box.height / 2;
-    await page.mouse.move(box.x + box.width * 0.3, y);
+    await page.evaluate(() => {
+      const seen = { down: 0, move: 0, up: 0, cancel: 0 };
+      (window as unknown as { __swipeSeen: typeof seen }).__swipeSeen = seen;
+      addEventListener("pointerdown", () => { seen.down += 1; }, true);
+      addEventListener("pointermove", () => { seen.move += 1; }, true);
+      addEventListener("pointerup", () => { seen.up += 1; }, true);
+      addEventListener("pointercancel", () => { seen.cancel += 1; }, true);
+    });
+    // The drag is a slow one of 35 % of the SCREEN, let go after a pause. The
+    // app turns a page for a drag of a quarter of the page area's width, or
+    // for a quick flick (`turnCommit`). This test used to drag 40 % of the
+    // page, 251 px, just short of that quarter here (251 px failed with a slow
+    // release, 261 px passed), so it passed only while
+    // the machine was quick enough for the release to count as a flick, and
+    // failed 3 to 6 runs in 80 with every core busy (2026-12-23). The pause
+    // takes the flick away, so the distance alone has to turn the page.
+    const from = box.x + box.width * 0.2;
+    const far = 1024 * 0.35;
+    await page.mouse.move(from, y);
     await page.mouse.down();
-    for (let i = 1; i <= 8; i += 1) await page.mouse.move(box.x + box.width * (0.3 + i * 0.05), y);
+    for (let i = 1; i <= 8; i += 1) await page.mouse.move(from + (far * i) / 8, y);
+    await page.waitForTimeout(300);
     await page.mouse.up();
 
+    // The swipe is made once; when page 9 never comes, say what the page saw.
+    await expect
+      .poll(
+        async () => {
+          if ((await leaf(page, 9).count()) === 1) return "page 9";
+          const now = await leaf(page, 8).boundingBox();
+          const seen = await page.evaluate(() => (window as unknown as { __swipeSeen: unknown }).__swipeSeen);
+          const hash = await page.evaluate(() => location.hash);
+          return `{saw: still ${hash}; leaf x ${Math.round(box.x)} to ${Math.round(now?.x ?? -1)}; dragged ${Math.round(far)} px from ${Math.round(from)}; the page got ${JSON.stringify(seen)}}`;
+        },
+        { timeout: 20_000 },
+      )
+      .toBe("page 9");
     await shown(page, 9);
     await expect(leaf(page, 8)).toHaveCount(0);
   });

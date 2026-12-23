@@ -753,12 +753,17 @@
         {
           "file": "packages/etl/scripts/lib/letter-cuts.mjs",
           "symbol": "cutPage",
-          "note": "The letter cutter behind decision letter-parts = A, shared by the probe and the build: finds where one letter joins the next in the print's own ink. Each word box is split into connected pieces (signs, dots, a neighbour's tail, and the letter bodies); the word's spelling is split into runs of joined letters, one per body, and each body is cut by a least-cost pass over its columns that prefers thin strokes on the body's own writing line and letter widths near a per-letter prior, then a seam follows the thinnest path through the ink. A word whose bodies and runs disagree in number, or where a letter would keep almost no ink, is left uncut, never guessed. `dividers` turns a cut into the lines between letters and `encodeLines` writes them small."
+          "note": "The letter cutter behind decision letter-parts = A, shared by the probe and the build: finds where one letter joins the next in the print's own ink. Each word box is split into connected pieces (signs, dots, a neighbour's tail, and the letter bodies); the word's spelling is split into runs of joined letters, one per body, and each body is cut by a least-cost pass over its columns that prefers thin strokes on the body's own writing line and letter widths near a per-letter prior, then a seam follows the thinnest path through the ink. A word whose bodies and runs disagree in number, or where a letter would keep almost no ink, is left uncut, never guessed. `dividers` turns a cut into the lines between letters and `encodeLines` writes them small. A second rule for a run's writing line is in as an option that is off (`line: \"text\"`: the run joins on the line of text, found by `busiestRowIn` over the page's rows of letter ink); what was seen of it is in docs/issues/letter-cut-tail-taken-for-the-line.md."
+        },
+        {
+          "file": "packages/etl/scripts/lib/letter-cuts.test.mjs",
+          "symbol": "lineOf",
+          "note": "Eight tests on made-up shapes, no print: the rule on trial keeps the text's line for a run with a long flat tail (today's rule answers the tail's row), gives a run that sits off the line its own row, and `busiestRowIn` finds the text's line inside a word's box and not the next line's."
         },
         {
           "file": "packages/etl/scripts/probe-letter-cuts.mjs",
           "symbol": "cutPage",
-          "note": "Draws one page of the letter cut for the eye: each letter coloured by the region its dividing lines give it (what ships, not the cutter's own labels), the lines in red, words left uncut boxed in orange. Writes a picture and a JSON report to a scratch directory; ships nothing, and both carry the print's ink so they stay out of docs/. With `--tajweed <rule|all>` it fills only the letters `lib/tajweed-letters.mjs` says a rule covers, every other letter black, for looking at whether the letter the numbers name is the one a reader would point to."
+          "note": "Draws one page of the letter cut for the eye: each letter coloured by the region its dividing lines give it (what ships, not the cutter's own labels), the lines in red, words left uncut boxed in orange. Writes a picture and a JSON report to a scratch directory; ships nothing, and both carry the print's ink so they stay out of docs/. With `--tajweed <rule|all>` it fills only the letters `lib/tajweed-letters.mjs` says a rule covers, every other letter black, for looking at whether the letter the numbers name is the one a reader would point to. Its report also gives the letter ink in each region (`ink`); `--no-picture` writes only the report, and `--line text` draws the line rule on trial."
         },
         {
           "file": "packages/etl/scripts/probe-letter-spelling.mjs",
@@ -1193,12 +1198,12 @@
         {
           "file": "packages/etl/scripts/lib/tajweed-letters.mjs",
           "symbol": "piecesOf",
-          "note": "From a tajweed annotation to the printed letters it covers. `lettersUnder` says, for each codepoint of a print word, which letter it is or sits on, counting letters on the PRINT's spelling (the one the letter cut counted on), because one correction of the fold turns one printed letter into two typed ones. `foldWithLetters` is the fold with each word carrying the way back from a typed codepoint to a print codepoint (`respellTracked` in `lib/tajweed-fold.mjs`). `piecesOf` gives one piece per word an annotation touches: the letters covered, the letters whose signs alone are covered, and how many letters the word has. Throws when a verse's words and numbers do not line up; never guesses."
+          "note": "From a tajweed annotation to the printed letters it covers. `lettersUnder` says, for each codepoint of a print word, which letter it is or sits on, counting letters on the PRINT's spelling (the one the letter cut counted on), because one correction of the fold turns one printed letter into two typed ones. `foldWithLetters` is the fold with each word carrying the way back from a typed codepoint to a print codepoint (`respellTracked` in `lib/tajweed-fold.mjs`). `piecesOf` gives one piece per word an annotation touches: the letters covered, the letters whose signs alone are covered, and how many letters the word has. Throws when a verse's words and numbers do not line up; never guesses. `classOf` puts a place in exactly one class from its pieces (the measurement and, later, the build that writes the app's files share it)."
         },
         {
           "file": "packages/etl/scripts/lib/tajweed-letters.test.mjs",
           "symbol": "piecesOf",
-          "note": "Thirteen tests on bare letters and single marks written as escapes, never a passage: a sign before any letter, the correction that makes two typed letters of one printed one, a dropped mark, a pause mark keeping the print's word numbers, an opening-line word, the space between two words, and the refusal when words and numbers do not line up."
+          "note": "Twenty-two tests. Thirteen on bare letters and single marks written as escapes, never a passage, and nine on the class rule with pieces made up by hand (numbers only): a sign before any letter, the correction that makes two typed letters of one printed one, a dropped mark, a pause mark keeping the print's word numbers, an opening-line word, the space between two words, and the refusal when words and numbers do not line up."
         },
         {
           "file": "packages/etl/scripts/lib/print-word-text.mjs",
