@@ -9345,14 +9345,28 @@
         "file": "docs/design/the-apps.md",
         "item": "⑫"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "risk",
       "owner": "agent",
-      "note": "Split on 2026-12-23 from ipad-only-app-code-untested, when the app's tests began to run inside the iPad app. Four iPad-only parts are still held by no automatic test: the share window (it needs a verse chosen and Share pressed in the running app), the save window for the bookmarks file or a cropped picture (it needs a real download), a Pencil squeeze (a test cannot make one; it stays by-hand check 19), and the small part that reads the room iPadOS's window buttons take (make app-shared-screen checks it, only when someone runs it). Serves the App Store launch: a store reviewer can press Share and Save on an iPad.",
+      "note": "Closed 2026-12-23: two click-through tests in the iPad simulator (iPadOS 26.5, the store-like public build). One opens a verse, presses Share then Website link, and finds Apple's share window with the caption hifth.app inside it. The other drops a bookmark on a page no other test opens, presses Save to a file in the list of what was opened, finds Apple's save window with the bookmarks file's name in Apple's own name box, then cancels and lifts the bookmark. Both seen failing first with the one line that presents each window switched off (never committed); then three runs of three passed. A push that changes the app's code runs them as a third run after the app's own tests (make app-press-test; 50 seconds for all three). The push first puts this branch's public web build in the app (8 seconds), so the buttons pressed are the branch's own; all of it took 71 seconds. Run by hand with the pitch build in the app, the run stops and names the fix: in that build a verse opens the commentary and no Share is on screen (seen in a picture). Not covered, and split off: saving a cropped picture, a Pencil squeeze, the part that reads the window buttons' room (row ipad-crop-save-and-two-parts-untested). Not run: other iPadOS versions, the iPhone, a real device (by-hand check 36). Was: Split on 2026-12-23 from ipad-only-app-code-untested, when the app's tests began to run inside the iPad app. Four iPad-only parts are still held by no automatic test: the share window (it needs a verse chosen and Share pressed in the running app), the save window for the bookmarks file or a cropped picture (it needs a real download), a Pencil squeeze (a test cannot make one; it stays by-hand check 19), and the small part that reads the room iPadOS's window buttons take (make app-shared-screen checks it, only when someone runs it). Serves the App Store launch: a store reviewer can press Share and Save on an iPad.",
       "launch": true,
       "useCase": "revise-with-no-network",
       "feature": "native-shell",
-      "next": "One click-through test on the iPad simulator that chooses a verse, presses Share and finds Apple's sheet on screen, and one that saves the bookmarks and finds the save window."
+      "closedBy": "native/HifthUITests/SmokeTests.swift"
+    },
+    {
+      "id": "ipad-crop-save-and-two-parts-untested",
+      "source": {
+        "file": "docs/design/the-apps.md",
+        "item": "⑱"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "useCase": "revise-with-no-network",
+      "feature": "native-shell",
+      "note": "Split on 2026-12-23 from ipad-share-and-save-untested, when its two tests closed. Three iPad-only parts are still held by no automatic test: saving a cropped picture (the same save window as the bookmarks file, by another button), a Pencil squeeze (a test cannot make one; by-hand check 19), and the small part that reads the room iPadOS's window buttons take (make app-shared-screen checks it, only when someone runs it). A fourth gap is in the new run itself: it starts only when a push changes the app's code, so a push that changes only the page's code (a renamed button, say) presses nothing and the fault shows one push late. Names no goal: none of the four would stop an upload or a review. It waits.",
+      "next": "One more click-through test that crops a picture and presses its Save, beside the two in the app's click-through tests. Then start the Share and Save run when a push changes the page's code too (about 70 seconds more on such a push)."
     },
     {
       "id": "pen-layout-setting-on-iphone",
@@ -9569,7 +9583,7 @@
       "useCase": "send-someone-what-i-am-looking-at",
       "feature": "share-links",
       "launch": true,
-      "note": "Found 2026-12-22 for the links design page. Three holes in what checks links and sharing. (1) The check on link keys proves the link reader accepts each key and writes it back; it does not prove the app acts on it, which is how the tajweed key passes. (2) The privacy check lets one large file read the reader's private records, and the link is built inside that file, so \"a link carries none of the record\" rests on reading one function. (3) No test presents Apple's real share window; by-hand check 36 was added for it. To close it: one test that a link built from a view holding marks, notes and a revision record carries none of them; and a way for the key check to name a key the app reads and ignores. Serves the App Store launch: the privacy answers in the store listing say a shared link carries only the place."
+      "note": "Found 2026-12-22 for the links design page. Three holes in what checks links and sharing. (1) The check on link keys proves the link reader accepts each key and writes it back; it does not prove the app acts on it, which is how the tajweed key passes. (2) The privacy check lets one large file read the reader's private records, and the link is built inside that file, so \"a link carries none of the record\" rests on reading one function. (3) No test presented Apple's real share window; by-hand check 36 was added for it. Closed 2026-12-23 for the iPad simulator and the store build: a click-through test presses Share and finds Apple's window with the hifth.app caption (row ipad-share-and-save-untested); check 36 keeps the real device, the sent message and the tap. Holes (1) and (2) are open. To close it: one test that a link built from a view holding marks, notes and a revision record carries none of them; and a way for the key check to name a key the app reads and ignores. Serves the App Store launch: the privacy answers in the store listing say a shared link carries only the place."
     },
     {
       "id": "data-files-told-never-change",

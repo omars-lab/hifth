@@ -11,6 +11,18 @@
  * that code was in no test run (the-apps.md, item 9). A failure on the Mac
  * stops there: the simulator is not started for a result already known.
  *
+ * A third run (since 2026-12-23) presses Share and Save in the iPad app in the
+ * simulator and finds Apple's own share and save windows, about 40 seconds.
+ * The unit tests cannot reach those: they need the running app and a press
+ * (the-apps.md, item 12). The buttons it presses are the page's own, so
+ * this script first puts this branch's public web build in the app (make
+ * app-web FLAVOUR=public NO_TAJWEED=1, about eight seconds): an older copy
+ * would press yesterday's page, and the pitch build shows no Share when a
+ * verse opens. After a push that ran, native/WebBundle holds the public
+ * build; make app-web puts the pitch build back. Run by hand, make
+ * app-press-test builds nothing: with no copy, or the pitch build, it stops
+ * and names the command.
+ *
  *   - Nothing changed there: say it was skipped, and pass.
  *   - Changed, and Xcode's tools are here: run the tests, and read the result
  *     from the groups that ran, not only from how the tool ended. A run that
@@ -46,6 +58,7 @@ const FIX = {
 export const RUNS = [
   { target: "app-unit-test", where: "the Mac" },
   { target: "app-unit-test-ipad", where: "the iPad simulator" },
+  { target: "app-press-test", where: "the iPad simulator, pressing Share and Save", pressed: true, first: ["app-web", "FLAVOUR=public", "NO_TAJWEED=1"] },
 ];
 
 /** The files that count in a list of changed paths, one per line. */
@@ -68,7 +81,7 @@ export function decide({ changed, tools, mode = "push" }) {
     return { action: "skip", say: "  app tests skipped: this branch changes nothing under native/" };
   }
   const missing = Object.keys(FIX).filter((t) => !tools[t]);
-  if (missing.length === 0) return { action: "run", say: "  app tests: running (built for the Mac, then inside the iPad app in the iPad simulator)" };
+  if (missing.length === 0) return { action: "run", say: "  app tests: running (built for the Mac, then inside the iPad app in the iPad simulator, then pressing Share and Save there)" };
   const why =
     mode === "always"
       ? "you asked for the app's tests"
@@ -82,12 +95,18 @@ export function decide({ changed, tools, mode = "push" }) {
 /**
  * Read a finished run: the tool's exit status and its output. Passed only when the tool ended
  * well, no group failed, and at least one group ran.
+ *
+ * A group counts as passed by its "passed" line, or by its "started" line when it did not
+ * fail: the build tool's own timing lines sometimes cut a "passed" line in two (seen
+ * 2026-12-23, one run in five), and the count then read one short for a group that had passed.
  */
 export function readResult(text, status) {
   // eslint-disable-next-line no-control-regex
   const plain = text.replace(/\u001b\[[0-9;]*m/g, "");
-  const passed = [...plain.matchAll(/Suite "([^"]+)" passed after/g)].map((m) => m[1]);
   const failed = [...new Set([...plain.matchAll(/Suite "([^"]+)" failed after/g)].map((m) => m[1]))];
+  const names = (pattern) => [...plain.matchAll(pattern)].map((m) => m[1]);
+  const seen = new Set([...names(/Suite "([^"\n]+)" passed after/g), ...names(/Suite "([^"\n]+)" started/g)]);
+  const passed = [...seen].filter((name) => !failed.includes(name));
   if (failed.length) {
     return { ok: false, say: `ev=app_tests_failed msg="${failed.length} group(s) of the app's tests failed: ${failed.join("; ")}"` };
   }
@@ -101,6 +120,32 @@ export function readResult(text, status) {
 }
 
 /**
+ * Read a finished click-through run. These are the older kind of test, so the tool prints one
+ * count line per group it closes ("Executed 2 tests, with 0 failures"); the last is the whole
+ * run. Passed only when the tool ended well, no test failed, and at least one test ran.
+ */
+export function readPressed(text, status) {
+  // eslint-disable-next-line no-control-regex
+  const plain = text.replace(/\u001b\[[0-9;]*m/g, "");
+  const failed = [...new Set([...plain.matchAll(/✖\s+(test\w+)/g)].map((m) => m[1]))];
+  const counts = [...plain.matchAll(/Executed (\d+) tests?, with (\d+) failures?/g)];
+  const last = counts.at(-1);
+  const ran = last ? Number(last[1]) : 0;
+  const failures = last ? Number(last[2]) : 0;
+  if (failed.length || failures > 0) {
+    const which = failed.length ? failed.join("; ") : `${failures} not named in the output`;
+    return { ok: false, say: `ev=app_tests_failed msg="${failed.length || failures} click-through test(s) failed: ${which}"` };
+  }
+  if (status !== 0) {
+    return { ok: false, say: `ev=app_tests_failed msg="the click-through run ended with status ${status} (a build error, no public copy of the web app in the app, or a test the tool could not start)"` };
+  }
+  if (ran === 0) {
+    return { ok: false, say: 'ev=app_tests_failed msg="the click-through run ended well but ran no test, so nothing was pressed"' };
+  }
+  return { ok: true, tests: ran, say: `  app tests: ${ran} click-through tests passed` };
+}
+
+/**
  * Do each run in turn with `runOne` (which gives back the run's output and how the tool ended),
  * and stop at the first that fails. Passed only when every run passed. `out` is the failed run's
  * whole output, for the file the last line names.
@@ -108,12 +153,19 @@ export function readResult(text, status) {
 export function runAll(runs, runOne) {
   const counts = [];
   for (const run of runs) {
+    if (run.first) {
+      const made = runOne({ target: run.first[0], args: run.first.slice(1) });
+      if (made.status !== 0) {
+        return { ok: false, say: `ev=app_tests_failed where="${run.where}" msg="make ${run.first.join(" ")} ended with status ${made.status}, so this branch's public web build is not in the app and nothing was pressed"`, out: made.out };
+      }
+    }
     const { out, status } = runOne(run);
-    const result = readResult(out, status);
+    const result = run.pressed ? readPressed(out, status) : readResult(out, status);
     if (!result.ok) {
       return { ok: false, say: result.say.replace("ev=app_tests_failed ", `ev=app_tests_failed where="${run.where}" `), out };
     }
-    counts.push(`${result.groups} ${counts.length === 0 ? `groups passed on ${run.where}` : `in ${run.where}`}`);
+    if (run.pressed) counts.push(`${result.tests} click-through tests passed`);
+    else counts.push(`${result.groups} ${counts.length === 0 ? `groups passed on ${run.where}` : `in ${run.where}`}`);
   }
   return { ok: true, say: `  app tests: ${counts.join(", ")}`, out: "" };
 }
@@ -142,7 +194,7 @@ function main() {
   if (d.action === "skip") return 0;
   const root = fileURLToPath(new URL("..", import.meta.url));
   const result = runAll(RUNS, (each) => {
-    const run = spawnSync("make", ["-s", each.target], { cwd: root, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
+    const run = spawnSync("make", ["-s", each.target, ...(each.args ?? [])], { cwd: root, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
     return { out: `${run.stdout ?? ""}${run.stderr ?? ""}`, status: run.status ?? 1 };
   });
   if (result.ok) {

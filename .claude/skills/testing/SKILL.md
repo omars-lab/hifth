@@ -35,7 +35,9 @@ run only when the branch changes their folder, and say so when they skip: the da
 tests (`supabase/`) and the iPad, iPhone and Mac app's own tests (`native/`, since 2026-12-22;
 `make app-tests-before-push ARGS=--always` runs them whatever changed). The app's tests run
 twice, built for the Mac and then inside the iPad app in the simulator (since 2026-12-23), so a
-test of code only the iPad and iPhone have has somewhere to run.
+test of code only the iPad and iPhone have has somewhere to run. A third run then presses Share
+and Save in the iPad app and finds Apple's own windows (`make app-press-test`, since 2026-12-23),
+on this branch's public web build, which the push puts in the app first.
 
 | run | what it is | which files |
 |---|---|---|

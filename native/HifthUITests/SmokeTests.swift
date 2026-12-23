@@ -144,6 +144,73 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["hifth.route"].exists)
     }
 
+    /// Share reaches Apple's own window. A chosen verse, Share, then Website
+    /// link: the page hands the link to the app, and the app puts up Apple's
+    /// share window. The browser tests stop at the message the page hands
+    /// over; until 2026-12-23 no test opened the window itself. The names
+    /// are Apple's, read from the simulator on iPadOS 26.5 that day; the
+    /// caption is looked for inside Apple's window only, since the page
+    /// behind it shows the same link.
+    func testShareAVerseOpensApplesShareWindow() {
+        let app = launch(route: "/hafs-kfqc/2:255")
+        waitForRoute("#/hafs-kfqc/2:255", in: app)
+        let share = app.buttons["Share this ayah as a link"]
+        XCTAssertTrue(share.waitForExistence(timeout: 20), "the verse's tools never opened")
+        share.tap()
+        let site = app.buttons["Share the website link"]
+        XCTAssertTrue(site.waitForExistence(timeout: 5), "Share did not offer the website link")
+        site.tap()
+        let window = app.otherElements["ActivityListView"]
+        XCTAssertTrue(window.waitForExistence(timeout: 10), "Apple's share window never opened")
+        attach(app, named: "share window")
+        let caption = window.descendants(matching: .any)["LP.CaptionBar.BottomCaption"]
+        XCTAssertTrue(caption.waitForExistence(timeout: 5), "Apple's share window has no caption for what is shared")
+        XCTAssertEqual(caption.label, "hifth.app", "Apple's share window is not sharing a hifth.app link")
+        app.otherElements["PopoverDismissRegion"].firstMatch.tap()
+    }
+
+    /// Saving the bookmarks reaches Apple's save window. A bookmark on the
+    /// page, the list of what was opened, Save to a file: the page starts a
+    /// download, the app keeps the file, and puts up Apple's window to choose
+    /// where it goes, with the bookmarks file's name in Apple's own name box.
+    /// Page 333 is one no other test or saved picture opens, and the bookmark
+    /// is lifted at the end, because the app's marks stay between runs.
+    func testSavingTheBookmarksOpensApplesSaveWindow() {
+        let app = launch(route: "/hafs-kfqc/p333")
+        waitForRoute("#/hafs-kfqc/p333", in: app)
+        let drop = app.buttons["Drop a bookmark on this page"]
+        let ribbon = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Bookmark: ")).firstMatch
+        let close = app.buttons["Close"]
+        // A run that stopped half way leaves its bookmark; use it, and lift it below.
+        if drop.waitForExistence(timeout: 10) {
+            drop.tap()
+            XCTAssertTrue(close.waitForExistence(timeout: 5), "dropping a bookmark did not open its card")
+            close.tap()
+        }
+        XCTAssertTrue(ribbon.waitForExistence(timeout: 5), "the page has no bookmark to save")
+
+        let opened = app.descendants(matching: .any)["Page 333 · what you have opened"]
+        XCTAssertTrue(opened.waitForExistence(timeout: 5), "the top bar has no page button")
+        opened.tap()
+        let save = app.buttons["Save to a file"]
+        XCTAssertTrue(save.waitForExistence(timeout: 10), "the list of what was opened has no Save to a file")
+        save.tap()
+        let name = app.textFields["DOCPicker.filenameTextField"]
+        XCTAssertTrue(name.waitForExistence(timeout: 15), "Apple's save window never opened")
+        attach(app, named: "save window")
+        XCTAssertEqual(name.value as? String, "hifth-bookmarks", "Apple's save window is not saving the bookmarks file")
+        app.buttons["Cancel"].firstMatch.tap()
+
+        // Leave the page as it was found.
+        XCTAssertTrue(close.waitForExistence(timeout: 5), "the list did not come back after the save window closed")
+        close.tap()
+        ribbon.tap()
+        let lift = app.buttons["Lift this bookmark"]
+        XCTAssertTrue(lift.waitForExistence(timeout: 5), "the bookmark's card did not open")
+        lift.tap()
+        XCTAssertTrue(drop.waitForExistence(timeout: 5), "the bookmark was not lifted")
+    }
+
     /// A walk capture is whole: the app's picture, the trail with the touch
     /// made just before, where the reader was (the page answered, with its
     /// number), and the note typed in the banner. A screenshot cannot be
