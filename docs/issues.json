@@ -9285,13 +9285,29 @@
         "file": "docs/design/the-apps.md",
         "item": "④"
       },
+      "status": "fixed",
+      "severity": "risk",
+      "owner": "agent",
+      "useCase": "revise-with-no-network",
+      "feature": "native-shell",
+      "note": "Found 2026-12-22: the app's own tests were not part of the checks a push runs, though they take seconds; a reminder at the end of a session was all there was. Fixed the same day. A push that changes anything in the app's folder, or the one file outside it that the tests read, now runs them first; a push that changes nothing there skips them and says so; a missing Xcode tool refuses the push, naming the tool and the fix. The result is read from the groups that ran, so a run that ends well with no group run fails. Tried: this branch (no app change) skipped; run by hand on today's code, 33 groups passed (307 tests) in 7 seconds once built; with one Swift test broken on purpose it refused and named the group. Eleven of the script's thirteen tests were seen failing for their own reason: ten with their rule taken out of the script, one before the push's line was added. Two are guards (the tests run when the tools are here; they run when asked for by hand). No push has changed the app's code since, so the first real run is still ahead. The two other things this row asked for (tests of the iPad-only code, a Mac picture) are row ipad-only-app-code-untested.",
+      "launch": true,
+      "closedBy": "scripts/app-tests-before-push.test.mjs"
+    },
+    {
+      "id": "ipad-only-app-code-untested",
+      "source": {
+        "file": "docs/design/the-apps.md",
+        "item": "⑨"
+      },
       "status": "open",
       "severity": "risk",
       "owner": "agent",
       "useCase": "revise-with-no-network",
       "feature": "native-shell",
-      "note": "Found 2026-12-22. The app's own tests (296 declared in 33 groups; every group passed that day) are not part of the checks a push runs, though they take seconds; a reminder at the end of a session is all there is. They build for the Mac only, so code that exists only on the iPad and iPhone is in none of them: the part that hears the Pencil, the share window, the save window, the silent-switch setting. And there is no saved comparison picture of the Mac app (there are four: three of the iPad, one of the iPhone). To close it: run the app's tests in the push checks when the app's code changed; build the unit tests for the iPad simulator too, or move what can be moved out of the iPad-only part; add one Mac picture. Serves the App Store launch: the store apps' code is held by tests nothing runs.",
-      "launch": true
+      "launch": true,
+      "next": "Build the app's tests for the iPad simulator too, or move what can be moved out of the iPad-only part into code the Mac build also has. Then add one saved picture of the Mac app, taken without the Mac keyboard test (it types on the real keyboard).",
+      "note": "Split on 2026-12-22 from swift-tests-not-in-push-checks, when the push check was added. The app's own tests build for the Mac only, so code that exists only on the iPad and iPhone is in none of them: the part that hears the Pencil, the share window, the save window, the silent-switch setting. And there is no saved comparison picture of the Mac app (there are four: three of the iPad, one of the iPhone). Serves the App Store launch: part of the store apps' code is held by no test."
     },
     {
       "id": "pen-layout-setting-on-iphone",
@@ -9460,7 +9476,7 @@
       "severity": "defect",
       "owner": "agent",
       "pitch": true,
-      "note": "In the full check of 2026-12-22 the pitch test \"an iPad held upright, closing the note glides the page back down rather than jumping\" failed once and passed on its second try: one frame moved 58.5 px of an 82 px fall, where the test allowed 40%. The cause was the test, not the app: the app's glide follows the clock, so a late frame carries more of the way, and the test counted frames. Run the same day, the one test with no second tries: 20 of 20 alone; 20 of 20 with every core kept busy; 73 of 80 with 16 browsers at once and every core busy, the 7 failing because the recording ended after 60 frames before the page had landed. The test now records until the page has landed, and measures against time: at least three frames show the page part of the way, and a quarter of the glide's time after it first moves the page is under half way. After: 20 of 20 alone and 80 of 80 under the same load. With the glide broken on purpose in two ways (all the way in one frame; six tenths at once), it fails each time. Three neighbouring tests also record a set number of frames; none has failed, so they are left.",
+      "note": "In the full check of 2026-12-22 the pitch test \"an iPad held upright, closing the note glides the page back down rather than jumping\" failed once and passed on its second try: one frame moved 58.5 px, where the test allowed 40% of the 82 px it had recorded. It failed in the pitch run in Chrome's engine; the Firefox pitch run leaves this test out. The whole fall in this test is 417 px in every run measured since, so that recording had stopped part of the way down (worked out from the numbers, not seen again). The cause was the test, not the app: the app's glide follows the clock, so a late frame carries more of the way, and the test counted frames. Run the same day, the one test with no second tries: 20 of 20 alone; 20 of 20 with every core kept busy; 73 of 80 with 16 browsers at once and every core busy, the 7 failing because the recording ended after 60 frames before the page had landed. The test now records until the page has landed, and measures against time: at least three frames show the page part of the way, and a quarter of the glide's time after it first moves the page is under half way. After: 20 of 20 alone and 80 of 80 under the same load. Also 10 of 10 in Safari's engine. With the glide broken on purpose in two ways (all the way in one frame; six tenths at once), it fails each time. Three neighbouring tests also record a set number of frames; none has failed, so they are left.",
       "closedBy": "apps/web/e2e/pitch.spec.ts",
       "useCase": "read-the-commentary-beside-my-verse"
     },

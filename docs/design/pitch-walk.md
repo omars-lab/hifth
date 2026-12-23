@@ -133,8 +133,8 @@ Backlog row `pitch-link-notes-quote-the-book`.
 ### ⑥ Does the pitch's own browser check pass first time, every time? · **fixed**
 
 Not on 2026-12-22: in that day's full check, the test that closes a note on an iPad held
-upright and watches the page glide back down failed once and passed on its second try. The
-cause was the test, not the app. Fixed the same day.
+upright and watches the page glide back down failed once and passed on its second try, in
+the pitch run in Chrome's engine. The cause was the test, not the app. Fixed the same day.
 
 ```mermaid
 flowchart TD
@@ -143,17 +143,20 @@ flowchart TD
   C --> D["The test now measures against time,<br/>and records until the page has landed"]
 ```
 
-| Run (the one test, no second tries) | Before | After |
+| Run (the one test, in Chrome's engine, no second tries) | Before | After |
 |---|---|---|
 | 20 times alone | 20 pass | 20 pass |
 | 20 times, every core kept busy | 20 pass | not run |
 | 80 times, 16 browsers at once, every core kept busy | **7 fail**: the recording ended after 60 frames, before the page had landed (1 to 11 px short) | 80 pass |
 | The glide broken on purpose: all the way in one frame | not run | fails ("no frame shows the page part of the way") |
 | The glide broken on purpose: six tenths at once, then a glide | not run | fails ("over half way 115 ms after it first moved") |
+| 10 times alone in Safari's engine | not run | 10 pass |
 
 - The full check's own failure (one frame carried 58.5 px of 82) did not come back in 120 runs
-  of the old test. It is the same kind of fault: a count of frames, on a laptop where frames
-  come late.
+  of the old test. The whole fall in this test is 417 px, so that recording had stopped part of
+  the way down: the same fault as the 7 failures, a count of frames on a laptop where frames
+  come late. This is worked out from the numbers, not seen again.
+- The Firefox pitch run leaves this test out, as it leaves out every iPad and phone test.
 - What the test asks now: at least three frames show the page part of the way down; a quarter
   of the glide's time after it first moves, the page is under half way; it never moves back up;
   its foot uncovers no more than the note's strip; it lands with its foot on the frame's foot.

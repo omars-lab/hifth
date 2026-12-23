@@ -202,7 +202,7 @@ Counted on 2026-12-22.
 | Script tests of the app's settings and build steps | 115, in 20 files | yes, with every commit |
 | Saved pictures of the app to compare against | 4: three of the iPad, one of the iPhone, none of the Mac | no |
 
-Two things the table hides. The tests of the app's own code are not part of the checks a push runs; they ran today because this page asked. And they build for the Mac only, so code that exists only on the iPad and iPhone (the part that hears the Pencil, the share window, the silent-switch setting) is in none of them. Both are question ④.
+Two things the table hides. The day this page was written, the tests of the app's own code were not part of the checks a push runs; they ran because this page asked. Since 2026-12-22 a push that changes the app's code runs them (question ④). And they build for the Mac only, so code that exists only on the iPad and iPhone (the part that hears the Pencil, the share window, the silent-switch setting) is in none of them (question ⑨).
 
 ## What must a person check?
 
@@ -233,9 +233,39 @@ The apps hand out two links for a verse: the app's own, and a website link. The 
 
 The draft of the App Store page says "Hear a verse recited", but the store build has no recitation. It says the app "asks nothing of the internet", but a store build reads the launch file from hifth.app each time it opens (the same draft says so further down). And it says "no account", which stops being true the day sign-in is switched on. Nothing has been entered at Apple yet. To answer it: correct the first two now, and hold the third with the release check the way the privacy page is held. Backlog row `store-listing-draft-stale-sentences`.
 
-### ④ No test of the app's code runs before a push, and nothing runs the code that hears the Pencil · **open**
+### ④ No test of the app's code ran before a push · **fixed**
 
-The project's rule is that checks run on this laptop before the push. The app's own tests are not among them, though they take seconds. The part that hears the Pencil is in no test at all, because the tests build for the Mac and that part exists only on the iPad. And there is no saved picture of the Mac app. To answer it: run the app's tests in the push checks when the app's code changed; build them for the iPad simulator too; add one Mac picture. Backlog row `swift-tests-not-in-push-checks`.
+Fixed 2026-12-22. A push that changes the app's code now runs the app's own tests first, and a push that changes nothing there skips them and says so.
+
+```mermaid
+flowchart TD
+  A["A push"] --> B{"Does the branch change<br/>the app's code?"}
+  B -- "no" --> C["Skipped, with a line saying so"]
+  B -- "yes" --> D{"Are Xcode's tools here?"}
+  D -- "no" --> E["Refused, naming the tool and the fix"]
+  D -- "yes" --> F["The app's tests run, built for the Mac"]
+  F --> G{"Did every group pass,<br/>and did at least one run?"}
+  G -- "yes" --> H["The push goes on"]
+  G -- "no" --> I["Refused, naming the group"]
+```
+
+| Tried on 2026-12-22 | Result |
+|---|---|
+| This branch, which changes nothing in the app | skipped, with its line |
+| Run by hand on today's code | 33 groups passed (307 tests), in 7 seconds once built |
+| One Swift test broken on purpose | refused, and the broken group was named |
+
+<details>
+<summary>What counts, and what the check cannot see</summary>
+
+- The app's code is everything in the app's folder, and the one file outside it that the tests read (the app's link rules).
+- The result is read from the groups that ran. Xcode's older counter always prints "Executed 0 tests" for these tests, so a run that ends well with no group run is a failure, not a pass.
+- No push has yet changed the app's code since this was added. The run was proved by hand, the way the push runs it.
+- The tests still build for the Mac only. That is question ⑨.
+
+Backlog row `swift-tests-not-in-push-checks`, closed.
+
+</details>
 
 ### ⑤ The setting for the pens at the Pencil's tip would show on an iPhone · **open**
 
@@ -261,6 +291,10 @@ Found by reading them against the code on 2026-12-22. They are listed, not fixed
 - The by-hand list opens with "nothing here is waiting on the owner today". Two rows of the waiting list point at its items.
 
 Backlog row `older-app-records-are-stale`. It serves no goal, and waits.
+
+### ⑨ Nothing tests the code that only the iPad and iPhone have, and there is no saved picture of the Mac app · **open**
+
+Split from question ④ on 2026-12-22, when its first part closed. The app's tests build for the Mac, so code that exists only on the iPad and iPhone is in none of them: the part that hears the Pencil, the share window, the save window, the silent-switch setting. And of the four saved comparison pictures, three are of the iPad and one of the iPhone; none is of the Mac. To answer it: build the app's tests for the iPad simulator too, or move what can be moved out of the iPad-only part; add one Mac picture. Backlog row `ipad-only-app-code-untested`.
 
 ### Corrected the day this page was written
 
