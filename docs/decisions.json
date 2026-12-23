@@ -1924,7 +1924,8 @@
       "by": "omar",
       "date": "2026-10-11",
       "related": [
-        "store-upload-licence-choice"
+        "store-upload-licence-choice",
+        "verse-number-marker"
       ]
     },
     {
@@ -2708,6 +2709,36 @@
       "related": [
         "native-testflight-licence",
         "roots-panel-off-until-own-table"
+      ]
+    },
+    {
+      "id": "verse-number-marker",
+      "question": "Which marker goes round each verse number on the page: today's ornate ring, the printed mus'haf's pale green medallion, or a plain ring of our own?",
+      "status": "open",
+      "options": [
+        {
+          "id": "today",
+          "label": "Keep today's ornate ring, whose source nobody can name"
+        },
+        {
+          "id": "medallion",
+          "label": "The printed mus'haf's own pale green medallion"
+        },
+        {
+          "id": "plain",
+          "label": "A plain ring of our own drawing"
+        }
+      ],
+      "artifact": "https://design.hifth.app/docs/design/verse-number-marker.html",
+      "page": "docs/design/verse-number-marker.html",
+      "builtBy": "scripts/build-design-note.mjs",
+      "screen": {
+        "device": "phone",
+        "zone": "page"
+      },
+      "doc": "docs/design/verse-number-marker.md",
+      "related": [
+        "native-testflight-licence"
       ]
     }
   ]
