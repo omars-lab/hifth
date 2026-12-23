@@ -37,8 +37,10 @@ flowchart LR
 
 By eye, 25 of the 73 moved words, old cut beside new (the first twelve in file order on each page, and 4:74 word 22):
 
-- **Mended, 6:** 2:38 word 14, 2:40 word 5, 4:66 words 2, 10 and 24, 4:74 word 22.
-- **Better but not right, 3:** 2:38 words 7 and 19, 2:41 word 10.
+- **Mended, 3:** 2:38 word 14, 4:66 words 2 and 24.
+- **Better but not right, 6:** 2:38 words 7 and 19, 2:41 word 10, and three whose join is now in the right place but where a dot goes to the neighbouring letter: 2:40 word 5, 4:66 word 10, and 4:74 word 22, the word that proved the cause.
+
+Those last three were first written down as mended, from the picture. The cutter's own list of which piece of ink each letter holds showed the dots. Only the six words first called mended were checked that way; the rest were judged from the picture, where a dot given to the wrong neighbour is easy to miss. So a second kind of fault is in the cut, apart from the writing line: a dot that sits over a join can go to the wrong letter.
 - **Was wrong, now left whole, 2:** 2:40 word 9, 4:66 word 20.
 - **Was left whole, now cut and looks right, 1:** 2:40 word 12.
 - **The same in substance, 12.** Two of these are still wrong for another reason (2:41 words 4 and 7).
@@ -50,7 +52,7 @@ One lead closed: on each page four or five words take a text row no other word t
 
 ## Why it is not switched on
 
-One right cut in 25 went wrong, and seven words lost their letters. A rule that ships has to be looked at on more pages than two, and the cause in 2:40 word 14 found first.
+One right cut in 25 went wrong, seven words lost their letters, and only three of 25 came out right that were wrong before. A rule that ships has to be looked at on more pages than two, and the cause in 2:40 word 14 found first.
 
 ## What is known about how common the fault is
 

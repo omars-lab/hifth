@@ -239,7 +239,7 @@ flowchart TD
 ```
 
 - **One cause is found,** checked by the cutter's own numbers on one word and seen in nine more.
-- **A mend is built and is off.** On the two pages it mended six words and made one right cut wrong, among 25 looked at. The letter files that ship are unchanged.
+- **A mend is built and is off.** On the two pages it mended three words, bettered six and made one right cut wrong, among 25 looked at. In three of the six a dot still goes to the neighbouring letter. The letter files that ship are unchanged.
 - **A count of regions with almost no ink does not answer the question.** It finds some bad cuts and misses others.
 
 What would answer it: every word of a few pages looked at, old cut beside new. Backlog row `letter-cut-two-letters-one-region`.
