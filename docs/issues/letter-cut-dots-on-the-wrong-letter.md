@@ -173,7 +173,8 @@ flowchart LR
   - the ink-thickness cost off: 30 to 14, but cuts through thick ink rise from 7 to 328 on the five pages, which no dot can show;
   - the cost of cutting off the writing line set to 0: 32 to 20, but 34 fewer words cut, not recounted on the same words.
 - **On the 28 other measured pages** (every twentieth page, less two of the five), these settings move all dots off their letter by 2 to 5 in 100 (both together: 679 to 649, with 41 words left whole that were cut and 23 cut that were left whole). Those pages have no fault words marked by eye, so whether the fault is mended there is not known.
-- **Not yet swept:** the cost of cutting just past a tall stroke, and the least width a letter may take.
+- **Swept later the same day, and not the cause:** the cost of cutting just past a tall stroke (off: dots outside their letter on the fault words 32 to 30) and the least width a letter may take (half or one and a half times: no change).
+- **Teeth cannot yet be counted from the ink's height.** Counting peaks along the top of each run's ink, by how far each stands above the dips beside it, matches the spelling's count exactly in 15 of 34 runs made of letters with teeth, at the best setting tried. The top of the joining stroke already sits about half a stroke over the writing line, so a fixed height does not part one tooth from the next. A cut that finds the teeth needs a better way to see a tooth first.
 - **Candidate mend, to build rough:** a cut that finds where each tooth rises from the writing line and gives one tooth to each letter that has one. Its first test must include a letter with no tooth between two that have one. Nothing is changed in the code yet; the scripts are in the session's scratch folder.
 
 ## How a moved dot is judged (added 2026-12-24)
