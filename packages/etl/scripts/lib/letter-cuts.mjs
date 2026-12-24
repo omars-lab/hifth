@@ -192,6 +192,9 @@ function seam(body, cols, rows, x, band) {
 
 // ------------------------------------------------------------- the page --
 
+/** The least ink a hanging last letter holds, in square page units (a final meem with its tail is 20 to 30). */
+const HUNG_MIN = 12;
+
 /** Page units of margin round each word's grid, and of paper the word tool keeps round each copy. */
 const GRID_MARGIN = 4;
 export const PAD = 2.5;
@@ -296,6 +299,92 @@ export function lettersLeftBare(letterOf, px, from, count, min) {
   return [...ink].flatMap((c, l) => (c < min ? [l] : []));
 }
 
+// ------------------------------------------------- a letter that hangs --
+
+/** How thin a neck is, against one stroke of the body: an ordinary join is a whole stroke thick. */
+const NECK_THIN = 0.85;
+/** How far past the start of the hanging letter's head the neck may be, in page units along the ink. */
+const NECK_REACH = 9;
+
+/**
+ * Where a last letter that hangs from the foot of the letter before it meets
+ * that letter (a final meem under a kaf whose arm rises). The two sit in the
+ * same columns, so no line from top to bottom parts them.
+ *
+ * `px` is one body's pixels on a `cols` by `rows` grid at `res` pixels a unit.
+ * The ink is walked from its lowest point, and its width counted at each step
+ * of the walk: the tail, then the head (the first step a stroke and a half
+ * wide), then, soon after, a step thinner than a stroke that is followed by
+ * ink at least twice as wide lying above it. That thin step is the neck.
+ *
+ * Returns `{ before, row, col, width }` (the pixels walked before the neck, the
+ * neck's middle and its width in pixels), or null where there is no such neck:
+ * a join along the line, a thin place that leads sideways, one that never
+ * widens again, or one far from the head.
+ */
+export function hangingNeck(px, cols, rows, res) {
+  if (!px.length) return null;
+  const STEP = Math.max(1, Math.round(res / 2));
+  const mask = new Uint8Array(cols * rows);
+  const prof = new Int32Array(cols);
+  let tip = px[0];
+  for (const q of px) {
+    mask[q] = 1;
+    prof[q % cols] += 1;
+    const j = Math.floor(q / cols), tj = Math.floor(tip / cols);
+    if (j > tj || (j === tj && q % cols < tip % cols)) tip = q;
+  }
+  // One stroke of this body: its thinner columns, as the cut itself takes it.
+  const inked = [...prof].filter((c) => c > 0).sort((a, b) => a - b);
+  const stroke = Math.max(1, inked[Math.floor(inked.length * 0.2)]);
+  const dist = new Int32Array(cols * rows).fill(-1);
+  const steps = [];
+  let front = [tip];
+  dist[tip] = 0;
+  while (front.length) {
+    const d = dist[front[0]];
+    const f = (steps[Math.floor(d / STEP)] ??= { n: 0, si: 0, sj: 0 });
+    const next = [];
+    for (const q of front) {
+      const i = q % cols, j = Math.floor(q / cols);
+      f.n += 1; f.si += i; f.sj += j;
+      for (let dj = -1; dj <= 1; dj += 1) for (let di = -1; di <= 1; di += 1) {
+        const a = i + di, b = j + dj;
+        if (a < 0 || b < 0 || a >= cols || b >= rows) continue;
+        const t = b * cols + a;
+        if (!mask[t] || dist[t] >= 0) continue;
+        dist[t] = d + 1;
+        next.push(t);
+      }
+    }
+    front = next;
+  }
+  const w = steps.map((f) => f.n / STEP);
+  const head = w.findIndex((x) => x >= 1.5 * stroke);
+  if (head < 0) return null;
+  const middle = (from, to) => {
+    let n = 0, si = 0, sj = 0;
+    for (let b = Math.max(0, from); b < Math.min(steps.length, to); b += 1) { n += steps[b].n; si += steps[b].si; sj += steps[b].sj; }
+    return n ? [si / n, sj / n] : null;
+  };
+  const last = Math.min(w.length - 2, head + Math.round((NECK_REACH * res) / STEP));
+  for (let b = head + 1; b <= last; b += 1) {
+    if (w[b] > NECK_THIN * stroke) continue;
+    // The thinnest of this step and the three after it.
+    const lo = Math.min(...w.slice(b, b + 4));
+    const at = b + w.slice(b, b + 4).indexOf(lo);
+    b = at;
+    if (at > last) break;
+    if (Math.max(...w.slice(at + 1, at + 7)) < 2 * lo) continue;
+    const under = middle(at - 5, at), over = middle(at + 1, at + 6);
+    // The ink past the neck lies above the ink before it, not beside it.
+    if (!under || !over || !(under[1] - over[1] > Math.abs(over[0] - under[0]))) continue;
+    const [col, row] = middle(at, at + 1);
+    return { before: px.filter((q) => dist[q] < at * STEP), row, col, width: lo };
+  }
+  return null;
+}
+
 // ------------------------------------------------------------- the dots --
 
 /** How many dots a letter carries over the writing line, by its code. */
@@ -390,12 +479,16 @@ function corpus() {
  * the word grid's corner in pixels at `res` per unit. A word with `status:
  * "cut"` also carries `n` (its letter count), `letterOf` (each grid pixel's
  * letter, right to left from 0, or −1 for none) and `seams` (for drawing:
- * `{ paths, line, band }` per body). Other statuses are "mismatch" (bodies and
+ * `{ paths, line, band }` per body). Under `hung: "neck"` (on trial, off by
+ * default) it also carries `hung`, the runs whose last letter was taken off at
+ * its neck, and `hungLeft`, the runs where a neck was found and left alone.
+ * Other statuses are "mismatch" (bodies and
  * runs disagree in number) and "skip" with a `why`.
  */
-export function cutPage(page, { res = 12, word = null, perBody = true, spelling = "corpus", line: lineRule = "busiest", dots: dotRule = "nearest" } = {}) {
+export function cutPage(page, { res = 12, word = null, perBody = true, spelling = "corpus", line: lineRule = "busiest", dots: dotRule = "nearest", hung: hungRule = "line" } = {}) {
   const RES = res;
   if (dotRule !== "nearest" && dotRule !== "spelling") throw new Error(`cutPage: no dot rule "${dotRule}"; use "nearest" or "spelling"`);
+  if (hungRule !== "line" && hungRule !== "neck") throw new Error(`cutPage: no rule "${hungRule}" for a hanging last letter; use "line" or "neck"`);
   const spellDots = dotRule === "spelling";
   const fromPrint = spelling === "print";
   const { align, qac } = fromPrint ? { align: null, qac: null } : corpus();
@@ -533,6 +626,9 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
       let wordLine = 0;
       for (let j = 1; j < rows; j += 1) if (perRow[j] > perRow[wordLine]) wordLine = j;
       const letterOf = new Int32Array(cols * rows).fill(-1);
+      // The runs whose last letter was taken off at its neck, and those where a
+      // neck was found and left alone.
+      const hungRuns = new Set(), hungLeft = new Set();
       const slices = [];
       const seams = [];
       // The number of each run's first letter in the word.
@@ -543,17 +639,42 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
       // to use, for a run that is cut a second time.
       const cutBody = (body, r, onLineRow = null) => {
         const n = starts[r];
-        const run = runs[r];
+        let run = runs[r];
+        // The ink the lines cut across: the whole body, or what is left of it
+        // once a hanging last letter has been taken off at its neck.
+        let ink = body;
+        let hungPx = null;
+        // On trial (`hung: "neck"`): a final meem that hangs from the foot of a
+        // kaf sits under the kaf's own stroke, and today's cut gives its region
+        // the kaf too. Take the meem off at the neck and cut the rest as usual.
+        // Kept to this one ending, the only one checked by eye.
+        if (hungRule === "neck" && run.length >= 2 && run.at(-1) === "m" && run.at(-2) === "k") {
+          const neck = hangingNeck(body.px, cols, rows, RES);
+          // The hanging part holds at least about half a final meem's ink; less
+          // is some other thin place, left alone.
+          const units = neck ? neck.before.length / RES / RES : 0;
+          if (neck && units >= HUNG_MIN) {
+            hungPx = neck.before;
+            const gone = new Uint8Array(cols * rows);
+            for (const q of hungPx) gone[q] = 1;
+            const px = body.px.filter((q) => !gone[q]);
+            let i0 = cols, i1 = -1;
+            for (const q of px) { const i = q % cols; if (i < i0) i0 = i; if (i > i1) i1 = i; }
+            ink = { px, i0, i1 };
+            run = run.slice(0, -1);
+            hungRuns.add(r);
+          } else if (neck) hungLeft.add(r);
+        }
         const onText = lineRule === "text" ? busiestRowIn(pageRows, Math.floor(here[1] * RES), Math.ceil((here[1] + here[3]) * RES)) : null;
         const line = onLineRow !== null ? onLineRow
           : !perBody ? wordLine
           : onText !== null ? lineOf(body, cols, rows, onText - y0, RES)
           : busiestRowOf(body, cols, rows, wordLine, RES);
         const bmask = new Uint8Array(cols * rows);
-        for (const q of body.px) bmask[q] = 1;
+        for (const q of ink.px) bmask[q] = 1;
         const prof = new Int32Array(cols);
         const top = new Int32Array(cols).fill(rows), bot = new Int32Array(cols).fill(-1);
-        for (const q of body.px) {
+        for (const q of ink.px) {
           const i = q % cols, j = Math.floor(q / cols);
           prof[i] += 1;
           if (j < top[i]) top[i] = j;
@@ -562,12 +683,12 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
         const tall = new Uint8Array(cols);
         for (let i = 0; i < cols; i += 1) tall[i] = bot[i] - top[i] > 6 * RES && prof[i] > 4 * RES ? 1 : 0;
         const onLine = new Uint8Array(cols);
-        for (const q of body.px) {
+        for (const q of ink.px) {
           const j = Math.floor(q / cols);
           if (Math.abs(j - line) <= 0.8 * RES) onLine[q % cols] = 1;
         }
         const debug = tag === word;
-        const cuts = cutColumns(prof, tall, onLine, body.i0, body.i1, run, RES, debug);
+        const cuts = cutColumns(prof, tall, onLine, ink.i0, ink.i1, run, RES, debug);
         if (debug) console.log("cuts", cuts, run.join(""));
         const paths = cuts.map((c) => seam(bmask, cols, rows, c, Math.round(1.2 * RES)));
         // Letter of a body pixel by the seams alone: how many lie to its right.
@@ -581,7 +702,7 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
         const wall = new Uint8Array(cols * rows);
         for (const p of paths) for (let j = Math.max(0, line - band); j <= Math.min(rows - 1, line + band); j += 1) { wall[j * cols + p[j]] = 1; if (p[j] + 1 < cols) wall[j * cols + p[j] + 1] = 1; }
         const cut = new Uint8Array(cols * rows);
-        for (const q of body.px) if (!wall[q]) cut[q] = 1;
+        for (const q of ink.px) if (!wall[q]) cut[q] = 1;
         for (const part of piecesOf(cut, cols, rows).pieces) {
           const votes = new Map();
           for (const q of part.px) {
@@ -597,7 +718,8 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
           for (const q of part.px) letterOf[q] = n + (only >= 0 && !crossed ? only : seamAt(q % cols, Math.floor(q / cols)));
         }
         // The wall's own pixels.
-        for (const q of body.px) if (letterOf[q] < 0) letterOf[q] = n + seamAt(q % cols, Math.floor(q / cols));
+        for (const q of ink.px) if (letterOf[q] < 0) letterOf[q] = n + seamAt(q % cols, Math.floor(q / cols));
+        if (hungPx) for (const q of hungPx) letterOf[q] = n + run.length;
         slices[r] = { n, i0: body.i0, i1: body.i1, paths, line };
         seams[r] = { paths, line, band };
       };
@@ -672,7 +794,7 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
       const ink = new Int32Array(n);
       for (const l of letterOf) if (l >= 0) ink[l] += 1;
       if (ink.some((c) => c < THIN * RES * RES)) { results.push({ ...base, ...grid, status: "thin", ink: [...ink].map((c) => +(c / RES / RES).toFixed(1)) }); continue; }
-      results.push({ ...base, ...grid, status: "cut", n, letterOf, seams, ...(bySpelling ? { dotsPlaced: dotGaps.length, dotsKept: dots.length - dotGaps.length, dotGaps } : {}) });
+      results.push({ ...base, ...grid, status: "cut", n, letterOf, seams, ...(hungRule === "neck" ? { hung: hungRuns.size, hungLeft: hungLeft.size } : {}), ...(bySpelling ? { dotsPlaced: dotGaps.length, dotsKept: dots.length - dotGaps.length, dotGaps } : {}) });
     }
   }
   return { vb, shapes, results, unshared };

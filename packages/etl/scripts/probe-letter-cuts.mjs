@@ -30,6 +30,11 @@
  * it). With --no-picture only the report is written, for a run over many pages.
  * With --line text the cut uses the line rule on trial (lib/letter-cuts.mjs).
  *
+ * With --hung neck a final meem that hangs from the foot of a kaf is taken off
+ * at the thin neck between the two, and the rest is cut as usual (on trial).
+ * The report then lists those words in `hung`, and in `hungLeft` the words
+ * where a neck was found and left alone.
+ *
  * With --dots spelling the dots go to the letters the word's spelling says
  * carry them (on trial). The report then carries `dots`: for each cut word
  * that has any, how far each dot sits from its letter's ink in page units
@@ -57,7 +62,7 @@ const TAJWEED = arg("--tajweed", null);
 const PICTURE = !process.argv.includes("--no-picture");
 
 // --word-line: every body cuts on the word's one writing line (the old way), for comparison.
-const { vb, shapes, results, unshared } = cutPage(PAGE, { res: RES, word: WORD, perBody: !process.argv.includes("--word-line"), line: arg("--line", "busiest"), dots: arg("--dots", "nearest"), spelling: arg("--spelling", "print") });
+const { vb, shapes, results, unshared } = cutPage(PAGE, { res: RES, word: WORD, perBody: !process.argv.includes("--word-line"), line: arg("--line", "busiest"), dots: arg("--dots", "nearest"), hung: arg("--hung", "line"), spelling: arg("--spelling", "print") });
 
 const CW = Math.ceil(vb[2] * RES), CH = Math.ceil(vb[3] * RES);
 const img = new Uint8Array(CW * CH * 3).fill(255);
@@ -77,7 +82,7 @@ const RED = [230, 20, 20];
   for (let q = 0; q < all.length; q += 1) if (all[q]) put(q % CW, Math.floor(q / CW), OTHER);
 }
 
-const report = { page: PAGE, res: RES, words: results.length, cut: 0, skipped: {}, mismatched: [], thin: {}, overlap: {}, unshared, lines: {}, ink: {}, dots: {} };
+const report = { page: PAGE, res: RES, words: results.length, cut: 0, skipped: {}, mismatched: [], thin: {}, overlap: {}, unshared, lines: {}, ink: {}, dots: {}, hung: [], hungLeft: [] };
 const frame = (x0, y0, w, h, colour) => {
   for (let i = x0; i <= x0 + w; i += 1) { put(i, y0, colour); put(i, y0 + h, colour); put(i, y0 + 1, colour); }
   for (let j = y0; j <= y0 + h; j += 1) { put(x0, j, colour); put(x0 + w, j, colour); put(x0 + 1, j, colour); }
@@ -128,6 +133,8 @@ for (const r of results) {
   const { lines, overlap } = dividers(r, RES);
   report.lines[r.tag] = lines;
   if (r.dotGaps && (r.dotGaps.length || r.dotsKept)) report.dots[r.tag] = { gaps: r.dotGaps, kept: r.dotsKept };
+  if (r.hung) report.hung.push(r.tag);
+  if (r.hungLeft) report.hungLeft.push(r.tag);
   if (overlap) report.overlap[r.tag] = overlap;
   // The region a pixel falls in: how many lines lie to its right on its row.
   const xAt = (stored, y) => {
