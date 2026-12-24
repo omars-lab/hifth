@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { cachedPagePath } from "./candidate-pages.mjs";
-import { busiestRowIn, cutPage, dotIsAbove, dotsBySpelling, lettersLeftBare, lineOf, needsTextLine } from "./letter-cuts.mjs";
+import { busiestRowIn, cutPage, dotIsAbove, dotsBySpelling, hangingNeck, lettersLeftBare, lineOf, needsTextLine } from "./letter-cuts.mjs";
 
 /** A body of ink on a grid, from horizontal runs `[row, firstColumn, lastColumn]`. Made-up shapes, no print. */
 function bodyOf(cols, runs) {
@@ -197,9 +197,71 @@ describe("dotIsAbove", () => {
   });
 });
 
+// A last letter can hang from the foot of the letter before it, under that
+// letter's own stroke, so no line from top to bottom parts the two. Drawn
+// here as boxes and slanted strokes; no letters.
+describe("hangingNeck", () => {
+  const COLS = 300, ROWS = 300, RES = 12;
+  const at = (i, j) => j * COLS + i;
+  /** Pixels of the boxes [i0, i1, j0, j1] and of the slanted strokes [i0, j0, i1, j1, thick]. */
+  const draw = ({ boxes = [], strokes = [] }) => {
+    const on = new Set();
+    for (const [i0, i1, j0, j1] of boxes) for (let j = j0; j <= j1; j += 1) for (let i = i0; i <= i1; i += 1) on.add(at(i, j));
+    for (const [i0, j0, i1, j1, thick] of strokes) {
+      const steps = Math.max(Math.abs(i1 - i0), Math.abs(j1 - j0));
+      for (let s = 0; s <= steps; s += 1) {
+        const i = Math.round(i0 + ((i1 - i0) * s) / steps), j = Math.round(j0 + ((j1 - j0) * s) / steps);
+        for (let d = 0; d < thick; d += 1) on.add(at(i, j - d));
+      }
+    }
+    return [...on];
+  };
+  // A tail that runs down and left from a head: every shape starts with these.
+  const TAIL = [40, 280, 95, 225, 18];
+  const HEAD = [90, 150, 180, 230];
+
+  it("finds the thin neck between the hanging part and a wide part above it, and names the ink before it", () => {
+    const neck = hangingNeck(draw({ strokes: [TAIL], boxes: [HEAD, [140, 148, 162, 179], [100, 260, 90, 161]] }), COLS, ROWS, RES);
+    expect(neck).not.toBeNull();
+    const before = new Set(neck.before);
+    expect(before.has(at(120, 200))).toBe(true); // the head
+    expect(before.has(at(60, 255))).toBe(true); // the tail
+    expect(before.has(at(200, 120))).toBe(false); // the part above
+    expect(neck.row).toBeGreaterThanOrEqual(160);
+    expect(neck.row).toBeLessThanOrEqual(185);
+  });
+
+  it("finds none where the last letter joins by an ordinary stroke along the line", () => {
+    expect(hangingNeck(draw({ strokes: [TAIL], boxes: [HEAD, [150, 290, 195, 215]] }), COLS, ROWS, RES)).toBeNull();
+  });
+
+  it("finds none where the thin place leads to ink beside the head, which a line from top to bottom can part", () => {
+    expect(hangingNeck(draw({ strokes: [TAIL], boxes: [HEAD, [151, 168, 200, 207], [169, 280, 150, 260]] }), COLS, ROWS, RES)).toBeNull();
+  });
+
+  it("finds none where a thin stroke after the head never widens again", () => {
+    expect(hangingNeck(draw({ strokes: [TAIL], boxes: [HEAD, [140, 148, 60, 179]] }), COLS, ROWS, RES)).toBeNull();
+  });
+
+  it("finds none where the thin place is far along the ink from the head", () => {
+    // The same neck, but at the far end of a long stroke along the line: that
+    // is some other letter's thin place, not where the hanging letter joins.
+    const px = draw({ strokes: [TAIL], boxes: [HEAD, [150, 290, 196, 213], [282, 290, 178, 195], [200, 295, 90, 177]] });
+    expect(hangingNeck(px, COLS, ROWS, RES)).toBeNull();
+  });
+
+  it("finds none in one blob of ink", () => {
+    expect(hangingNeck(draw({ boxes: [[100, 200, 100, 200]] }), COLS, ROWS, RES)).toBeNull();
+  });
+});
+
 describe("cutPage", () => {
   it("refuses a dot rule it does not know", () => {
     expect(() => cutPage(7, { dots: "pinned" })).toThrow(/no dot rule/);
+  });
+
+  it("refuses a rule for a hanging last letter that it does not know", () => {
+    expect(() => cutPage(7, { hung: "split" })).toThrow(/no rule "split" for a hanging last letter/);
   });
 });
 
@@ -213,4 +275,46 @@ describe.skipIf(!existsSync(cachedPagePath(7)))("the line rule on trial, on page
     const status = new Map(cutPage(7, { spelling: "print", line: "text" }).results.map((r) => [r.tag, r.status]));
     expect(["2:40#9", "2:43#10", "2:47#11"].map((tag) => status.get(tag))).toEqual(["cut", "cut", "cut"]);
   }, 120_000);
+});
+
+// The ending kaf then meem, on the same page. With the kaf's arm rising, the
+// meem hangs from the kaf's foot; today's cut gives the meem's region the kaf
+// too. Judged by eye first: five words wrong, one (the long flat kaf) right.
+describe.skipIf(!existsSync(cachedPagePath(7)))("a meem hanging from a kaf, on page 7", () => {
+  const RES = 12;
+  /** Square page units of the word's letter ink that each letter holds. */
+  const inkOf = (r) => {
+    const ink = new Array(r.n).fill(0);
+    for (const p of r.pieces) if (p.kind === "body") for (const q of p.px) ink[r.letterOf[q]] += 1;
+    return ink.map((c) => c / RES / RES);
+  };
+
+  it("gives the last letter only the hanging ink, and leaves the flat form as it is", () => {
+    const today = new Map(cutPage(7, { spelling: "print" }).results.map((r) => [r.tag, r]));
+    const mended = new Map(cutPage(7, { spelling: "print", hung: "neck" }).results.map((r) => [r.tag, r]));
+    for (const tag of ["2:40#7", "2:41#7", "2:44#7", "2:47#7", "2:47#10"]) {
+      const r = mended.get(tag);
+      expect(r.status, tag).toBe("cut");
+      // A final meem with its tail is 20 to 30 square units here; with the kaf it was over 50.
+      expect(inkOf(today.get(tag)).at(-1), tag).toBeGreaterThan(50);
+      expect(inkOf(r).at(-1), tag).toBeGreaterThan(12);
+      expect(inkOf(r).at(-1), tag).toBeLessThan(45);
+      expect(r.hung, tag).toBe(1);
+    }
+    const flat = "2:38#7";
+    expect(mended.get(flat).hung, flat).toBe(0);
+    expect([...mended.get(flat).letterOf]).toEqual([...today.get(flat).letterOf]);
+  }, 240_000);
+});
+
+describe.skipIf(!existsSync(cachedPagePath(8)))("a neck that is not a hanging meem, on page 8", () => {
+  it("counts the neck it found and leaves the word's cut as it is", () => {
+    const today = new Map(cutPage(8, { spelling: "print" }).results.map((r) => [r.tag, r]));
+    const mended = new Map(cutPage(8, { spelling: "print", hung: "neck" }).results.map((r) => [r.tag, r]));
+    // This word has a thin place high above the line; the ink before it is not a meem.
+    const tag = "2:54#10";
+    expect(mended.get(tag).hung, tag).toBe(0);
+    expect(mended.get(tag).hungLeft, tag).toBe(1);
+    expect([...mended.get(tag).letterOf]).toEqual([...today.get(tag).letterOf]);
+  }, 240_000);
 });
