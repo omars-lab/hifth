@@ -31,7 +31,7 @@ Counted from the cutter's own answer for each piece of ink. No word was judged b
 | Words whose shipped lines would change | 61 | 698 |
 | Words that change between cut and left whole | 0 | 14: 3 from cut to left whole, 11 the other way |
 
-The 32 pages are 7, 89 and every twentieth page from 5 to 585. Words that change between cut and left whole are left out of the dot counts. The 32-page counts were taken before the last tidy of the code (the side rule moved into a function of its own, the pins taken out); pages 7 and 89 were measured again after it and gave the same counts.
+The 32 pages are 7, 89 and every twentieth page from 5 to 585. Words that change between cut and left whole are left out of the dot counts. The 32-page counts were measured again with the merged code and gave the same counts.
 
 More dots change letter than sat on a bare letter, because some moved between two letters that both carry dots.
 
@@ -52,14 +52,33 @@ It is a sign, not a count:
 - **It has not been seen to be wrong.** Twelve flagged words were looked at or are named here: the ten on the two pages, and two on page 185 (8:63 words 3 and 14, flagged at 2.6 and 2.3 units). Eight are cut wrong by eye, two could not be judged from the picture, two were not looked at, and none was seen to be right. In the two on page 185 the first two letters, both teeth, share one region and the third letter is split in two. I first read those two as cut right from the list of ink alone, by guessing which letter was which; the picture showed otherwise.
 - **It agrees with the one judged word it could be checked against.** 2:38 word 14, which the trial line rule mended by eye, is flagged under today's line rule and not under the trial.
 
-## The kaf and final meem pair: 9 of 12 cut wrong
+## The kaf and final meem pair: the cause, and a mend that is off
 
-Of the ten flagged words on the two pages, four end in a kaf then a final meem. So all 12 cut words on the two pages with that ending were looked at, in the picture of today's cut.
+```mermaid
+flowchart TD
+  w["A word ends in kaf, then final meem"] --> flat["No thin neck is found:<br/>the meem joins the kaf along the line"]
+  w --> arm["The kaf has a rising arm:<br/>the meem hangs from the kaf's foot by a thin neck,<br/>under the kaf's stroke, in the same columns"]
+  flat --> ok["Cut right today<br/>(27 of 27 judged right)"]
+  arm --> bad["No cut that runs down the page parts the two:<br/>most of the kaf goes to the meem<br/>(30 of 30 judged wrong)"]
+  bad --> mend["Mend on trial: walk the ink up from the meem's tail,<br/>stop at the neck, and call that ink the meem"]
+```
 
-- **Nine are wrong.** The kaf and the meem share one region, and a sliver elsewhere has a region to itself. In all nine the kaf has its rising arm and the meem hangs from the kaf's foot.
-- **Three are right.** In all three the kaf is the long flat form and the meem joins it on the line.
+- **Looked at, in the picture of today's cut:** all 59 cut words with this ending on pages 7, 8, 25, 45, 89, 125 and 165. 30 are wrong, 27 right, two could not be judged.
+- **What fails today.** The cutter picks a column, then bends the cut round ink by one column a row at most. The meem lies under the kaf's stroke, so no such cut parts them. The lines that ship can step sideways, and with the mend they part the two without crossing ink: in the words the mend changes on the 32 pages, the lines cross ink on no more rows than today. (Not measured for the words it cuts that were left whole.)
+- **Measured in the first 20 wrong words:** the neck is 5 to 14 pixels wide (12 pixels to the page unit) and sits 17 to 37 pixel rows above the line row, at the kaf's foot. An earlier version of this page gave a lead that the join sits under the writing line. That was wrong.
+- **The mend** (`hung: "neck"` in the cutter, off): the ink before the neck becomes the meem, and the rest is cut as a word one letter shorter. It acts only on this spelling, and only when that ink holds at least 12 square units (a final meem with its tail holds 20 to 30).
+- **How it was checked, in order.** The neck was found on pages 7 and 89 (9 wrong, 3 right). Pages 25 and 45 came next: 8 words, all judged right, and no neck in any. Page 8's 25 words were then judged, and the verdicts saved, before the neck test was run on them: it found a neck in all 11 judged wrong, and also in two others. Two limits were added because of those two (how far along the ink the neck may be, and the least ink a meem holds). So page 8 is not a clean test of the limits. Two more limits were written and taken out again, because they never fired on any page measured. Pages 125 and 165 are a cleaner test: their 14 words were judged before the rule's answers on them were read. The two unused limits came out after that judging and after the old-above-new pictures were looked at; every measure was then run again and matched line for line.
+- **On the held-out pages:** the mend changed exactly the 10 words judged wrong, none of the 3 judged right, and not the one that could not be judged.
+- **On pages 7, 8 and 89:** it changed exactly the 20 words judged wrong and none of the 16 judged right. In the one not judged it found a neck far from the line, with too little ink before it to be a meem, and left the word as it is. The meem's ink falls from 60-92 square units to 22-30. Four words that today's cut leaves whole are cut. No other word of the 451 changed.
+- **By picture, old above new, on pages 7, 8 and 89 (24 words):** the meem has a region of its own and so does the kaf. The held-out pages' mended cuts were not looked at.
+- **What it does not mend.** The other lines in those words move too: in all 20 the letters before the kaf hold different ink, and the smallest letter gains ink in 16 and loses a little in 2 (0.4 units at most). In three words the upright stroke or the tooth of the letter before the kaf sits in the kaf's region: 2:53 word 8, 2:56 word 5 and, it looks like, 4:72 word 7.
+- **On the 32 pages:** 112 cut words have the ending. The mend changes 65, finds a neck and leaves it in 0, and cuts 6 that were left whole. No other word changes. Only pages 7, 25, 45, 89, 125 and 165 of these were looked at (page 8 is not one of the 32).
+- **The form of the kaf.** All 30 wrong words seen on pages 7, 89, 125 and 165 (19) and on page 8 (11) were found to have a neck. The right ones on pages 7, 25, 45, 89 and 165 have the long flat kaf (14 seen); page 8's 13 right ones were not sorted by form, and no neck was found in any of them.
+- **Kept to this spelling.** As a rule for every word, the neck test flags 60 of 244 cut words on pages 7 and 89.
+- **Tried and not kept:** once the meem is off, treating the kaf as a letter with no tail. The smallest letter gained ink in 12 of the 20 words, kept it in 5 and lost ink in 3. By picture the tip of the kaf's arm went to the next letter in two words and another pair's line moved the wrong way. It needs a measure of its own.
+- **Not switched on.** The files that ship are unchanged, checked byte for byte on all 604.
 
-The cause is not checked. Two leads, both from the pictures: the join sits under the writing line, where the cut does not look; and in two of the nine (2:47 word 7, 4:72 word 3) the sliver with a region to itself is the tip of the kaf's rising arm. The ending is very common in the print, so this is the next thing to find and mend. One of the nine, 2:41 word 7, was on the list of wrong words with no cause found.
+One of the 30, 2:41 word 7, was on the list of wrong words with no cause found. In two (2:47 word 7, 4:72 word 3) the sliver with a region to itself is the tip of the kaf's rising arm: the kaf's own region, left with almost nothing.
 
 ## Tried and taken out: cutting a run again with its letters pinned to their dots
 
@@ -95,6 +114,7 @@ When a dot is tucked under a neighbour's stroke (a pair of dots under a kaf's ri
 ## How to run it
 
 - `node packages/etl/scripts/probe-letter-cuts.mjs --page 7 --out <scratch> --dots spelling`, with or without `--line text`. The report's `dots` gives each word's gaps.
-- The rules are `dots: "spelling"` and `line: "text"` in `cutPage` (`packages/etl/scripts/lib/letter-cuts.mjs`).
+- `--hung neck` draws the mend for a meem that hangs from a kaf. The report's `hung` lists the words it changed, and `hungLeft` the ones where it found a neck and left it.
+- The rules are `dots: "spelling"`, `line: "text"` and `hung: "neck"` in `cutPage` (`packages/etl/scripts/lib/letter-cuts.mjs`).
 
 See also `letter-cut-tail-taken-for-the-line.md` (the writing line) and `letter-cut-lam-stroke.md`.
