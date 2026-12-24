@@ -215,7 +215,7 @@ flowchart LR
 | The choice | The ways built | What looking showed |
 | --- | --- | --- |
 | Where the colour goes | the letter's ink · a wash behind the letter · the whole verse, as today | On the ink it reads like a printed colour-coded mus'haf and the paper is left alone. The wash is a bar as tall as the word for each letter, and the bars of neighbouring rules crowd each other. |
-| A rule that sits on a sign only (118 of the 464 entries on these pages) | colour the letter under the sign · leave it | On page 7, leaving it takes the colour off the 34 letters that carry only a small alif or a madd sign; the long madd letters keep theirs. Page 355, which has the most such places, was not looked at with them left. |
+| A rule that sits on a sign only (118 of the 464 entries on these pages) | colour the letter under the sign · leave it | On page 7, leaving it takes the colour off 34 places: 23 where a small alif or a madd sign sits on a letter, and 11 where a hidden or merged noon is written as a doubled vowel sign. So leaving it drops those 11 noon rules from the page as well; the long madd letters keep their colour. Page 355, which has the most such places, was not looked at with them left. |
 | A word whose letters cannot be told apart (40 of the 464) | colour the whole word · leave it | A whole coloured word says more than the rule does: five letters take one colour for one letter's rule, and a word with two rules shows only one colour. Leaving it makes page 7 calmer and takes the rule off its 17 such places. |
 
 > [!note]- How to try it, what it taught, and what was not checked

@@ -1203,7 +1203,7 @@
         {
           "file": "packages/etl/scripts/lib/tajweed-letters.test.mjs",
           "symbol": "piecesOf",
-          "note": "Twenty-eight tests: the twenty-two described here, and six on `entriesOf` (the next entry but one). Thirteen on bare letters and single marks written as escapes, never a passage, and nine on the class rule with pieces made up by hand (numbers only): a sign before any letter, the correction that makes two typed letters of one printed one, a dropped mark, a pause mark keeping the print's word numbers, an opening-line word, the space between two words, and the refusal when words and numbers do not line up."
+          "note": "Twenty-eight tests: the twenty-two described here, and six on `entriesOf` (its entry is further down this list). Thirteen on bare letters and single marks written as escapes, never a passage, and nine on the class rule with pieces made up by hand (numbers only): a sign before any letter, the correction that makes two typed letters of one printed one, a dropped mark, a pause mark keeping the print's word numbers, an opening-line word, the space between two words, and the refusal when words and numbers do not line up."
         },
         {
           "file": "packages/etl/scripts/lib/print-word-text.mjs",
