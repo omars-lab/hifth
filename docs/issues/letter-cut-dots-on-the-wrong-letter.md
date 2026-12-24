@@ -155,6 +155,27 @@ flowchart LR
 - **Each note was checked by script** against the letters whose dots the cutter moved (106 notes). One note named the wrong letter of two that carry three dots (its verdict, cannot tell, stands). Five notes covered only one of several moved dots; each was looked at again, and one went from better to cannot tell.
 - **Where it is.** The judging files, the per-dot print and the scripts are in the session's scratch folder, not in the repository; the pictures show the print's ink.
 
+## Why a tooth lands in its neighbour's region (looked for 2026-12-24, not settled)
+
+```mermaid
+flowchart LR
+  F["25 words where a tooth<br/>sits in its neighbour's region"] --> T{"What makes the<br/>right cut dearer?"}
+  T -->|14 cuts| K["Thicker ink on<br/>the right side"]
+  T -->|15 cuts| P["The pull toward<br/>usual letter widths"]
+  T -->|3 cuts| O["Other costs"]
+```
+
+- **How it was looked for.** On the 25 words where, by eye, a dot leaves its letter's tooth, the cutter left 32 dots outside the columns their letter gets. For each, the cutter's own costs were read at the cut it chose and at the cheapest cut on the dot's far side. The chart shows which cost made the far cut dearer.
+- **The same costs show up where the cut is right.** As a control, the same reading on the words where the dots rule was judged better (the cut is right there, and the dot was only drawn over a neighbour): 84 dots, with thicker ink the main cost in 25 and the width pull in 55. On the fault words both costs are larger (median difference in ink 0.51 strokes against 0; in the width pull 0.32 against 0.06), but neither one marks the fault on its own.
+- **One wrong width does not shift a whole run.** In only 4 of the 26 sides where a fault word has a cut on the wrong side are there two or more such dots.
+- **Direct tests point both ways.** On the fault words, counted on the words cut under both settings:
+  - letters with teeth 1.2, 1.4 and 1.7 times wider: dots outside their letter 32 to 27, 25 and 25;
+  - the ink-thickness cost off: 30 to 14, but cuts through thick ink rise from 7 to 328 on the five pages, which no dot can show;
+  - the cost of cutting off the writing line set to 0: 32 to 20, but 34 fewer words cut, not recounted on the same words.
+- **On the 28 other measured pages** (every twentieth page, less two of the five), these settings move all dots off their letter by 2 to 5 in 100 (both together: 679 to 649, with 41 words left whole that were cut and 23 cut that were left whole). Those pages have no fault words marked by eye, so whether the fault is mended there is not known.
+- **Not yet swept:** the cost of cutting just past a tall stroke, and the least width a letter may take.
+- **Candidate mend, to build rough:** a cut that finds where each tooth rises from the writing line and gives one tooth to each letter that has one. Its first test must include a letter with no tooth between two that have one. Nothing is changed in the code yet; the scripts are in the session's scratch folder.
+
 ## How a moved dot is judged (added 2026-12-24)
 
 A dot is right only when it sits in the region that holds its own letter's body (the tooth, loop or stroke the dot belongs to). If that letter's body shares a region with another letter, the cut is wrong whatever the dot does. Moving a dot from one region that does not hold its letter's body to another that does not either is "same", not "better" or "worse". Example: the body of a letter with two dots sits in its neighbour's region, its dots start in a third region that does not hold that body either, and a rule moves them to a region that holds only a joining stroke. That is "same".
