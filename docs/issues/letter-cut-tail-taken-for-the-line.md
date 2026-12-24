@@ -57,3 +57,10 @@ One right cut in 25 went wrong, seven words lost their letters, and only three o
 ## What is known about how common the fault is
 
 On pages 7 and 89, at least 18 of the 284 cut words are cut wrong (counted by eye among 31 words: thirteen with the least ink in one region, and eighteen more that were the first whose lines moved under the trial). The other 253 were not looked at. The share over the whole print is not measured.
+
+## Later the same day: the cause in 2:40 word 14 is found
+
+- **The cause.** The word's second letter is stacked above the third and joins it above the line of text. The trial rule looked for every join on the line of text, found none there, and gave the whole run to one letter. The seven words that lost their letters failed the same way.
+- **The mend.** A run that the trial rule leaves with a letter of no ink now goes back to its own busiest row, today's rule. On pages 7 and 89 no word loses its letters now, and one word that was left whole is cut (2:40 word 12). A test cuts page 7 and fails if the three words of that page are left whole again.
+- **What stands from above.** The counts by eye in "What the trial showed" were made before this mend. The words it left whole, and 2:40 word 14, have changed; the other moved words were not looked at again.
+- **Still not switched on.** The trial rule has been looked at on two pages only. Two other faults matter more and have their own write-up, `letter-cut-dots-on-the-wrong-letter.md`: a dot given to the neighbouring letter (the second kind of fault seen above, now measured), and the ending kaf then final meem, cut wrong in 9 of 12 words.

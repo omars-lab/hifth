@@ -256,6 +256,125 @@ export function busiestRowIn(rowsInk, from, to) {
   return best;
 }
 
+/**
+ * Whether a cut under these rules needs the line of text each word sits on (the
+ * page's own count of letter ink on each row). The line rule on trial does, and
+ * so does the dot rule on trial, which uses it to tell a dot's side.
+ */
+export function needsTextLine(lineRule, dotRule) {
+  return lineRule === "text" || dotRule === "spelling";
+}
+
+/**
+ * Whether a dot sits above its letter. `ink` is the word grid's letter ink (one
+ * byte a pixel, `cols` by `rows`), `d` the dot's box and middle row (`i0..i1`,
+ * `j0..j1`, `cy`). Letter ink only below the dot, in the dot's own columns,
+ * puts it above; only above it, below. With ink on both sides (a jeem's dot
+ * inside its bowl) or on neither, `line` decides: the row of the line of text.
+ */
+export function dotIsAbove(ink, cols, rows, d, line) {
+  let up = false, down = false;
+  for (let i = d.i0; i <= d.i1; i += 1) {
+    for (let j = 0; j < d.j0 && !up; j += 1) if (ink[j * cols + i]) up = true;
+    for (let j = d.j1 + 1; j < rows && !down; j += 1) if (ink[j * cols + i]) down = true;
+  }
+  if (up !== down) return down;
+  return d.cy < line;
+}
+
+/**
+ * Which letters of one run the cut left with next to no ink of the run's body:
+ * their numbers within the run. `px` is the body's pixels, `from` the number
+ * of the run's first letter in the word, `min` the least pixels a letter keeps.
+ */
+export function lettersLeftBare(letterOf, px, from, count, min) {
+  const ink = new Int32Array(count);
+  for (const q of px) {
+    const l = letterOf[q] - from;
+    if (l >= 0 && l < count) ink[l] += 1;
+  }
+  return [...ink].flatMap((c, l) => (c < min ? [l] : []));
+}
+
+// ------------------------------------------------------------- the dots --
+
+/** How many dots a letter carries over the writing line, by its code. */
+const DOTS_ABOVE = { t: 2, v: 3, x: 1, "*": 1, z: 1, $: 3, D: 1, Z: 1, g: 1, f: 1, q: 2, n: 1 };
+/** And under it. */
+const DOTS_BELOW = { b: 1, j: 1, y: 2 };
+/**
+ * Letters whose code also stands for a shape this print writes bare: a final
+ * yeh, an alif written as a yeh, and the yeh a hamza sits on are all "y".
+ */
+const DOTS_MAYBE = new Set(["y"]);
+/**
+ * A piece's dots, from its size in square page units. Measured on five pages
+ * (7, 50, 89, 300, 355; 2026-12-23): one dot is 2.8 to 3.5, a pair 5.6 to
+ * 6.6, nothing sits between, and no piece holds three (a three-dot letter is
+ * a pair and a single). Under 1.4 is a speck, not a dot.
+ */
+const dotsIn = (units) => (units < 1.4 ? 0 : units < 4.5 ? 1 : units < 8 ? 2 : 3);
+
+/**
+ * Which letter each dot belongs to, from the word's own spelling.
+ *
+ * The rule that ships gives a dot to whichever letter its middle falls beside.
+ * In this print a letter's dots often sit over the join to the next letter, so
+ * about one dot piece in five landed on a neighbour that carries none (84 of
+ * 399 on pages 7 and 89). The spelling says which letters carry dots, on which
+ * side of the line and how many, so the dots on each side are dealt out right
+ * to left, in the letters' own order, each letter taking exactly its count.
+ * Where two ways fit (a yeh that may be bare), the one that keeps the dots
+ * nearest their letters' ink wins.
+ *
+ * `dots` are `{ cx, above, units }`: the piece's middle column, its side of
+ * the writing line, and its size in square page units. `letters` are
+ * `{ code, i0, i1 }` in reading order: the letter's code in the cutter's
+ * alphabet and the columns its body ink spans.
+ *
+ * Returns one letter number per dot, in the order given, or −1 for a dot this
+ * rule does not place: a speck, or any dot on a side whose dots do not fit the
+ * spelling. The caller keeps the old rule for those.
+ */
+export function dotsBySpelling(dots, letters) {
+  const out = dots.map(() => -1);
+  for (const above of [true, false]) {
+    const table = above ? DOTS_ABOVE : DOTS_BELOW;
+    const wants = letters.flatMap((l, k) => (table[l.code] ? [{ k, count: table[l.code], maybe: DOTS_MAYBE.has(l.code), i0: l.i0, i1: l.i1 }] : []));
+    const mine = dots
+      .map((d, n) => ({ n, cx: d.cx, count: dotsIn(d.units) }))
+      .filter((d) => d.count > 0 && dots[d.n].above === above)
+      .sort((a, b) => b.cx - a.cx);
+    if (!mine.length) continue;
+    const far = (d, w) => (d.cx > w.i1 ? d.cx - w.i1 : d.cx < w.i0 ? w.i0 - d.cx : 0);
+    // best[p][w]: the least total distance with the first p dots dealt to the first w letters.
+    const best = Array.from({ length: mine.length + 1 }, () => new Array(wants.length + 1).fill(Infinity));
+    const took = Array.from({ length: mine.length + 1 }, () => new Array(wants.length + 1).fill(-1));
+    best[0][0] = 0;
+    for (let w = 1; w <= wants.length; w += 1) {
+      const want = wants[w - 1];
+      for (let p = 0; p <= mine.length; p += 1) {
+        if (want.maybe && best[p][w - 1] < best[p][w]) { best[p][w] = best[p][w - 1]; took[p][w] = 0; }
+        let sum = 0, cost = 0;
+        for (let m = 1; m <= p; m += 1) {
+          const d = mine[p - m];
+          sum += d.count;
+          cost += far(d, want);
+          if (sum > want.count) break;
+          if (sum === want.count && best[p - m][w - 1] + cost < best[p][w]) { best[p][w] = best[p - m][w - 1] + cost; took[p][w] = m; }
+        }
+      }
+    }
+    if (best[mine.length][wants.length] === Infinity) continue;
+    for (let p = mine.length, w = wants.length; w > 0; w -= 1) {
+      const m = took[p][w];
+      for (let i = 1; i <= m; i += 1) out[mine[p - i].n] = wants[w - 1].k;
+      p -= m;
+    }
+  }
+  return out;
+}
+
 let shared = null;
 /** The alignment and the spellings, read once per process. */
 function corpus() {
@@ -274,8 +393,10 @@ function corpus() {
  * `{ paths, line, band }` per body). Other statuses are "mismatch" (bodies and
  * runs disagree in number) and "skip" with a `why`.
  */
-export function cutPage(page, { res = 12, word = null, perBody = true, spelling = "corpus", line: lineRule = "busiest" } = {}) {
+export function cutPage(page, { res = 12, word = null, perBody = true, spelling = "corpus", line: lineRule = "busiest", dots: dotRule = "nearest" } = {}) {
   const RES = res;
+  if (dotRule !== "nearest" && dotRule !== "spelling") throw new Error(`cutPage: no dot rule "${dotRule}"; use "nearest" or "spelling"`);
+  const spellDots = dotRule === "spelling";
   const fromPrint = spelling === "print";
   const { align, qac } = fromPrint ? { align: null, qac: null } : corpus();
   const printSpelled = fromPrint ? printSpellingsForPage(page) : null;
@@ -338,7 +459,7 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
   // On trial: how much letter ink the whole page has on each row, so each word
   // can take the writing line of the line of text it sits on (`busiestRowIn`).
   const pageRows = new Map();
-  if (lineRule === "text") {
+  if (needsTextLine(lineRule, dotRule)) {
     for (const box of ALL_BOXES) {
       const { y0, cols, bodies } = analyseBox(box);
       for (const body of bodies) for (const q of body.px) {
@@ -414,11 +535,18 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
       const letterOf = new Int32Array(cols * rows).fill(-1);
       const slices = [];
       const seams = [];
-      let n = 0;
-      bodies.forEach((body, r) => {
+      // The number of each run's first letter in the word.
+      const starts = [];
+      let before = 0;
+      for (const run of runs) { starts.push(before); before += run.length; }
+      // Cut one body into its run's letters. `onLineRow` names the writing line
+      // to use, for a run that is cut a second time.
+      const cutBody = (body, r, onLineRow = null) => {
+        const n = starts[r];
         const run = runs[r];
         const onText = lineRule === "text" ? busiestRowIn(pageRows, Math.floor(here[1] * RES), Math.ceil((here[1] + here[3]) * RES)) : null;
-        const line = !perBody ? wordLine
+        const line = onLineRow !== null ? onLineRow
+          : !perBody ? wordLine
           : onText !== null ? lineOf(body, cols, rows, onText - y0, RES)
           : busiestRowOf(body, cols, rows, wordLine, RES);
         const bmask = new Uint8Array(cols * rows);
@@ -470,27 +598,81 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
         }
         // The wall's own pixels.
         for (const q of body.px) if (letterOf[q] < 0) letterOf[q] = n + seamAt(q % cols, Math.floor(q / cols));
-        slices.push({ n, i0: body.i0, i1: body.i1, paths });
-        seams.push({ paths, line, band });
-        n += run.length;
-      });
+        slices[r] = { n, i0: body.i0, i1: body.i1, paths, line };
+        seams[r] = { paths, line, band };
+      };
+      bodies.forEach((body, r) => cutBody(body, r));
+      // The line rule on trial takes every join to sit on the line of text. A
+      // letter stacked above the next joins higher up, and the cut then leaves
+      // it with no ink of its own (2:40 word 14). Such a run goes back to its
+      // own busiest row, today's rule.
+      if (lineRule === "text") {
+        bodies.forEach((body, r) => {
+          if (!lettersLeftBare(letterOf, body.px, starts[r], runs[r].length, THIN * RES * RES).length) return;
+          cutBody(body, r, busiestRowOf(body, cols, rows, wordLine, RES));
+        });
+      }
+      const n = letters.length;
       // Dots go to the slice they sit over.
-      for (const d of dots) {
-        const i = Math.round(d.cx), j = Math.round(d.cy);
+      const over = (d) => {
+        const i = Math.round(d.cx);
         let best = slices[0], gap = Infinity;
         for (const s of slices) {
           const g = i > s.i1 ? i - s.i1 : i < s.i0 ? s.i0 - i : 0;
           if (g < gap) { gap = g; best = s; }
         }
+        return best;
+      };
+      // On trial (`dots: "spelling"`): the word's spelling says which letters
+      // carry dots, so a dot over a join goes to the letter that takes one.
+      let bySpelling = null;
+      let span = null;
+      const spans = () => {
+        const out = letters.map((code) => ({ code, i0: cols, i1: -1 }));
+        for (const b of bodies) for (const q of b.px) {
+          const l = out[letterOf[q]], i = q % cols;
+          if (i < l.i0) l.i0 = i;
+          if (i > l.i1) l.i1 = i;
+        }
+        return out;
+      };
+      const gapOf = (d, l) => (d.i0 > l.i1 ? d.i0 - l.i1 : d.i1 < l.i0 ? l.i0 - d.i1 : 0);
+      if (spellDots) {
+        span = spans();
+        // A dot's side of the line: over the letter ink in its own columns, or
+        // under it. With ink on both sides (a jeem's dot inside its bowl) or on
+        // neither, the line of text decides; a word's own line can be a tail's.
+        const ink = new Uint8Array(cols * rows);
+        for (const b of bodies) for (const q of b.px) ink[q] = 1;
+        const textLine = busiestRowIn(pageRows, Math.floor(here[1] * RES), Math.ceil((here[1] + here[3]) * RES));
+        // A word always has letter ink on its own rows, so no line of text here
+        // means the page's rows were never counted. That once passed in silence,
+        // and the dots' sides were judged from a tail's row instead.
+        if (textLine === null) throw new Error(`${tag}: no line of text for the dot rule "${dotRule}"; the page's rows were not counted (needsTextLine)`);
+        bySpelling = dotsBySpelling(dots.map((d) => ({ cx: d.cx, above: dotIsAbove(ink, cols, rows, d, textLine - y0), units: d.px.length / RES / RES })), span);
+      }
+      // How far each dot the spelling placed sits from its letter's own ink,
+      // in page units. A dot is never far from its letter, so a long way is a
+      // sign of a line in the wrong place.
+      const dotGaps = [];
+      dots.forEach((d, k) => {
+        if (bySpelling && bySpelling[k] >= 0) {
+          const l = span[bySpelling[k]];
+          dotGaps.push(+(gapOf(d, l) / RES).toFixed(2));
+          for (const q of d.px) letterOf[q] = bySpelling[k];
+          return;
+        }
+        const i = Math.round(d.cx), j = Math.round(d.cy);
+        const best = over(d);
         const at = best.paths.filter((p) => i < p[Math.min(rows - 1, Math.max(0, j))]).length;
         for (const q of d.px) letterOf[q] = best.n + at;
-      }
+      });
       // A letter left with next to no ink means the cut went wrong: leave the
       // word uncut rather than ship a letter of nothing.
       const ink = new Int32Array(n);
       for (const l of letterOf) if (l >= 0) ink[l] += 1;
       if (ink.some((c) => c < THIN * RES * RES)) { results.push({ ...base, ...grid, status: "thin", ink: [...ink].map((c) => +(c / RES / RES).toFixed(1)) }); continue; }
-      results.push({ ...base, ...grid, status: "cut", n, letterOf, seams });
+      results.push({ ...base, ...grid, status: "cut", n, letterOf, seams, ...(bySpelling ? { dotsPlaced: dotGaps.length, dotsKept: dots.length - dotGaps.length, dotGaps } : {}) });
     }
   }
   return { vb, shapes, results, unshared };
