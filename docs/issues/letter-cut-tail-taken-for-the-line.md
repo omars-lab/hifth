@@ -42,7 +42,7 @@ By eye, 25 of the 73 moved words, old cut beside new (the first twelve in file o
 
 Those last three were first written down as mended, from the picture. The cutter's own list of which piece of ink each letter holds showed the dots. Only the six words first called mended were checked that way; the rest were judged from the picture, where a dot given to the wrong neighbour is easy to miss. So a second kind of fault is in the cut, apart from the writing line: a dot that sits over a join can go to the wrong letter.
 - **Was wrong, now left whole, 2:** 2:40 word 9, 4:66 word 20.
-- **Was left whole, now cut and looks right, 1:** 2:40 word 12.
+- **Was left whole, now cut, 1:** 2:40 word 12. First written down as looking right; corrected 2026-12-24: judged again at full size, the kaf and the meem's head share one region under this rule; the meem hangs from the kaf by a neck, which `letter-cut-dots-on-the-wrong-letter.md` explains.
 - **The same in substance, 12.** Two of these are still wrong for another reason (2:41 words 4 and 7).
 - **Was right, now wrong, 1:** 2:40 word 14. A tooth letter is left with only its dots.
 
