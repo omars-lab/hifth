@@ -145,3 +145,29 @@ export function classOf(pieces, { pastEnd = false, hasLines }) {
   if (!lettered.length) return pieces.some((p) => p.signsOn.length) ? "signsOnly" : "noLetterUnder";
   return lettered.every(hasLines) ? "lettersCut" : "lettersNotCut";
 }
+
+/** The flags an entry in the app's letter file adds together (`entriesOf`). */
+export const KIND = { sign: 1, whole: 2 };
+
+/**
+ * One place's pieces as the app's file holds them: a flat list of
+ * [word, letter, kind, …], one triple per letter the place covers and per
+ * letter it covers only a sign on.
+ *
+ * `kind` adds `KIND.sign` when only a sign on the letter is covered, and
+ * `KIND.whole` when `wholeWord(word)` says the word's letters cannot be told
+ * apart on the page (the cut left it whole, or a person found its cut wrong).
+ * The app must not guess the second from the letter files: a badly cut word
+ * has lines there, and they are wrong. A piece from the opening line (no word
+ * number) and a word `keep(word)` refuses (it is on another page) give nothing.
+ */
+export function entriesOf(pieces, { wholeWord, keep = () => true }) {
+  const out = [];
+  for (const piece of pieces) {
+    if (piece.print === null || !keep(piece.print)) continue;
+    const whole = wholeWord(piece.print) ? KIND.whole : 0;
+    for (const k of piece.letters) out.push(piece.print, k, whole);
+    for (const k of piece.signsOn) out.push(piece.print, k, whole + KIND.sign);
+  }
+  return out;
+}

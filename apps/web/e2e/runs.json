@@ -388,6 +388,10 @@
       "desktop-firefox",
       "iphone"
     ],
+    "tajweed-letters.spec.ts": [
+      "android",
+      "iphone"
+    ],
     "text-grow.spec.ts": [
       "android",
       "iphone"

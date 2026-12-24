@@ -40,6 +40,12 @@ function switches(): Switch[] {
       what: "A pill on the page switches between the print, the library's words and both.",
     },
     {
+      name: "Tajweed colours on the letter",
+      on: Boolean(import.meta.env.VITE_TAJWEED_LETTERS),
+      how: "make dev-tajweed-letters",
+      what: "A rough build. With the tajweed colours on, pages 7, 89 and 355 draw each rule on its letters, and a pill offers the looks.",
+    },
+    {
       name: "The speed probe",
       on: Boolean(import.meta.env.VITE_PERF_PROBE),
       how: "VITE_PERF_PROBE=1 make dev",

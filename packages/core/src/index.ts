@@ -643,6 +643,12 @@ export {
 // tool's copies (harakah-pick = D).
 export { nearestSignOnPage, signsOfWord, type ReachedSign } from "./sign-reach.js";
 export { LETTER_PAD, isLetterShard, lettersOfWord, type LetterShard, type WireLine } from "./letter-parts.js";
+export {
+  isTajweedLetterShard,
+  tajweedLetterShapes,
+  type TajweedLetterShape,
+  type TajweedLetterShard,
+} from "./tajweed-letter-shapes.js";
 
 // How does a reader pick one vowel-sign when it is smaller than a fingertip?
 // The three pickers tried on the decision page; the owner chose D, two tools

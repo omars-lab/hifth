@@ -10,7 +10,7 @@
 import { describe, expect, it } from "vitest";
 import { ALL_CORRECTIONS } from "./tajweed-fold.mjs";
 import { printLetters } from "./letter-spelling.mjs";
-import { CLASSES, classOf, foldWithLetters, lettersUnder, piecesOf } from "./tajweed-letters.mjs";
+import { CLASSES, KIND, classOf, entriesOf, foldWithLetters, lettersUnder, piecesOf } from "./tajweed-letters.mjs";
 
 const w = (hafs, extra = {}) => ({ hafs, waw: false, mark: false, ...extra });
 const all = new Set(ALL_CORRECTIONS);
@@ -142,5 +142,33 @@ describe("classOf", () => {
   });
   it("nothing that sits on a letter: noLetterUnder", () => {
     expect(classOf([{ print: 3, letters: [], signsOn: [], unowned: 1, of: 5 }], { hasLines: lines(3) })).toBe("noLetterUnder");
+  });
+});
+
+describe("entriesOf: a place as the app's file holds it", () => {
+  const piece = (print, letters, signsOn = [], of = 5) => ({ print, letters, signsOn, unowned: 0, of });
+  const none = () => false;
+
+  it("writes one [word, letter, kind] for each letter covered, in order", () => {
+    expect(entriesOf([piece(3, [1, 2])], { wholeWord: none })).toEqual([3, 1, 0, 3, 2, 0]);
+  });
+  it("marks a letter the place only covers a sign on", () => {
+    expect(entriesOf([piece(3, [1], [2])], { wholeWord: none })).toEqual([3, 1, 0, 3, 2, KIND.sign]);
+  });
+  it("marks every entry of a word whose letters cannot be told apart, signs too", () => {
+    expect(entriesOf([piece(3, [4], [3]), piece(4, [0])], { wholeWord: (word) => word === 3 })).toEqual([
+      3, 4, KIND.whole,
+      3, 3, KIND.whole + KIND.sign,
+      4, 0, 0,
+    ]);
+  });
+  it("gives nothing for the opening line's words, which have no number in this verse", () => {
+    expect(entriesOf([piece(null, [0]), piece(1, [0])], { wholeWord: none })).toEqual([1, 0, 0]);
+  });
+  it("leaves out a word on another page", () => {
+    expect(entriesOf([piece(7, [4]), piece(8, [0])], { wholeWord: none, keep: (word) => word === 8 })).toEqual([8, 0, 0]);
+  });
+  it("keeps the two flags apart, so they can be added", () => {
+    expect([KIND.sign & KIND.whole, KIND.sign | KIND.whole]).toEqual([0, 3]);
   });
 });
