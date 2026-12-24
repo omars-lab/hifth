@@ -101,3 +101,13 @@ if (import.meta.env.VITE_PERF_PROBE) {
 if (import.meta.env.VITE_QUL_OVERLAY) {
   void import("./qul-diff/overlay").then((m) => m.mountQulOverlay());
 }
+
+/*
+ * Tajweed colours on the letter, a rough build on three pages (`make
+ * dev-tajweed-letters`), the same way: a build-time constant, so no normal
+ * build carries the module. `e2e/tajweed-letters.spec.ts` reads the ordinary
+ * build for any trace of it.
+ */
+if (import.meta.env.VITE_TAJWEED_LETTERS) {
+  void import("./tajweed-letters/overlay").then((m) => m.mountTajweedLetters());
+}

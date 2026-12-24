@@ -17,7 +17,8 @@ describe("DeveloperPage", () => {
       expect(within(built).getByText(name)).toBeTruthy();
     }
     expect(within(built).getByText("make dev-qul")).toBeTruthy();
-    expect(within(built).getAllByText(/^(on|off)$/).length).toBe(3);
+    expect(within(built).getByText("make dev-tajweed-letters")).toBeTruthy();
+    expect(within(built).getAllByText(/^(on|off)$/).length).toBe(4);
   });
 
   it("lists what this browser remembers for the app, and nothing else", () => {

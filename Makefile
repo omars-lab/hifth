@@ -73,6 +73,19 @@ dev-qul: ## Dev server with the store-over-print overlay mounted (print / store 
 	@# dev-only route — pull a page first: dotenvx run -- node packages/etl/scripts/qul-page-fixture.mjs --page N
 	VITE_QUL_OVERLAY=1 $(WEB) dev
 
+.PHONY: dev-tajweed-letters tajweed-letters-e2e
+dev-tajweed-letters: ## Dev server with tajweed colours drawn on the letter (rough build; pages 7, 89 and 355 have data)
+	@# VITE_TAJWEED_LETTERS is read at build time only (src/main.tsx); it is never
+	@# set for `make build`, so the module stays out of dist/. Switch the tajweed
+	@# colours on in the app; a pill at the bottom left then offers the choices.
+	VITE_TAJWEED_LETTERS=1 $(WEB) dev
+
+tajweed-letters-e2e: core ## Browser check of the tajweed-on-the-letter rough build (built with its switch on)
+	@# This leaves a throwaway dist/ while it runs; the last line puts the
+	@# ordinary build back, as text-grow-e2e does.
+	VITE_TAJWEED_LETTERS=1 $(WEB) build
+	HIFTH_TAJWEED_LETTERS=1 $(WEB) exec playwright test e2e/tajweed-letters.spec.ts --project=iphone; rc=$$?; $(WEB) build; exit $$rc
+
 .PHONY: build
 build: node-ok ## Production build (core first — package exports resolve to its dist/)
 	$(CORE) build

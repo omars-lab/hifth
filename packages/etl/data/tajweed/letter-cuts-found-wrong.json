@@ -1,0 +1,8 @@
+{
+  "what": "Words whose letter cut a person looked at and found wrong: two letters share one region, or a dot went to the neighbouring letter. build-tajweed-letters.mjs marks them so the app colours the whole word and not a wrong letter. Each is named as surah:ayah#print word, under its page. The cut itself is tracked on the backlog row letter-cut-two-letters-one-region; a word leaves this list when its cut is right.",
+  "lookedAt": "2026-12-23, pages 7 and 89, today's cut. Not every word of either page was looked at.",
+  "words": {
+    "7": ["2:38#7", "2:38#14", "2:38#19", "2:40#5", "2:40#9", "2:41#4", "2:41#7", "2:41#10"],
+    "89": ["4:66#2", "4:66#10", "4:66#20", "4:66#24", "4:67#3", "4:72#13", "4:73#10", "4:74#22"]
+  }
+}

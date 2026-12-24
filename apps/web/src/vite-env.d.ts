@@ -15,6 +15,12 @@ interface ImportMetaEnv {
    */
   readonly VITE_TEXT_GROW?: string;
   /**
+   * Set only by `make dev-tajweed-letters` and `make tajweed-letters-e2e`: the
+   * rough build that draws each tajweed rule on its letters, on three trial
+   * pages (`src/tajweed-letters/overlay.ts`). Absent everywhere else.
+   */
+  readonly VITE_TAJWEED_LETTERS?: string;
+  /**
    * Set only by the private pitch build (`make pitch`), which loads The Study
    * Quran's held commentary + cross-references for a demo shown to the
    * rights-holders in a room — never shipped. Absent in every public build, so

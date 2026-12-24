@@ -1203,7 +1203,7 @@
         {
           "file": "packages/etl/scripts/lib/tajweed-letters.test.mjs",
           "symbol": "piecesOf",
-          "note": "Twenty-two tests. Thirteen on bare letters and single marks written as escapes, never a passage, and nine on the class rule with pieces made up by hand (numbers only): a sign before any letter, the correction that makes two typed letters of one printed one, a dropped mark, a pause mark keeping the print's word numbers, an opening-line word, the space between two words, and the refusal when words and numbers do not line up."
+          "note": "Twenty-eight tests: the twenty-two described here, and six on `entriesOf` (its entry is further down this list). Thirteen on bare letters and single marks written as escapes, never a passage, and nine on the class rule with pieces made up by hand (numbers only): a sign before any letter, the correction that makes two typed letters of one printed one, a dropped mark, a pause mark keeping the print's word numbers, an opening-line word, the space between two words, and the refusal when words and numbers do not line up."
         },
         {
           "file": "packages/etl/scripts/lib/print-word-text.mjs",
@@ -1219,6 +1219,36 @@
           "file": "packages/etl/data/tajweed/tajweed-letters.probe.json",
           "symbol": "$classes",
           "note": "The saved measurement of 2026-12-23. Of 60,057 annotations: 47,049 cover letters in words that have their dividing lines, 2,961 cover a letter in a word the cutter left whole, 10,039 cover signs only (9,021 of them the two-count madd), 8 touch no word. All 81,775 words in the letter files agree on lines = letters - 1. 5,332 of the 47,049 also cover a sign on a letter they do not cover. 28 places get a different letter number if letters are counted on the typed text; their verse numbers are saved. 102 annotations sit in the ten verses `tajweed-words.probe.json` names as not lining up, and their letters are not to be trusted. No text in the file."
+        },
+        {
+          "file": "packages/etl/scripts/lib/tajweed-letters.mjs",
+          "symbol": "entriesOf",
+          "note": "A place as the app's trial file holds it: flat triples of print word, letter and kind. `KIND.sign` (1) marks a place that covers only a sign on a letter; `KIND.whole` (2) marks a word whose letters cannot be told apart, either because the cutter left it whole or because its cut is on the hand list of cuts found wrong, so the file itself says colour the whole word. Six tests in `tajweed-letters.test.mjs`, on made-up pieces."
+        },
+        {
+          "file": "packages/etl/scripts/build-tajweed-letters.mjs",
+          "symbol": "TRIAL_PAGES",
+          "note": "`node scripts/build-tajweed-letters.mjs`. A TRIAL ON THREE PAGES (7, 89, 355): writes, for each, which printed letters each tajweed rule covers, to `apps/web/src/tajweed-letters/trial-pages/`, beside the trial module and not among the app's public files, so no public build carries them. `--check` fails if a written file differs. Verses whose typed text does not line up with the print are left out. Counted 2026-12-23: 368 places, 464 entries, 118 on a sign only, 40 in words coloured whole. When it goes to all 604 pages it needs a fingerprint checked offline."
+        },
+        {
+          "file": "packages/etl/data/tajweed/letter-cuts-found-wrong.json",
+          "symbol": "lookedAt",
+          "note": "The hand list: words on pages 7 and 89 whose letter cut was found wrong by looking (16 words). The trial build colours these as whole words. Page 355's cuts have not been looked at word by word."
+        },
+        {
+          "file": "packages/core/src/tajweed-letter-shapes.ts",
+          "symbol": "tajweedLetterShapes",
+          "note": "From a trial page file, the page's letter lines and its word boxes to the shapes to colour: one per place, with the letter's outline, or no outline when only the whole word's box can be drawn. A word with no box is left out; a one-letter word's outline is its padded box. Six tests on made-up geometry in `tajweed-letter-shapes.test.ts`."
+        },
+        {
+          "file": "apps/web/src/tajweed-letters/overlay.ts",
+          "symbol": "mountTajweedLetters",
+          "note": "The rough build, reached only through `main.tsx` behind the build-time constant `VITE_TAJWEED_LETTERS` (`make dev-tajweed-letters`), so every normal build drops it and its data whole. It dresses each drawn page that has trial data with two layers, one per look: a wash under the print's ink, and the colours over the ink, masked by the page's own ink so only the ink takes them. It follows the reader's tajweed switch and hides the whole-verse tint on a dressed page. A folded panel offers the looks, what to do with a rule on a sign only, and what to do with a word that cannot be cut. A failed fetch of the rule colours is asked for again by the next page. The panel's status line names the pages that have letters drawn. Eighteen tests in `overlay.test.ts`."
+        },
+        {
+          "file": "apps/web/e2e/tajweed-letters.spec.ts",
+          "symbol": "the ordinary build carries no trace of the letter trial",
+          "note": "One test on the ordinary build (no panel, no attribute, no trace in any script), run on every push in the phone runs. Six more that run only against the trial build (`make tajweed-letters-e2e`): nothing shows until the colours are on, the letters replace the verse tint, each look and each choice does what it says, and a page with no trial data keeps its tint."
         }
       ],
       "extend": [
