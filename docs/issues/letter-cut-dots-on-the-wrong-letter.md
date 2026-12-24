@@ -155,19 +155,26 @@ flowchart LR
 - **Each note was checked by script** against the letters whose dots the cutter moved (106 notes). One note named the wrong letter of two that carry three dots (its verdict, cannot tell, stands). Five notes covered only one of several moved dots; each was looked at again, and one went from better to cannot tell.
 - **Where it is.** The judging files, the per-dot print and the scripts are in the session's scratch folder, not in the repository; the pictures show the print's ink.
 
-## Why a tooth lands in its neighbour's region (measured 2026-12-24)
+## Why a tooth lands in its neighbour's region (looked for 2026-12-24, not settled)
 
 ```mermaid
 flowchart LR
-  A["A run of teeth:<br/>the gaps between teeth<br/>are often equally thin"] --> B["Thin ink cannot<br/>choose the gap"]
-  B --> C["The table of usual<br/>letter widths chooses"]
-  C --> D["One width guessed wrong<br/>moves every cut after it<br/>by one tooth"]
+  F["25 words where a tooth<br/>sits in its neighbour's region"] --> T{"What makes the<br/>right cut dearer?"}
+  T -->|14 cuts| K["Thicker ink on<br/>the right side"]
+  T -->|15 cuts| P["The pull toward<br/>usual letter widths"]
+  T -->|3 cuts| O["Other costs"]
 ```
 
-- **How it was found.** On the five pages, 136 dots sit outside the columns their own letter gets (of 995 dots). For each, the cutter's own costs were read at the cut it chose and at the cheapest cut on the dot's far side. In all 135 with room past the dot, the far-side cut was as dear or dearer, so the search is not at fault: the costs are. In about half (69), the ink is as thin on both sides; thicker ink makes the far side dearer in 66, and is the main reason in 44. The width pull is the main reason in 83, and in 47 of those the letter it holds narrow is a letter with a tooth: the right cut would make it about a fifth wider than the table says.
-- **The other costs are not the cause.** How far a cut may bend round the ink and the cost of cutting near a word's ends change nothing. With the width pull off, dots off their letter rise from 105 to 302 on the same words and 149 words keep a letter with almost no ink, so the pull is needed.
-- **No setting mends it.** Each change was counted on the words cut under both settings, on the five pages and on the 28 other measured pages (every twentieth page, less two of the five). On the five pages, raising how thick ink may be and still count as thin cuts dots off their letter by about a tenth; on the 28 pages, by about 3 in 100 (682 to 660), while cuts through thick ink double (52 to 108). Making letters with teeth 1.4 times wider: 689 to 672 on the 28 pages, with no such cost. Both together: 679 to 649, and 41 more words left whole for a letter too thin. The five pages had been judged and tuned on, so their larger gains do not carry over.
-- **So the mend has to find the teeth.** In a run of teeth, the cut should know where each tooth rises from the line and give one tooth to each letter that has one. That is a change to how the cut is chosen, not a setting. Nothing is changed in the code yet; the scripts are in the session's scratch folder.
+- **How it was looked for.** On the 25 words where, by eye, a dot leaves its letter's tooth, the cutter left 32 dots outside the columns their letter gets. For each, the cutter's own costs were read at the cut it chose and at the cheapest cut on the dot's far side. The chart shows which cost made the far cut dearer.
+- **The same costs show up where the cut is right.** As a control, the same reading on the words where the dots rule was judged better (the cut is right there, and the dot was only drawn over a neighbour): 84 dots, with thicker ink the main cost in 25 and the width pull in 55. On the fault words both costs are larger (median difference in ink 0.51 strokes against 0; in the width pull 0.32 against 0.06), but neither one marks the fault on its own.
+- **One wrong width does not shift a whole run.** In only 4 of the 26 sides where a fault word has a cut on the wrong side are there two or more such dots.
+- **Direct tests point both ways.** On the fault words, counted on the words cut under both settings:
+  - letters with teeth 1.2, 1.4 and 1.7 times wider: dots outside their letter 32 to 27, 25 and 25;
+  - the ink-thickness cost off: 30 to 14, but cuts through thick ink rise from 7 to 328 on the five pages, which no dot can show;
+  - the cost of cutting off the writing line set to 0: 32 to 20, but 34 fewer words cut, not recounted on the same words.
+- **On the 28 other measured pages** (every twentieth page, less two of the five), these settings move all dots off their letter by 2 to 5 in 100 (both together: 679 to 649, with 41 words left whole that were cut and 23 cut that were left whole). Those pages have no fault words marked by eye, so whether the fault is mended there is not known.
+- **Not yet swept:** the cost of cutting just past a tall stroke, and the least width a letter may take.
+- **Candidate mend, to build rough:** a cut that finds where each tooth rises from the writing line and gives one tooth to each letter that has one. Its first test must include a letter with no tooth between two that have one. Nothing is changed in the code yet; the scripts are in the session's scratch folder.
 
 ## How a moved dot is judged (added 2026-12-24)
 
