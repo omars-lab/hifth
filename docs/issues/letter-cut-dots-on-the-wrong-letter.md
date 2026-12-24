@@ -125,9 +125,40 @@ Every word that any of the three rules moves on pages 7, 8, 89, 125 and 165 was 
 - **How far to trust the counts.** AI helpers judged every word against one written rubric, without being told which rule was favoured; no person has looked yet. A blind check: 30 words chosen at random (24 from the words the helpers called only better or same, 6 from the rest), judged before reading the helpers' answers (4 had been seen before, so 26 count). The verdicts agree on 68 of 81 panels and point the same way on 70. One differing word was looked at full size (7:130 word 2): today's cut is wrong, as the helper said (the qaf's loop shares the lam's colour). Under the dots rule its two dots move to a region that holds only a joining stroke; that helper called it better, while the same move in 7:130 word 6 was called a fault. The rubric then did not say whether a dot should follow its letter's ink or the region named for its letter; it does now ("How a moved dot is judged", below), and the dots row was judged again under it. Four of the 13 differences are words the blind check called right and the helpers wrong: the helpers read more strictly. Of 8 words checked again after reading the helpers' reasons, 1 helper verdict was wrong (2:56 word 5, called better; the mend gives the ta to the kaf), and the full-size check of the mend's better words found one more (2:56 word 2).
 - **Where it is.** The pictures show the print's ink, so the page lives only on this laptop, in a folder git ignores (`native/shots/letter-cuts/`). The scripts that drew it are in the session's scratch folder, not in the repository; if the judging is run again they move into the picture tool first.
 
+## The dots rule and the meem mend, judged together (2026-12-24, later)
+
+Each of the 149 words that either rule moves on the five pages was drawn today beside the two rules together, and judged over the whole word. Four AI helpers judged all 149. One AI judge then judged 116 of them again at full size: every word where the mend fires, every word a helper called same, worse, mixed or cannot tell, every word whose moved dot sits far from its letter, and 30 "better" words that had the shape of the fault below. Each verdict was saved before the helper's reason was read. 7 words left whole today are counted apart (5 better, 1 mixed, 1 worse).
+
+| Words | Better | Mixed | Worse | Cannot tell |
+|---|---|---|---|---|
+| The mend fires (30) | 23 | 5 | 1 | 1 |
+| The mend leaves the word alone (112) | 82 | 3 | 22 | 5 |
+
+```mermaid
+flowchart LR
+  subgraph today["Today: the dot sits over its own letter's ink"]
+    A1["Region named for letter 1<br/>holds letter 1 and letter 2's tooth"] --- D1(("letter 2's dot"))
+    B1["Region named for letter 2<br/>holds only a joining stroke"]
+  end
+  subgraph trial["Dots by the spelling: the dot follows the name"]
+    A2["Region named for letter 1<br/>holds letter 1 and letter 2's tooth"]
+    B2["Region named for letter 2<br/>holds only a joining stroke"] --- D2(("letter 2's dot"))
+  end
+  today --> trial
+```
+
+- **The mend is a gain.** Where it fires, 23 of 30 words are better over the whole word.
+- **One fault makes almost every "worse".** By eye, 22 of the 23 worse words, and 3 of the 8 mixed ones, have the shape drawn above: a letter's tooth or loop sits in the region named for its neighbour, and the region named for the letter holds a joining stroke or the next letter's ink, one letter over. Today the dot sits over its own letter's ink, in a region with the wrong name. The dots rule moves it to the region with the right name, away from the ink. So the dots rule shows the fault; it does not make it. The cause in the body cut is not checked. A print of the cutter's own answer (the dot's letter, and the letter its old region is named for) backs the by-eye reading in 2 words so far.
+- **A guard on a dot's distance cannot see most of it.** In 15 of those 25 words, the moved dot lands within 0.5 units of its new region. A dot that stays put always sits within 0.33 units of its region, but that is no fair yardstick: such a dot already sat over its letter. Of the 164 dots that move, 39 land more than 0.5 units away.
+- **A "better" read from colour alone is not proven.** In 15 of the 105 better words, a moved dot lands more than 0.5 units from its new region. The colour matched the letter's name, but the ink under the dot may be a neighbour's. These are flagged, not changed.
+- **How repeatable the dots row above is.** On the 113 words the mend leaves alone (one of them left whole today), the cut is the same one the dots row judged earlier that day, so these words were judged twice. The two passes agree on 84 of 113: the same AI judge agreed with itself on 28 of 43, the helpers on 19 of 21. 12 of the 29 differences come from the new rubric line below (9 went from better to worse). The rest is judging noise. The row's totals hold (better 85 then; 82 of 112 now), but single verdicts move. The 20 words in that row where the mend fires were not read again under the new line.
+- **Where it is.** The judging files, the per-dot print and the scripts are in the session's scratch folder, not in the repository; the pictures show the print's ink.
+
 ## How a moved dot is judged (added 2026-12-24)
 
 A dot is right only when it sits in the region that holds its own letter's body (the tooth, loop or stroke the dot belongs to). If that letter's body shares a region with another letter, the cut is wrong whatever the dot does. Moving a dot from one region that does not hold its letter's body to another that does not either is "same", not "better" or "worse". Example: the body of a letter with two dots sits in its neighbour's region, and a rule moves the two dots to a region that holds only a joining stroke. That is "same".
+
+Added later on 2026-12-24: a dot that leaves a region holding its own letter's body (shared with a neighbour) for a region that does not hold that body is "worse", because the rule took it away from its letter. Example: a letter's tooth shares the next letter's region, and a rule moves the tooth's two dots to a flat joining stroke beside it. That is "worse".
 
 ## What a line cannot do
 
