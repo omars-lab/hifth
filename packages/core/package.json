@@ -11,6 +11,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./references-check": {
+      "types": "./dist/references-check.d.ts",
+      "import": "./dist/references-check.js"
     }
   },
   "files": ["dist"],

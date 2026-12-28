@@ -1,6 +1,8 @@
 import { Component, lazy, Suspense, useState, type ComponentProps, type ComponentType, type ReactNode } from "react";
 import { ROOTS } from "../roots-in-build";
 import type { RootLens as RootLensImpl } from "./RootLens";
+import { REFERENCES } from "../references/in-build";
+import type { DiscussedIn as DiscussedInImpl, DiscussedInTrigger as DiscussedInTriggerImpl } from "../references/DiscussedIn";
 
 /*
  * Tools that load the first time one is opened, not with the first page.
@@ -56,6 +58,12 @@ const NoPanel: ComponentType<RootLensProps> = () => null;
 export const RootLens: ComponentType<RootLensProps> = ROOTS
   ? later(() => import("./RootLens").then((m) => m.RootLens))
   : NoPanel;
+/* "Discussed in" has its own file for the same reason: a build with no checked reference ships none of it. */
+const references = () => import("../references/DiscussedIn");
+const NoList: ComponentType<ComponentProps<typeof DiscussedInImpl>> = () => null;
+export const DiscussedIn = REFERENCES ? later(() => references().then((m) => m.DiscussedIn)) : NoList;
+const NoDoor: ComponentType<ComponentProps<typeof DiscussedInTriggerImpl>> = () => null;
+export const DiscussedInTrigger = REFERENCES ? later(() => references().then((m) => m.DiscussedInTrigger)) : NoDoor;
 export const VerseNotes = later(() => tools().then((m) => m.VerseNotes));
 export const JumpList = later(() => tools().then((m) => m.JumpList));
 export const JumpShelf = later(() => tools().then((m) => m.JumpShelf));

@@ -177,6 +177,8 @@ import {
   VerseMenu,
   RevisionMap,
   RootLens,
+  DiscussedIn,
+  DiscussedInTrigger,
   WordPartsHost,
   HighlightMenu,
   PenHomeAt,
@@ -260,6 +262,8 @@ import {
 import { RECITATION } from "./recitation";
 import { TAJWEED } from "./tajweed-in-build";
 import { ROOTS, withoutRootLinks } from "./roots-in-build";
+import { REFERENCES } from "./references/in-build";
+import { useReferenceCount } from "./references/load";
 // The one commentary drawer and its sources (decision `tafsir-provider`): the
 // pitch's book is one source, a live public service another, and the drawer
 // draws whichever is on without knowing which.
@@ -534,6 +538,11 @@ export function App(): JSX.Element {
     new Map(),
   );
   const [rootsOpen, setRootsOpen] = useState(false);
+  // The verse whose "Discussed in" list is open. Kept as a verse, not a yes or
+  // no, so moving to another verse closes it with nothing else to remember.
+  const [discussedFor, setDiscussedFor] = useState<string | null>(null);
+  const discussedOpen = REFERENCES && discussedFor !== null && discussedFor === selectedKey;
+  const discussedCount = useReferenceCount(selectedKey);
   // Which root files the lens reads (root-source.ts): today's, or our own
   // table's draft for a scholar's look. The draft is only looked for on the
   // laptop's dev server and in the private pitch build; a public build never
@@ -4447,7 +4456,7 @@ export function App(): JSX.Element {
   // end, on the chips beside a page on that side. They cross to the page's
   // other side while it is up (⑨).
   const soloAside: "left" | "right" | undefined =
-    desktop && pageMode === "one" && (rootsOpen || (noteTall && commentaryOpen))
+    desktop && pageMode === "one" && (rootsOpen || discussedOpen || (noteTall && commentaryOpen))
       ? dir === "rtl" ? "right" : "left"
       : undefined;
   // By the chosen verse's page, the side its note does not cover.
@@ -4479,7 +4488,7 @@ export function App(): JSX.Element {
   // too little for the verse as well. So any list there covers the page's side,
   // and the chips ride its top row, as on the share card's, or they sat on its
   // close button and half past its edge (plan item 90).
-  const listCorner = !desktop && !upright && cardWide && (rootsOpen || openDirection !== null) ? listSide : null;
+  const listCorner = !desktop && !upright && cardWide && (rootsOpen || discussedOpen || openDirection !== null) ? listSide : null;
   const smallCorner = useMemo(
     () => spanOfAll([noteCorner, listCorner, shareCorner]),
     [noteCorner, listCorner, shareCorner],
@@ -4517,6 +4526,7 @@ export function App(): JSX.Element {
     !full &&
     (tool === "select" || tool === "highlight") &&
     (!rootsOpen || toolsInDrawer) &&
+    !discussedOpen &&
     !commentaryOpen &&
     !introSheet &&
     openDirection === null &&
@@ -5204,6 +5214,17 @@ export function App(): JSX.Element {
             />
             </Later>
             )}
+            {REFERENCES && discussedOpen && selectedKey && (
+              <Later>
+                <DiscussedIn
+                  verseKey={selectedKey}
+                  side={sheetSide}
+                  onClose={() => setDiscussedFor(null)}
+                  onCover={setListTop}
+                  onSide={setListSide}
+                />
+              </Later>
+            )}
             {rootsMounted && !toolsInDrawer && (
               <Later>
                 <RootLens
@@ -5230,7 +5251,7 @@ export function App(): JSX.Element {
                 // under the note on a spread. A long press's menu waits the
                 // same way where the note is a card over the page's foot.
                 entry={
-                  openChip || rootsOpen || verseMenuAt || (verseMenu && !sheetSide)
+                  openChip || rootsOpen || discussedOpen || verseMenuAt || (verseMenu && !sheetSide)
                     ? null
                     : (introSheet ?? (commentaryOpen ? commentaryEntry : null))
                 }
@@ -5686,6 +5707,11 @@ export function App(): JSX.Element {
             onToggle={() => setCommentaryOpen((o) => !o)}
             caption={t.vdCommentary}
           />
+        )}
+        {REFERENCES && discussedCount > 0 && selectedKey && (
+          <Later>
+            <DiscussedInTrigger verseKey={selectedKey} count={discussedCount} onOpen={() => setDiscussedFor(selectedKey)} />
+          </Later>
         )}
         {ROOTS && (
           <RootLensTrigger
