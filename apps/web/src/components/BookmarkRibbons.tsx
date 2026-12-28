@@ -91,7 +91,7 @@ export function BookmarkRibbons({
     if (!root) return;
     let pressed: HTMLButtonElement | null = null;
     // Where a pulling press began, and how long the pressed ribbon was then.
-    let start: { x: number; y: number; pointer: number; length: number; at: number; decided: boolean } | null = null;
+    let start: { x: number; y: number; pointer: number; length: number; at: number; kept: boolean } | null = null;
     const buttonOf = (e: Event) => (e.target as Element | null)?.closest("button") ?? null;
     const on = (b: HTMLButtonElement) => (b.dataset.bookmark !== undefined ? "ribbon" : "corner");
     const stop = (e: Event) => {
@@ -112,7 +112,7 @@ export function BookmarkRibbons({
       if (!pressed) return;
       e.stopPropagation();
       if (!pulls.current || e.button > 0) return;
-      start = { x: e.clientX, y: e.clientY, pointer: e.pointerId, length: pressed.getBoundingClientRect().height, at: e.timeStamp, decided: false };
+      start = { x: e.clientX, y: e.clientY, pointer: e.pointerId, length: pressed.getBoundingClientRect().height, at: e.timeStamp, kept: false };
       try {
         pressed.setPointerCapture(e.pointerId);
       } catch {
@@ -125,19 +125,19 @@ export function BookmarkRibbons({
       const dx = e.clientX - start.x;
       const dy = e.clientY - start.y;
       if (Math.hypot(dx, dy) <= PULL_SLOP) return;
-      if (!start.decided) {
-        start.decided = true;
-        // Carried across, the corner is a page being turned: hand the press to
-        // the page edge beneath, which takes the pointer from here on. An edge
-        // that is not there, or stands aside, leaves the press with the corner.
-        if (on(pressed) === "corner" && cornerHandsOver(dx, dy)) {
-          const detail: EdgeTake = { pointerId: start.pointer, clientX: start.x, clientY: start.y, timeStamp: start.at };
-          const take = new CustomEvent<EdgeTake>(EDGE_TAKE, { bubbles: true, cancelable: true, detail });
-          if (!pressed.dispatchEvent(take)) {
-            letGo();
-            return;
-          }
+      // Carried across, the corner is a page being turned: hand the press to
+      // the page edge beneath, which takes the pointer from here on. Asked at
+      // every move, not only the first, since a hand lifting a corner often
+      // dips down before it goes across. An edge that is not there, or stands
+      // aside, leaves the press with the corner, and is not asked again.
+      if (!start.kept && on(pressed) === "corner" && cornerHandsOver(dx, dy)) {
+        const detail: EdgeTake = { pointerId: start.pointer, clientX: start.x, clientY: start.y, timeStamp: start.at };
+        const take = new CustomEvent<EdgeTake>(EDGE_TAKE, { bubbles: true, cancelable: true, detail });
+        if (!pressed.dispatchEvent(take)) {
+          letGo();
+          return;
         }
+        start.kept = true;
       }
       pressed.dataset.pulling = "";
       if (on(pressed) === "corner") pressed.style.setProperty("--pull", `${pullReach("corner", dy)}px`);
