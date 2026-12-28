@@ -30,8 +30,11 @@
  *   - Changed, and a tool is missing: refuse, naming the tool and the fix.
  *   - What changed cannot be read: run them. Not knowing is no reason to skip.
  *
- * What counts as the app's code: anything under native/, and the one file
- * outside it that the tests read (the app's link rules).
+ * What counts as the app's code: anything under native/, the one file
+ * outside it that the tests read (the app's link rules), and the reading
+ * screen's own code (apps/web/src/), which the iPad app ships and its touch
+ * tests drive. Until 2026-12-28 a change to the page's gestures alone started
+ * no app test, so the app's own corner and edge tests could not catch it.
  *
  *   node scripts/app-tests-before-push.mjs            # the push: `make app-tests-before-push`
  *   node scripts/app-tests-before-push.mjs --always   # by hand, whatever changed
@@ -48,6 +51,9 @@ import { fileURLToPath } from "node:url";
 /** The one file outside native/ that the app's tests read (XCallbackTests.swift, specURL). */
 const LINK_RULES = "docs/design/app-url-scheme.openapi.json";
 
+/** The reading screen's code, which the app ships inside it (make app-web builds it in). */
+const READING_SCREEN = "apps/web/src/";
+
 /** How to get each tool the run needs. */
 const FIX = {
   xcodebuild: "install Xcode from the App Store, then run: sudo xcode-select -s /Applications/Xcode.app",
@@ -58,12 +64,12 @@ const FIX = {
 export const RUNS = [
   { target: "app-unit-test", where: "the Mac" },
   { target: "app-unit-test-ipad", where: "the iPad simulator" },
-  { target: "app-press-test", where: "the iPad simulator, pressing Share and Save", pressed: true, first: ["app-web", "FLAVOUR=public", "NO_TAJWEED=1"] },
+  { target: "app-press-test", where: "the iPad simulator, pressing Share and Save and moving the page's corners", pressed: true, first: ["app-web", "FLAVOUR=public", "NO_TAJWEED=1"] },
 ];
 
 /** The files that count in a list of changed paths, one per line. */
 export function appFiles(names) {
-  return names.split("\n").map((n) => n.trim()).filter((n) => n.startsWith("native/") || n === LINK_RULES);
+  return names.split("\n").map((n) => n.trim()).filter((n) => n.startsWith("native/") || n.startsWith(READING_SCREEN) || n === LINK_RULES);
 }
 
 /** Up to three of the counted files by name, then how many more. */
@@ -78,10 +84,10 @@ function named(files) {
  */
 export function decide({ changed, tools, mode = "push" }) {
   if (mode !== "always" && changed && changed.length === 0) {
-    return { action: "skip", say: "  app tests skipped: this branch changes nothing under native/" };
+    return { action: "skip", say: "  app tests skipped: this branch changes nothing under native/ or the reading screen's code" };
   }
   const missing = Object.keys(FIX).filter((t) => !tools[t]);
-  if (missing.length === 0) return { action: "run", say: "  app tests: running (built for the Mac, then inside the iPad app in the iPad simulator, then pressing Share and Save there)" };
+  if (missing.length === 0) return { action: "run", say: "  app tests: running (built for the Mac, then inside the iPad app in the iPad simulator, then pressing Share and Save and moving the page's corners there)" };
   const why =
     mode === "always"
       ? "you asked for the app's tests"
@@ -171,7 +177,7 @@ export function runAll(runs, runOne) {
 }
 
 function changedFiles() {
-  const r = spawnSync("git", ["diff", "--name-only", "origin/main...HEAD", "--", "native/", LINK_RULES], { encoding: "utf8" });
+  const r = spawnSync("git", ["diff", "--name-only", "origin/main...HEAD", "--", "native/", READING_SCREEN, LINK_RULES], { encoding: "utf8" });
   return r.status === 0 ? appFiles(r.stdout) : null;
 }
 
