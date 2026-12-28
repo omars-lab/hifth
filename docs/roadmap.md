@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-28. Running the command again writes over it.*
 
-262 open tasks: 22 now, 154 next, 86 later. 108 name a use case, 13 name only a part of the product, 141 are tied to nothing yet.
+264 open tasks: 24 now, 154 next, 86 later. 108 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
 
-154 of 262 open tasks name nobody they are for.
+156 of 264 open tasks name nobody they are for.
 
 ## Now
 
@@ -88,8 +88,10 @@ Send this exact view to someone else, and have them see what I see.
 
 - **written-notes-have-no-hub-page**: The owner asked on 2026-12-22 why the drafts opened in a code editor and were not on the design site.
 
-### Tied to nothing yet (2)
+### Tied to nothing yet (4)
 
+- **lookalike-button-own-sign**: Owner's page comment of 2026-12-28 on the look-alike button beside a selected verse: the sign, looks-like then a small arrow for which way, is an odd…
+- **verse-menu-where-lookalikes-are-seen**: Owner's page comment of 2026-12-28: the rail of buttons a click on a verse shows is easy to pass over, and the look-alikes are one button there.
 - **app-reaches-laptop-over-tailscale**: For walking the iPad together: the page inside the app comes from a private address, and it may need extra settings before it may call the laptop's comment…
 - **walk-the-ipad-together**: Owner's ask of 2026-11-12: while he holds the iPad, Claude opens pages and marks spots for him to look at, and he leaves comments with a button.
 

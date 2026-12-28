@@ -634,3 +634,34 @@ gave back 693 both times. Closing the list when the link had opened it brings ba
 and the page stays where it was beside the note rather than gliding to where a freshly opened note
 would put it; the verse is clear of the card either way, and a page that keeps still when one card
 gives way to another is the calmer of the two, so it is left as it is.
+
+### ⑳ Should the look-alike button have a sign of its own, instead of "≈" with a small arrow? · **open**
+
+**Asked by the owner, in a comment left on the app's page (2026-12-28):** the button beside a
+selected verse that opens its look-alike verses draws "≈" (looks like) followed by a small arrow
+for which way they lie (a circling arrow for this surah, left or right for earlier or later
+surahs), then the count. The owner found the pair an odd composition and wants a sign made for
+the purpose.
+
+**What it changes for a hafiz:** the look-alikes are the reason to open a verse mid-revision. A
+sign that reads at a glance as "verses like this one" is one a reader learns once; two small
+marks side by side have to be read each time.
+
+**What would answer it:** two or three drawn signs from the app's one icon set, each tried on the
+button at its real size beside a verse, with the way (this surah, earlier, later) kept as a
+second, smaller part or moved to the list itself. The loser stays a setting.
+
+### ㉑ Where else could a verse's menu show, so the look-alikes are not missed? · **open**
+
+**Asked by the owner, in a comment left on the app's page (2026-12-28):** today a click on a verse
+shows a short rail of buttons beside it, and the look-alikes are one button there among the
+verse's tools. The owner finds that easy to pass over, and asks for another place for the verse's
+menu, with the look-alikes as one part of it.
+
+**What it changes for a hafiz:** a reader who never notices the button never finds the verses
+that are confused with this one, which is what the app is for.
+
+**What would answer it:** rough builds of the main places, tried by hand on the laptop and the
+iPad: the menu as a card by the verse with the look-alikes leading it; the look-alikes opening
+by themselves under the page when a verse is picked; the menu in the tool bar. The first-pick
+becomes the default and the others stay settings.
