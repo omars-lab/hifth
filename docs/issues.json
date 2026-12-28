@@ -6368,6 +6368,45 @@
       "note": "Owner's page comment of 2026-11-07: the navy bookmark tabs and the red 'where you left off' ribbon look alike, so it is not clear which is which. Built 2026-11-13 as a setting in the info panel, four ways: the red ribbon carries a small 'Left off' label at its head (the default), the red ribbon shrinks to a small red mark at the head of the fold, the bookmarks become small tabs with their names on them, or both stay ribbons as before. Looked at on the laptop at 1440 on pages 7 and 42: the label, the mark and the tabs all sit clear of the writing. Tested in apps/web/e2e/left-off-look.spec.ts on laptop Chrome and Firefox. Left: the owner tries the four on the laptop and the iPad and says which becomes the default."
     },
     {
+      "id": "lookalike-button-own-sign",
+      "source": {
+        "file": "docs/design/lookalike-rows.md",
+        "item": "⑳"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "pitch": true,
+      "note": "Owner's page comment of 2026-12-28 on the look-alike button beside a selected verse: the sign, looks-like then a small arrow for which way, is an odd composition; the owner wants a sign made for it. Next: draw two or three signs from the app's one icon set and try each on the button at its real size; keep the way as a second, smaller part or move it into the list."
+    },
+    {
+      "id": "verse-menu-where-lookalikes-are-seen",
+      "source": {
+        "file": "docs/design/lookalike-rows.md",
+        "item": "㉑"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "pitch": true,
+      "note": "Owner's page comment of 2026-12-28: the rail of buttons a click on a verse shows is easy to pass over, and the look-alikes are one button there. Asks for another place for the verse's menu, with the look-alikes as one part of it. Next: rough builds of the main places (a card by the verse led by the look-alikes; the look-alikes opening by themselves under the page; the menu in the tool bar), tried by hand on the laptop and the iPad."
+    },
+    {
+      "id": "bookmark-corner-takes-a-page-turn",
+      "source": {
+        "file": "docs/decisions/bookmark-fold.md",
+        "item": "③"
+      },
+      "status": "fixed",
+      "closedBy": "apps/web/e2e/edge-peel.spec.ts",
+      "severity": "defect",
+      "owner": "agent",
+      "pitch": true,
+      "note": "Owner's page comment of 2026-12-28, on the right page's edge: dragging there dropped a bookmark instead of turning the page. The bookmark corner sits over the top of the page edge's grab strip, and it counted any drag that went 36 pixels down as a pull, however far it went across, so lifting the top corner to turn the page dropped a bookmark and opened its card. Fixed 2026-12-28: a corner drag that goes more across than down is handed to the page edge, which turns the page; one that goes more down still pulls out a bookmark, and a drag straight down the strip below the corner still does nothing. Tests: edge-peel spec, \"a corner carried across from the bookmark corner turns the page and drops no bookmark\" (Chrome and Firefox), and bookmark-hand unit test, both watched failing first. Looked at on the dev server at the comment's window size: the same drag turned from pages 7 and 8 back to 5 and 6.",
+      "useCase": "mark-a-page-to-come-back-to",
+      "feature": "bookmarks"
+    },
+    {
       "id": "bookmark-pull-by-hand",
       "source": {
         "file": "docs/decisions/bookmark-fold.md",

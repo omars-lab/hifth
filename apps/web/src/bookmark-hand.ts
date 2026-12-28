@@ -90,9 +90,29 @@ export type PullVerdict = "click" | "drop" | "lift" | "back";
  */
 export function pullVerdict(on: "corner" | "ribbon", dx: number, dy: number, length = 0): PullVerdict {
   if (Math.hypot(dx, dy) <= PULL_SLOP) return "click";
-  if (on === "corner") return dy >= PULL_TO_DROP ? "drop" : "back";
+  // Down, and more down than across: a corner carried across is a page being
+  // turned by its corner, not a ribbon pulled out of it (owner, 2026-12-28).
+  if (on === "corner") return dy >= PULL_TO_DROP && dy >= Math.abs(dx) ? "drop" : "back";
   return -dy >= pushToLift(length) ? "lift" : "back";
 }
+
+/**
+ * Whether a press on the corner, having moved `dx` across and `dy` down past
+ * the slop, is a page turn and not a pull: it went more across than down or up.
+ * The corner sits over the page edge's grab strip, so on a book that turns by
+ * its edge the press is handed to the strip (EDGE_TAKE). The owner, 2026-12-28,
+ * on the page: dragging the top corner to turn the page dropped a bookmark.
+ */
+export const cornerHandsOver = (dx: number, dy: number): boolean => Math.abs(dx) > Math.abs(dy);
+
+/**
+ * The event a bookmark corner sends, bubbling, to hand a press to the page
+ * edge beneath it. `detail` is where the press began. The edge cancels the
+ * event when it has taken the press; an edge standing aside leaves it, and the
+ * corner keeps the press.
+ */
+export const EDGE_TAKE = "hifth:edge-take";
+export type EdgeTake = { pointerId: number; clientX: number; clientY: number; timeStamp: number };
 
 /**
  * How much of the ribbon shows while it is being pulled or pushed: for the

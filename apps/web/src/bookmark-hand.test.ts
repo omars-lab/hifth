@@ -7,6 +7,7 @@ import {
   clearCorner,
   pullReach,
   pullVerdict,
+  cornerHandsOver,
   pullsByHand,
   pushToLift,
   rememberBookmarkHand,
@@ -50,6 +51,19 @@ describe("letting go of a pull", () => {
     // Pulled up or sideways from the corner drops nothing.
     expect(pullVerdict("corner", 0, -80)).toBe("back");
     expect(pullVerdict("corner", 80, 0)).toBe("back");
+  });
+
+  it("drops nothing when the corner is carried mostly across, the way a page is turned", () => {
+    // The owner, 2026-12-28, on the page: lifting the corner to turn the page
+    // dropped a bookmark, because the hand also went 36 pixels down on its way.
+    expect(pullVerdict("corner", -300, 72)).toBe("back");
+    expect(pullVerdict("corner", 300, 72)).toBe("back");
+    // Mostly down, a little across, is still a pull.
+    expect(pullVerdict("corner", -30, 72)).toBe("drop");
+    expect(cornerHandsOver(-12, 4)).toBe(true);
+    expect(cornerHandsOver(12, -4)).toBe(true);
+    expect(cornerHandsOver(-4, 12)).toBe(false);
+    expect(cornerHandsOver(-8, 8)).toBe(false);
   });
 
   it("lifts a ribbon pushed up half its length, but never on a push of a few pixels", () => {

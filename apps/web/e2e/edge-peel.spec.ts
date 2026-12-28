@@ -443,6 +443,55 @@ test.describe("Hifth · lifting a page by its corner", () => {
     await expect(page.locator(NUM)).toHaveText(pageNumber(8));
   });
 
+  test("a corner carried across from the bookmark corner turns the page and drops no bookmark", async ({ page }) => {
+    // The owner, 2026-12-28, on the page: dragging the right page's top corner
+    // dropped a bookmark instead of turning. The bookmark corner sits over the
+    // strip's top, and it took any drag that went 36 pixels down, however far
+    // it went across. Down is a bookmark; across is a turn.
+    await openAt8(page);
+    const corners = page.locator("button[data-bookmark-fold]:not([data-folded])");
+    const rightCorner = (): Promise<DOMRect | undefined> =>
+      corners.evaluateAll((els) => {
+        const mid = document.querySelector("[data-testid='page-spread']")!.getBoundingClientRect();
+        return els
+          .map((el) => el.getBoundingClientRect().toJSON() as DOMRect)
+          .filter((b) => b.width > 0 && b.x > mid.x + mid.width / 2)
+          .sort((a, b) => b.x - a.x)[0];
+      });
+    // Each page's corner comes with its drawing, a frame or two after the page shows.
+    await expect.poll(rightCorner, { message: "the right page has no bookmark corner" }).toBeDefined();
+    const right = await rightCorner();
+    const x = right!.x + right!.width / 2;
+    const y = right!.y + right!.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    for (let i = 1; i <= 10; i += 1) await page.mouse.move(x - i * 40, y + i * 8);
+    await expect(peel(page), "the corner lifts with the hand").toHaveAttribute("data-side", "right");
+    await page.mouse.up();
+    // Back from the opening (7, 8) to (5, 6).
+    await expect(page.locator(NUM)).toHaveText(/^(?:5|6|٥|٦)$/);
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(page.locator("button[data-bookmark]")).toHaveCount(0);
+
+    // A hand that first dips down, as a hand lifting a corner does, then
+    // carries it across: still a turn, not a ribbon left half out.
+    await page.goto("/#/hafs-kfqc/p8");
+    await expect(pageSvg(page, 8)).toBeVisible();
+    await expect.poll(rightCorner, { message: "the right page has no bookmark corner" }).toBeDefined();
+    const again = (await rightCorner())!;
+    const x2 = again.x + again.width / 2;
+    const y2 = again.y + again.height / 2;
+    await page.mouse.move(x2, y2);
+    await page.mouse.down();
+    for (let i = 1; i <= 3; i += 1) await page.mouse.move(x2 - i, y2 + i * 5);
+    for (let i = 1; i <= 10; i += 1) await page.mouse.move(x2 - 3 - i * 40, y2 + 15 + i * 6);
+    await expect(peel(page), "the corner lifts once the hand goes across").toHaveAttribute("data-side", "right");
+    await page.mouse.up();
+    await expect(page.locator(NUM)).toHaveText(/^(?:5|6|٥|٦)$/);
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(page.locator("button[data-bookmark]")).toHaveCount(0);
+  });
+
   // The reader's turn style carries into the peel: the skeleton curl's flap
   // shows grey lines where words will be; the shadow lift has no flap at all,
   // only a shadow where the corner comes up. Neither moves a drawn letter.
