@@ -59,7 +59,7 @@ Add a reference by choosing the verse on the page, bring in a list, check anothe
 
 ### ④ How is a contributor trusted, and what happens when others report them? · **open**
 
-The first shape is in "What was decided" above. **What would answer it:** the research on how hadith scholars judge those who pass on reports and how modern trust networks have been fooled, then the owner naming the first trusted people and how many vouches someone needs.
+The research is done, and the rules drawn from it are on their own page: [who to trust with a reference](contributor-trust.md). **What would answer it:** a build that follows those rules with made-up people, and the owner's answers to the questions on that page.
 
 ### ⑤ How does a hafiz share mistakes with a teacher, and ask a question? · **open**
 

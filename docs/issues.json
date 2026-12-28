@@ -10028,6 +10028,97 @@
       "useCase": "know-where-this-text-came-from",
       "feature": "provenance",
       "note": "Needed before the first scholar is invited. Suggested: an open licence with credit."
+    },
+    {
+      "id": "contributor-second-decider",
+      "source": {
+        "file": "docs/design/contributor-trust.md",
+        "item": "①"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "useCase": "find-everything-about-my-verse-in-one-place",
+      "feature": "tafsir-seam",
+      "note": "Holds up inviting the first scholar: large decisions and the first page checks need a second person."
+    },
+    {
+      "id": "contributor-return-after-invention",
+      "source": {
+        "file": "docs/design/contributor-trust.md",
+        "item": "②"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "useCase": "find-everything-about-my-verse-in-one-place",
+      "feature": "tafsir-seam",
+      "note": "Recommended: the role ends, and one request to return may be heard after two years, starting as new."
+    },
+    {
+      "id": "contributor-names-shown",
+      "source": {
+        "file": "docs/design/contributor-trust.md",
+        "item": "③"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "useCase": "find-everything-about-my-verse-in-one-place",
+      "feature": "tafsir-seam",
+      "note": "Recommended: shown only if the person agrees. The record always links to the person."
+    },
+    {
+      "id": "isnad-word-on-about-page",
+      "source": {
+        "file": "docs/design/contributor-trust.md",
+        "item": "④"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "useCase": "find-everything-about-my-verse-in-one-place",
+      "feature": "tafsir-seam",
+      "note": "A hadith scholar's yes or no. Until then the word is on no screen."
+    },
+    {
+      "id": "contributor-records-lawful",
+      "source": {
+        "file": "docs/design/contributor-trust.md",
+        "item": "⑤"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "useCase": "find-everything-about-my-verse-in-one-place",
+      "feature": "tafsir-seam",
+      "note": "A lawyer reads the storage table before the first real report is stored."
+    },
+    {
+      "id": "contributor-report-threshold",
+      "source": {
+        "file": "docs/design/contributor-trust.md",
+        "item": "⑥"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "useCase": "find-everything-about-my-verse-in-one-place",
+      "feature": "tafsir-seam",
+      "note": "Three is a guess and a setting. Tried on made-up cases first."
+    },
+    {
+      "id": "note-on-weak-reports-in-commentaries",
+      "source": {
+        "file": "docs/design/contributor-trust.md",
+        "item": "⑦"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "useCase": "find-everything-about-my-verse-in-one-place",
+      "feature": "tafsir-seam",
+      "note": "A scholar's advice on the wording, and on who decides which books."
     }
   ]
 }
