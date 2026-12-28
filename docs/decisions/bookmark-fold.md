@@ -400,3 +400,17 @@ with a paper mus'haf, finds the page will not move, and has to learn to swipe fr
 **What would answer it:** the corner handing an across drag to the page's own swipe when no edge
 strip is there. The iPad test for it is in place and marked as an expected failure, so it turns
 red to say so the day this is fixed.
+
+### ⑤ Why does the iPad's upright pull-down test fail one run in four? · **open**
+
+**Seen 2026-12-28:** in the iPad simulator, the test that pulls the corner straight down with the
+iPad upright failed once ("the corner stayed unfolded") in four runs of the whole set of corner
+tests, and passed both times it ran alone. It runs right after the sideways pull-down. The launch
+had checked the screen was upright, so the turn of the screen is not the cause. Cause not checked.
+
+**What it changes for a hafiz:** nothing yet that we know of; if a real pull sometimes drops no
+bookmark, a reader would pull again and wonder.
+
+**What would answer it:** the failing run's pictures (the test attaches one after the pull), and
+whether the bookmark card opened at all.
+

@@ -109,14 +109,25 @@ final class GestureTests: XCTestCase {
     }
 
     /// Carried across, the corner turns the page and drops no bookmark.
-    private func carryAcross(route: String, sideways: Bool) {
+    /// `knownFault` names the backlog row when the turn is known not to happen yet:
+    /// only that one check is then expected to fail, so a failed launch, a stuck
+    /// orientation or a missing corner still fails the test.
+    private func carryAcross(route: String, sideways: Bool, knownFault: String? = nil) {
         let app = launch(route: route, sideways: sideways)
         let start = rightmostCorner(in: app).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         // Mostly across, a little down, as a hand turning a page by its corner does.
         start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: -480, dy: 40)))
         let turned = NSPredicate(format: "label BEGINSWITH %@ AND label != %@", "#/hafs-kfqc/p", "#\(route)")
-        expectation(for: turned, evaluatedWith: app.staticTexts["hifth.route"])
-        waitForExpectations(timeout: 10)
+        let waited = XCTWaiter.wait(
+            for: [XCTNSPredicateExpectation(predicate: turned, object: app.staticTexts["hifth.route"])],
+            timeout: 10
+        )
+        let turnCheck = { XCTAssertEqual(waited, .completed, "carrying the corner across did not turn the page") }
+        if let knownFault {
+            XCTExpectFailure(knownFault) { turnCheck() }
+        } else {
+            turnCheck()
+        }
         sleep(1)
         attach(app, named: "corner-carried-across")
         XCTAssertFalse(app.buttons["Close"].exists, "carrying the corner across opened a bookmark's card")
@@ -140,10 +151,15 @@ final class GestureTests: XCTestCase {
     /// edge strips, so the corner hands the drag to nothing and the page stays
     /// (found by this test on its first run, 2026-12-28; backlog row
     /// corner-carried-across-upright-turns-nothing). When that is fixed this
-    /// reports "expected failure did not occur": take the wrapper off then.
+    /// reports "expected failure did not occur": take `knownFault` off then. Only
+    /// the turn is expected to fail; every other check still counts (the XCTest
+    /// plugin session's review, 2026-12-28).
     func testCarryingTheCornerAcrossUprightTurnsThePage() {
-        XCTExpectFailure("upright, a corner carried across turns nothing yet: backlog row corner-carried-across-upright-turns-nothing")
-        carryAcross(route: "/hafs-kfqc/p417", sideways: false)
+        carryAcross(
+            route: "/hafs-kfqc/p417",
+            sideways: false,
+            knownFault: "upright, a corner carried across turns nothing yet: backlog row corner-carried-across-upright-turns-nothing"
+        )
     }
     #endif
 }
