@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
  */
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
-const SERVER_ONLY = ["jose"];
+const SERVER_ONLY = ["jose", "@hifth/site-kit"];
 const READER_FACING = ["apps/web", "packages/core"];
 const CODE = /\.(m?[jt]sx?|cjs)$/;
 

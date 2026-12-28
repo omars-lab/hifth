@@ -49,6 +49,15 @@ importers:
         specifier: ^8.19.0
         version: 8.64.0(eslint@9.39.5)(typescript@5.9.3)
 
+  apps/contribute:
+    dependencies:
+      '@hifth/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@hifth/site-kit':
+        specifier: workspace:*
+        version: link:../../packages/site-kit
+
   apps/web:
     dependencies:
       '@hifth/core':
@@ -128,6 +137,12 @@ importers:
       vitest:
         specifier: ^2.1.8
         version: 2.1.9(@types/node@22.20.1)(jsdom@25.0.1)(terser@5.49.0)
+
+  packages/site-kit:
+    dependencies:
+      jose:
+        specifier: 6.2.15
+        version: 6.2.15
 
 packages:
 

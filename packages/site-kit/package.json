@@ -1,0 +1,18 @@
+{
+  "name": "@hifth/site-kit",
+  "version": "0.0.0",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "description": "What every signed-in Hifth site shares: who is asking, what they may do, and a log of every change",
+  "type": "module",
+  "exports": {
+    ".": "./lib/index.mjs",
+    "./testing": "./testing/index.mjs"
+  },
+  "scripts": {
+    "test": "node --test \"lib/*.test.mjs\""
+  },
+  "dependencies": {
+    "jose": "6.2.15"
+  }
+}

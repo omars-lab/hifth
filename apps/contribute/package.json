@@ -1,0 +1,15 @@
+{
+  "name": "@hifth/contribute",
+  "version": "0.0.0",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "description": "contribute.hifth.app: where invited scholars add references and check each other's",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"lib/*.test.mjs\""
+  },
+  "dependencies": {
+    "@hifth/core": "workspace:*",
+    "@hifth/site-kit": "workspace:*"
+  }
+}

@@ -65,6 +65,10 @@ pitch: ## Serve the PRIVATE pitch build (Study Quran commentary across the whole
 	@#   node packages/etl/tools/pitch/extract.mjs
 	VITE_PITCH=1 $(WEB) dev
 
+.PHONY: contribute
+contribute: core ## The contribute site on this laptop, with made-up people and nothing kept (http://localhost:7440/as/admin)
+	node apps/contribute/scripts/laptop.mjs
+
 .PHONY: dev-qul
 dev-qul: ## Dev server with the store-over-print overlay mounted (print / store / both pill)
 	@# VITE_QUL_OVERLAY is read at build time only (src/main.tsx); it is never set
