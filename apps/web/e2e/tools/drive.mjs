@@ -192,7 +192,7 @@ async function pointFor(page, target) {
 
 const cdpSessions = new WeakMap();
 /** A real finger down at one point, moved to the other over a quarter second, lifted. */
-async function swipe(page, from, to) {
+async function swipe(page, from, to, { hold = false } = {}) {
   if (mouse) throw new Error("swipe= is a finger; drop --mouse, or use drag=");
   if (engine !== chromium) throw new Error("swipe= sends touches through Chromium's own input; drop --browser firefox");
   if (!cdpSessions.has(page)) cdpSessions.set(page, await page.context().newCDPSession(page));
@@ -211,6 +211,10 @@ async function swipe(page, from, to) {
     if (i > 1) await page.waitForTimeout(20);
     await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y, id: 1 }] });
     if (i === 1) firstMoveMs = Date.now() - downAt;
+  }
+  if (hold) {
+    log("touch_held", `kind=swipe x=${to[0]} y=${to[1]} first_move_ms=${firstMoveMs}`);
+    return;
   }
   await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   log("touch_up", `kind=swipe x=${to[0]} y=${to[1]} first_move_ms=${firstMoveMs} total_ms=${Date.now() - downAt}`);
@@ -355,6 +359,20 @@ async function runStep(page, step) {
     case "swipe": {
       const [from, to] = arg.split(">").map((p) => p.split(",").map(Number));
       await swipe(page, from, to);
+      return;
+    }
+    // The same finger, kept down at the end, for a picture mid-gesture (a page
+    // half turned on a phone or iPad); lift= takes it off.
+    case "swipehold": {
+      const [from, to] = arg.split(">").map((p) => p.split(",").map(Number));
+      await swipe(page, from, to, { hold: true });
+      return;
+    }
+    case "lift": {
+      const cdp = cdpSessions.get(page);
+      if (!cdp) throw new Error("lift= needs a swipehold= before it");
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      log("touch_up", "kind=lift");
       return;
     }
     case "eval": {

@@ -190,18 +190,27 @@ leaf lifted by its edge carries a picture of the page on its back, the same pict
 once it lands, which was already loaded and kept hidden. The leaf's own fold carries the picture
 over, so you see the page's face, tilted with the paper; looked at mid-turn at 1280 by 800, from the left edge
 in Chrome and Firefox and from the right edge early and late in Chrome, the words read the right
-way round. Not yet looked at in the iPad app.
+way round. Looked at again in an iPad-sized window held sideways, with a finger held half way
+across the left edge (Chrome's touch, not the iPad's own browser): the same. Not yet looked at in
+the iPad app itself.
 
 The heading and page number are not in the page's picture: they are words printed above and below
 its drawing. A first look (2026-12-28) found the leaf carried the words without them, so the leaf
 now measures where the landing side prints them, at what size and colour, and prints the turned-to
-page's own sura, juz and number there, on the folding paper. It is a picture, not the
+page's own sura, juz and number there, on the folding paper. The page uncovered beneath the
+leaf had the same fault: its part showing had no heading until the leaf landed, only blank paper
+where the sura name and juz go. It now prints its own there too (looked at from pages 19 and 20: "Juz 2" shows beneath as the leaf lifts, the
+leaf carries page 21's "Juz 1"). A magnified book has no lifted leaf at all (since 2026-11-07, the
+owner's report that the animation glitched when zoomed): it turns without it, so the words on the
+leaf are never drawn at a magnified size. It is a picture, not the
 page's live drawing, so this decision's rule still holds for the drawn words. A turn by a key, a
 button or a swipe has no picture in hand yet, and draws the curl's grey lines under this style.
-The flat seam stays the default until the owner says otherwise. Tests: edge-peel spec, the
+The flat seam stays the default until the owner says otherwise (waiting-list row D36, which says
+that as the default, every turn without an edge, on a phone or an upright iPad, would draw the
+grey-line curl). Tests: edge-peel spec, the
 real-page tests for both edges (the left carries the next page, the right the earlier one), watched
 failing first, and they check the leaf's heading and page number match what the page shows once it
-lands (watched failing first too); turn-style spec, a button turn under this style draws the curl,
+lands, and the same for the page uncovered beneath (each watched failing first); turn-style spec, a button turn under this style draws the curl,
 and the style is a fourth choice in the settings sheet.
 
 ## When it is decided (as written before the choice)

@@ -558,6 +558,12 @@ test.describe("Hifth · lifting a page by its corner", () => {
       const carriedWords = await words(head);
       const carriedFolio = await flap.getByTestId("edge-peel-flap-folio").textContent();
       expect(carriedWords.every((w) => w.length > 0)).toBe(true);
+      // And the page uncovered beneath it shows its own heading as it comes into view.
+      const beneathHead = peel(page).getByTestId("edge-peel-under-head");
+      await expect(beneathHead).toHaveCount(1);
+      const beneathWords = await words(beneathHead);
+      const beneathFolio = await peel(page).getByTestId("edge-peel-under-folio").textContent();
+      expect(beneathFolio?.trim()).not.toBe(carriedFolio?.trim());
       for (let i = 6; i <= 9; i += 1) await page.mouse.move(x + dir * i * 40, y + i * 4);
       await page.mouse.up();
       await expect(page.locator(NUM)).toHaveText(pageNumber(lands));
@@ -576,6 +582,23 @@ test.describe("Hifth · lifting a page by its corner", () => {
       await expect
         .poll(landedWords, { message: `the landed page with the folio the leaf carried (${carriedFolio})` })
         .toEqual(carriedWords);
+      // The page that was beneath now lies on the side the leaf left, with the same words.
+      await expect
+        .poll(
+          () =>
+            page.evaluate((folio) => {
+              for (const f of document.querySelectorAll('[data-live] [data-running-head="page"]')) {
+                if (f.textContent?.trim() !== folio?.trim()) continue;
+                const host = f.parentElement!.parentElement!;
+                return [...host.querySelectorAll('[data-running-head="surah"], [data-running-head="juz"]')].map((e) =>
+                  (e.textContent ?? "").trim(),
+                );
+              }
+              return null;
+            }, beneathFolio),
+          { message: `the landed page with the folio shown beneath (${beneathFolio})` },
+        )
+        .toEqual(beneathWords);
     });
   }
 

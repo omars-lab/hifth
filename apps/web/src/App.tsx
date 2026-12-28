@@ -417,7 +417,12 @@ function peelPagesOf(
   if (right === null) return { left: null, right: null };
   const pair = (under: number, back: number): PeelPages | null =>
     available.includes(under) && available.includes(back)
-      ? { under: pageUrl(edition, under), back: pageUrl(edition, back), backHead: headOf?.(back) }
+      ? {
+          under: pageUrl(edition, under),
+          back: pageUrl(edition, back),
+          backHead: headOf?.(back),
+          underHead: headOf?.(under),
+        }
       : null;
   return { left: pair(right + 3, right + 2), right: pair(right - 2, right - 1) };
 }

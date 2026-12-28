@@ -50,7 +50,7 @@ When I touch a verse, put everything I can do with it in one drawer under the pa
 Move to the next page the way a mushaf moves — right to left — and be told honestly when there is no next page.
 
 - **page-count-line-when-missing**: Page comment t_5e3d25, 2026-12-28: should the 604 of 604 line be in a developer menu?
-- **turning-leaf-shows-the-next-page**: Owner's ask in chat, 2026-12-28, with a picture of a page half turned by its edge and the leaf blank; page comment t_8a4038 the same day said the heading is…
+- **turning-leaf-shows-the-next-page**: Since the review: the page uncovered beneath the leaf, which showed no heading mid-turn, prints its own heading and number too (underHead…
 
 ### mark-a-page-to-come-back-to
 

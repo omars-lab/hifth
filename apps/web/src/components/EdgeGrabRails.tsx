@@ -39,6 +39,8 @@ export interface PeelPages {
    * picture holds only its drawing; these sit outside it.
    */
   backHead?: { surah: string; juz: string; page: string } | undefined;
+  /** The same words for the page uncovered beneath the leaf, in every style. */
+  underHead?: { surah: string; juz: string; page: string } | undefined;
 }
 
 /** A band of words above or below a page, as measured on the live leaf. */
@@ -898,6 +900,20 @@ function PeelOverlay({
           draggable={false}
           style={drawingOf(side)}
         />
+        {pages.underHead && bands[side] && (
+          // Its heading and page number, where it will show them once the leaf is over.
+          <>
+            <PeelBand
+              band={bands[side]!.head}
+              testId="edge-peel-under-head"
+              words={[
+                ["surah", pages.underHead.surah],
+                ["juz", pages.underHead.juz],
+              ]}
+            />
+            <PeelBand band={bands[side]!.folio} testId="edge-peel-under-folio" words={[["page", pages.underHead.page]]} />
+          </>
+        )}
         {!landed && (
           <div
             className={styles.cast}
