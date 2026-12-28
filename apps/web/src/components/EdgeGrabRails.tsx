@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type MutableRefObject } from "react";
 import { cornerOf, landedCorner, peelShape, type PeelSide, type Pt } from "../peel";
 import type { TurnStyle } from "../turn-style";
+import { EDGE_TAKE, type EdgeTake } from "../bookmark-hand";
 import { useCardEdge } from "../card-edge";
 import styles from "./EdgeGrabRails.module.css";
 
@@ -470,6 +471,30 @@ export function EdgeGrabRails({
       document.removeEventListener("pointermove", move, true);
     };
   }, [through]);
+
+  // A press on a bookmark corner that is carried across is a page turn by the
+  // corner: the corner hands it here (bookmark-hand.ts, EDGE_TAKE), and the
+  // strip on that side takes the pointer as if the press had begun on it.
+  useEffect(() => {
+    const book = railsEl.current?.parentElement;
+    if (!book || !driver || aside) return;
+    const take = (e: Event): void => {
+      if (grab.current || !(e instanceof CustomEvent) || !(e.target instanceof Node) || !book.contains(e.target)) return;
+      const d = e.detail as EdgeTake;
+      const near = [...book.children]
+        .filter((el): el is HTMLElement => el instanceof HTMLElement && !!el.dataset.testid?.startsWith("edge-grab-"))
+        .map((el) => {
+          const r = el.getBoundingClientRect();
+          return { el, far: Math.abs(r.left + r.width / 2 - d.clientX) };
+        })
+        .sort((a, b) => a.far - b.far)[0];
+      if (!near) return;
+      e.preventDefault();
+      takeHold(near.el, d, false);
+    };
+    book.addEventListener(EDGE_TAKE, take);
+    return () => book.removeEventListener(EDGE_TAKE, take);
+  }, [driver, aside]);
 
   const reduced = (): boolean =>
     typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;

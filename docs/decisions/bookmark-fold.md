@@ -361,3 +361,21 @@ push, the short ones that do nothing, the four ways and a finger pull on a phone
 
 **Left:** the owner tries the four on the laptop and the iPad and says which becomes the
 default.
+
+### ③ Does lifting the top corner to turn the page drop a bookmark instead? · **fixed**
+
+**Found by the owner, in a comment left on the app's page (2026-12-28):** dragging the right
+page's edge dropped a bookmark instead of turning the page. On a computer the page turns by its
+outer edge, and the pull-out corner sits over the top of that edge. The corner counted any drag
+that went a short way down as a pull, however far it went across. So a page lifted by its top
+corner and carried across, the way a page is turned, dropped a bookmark and opened its name box.
+
+**What it changes for a hafiz:** a reader turning pages by the corner, mid-revision, gets a
+bookmark they did not want and a box to close, and stays on the same page.
+
+**Fixed 2026-12-28:** a drag from the corner that goes more across than down is handed to the
+page edge, and the page turns, with the corner lifting in the hand as it does from the edge. A
+drag that goes more down than across still pulls out a ribbon. A drag straight down the edge
+below the corner still does nothing: a page turns by going across. The browser test for the
+corner turn runs in Chrome and Firefox and was watched failing first. Looked at on the laptop at
+the window size of the comment: the drag that dropped a bookmark now turns back one opening.

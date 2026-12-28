@@ -63,6 +63,11 @@ one of them. *Pitch* means the private build (`make pitch`); everything else is 
 - [ ] Turn by swiping, by the arrow keys, and at a desk by grabbing the outer edge. · any · The
   page follows the hand; a drag in the middle of a page never turns it. · tests: page-turn,
   desktop, edge-peel specs
+- [ ] At a desk, press each page's top outer corner (the bookmark corner) and carry it across the
+  book: the page turns and no bookmark drops. Then press the same corner and pull it straight
+  down: a ribbon comes out and its name box opens. · desktop · Found 2026-12-28 (owner's page
+  comment): the corner took a turn as a pull. · test: edge-peel spec, "a corner carried across
+  from the bookmark corner"
 - [ ] On a first visit at a desk or on a big iPad, grab the outer edge within a second of the page
   showing: the edge is there and turns the page. Since 2026-11-14 it comes in a file of its own,
   a moment after the page. · desktop, ipad · test: wide-screen-later spec
