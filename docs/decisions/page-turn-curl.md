@@ -183,21 +183,26 @@ the same day said the same of the page's heading: the sura name and juz are not 
 
 **What it changes for a hafiz:** turning by the edge, the reader sees the words of the page they
 are going to before the leaf lands, as with a paper mus'haf, instead of blank paper that fills in
-afterwards. Not yet its heading: the sura name and juz line sit above the page's drawing, outside
-the picture the leaf carries (seen 2026-12-28, the page comment about it stays open).
+afterwards, with its sura name, juz and page number where the page will show them.
 
 **Built 2026-12-28 as a fourth turn style, "Real page", in the info panel beside the three.** The
 leaf lifted by its edge carries a picture of the page on its back, the same picture that shows
 once it lands, which was already loaded and kept hidden. The leaf's own fold carries the picture
 over, so you see the page's face, tilted with the paper; looked at mid-turn at 1280 by 800, from the left edge
 in Chrome and Firefox and from the right edge early and late in Chrome, the words read the right
-way round. Not yet looked at in the iPad app. It is a picture, not the
+way round. Not yet looked at in the iPad app.
+
+The heading and page number are not in the page's picture: they are words printed above and below
+its drawing. A first look (2026-12-28) found the leaf carried the words without them, so the leaf
+now measures where the landing side prints them, at what size and colour, and prints the turned-to
+page's own sura, juz and number there, on the folding paper. It is a picture, not the
 page's live drawing, so this decision's rule still holds for the drawn words. A turn by a key, a
 button or a swipe has no picture in hand yet, and draws the curl's grey lines under this style.
 The flat seam stays the default until the owner says otherwise. Tests: edge-peel spec, the
 real-page tests for both edges (the left carries the next page, the right the earlier one), watched
-failing first; turn-style spec, a button turn under this style draws the curl, and the style is a
-fourth choice in the settings sheet.
+failing first, and they check the leaf's heading and page number match what the page shows once it
+lands (watched failing first too); turn-style spec, a button turn under this style draws the curl,
+and the style is a fourth choice in the settings sheet.
 
 ## When it is decided (as written before the choice)
 

@@ -410,12 +410,13 @@ function peelPagesOf(
   page: number,
   total: number,
   available: readonly number[],
+  headOf?: (page: number) => PeelPages["backHead"],
 ): { left: PeelPages | null; right: PeelPages | null } {
   const { right } = spreadOf(page, total);
   if (right === null) return { left: null, right: null };
   const pair = (under: number, back: number): PeelPages | null =>
     available.includes(under) && available.includes(back)
-      ? { under: pageUrl(edition, under), back: pageUrl(edition, back) }
+      ? { under: pageUrl(edition, under), back: pageUrl(edition, back), backHead: headOf?.(back) }
       : null;
   return { left: pair(right + 3, right + 2), right: pair(right - 2, right - 1) };
 }
@@ -4957,7 +4958,20 @@ export function App(): JSX.Element {
                   <EdgeGrabRails
                     driver={edgeTurn}
                     aside={pointsAtWords}
-                    peel={manifest ? peelPagesOf(manifest.edition, page, totalPages, pageTurns.pages) : undefined}
+                    peel={
+                      manifest
+                        ? peelPagesOf(manifest.edition, page, totalPages, pageTurns.pages, (p) => {
+                            // The same words the page prints above and below itself
+                            // (PageStage's printRunningHeads), for the real-page turn.
+                            const opens = resolver ? (pageSpan(resolver, p)?.first ?? null) : null;
+                            return {
+                              surah: opens ? t.surahName(opens.surah) : "",
+                              juz: opens ? t.juzN(juzOf(opens.surah, opens.ayah)) : "",
+                              page: t.num(p),
+                            };
+                          })
+                        : undefined
+                    }
                     turnStyle={turnStyle}
                     opening={page}
                     playRef={playTurnRef}

@@ -548,9 +548,34 @@ test.describe("Hifth · lifting a page by its corner", () => {
       await expect(carried).toBeVisible();
       await expect(carried).toHaveAttribute("src", new RegExp(`/${carries}\\.svg$`));
       await expect(peel(page).locator("[data-skeleton] i")).toHaveCount(0);
+      // Its heading and page number ride with it (page comment t_8a4038, 2026-12-28:
+      // the sura name and juz were missing mid-turn): the same words the page shows
+      // once it lands.
+      const head = flap.getByTestId("edge-peel-flap-head");
+      await expect(head).toBeVisible();
+      const words = async (el: Locator) =>
+        (await el.locator("[data-running-head]").allTextContents()).map((w) => w.trim());
+      const carriedWords = await words(head);
+      const carriedFolio = await flap.getByTestId("edge-peel-flap-folio").textContent();
+      expect(carriedWords.every((w) => w.length > 0)).toBe(true);
       for (let i = 6; i <= 9; i += 1) await page.mouse.move(x + dir * i * 40, y + i * 4);
       await page.mouse.up();
       await expect(page.locator(NUM)).toHaveText(pageNumber(lands));
+      // The landed page prints its words a moment after it arrives.
+      const landedWords = () => page.evaluate((folio) => {
+        for (const f of document.querySelectorAll('[data-live] [data-running-head="page"]')) {
+          if (f.textContent?.trim() !== folio?.trim()) continue;
+          // The page's own host: its heading, drawing and page number are siblings.
+          const host = f.parentElement!.parentElement!;
+          return [...host.querySelectorAll('[data-running-head="surah"], [data-running-head="juz"]')].map((e) =>
+            (e.textContent ?? "").trim(),
+          );
+        }
+        return null;
+      }, carriedFolio);
+      await expect
+        .poll(landedWords, { message: `the landed page with the folio the leaf carried (${carriedFolio})` })
+        .toEqual(carriedWords);
     });
   }
 

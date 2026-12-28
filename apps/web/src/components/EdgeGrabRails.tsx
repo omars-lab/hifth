@@ -32,6 +32,58 @@ export interface EdgeTurnDriver {
 export interface PeelPages {
   under: string;
   back: string;
+  /**
+   * The words above and below the page on the leaf's back — its sura, juz and
+   * page number — so the real-page style carries them over with the page
+   * (page comment, 2026-12-28: the heading was missing mid-turn). The page's own
+   * picture holds only its drawing; these sit outside it.
+   */
+  backHead?: { surah: string; juz: string; page: string } | undefined;
+}
+
+/** A band of words above or below a page, as measured on the live leaf. */
+interface Band extends Box {
+  font: string;
+  color: string;
+  padLeft: string;
+  padRight: string;
+  justify: string;
+}
+
+/** One band of words on the turning leaf, standing where the live page has it. */
+function PeelBand({
+  band,
+  testId,
+  words,
+}: {
+  band: Band;
+  testId: string;
+  words: readonly (readonly [string, string])[];
+}): JSX.Element {
+  return (
+    <div
+      className={styles.band}
+      data-testid={testId}
+      aria-hidden="true"
+      style={{
+        left: band.x,
+        top: band.y,
+        width: band.w,
+        height: band.h,
+        font: band.font,
+        color: band.color,
+        paddingLeft: band.padLeft,
+        paddingRight: band.padRight,
+        justifyContent: band.justify,
+      }}
+    >
+      {words.map(([which, text]) => (
+        <span key={which} data-running-head={which}>
+          {text}
+        </span>
+      ))}
+    </div>
+  );
 }
 
 /** A box in the book's own pixels. */
@@ -61,6 +113,8 @@ interface Held {
   paperTop: number;
   /** Each leaf's paper outline — rounded on the fore-edge — for the pieces of paper drawn. */
   look: Partial<Record<PeelSide, PaperLook>>;
+  /** Each side's heading and page-number bands, where a page's words sit outside its drawing. */
+  bands: Partial<Record<PeelSide, { head: Band; folio: Band }>>;
   /**
    * The pages this leaf shows, fixed as the grab begins. Read live, they would
    * change to the next opening's the moment the turn lands, and the laid-down
@@ -120,6 +174,7 @@ function measurePaper(book: HTMLElement): {
   h: number;
   drawings: Record<PeelSide, Box>;
   look: Partial<Record<PeelSide, PaperLook>>;
+  bands: Partial<Record<PeelSide, { head: Band; folio: Band }>>;
 } {
   const b = book.getBoundingClientRect();
   const half = b.width / 2;
@@ -130,6 +185,7 @@ function measurePaper(book: HTMLElement): {
     right: { x: half, y: 0, w: half, h: b.height },
   };
   const look: Partial<Record<PeelSide, PaperLook>> = {};
+  const bandEls: Partial<Record<PeelSide, { head: Element; folio: Element }>> = {};
   const found: { side: PeelSide; r: DOMRect }[] = [];
   for (const svg of book.querySelectorAll("[data-live] svg[aria-labelledby]")) {
     const r = svg.getBoundingClientRect();
@@ -147,10 +203,39 @@ function measurePaper(book: HTMLElement): {
       .map(corner)
       .join(" ");
     look[side] = { borderRadius, border: `${cs.borderTopWidth} ${cs.borderTopStyle} ${cs.borderTopColor}` };
+    // The heading stands just before the drawing and the page number just after
+    // (PageStage's printRunningHeads); a page drawn without them has neither.
+    const head = svg.previousElementSibling;
+    const folio = svg.nextElementSibling;
+    if (head?.querySelector("[data-running-head]") && folio?.querySelector("[data-running-head]")) {
+      bandEls[side] = { head, folio };
+    }
     found.push({ side, r });
   }
   for (const { side, r } of found) drawings[side] = { x: r.left - b.left, y: r.top - b.top - top, w: r.width, h: r.height };
-  return { top, h, drawings, look };
+  // Measured as the words stand at rest: size and colour in pixels, since the
+  // live band sizes itself by its page's width, which a copy on the leaf has not.
+  const bandOf = (el: Element): Band => {
+    const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    return {
+      x: r.left - b.left,
+      y: r.top - b.top - top,
+      w: r.width,
+      h: r.height,
+      font: `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} / ${cs.lineHeight} ${cs.fontFamily}`,
+      color: cs.color,
+      padLeft: cs.paddingLeft,
+      padRight: cs.paddingRight,
+      justify: cs.justifyContent,
+    };
+  };
+  const bands: Partial<Record<PeelSide, { head: Band; folio: Band }>> = {};
+  for (const side of ["left", "right"] as const) {
+    const els = bandEls[side];
+    if (els) bands[side] = { head: bandOf(els.head), folio: bandOf(els.folio) };
+  }
+  return { top, h, drawings, look, bands };
 }
 
 /** Every leaf of the book has its page drawn: a picture over it can go. */
@@ -520,7 +605,7 @@ export function EdgeGrabRails({
     const paper = measurePaper(el);
     const corner = cornerOf(side, leafW, paper.h, paper.h);
     const to = landedCorner(corner, leafW);
-    put({ side, step, corner, pointer: corner, leafW, bookH: paper.h, drawings: paper.drawings, paperTop: paper.top, look: paper.look, pages });
+    put({ side, step, corner, pointer: corner, leafW, bookH: paper.h, drawings: paper.drawings, paperTop: paper.top, look: paper.look, bands: paper.bands, pages });
     const t0 = performance.now();
     const frame = (t: number): void => {
       const cur = liftedRef.current;
@@ -614,6 +699,7 @@ export function EdgeGrabRails({
               drawings: paper.drawings,
               paperTop: paper.top,
               look: paper.look,
+              bands: paper.bands,
               pages,
             });
           }
@@ -765,7 +851,7 @@ function PeelOverlay({
   shape: NonNullable<ReturnType<typeof peelShape>>;
   turnStyle: TurnStyle;
 }): JSX.Element {
-  const { leafW, bookH, side, drawings, paperTop, look, landed = false } = held;
+  const { leafW, bookH, side, drawings, paperTop, look, bands, landed = false } = held;
   const landsSide: PeelSide = side === "left" ? "right" : "left";
   // A piece of paper: the leaf's box, with that leaf's frame and rounded
   // fore-edge. A leaf not on screen borrows the other's frame, mirrored.
@@ -849,6 +935,20 @@ function PeelOverlay({
                 draggable={false}
                 style={drawingOf(landsSide)}
               />
+            )}
+            {turnStyle === "page" && pages.backHead && bands[landsSide] && (
+              // Its heading and page number, where the landed page will show them.
+              <>
+                <PeelBand
+                  band={bands[landsSide]!.head}
+                  testId="edge-peel-flap-head"
+                  words={[
+                    ["surah", pages.backHead.surah],
+                    ["juz", pages.backHead.juz],
+                  ]}
+                />
+                <PeelBand band={bands[landsSide]!.folio} testId="edge-peel-flap-folio" words={[["page", pages.backHead.page]]} />
+              </>
             )}
             <div
               className={styles.sheen}
