@@ -95,7 +95,7 @@ Not any more (2026-12-27). Before that, on twelve diagrams, yes. Measured on 202
 - **25 draw at 9.6 px,** the floor itself, as chosen.
 - **What decides it is the diagram's direction.** A left-to-right diagram of four boxes is wide; the same boxes top-down draw at full size on a phone.
 
-Fixed on 2026-12-27: the floor now wins over the cap, so no diagram's words go under 9.6 px on a phone; the diagram slides in its box instead, and a test holds every built page to it. Looked at on a phone-width and a laptop-width screen. Still worth doing when a note is next edited: turn the widest left-to-right diagrams top-down, so they need no sliding. Backlog row `design-page-diagrams-small-on-a-phone`.
+Fixed on 2026-12-27: the floor now wins over the cap, so no diagram's words go under 9.6 px on a phone; the diagram slides in its box instead, and a test holds every built page to it. Measured on all twelve diagrams drawn wider than about 930 px, at a phone's width and a laptop's; the widest looked at on both. Still worth doing when a note is next edited: turn the widest left-to-right diagrams top-down, so they need no sliding. Backlog row `design-page-diagrams-small-on-a-phone`.
 
 ## What is this not settling?
 
