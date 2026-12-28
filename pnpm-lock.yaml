@@ -58,6 +58,15 @@ importers:
         specifier: workspace:*
         version: link:../../packages/site-kit
 
+  apps/teach:
+    dependencies:
+      '@hifth/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@hifth/site-kit':
+        specifier: workspace:*
+        version: link:../../packages/site-kit
+
   apps/web:
     dependencies:
       '@hifth/core':

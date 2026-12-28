@@ -143,6 +143,21 @@ if (developer.length) {
   process.exit(1);
 }
 
+// "My teachers" sends a reader's mistakes to someone, so it stays out of every build until the
+// owner says a real reader may use it (docs/design/books-and-references.md ⑤). The marker is an
+// attribute only that section writes.
+const teachers = jsFiles
+  .filter((f) => !process.env.VITE_TEACHERS && readFileSync(f, "utf8").includes("data-my-teachers"))
+  .map((f) => `  ${f.replace(DIST + "/", "")}: "data-my-teachers"`);
+if (teachers.length) {
+  console.error(
+    "gate:budget — FAIL: My teachers is in a build that did not ask for it.\n" +
+      teachers.join("\n") +
+      "\n  Check that TEACHERS (src/teachers/in-build.ts) still reads its build-time literal.",
+  );
+  process.exit(1);
+}
+
 const kb = (b) => (b / 1024).toFixed(1);
 const signed = (b) => `${b >= 0 ? "+" : "−"}${kb(Math.abs(b))}`;
 

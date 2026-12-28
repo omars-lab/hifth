@@ -55,6 +55,7 @@ const clean = {
   [ACCOUNT_PANEL]: importAsk("../native-bridge"),
   [COPY]: importAsk("./ask-app") + "export const keep = () => ask" + 'App("marks-keep", { text: "{}" });',
   [MERGE]: "import { mergeConfusions } " + "from " + '"./confusions.js";',
+  "packages/core/src/teacher-copy.ts": "import type { Confusion } " + "from " + '"./confusions.js";',
 };
 
 function withFixture(files, fn) {
@@ -269,4 +270,16 @@ test("gate:revision-privacy refuses the record's reader under another name", () 
     assert.equal(r.status, 1, r.out);
     assert.match(r.out, /App\.tsx uses readRecord outside the carry card/);
   });
+});
+
+test("gate:revision-privacy refuses anything but the Send button's own file reaching the teachers' site", () => {
+  for (const way of ["./teachers/teach-site", "@hifth/core/teacher-copy"]) {
+    const reach = "import { share } " + "from " + `"${way}";\n`;
+    withFixture({ ...clean, "apps/web/src/auto-send.ts": reach }, (root) => {
+      const r = runGate("revision-privacy", root);
+      assert.equal(r.status, 1, r.out);
+      assert.match(r.out, /auto-send\.ts imports teach/);
+    });
+    withFixture({ ...clean, "apps/web/src/teachers/MyTeachers.tsx": reach }, (root) => assert.equal(runGate("revision-privacy", root).status, 0));
+  }
 });

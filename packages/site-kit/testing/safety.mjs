@@ -34,7 +34,7 @@ export async function madeUpSite({ site, actions, migrations = [], clock }) {
   const origin = `https://${site.host}`;
   /** Ask as someone. `as` is an email, or null for nobody; `with` replaces headers. */
   const ask = async (name, { as = null, body, params, note, headers = {} } = {}) => {
-    const change = !!actions[name]?.change;
+    const change = !!(actions[name]?.change || actions[name]?.asks);
     const signed = note ?? (as ? await access.note(as) : null);
     const request = new Request(`${origin}/api/${name}`, {
       method: change ? "POST" : "GET",
@@ -85,9 +85,18 @@ export function safetyTests({ site, actions, migrations = [] }) {
 
   test(`${site.name}: a change asked for by another site's page is refused`, async () => {
     const { ask } = await open();
-    for (const name of names.filter((n) => actions[n].change)) {
+    for (const name of names.filter((n) => actions[n].change || actions[n].asks)) {
       const role = Object.keys(site.roles).find((r) => may(site, r, actions[name].may));
       assert.equal((await ask(name, { as: `${role}@example.org`, headers: { origin: "https://elsewhere.example" } })).status, 403, name);
+    }
+  });
+
+  test(`${site.name}: the app is answered only what is marked for it, and no other address is answered at all`, async () => {
+    const { answer, env, origin } = await open();
+    const look = async (name, from) => (await answer(new Request(`${origin}/api/${name}`, { method: "OPTIONS", headers: { origin: from } }), env, name)).headers.get("access-control-allow-origin");
+    for (const name of names) {
+      for (const from of site.askedFrom ?? []) assert.equal(await look(name, from), actions[name].fromApp ? from : null, `${name} from ${from}`);
+      for (const from of ["https://elsewhere.example", "http://localhost:5173", "null"]) assert.equal(await look(name, from), null, `${name} from ${from}`);
     }
   });
 }

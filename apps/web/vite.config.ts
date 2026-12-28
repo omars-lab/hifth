@@ -321,6 +321,8 @@ export default defineConfig({
     __REFERENCES__: JSON.stringify(
       Boolean(process.env.VITE_PITCH) || existsSync(resolve(import.meta.dirname, "public/assets/refs/hafs-kfqc/works.json")),
     ),
+    // Whether the build has "My teachers" (src/teachers/in-build.ts): off unless made with VITE_TEACHERS=1.
+    __TEACHERS__: JSON.stringify(Boolean(process.env.VITE_TEACHERS)),
     __LIVE_TAFSIR__: JSON.stringify(
       Boolean(process.env.VITE_TAFSIR_QF_BASE && process.env.VITE_TAFSIR_QF_ID),
     ),

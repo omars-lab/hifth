@@ -7,7 +7,8 @@
   "type": "module",
   "exports": {
     ".": "./lib/index.mjs",
-    "./testing": "./testing/index.mjs"
+    "./testing": "./testing/index.mjs",
+    "./laptop": "./laptop/index.mjs"
   },
   "scripts": {
     "test": "node --test \"lib/*.test.mjs\""

@@ -2,7 +2,7 @@
 
 *Written 2026-12-28 from the owner's asks of that day. It holds the plan for five pieces of work and what is still open on each. It serves the pitch ([study-quran-pitch](../../.claude/goals/study-quran-pitch.md)) up to the contributors' site; the teachers' site serves no current goal and comes last.*
 
-*This note is the record. Its page is [books-and-references.html](books-and-references.html), rebuilt from this note by `scripts/build-design-note.mjs`. Nothing on this page is built yet.*
+*This note is the record. Its page is [books-and-references.html](books-and-references.html), rebuilt from this note by `scripts/build-design-note.mjs`. Each question below says what is built.*
 
 > [!tip] Short version
 > **A book is an add-on.** The Study Quran, or one shaykh's commentary, sits on a shelf in the app and can be opened beside any verse.
@@ -63,7 +63,17 @@ The research is done, and the rules drawn from it are on their own page: [who to
 
 ### ⑤ How does a hafiz share mistakes with a teacher, and ask a question? · **open**
 
-The teacher works at teach.hifth.app and is approved by an admin before their class code works. The hafiz joins with the code, chooses what to send, and can stop. Questions need ways to report and block, which Apple requires where people write to each other (guideline 1.2). **What would answer it:** a build on the laptop with made-up people. Before a real student uses it: sign-in switched on, a privacy page, and an answer on whether children may join.
+The teacher works at teach.hifth.app and is approved by an admin before their class code works. The hafiz joins with the code, chooses what to send, and can stop.
+
+**Sharing is built, on the laptop only, with made-up people (2026-12-28).** `make teach` opens the teachers' site, `make teach-app` opens the reading app beside it with "My teachers" in the info panel, and `make teach-walk` checks the whole way there and back in a browser. No other build carries it, and the size check fails one that does.
+
+- **What goes:** the verse, the word and the kind of each marked mistake, and each pair of verses the hafiz mixes up, with how many times. The hafiz can read every line before pressing Send.
+- **What never goes:** when they read, on what device, and any other note. Their words on a mistake go only with a tick of their own, asked each time. The site refuses a copy that holds anything else.
+- **What stopping does:** the copy is deleted from the site. Leaving a teacher deletes the questions too.
+- **What the teacher sees:** the mistakes on the printed page, or as a list. The list shows the word itself, cut from the page, because the print counts a joined "and" as a word of its own and a number would lead to the wrong word.
+- **Chosen for now:** the hafiz sends each time. "Keep my teacher up to date" is the other way, not built yet. Our server could read what is sent; the way where only the teacher could is not built either.
+
+**Asking a question is next.** The site can already hold a question, its answer, a report and a block; the app has no way to write one yet. Questions need ways to report and block, which Apple requires where people write to each other (guideline 1.2). **What would answer it:** a build on the laptop with made-up people. Before a real student uses it: sign-in switched on, a privacy page, and an answer on whether children may join.
 
 ### ⑥ Under what terms do contributors give their references, and are they paid? · **open**
 

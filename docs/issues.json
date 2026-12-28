@@ -4481,7 +4481,7 @@
       "status": "open",
       "severity": "question",
       "owner": "agent",
-      "note": "Build the teacher's view two rough ways, mistakes on the real page and as a list, open both on an iPad, and keep the loser as a setting. Names no goal (read 2026-12-21 against each goal page's own test): the pitch page sets sharing between readers aside by name, and the launch page names no sharing among what a first release needs, so no upload or review waits on it. It is free to build once sharing becomes a goal."
+      "note": "Both ways are built on the laptop (2026-12-28): the teacher sees a student's mistakes on the printed page or as a list, and picks with a button that is remembered. Run make teach and open localhost:7441/as/teacher. Left: try both on an iPad and say which opens first; the other stays as the second button. Names no goal, like share-with-a-registered-teacher."
     },
     {
       "id": "note-left-open-stays-empty",
@@ -10014,7 +10014,7 @@
       "owner": "agent",
       "useCase": "mark-a-mistake-in-full-screen",
       "feature": "page-notes",
-      "note": "Owner, 2026-12-28: huffaz share mistakes with registered teachers from the app, and maybe ask them questions; teachers use teach.hifth.app. This answers sharing-between-readers ② and ③ in direction (yes, and to teachers with accounts). Names no goal: the pitch page sets sharing between readers aside, so it comes after the pitch pieces."
+      "note": "Owner, 2026-12-28: huffaz share mistakes with registered teachers from the app, and maybe ask them questions; teachers use teach.hifth.app. Sharing is built on the laptop with made-up people (make teach, make teach-app, make teach-walk), and no other build carries it. Left: asking a question from the app and reading the answer on its verse, with report and block beside it; the choice to keep a teacher up to date; the site in Arabic. Going live waits on the owner, reader sign-in, a privacy page and an answer on children. Names no goal: the pitch page sets sharing between readers aside."
     },
     {
       "id": "contributor-terms-and-pay",

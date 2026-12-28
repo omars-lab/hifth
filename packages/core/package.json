@@ -15,6 +15,10 @@
     "./references-check": {
       "types": "./dist/references-check.d.ts",
       "import": "./dist/references-check.js"
+    },
+    "./teacher-copy": {
+      "types": "./dist/teacher-copy.d.ts",
+      "import": "./dist/teacher-copy.js"
     }
   },
   "files": ["dist"],

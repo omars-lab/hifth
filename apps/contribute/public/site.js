@@ -1,61 +1,6 @@
-// contribute.hifth.app's pages. Everything someone typed is put on the page as text, never as
-// markup. The server decides what each person may do; a page not shown here is also refused there.
+// contribute.hifth.app's pages, on the parts every Hifth site shares (/kit.js).
 
-const main = document.getElementById("main");
-const said = document.getElementById("said");
-
-/** An element: h("p", { class: "quiet" }, "words", child). */
-function h(tag, props = {}, ...inside) {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) {
-    if (v === undefined || v === null || v === false) continue;
-    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
-    else el.setAttribute(k, v === true ? "" : v);
-  }
-  el.append(...inside.flat().filter((x) => x !== null && x !== undefined && x !== false));
-  return el;
-}
-
-async function ask(name, body) {
-  const response = await fetch(`/api/${name}`, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {});
-  const answer = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(answer.say ?? "The site did not answer. Try again in a moment.");
-  return answer;
-}
-let quiet;
-function say(words) {
-  said.textContent = words;
-  clearTimeout(quiet);
-  quiet = setTimeout(() => (said.textContent = ""), 6000);
-}
-
-/* ---- Small form parts ---- */
-
-const field = (name, label, { hint, area, ...props } = {}) => h("label", {}, label, hint && h("small", {}, hint), h(area ? "textarea" : "input", { name, ...props }));
-const choose = (name, label, options, { hint, ...props } = {}) => h("label", {}, label, hint && h("small", {}, hint), h("select", { name, ...props }, options.map(([value, text]) => h("option", { value }, text))));
-const radios = (name, label, options, hint) => h("fieldset", {}, h("legend", {}, label, hint && h("small", {}, hint)), options.map(([value, text]) => h("label", { class: "choice" }, h("input", { type: "radio", name, value, required: true }), text)));
-const tick = (name, text) => h("label", { class: "choice" }, h("input", { type: "checkbox", name }), text);
-
-/** A form that sends once, shows what went wrong beside its button, and keeps what was typed. */
-function form(parts, button, send) {
-  const wrong = h("p", { class: "wrong", role: "alert" });
-  const go = h("button", { class: "main", type: "submit" }, button);
-  return h("form", {
-    async onsubmit(e) {
-      e.preventDefault();
-      wrong.textContent = "";
-      go.disabled = true;
-      try {
-        await send(Object.fromEntries(new FormData(e.target)));
-      } catch (error) {
-        wrong.textContent = error.message;
-      }
-      go.disabled = false;
-    },
-  }, parts, wrong, h("div", {}, go));
-}
-/** A button that opens a small form in its place. */
-const opens = (label, make, props = {}) => h("button", { type: "button", ...props, onclick: (e) => { const f = make(); e.target.closest(".acts").replaceWith(f); f.querySelector("input, select, textarea")?.focus(); } }, label);
+import { act, ask, choose, day, field, form, h, openPages, opens, radios, redraw, restart, say, tick, why } from "/kit.js";
 
 /* ---- Words ---- */
 
@@ -66,7 +11,6 @@ const HOW_SHORT = Object.fromEntries(HOW);
 const KINDS = [["tafsir", "Commentary, in the order of the mus'haf"], ["tafsir-other", "Commentary, by theme"], ["book", "Book"], ["article", "Article"], ["post", "Online post"]];
 
 const verseShort = (r) => [r.verse, r.through].filter(Boolean).map((k) => k.split("/")[2]).join(" to ");
-const day = (at) => new Date(at * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 /** "2:30" or "2:30-39" as the record's keys. */
 function readVerse(text) {
   const m = /^\s*(\d+)\s*:\s*(\d+)(?:\s*[-–]\s*(\d+))?\s*$/.exec(text);
@@ -83,10 +27,6 @@ function placeText(r, works) {
   return [r.at.under && `under ${verseShort(r.at.under)}`, r.at.section, ...parts, r.at.whole && "the whole work"].filter(Boolean).join(" · ");
 }
 const titleOf = (works, id) => works.find((w) => w.id === id)?.title ?? id;
-
-/** A button that opens a short form for one action on one record. */
-const act = (label, name, id, parts, extra = {}) => opens(label, () => form(parts, label, async (d) => { await ask(name, { ...id, ...(typeof extra === "function" ? extra(d) : { ...extra, ...d }) }); say("Done, and written in the log."); await show(); }));
-const why = (label = "Why?") => field("reason", label, { area: true, required: true });
 
 /* ---- Pages ---- */
 
@@ -155,12 +95,12 @@ const pages = {
       return [
         h("h1", {}, "My references"),
         h("p", { class: "quiet" }, "Each one says where a book speaks of a verse. A second person opens the pages before any reader sees it."),
-        h("div", { class: "acts" }, opens("Add a reference", () => referenceForm(works, { button: "Send it to be checked", send: async (body) => { await ask("give", body); say("Sent. Someone else will open the pages."); await show(); } }), { class: "main" })),
+        h("div", { class: "acts" }, opens("Add a reference", () => referenceForm(works, { button: "Send it to be checked", send: async (body) => { await ask("give", body); say("Sent. Someone else will open the pages."); await redraw(); } }), { class: "main" })),
         references.length === 0 ? h("p", {}, "You have not added one yet.") : h("ul", { class: "rows" }, references.map((r) => h("li", {},
           h("p", { class: "line" }, h("strong", {}, `${verseShort(r)} · `, h("bdi", {}, titleOf(works, r.work))), h("span", { class: "state", "data-bad": !!r.reason }, r.state)),
           h("p", { dir: "auto" }, r.note ?? r.noteAr ?? ""),
           h("ol", { class: "trail" }, h("li", {}, `${HOW_SHORT[r.how]}: ${placeText(r, works)}`), r.reason && h("li", {}, `The checker says: ${r.reason}`)),
-          r.reason && h("div", { class: "acts" }, opens("Mend it", () => referenceForm(works, { was: r, button: "Send it again", send: async (body) => { await ask("mend", { id: r.id, ...body }); say("Sent again."); await show(); } })))))),
+          r.reason && h("div", { class: "acts" }, opens("Mend it", () => referenceForm(works, { was: r, button: "Send it again", send: async (body) => { await ask("mend", { id: r.id, ...body }); say("Sent again."); await redraw(); } })))))),
       ];
     },
   },
@@ -192,7 +132,7 @@ const pages = {
         ], "Record my check", async (d) => {
           await ask("check", { id: r.id, saw: d.saw, verdict: d.verdict, reason: d.reason || undefined, serious: !!d.serious, noneFits: !!d.noneFits });
           say("Recorded, with your name on it.");
-          await show();
+          await redraw();
         }),
       ];
     },
@@ -225,7 +165,7 @@ const pages = {
 
   decisions: {
     name: "Decisions", may: "agree",
-    async draw() {
+    async draw(me) {
       const { reviews } = await ask("reviews");
       const BASIS = { "opened-the-pages": "opened the pages", "was-told": "was told", "sees-a-pattern": "sees a pattern" };
       return [
@@ -270,7 +210,7 @@ const pages = {
         field("subject", "The subject you vouch for", { required: true, hint: "Trusted for one subject is not trusted for all" }),
         radios("basis", "How do you know them?", [["taught-them", "I taught them"], ["worked-with-them", "I worked with them"], ["know-their-work", "I know only their published work"]]),
         field("says", "In your own words", { area: true, required: true, dir: "auto" }),
-      ], "Send my vouch", async (d) => { say((await ask("vouch", d)).say); await show(); }),
+      ], "Send my vouch", async (d) => { say((await ask("vouch", d)).say); await redraw(); }),
     ],
   },
 
@@ -290,7 +230,7 @@ const pages = {
           h("ol", { class: "trail" }, vouchLines(vouches.filter((v) => v.application === a.id))),
           h("div", { class: "acts" }, act("Let them in", "decide-application", { id: a.id }, [why("What did you confirm, and with whom?")], { answer: "yes" }), act("Say no", "decide-application", { id: a.id }, [why()], { answer: "no" }))))),
         h("h2", {}, "Everyone"),
-        h("div", { class: "acts" }, opens("Invite someone", () => form([h("div", { class: "pair" }, field("name", "Name", { required: true, dir: "auto" }), field("email", "Email", { type: "email", required: true })), field("subject", "Subject", { required: true }), why("Why do you invite them?")], "Add them", async (d) => { await ask("invite", d); say("Added. No email was sent: tell them yourself."); await show(); }))),
+        h("div", { class: "acts" }, opens("Invite someone", () => form([h("div", { class: "pair" }, field("name", "Name", { required: true, dir: "auto" }), field("email", "Email", { type: "email", required: true })), field("subject", "Subject", { required: true }), why("Why do you invite them?")], "Add them", async (d) => { await ask("invite", d); say("Added. No email was sent: tell them yourself."); await redraw(); }))),
         h("ul", { class: "rows" }, people.map((p) => h("li", {},
           h("p", { class: "line" }, h("strong", {}, h("bdi", {}, p.name ?? "Name removed")), h("span", { class: "state" }, p.role !== "contributor" ? p.role : p.status === "active" ? p.standing : p.status)),
           p.role === "contributor" && h("p", { class: "quiet" }, `${p.subject} · ${p.given} given, ${p.checked} checked`),
@@ -321,7 +261,7 @@ const pages = {
 
   me: {
     name: "My profile", may: null,
-    async draw() {
+    async draw(me) {
       const { people } = await ask("names");
       const d = me.details;
       const box = d && form([
@@ -329,7 +269,7 @@ const pages = {
         field("link", "Your website", { type: "url", hint: "Optional" }),
         tick("showName", "Show my name to readers beside what I give and check"),
         tick("agree", "I accept the rules: what I give is my own words, I say honestly how I got it, and the site keeps a record of who gave and checked each reference"),
-      ], "Save", async (v) => { await ask("accept-rules", { ...v, showName: !!v.showName, agree: !!v.agree }); say("Saved."); await start(); });
+      ], "Save", async (v) => { await ask("accept-rules", { ...v, showName: !!v.showName, agree: !!v.agree }); say("Saved."); await restart(); });
       if (d) {
         box.elements.stated.value = d.stated ?? "";
         box.elements.link.value = d.link ?? "";
@@ -348,42 +288,22 @@ const pages = {
   },
 };
 
-/* ---- The frame ---- */
-
-let me;
-const TRUSTED_ONLY = ["vouch", "check", "comment"];
-const allowed = () => Object.entries(pages).filter(([, p]) => (p.may === null || me.may.includes(p.may)) && !(me.details && me.details.standing !== "trusted" && TRUSTED_ONLY.includes(p.may)));
-
-function reviewNotice() {
+function reviewNotice(me) {
   const r = me.review;
   return r && h("section", { class: "notice" },
     h("p", {}, "Questions were raised about your references. Here is what was said. Nothing has been decided."),
     h("ol", { class: "trail" }, r.said.map((s) => h("li", { dir: "auto" }, s.reason))),
     r.held_at && h("p", {}, `Your new references are waiting meanwhile: ${r.held_because}`),
     r.answer ? h("p", {}, `You answered: ${r.answer}`) : h("p", {}, `Please answer by ${day(r.answerBy)}. You can ask for more time.`),
-    !r.answer && h("div", { class: "acts" }, opens("Answer", () => form([field("answer", "Your answer", { area: true, required: true, dir: "auto" })], "Send my answer", async (d) => { await ask("answer-review", { id: r.id, ...d }); await start(); }))));
+    !r.answer && h("div", { class: "acts" }, opens("Answer", () => form([field("answer", "Your answer", { area: true, required: true, dir: "auto" })], "Send my answer", async (d) => { await ask("answer-review", { id: r.id, ...d }); await restart(); }))));
 }
 
-async function show() {
-  const here = allowed();
-  const name = here.some(([k]) => k === location.hash.slice(1)) ? location.hash.slice(1) : here[0][0];
-  document.getElementById("nav").replaceChildren(...here.map(([k, p]) => h("a", { href: `#${k}`, "aria-current": k === name && "page" }, p.name)));
-  document.title = `${pages[name].name} · Contribute to Hifth`;
-  try {
-    main.replaceChildren(...[reviewNotice(), await pages[name].draw()].flat(Infinity).filter(Boolean));
-  } catch (error) {
-    main.replaceChildren(h("p", { class: "wrong", role: "alert" }, error.message));
-  }
-}
-async function start() {
-  try {
-    me = await ask("me");
-  } catch (error) {
-    return main.replaceChildren(h("h1", {}, "You are not signed in here"), h("p", {}, error.message));
-  }
+const TRUSTED_ONLY = ["vouch", "check", "comment"];
+openPages({
+  siteName: "Contribute to Hifth",
+  pages,
+  mine: (me) => Object.keys(pages).filter((k) => (pages[k].may === null || me.may.includes(pages[k].may)) && !(me.details && me.details.standing !== "trusted" && TRUSTED_ONLY.includes(pages[k].may))),
+  above: reviewNotice,
   // The rules come before anything else.
-  if (me.details && !me.details.agreed_at) location.hash = "#me";
-  await show();
-}
-addEventListener("hashchange", async () => { if (me) { await show(); main.focus(); } });
-start();
+  first: (me) => (me.details && !me.details.agreed_at ? "me" : null),
+});

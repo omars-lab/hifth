@@ -10,6 +10,7 @@ export function siteProblems(site) {
   if (!/^[a-z-]+\.hifth\.app$/.test(site?.host ?? "")) out.push('host: give its address, like "contribute.hifth.app"');
   if (!NAME.test(site?.database ?? "")) out.push("database: name the site's own database");
   if (!["access", "own"].includes(site?.signIn)) out.push('signIn: say "access" (Cloudflare\'s emailed code) or "own"');
+  if (site?.askedFrom !== undefined && (!Array.isArray(site.askedFrom) || site.askedFrom.some((a) => !/^https:\/\/([a-z-]+\.)?hifth\.app$/.test(a)))) out.push('askedFrom: list the addresses the app is at, like "https://hifth.app"');
   const roles = Object.entries(site?.roles ?? {});
   if (roles.length === 0) out.push("roles: list at least one role and what it may do");
   for (const [role, actions] of roles) {

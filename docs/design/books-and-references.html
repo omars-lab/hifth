@@ -48,7 +48,7 @@ tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 <main>
 <h1>How does Hifth become a shelf of books, with references on each verse and the people who gave them?</h1>
 <p><em>Written 2026-12-28 from the owner&#39;s asks of that day. It holds the plan for five pieces of work and what is still open on each. It serves the pitch (study-quran-pitch) up to the contributors&#39; site; the teachers&#39; site serves no current goal and comes last.</em></p>
-<p><em>This note is the record. Its page is <a href="books-and-references.html">books-and-references.html</a>, rebuilt from this note by <code>scripts/build-design-note.mjs</code>. Nothing on this page is built yet.</em></p>
+<p><em>This note is the record. Its page is <a href="books-and-references.html">books-and-references.html</a>, rebuilt from this note by <code>scripts/build-design-note.mjs</code>. Each question below says what is built.</em></p>
 <aside class="callout tip"><p class="callout-title">Short version</p>
 
 <p><strong>A book is an add-on.</strong> The Study Quran, or one shaykh&#39;s commentary, sits on a shelf in the app and can be opened beside any verse.</p>
@@ -94,7 +94,16 @@ tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 <h3>④ How is a contributor trusted, and what happens when others report them? · <strong>open</strong></h3>
 <p>The research is done, and the rules drawn from it are on their own page: <a href="contributor-trust.html">who to trust with a reference</a>. <strong>What would answer it:</strong> a build that follows those rules with made-up people, and the owner&#39;s answers to the questions on that page.</p>
 <h3>⑤ How does a hafiz share mistakes with a teacher, and ask a question? · <strong>open</strong></h3>
-<p>The teacher works at teach.hifth.app and is approved by an admin before their class code works. The hafiz joins with the code, chooses what to send, and can stop. Questions need ways to report and block, which Apple requires where people write to each other (guideline 1.2). <strong>What would answer it:</strong> a build on the laptop with made-up people. Before a real student uses it: sign-in switched on, a privacy page, and an answer on whether children may join.</p>
+<p>The teacher works at teach.hifth.app and is approved by an admin before their class code works. The hafiz joins with the code, chooses what to send, and can stop.</p>
+<p><strong>Sharing is built, on the laptop only, with made-up people (2026-12-28).</strong> <code>make teach</code> opens the teachers&#39; site, <code>make teach-app</code> opens the reading app beside it with &quot;My teachers&quot; in the info panel, and <code>make teach-walk</code> checks the whole way there and back in a browser. No other build carries it, and the size check fails one that does.</p>
+<ul>
+<li><strong>What goes:</strong> the verse, the word and the kind of each marked mistake, and each pair of verses the hafiz mixes up, with how many times. The hafiz can read every line before pressing Send.</li>
+<li><strong>What never goes:</strong> when they read, on what device, and any other note. Their words on a mistake go only with a tick of their own, asked each time. The site refuses a copy that holds anything else.</li>
+<li><strong>What stopping does:</strong> the copy is deleted from the site. Leaving a teacher deletes the questions too.</li>
+<li><strong>What the teacher sees:</strong> the mistakes on the printed page, or as a list. The list shows the word itself, cut from the page, because the print counts a joined &quot;and&quot; as a word of its own and a number would lead to the wrong word.</li>
+<li><strong>Chosen for now:</strong> the hafiz sends each time. &quot;Keep my teacher up to date&quot; is the other way, not built yet. Our server could read what is sent; the way where only the teacher could is not built either.</li>
+</ul>
+<p><strong>Asking a question is next.</strong> The site can already hold a question, its answer, a report and a block; the app has no way to write one yet. Questions need ways to report and block, which Apple requires where people write to each other (guideline 1.2). <strong>What would answer it:</strong> a build on the laptop with made-up people. Before a real student uses it: sign-in switched on, a privacy page, and an answer on whether children may join.</p>
 <h3>⑥ Under what terms do contributors give their references, and are they paid? · <strong>open</strong></h3>
 <p>Suggested: an open licence with credit, because this repo is public. <strong>What would answer it:</strong> the owner&#39;s pick, before the first scholar is invited.</p>
 <h2>What is this not settling?</h2>

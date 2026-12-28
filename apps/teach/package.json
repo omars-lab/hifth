@@ -1,0 +1,15 @@
+{
+  "name": "@hifth/teach",
+  "version": "0.0.0",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "description": "teach.hifth.app: where a registered teacher sees the mistakes a student chose to send, and answers questions",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"lib/*.test.mjs\""
+  },
+  "dependencies": {
+    "@hifth/core": "workspace:*",
+    "@hifth/site-kit": "workspace:*"
+  }
+}

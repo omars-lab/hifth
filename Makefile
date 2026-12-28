@@ -69,6 +69,18 @@ pitch: ## Serve the PRIVATE pitch build (Study Quran commentary across the whole
 contribute: core ## The contribute site on this laptop, with made-up people and nothing kept (http://localhost:7440/as/admin)
 	node apps/contribute/scripts/laptop.mjs
 
+.PHONY: teach
+teach: core ## The teacher site on this laptop, with made-up teachers and students and nothing kept (http://localhost:7441/as/teacher)
+	node apps/teach/scripts/laptop.mjs
+
+.PHONY: teach-app
+teach-app: core ## The reading app with My teachers in it, on this laptop only, beside `make teach`. Open localhost:7441/as/student first to be the made-up student
+	cd apps/web && VITE_TEACHERS=1 pnpm exec vite --host localhost --port 5173 --strictPort
+
+.PHONY: teach-walk
+teach-walk: core ## Walk a mistake from the app to a made-up teacher's page and back, in a real browser on this laptop
+	node apps/web/scripts/teach-walk.mjs
+
 .PHONY: contribute-pull
 contribute-pull: core ## Bring approved references from the contribute site into the repo, as a change to review (FILE=hifth-references.json, saved from its "For the app" page)
 	@test -n "$(FILE)" || { echo "Say which file: make contribute-pull FILE=~/Downloads/hifth-references.json"; exit 1; }

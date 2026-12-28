@@ -2,6 +2,8 @@ import { Component, lazy, Suspense, useState, type ComponentProps, type Componen
 import { ROOTS } from "../roots-in-build";
 import type { RootLens as RootLensImpl } from "./RootLens";
 import { REFERENCES } from "../references/in-build";
+import { TEACHERS } from "../teachers/in-build";
+import type { MyTeachers as MyTeachersImpl } from "../teachers/MyTeachers";
 import type { DiscussedIn as DiscussedInImpl, DiscussedInTrigger as DiscussedInTriggerImpl } from "../references/DiscussedIn";
 
 /*
@@ -64,6 +66,9 @@ const NoList: ComponentType<ComponentProps<typeof DiscussedInImpl>> = () => null
 export const DiscussedIn = REFERENCES ? later(() => references().then((m) => m.DiscussedIn)) : NoList;
 const NoDoor: ComponentType<ComponentProps<typeof DiscussedInTriggerImpl>> = () => null;
 export const DiscussedInTrigger = REFERENCES ? later(() => references().then((m) => m.DiscussedInTrigger)) : NoDoor;
+/* My teachers, the same: only a build made with it carries it. */
+const NoTeachers: ComponentType<ComponentProps<typeof MyTeachersImpl>> = () => null;
+export const MyTeachers = TEACHERS ? later(() => import("../teachers/MyTeachers").then((m) => m.MyTeachers)) : NoTeachers;
 export const VerseNotes = later(() => tools().then((m) => m.VerseNotes));
 export const JumpList = later(() => tools().then((m) => m.JumpList));
 export const JumpShelf = later(() => tools().then((m) => m.JumpShelf));

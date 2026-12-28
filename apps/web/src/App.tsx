@@ -188,6 +188,7 @@ import {
   PenHomeSide,
   ShareInDrawer,
   TajweedLegend,
+  MyTeachers,
 } from "./components/later";
 import type { CropBox } from "./components/CropSheet";
 import type { NoteAbout } from "./components/NoteBox";
@@ -263,6 +264,7 @@ import { RECITATION } from "./recitation";
 import { TAJWEED } from "./tajweed-in-build";
 import { ROOTS, withoutRootLinks } from "./roots-in-build";
 import { REFERENCES } from "./references/in-build";
+import { TEACHERS } from "./teachers/in-build";
 import { useReferenceCount } from "./references/load";
 // The one commentary drawer and its sources (decision `tafsir-provider`): the
 // pitch's book is one source, a live public service another, and the drawer
@@ -5365,6 +5367,15 @@ export function App(): JSX.Element {
             open={colophonOpen || settingsPage}
             asPage={settingsPage && !colophonOpen}
             marks={copyMarks}
+            teachers={
+              TEACHERS
+                ? (look) => (
+                    <Later>
+                      <MyTeachers notes={notes} jumps={confusions} {...look} />
+                    </Later>
+                  )
+                : undefined
+            }
             onClose={() => {
               setColophonOpen(false);
               setAppPage("mushaf");

@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { ArrowShowing } from "@hifth/core";
 import { useT } from "../i18n";
 import { PenGuide } from "./PenGuide";
@@ -180,6 +180,8 @@ interface ColophonProps {
   spread?: boolean;
   /** This device's marks, for the account section's "Keep a copy of my marks on hifth.app". */
   marks?: CopyMarks | undefined;
+  /** Draws "My teachers" in the panel's own look, in a build that has it (src/teachers/in-build.ts). */
+  teachers?: ((look: { sectionClass: string | undefined; headingClass: string | undefined }) => ReactNode) | undefined;
 }
 
 /** One setting the reader picks from: a heading, a row of radio buttons, a note.
@@ -482,6 +484,7 @@ export function Colophon({
   onAppPages,
   asPage = false,
   marks,
+  teachers,
   drawerMarks,
   onDrawerMarks,
   wordTap,
@@ -1126,6 +1129,9 @@ export function Colophon({
             not, so a browser and a build with sign-in off look as before. Above
             the report section, which its failure lines point the reader down to. */}
         <Account sectionClass={styles.block} headingClass={styles.subhead} marks={marks} onLede={setAccountLede} />
+
+        {/* Who can see what of the reader's, beside the account (only in a build made with it). */}
+        {teachers?.({ sectionClass: styles.block, headingClass: styles.subhead })}
 
         {/* Report a problem (launch item 18, docs/design/report-a-problem.md):
             the reader sees the whole report before their own mail app sends it. */}

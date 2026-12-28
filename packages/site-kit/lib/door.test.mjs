@@ -90,3 +90,26 @@ test("wrong settings stop the site from opening, and two sites can't share a dat
   assert.deepEqual(sharedBetweenSites([site, { ...site, name: "fish", host: "fish.hifth.app" }]), ["fish and birds share one database (hifth-birds)"]);
   assert.ok(localD1().db);
 });
+
+test("a private look-up is sent like a change, leaves no log line, and can't change anything", async () => {
+  const one = { may: "see", asks: true, run: async ({ body }) => ({ body: { about: body.about } }) };
+  const { ask, rows, answer, env, origin } = await madeUpSite({ site, actions: { ...actions, one } });
+  assert.deepEqual((await ask("one", { as: "visitor@example.org", body: { about: "wren" } })).body, { about: "wren" });
+  assert.equal(rows("change_log").length, 0);
+  assert.equal((await answer(new Request(`${origin}/api/one?about=wren`), env, "one")).status, 405);
+  const sly = { ...one, run: async ({ db }) => ({ changes: [db.prepare("DELETE FROM people")] }) };
+  const other = await madeUpSite({ site, actions: { sly } });
+  await assert.rejects(other.ask("sly", { as: "visitor@example.org" }), /only reads/);
+});
+
+test("the app at a named address can ask what is marked for it, and nothing else", async () => {
+  const app = "https://hifth.app";
+  const named = { ...site, askedFrom: [app] };
+  const { ask } = await madeUpSite({ site: named, actions: { ...actions, fromTheApp: { ...rename(), fromApp: true } } });
+  const as = { as: "keeper@example.org", body: { name: "Wren" }, headers: { origin: app } };
+  const yes = await ask("fromTheApp", as);
+  assert.deepEqual([yes.status, yes.headers.get("access-control-allow-origin")], [200, app]);
+  assert.equal((await ask("rename", as)).status, 403);
+  assert.equal((await ask("list", { ...as, body: undefined })).headers.get("access-control-allow-origin"), null);
+  assert.deepEqual(siteProblems({ ...site, askedFrom: ["https://hifth.app.example"] }).length, 1);
+});
