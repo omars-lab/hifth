@@ -173,6 +173,28 @@ appear only once it lies flat. So no drawn letter moves while the page is held, 
 the three. A reader who has asked their device for less motion gets no held corner, only
 the ordinary turn when they let go.
 
+## Open questions, and what would answer each
+
+### ① Can the leaf you turn show the page you are turning to? (added 2026-12-28) · **done**
+
+**Asked by the owner (2026-12-28),** with a picture of a page half turned by its edge, the leaf
+blank: "how can i get next or previous page … to render on the page being turned?" A page comment
+the same day said the same of the page's heading: the sura name and juz are not there mid-turn.
+
+**What it changes for a hafiz:** turning by the edge, the reader sees the page they are going to,
+its first line and its heading, before the leaf lands, as with a paper mus'haf, instead of blank
+paper that fills in afterwards.
+
+**Built 2026-12-28 as a fourth turn style, "Real page", in the info panel beside the three.** The
+leaf lifted by its edge carries a picture of the page on its back, the same picture that shows
+once it lands, which was already loaded and kept hidden. The leaf's own fold carries the picture
+over, so you see the page's face, tilted with the paper, never mirrored. It is a picture, not the
+page's live drawing, so this decision's rule still holds for the drawn words. A turn by a key, a
+button or a swipe has no picture in hand yet, and draws the curl's grey lines under this style.
+The flat seam stays the default until the owner says otherwise. Test: edge-peel spec, "under the
+real-page turn style the lifted leaf carries the page on its back" (Chrome and Firefox), watched
+failing first.
+
 ## When it is decided (as written before the choice)
 
 

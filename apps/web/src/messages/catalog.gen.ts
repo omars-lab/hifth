@@ -798,6 +798,7 @@ export interface Catalog {
   readonly turnStyleCurl: string;
   readonly turnStyleLift: string;
   readonly turnStyleNote: string;
+  readonly turnStylePage: string;
   readonly turnStyleSeam: string;
   readonly twin: string;
   readonly uprightAgainNote: string;

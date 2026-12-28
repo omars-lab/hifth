@@ -161,6 +161,7 @@ export interface Strings {
   turnStyleSeam: string;
   turnStyleCurl: string;
   turnStyleLift: string;
+  turnStylePage: string;
   turnStyleNote: string;
   /* ---- the tips, started from settings (owner, 2026-09-25) ---------------- */
   tipsSectionTitle: string;

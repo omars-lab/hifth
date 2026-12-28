@@ -713,7 +713,7 @@ export function Colophon({
             the reader picks). Three states, so a radio group like the language
             one, each button naming the style it offers. */}
         {turnStyle && onTurnStyle && (
-          <Choice id="turn" title={t.turnSectionTitle} note={t.turnStyleNote} value={turnStyle} options={TURN_STYLES} label={(style) => style === "seam" ? t.turnStyleSeam : style === "curl" ? t.turnStyleCurl : t.turnStyleLift} data="turn-style" onPick={onTurnStyle} />
+          <Choice id="turn" title={t.turnSectionTitle} note={t.turnStyleNote} value={turnStyle} options={TURN_STYLES} label={(style) => style === "seam" ? t.turnStyleSeam : style === "curl" ? t.turnStyleCurl : style === "lift" ? t.turnStyleLift : t.turnStylePage} data="turn-style" onPick={onTurnStyle} />
         )}
 
         {/* What a tap and a hold on a verse do (docs/design/verse-tap-and-hold.md):

@@ -838,6 +838,18 @@ function PeelOverlay({
                 </div>
               )}
             </div>
+            {turnStyle === "page" && (
+              // The page on the leaf's back, laid where it will land: the flap's
+              // own fold carries it over with the paper, as a printed leaf does.
+              <img
+                className={styles.page}
+                data-testid="edge-peel-flap-page"
+                src={pages.back}
+                alt=""
+                draggable={false}
+                style={drawingOf(landsSide)}
+              />
+            )}
             <div
               className={styles.sheen}
               style={{ background: gradient(shape.shade, "var(--peel-fold)", 120) }}

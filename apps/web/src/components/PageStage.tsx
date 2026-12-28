@@ -1154,7 +1154,9 @@ type Fold3 = { kind: FoldKind; dir: TurnDir; style: TurnStyle };
  * any style: nothing turned, so every style keeps the seam's crease there.
  */
 function drawnStyle(kind: FoldKind, chosen: TurnStyle): TurnStyle {
-  if (chosen === "curl" && (kind === "gap" || kind === "hole")) return "curl";
+  // The real page is drawn by the lifted leaf (EdgeGrabRails); a keyed or swiped
+  // turn has no picture of the next page in hand, so it curls with grey lines.
+  if ((chosen === "curl" || chosen === "page") && (kind === "gap" || kind === "hole")) return "curl";
   if (chosen === "lift" && kind === "gap") return "lift";
   return "seam";
 }

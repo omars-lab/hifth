@@ -333,6 +333,17 @@ async function runStep(page, step) {
       await page.mouse.move(x, y, { steps: 4 });
       return;
     }
+    // A drag held part way, for a picture mid-gesture (a page half turned):
+    // down=x,y; move=x,y; settle=ms; then the picture, or up= to let go.
+    case "down": {
+      const [x, y] = arg.split(",").map(Number);
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      return;
+    }
+    case "up":
+      await page.mouse.up();
+      return;
     case "drag": {
       const [from, to] = arg.split(">").map((p) => p.split(",").map(Number));
       await page.mouse.move(from[0], from[1]);
