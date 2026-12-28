@@ -70,10 +70,11 @@ const { chromium } = createRequire(join(ROOT, "apps", "web", "package.json"))("@
  * past the size it was drawn at: a small one once filled the column at one and a half times
  * its size. Mermaid writes the drawn width on the picture itself; this caps it there. It also
  * never shrinks below six tenths of that size, where its words stop being readable: on a
- * narrow screen it slides inside its own box.
+ * narrow screen it slides inside its own box. That floor wins over the 560 px cap: a diagram
+ * drawn wider than about 930 px is wider than the cap, rather than its words smaller than 9.6 px.
  */
 function keepOwnSize(svg) {
-  const capped = svg.replace(/^(<svg\b[^>]*?style=")max-width:\s*([\d.]+)px;/, (_, start, px) => `${start}max-width: min(${px}px, 560px); min-width: min(${Math.round(0.6 * px)}px, 560px);`);
+  const capped = svg.replace(/^(<svg\b[^>]*?style=")max-width:\s*([\d.]+)px;/, (_, start, px) => `${start}max-width: min(${px}px, 560px); min-width: ${Math.round(0.6 * px)}px;`);
   if (capped === svg) throw new Error("a diagram carries no drawn width, so its size cannot be capped");
   return capped;
 }
