@@ -6407,6 +6407,19 @@
       "feature": "bookmarks"
     },
     {
+      "id": "page-count-line-when-missing",
+      "source": {
+        "file": "docs/decisions/page-bar.md",
+        "item": "①"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "pitch": true,
+      "note": "Page comment t_5e3d25, 2026-12-28: should the 604 of 604 line be in a developer menu? Built as a setting (page-count.ts, PageSlider countShown, the info panel): Always (default, today) or Only when pages are missing; hidden, the line keeps its id, so it stays the slider's aria description. Tests: pagebar spec (hidden whole, shown with a page taken away, description both ways), page-count unit test. Waits on the owner: which way is the default.",
+      "useCase": "turn-the-page"
+    },
+    {
       "id": "turning-leaf-shows-the-next-page",
       "source": {
         "file": "docs/decisions/page-turn-curl.md",

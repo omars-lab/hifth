@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-28. Running the command again writes over it.*
 
-265 open tasks: 25 now, 154 next, 86 later. 109 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
+266 open tasks: 26 now, 154 next, 86 later. 110 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
 
-156 of 265 open tasks name nobody they are for.
+156 of 266 open tasks name nobody they are for.
 
 ## Now
 
@@ -49,6 +49,7 @@ When I touch a verse, put everything I can do with it in one drawer under the pa
 
 Move to the next page the way a mushaf moves — right to left — and be told honestly when there is no next page.
 
+- **page-count-line-when-missing**: Page comment t_5e3d25, 2026-12-28: should the 604 of 604 line be in a developer menu?
 - **turning-leaf-shows-the-next-page**: Owner's ask in chat, 2026-12-28, with a picture of a page half turned by its edge and the leaf blank; page comment t_8a4038 the same day said the heading is…
 
 ### keep-what-i-saw-on-the-ipad-walk

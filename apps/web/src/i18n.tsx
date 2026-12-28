@@ -224,6 +224,10 @@ export interface Strings {
   sliderBackOff: string;
   sliderBackOn: string;
   sliderBackNote: string;
+  pageCountTitle: string;
+  pageCountAlways: string;
+  pageCountMissing: string;
+  pageCountNote: string;
   /** Settings: "the new layout" (new-layout.ts). */
   newLayoutTitle: string;
   newLayoutToday: string;
