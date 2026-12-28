@@ -44,6 +44,10 @@ would actually see.
 
 ## Done
 
+- **2026-12-28:** lifting a page's top corner to turn it no longer drops a bookmark
+  (`bookmark-corner-takes-a-page-turn`, the owner's page comment of that day). A corner carried
+  more across than down turns the page, even one that dips down first; more down still pulls out
+  a bookmark. Tested in Chrome and Firefox; a finger on a sideways iPad window does the same.
 - **2026-12-21:** four hand-written link notes for surah 1 held words of the book's translation in a
   public file (`pitch-link-notes-quote-the-book`); reworded, with a test, and every tracked file
   measured against the private notes (five words in a row with the translation, eight with the notes). The public history still holds the old lines (waiting-list D8).
@@ -109,6 +113,11 @@ would actually see.
 
 The open backlog rows for this goal are the ones tagged `"pitch": true` (`make issues PITCH=1`).
 The steps below are the ones no single row holds.
+
+Asked on 2026-12-28 (owner's page comments), both open with the rough builds that would answer
+them: a sign of its own for the look-alike button (`lookalike-button-own-sign`), and another
+place for a verse's menu, so the look-alikes are not passed over
+(`verse-menu-where-lookalikes-are-seen`).
 
 ### What comes next, in order
 
