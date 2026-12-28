@@ -201,12 +201,12 @@ const ASK = /\bimport\s*\{[^}]*\baskApp\b[^}]*\}\s*from\s*["'][^"']*(?:native-br
 /**
  * The copy a reader sends a teacher they chose (docs/design/books-and-references.md ⑤). One file
  * builds it, one draws it with the Send button that names the teacher, and one talks to the
- * teachers' site. Each is listed with who may import it, so nothing else in the app can build a
+ * teachers' site. Asking a question goes the same way, from its own Send button. Each is listed with who may import it, so nothing else in the app can build a
  * copy or reach the site..
  */
 const TEACHER_COPY = [
   { file: "teacher-copy", allowed: ["apps/web/src/teachers/MyTeachers.tsx", "apps/web/src/teachers/teach-site.ts"], why: "builds the copy a teacher is sent" },
-  { file: "teach-site", allowed: ["apps/web/src/teachers/MyTeachers.tsx"], why: "is the app's one way to the teachers' site" },
+  { file: "teach-site", allowed: ["MyTeachers.tsx", "AskTeacher.tsx", "TeacherAnswers.tsx", "questions.ts", "trouble.ts"].map((f) => `apps/web/src/teachers/${f}`), why: "is the app's one way to the teachers' site" },
 ];
 
 /** Ways out of the device. Matched as plain substrings — a grep, not a parse. */

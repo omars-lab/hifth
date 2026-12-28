@@ -4,6 +4,8 @@ import type { RootLens as RootLensImpl } from "./RootLens";
 import { REFERENCES } from "../references/in-build";
 import { TEACHERS } from "../teachers/in-build";
 import type { MyTeachers as MyTeachersImpl } from "../teachers/MyTeachers";
+import type { AskTeacher as AskTeacherImpl } from "../teachers/AskTeacher";
+import type { TeacherAnswers as TeacherAnswersImpl, TeacherAnswersTrigger as TeacherAnswersTriggerImpl } from "../teachers/TeacherAnswers";
 import type { DiscussedIn as DiscussedInImpl, DiscussedInTrigger as DiscussedInTriggerImpl } from "../references/DiscussedIn";
 
 /*
@@ -69,6 +71,14 @@ export const DiscussedInTrigger = REFERENCES ? later(() => references().then((m)
 /* My teachers, the same: only a build made with it carries it. */
 const NoTeachers: ComponentType<ComponentProps<typeof MyTeachersImpl>> = () => null;
 export const MyTeachers = TEACHERS ? later(() => import("../teachers/MyTeachers").then((m) => m.MyTeachers)) : NoTeachers;
+/* Asking a teacher, and the answers on a verse: the same switch. */
+const answers = () => import("../teachers/TeacherAnswers");
+const NoAsk: ComponentType<ComponentProps<typeof AskTeacherImpl>> = () => null;
+export const AskTeacher = TEACHERS ? later(() => import("../teachers/AskTeacher").then((m) => m.AskTeacher)) : NoAsk;
+const NoAnswers: ComponentType<ComponentProps<typeof TeacherAnswersImpl>> = () => null;
+export const TeacherAnswers = TEACHERS ? later(() => answers().then((m) => m.TeacherAnswers)) : NoAnswers;
+const NoAnswersDoor: ComponentType<ComponentProps<typeof TeacherAnswersTriggerImpl>> = () => null;
+export const TeacherAnswersTrigger = TEACHERS ? later(() => answers().then((m) => m.TeacherAnswersTrigger)) : NoAnswersDoor;
 export const VerseNotes = later(() => tools().then((m) => m.VerseNotes));
 export const JumpList = later(() => tools().then((m) => m.JumpList));
 export const JumpShelf = later(() => tools().then((m) => m.JumpShelf));

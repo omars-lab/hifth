@@ -5,11 +5,13 @@ import { longDay } from "../format";
 import { localDay, useT } from "../i18n";
 import type { Catalog } from "../messages/teachers/catalog.gen";
 import styles from "./MyTeachers.module.css";
+import { isNew, lookForAnswers, useQuestions } from "./questions";
 import { join, leave, myTeachers, share, takeBack, TeachTrouble, whoseCode, type MyTeacher, type Trouble } from "./teach-site";
+import { TellUs } from "./TeacherAnswers";
+import { TROUBLE } from "./trouble";
 import { useTeacherWords } from "./words";
 
 type Marks = Parameters<typeof teacherCopy>;
-const TROUBLE = { "signed-out": "tchSignedOut", "no-code": "tchNoCode", already: "tchAlready", ended: "tchEnded", offline: "tchOffline", failed: "tchFailed" } as const satisfies Record<Trouble, keyof Catalog>;
 const WHAT = { word: "tchWhatWord", sign: "tchWhatSign", letter: "tchWhatLetter", rule: "tchWhatRule" } as const satisfies Record<NonNullable<SentMistake["what"]>, keyof Catalog>;
 
 /**
@@ -40,7 +42,7 @@ export function MyTeachers({
   const [busy, setBusy] = useState(false);
   const working = useRef(false);
 
-  const load = () => myTeachers().then(setTeachers, (e: unknown) => setTrouble(e instanceof TeachTrouble ? e.why : "failed"));
+  const load = () => Promise.all([myTeachers(), lookForAnswers()]).then(([mine]) => setTeachers(mine), (e: unknown) => setTrouble(e instanceof TeachTrouble ? e.why : "failed"));
   useEffect(() => void load(), []);
   if (!w) return null;
 
@@ -78,6 +80,7 @@ export function MyTeachers({
             ))}
           </ul>
         )}
+        {teachers !== null && <Questions w={w} />}
         {teachers !== null && <AddTeacher busy={busy} press={press} w={w} />}
         <p className={said || trouble ? account.line : styles.quietLine} role="status">{trouble ? w[TROUBLE[trouble]] : said}</p>
       </div>
@@ -89,7 +92,7 @@ type Press = (what: () => Promise<unknown>, done: string | null) => Promise<bool
 
 function Teacher({ teacher, notes, jumps, busy, press, w }: { teacher: MyTeacher; notes: Marks[0]; jumps: Marks[1]; busy: boolean; press: Press; w: Catalog }): JSX.Element {
   const { t, lang } = useT();
-  const [open, setOpen] = useState<"send" | "leave" | null>(null);
+  const [open, setOpen] = useState<"send" | "leave" | "report" | null>(null);
   const [withNotes, setWithNotes] = useState(false);
   const { name, has } = teacher;
   const copy = teacherCopy(notes, jumps, { withNotes });
@@ -143,6 +146,8 @@ function Teacher({ teacher, notes, jumps, busy, press, w }: { teacher: MyTeacher
             <button type="button" className={account.quiet} disabled={busy} onClick={close}>{w.tchCancel}</button>
           </div>
         </div>
+      ) : open === "report" ? (
+        <TellUs join={teacher.join} name={name} w={w} run={press} onClose={close} />
       ) : open === "leave" ? (
         <div className={styles.ask}>
           <p className={account.ask}>{w.tchLeaveAsk({ name })}</p>
@@ -156,9 +161,30 @@ function Teacher({ teacher, notes, jumps, busy, press, w }: { teacher: MyTeacher
           {teacher.accepted_at !== null && <button type="button" className={account.quiet} disabled={busy} onClick={() => setOpen("send")}>{has ? w.tchShareAgain : w.tchShare}</button>}
           {has && <button type="button" className={account.quiet} disabled={busy} onClick={() => void press(() => takeBack(teacher.join), w.tchTaken({ name }))}>{w.tchBack}</button>}
           <button type="button" className={account.quiet} disabled={busy} onClick={() => setOpen("leave")}>{w.tchLeave}</button>
+          <button type="button" className={account.quiet} disabled={busy} onClick={() => setOpen("report")}>{w.tchReport}</button>
         </div>
       )}
     </li>
+  );
+}
+
+/** Each question, leading to its verse, where the answer is. */
+function Questions({ w }: { w: Catalog }): JSX.Element | null {
+  const { t } = useT();
+  const questions = useQuestions();
+  if (questions.length === 0) return null;
+  return (
+    <div>
+      <p className={account.signedIn}>{w.tchAnswers}</p>
+      <ul className={styles.lines}>
+        {questions.map((q) => (
+          <li key={q.id}>
+            <a href={`#/${q.verse.replace(/^quran\//, "")}`}>{t.ayahLabel(q.verse) ?? q.verse}</a>
+            {isNew(q) && <strong> · {w.tchNew}</strong>}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

@@ -24,8 +24,19 @@ export interface MyTeacher {
   readonly has: Has | null;
 }
 
+export interface Question {
+  readonly id: string;
+  readonly join: string;
+  readonly teacher: string;
+  readonly verse: string;
+  readonly word: number | null;
+  readonly asks: string;
+  readonly answer: string | null;
+  readonly seen_at: number | null;
+}
+
 /** Why the site did not do it. The app says each in the reader's language. */
-export type Trouble = "signed-out" | "no-code" | "already" | "ended" | "offline" | "failed";
+export type Trouble = "signed-out" | "no-code" | "already" | "ended" | "contact" | "too-many" | "offline" | "failed";
 export class TeachTrouble extends Error {
   constructor(readonly why: Trouble) {
     super(why);
@@ -54,3 +65,11 @@ export const join = (code: string): Promise<unknown> => ask("join", { code }, { 
 export const share = (id: string, copy: TeacherCopy, notes: boolean): Promise<unknown> => ask("share", { join: id, copy, notes }, { 404: "ended" });
 export const takeBack = (id: string): Promise<unknown> => ask("stop-sharing", { join: id }, { 404: "ended" });
 export const leave = (id: string): Promise<unknown> => ask("student-leave", { join: id }, { 404: "ended" });
+
+export const myQuestions = async (): Promise<readonly Question[]> => (await ask<{ questions: Question[] }>("my-questions")).questions;
+/** Called from the Send button alone. */
+export const askTeacher = (question: { join: string; verse: string; word?: number; asks: string }): Promise<unknown> => ask("ask", question, { 404: "ended", 422: "contact", 429: "too-many" });
+export const takeBackQuestion = (id: string): Promise<unknown> => ask("take-back-question", { id }, { 404: "ended" });
+export const sawAnswer = (id: string): Promise<unknown> => ask("saw-answer", { id });
+export const report = (id: string, reason: string, question?: string): Promise<unknown> => ask("student-report", { join: id, reason, ...(question ? { question } : {}) }, { 404: "ended" });
+export const block = (id: string): Promise<unknown> => ask("student-block", { join: id }, { 404: "ended" });

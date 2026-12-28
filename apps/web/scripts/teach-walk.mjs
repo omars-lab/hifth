@@ -115,13 +115,49 @@ try {
   await teacher.getByRole("link", { name: "Made-up Student One" }).click();
   await teacher.locator(".slip").first().waitFor({ state: "attached" });
   await picture(teacher, "teacher");
+
+  // A question from the note box, answered on the teacher's page, read on the verse.
+  await hafiz.goto(`${APP}/#/hafs-kfqc/2:38`);
+  await hafiz.reload();
+  await hafiz.locator("#verse-46:visible").first().waitFor();
+  asked.length = 0;
+  await hafiz.keyboard.press("KeyN");
+  const spot = await hafiz.locator("#verse-46:visible").first().boundingBox();
+  await hafiz.mouse.click(spot.x + spot.width * 0.4, spot.y + 12);
+  const note = hafiz.locator("[data-note-box]");
+  await note.getByRole("textbox").fill("Sample question: may I stop here?");
+  assert.deepEqual(asked, [], "opening the app or typing a note asked something of the teachers' site");
+  await note.getByRole("button", { name: "Ask my teacher" }).click();
+  await note.getByText(/^This goes to Made-up Teacher/).waitFor();
+  assert.equal(asked.filter((a) => a.name === "ask").length, 0, "the question went before the Send press");
+  await picture(hafiz, "ask");
+  await note.getByRole("button", { name: "Send to Made-up Teacher" }).click();
+  await note.getByText(/^Sent to Made-up Teacher/).waitFor();
+  await note.getByRole("button", { name: "Done" }).click();
+  await hafiz.keyboard.press("Escape");
+  await teacher.reload();
+  await teacher.getByText("Sample question: may I stop here?").waitFor();
+  await teacher.getByRole("button", { name: "Answer", exact: true }).click();
+  await teacher.getByLabel(/^Your answer/).fill("Sample answer: yes, a light stop.");
+  await teacher.getByRole("button", { name: "Answer", exact: true }).click();
+  await teacher.getByText("Sample answer: yes, a light stop.").waitFor();
+  const verseAsked = JSON.parse(asked.find((a) => a.name === "ask").body).verse.split("/")[2];
+  await hafiz.goto(`${APP}/#/hafs-kfqc/${verseAsked}`);
+  await hafiz.reload();
+  await hafiz.locator("[data-teacher-answers]").first().click();
+  await hafiz.getByText("Sample answer: yes, a light stop.").waitFor();
+  await picture(hafiz, "answer");
+  say("answered", `verse=${verseAsked}`);
+
+  await hafiz.reload();
+  await hafiz.getByRole("button", { name: /About Hifth/ }).click();
   await press("Take it back");
   await mine.getByText("They can't see anything of yours.").waitFor();
   await teacher.reload();
   await teacher.getByText(/have taken them back/).waitFor();
   assert.equal(await teacher.locator(".slip").count(), 0, "the teacher still sees a mistake that was taken back");
   assert.deepEqual(errors, []);
-  say("done", 'msg="sent, seen and taken back"');
+  say("done", 'msg="sent, seen, asked, answered and taken back"');
 } catch (error) {
   console.error(`ev=teach_walk_failed msg=${JSON.stringify(error.message)}`);
   process.exitCode = 1;

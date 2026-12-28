@@ -73,7 +73,14 @@ The teacher works at teach.hifth.app and is approved by an admin before their cl
 - **What the teacher sees:** the mistakes on the printed page, or as a list. The list shows the word itself, cut from the page, because the print counts a joined "and" as a word of its own and a number would lead to the wrong word.
 - **Chosen for now:** the hafiz sends each time. "Keep my teacher up to date" is the other way, not built yet. Our server could read what is sent; the way where only the teacher could is not built either.
 
-**Asking a question is next.** The site can already hold a question, its answer, a report and a block; the app has no way to write one yet. Questions need ways to report and block, which Apple requires where people write to each other (guideline 1.2). **What would answer it:** a build on the laptop with made-up people. Before a real student uses it: sign-in switched on, a privacy page, and an answer on whether children may join.
+**Asking a question is built too, on the same terms (2026-12-28).** The hafiz writes in the note box and presses "Ask my teacher". The box says what goes and to whom, and a second press sends it. The answer shows among that verse's tools, with a dot while it is new.
+
+- **The app looks for answers only when the hafiz opens something of their teacher's.** Asking at every start would tell our server when they read. So a new answer waits until they look.
+- **Report and block stand beside every answer** and beside every teacher. A report shows a person at Hifth the question and the answer, never the mistakes that were sent. Blocking deletes everything, and neither side can write again.
+- **Links, mail addresses and phone numbers are refused both ways,** so nobody is drawn to a place where they can't report or block. Someone set on it can still write around that; a report is for that.
+- **One question, one answer,** and at most 20 waiting with one teacher. The hafiz can take a question back.
+
+Apple requires reporting, blocking, filtering and a way to reach us where people write to each other (guideline 1.2). **What would answer it:** a build on the laptop with made-up people. Before a real student uses it: sign-in switched on, a privacy page, and an answer on whether children may join.
 
 ### ⑥ Under what terms do contributors give their references, and are they paid? · **open**
 

@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { teacherCopy } from "@hifth/core/teacher-copy";
 import { sharedBetweenSites } from "@hifth/site-kit";
 import { madeUpSite, safetyTests } from "@hifth/site-kit/testing";
-import { actions } from "./actions.mjs";
+import { actions, MOST_WAITING } from "./actions.mjs";
 
 /* Everyone here is made up. */
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
@@ -183,4 +183,28 @@ test("the site takes exactly what the app makes, with every kind of mistake in i
   const jumps = [{ id: "j", from: { key: V("2:58") }, to: { key: V("7:161") }, times: [{ at: 1, device: "x" }], state: "every-pass", createdAt: 1, updatedAt: 1 }];
   const copy = teacherCopy(notes, jumps, { withNotes: true });
   assert.deepEqual((await s.ok("student", "share", { join, copy, notes: true })).sent, { mistakes: 5, jumps: 1, notes: 5 });
+});
+
+test("neither side can send a link, a mail address or a phone number, and a verse is not one", async () => {
+  const s = await open();
+  const join = await s.joined("student", "teacher", await s.register("teacher"));
+  const ask = (asks) => s.as("student", "ask", { join, verse: V("2:30"), asks });
+  const bad = ["see https://example.org", "www.example.org", "example.com has it", "me@example.org", "call 555 010 0199 22", "٠١٢٣٤٥٦٧٨٩"];
+  for (const words of bad) assert.equal((await ask(words)).status, 422, words);
+  assert.equal(s.rows("questions").length, 0);
+  assert.equal((await ask("Is 2:255 like 3:2, and 20:111?")).status, 200);
+  const [{ id }] = s.rows("questions");
+  for (const answer of bad) assert.equal((await s.as("teacher", "answer", { id, answer })).status, 422, answer);
+});
+
+test("a student takes a question back, and can't bury a teacher in them", async () => {
+  const s = await open();
+  const join = await s.joined("student", "teacher", await s.register("teacher"));
+  const ids = [];
+  for (let i = 0; i < MOST_WAITING; i++) ids.push((await s.ok("student", "ask", { join, verse: V("2:30"), asks: `Question ${i}` })).id);
+  assert.equal((await s.as("student", "ask", { join, verse: V("2:30"), asks: "One more" })).status, 429);
+  assert.equal((await s.as("student-2", "take-back-question", { id: ids[0] })).status, 404);
+  await s.ok("student", "take-back-question", { id: ids[0] });
+  assert.equal((await s.ok("teacher", "student", { join })).questions.length, MOST_WAITING - 1);
+  await s.ok("student", "ask", { join, verse: V("2:30"), asks: "One more" });
 });

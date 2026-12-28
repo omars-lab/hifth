@@ -25,7 +25,7 @@ beforeEach(() => {
     if (name === "share") Object.assign(site.teachers[0]!, { sent_at: AT / 1000, has: { mistakes: 2, jumps: 1, notes: 0 } });
     if (name === "stop-sharing") Object.assign(site.teachers[0]!, { sent_at: null, has: null });
     if (name === "student-leave") site.teachers = [];
-    return new Response(JSON.stringify(name === "my-teachers" ? { teachers: site.teachers } : name === "look-up-code" ? { name: "Another Teacher", stated: "Teaches." } : {}), { status: 200 });
+    return new Response(JSON.stringify(name === "my-teachers" ? { teachers: site.teachers } : name === "my-questions" ? { questions: [] } : name === "look-up-code" ? { name: "Another Teacher", stated: "Teaches." } : {}), { status: 200 });
   }));
 });
 afterEach(() => {

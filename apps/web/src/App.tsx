@@ -189,6 +189,9 @@ import {
   ShareInDrawer,
   TajweedLegend,
   MyTeachers,
+  AskTeacher,
+  TeacherAnswers,
+  TeacherAnswersTrigger,
 } from "./components/later";
 import type { CropBox } from "./components/CropSheet";
 import type { NoteAbout } from "./components/NoteBox";
@@ -545,6 +548,9 @@ export function App(): JSX.Element {
   const [discussedFor, setDiscussedFor] = useState<string | null>(null);
   const discussedOpen = REFERENCES && discussedFor !== null && discussedFor === selectedKey;
   const discussedCount = useReferenceCount(selectedKey);
+  // The verse whose answers from a teacher are open, held the same way.
+  const [answersFor, setAnswersFor] = useState<string | null>(null);
+  const answersOpen = TEACHERS && answersFor !== null && answersFor === selectedKey;
   // Which root files the lens reads (root-source.ts): today's, or our own
   // table's draft for a scholar's look. The draft is only looked for on the
   // laptop's dev server and in the private pitch build; a public build never
@@ -5227,6 +5233,11 @@ export function App(): JSX.Element {
                 />
               </Later>
             )}
+            {TEACHERS && answersOpen && selectedKey && (
+              <Later>
+                <TeacherAnswers verseKey={selectedKey} side={sheetSide} onClose={() => setAnswersFor(null)} onCover={setListTop} onSide={setListSide} />
+              </Later>
+            )}
             {rootsMounted && !toolsInDrawer && (
               <Later>
                 <RootLens
@@ -5253,7 +5264,7 @@ export function App(): JSX.Element {
                 // under the note on a spread. A long press's menu waits the
                 // same way where the note is a card over the page's foot.
                 entry={
-                  openChip || rootsOpen || discussedOpen || verseMenuAt || (verseMenu && !sheetSide)
+                  openChip || rootsOpen || discussedOpen || answersOpen || verseMenuAt || (verseMenu && !sheetSide)
                     ? null
                     : (introSheet ?? (commentaryOpen ? commentaryEntry : null))
                 }
@@ -5721,7 +5732,12 @@ export function App(): JSX.Element {
         )}
         {REFERENCES && discussedCount > 0 && selectedKey && (
           <Later>
-            <DiscussedInTrigger verseKey={selectedKey} count={discussedCount} onOpen={() => setDiscussedFor(selectedKey)} />
+            <DiscussedInTrigger verseKey={selectedKey} count={discussedCount} onOpen={() => { setAnswersFor(null); setDiscussedFor(selectedKey); }} />
+          </Later>
+        )}
+        {TEACHERS && selectedKey && (
+          <Later>
+            <TeacherAnswersTrigger verseKey={selectedKey} onOpen={() => { setDiscussedFor(null); setAnswersFor(selectedKey); }} />
           </Later>
         )}
         {ROOTS && (
@@ -5977,6 +5993,15 @@ export function App(): JSX.Element {
             note={openNote}
             label={t.ayahLabel(openNote.key) ?? openNote.key}
             about={openAbout}
+            extra={
+              TEACHERS
+                ? (typed) => (
+                    <Later>
+                      <AskTeacher verse={openNote.key} word={openNote.word} words={typed} />
+                    </Later>
+                  )
+                : undefined
+            }
             scopeLook={scopeLook}
             deleteLabel={(noteOfPin(openNote.id)?.verses.length ?? 0) > 1 ? t.noteVerseOut : undefined}
             onClose={closeNote}
