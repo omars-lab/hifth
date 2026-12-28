@@ -9007,7 +9007,7 @@
       "owner": "user",
       "useCase": "mark-a-mistake-in-full-screen",
       "feature": "page-notes",
-      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The decision of 2026-09-02 names four kinds of note: a comment, a correction, a note to the developers and a question for scholars. The Note tool makes comments and the Mistake pen makes corrections. Nothing lets a reader mark a note as a question or as one for the developers, and nothing would carry either anywhere. Owed from the owner: who a question for scholars goes to, and how (a file the reader sends, an email they write, or nothing yet). Then a rough build of the picker in the note box, kinds kept in the saved file as they are today."
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The decision of 2026-09-02 names four kinds of note: a comment, a correction, a note to the developers and a question for scholars. The Note tool makes comments and the Mistake pen makes corrections. Nothing lets a reader mark a note as a question or as one for the developers, and nothing would carry either anywhere. Part answered 2026-12-28: a question can go to a teacher the hafiz has joined (row share-with-a-registered-teacher). Still owed from the owner: who a question for scholars goes to, and how (a file the reader sends, an email they write, or nothing yet). Then a rough build of the picker in the note box, kinds kept in the saved file as they are today."
     },
     {
       "id": "mistake-ask-row-cuts-a-button",
@@ -9880,6 +9880,115 @@
       "useCase": "find-everything-about-my-verse-in-one-place",
       "next": "With the next change to either loader: write a test that drops the file once, then let a request that got no answer be asked again. The private pitch loader keeps the failed answer in its own list, so the fix is there as well as in the app's once-a-session mark.",
       "note": "Read 2026-12-23 while fixing the same fault for look-alikes and tajweed colours (row lookalike-file-missed-once-never-asked-again): three more loaders count a request that got no answer as asked for, for the rest of the session. The two same-root loaders (a surah's roots, and a root's list): the same-root panel is off in every build today, so no reader meets it. The private pitch build's loader of the book's notes for a surah: it also keeps the failed answer itself. In the iPad app those files are read from the app's own copy, not the network, so a drop is unlikely there; on a laptop served over wifi it could leave a surah without its notes until reload. Not reproduced; read from the code only. The loader of notes a reader brings in themselves reads the device's own store and does not have the fault. It names no goal: the panel is off, and the pitch on the iPad does not use the network for these files."
+    },
+    {
+      "id": "mistake-tool-icon",
+      "pitch": true,
+      "source": {
+        "file": "docs/design/choose-your-tools.md",
+        "item": "①"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "useCase": "mark-a-mistake-in-full-screen",
+      "feature": "settings",
+      "note": "Owner asked 2026-12-28 for the mistake marker to have an icon of its own. Four drawings are on the page beside today's. Recommended: joined Arabic writing over a wave. Serves the pitch: the Mistake tool is on the bar the demo shows."
+    },
+    {
+      "id": "tool-sets-hold-the-right-tools",
+      "source": {
+        "file": "docs/design/choose-your-tools.md",
+        "item": "②"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "useCase": "have-it-my-way-and-keep-it",
+      "feature": "settings",
+      "note": "The list and the three sets are built (2026-12-28, apps/web/e2e/tool-choice.spec.ts). The agent chose which tools each set shows; a hafiz has not tried them."
+    },
+    {
+      "id": "verse-says-where-it-is-discussed",
+      "pitch": true,
+      "source": {
+        "file": "docs/design/books-and-references.md",
+        "item": "①"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "useCase": "find-everything-about-my-verse-in-one-place",
+      "feature": "tafsir-seam",
+      "note": "Owner, 2026-12-28: a verse points to pages of a book by its ISBN, a blog post, a lecture, with the person who gave it. Shown to The Study Quran's team, so it serves the pitch."
+    },
+    {
+      "id": "shelf-of-books",
+      "pitch": true,
+      "source": {
+        "file": "docs/design/books-and-references.md",
+        "item": "②"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "useCase": "read-the-commentary-beside-my-verse",
+      "feature": "tafsir-seam",
+      "note": "Owner, 2026-12-28: The Study Quran and each shaykh's commentary as add-ons. The demo shelf is in; real purchases stay with paid-features-build."
+    },
+    {
+      "id": "contribute-site",
+      "pitch": true,
+      "source": {
+        "file": "docs/design/books-and-references.md",
+        "item": "③"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "useCase": "find-everything-about-my-verse-in-one-place",
+      "feature": "tafsir-seam",
+      "note": "Owner, 2026-12-28: contributing and running it happen at contribute.hifth.app, not in the app. Built on a base that teach.hifth.app reuses. Going online waits for the owner's yes."
+    },
+    {
+      "id": "contributor-trust",
+      "pitch": true,
+      "source": {
+        "file": "docs/design/books-and-references.md",
+        "item": "④"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "useCase": "find-everything-about-my-verse-in-one-place",
+      "feature": "tafsir-seam",
+      "note": "Owner, 2026-12-28: a vouching network modelled on how hadith scholars trace a report; every contribution linked to its contributor; contributors review each other; enough reports on one person is a real problem. Research comes first, then the rules."
+    },
+    {
+      "id": "share-with-a-registered-teacher",
+      "source": {
+        "file": "docs/design/books-and-references.md",
+        "item": "⑤"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "useCase": "mark-a-mistake-in-full-screen",
+      "feature": "page-notes",
+      "note": "Owner, 2026-12-28: huffaz share mistakes with registered teachers from the app, and maybe ask them questions; teachers use teach.hifth.app. This answers sharing-between-readers ② and ③ in direction (yes, and to teachers with accounts). Names no goal: the pitch page sets sharing between readers aside, so it comes after the pitch pieces."
+    },
+    {
+      "id": "contributor-terms-and-pay",
+      "source": {
+        "file": "docs/design/books-and-references.md",
+        "item": "⑥"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "useCase": "know-where-this-text-came-from",
+      "feature": "provenance",
+      "note": "Needed before the first scholar is invited. Suggested: an open licence with credit."
     }
   ]
 }

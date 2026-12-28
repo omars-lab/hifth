@@ -117,6 +117,10 @@ The steps below are the ones no single row holds.
 2. **Pause the work that is not on the path** until after the meeting: TestFlight to outside
    testers, HomePod and Siri, paid features, sharing between readers. Nothing is deleted; the
    rows stay in the backlog.
+   *Changed by the owner, 2026-12-28:* a **demo** shelf of books is now part of the pitch, with
+   the references on a verse, the people who gave them, and their site. It takes no money. Real
+   purchases and sharing between readers stay paused. The plan and its rows are in
+   `docs/design/books-and-references.md`.
 3. **Walk the six passages on the owner's real iPad** (next, 2026-11-10). The app is on it and
    no longer closes on a touch, but every walk so far ran in the simulator, which missed that
    crash. Install with `make app-release-ipad DEVICE=…`, then walk the pitch script on the iPad:

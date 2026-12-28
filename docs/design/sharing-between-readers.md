@@ -196,11 +196,11 @@ Researchers A and B both asked it. A yes adds a named way out to the privacy che
 
 ### ② May a student's mistakes be sent to another person at all, and what must the student see before saying yes? · **open**
 
-Asked by A. Sharing between two people starts its own decision record, by the project's own rule. **What would answer it:** your call, from a drawn page showing the share screen and what the teacher would see.
+Asked by A. Sharing between two people starts its own decision record, by the project's own rule. **What would answer it:** your call, from a drawn page showing the share screen and what the teacher would see. **Direction given by the owner, 28 December 2026:** huffaz may share their mistakes from the app with registered teachers, who use teach.hifth.app. What the student sees before sending is still to be drawn ([the plan](books-and-references.md), ⑤).
 
 ### ③ Which way should a student's mistakes first reach a teacher: a file, a live locked link, or accounts? · **open**
 
-Asked by both. Recommended: the teacher's view fed by the file first, then the live locked link, then accounts only if a teacher needs all their students. **What would answer it:** your pick, written as a new decision record, with a rough build of the teacher's view so you choose by hand.
+Asked by both. Recommended: the teacher's view fed by the file first, then the live locked link, then accounts only if a teacher needs all their students. **What would answer it:** your pick, written as a new decision record, with a rough build of the teacher's view so you choose by hand. **Direction given by the owner, 28 December 2026:** huffaz may share their mistakes from the app with registered teachers, who use teach.hifth.app. What the student sees before sending is still to be drawn ([the plan](books-and-references.md), ⑤).
 
 ### ④ Does the record of when you read ever go with a share, or only your mistakes and notes? · **answered**
 

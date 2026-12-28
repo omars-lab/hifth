@@ -307,6 +307,7 @@ import { useRunAhead } from "./run-ahead";
 import { chosenPenHome, rememberPenHome, type PenHome } from "./pen-home";
 import { usePageDestination } from "./page-destination";
 import { isMarkAim, rememberMarkTools, savedMarkTools, toolsFor, type MarkAim, type MarkTools } from "./mark-tools";
+import { chosenTools, rememberToolChoice, savedToolChoice, type ToolChoice } from "./tool-choice";
 import { rememberEraserPlace, savedEraserPlace, type EraserPlace } from "./eraser-place";
 import { rememberMistakeTap, savedMistakeTap, type MistakeTap } from "./mistake-tap";
 import { rememberMistakeAsk, savedMistakeAsk, type MistakeAsk } from "./mistake-ask";
@@ -2160,6 +2161,13 @@ export function App(): JSX.Element {
     rememberMarkTools(shape);
     setMarkTools(shape);
   }, []);
+  // Which tools stand on the bar, and in what order (tool-choice.ts): the
+  // reader's own since the owner asked for it on 2026-12-28.
+  const [toolChoice, setToolChoice] = useState<ToolChoice>(() => savedToolChoice());
+  const chooseToolChoice = useCallback((choice: ToolChoice) => {
+    rememberToolChoice(choice);
+    setToolChoice(choice);
+  }, []);
   // What a tap with the Mistake pen does (docs/PLAN.md, item 103): ask what
   // went wrong first (the default), or mark the word at once as first built.
   const [mistakeTap, setMistakeTap] = useState<MistakeTap>(() => savedMistakeTap());
@@ -2198,10 +2206,11 @@ export function App(): JSX.Element {
   }, []);
   const eraserInTools = desktop && eraserPlace === "tools";
   const marksTools = toolsFor(TOOLS, markTools, markAim ?? "note");
-  const barTools = useMemo(
+  const allTools = useMemo(
     () => (eraserInTools ? [...marksTools, { tool: "erase" as const, letter: "E" }] : marksTools),
     [eraserInTools, marksTools],
   );
+  const barTools = useMemo(() => chosenTools(allTools, toolChoice, markTools, tool), [allTools, toolChoice, markTools, tool]);
   const chooseTool = useCallback(
     (next: PageTool, lock = false) => {
       const keep = lock && next !== "select";
@@ -5380,6 +5389,9 @@ export function App(): JSX.Element {
             onScopeLook={chooseScopeLook}
             markTools={markTools}
             onMarkTools={chooseMarkTools}
+            toolChoice={toolChoice}
+            onToolChoice={chooseToolChoice}
+            allTools={allTools}
             eraserPlace={desktop ? eraserPlace : undefined}
             onEraserPlace={desktop ? chooseEraserPlace : undefined}
             mistakeTap={mistakeTap}

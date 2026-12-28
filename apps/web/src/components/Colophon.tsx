@@ -48,6 +48,9 @@ import { BOOKMARK_HANDS, rememberBookmarkHand, useBookmarkHand } from "../bookma
 import { LOOKALIKE_PREVIEWS, rememberLookalikePreview, useLookalikePreview } from "../lookalike-preview";
 import { RELATED_LISTS, rememberRelatedList, useRelatedList } from "../related-list";
 import { MARK_TOOLS, type MarkTools } from "../mark-tools";
+import type { ToolChoice } from "../tool-choice";
+import type { ToolEntry } from "./PageToolbar";
+import { ToolChooser } from "./ToolChooser";
 import { ERASER_PLACES, type EraserPlace } from "../eraser-place";
 import { MISTAKE_TAPS, type MistakeTap } from "../mistake-tap";
 import { MISTAKE_ASKS, type MistakeAsk } from "../mistake-ask";
@@ -136,6 +139,11 @@ interface ColophonProps {
   /** Note, Harakat and Word as three buttons or one; remembered on this device. */
   markTools?: MarkTools | undefined;
   onMarkTools?: ((shape: MarkTools) => void) | undefined;
+  /** Which tools stand on the bar, and in what order; remembered on this device. */
+  toolChoice?: ToolChoice | undefined;
+  onToolChoice?: ((choice: ToolChoice) => void) | undefined;
+  /** Every tool this device's bar can show, in the usual order. */
+  allTools?: readonly ToolEntry[] | undefined;
   /** Where the eraser sits on a computer's bar; remembered on this device. */
   eraserPlace?: EraserPlace | undefined;
   onEraserPlace?: ((choice: EraserPlace) => void) | undefined;
@@ -492,6 +500,9 @@ export function Colophon({
   onScopeLook,
   markTools,
   onMarkTools,
+  toolChoice,
+  onToolChoice,
+  allTools,
   eraserPlace,
   onEraserPlace,
   mistakeTap,
@@ -988,6 +999,17 @@ export function Colophon({
             step 7): every look kept while they are tried, so a radio group too. */}
         {scopeLook && onScopeLook && (
           <Choice id="scope-look" title={t.scopeLookTitle} note={t.scopeLookNote} value={scopeLook} options={SCOPE_LOOKS} label={(c) => SCOPE_LOOK_NAME[c](t)} data="scope-look" onPick={onScopeLook} />
+        )}
+        {/* Which tools stand on the bar, and in what order: the reader's own
+            (owner, 2026-12-28; docs/design/choose-your-tools.md). */}
+        {toolChoice && onToolChoice && allTools && (
+          <section className={styles.block} aria-labelledby="colophon-tool-choice">
+            <h3 className={styles.subhead} id="colophon-tool-choice">
+              {t.toolChoiceTitle}
+            </h3>
+            <ToolChooser tools={allTools} choice={toolChoice} shape={markTools ?? "one"} onChoice={onToolChoice} />
+            <p className={styles.note}>{t.toolChoiceNote}</p>
+          </section>
         )}
         {/* Note, Harakat and Word as three buttons or one (docs/design/notes-
             style-toolbar.md, ②): the one button built as a setting, three kept
