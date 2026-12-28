@@ -170,7 +170,10 @@ export function CommentarySheet({
   listen = null,
   creditNote,
   sigla = NO_KEY,
+  library = null,
 }: {
+  /** The way to another book, at the foot of the note. */
+  library?: ReactNode;
   entry: CommentaryNote | null;
   onClose: () => void;
   side?: LeafSide | null;
@@ -761,6 +764,7 @@ export function CommentarySheet({
           </span>
           {creditNote && <span className={styles.creditNote}>{creditNote}</span>}
         </footer>
+        {library}
 
         {keyOpen && sigla.has(keyOpen.sig) && (
           <KeyCard

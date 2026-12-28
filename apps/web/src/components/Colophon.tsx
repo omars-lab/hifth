@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { ArrowShowing } from "@hifth/core";
 import { useT } from "../i18n";
 import { PenGuide } from "./PenGuide";
@@ -139,6 +139,8 @@ interface ColophonProps {
   /** Note, Harakat and Word as three buttons or one; remembered on this device. */
   markTools?: MarkTools | undefined;
   onMarkTools?: ((shape: MarkTools) => void) | undefined;
+  /** The way to the library of books, in a build that has one. */
+  library?: ReactNode;
   /** Which tools stand on the bar, and in what order; remembered on this device. */
   toolChoice?: ToolChoice | undefined;
   onToolChoice?: ((choice: ToolChoice) => void) | undefined;
@@ -502,6 +504,7 @@ export function Colophon({
   onMarkTools,
   toolChoice,
   onToolChoice,
+  library,
   allTools,
   eraserPlace,
   onEraserPlace,
@@ -1000,6 +1003,7 @@ export function Colophon({
         {scopeLook && onScopeLook && (
           <Choice id="scope-look" title={t.scopeLookTitle} note={t.scopeLookNote} value={scopeLook} options={SCOPE_LOOKS} label={(c) => SCOPE_LOOK_NAME[c](t)} data="scope-look" onPick={onScopeLook} />
         )}
+        {library}
         {/* Which tools stand on the bar, and in what order: the reader's own
             (owner, 2026-12-28; docs/design/choose-your-tools.md). */}
         {toolChoice && onToolChoice && allTools && (
