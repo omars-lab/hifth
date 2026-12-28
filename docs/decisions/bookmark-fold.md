@@ -379,3 +379,24 @@ drag that goes more down than across still pulls out a ribbon. A drag straight d
 below the corner still does nothing: a page turns by going across. The browser test for the
 corner turn runs in Chrome and Firefox and was watched failing first. Looked at on the laptop at
 the window size of the comment: the drag that dropped a bookmark now turns back one opening.
+
+**Checked in the iPad app too (2026-12-28):** a real finger in the iPad simulator, sideways,
+carries the right page's corner across and the page turns, and the page it was pressed on holds
+no bookmark afterwards; pulled straight down, the corner drops one. The same test, run on the
+code from before the fix, failed: the page did not turn. The push runs these with the app's
+other click-through tests, and since that day any change to the reading screen's code starts
+them, not only a change to the app's own folder.
+
+### ④ Upright, does a corner carried across turn the page? · **open**
+
+**Found by the new iPad test on its first run (2026-12-28):** with the iPad upright, one page
+shows and it has no edge strips to grab, so the corner hands its drag to nothing. A finger that
+lifts the top corner and carries it across turns nothing and drops nothing; the same swipe from
+the middle of the page turns it. Seen in the iPad simulator and in a browser at iPad size.
+
+**What it changes for a hafiz:** a reader holding the iPad upright who turns by the corner, as
+with a paper mus'haf, finds the page will not move, and has to learn to swipe from the middle.
+
+**What would answer it:** the corner handing an across drag to the page's own swipe when no edge
+strip is there. The iPad test for it is in place and marked as an expected failure, so it turns
+red to say so the day this is fixed.

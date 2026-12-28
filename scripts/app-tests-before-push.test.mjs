@@ -14,14 +14,21 @@ import { appFiles, decide, readPressed, readResult, RUNS, runAll } from "./app-t
 const makefile = readFileSync(new URL("../Makefile", import.meta.url), "utf8");
 
 test("the app's own folder counts, and so does the one file outside it that its tests read", () => {
-  const names = ["native/Hifth/Web/Route.swift", "native/project.yml", "docs/design/app-url-scheme.openapi.json", "apps/web/src/App.tsx", "docs/design/the-apps.md", ""].join("\n");
+  const names = ["native/Hifth/Web/Route.swift", "native/project.yml", "docs/design/app-url-scheme.openapi.json", "apps/web/README.md", "docs/design/the-apps.md", ""].join("\n");
   assert.deepEqual(appFiles(names), ["native/Hifth/Web/Route.swift", "native/project.yml", "docs/design/app-url-scheme.openapi.json"]);
+});
+
+test("the reading screen's own code counts too, since the iPad app ships it and its touch tests drive it", () => {
+  // 2026-12-28: a fix to the bookmark corner (web code only) started no app test,
+  // so the iPad app's own corner tests could never have caught it coming back.
+  const names = ["apps/web/src/components/EdgeGrabRails.tsx", "apps/web/src/bookmark-hand.ts", "apps/web/e2e/edge-peel.spec.ts", "apps/landing/index.html", ""].join("\n");
+  assert.deepEqual(appFiles(names), ["apps/web/src/components/EdgeGrabRails.tsx", "apps/web/src/bookmark-hand.ts"]);
 });
 
 test("a branch that changes nothing in the app skips its tests, and says so", () => {
   const d = decide({ changed: [], tools: { xcodebuild: true, xcodegen: true } });
   assert.equal(d.action, "skip");
-  assert.match(d.say, /skipped: this branch changes nothing under native\//);
+  assert.match(d.say, /skipped: this branch changes nothing under native\/ or the reading screen's code/);
 });
 
 test("a branch that changes the app runs its tests", () => {
@@ -132,6 +139,17 @@ test("the tests run three times: built for the Mac, inside the iPad app, then pr
   assert.match(decide({ changed: ["native/a"], tools: { xcodebuild: true, xcodegen: true } }).say, /the Mac.*the iPad simulator.*Share and Save/);
 });
 
+// Since 2026-12-28 the same iPad run also moves the page's bookmark corners with a
+// finger (GestureTests.swift): a corner carried across that dropped a bookmark
+// instead of turning was found on the laptop, and nothing in the app checked it.
+test("the iPad run that presses buttons also moves the page's corners, and says so", () => {
+  const native = readFileSync(new URL("../native/Makefile.native", import.meta.url), "utf8");
+  const line = native.split("\n").find((l) => l.startsWith("PRESS_TESTS :="));
+  assert.ok(line, "Makefile.native has no PRESS_TESTS line");
+  assert.match(line, /\bGestureTests\b/);
+  assert.match(RUNS.find((r) => r.target === "app-press-test").where, /corners/);
+});
+
 const PRESSED = "    ✓ testMadeUpPressOne (12.001 seconds)\n    ✓ testMadeUpPressTwo (14.002 seconds)\nExecuted 2 tests, with 0 failures (0 unexpected) in 26.003 (26.005) seconds";
 
 test("every run passing is a pass, and the line says how many groups and click-through tests ran", () => {
@@ -202,7 +220,7 @@ test("a failure while pressing is a failure, and says it was the pressing run", 
       : { out: PASSED, status: 0 },
   );
   assert.equal(r.ok, false);
-  assert.match(r.say, /^ev=app_tests_failed where="the iPad simulator, pressing Share and Save" /);
+  assert.match(r.say, /^ev=app_tests_failed where="the iPad simulator, pressing Share and Save and moving the page's corners" /);
   assert.match(r.say, /testMadeUpPressOne/);
 });
 
@@ -216,9 +234,16 @@ test("the pressing run names tests that exist, and refuses to run with no copy o
   assert.match(body, /\.hifth-web-flavour[^\n]*= public/, "it refuses a copy that is not the public build");
   const names = [...native.matchAll(/SmokeTests\/(test[A-Za-z]+)/g)].map((m) => m[1]);
   const listed = native.match(/^PRESS_TESTS\s*:?=\s*(.+)$/m)?.[1].split(/\s+/) ?? [];
-  assert.equal(listed.length, 2, "two click-through tests are listed");
+  // Two single click-through tests, then whole groups of their own file (GestureTests).
+  const singles = listed.filter((each) => each.includes("/"));
+  assert.equal(singles.length, 2, "two click-through tests are listed");
+  for (const group of listed.filter((each) => !each.includes("/"))) {
+    const file = readFileSync(new URL(`../native/HifthUITests/${group}.swift`, import.meta.url), "utf8");
+    assert.match(file, new RegExp(`final class ${group}: XCTestCase`), `${group} is a group of the app's click-through tests`);
+    assert.ok((file.match(/func test[A-Za-z]+\(/g) ?? []).length > 0, `${group} holds at least one test`);
+  }
   const swift = readFileSync(new URL("../native/HifthUITests/SmokeTests.swift", import.meta.url), "utf8");
-  for (const each of listed) {
+  for (const each of singles) {
     assert.ok(names.includes(each.replace("SmokeTests/", "")), `${each} is written as SmokeTests/testName`);
     assert.ok(swift.includes(`func ${each.replace("SmokeTests/", "")}(`), `${each} exists in the app's click-through tests`);
   }
