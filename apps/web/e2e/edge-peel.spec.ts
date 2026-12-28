@@ -523,28 +523,36 @@ test.describe("Hifth · lifting a page by its corner", () => {
   // Owner, 2026-12-28: "when turning the page ... how can i get next or previous
   // page svg to render on the page being turned?" Under the real-page style the
   // turning leaf carries the picture of the page on its back, the same picture
-  // that shows once the leaf lands, so the page you turn to is there mid-turn.
-  test("under the real-page turn style the lifted leaf carries the page on its back", async ({ page }) => {
-    await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [TURN_STYLE_KEY, "page"] as const);
-    await openAt8(page);
-    const rail = await railBox(page, "left");
-    const y = rail.y + rail.height * 0.15;
-    await page.mouse.move(rail.x + 6, y);
-    await page.mouse.down();
-    for (let i = 1; i <= 5; i += 1) await page.mouse.move(rail.x + 6 + i * 40, y + i * 4);
+  // that shows once the leaf lands, so the page you turn to is there mid-turn:
+  // the next page from the left edge, the earlier one from the right.
+  for (const [side, carries, lands] of [
+    ["left", 9, 9],
+    // Back from (7, 8) lands on (5, 6); the header names the opening's first page.
+    ["right", 6, 5],
+  ] as const) {
+    test(`under the real-page turn style the ${side} edge's leaf carries page ${carries}`, async ({ page }) => {
+      await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [TURN_STYLE_KEY, "page"] as const);
+      await openAt8(page);
+      const rail = await railBox(page, side);
+      const x = side === "left" ? rail.x + 6 : rail.x + rail.width - 6;
+      const dir = side === "left" ? 1 : -1;
+      const y = rail.y + rail.height * 0.15;
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      for (let i = 1; i <= 5; i += 1) await page.mouse.move(x + dir * i * 40, y + i * 4);
 
-    await expect(peel(page)).toHaveAttribute("data-style", "page");
-    const flap = peel(page).getByTestId("edge-peel-flap");
-    await expect(flap).toHaveCount(1);
-    const carried = flap.getByTestId("edge-peel-flap-page");
-    await expect(carried).toBeVisible();
-    const back = await peel(page).getByTestId("edge-peel-back").getAttribute("src");
-    expect(back).toBeTruthy();
-    await expect(carried).toHaveAttribute("src", back!);
-    await expect(peel(page).locator("[data-skeleton] i")).toHaveCount(0);
-    await page.mouse.up();
-    await expect(page.locator(NUM)).toHaveText(pageNumber(9));
-  });
+      await expect(peel(page)).toHaveAttribute("data-style", "page");
+      const flap = peel(page).getByTestId("edge-peel-flap");
+      await expect(flap).toHaveCount(1);
+      const carried = flap.getByTestId("edge-peel-flap-page");
+      await expect(carried).toBeVisible();
+      await expect(carried).toHaveAttribute("src", new RegExp(`/${carries}\\.svg$`));
+      await expect(peel(page).locator("[data-skeleton] i")).toHaveCount(0);
+      for (let i = 6; i <= 9; i += 1) await page.mouse.move(x + dir * i * 40, y + i * 4);
+      await page.mouse.up();
+      await expect(page.locator(NUM)).toHaveText(pageNumber(lands));
+    });
+  }
 
   test("a reader who asked for less motion gets the turn and no peel", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });

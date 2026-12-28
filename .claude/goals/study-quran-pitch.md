@@ -45,7 +45,7 @@ would actually see.
 ## Done
 
 - **2026-12-28:** a page turned by its edge can now carry the page you are turning to, its
-  heading and first lines showing as the leaf comes over (`turning-leaf-shows-the-next-page`,
+  words showing as the leaf comes over (not yet its heading line) (`turning-leaf-shows-the-next-page`,
   the owner's ask that day). It is a fourth turn style, "Real page", in the info panel; the flat
   seam stays the default until the owner picks.
 - **2026-12-28:** lifting a page's top corner to turn it no longer drops a bookmark
