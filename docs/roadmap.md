@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-28. Running the command again writes over it.*
 
-266 open tasks: 26 now, 154 next, 86 later. 110 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
+269 open tasks: 27 now, 156 next, 86 later. 112 name a use case, 13 name only a part of the product, 144 are tied to nothing yet.
 
-156 of 266 open tasks name nobody they are for.
+157 of 269 open tasks name nobody they are for.
 
 ## Now
 
@@ -51,6 +51,12 @@ Move to the next page the way a mushaf moves — right to left — and be told h
 
 - **page-count-line-when-missing**: Page comment t_5e3d25, 2026-12-28: should the 604 of 604 line be in a developer menu?
 - **turning-leaf-shows-the-next-page**: Owner's ask in chat, 2026-12-28, with a picture of a page half turned by its edge and the leaf blank; page comment t_8a4038 the same day said the heading is…
+
+### mark-a-page-to-come-back-to
+
+Let me mark this page the way I would mark a mus'haf, with a ribbon I can pull out and push back, and find it there tomorrow.
+
+- **corner-carried-across-upright-turns-nothing**: Found 2026-12-28 by the iPad app's new corner test (native/HifthUITests/GestureTests.swift) on its first run.
 
 ### keep-what-i-saw-on-the-ipad-walk
 
@@ -147,6 +153,7 @@ After three hops, take me back — I came here from somewhere and I want to fini
 
 Let me mark this page the way I would mark a mus'haf, with a ribbon I can pull out and push back, and find it there tomorrow.
 
+- **ipad-upright-pull-test-fails-one-run-in-four**: GestureTests testPullingTheCornerDownUprightDropsABookmark failed once (corner stayed unfolded) in four full runs of GestureTests on 2026-12-28, passed alone…
 - **bookmark-pull-by-hand**: Owner's page comment of 2026-11-07: asked how to pull a bookmark down or push it up, in full screen or not.
 - **design-page-marks**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 
@@ -347,7 +354,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 
 - **layout-where-losing-options-go**: Most of the 47 groups of settings are options that lost a choice and were kept as a switch, by the owner's rule.
 
-### Tied to nothing yet (76)
+### Tied to nothing yet (77)
 
 - **does-a-real-fore-edge-stack-vary**: Curiosity, not a blocker — SS4.6 fixes it constant here regardless.
 - **check-perf-verdict-on-device**
@@ -406,6 +413,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **sign-in-apple-logo-artwork**: Holds up the store apps showing the sign-in button (the launch file's on list), not the server switch.
 - **sharing-who-has-my-data**: The reader decides who sees their data (owner, 2026-11-12), so every way out needs one place listing who has what since when, with a way to stop each, and a…
 - **sharing-teacher-view**: Build the teacher's view two rough ways, mistakes on the real page and as a list, open both on an iPad, and keep the loser as a setting.
+- **highlight-letters-black-firefox-second-try**: highlight.spec.ts, every mark blends with the page so the letters under it stay black, desktop-firefox: failed then passed on retry in the push of…
 - **word-stack-test-tap-read-as-hold**: Found as a flaky Firefox check (2026-12-02, 2 to 7 in 50 with no second tries): the test's second tap on the lit verse sometimes opened the press-and-hold menu…
 - **cloudflare-settings-only-in-one-folder**: Found 2026-11-13: the Cloudflare settings file and its key were made in the walk worktree, so the main folder only has the encrypted copy.
 - **comment-bar-covers-bottom-row-on-phone-width**: On the dev server at phone width the comment tool's bar lies over the bottom of the app, so a bottom row of icons cannot be pressed until the bar is hidden.

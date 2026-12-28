@@ -6407,6 +6407,31 @@
       "feature": "bookmarks"
     },
     {
+      "id": "ipad-upright-pull-test-fails-one-run-in-four",
+      "source": {
+        "file": "docs/decisions/bookmark-fold.md",
+        "item": "⑤"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "launch": true,
+      "note": "GestureTests testPullingTheCornerDownUprightDropsABookmark failed once (corner stayed unfolded) in four full runs of GestureTests on 2026-12-28, passed alone twice; it runs after the sideways pull. launch() had asserted upright. Cause not checked: read the failing xcresult's attachment and whether the card opened.",
+      "useCase": "mark-a-page-to-come-back-to",
+      "feature": "bookmarks"
+    },
+    {
+      "id": "highlight-letters-black-firefox-second-try",
+      "source": {
+        "file": "docs/design/highlight-texture-options.md",
+        "item": "⑥"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "note": "highlight.spec.ts, every mark blends with the page so the letters under it stay black, desktop-firefox: failed then passed on retry in the push of app-gesture-tests, 2026-12-28 (1 of the last 20 runs). Cause not checked."
+    },
+    {
       "id": "page-count-line-when-missing",
       "source": {
         "file": "docs/decisions/page-bar.md",
@@ -6431,6 +6456,21 @@
       "pitch": true,
       "note": "Owner's ask in chat, 2026-12-28, with a picture of a page half turned by its edge and the leaf blank; page comment t_8a4038 the same day said the heading is missing mid-turn. Built as a fourth turn style, page (Real page), in turn-style.ts and the info panel: the edge-lifted leaf (EdgeGrabRails PeelOverlay) carries the pages.back picture inside its flap, laid at the side it lands on, so the flap's matrix folds it over with the paper. Keyed and swiped turns (PageStage's fold) draw the curl under this style. The flat seam stays the default. Tests: edge-peel spec, real-page tests for both edges; turn-style spec, the keyed curl and the fourth settings choice; watched failing first. The heading (sura name, juz) and page number sit above and below the page drawing, outside the picture, so the first look found them missing (t_8a4038); now PeelPages carries backHead (App computes it as printRunningHeads does) and measurePaper measures each side's bands (place, font, colour, padding), and PeelBand prints them on the flap. The test compares them with the landed page's. Still to do if the owner wants it: the same picture on keyed and swiped turns.",
       "useCase": "turn-the-page"
+    },
+    {
+      "id": "corner-carried-across-upright-turns-nothing",
+      "source": {
+        "file": "docs/decisions/bookmark-fold.md",
+        "item": "④"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "pitch": true,
+      "launch": true,
+      "note": "Found 2026-12-28 by the iPad app's new corner test (native/HifthUITests/GestureTests.swift) on its first run. Upright, one page shows with no edge grab strips, so the bookmark corner's hand-over of an across drag (EDGE_TAKE, bookmark-hand.ts) reaches no one: a corner carried across turns nothing and drops nothing, while a swipe from the middle of the page turns it. Seen in the iPad simulator and with make drive DEVICE=ipad (no edge-grab strips at 1024x1366). Fix: when no strip takes the hand-over, start the page's own swipe from it (PageStage's drag). The iPad test testCarryingTheCornerAcrossUprightTurnsThePage is wrapped in XCTExpectFailure naming this row; take the wrapper off with the fix. Cause of the swipe not starting: not checked beyond the strips being absent.",
+      "useCase": "mark-a-page-to-come-back-to",
+      "feature": "bookmarks"
     },
     {
       "id": "bookmark-pull-by-hand",
