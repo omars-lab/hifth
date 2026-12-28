@@ -100,8 +100,10 @@ test("a code shows whose it is before anyone is joined, and only the code is sen
   await press("Look up the code");
   await screen.findByText("This code belongs to Another Teacher.");
   expect(site.sent).toEqual([{ name: "look-up-code", body: { code: "abcd2345" } }]);
+  // What joining sends is said before the press.
+  expect(screen.getByText(/Another Teacher sees your name and that you asked/)).toBeTruthy();
   await press("Ask to join");
-  await screen.findByText(/Your teacher will see that you asked to join/);
+  await screen.findByText(/You asked to join/);
   expect(site.sent[1]).toEqual({ name: "join", body: { code: "abcd2345" } });
 });
 

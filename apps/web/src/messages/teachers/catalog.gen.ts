@@ -16,6 +16,7 @@ export interface Catalog {
   readonly tchHasNone: string;
   readonly tchHasNotes: (d: { readonly n: number; readonly nText: string | number }) => string;
   readonly tchJoin: string;
+  readonly tchJoinGoes: (d: { readonly name: string | number }) => string;
   readonly tchJoined: string;
   readonly tchLeave: string;
   readonly tchLeaveAsk: (d: { readonly name: string | number }) => string;

@@ -212,6 +212,7 @@ function AddTeacher({ busy, press, w }: { busy: boolean; press: Press; w: Catalo
           <p className={account.ask}>{w.tchWhose({ name: found.name })}</p>
           <p className={account.body}><bdi>{found.stated}</bdi></p>
           <p className={account.body}>{w.tchRegistered}</p>
+          <p className={account.body}>{w.tchJoinGoes({ name: found.name })}</p>
         </>
       ) : (
         <label className={account.code}>
