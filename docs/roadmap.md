@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-27. Running the command again writes over it.*
 
-263 open tasks: 23 now, 154 next, 86 later. 109 name a use case, 13 name only a part of the product, 141 are tied to nothing yet.
+262 open tasks: 22 now, 154 next, 86 later. 108 name a use case, 13 name only a part of the product, 141 are tied to nothing yet.
 
-154 of 263 open tasks name nobody they are for.
+154 of 262 open tasks name nobody they are for.
 
 ## Now
 
@@ -87,7 +87,6 @@ Type one short address, see what Hifth is for, and open it in my browser.
 Send this exact view to someone else, and have them see what I see.
 
 - **written-notes-have-no-hub-page**: The owner asked on 2026-12-22 why the drafts opened in a code editor and were not on the design site.
-- **design-page-diagrams-small-on-a-phone**: Measured 2026-12-23 at 390 px wide on the 39 design pages built from notes: 12 of their 56 diagrams draw their words under the page builder's own floor of 9.6…
 
 ### Tied to nothing yet (2)
 

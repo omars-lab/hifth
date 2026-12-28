@@ -9829,15 +9829,15 @@
         "file": "docs/design/feature-design-pages.md",
         "item": "⑫"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "defect",
       "owner": "agent",
       "useCase": "send-someone-what-i-am-looking-at",
       "feature": "share-links",
       "note": "Measured 2026-12-23 at 390 px wide on the 39 design pages built from notes: 12 of their 56 diagrams draw their words under the page builder's own floor of 9.6 px, down to 5.9 px. The builder lets a diagram shrink to six tenths of its size and then slide in its box (a floor chosen on 2026-12-22), and it also caps a diagram at 560 px wide; for one drawn wider than about 930 px the cap wins over the floor (scripts/build-design-note.mjs, keepOwnSize). 25 more sit at the 9.6 px floor, as chosen. Names no goal: the owner reads these pages on a phone, and no goal's number moves with it.",
-      "next": "In keepOwnSize, let the floor win over the cap, with a test that no built page draws a diagram's words under 9.6 px at 390 px; rebuild every page and look at the twelve on a laptop screen. Turning the widest left-to-right diagrams top-down in their notes is the lasting fix.",
+      "next": "Fixed 2026-12-27: the floor now wins over the cap, so on a phone a diagram keeps at least six tenths of its drawn size and slides in its box; the widest, 1,065 px drawn, now shows its words at 9.6 px. Every note-built page was rebuilt. Turning the widest left-to-right diagrams top-down in their notes is still the lasting fix, for when a note is next edited.",
       "blockedBy": null,
-      "closedBy": null
+      "closedBy": "scripts/build-design-note.test.mjs"
     },
     {
       "id": "email-outbox-icloud",

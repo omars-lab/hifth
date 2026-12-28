@@ -205,7 +205,9 @@ test("no diagram is drawn larger than its own size", async () => {
 
 // A wide diagram once shrank to a third of its size on a phone, its words too small to read
 // (2026-12-22, the five steps on the permission emails page). A diagram keeps at least six
-// tenths of its size, up to the widest a diagram is ever drawn, and slides inside its own box.
+// tenths of its size and slides inside its own box. Until 2026-12-27 the 560 px cap won over
+// that floor, so a diagram drawn wider than about 930 px still drew its words under 9.6 px
+// (12 of 56 diagrams, down to 5.9 px): the floor now wins.
 test("no diagram shrinks on a phone until its words cannot be read", async () => {
   const browser = await chromium.launch();
   try {
@@ -222,13 +224,13 @@ test("no diagram shrinks on a phone until its words cannot be read", async () =>
         })),
       );
       for (const d of drawn) {
-        const least = Math.min(0.6 * d.own, 560);
-        if (least > 330) wide += 1;
+        const least = 0.6 * d.own;
+        if (least > 560) wide += 1;
         assert.ok(d.drawn >= least - 2, `${file}: ${d.id} is ${d.drawn} px wide, drawn at ${d.own}`);
         assert.ok(d.slides, `${file}: ${d.id} sits in a box that cannot slide`);
       }
     }
-    assert.ok(wide > 0, "no diagram wider than a phone's column was checked");
+    assert.ok(wide > 0, "no diagram drawn wider than the cap allows was checked");
   } finally {
     await browser.close();
   }
