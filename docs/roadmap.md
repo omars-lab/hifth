@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-28. Running the command again writes over it.*
 
-264 open tasks: 24 now, 154 next, 86 later. 108 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
+265 open tasks: 25 now, 154 next, 86 later. 109 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
 
-156 of 264 open tasks name nobody they are for.
+156 of 265 open tasks name nobody they are for.
 
 ## Now
 
@@ -44,6 +44,12 @@ When I touch a verse, put everything I can do with it in one drawer under the pa
 - **word-drawer-stacks-on-verse**: Owner's page comment of 2026-11-07 asked whether a tap on a word opens a word drawer stacked on the verse drawer.
 - **drawer-holds-its-tools**: Owner's page comment of 2026-11-07 asked for Share, Same roots and the commentary to open as sections inside the verse drawer instead of their own sheets.
 - **root-and-pitch-files-missed-once-never-asked-again**: Read 2026-12-23 while fixing the same fault for look-alikes and tajweed colours (row lookalike-file-missed-once-never-asked-again): three more loaders count a…
+
+### mark-a-page-to-come-back-to
+
+Let me mark this page the way I would mark a mus'haf, with a ribbon I can pull out and push back, and find it there tomorrow.
+
+- **corner-carried-across-upright-turns-nothing**: Found 2026-12-28 by the iPad app's new corner test (native/HifthUITests/GestureTests.swift) on its first run.
 
 ### keep-what-i-saw-on-the-ipad-walk
 

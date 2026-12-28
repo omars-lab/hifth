@@ -6407,6 +6407,21 @@
       "feature": "bookmarks"
     },
     {
+      "id": "corner-carried-across-upright-turns-nothing",
+      "source": {
+        "file": "docs/decisions/bookmark-fold.md",
+        "item": "④"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "pitch": true,
+      "launch": true,
+      "note": "Found 2026-12-28 by the iPad app's new corner test (native/HifthUITests/GestureTests.swift) on its first run. Upright, one page shows with no edge grab strips, so the bookmark corner's hand-over of an across drag (EDGE_TAKE, bookmark-hand.ts) reaches no one: a corner carried across turns nothing and drops nothing, while a swipe from the middle of the page turns it. Seen in the iPad simulator and with make drive DEVICE=ipad (no edge-grab strips at 1024x1366). Fix: when no strip takes the hand-over, start the page's own swipe from it (PageStage's drag). The iPad test testCarryingTheCornerAcrossUprightTurnsThePage is wrapped in XCTExpectFailure naming this row; take the wrapper off with the fix. Cause of the swipe not starting: not checked beyond the strips being absent.",
+      "useCase": "mark-a-page-to-come-back-to",
+      "feature": "bookmarks"
+    },
+    {
       "id": "bookmark-pull-by-hand",
       "source": {
         "file": "docs/decisions/bookmark-fold.md",

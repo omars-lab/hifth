@@ -1,10 +1,18 @@
 # Hifth · حفظ
 
+[![Open the app](https://img.shields.io/badge/app-live-1f6f63)](https://blog.bytesofpurpose.com/hifth/)
+[![Deploy](https://github.com/omars-lab/hifth/actions/workflows/deploy.yml/badge.svg)](https://github.com/omars-lab/hifth/actions/workflows/deploy.yml)
+[![Offline-first PWA](https://img.shields.io/badge/PWA-offline--first-1f6f63?logo=pwa&logoColor=white)](docs/PLAN.md)
+[![TypeScript](https://img.shields.io/badge/TypeScript-React_18-1f6f63?logo=typescript&logoColor=white)](apps/web)
+[![License: GPL v3](https://img.shields.io/badge/license-GPL_v3-1f6f63)](LICENSE)
+
 A pure navigation instrument for huffaz: select an ayah on a real mushaf SVG page,
 see typed hop links (similar verses, shared roots, and later hadith/tafsir), and jump.
 The knowledge graph is the routing table; the page is the interface.
 
 Web app first, mobile-first, fully static — no backend.
+
+[![A verse marked on a mushaf page, with a card listing the similar verses in the same surah](apps/landing/shots/feature-lookalikes.jpg)](https://blog.bytesofpurpose.com/hifth/)
 
 > **Right now this is a personal proof-of-concept, not a release.** The near-term goal is a
 > qualitative demo to present to the team behind *The Study Quran*, to earn their buy-in to

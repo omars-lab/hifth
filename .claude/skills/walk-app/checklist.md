@@ -68,6 +68,11 @@ one of them. *Pitch* means the private build (`make pitch`); everything else is 
   down: a ribbon comes out and its name box opens. · desktop · Found 2026-12-28 (owner's page
   comment): the corner took a turn as a pull. · test: edge-peel spec, "a corner carried across
   from the bookmark corner"
+- [ ] On an iPad held upright (one page showing), lift the top outer corner with a finger and carry
+  it across: the page should turn. Today it turns nothing (backlog row
+  `corner-carried-across-upright-turns-nothing`); a swipe from the middle turns it. · iPad
+  upright · Found 2026-12-28 by the iPad app's corner test · test: GestureTests,
+  testCarryingTheCornerAcrossUprightTurnsThePage (marked as an expected failure until fixed)
 - [ ] On a first visit at a desk or on a big iPad, grab the outer edge within a second of the page
   showing: the edge is there and turns the page. Since 2026-11-14 it comes in a file of its own,
   a moment after the page. · desktop, ipad · test: wide-screen-later spec
