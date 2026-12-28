@@ -1,19 +1,8 @@
 import type { JSX } from "react";
 import { useT } from "../i18n";
 import type { MarkTools } from "../mark-tools";
-import {
-  KEPT_TOOLS,
-  TOOL_SETS,
-  USUAL_TOOLS,
-  choiceName,
-  inOrder,
-  moveTool,
-  sameChoice,
-  setAsChoice,
-  toggleTool,
-  type ToolChoice,
-  type ToolSet,
-} from "../tool-choice";
+import { KEPT_TOOLS, USUAL_TOOLS, choiceName, inOrder, type ToolChoice } from "../tool-choice";
+import { TOOL_SETS, moveTool, sameChoice, setAsChoice, toggleTool, type ToolSet } from "../tool-choice-edit";
 import { TOOLS, ToolIcon, toolName, type ToolEntry } from "./PageToolbar";
 import styles from "./ToolChooser.module.css";
 

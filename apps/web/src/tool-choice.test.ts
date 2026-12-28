@@ -1,18 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { toolsFor } from "./mark-tools";
-import {
-  TOOL_CHOICE_KEY,
-  TOOL_SETS,
-  USUAL_TOOLS,
-  chosenTools,
-  inOrder,
-  moveTool,
-  rememberToolChoice,
-  sameChoice,
-  savedToolChoice,
-  setAsChoice,
-  toggleTool,
-} from "./tool-choice";
+import { TOOL_CHOICE_KEY, USUAL_TOOLS, chosenTools, inOrder, rememberToolChoice, savedToolChoice } from "./tool-choice";
+import { TOOL_SETS, moveTool, sameChoice, setAsChoice, toggleTool } from "./tool-choice-edit";
 
 const ALL = ["read", "select", "highlight", "bookmark", "note", "sign", "word", "mistake", "crop", "jump"].map((tool) => ({ tool }));
 const list = (xs: readonly { tool: string }[]) => xs.map((x) => x.tool);

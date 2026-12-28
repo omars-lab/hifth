@@ -13,10 +13,13 @@
  * item here too, kept under Note's name. Hiding Note alone would otherwise take
  * all three away, since the shared button stands in Note's place.
  *
+ * Changing the choice is in tool-choice-edit.ts, which loads with the settings:
+ * the bar needs only what is here.
+ *
  * Its own module, free of React and CSS, so the e2e tier imports the key rather
  * than retyping it, as with `mark-tools.ts`.
  */
-import { MARK_AIMS, isMarkAim, type MarkTools } from "./mark-tools";
+import { isMarkAim, type MarkTools } from "./mark-tools";
 
 export interface ToolChoice {
   /** Tools by name, in the reader's order. One not named keeps its usual place. */
@@ -33,14 +36,6 @@ export const TOOL_CHOICE_KEY = "hifth.tools.choice.v1";
 
 /** The tools that can't be put away. */
 export const KEPT_TOOLS: readonly string[] = ["read", "select"];
-
-/** Ready-made sets, each naming the tools it shows. */
-export const TOOL_SETS = {
-  revise: ["read", "select", "mistake", "jump", "bookmark"],
-  study: ["read", "select", "highlight", "note", "sign", "word", "bookmark"],
-  teach: ["read", "select", "mistake", "note", "sign", "word", "highlight", "crop"],
-} as const;
-export type ToolSet = keyof typeof TOOL_SETS;
 
 const names = (x: unknown): string[] =>
   Array.isArray(x) ? [...new Set(x.filter((n): n is string => typeof n === "string"))] : [];
@@ -87,37 +82,4 @@ export function inOrder<T extends { tool: string }>(tools: readonly T[], choice:
 /** The tools the bar shows: the reader's, and whichever tool is on. */
 export function chosenTools<T extends { tool: string }>(tools: readonly T[], choice: ToolChoice, shape: MarkTools, on: string): T[] {
   return inOrder(tools, choice, shape).filter((x) => x.tool === on || !choice.hidden.includes(choiceName(x.tool, shape)));
-}
-
-/**
- * Put a tool away, or bring it back. The one button for three takes all three
- * with it, so switching to three buttons later does not bring two of them back.
- */
-export function toggleTool(choice: ToolChoice, name: string, shape: MarkTools): ToolChoice {
-  if (KEPT_TOOLS.includes(name)) return choice;
-  const names: readonly string[] = shape === "one" && name === "note" ? MARK_AIMS : [name];
-  const others = choice.hidden.filter((n) => !names.includes(n));
-  return { ...choice, hidden: choice.hidden.includes(name) ? others : [...others, ...names] };
-}
-
-/** Move a tool one place earlier (-1) or later (1); `shown` is the list as it stands. */
-export function moveTool(choice: ToolChoice, shown: readonly string[], name: string, by: -1 | 1): ToolChoice {
-  const from = shown.indexOf(name);
-  const to = from + by;
-  if (from < 0 || to < 0 || to >= shown.length) return choice;
-  const order = [...shown];
-  [order[from], order[to]] = [order[to]!, order[from]!];
-  return { ...choice, order };
-}
-
-/** A ready-made set as a choice, out of the tools this bar has. */
-export function setAsChoice(set: ToolSet, all: readonly string[]): ToolChoice {
-  const show: readonly string[] = TOOL_SETS[set];
-  // The eraser is in no set's list because it belongs to all of them, last.
-  return { order: [...show, "erase"], hidden: all.filter((n) => n !== "erase" && !show.includes(n)) };
-}
-
-/** Whether two choices put the same tools away, in the same order. */
-export function sameChoice(a: ToolChoice, b: ToolChoice): boolean {
-  return a.order.join() === b.order.join() && [...a.hidden].sort().join() === [...b.hidden].sort().join();
 }
