@@ -3133,6 +3133,14 @@ export function App(): JSX.Element {
       onUnfold={() => unfold(p)}
       onOpen={tool === "erase" ? liftRibbon : setDrawerId}
       onLift={pushUp}
+      // Upright, one page and no edge strip: a corner carried across turns the
+      // page by the swipe's own rule, as the edge would on an open book.
+      onCarriedAcross={(dx, velocityX) => {
+        const stage = stageRef.current;
+        if (!stage || dx === 0) return;
+        stage.beginEdgeTurn(dx > 0 ? 1 : -1);
+        stage.releaseEdgeTurn(dx, velocityX, false);
+      }}
       freshId={freshId}
       seam={seamPage === p}
       aside={pointsAtWords}
