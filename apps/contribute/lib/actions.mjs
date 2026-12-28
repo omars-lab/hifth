@@ -29,6 +29,7 @@ async function standingOf(db, who) {
   const row = await db.prepare("SELECT standing, agreed_at, vouching_paused FROM contributors WHERE person_id = ?").bind(who.id).first();
   return { id: who.id, standing: row?.standing ?? "new", agreed: !!row?.agreed_at, vouchingPaused: !!row?.vouching_paused };
 }
+const NOT_YET = refuse(403, "This opens once you are trusted.");
 const RULES_FIRST = refuse(409, "Read and accept the rules first, on your profile page.");
 
 const works = async (db) => (await rows(db.prepare("SELECT record FROM works ORDER BY id"))).map((w) => JSON.parse(w.record));
@@ -273,6 +274,36 @@ export const actions = {
     },
   },
 
+  /** What readers can see now, to look through and report. Who gave each is not sent. */
+  "for-readers": {
+    may: "report",
+    async run({ who, db }) {
+      const list = await rows(db.prepare("SELECT id, record, giver_id FROM verse_references WHERE state = 'checked' ORDER BY id"));
+      return { body: { references: list.map((r) => ({ id: r.id, ...JSON.parse(r.record), mine: r.giver_id === who.id })), works: await works(db) } };
+    },
+  },
+
+  /** Colleagues, by what they say of their own training. Only someone trusted looks and comments. */
+  colleagues: {
+    may: "comment",
+    async run({ who, db }) {
+      if ((await standingOf(db, who)).standing === "new") return NOT_YET;
+      return { body: { people: await rows(db.prepare("SELECT p.id, p.name, c.subject, c.stated FROM people p JOIN contributors c ON c.person_id = p.id WHERE p.status = 'active' AND c.agreed_at IS NOT NULL AND p.id <> ? ORDER BY p.name, p.id").bind(who.id)) } };
+    },
+  },
+  comment: {
+    may: "comment", change: true,
+    async run({ who, db, body, now }) {
+      if ((await standingOf(db, who)).standing === "new") return NOT_YET;
+      const says = line(body.says);
+      if (!says) return refuse(400, "Write what you know, and how you know it.");
+      const person = await db.prepare("SELECT person_id FROM contributors WHERE person_id = ?").bind(String(body.person)).first("person_id");
+      if (!person || person === who.id) return refuse(404, "Choose a colleague from the list.");
+      const id = newId("m");
+      return { changes: [db.prepare("INSERT INTO comments (id, person_id, by_id, says, at) VALUES (?, ?, ?, ?, ?)").bind(id, person, who.id, says, now)], log: { about: `person:${person}`, detail: { comment: id } } };
+    },
+  },
+
   vouch: {
     may: "vouch", change: true,
     async run({ who, db, body, now }) {
@@ -318,7 +349,7 @@ export const actions = {
             FROM people p LEFT JOIN contributors c ON c.person_id = p.id ORDER BY p.name, p.id`)),
           applications: await rows(db.prepare("SELECT id, name, email, subject, opened_at FROM applications WHERE answer IS NULL ORDER BY opened_at")),
           vouches: await rows(db.prepare(`SELECT v.application_id AS application, a.person_id AS person, v.by_id AS "by", v.basis, v.says FROM vouches v JOIN applications a ON a.id = v.application_id ORDER BY v.at`)),
-          reviews: await rows(db.prepare("SELECT id, person_id AS person, because, opened_at, held_at, answer FROM reviews WHERE closed_at IS NULL ORDER BY opened_at")),
+          comments: await rows(db.prepare('SELECT person_id AS person, by_id AS "by", says FROM comments ORDER BY at')),
         },
       };
     },
@@ -387,6 +418,29 @@ export const actions = {
       return { changes: [db.prepare("UPDATE reviews SET answer = ?, answered_at = ? WHERE id = ?").bind(answer, now, review.id)], log: { about: `review:${review.id}` } };
     },
   },
+
+  /** The open reviews, for the people who decide. Only an admin is told who reported. */
+  reviews: {
+    may: "agree",
+    async run({ who, db, may }) {
+      const open = await rows(db.prepare("SELECT v.id, v.person_id AS person, p.name, v.because, v.opened_at, v.held_at, v.held_because, v.answer FROM reviews v JOIN people p ON p.id = v.person_id WHERE v.closed_at IS NULL ORDER BY v.opened_at"));
+      const list = [];
+      for (const v of open) {
+        const reports = await rows(db.prepare("SELECT p.reference_id AS reference, r.verse, p.reason, p.basis, p.invention, p.found, w.name AS reporter FROM reports p JOIN verse_references r ON r.id = p.reference_id JOIN people w ON w.id = p.by_id WHERE r.giver_id = ? ORDER BY p.at").bind(v.person));
+        list.push({
+          ...v,
+          reports: reports.map(({ reporter, ...r }) => (may("run-people") ? { ...r, reporter } : r)),
+          yeses: await db.prepare("SELECT COUNT(*) AS n FROM yeses_to_end WHERE review_id = ?").bind(v.id).first("n"),
+          answerBy: v.opened_at + SETTINGS.timeToAnswer,
+          stepAside: !(await mayDecideOn(db, who, v.person)),
+        });
+      }
+      return { body: { reviews: list } };
+    },
+  },
+
+  /** The file `make contribute-pull` reads. */
+  "for-the-app": { may: "run-works", run: async ({ db }) => ({ body: await readyForTheRepo(db) }) },
 
   /** New work waits. A person starts this, with a reason; no count of reports can. */
   hold: {
@@ -466,23 +520,36 @@ function letIn(db, who, now, app, reason) {
 }
 
 /**
- * Everything ready to go into the app, in the repo's own format: checked references, their works
- * and the people they credit. `make contribute-pull` writes these as an ordinary change to review.
+ * Everything that has passed a check, in the repo's own format, for `make contribute-pull`. The
+ * repo is public, so this says no more than readers may know:
+ *   - one that is being checked again keeps its record and loses its checks, so the app drops it;
+ *   - one that was withdrawn says so, and not whose words decided it;
+ *   - a name goes only where its owner said yes and some of their work stands as checked, and
+ *     everyone is "active": who is under review, ended or gone is never written there.
  */
 export async function readyForTheRepo(db) {
-  const ready = await rows(db.prepare("SELECT * FROM verse_references WHERE state = 'checked' ORDER BY id"));
+  const passed = await rows(db.prepare("SELECT * FROM verse_references r WHERE EXISTS (SELECT 1 FROM checks c WHERE c.reference_id = r.id AND c.verdict = 'confirmed') ORDER BY id"));
   const references = [];
-  for (const row of ready) references.push(await fullRecord(db, row));
-  const credited = new Set(references.flatMap((r) => [r.added.chain[0].by, ...r.checks.map((c) => c.by)]));
-  const people = await rows(db.prepare("SELECT p.id, p.name, p.status, p.created_at, c.show_name, c.link FROM people p LEFT JOIN contributors c ON c.person_id = p.id ORDER BY p.id"));
+  const standing = new Set();
+  for (const row of passed) {
+    const full = await fullRecord(db, row);
+    const last = full.checks.at(-1);
+    const checks = row.state === "checked" ? full.checks.filter((c) => c.verdict === "confirmed" && c.on >= last.on).slice(-1) : [];
+    for (const id of checks.length ? [row.giver_id, ...checks.map((c) => c.by)] : []) standing.add(id);
+    references.push({ ...full, checks, ...(row.state === "withdrawn" ? { withdrawn: { on: last.on, by: last.by, why: "wrong-place" } } : {}) });
+  }
+  const named = new Set(references.flatMap((r) => [r.added.chain[0].by, ...r.checks.map((c) => c.by), ...(r.withdrawn ? [r.withdrawn.by] : [])]));
+  const people = await rows(db.prepare("SELECT p.id, p.name, p.created_at, c.show_name, c.link FROM people p LEFT JOIN contributors c ON c.person_id = p.id ORDER BY p.id"));
   const used = new Set(references.map((r) => r.work));
   const all = await works(db);
   for (const w of all) if (used.has(w.id)) for (const other of [w.partOf?.work, w.basedOn?.work, w.mergedInto]) if (other) used.add(other);
   return {
     works: all.filter((w) => used.has(w.id)),
     references,
-    // A name leaves the site only where its owner said yes.
-    contributors: people.filter((p) => credited.has(p.id)).map((p) => ({ id: p.id, name: p.show_name ? p.name : null, ...(p.show_name && p.link ? { link: p.link } : {}), since: day(p.created_at), status: "active" })),
+    contributors: people.filter((p) => named.has(p.id)).map((p) => {
+      const shown = p.show_name && standing.has(p.id);
+      return { id: p.id, name: shown ? p.name : null, ...(shown && p.link ? { link: p.link } : {}), since: day(p.created_at), status: "active" };
+    }),
     imports: [],
   };
 }

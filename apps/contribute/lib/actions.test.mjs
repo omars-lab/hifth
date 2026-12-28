@@ -142,7 +142,7 @@ test("three separate reports open a review by themselves; the person sees the re
   for (const p of s.rows("people").filter((p) => reporters.includes(p.name))) assert.ok(!told.includes(p.id) && !told.includes(p.name));
   // It opened a look, not a verdict: sam can still work, and readers see nothing of the three.
   await s.give("sam", 4);
-  assert.deepEqual((await readyForTheRepo(s.db)).references, []);
+  assert.ok((await readyForTheRepo(s.db)).references.every((r) => r.checks.length === 0));
 });
 
 test("friends of one voucher are one source, so their reports open no review", async () => {
@@ -205,4 +205,49 @@ test("the log has a line for every change, and holds nobody's name, email or wor
   const log = JSON.stringify(s.rows("change_log"));
   assert.ok(s.rows("change_log").length >= 7);
   for (const word of ["example.org", "sam", "No such page", "Studied"]) assert.ok(!log.includes(word), word);
+});
+
+test("the public file never says who reported, who is under review or who was ended, nor a hidden name", async () => {
+  const { s, id, review } = await inReview();
+  s.later(15);
+  for (const who of ["admin-2", "adviser"]) await s.ok(who, "agree-to-end", { id: review, reason: "Shown to be made up." });
+  const set = await s.ok("admin", "for-the-app");
+  assert.deepEqual(set.references.map((r) => [r.id, r.checks]), [[id, []]]);
+  assert.ok(!/ended|stopped|made up|No such page|"sam"|"ali"/.test(JSON.stringify(set)));
+  assert.deepEqual(await checkReferences(set, { today: "2027-02-01" }), []);
+});
+
+test("a withdrawn reference stays in the file, says so, and gives nobody's words", async () => {
+  const s = await open();
+  await s.person("sam");
+  await s.person("ali");
+  const id = await s.give("sam", 1);
+  await s.yes("admin-2", id);
+  await s.ok("ali", "report", { id, reason: "Wrong volume.", basis: "opened-the-pages" });
+  await s.ok("admin-2", "check", { id, saw: "example-lamp.first", verdict: "disputed", reason: "It is volume two." });
+  const set = await readyForTheRepo(s.db);
+  assert.equal(set.references[0].withdrawn.why, "wrong-place");
+  assert.ok(!JSON.stringify(set).includes("volume"));
+  assert.deepEqual(await checkReferences(set, { today: "2027-02-01" }), []);
+});
+
+test("the adviser sees the reasons without the reporters; an admin sees both", async () => {
+  const { s } = await inReview();
+  const [forAdviser] = (await s.ok("adviser", "reviews")).reviews;
+  assert.equal(forAdviser.reports[0].reason, "No such page exists.");
+  assert.ok(!JSON.stringify(forAdviser).includes("ali"));
+  assert.equal((await s.ok("admin-2", "reviews")).reviews[0].reports[0].reporter, "ali");
+  assert.equal((await s.ok("admin", "reviews")).reviews[0].stepAside, true);
+});
+
+test("only someone trusted comments on a colleague's training, and it changes nothing by itself", async () => {
+  const s = await open();
+  const [sam, ali] = [await s.person("sam"), await s.person("ali")];
+  assert.equal((await s.as("ali", "comment", { person: sam, says: "I know the school." })).status, 403);
+  await s.trust(ali);
+  assert.equal((await s.as("ali", "comment", { person: ali, says: "I am good." })).status, 404);
+  await s.ok("ali", "comment", { person: sam, says: "I know the school." });
+  const people = await s.ok("admin", "people");
+  assert.equal(people.comments[0].says, "I know the school.");
+  assert.equal(people.people.find((p) => p.id === sam).confirmed, null);
 });

@@ -50,6 +50,32 @@ export function buildReferences({ from, ...rest }) {
   return writeReferences({ ...readReferenceSet(from), name: from, ...rest });
 }
 
+/**
+ * Bring a set from the contribute site into the folder. What the folder already holds stays; a
+ * record with the same id is replaced. Nothing is written unless the whole result keeps the rules,
+ * checks made since included, so a file that lost records or was edited by hand is refused.
+ */
+export async function pullReferences({ sent, into, wordsDir, today }) {
+  const kinds = ["works", "references", "contributors", "imports"];
+  for (const kind of kinds) if (!Array.isArray(sent?.[kind])) throw new Error(`The file has no list of ${kind}. Save it again from the site's "For the app" page.`);
+  const { set: before, misplaced } = readReferenceSet(into);
+  const byId = (a, b) => (a.id < b.id ? -1 : 1);
+  const after = Object.fromEntries(kinds.map((kind) => [kind, [...new Map([...before[kind], ...sent[kind]].map((r) => [r.id, r])).values()].sort(byId)]));
+  const faults = await checkReferences(after, { today, before, wordAt: wordReader(wordsDir) });
+  const lines = [...misplaced, ...faults.map((f) => `${f.where}: ${f.say} (rule ${f.rule})`)];
+  if (lines.length) throw new Error(`${lines.length} thing(s) to fix, so nothing was written:\n  ${lines.join("\n  ")}`);
+  const put = (name, value) => (mkdirSync(join(into, name, ".."), { recursive: true }), writeFileSync(join(into, name), `${JSON.stringify(value, null, 2)}\n`));
+  for (const work of after.works) put(`works/${work.id}.json`, work);
+  const surahOf = (r) => /\/(\d+):/.exec(r.verse)[1];
+  // A mended reference may have moved to another surah, so every file is written afresh.
+  for (const f of jsonIn(join(into, "by-surah"))) rmSync(join(into, "by-surah", f));
+  for (const surah of new Set(after.references.map(surahOf))) put(`by-surah/${surah}.json`, after.references.filter((r) => surahOf(r) === surah));
+  put("contributors.json", after.contributors);
+  put("imports.json", after.imports);
+  const old = new Map(before.references.map((r) => [r.id, JSON.stringify(r)]));
+  return { added: after.references.filter((r) => !old.has(r.id)).length, changed: after.references.filter((r) => old.has(r.id) && old.get(r.id) !== JSON.stringify(r)).length, total: after.references.length };
+}
+
 /** The same for a set already in hand: the sample the pitch build shows. */
 export async function writeReferences({ set, misplaced = [], name, out, wordsDir, today }) {
   if (set.references.length === 0 && set.works.length === 0) return { shards: 0, references: 0, waiting: 0 };

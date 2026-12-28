@@ -84,6 +84,10 @@ function placeText(r, works) {
 }
 const titleOf = (works, id) => works.find((w) => w.id === id)?.title ?? id;
 
+/** A button that opens a short form for one action on one record. */
+const act = (label, name, id, parts, extra = {}) => opens(label, () => form(parts, label, async (d) => { await ask(name, { ...id, ...(typeof extra === "function" ? extra(d) : { ...extra, ...d }) }); say("Done, and written in the log."); await show(); }));
+const why = (label = "Why?") => field("reason", label, { area: true, required: true });
+
 /* ---- Pages ---- */
 
 function referenceForm(works, { was, button, send }) {
@@ -194,6 +198,68 @@ const pages = {
     },
   },
 
+  report: {
+    name: "Report", may: "report",
+    async draw() {
+      const { references, works } = await ask("for-readers");
+      const list = h("ul", { class: "rows" });
+      const fill = (words) => list.replaceChildren(...references.filter((r) => `${verseShort(r)} ${titleOf(works, r.work)}`.toLowerCase().includes(words.toLowerCase())).slice(0, 50).map((r) => h("li", {},
+        h("p", { class: "line" }, h("strong", {}, `${verseShort(r)} · `, h("bdi", {}, titleOf(works, r.work))), r.mine && h("span", { class: "state" }, "yours")),
+        h("p", { dir: "auto" }, r.note ?? r.noteAr ?? ""),
+        h("ol", { class: "trail" }, h("li", {}, placeText(r, works))),
+        !r.mine && h("div", { class: "acts" }, act("Report a problem", "report", { id: r.id }, [
+          radios("basis", "How do you know?", [["opened-the-pages", "I opened the pages myself"], ["was-told", "Someone told me"], ["sees-a-pattern", "I see a pattern across several"]]),
+          field("reason", "What is wrong, and how can it be checked?", { area: true, required: true, hint: "Without a reason it can't be counted. The person who gave it sees your words, not your name.", dir: "auto" }),
+          h("label", { class: "choice" }, h("input", { type: "checkbox", name: "invention" }), "I can show that this was made up on purpose"),
+        ], (d) => ({ ...d, invention: !!d.invention }))))));
+      fill("");
+      const search = field("find", "Find by verse or work", { type: "search", dir: "auto" });
+      search.querySelector("input").addEventListener("input", (e) => fill(e.target.value));
+      return [
+        h("h1", {}, "Report a problem"),
+        h("p", { class: "quiet" }, "These are the references readers can see. One report with a reason is enough for someone to open the pages again. A small slip is fixed with thanks."),
+        references.length === 0 ? h("p", {}, "No reference has been checked yet.") : [search, list],
+      ];
+    },
+  },
+
+  decisions: {
+    name: "Decisions", may: "agree",
+    async draw() {
+      const { reviews } = await ask("reviews");
+      const BASIS = { "opened-the-pages": "opened the pages", "was-told": "was told", "sees-a-pattern": "sees a pattern" };
+      return [
+        h("h1", {}, "Decisions about people"),
+        h("p", { class: "quiet" }, "A review opens by itself when enough separate reports or errors arrive. It is a look, not a verdict. School of thought is never a reason."),
+        reviews.length === 0 ? h("p", {}, "Nothing needs a decision.") : h("ul", { class: "rows" }, reviews.map((v) => h("li", {},
+          h("p", { class: "line" }, h("strong", {}, h("bdi", {}, v.name)), h("span", { class: "state", "data-bad": true }, v.held_at ? "New work is waiting" : "Being looked at")),
+          h("p", {}, `Opened ${day(v.opened_at)}, because ${v.because}.`),
+          h("ol", { class: "trail" }, v.reports.map((r) => h("li", {}, `${r.verse.split("/")[2]}: ${r.reason} (${r.reporter ? `${r.reporter} ` : ""}${BASIS[r.basis]}${r.found === "right" ? "; the pages proved it right" : r.found === "wrong" ? "; the pages proved it wrong" : ""})`))),
+          h("p", {}, v.answer ? `Their answer: ${v.answer}` : `They have until ${day(v.answerBy)} to answer.`),
+          v.yeses > 0 && h("p", { class: "quiet" }, "One person has agreed to end the role. It takes two."),
+          v.stepAside ? h("p", { class: "quiet" }, "You are linked to this person or let them in, so others decide.") : h("div", { class: "acts" },
+            me.may.includes("run-people") && act("Clear it", "clear-review", { id: v.id }, []),
+            me.may.includes("run-people") && !v.held_at && act("Hold new work", "hold", { id: v.id }, [why()]),
+            act("Agree to end the role", "agree-to-end", { id: v.id }, [why("Why? It takes two people.")]))))),
+      ];
+    },
+  },
+
+  colleagues: {
+    name: "Colleagues", may: "comment",
+    async draw() {
+      const { people } = await ask("colleagues");
+      return [
+        h("h1", {}, "Colleagues"),
+        h("p", { class: "quiet" }, "What each person says they studied. If you know the teacher or the school, or a date looks wrong, say so. An admin confirms with the source and decides."),
+        people.length === 0 ? h("p", {}, "There is nobody else here yet.") : h("ul", { class: "rows" }, people.map((p) => h("li", {},
+          h("p", { class: "line" }, h("strong", {}, h("bdi", {}, p.name)), h("span", { class: "state" }, p.subject)),
+          h("p", { dir: "auto" }, p.stated),
+          h("div", { class: "acts" }, act("Say what I know", "comment", { person: p.id }, [field("says", "What do you know, and how?", { area: true, required: true, hint: "Admins see this with your name. School of thought is never a reason.", dir: "auto" })]))))),
+      ];
+    },
+  },
+
   vouch: {
     name: "Vouch", may: "vouch",
     draw: async () => [
@@ -211,21 +277,13 @@ const pages = {
   people: {
     name: "People", may: "run-people",
     async draw() {
-      const { people, applications, vouches, reviews } = await ask("people");
+      const { people, applications, vouches, comments } = await ask("people");
       const nameOf = (id) => people.find((p) => p.id === id)?.name ?? "someone";
       const BASIS = { "taught-them": "taught them", "worked-with-them": "worked with them", "know-their-work": "knows their published work" };
       const vouchLines = (list) => list.map((v) => h("li", {}, `${nameOf(v.by)} ${BASIS[v.basis]}: ${v.says}`));
-      const act = (label, name, id, parts, extra = {}) => opens(label, () => form(parts, label, async (d) => { await ask(name, { ...id, ...extra, ...d }); say("Done, and written in the log."); await show(); }));
-      const why = (label = "Why?") => field("reason", label, { area: true, required: true });
       return [
         h("h1", {}, "People"),
         h("p", { class: "quiet" }, "Only admins see this page."),
-        reviews.length > 0 && h("h2", {}, "Needs a decision"),
-        reviews.length > 0 && h("ul", { class: "rows" }, reviews.map((v) => h("li", {},
-          h("p", { class: "line" }, h("strong", {}, nameOf(v.person)), h("span", { class: "state", "data-bad": true }, v.held_at ? "New work is waiting" : "Being looked at")),
-          h("p", {}, `Opened ${day(v.opened_at)}, because ${v.because}.`),
-          h("p", { class: "quiet" }, v.answer ? `Their answer: ${v.answer}` : "They have not answered yet."),
-          h("div", { class: "acts" }, act("Clear it", "clear-review", { id: v.id }, []), !v.held_at && act("Hold new work", "hold", { id: v.id }, [why()]), act("Agree to end the role", "agree-to-end", { id: v.id }, [why("Why? It takes two people.")]))))),
         h("h2", {}, "Applications"),
         applications.length === 0 ? h("p", { class: "quiet" }, "None are open.") : h("ul", { class: "rows" }, applications.map((a) => h("li", {},
           h("p", { class: "line" }, h("strong", {}, h("bdi", {}, a.name)), h("span", { class: "state" }, a.subject)),
@@ -239,8 +297,24 @@ const pages = {
           p.role === "contributor" && h("ol", { class: "trail" },
             h("li", {}, `Let in by ${nameOf(p.invited_by)}`), vouchLines(vouches.filter((v) => v.person === p.id)),
             h("li", {}, p.stated ? `They say: ${p.stated}` : "They have not accepted the rules yet"),
+            comments.filter((c) => c.person === p.id).map((c) => h("li", {}, `${nameOf(c.by)} says: ${c.says}`)),
             h("li", {}, p.confirmed ? `Confirmed: ${p.confirmed}` : "Nothing confirmed yet")),
           p.role === "contributor" && p.status === "active" && h("div", { class: "acts" }, act("Record what I confirmed", "confirm-credentials", { person: p.id }, [field("confirmed", "What, with whom, and how?", { area: true, required: true, hint: "Use contact details you found yourself, not ones they gave" })]), p.standing === "new" && act("Make trusted", "make-trusted", { person: p.id }, [])))))
+      ];
+    },
+  },
+
+  app: {
+    name: "For the app", may: "run-works",
+    async draw() {
+      const set = await ask("for-the-app");
+      const ready = set.references.filter((r) => r.checks.length > 0).length;
+      const url = URL.createObjectURL(new Blob([JSON.stringify(set, null, 2)], { type: "application/json" }));
+      return [
+        h("h1", {}, "For the app"),
+        h("p", {}, ready === 1 ? "1 checked reference is ready." : `${ready} checked references are ready.`),
+        h("p", { class: "quiet" }, "Save the file, then run make contribute-pull FILE=… in the project. It arrives as an ordinary change to review; nothing reaches readers from here."),
+        h("p", {}, h("a", { href: url, download: "hifth-references.json" }, "Save the file")),
       ];
     },
   },
@@ -251,7 +325,7 @@ const pages = {
       const { people } = await ask("names");
       const d = me.details;
       const box = d && form([
-        field("stated", "What you studied, and with whom", { area: true, required: true, dir: "auto" }),
+        field("stated", "What you studied, and with whom", { hint: "Admins and trusted colleagues see this. Readers do not.", area: true, required: true, dir: "auto" }),
         field("link", "Your website", { type: "url", hint: "Optional" }),
         tick("showName", "Show my name to readers beside what I give and check"),
         tick("agree", "I accept the rules: what I give is my own words, I say honestly how I got it, and the site keeps a record of who gave and checked each reference"),
@@ -277,7 +351,8 @@ const pages = {
 /* ---- The frame ---- */
 
 let me;
-const allowed = () => Object.entries(pages).filter(([, p]) => (p.may === null || me.may.includes(p.may)) && (!me.details || p.may !== "vouch" || me.details.standing === "trusted") && (!me.details || p.may !== "check" || me.details.standing === "trusted"));
+const TRUSTED_ONLY = ["vouch", "check", "comment"];
+const allowed = () => Object.entries(pages).filter(([, p]) => (p.may === null || me.may.includes(p.may)) && !(me.details && me.details.standing !== "trusted" && TRUSTED_ONLY.includes(p.may)));
 
 function reviewNotice() {
   const r = me.review;
@@ -295,7 +370,7 @@ async function show() {
   document.getElementById("nav").replaceChildren(...here.map(([k, p]) => h("a", { href: `#${k}`, "aria-current": k === name && "page" }, p.name)));
   document.title = `${pages[name].name} · Contribute to Hifth`;
   try {
-    main.replaceChildren(...[reviewNotice(), await pages[name].draw()].flat().filter(Boolean));
+    main.replaceChildren(...[reviewNotice(), await pages[name].draw()].flat(Infinity).filter(Boolean));
   } catch (error) {
     main.replaceChildren(h("p", { class: "wrong", role: "alert" }, error.message));
   }

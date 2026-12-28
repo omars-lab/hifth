@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fingerprint } from "@hifth/core";
-import { buildReferences, wordReader } from "./lib/references.mjs";
+import { buildReferences, pullReferences, readReferenceSet, wordReader } from "./lib/references.mjs";
 import plugin from "./plugins/reviewed-references.mjs";
 
 /* Everything here is made up: no such person, book or page exists. */
@@ -67,4 +67,18 @@ test("an empty folder writes nothing, and words read as word, pause or none", as
 
 test("the source refuses one of --from and --out without the other", async () => {
   await assert.rejects(plugin.run(["--from", "/tmp/private"]), /together/);
+});
+
+test("a pull adds and replaces, keeps what was there, and refuses a check of another version", async () => {
+  const { dir } = await folder();
+  const pull = (sent) => pullReferences({ sent, into: join(dir, "in"), wordsDir: join(dir, "words"), today: "2027-02-01" });
+  const { set } = readReferenceSet(join(dir, "in"));
+  const [ref] = set.references;
+  const fresh = { ...ref, id: "r-cccccccc", verse: "quran/hafs-kfqc/3:7", checks: [] };
+  assert.deepEqual(await pull({ ...set, references: [{ ...ref, checks: [] }, fresh] }), { added: 1, changed: 1, total: 3 });
+  assert.deepEqual(readdirSync(join(dir, "in/by-surah")), ["2.json", "3.json"]);
+  const kept = readFileSync(join(dir, "in/by-surah/3.json"), "utf8");
+  await assert.rejects(pull({ ...set, references: [{ ...fresh, checks: ref.checks }] }), /rule 45/);
+  assert.equal(readFileSync(join(dir, "in/by-surah/3.json"), "utf8"), kept);
+  await assert.rejects(pull({ works: [] }), /no list of references/);
 });

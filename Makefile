@@ -69,6 +69,11 @@ pitch: ## Serve the PRIVATE pitch build (Study Quran commentary across the whole
 contribute: core ## The contribute site on this laptop, with made-up people and nothing kept (http://localhost:7440/as/admin)
 	node apps/contribute/scripts/laptop.mjs
 
+.PHONY: contribute-pull
+contribute-pull: core ## Bring approved references from the contribute site into the repo, as a change to review (FILE=hifth-references.json, saved from its "For the app" page)
+	@test -n "$(FILE)" || { echo "Say which file: make contribute-pull FILE=~/Downloads/hifth-references.json"; exit 1; }
+	node packages/etl/scripts/pull-references.mjs "$(FILE)"
+
 .PHONY: dev-qul
 dev-qul: ## Dev server with the store-over-print overlay mounted (print / store / both pill)
 	@# VITE_QUL_OVERLAY is read at build time only (src/main.tsx); it is never set

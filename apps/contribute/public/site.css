@@ -30,7 +30,7 @@ p { margin: 0 0 12px; max-width: 66ch; }
 .state { color: var(--teal); font-size: 15px; }
 .state[data-bad] { color: var(--wrong); }
 /* The source trail: each step on one thread, from the giver to the checker. */
-.trail { margin: 10px 0 0; padding: 0 0 0 18px; list-style: none; border-inline-start: 2px solid var(--ochre); font-size: 15px; }
+.trail { margin: 10px 0 12px; padding: 0 0 0 18px; list-style: none; border-inline-start: 2px solid var(--ochre); font-size: 15px; }
 [dir="rtl"] .trail { padding: 0 18px 0 0; }
 form { display: grid; gap: 18px; margin-block-start: 16px; max-width: 620px; }
 .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: end; gap: 18px; }
