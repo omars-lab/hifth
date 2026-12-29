@@ -170,3 +170,4 @@
 {"commit": "994e9db4bed5becc98c8c5b662ecf1755bb885ef", "kind": "task", "name": "notify-mail-lands-in-junk", "by": "hand", "sure": true, "words": "Google Postmaster's site-check line goes in with one step; stricter mail rule dated right"}
 {"commit": "cd82bf0ed4a4fa9490fbf9eac480169e280bdca5", "kind": "task", "name": "notify-list-data-door", "by": "hand", "sure": true, "words": "The sign-up list check says why it could not reach the list"}
 {"commit": "5210eec38a85cf83005d0f77be0a084282f45406", "kind": "none", "by": "hand", "sure": true, "words": "Records only: this session's finished tasks moved to the done list; no product change"}
+{"commit": "86af2dde1ecc85db9fa7bf0d556e28670774e919", "kind": "task", "name": "shelf-of-books", "by": "hand", "sure": true, "words": "The demo reaches \"Discussed in\" and the library, and three steps prove it"}
