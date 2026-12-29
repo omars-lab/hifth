@@ -10001,6 +10001,19 @@
       "note": "Owner asked 2026-12-28 for the mistake marker to have an icon of its own. Four drawings are on the page beside today's. Recommended: joined Arabic writing over a wave. Serves the pitch: the Mistake tool is on the bar the demo shows."
     },
     {
+      "id": "put-down-tool-slides-on-two-quick-changes",
+      "source": {
+        "file": "docs/design/choose-your-tools.md",
+        "item": "②"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "useCase": "have-it-my-way-and-keep-it",
+      "feature": "settings",
+      "note": "From the review of 2026-12-28, marked not a must-fix. The bar holds the place of one tool just put down, so a double-click still lands on it. Two changes inside 0.9 seconds (put away Crop, press C, press V, then double-click another tool at once) still let the bar shift under the second click. One more click undoes it. Fix with the next change to the bar: hold every tool put down in that time, not only the last."
+    },
+    {
       "id": "tool-sets-hold-the-right-tools",
       "source": {
         "file": "docs/design/choose-your-tools.md",

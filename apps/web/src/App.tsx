@@ -308,7 +308,7 @@ import { useRunAhead } from "./run-ahead";
 import { chosenPenHome, rememberPenHome, type PenHome } from "./pen-home";
 import { usePageDestination } from "./page-destination";
 import { isMarkAim, rememberMarkTools, savedMarkTools, toolsFor, type MarkAim, type MarkTools } from "./mark-tools";
-import { chosenTools, rememberToolChoice, savedToolChoice, type ToolChoice } from "./tool-choice";
+import { DOUBLE_CLICK_MS, chosenTools, rememberToolChoice, savedToolChoice, type ToolChoice } from "./tool-choice";
 import { rememberEraserPlace, savedEraserPlace, type EraserPlace } from "./eraser-place";
 import { rememberMistakeTap, savedMistakeTap, type MistakeTap } from "./mistake-tap";
 import { rememberMistakeAsk, savedMistakeAsk, type MistakeAsk } from "./mistake-ask";
@@ -2177,6 +2177,8 @@ export function App(): JSX.Element {
   }, []);
   // Which tools stand on the bar, and in what order (tool-choice.ts): the
   // reader's own since the owner asked for it on 2026-12-28.
+  // The tool put down a moment ago (see chosenTools).
+  const [putDown, setPutDown] = useState<PageTool | null>(null);
   const [toolChoice, setToolChoice] = useState<ToolChoice>(() => savedToolChoice());
   const chooseToolChoice = useCallback((choice: ToolChoice) => {
     rememberToolChoice(choice);
@@ -2224,13 +2226,19 @@ export function App(): JSX.Element {
     () => (eraserInTools ? [...marksTools, { tool: "erase" as const, letter: "E" }] : marksTools),
     [eraserInTools, marksTools],
   );
-  const barTools = useMemo(() => chosenTools(allTools, toolChoice, markTools, tool), [allTools, toolChoice, markTools, tool]);
+  const barTools = useMemo(() => chosenTools(allTools, toolChoice, markTools, tool, putDown), [allTools, toolChoice, markTools, tool, putDown]);
+  useEffect(() => {
+    if (putDown === null) return;
+    const over = window.setTimeout(() => setPutDown(null), DOUBLE_CLICK_MS);
+    return () => window.clearTimeout(over);
+  }, [putDown]);
   const chooseTool = useCallback(
     (next: PageTool, lock = false) => {
       const keep = lock && next !== "select";
       if (toolRef.current === next && lockedRef.current === keep) return;
       const pen = USE_PENS.find((p) => p === next);
       if (pen && toolRef.current !== next) void countUse(`pen-${pen}`);
+      if (toolRef.current !== next) setPutDown(toolRef.current);
       toolRef.current = next;
       lockedRef.current = keep;
       if (next !== "select") lastToolRef.current = next;

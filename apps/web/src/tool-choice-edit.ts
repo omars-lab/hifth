@@ -4,7 +4,7 @@
  * apart from tool-choice.ts, which loads with the page.
  */
 import { MARK_AIMS, type MarkTools } from "./mark-tools";
-import { KEPT_TOOLS, type ToolChoice } from "./tool-choice";
+import { KEPT_TOOLS, isAway, type ToolChoice } from "./tool-choice";
 
 /** Ready-made sets, each naming the tools it shows. */
 export const TOOL_SETS = {
@@ -22,7 +22,7 @@ export function toggleTool(choice: ToolChoice, name: string, shape: MarkTools): 
   if (KEPT_TOOLS.includes(name)) return choice;
   const names: readonly string[] = shape === "one" && name === "note" ? MARK_AIMS : [name];
   const others = choice.hidden.filter((n) => !names.includes(n));
-  return { ...choice, hidden: choice.hidden.includes(name) ? others : [...others, ...names] };
+  return { ...choice, hidden: isAway(choice, name, shape) ? others : [...others, ...names] };
 }
 
 /** Move a tool one place earlier (-1) or later (1); `shown` is the list as it stands. */
