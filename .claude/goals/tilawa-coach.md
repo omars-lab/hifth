@@ -6,7 +6,7 @@
 when the owner asked for it. How it could work, and what is still open:
 `docs/design/maqam-voice-coach.md`.
 
-The student picks a verse, sees which letters may be held longer, hears the reciter, recites, and
+The student picks a verse, sees which letters are held long and where the length is a choice, hears the reciter, recites, and
 sees the two side by side with one thing to try. They may send a take to a teacher.
 
 What it keeps to:
@@ -39,12 +39,14 @@ step 3's numbers.
   58:6 to 58:11, so the first verse is 58:6, not 58:20.
 - **2026-12-29:** the ordinary long vowels found over the whole print
   (`packages/etl/scripts/lib/long-vowels.mjs`). A reader still has to look at the list for 58:6.
+- **2026-12-29:** how long each kind is held, researched twice and checked against four books. The free
+  choice is at the stop, not in the middle of the verse; the screens were corrected.
 
 ## Open
 
 1. The owner comments on the screens (`tilawa-coach-screens`) and hears the recording once
    (`tilawa-example-heard`).
-2. Settle how long each kind of long vowel is held (`tilawa-hold-counts`), have a reader check the
+2. A qualified reader signs the table of hold lengths (`tilawa-hold-counts`) and checks the
    ordinary long vowels of 58:6 (`tilawa-ordinary-long-vowels`), and mark the words and holds of 58:6.
 3. Test the iPad's microphone and the measuring of one letter (`tilawa-microphone-and-holds`).
 4. Build the rough coach for one verse, in the owner's private build only.

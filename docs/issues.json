@@ -10336,10 +10336,10 @@
       },
       "status": "open",
       "severity": "question",
-      "owner": "agent",
+      "owner": "user",
       "useCase": "hold-a-recitation-untouched",
       "feature": "edge-data-etl",
-      "note": "Tilawa coach goal. Two researchers and a checker first, then a qualified reader signs the table."
+      "note": "Tilawa coach goal. The table is written and checked against four books. A qualified reader signs it and settles five points."
     },
     {
       "id": "tilawa-ordinary-long-vowels",

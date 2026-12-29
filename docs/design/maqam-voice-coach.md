@@ -2,7 +2,7 @@
 
 > [!important] Changed 2026-12-29: the owner chose, and work has started
 > The first build is a **coach for one verse in Nahawand**, with al-Minshawi as the example. It
-> compares the student's holds and melody with his, and says which letters may be held longer. The
+> compares the student's holds and melody with his, and says which letters are held long and where the length is a choice. The
 > goal page is `.claude/goals/tilawa-coach.md`; the screens are drawn in Figma for comments
 > ([every screen](https://www.figma.com/design/ViFStBb6wXIpMQC4HC8WhY)). Where this note and the
 > goal page differ, the goal page is newer: the passage is one verse, not Al-Fatihah, there is one
@@ -714,7 +714,7 @@ the published file.
 A speech model run on the laptop found that it covers **58:6 to 58:11 only**. The first choice, 58:20,
 is not in it. Counted from the tajweed data, for the verses it does cover:
 
-| Verse | Words | Before a hamza in the next word (may be held longer) | Hamza in the same word (must) | At the stop (may, if stopping) | Before a fixed sukun (must) |
+| Verse | Words | Before a hamza in the next word (must) | Hamza in the same word (must) | At the stop (the length is a choice) | Before a fixed sukun (must) |
 | --- | --- | --- | --- | --- | --- |
 | **58:6** | 19 | 1 | 0 | 1 | 0 |
 | 58:7 | 54 | 2 | 0 | 1 | 0 |
@@ -723,9 +723,9 @@ is not in it. Counted from the tajweed data, for the verses it does cover:
 | 58:10 | 20 | 0 | 0 | 1 | 1 |
 | 58:11 | 35 | 2 | 0 | 1 | 0 |
 
-**58:6 is the first verse.** It is the shortest, it has both kinds a student may hold longer, and he
-says it once without repeating a phrase (about 0:08 to 0:41, the model's times, to be corrected by
-ear). It has none of the "must" kinds, so 58:8 or 58:10 comes second. The Figma screens still show
+**58:6 is the first verse.** It is the shortest, it has one hold that must be long and one free choice
+at the stop, and he says it once without repeating a phrase (about 0:08 to 0:41, the model's times, to
+be corrected by ear). It has no hamza in the same word and no fixed sukun, so 58:8 or 58:10 comes second. The Figma screens still show
 58:20, as a drawing.
 
 ## Open questions, and what would answer each
@@ -737,9 +737,39 @@ in the recording's record. The coach may not use the recording before that. Back
 
 ### ② How many counts may, or must, each kind of long vowel be held? · **open**
 
-The sources read so far do not agree. **Answer:** two researchers work apart, a third checks both against
-the sources, and then a qualified reader signs the table. Until then only the owner's build shows counts.
-Backlog: `tilawa-hold-counts`.
+**Checked 2026-12-29.** Two researchers worked apart and a third opened the sources again. This is for
+Hafs by the way of ash-Shatibiyyah, the usual one. It is what a coach may use once a qualified reader
+signs it; until then only the owner's build shows counts.
+
+| Kind | Reading on | Stopping there |
+| --- | --- | --- |
+| Ordinary long vowel | 2 | 2 (or the row for a stop, if stopping silences the next letter) |
+| Before a hamza in the next word (munfasil) | 4, and 5 is accepted | 2, at a real word end |
+| Before a hamza in the same word (muttasil) | 4, and 5 is accepted | The same; if the hamza is the last letter, also 6 |
+| Before the letter a stop silences ('arid) | 2 | **2, 4 or 6** |
+| Soft waw or ya before that letter (leen) | Not judged: the books differ | **2, 4 or 6** |
+| Before a fixed sukun (lazim) | 6 | 6 |
+| The pronoun's long vowel, short kind | 2 | None |
+| The pronoun's long vowel, hamza after it | As munfasil | None |
+
+Sources opened: al-Marsafi, [Hidayat al-Qari](https://shamela.ws/book/22869/244); Bassa,
+[al-Amid](https://shamela.ws/book/12754/83); al-Qadi, [al-Wafi](https://shamela.ws/book/38075/72); Nasr,
+[Ghayat al-Murid](https://shamela.ws/book/7311/126).
+
+- **This changes the coach.** The plan called munfasil a good place to stretch, from 2 up to 4. That
+  mixes two ways of reading. The 2 belongs to the Tayyibah and brings about twenty other rules with it. Here a
+  student who holds it for 2 is too short. **The free choice is at the stop.** The Figma screens were
+  corrected the same day.
+- **One kind, one length.** A reader who holds one munfasil for 4 holds them all for 4. The coach checks
+  that too. 4 with 4, or 5 with 5, are the pairs nobody disputes.
+- **Places to leave alone:** the letter 'ayn at 19:1 and 42:2 (6 or 4), 3:1 joined to 3:2 (6 or 2), and
+  6:143, 6:144, 10:51, 10:59, 10:91 and 27:59, which have a second right way with no long hold.
+- **No source lets a melody change a length.** Whether it may choose between two allowed lengths was not
+  found; one length per kind suggests not in the middle of a reading.
+
+**Answer:** a qualified reader signs the table, and decides: 4 only, or 5 too; munfasil 4 with muttasil 5;
+leen when reading on; whether the length at the stop must follow the others; how far off a count may be
+before the coach speaks. Backlog: `tilawa-hold-counts`.
 
 ### ③ Where are the ordinary long vowels, the ones that must not be stretched? · **open**
 
