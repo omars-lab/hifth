@@ -85,3 +85,25 @@
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
+
+/* In a note's heading: the icon and how many places. */
+.inNote {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-inline-size: var(--touch-min);
+  min-block-size: var(--touch-min);
+  border: 0;
+  background: none;
+  color: var(--accent-strong);
+  font: inherit;
+  font-size: var(--text-md);
+  cursor: pointer;
+}
+
+.inNote:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}

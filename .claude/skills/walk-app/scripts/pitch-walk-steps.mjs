@@ -139,7 +139,15 @@ export function helpers() {
     const under = lines.filter((l) => overlaps(l, c)).length;
     check("no line of the verse is under the card", under === 0, { under, card: f(c) });
   };
-  return { wait, box, shown, inView, overlaps, f, named, all, dialogs, dialog, buttons, region, pageSvg, pages, rows, lit, until, settle, tap, pointIn, spread, commentary, checks, check, verseClear };
+  /** "Discussed in" for the verse on screen, opened from its note's heading. */
+  const discussed = async () => {
+    const door = await until(() => all("[data-discussed-in]").find(shown), 20000);
+    if (!check("the note leads to where else the verse is discussed", door)) return null;
+    door.click();
+    const list = await until(() => document.querySelector("[data-panel=discussed-in]"));
+    return check("the list opens", list) ? list : null;
+  };
+  return { wait, box, shown, inView, overlaps, f, named, all, dialogs, dialog, buttons, region, pageSvg, pages, rows, lit, until, settle, tap, pointIn, spread, commentary, checks, check, verseClear, discussed };
 }
 
 
@@ -398,6 +406,64 @@ export const STEPS = [
       if (!h.check("the note is open", note)) return;
       const ps = h.all("p", note).length;
       h.check("the note has paragraphs", ps > 0, ps);
+    },
+  },
+  // Steps 17 to 19 show made-up books and people (sample-references.mjs, demo-books.ts).
+  {
+    n: 17,
+    title: "2:255 shows where else it is discussed, with who gave each place and who checked it",
+    route: "/hafs-kfqc/2:255",
+    run: async (h) => {
+      const list = await h.discussed();
+      if (!list) return;
+      const rows = h.rows(list).filter((r) => /Added by/.test(r.innerText));
+      h.check("two places are listed", rows.length === 2, rows.length);
+      h.check("each says who checked it", rows.every((r) => /Pages checked by/.test(r.innerText)));
+      await h.verseClear(list);
+    },
+  },
+  {
+    n: 18,
+    title: "a contributor's name opens what they gave, and Back returns to the verse",
+    route: "/hafs-kfqc/2:255",
+    run: async (h) => {
+      const list = await h.discussed();
+      if (!list) return;
+      h.buttons(list, /^Sample Contributor/)[0]?.click();
+      h.check("what they gave is listed", await h.until(() => h.all("h3", list).some((e) => /^References given$/.test(h.named(e)))));
+      h.buttons(list, /^Back$/)[0]?.click();
+      h.check("Back returns to the verse's places", await h.until(() => /Added by/.test(list.innerText)));
+    },
+  },
+  {
+    n: 19,
+    title: "a reference leads to its book in the library, and one press puts it beside the verse",
+    route: "/hafs-kfqc/2:255",
+    run: async (h) => {
+      const list = await h.discussed();
+      if (!list) return;
+      // A walk before this one may have left the book on the shelf; either way the reference leads to it.
+      const way = h.all("[data-read-here]", list)[0];
+      if (!h.check("the reference leads to its book", way)) return;
+      way.click();
+      const library = () => document.querySelector("[data-panel=library]");
+      const get = await h.until(() => library() && h.buttons(library(), /^Get The Sample Lamp$/)[0], 3000);
+      if (get) {
+        get.click();
+        await h.wait(400);
+        h.buttons(library(), /^Close$/)[0]?.click();
+      }
+      const beside = (book) => h.until(() => h.all("[data-panel=commentary]:not([inert]) h2").some((e) => h.shown(e) && h.named(e) === book), 8000);
+      h.check("the second book stands beside the verse", await beside("The Sample Lamp"));
+      // Put the demo's own book back for the next person.
+      h.buttons(document, /^Change book$/).find((b) => b.getClientRects().length)?.click();
+      const back = await h.until(() => library() && h.buttons(library(), /^Read The Study Quran beside the verse$/)[0], 5000);
+      if (!h.check("the library offers the first book again", back)) return;
+      back.click();
+      h.buttons(library(), /^Put The Sample Lamp back/)[0]?.click();
+      await h.wait(300);
+      h.buttons(library(), /^Close$/)[0]?.click();
+      h.check("The Study Quran is back beside the verse", await beside("The Study Quran"));
     },
   },
 ];

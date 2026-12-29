@@ -204,6 +204,9 @@ final class SmokeTests: XCTestCase {
         // Leave the page as it was found.
         XCTAssertTrue(close.waitForExistence(timeout: 5), "the list did not come back after the save window closed")
         close.tap()
+        // The page comes back a beat after the list closes; on a busy laptop the
+        // tap came first and found no ribbon (push of 2026-12-28).
+        XCTAssertTrue(ribbon.waitForExistence(timeout: 10), "the ribbon was not on the page after the list closed")
         ribbon.tap()
         let lift = app.buttons["Lift this bookmark"]
         XCTAssertTrue(lift.waitForExistence(timeout: 5), "the bookmark's card did not open")

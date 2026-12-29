@@ -16,17 +16,19 @@ function placeText(r, works) {
   const printing = (id) => works.flatMap((w) => w.printings ?? []).find((p) => p.id === id);
   const parts = (r.at.spots ?? []).map((s) => {
     const p = printing(s.printing);
-    return [s.volume && `volume ${s.volume}`, s.to ? `pages ${s.from} to ${s.to}` : `page ${s.from}`, p && `${p.publisher ?? "publisher not given"}${p.year?.ce ? `, ${p.year.ce}` : ""}`].filter(Boolean).join(" · ");
+    return [s.volume && `volume ${s.volume}`, s.to ? `pages ${s.from} to ${s.to}` : `page ${s.from}`, p && [p.publisher ?? "publisher not given", yearText(p.year)].filter(Boolean).join(", ")].filter(Boolean).join(" · ");
   });
   return [r.at.under && `under ${verseShort(r.at.under)}`, r.at.section, ...parts, r.at.whole && "the whole work"].filter(Boolean).join(" · ");
 }
+/** A printing's year as its title page gives it, and in which calendar. */
+const yearText = (year) => [year?.ce && `${year.ce}`, year?.ah && `${year.ah} AH`].filter(Boolean).join(" / ");
 const titleOf = (works, id) => works.find((w) => w.id === id)?.title ?? id;
 
 /* ---- Pages ---- */
 
 function referenceForm(works, { was, button, send }) {
   const spot = was?.at.spots?.[0];
-  const fresh = h("div", { hidden: true, class: "new-work" }, choose("kind", "Kind", KINDS), field("title", "Title", { hint: "As printed, in its own script", dir: "auto" }), h("div", { class: "pair" }, field("author", "Author", { dir: "auto" }), field("lang", "Language", { hint: "en, ar, ur …", maxlength: 8 })), h("div", { class: "pair" }, field("publisher", "Publisher", { dir: "auto" }), field("year", "Year", { inputmode: "numeric" }), field("volumes", "Volumes", { inputmode: "numeric" })), field("url", "Web address", { hint: "For an online post", type: "url" }));
+  const fresh = h("div", { hidden: true, class: "new-work" }, choose("kind", "Kind", KINDS), field("title", "Title", { hint: "As printed, in its own script", dir: "auto" }), h("div", { class: "pair" }, field("author", "Author", { dir: "auto" }), field("lang", "Language", { hint: "en, ar, ur …", maxlength: 8 })), h("div", { class: "pair" }, field("publisher", "Publisher", { dir: "auto" }), field("year", "Year", { inputmode: "numeric" }), choose("calendar", "The year is in", [["", "Choose"], ["ah", "Hijri (AH), like 1420"], ["ce", "Common Era (CE), like 1999"]]), field("volumes", "Volumes", { inputmode: "numeric" })), field("url", "Web address", { hint: "For an online post", type: "url" }));
   const pick = choose("work", "Work", [...works.filter((w) => w.kind !== "lecture").map((w) => [w.id, w.title]), ["new", "A work that is not in this list"]]);
   const select = pick.querySelector("select");
   if (was) select.value = was.work;
@@ -62,11 +64,12 @@ function referenceForm(works, { was, button, send }) {
       const kind = d.kind === "tafsir-other" ? "tafsir" : d.kind;
       if (!d.title || !d.author || !d.lang) throw new Error("Give the work's title, author and language.");
       if (d.year && !/^\d+$/.test(d.year)) throw new Error("Write the year in numbers, or leave it empty if the book has none.");
+      if (d.year && !d.calendar) throw new Error("Say which calendar the year is in: Hijri or Common Era.");
       newWork = work = {
         id, kind, title: d.title, lang: d.lang, by: [{ name: d.author, role: "author" }],
         ...(kind === "tafsir" ? { order: d.kind === "tafsir" ? "verse" : "other" } : {}),
         ...(d.url ? { links: [{ url: d.url, seen: new Date().toISOString().slice(0, 10) }] } : {}),
-        ...(kind === "post" ? {} : { printings: [{ id: `${id}.first`, year: d.year ? { ce: Number(d.year) } : null, describedFrom: "title-page", ...(d.publisher ? { publisher: d.publisher } : {}), ...(Number(d.volumes) > 1 ? { volumes: Number(d.volumes) } : {}) }] }),
+        ...(kind === "post" ? {} : { printings: [{ id: `${id}.first`, year: d.year ? { [d.calendar]: Number(d.year) } : null, describedFrom: "title-page", ...(d.publisher ? { publisher: d.publisher } : {}), ...(Number(d.volumes) > 1 ? { volumes: Number(d.volumes) } : {}) }] }),
       };
     }
     const printing = spot && work.id === was.work ? spot.printing : work.printings?.[0]?.id;
@@ -169,7 +172,7 @@ const pages = {
       const head = [h("h1", {}, "Check a reference"), h("p", { class: "quiet" }, "Open the book. The pages decide, not a name: you are not told who gave this. A difference of scholarly opinion is not an error.")];
       if (!r) return [...head, h("p", {}, "Nothing is waiting for you to check.")];
       const work = works.find((w) => w.id === r.work);
-      const copies = [...(work.printings ?? []).map((p) => [p.id, [p.publisher ?? "Publisher not given", p.year?.ce].filter(Boolean).join(", ")]), ...(work.links ?? []).map((l) => [l.url, l.url])];
+      const copies = [...(work.printings ?? []).map((p) => [p.id, [p.publisher ?? "Publisher not given", yearText(p.year)].filter(Boolean).join(", ")]), ...(work.links ?? []).map((l) => [l.url, l.url])];
       const named = r.at.spots?.[0]?.printing;
       return [
         ...head,
@@ -186,7 +189,7 @@ const pages = {
           tick("serious", "It would send a reader to the wrong place"),
           r.relation === "discusses" && tick("noneFits", "I asked the three questions (its story, its meaning, a support for something else) and none fits"),
         ], "Record my check", async (d) => {
-          await ask("check", { id: r.id, saw: d.saw, verdict: d.verdict, reason: d.reason || undefined, serious: !!d.serious, noneFits: !!d.noneFits });
+          await ask("check", { id: r.id, version: r.version, saw: d.saw, verdict: d.verdict, reason: d.reason || undefined, serious: !!d.serious, noneFits: !!d.noneFits });
           say("Recorded, with your name on it.");
           await redraw();
         }),
@@ -231,10 +234,12 @@ const pages = {
           h("p", { class: "line" }, h("strong", {}, h("bdi", {}, v.name)), h("span", { class: "state", "data-bad": true }, v.held_at ? "New work is waiting" : "Being looked at")),
           h("p", {}, `Opened ${day(v.opened_at)}, because ${v.because}.`),
           h("ol", { class: "trail" }, v.reports.map((r) => h("li", {}, `${r.verse.split("/")[2]}: ${r.reason} (${r.reporter ? `${r.reporter} ` : ""}${BASIS[r.basis]}${r.found === "right" ? "; the pages proved it right" : r.found === "wrong" ? "; the pages proved it wrong" : ""})`))),
-          h("p", {}, v.answer ? `Their answer: ${v.answer}` : `They have until ${day(v.answerBy)} to answer.`),
+          h("p", {}, v.answer ? `Their answer: ${v.answer}` : v.answerBy ? `They have until ${day(v.answerBy)} to answer.` : "They have not been told yet. Their two weeks to answer start when they are."),
           v.yeses > 0 && h("p", { class: "quiet" }, "One person has agreed to end the role. It takes two."),
+          v.yesesToClear > 0 && h("p", { class: "quiet" }, "One person has agreed to clear them. After a claim that something was made up, it takes two."),
           v.stepAside ? h("p", { class: "quiet" }, "You are linked to this person or let them in, so others decide.") : h("div", { class: "acts" },
-            me.may.includes("run-people") && act("Clear it", "clear-review", { id: v.id }, []),
+            me.may.includes("run-people") && !v.told_at && act("I told them", "told-them", { id: v.id }, [field("how", "How did you tell them?", { area: true, required: true, hint: "They need the reasons, and that they have two weeks to answer. Never say who reported." })]),
+            (v.takesTwoToClear || me.may.includes("run-people")) && act("Clear it", "clear-review", { id: v.id }, [why(v.takesTwoToClear ? "Why is the doubt gone? It takes two people." : "Why is the doubt gone?")]),
             me.may.includes("run-people") && !v.held_at && act("Hold new work", "hold", { id: v.id }, [why()]),
             act("Agree to end the role", "agree-to-end", { id: v.id }, [why("Why? It takes two people.")]))))),
       ];
@@ -272,8 +277,8 @@ const pages = {
 
   people: {
     name: "People", may: "run-people",
-    async draw() {
-      const { people, applications, vouches, comments } = await ask("people");
+    async draw(me) {
+      const { people, applications, vouches, comments, ties } = await ask("people");
       const nameOf = (id) => people.find((p) => p.id === id)?.name ?? "someone";
       const BASIS = { "taught-them": "taught them", "worked-with-them": "worked with them", "know-their-work": "knows their published work" };
       const vouchLines = (list) => list.map((v) => h("li", {}, `${nameOf(v.by)} ${BASIS[v.basis]}: ${v.says}`));
@@ -283,6 +288,7 @@ const pages = {
         h("h2", {}, "Applications"),
         applications.length === 0 ? h("p", { class: "quiet" }, "None are open.") : h("ul", { class: "rows" }, applications.map((a) => h("li", {},
           h("p", { class: "line" }, h("strong", {}, h("bdi", {}, a.name)), h("span", { class: "state" }, a.subject)),
+          h("p", {}, "This address will be able to sign in: ", h("strong", {}, h("bdi", {}, a.email)), ". Check that it is really theirs."),
           h("ol", { class: "trail" }, vouchLines(vouches.filter((v) => v.application === a.id))),
           h("div", { class: "acts" }, act("Let them in", "decide-application", { id: a.id }, [why("What did you confirm, and with whom?")], { answer: "yes" }), act("Say no", "decide-application", { id: a.id }, [why()], { answer: "no" }))))),
         h("h2", {}, "Everyone"),
@@ -294,8 +300,12 @@ const pages = {
             h("li", {}, `Let in by ${nameOf(p.invited_by)}`), vouchLines(vouches.filter((v) => v.person === p.id)),
             h("li", {}, p.stated ? `They say: ${p.stated}` : "They have not accepted the rules yet"),
             comments.filter((c) => c.person === p.id).map((c) => h("li", {}, `${nameOf(c.by)} says: ${c.says}`)),
+            ties.filter((t) => t.a === p.id).map((t) => h("li", {}, `They say they are tied to ${nameOf(t.b)}`)),
+            p.vouching_paused ? h("li", {}, "Their vouching is paused, because someone they vouched for had their role ended") : null,
             h("li", {}, p.confirmed ? `Confirmed: ${p.confirmed}` : "Nothing confirmed yet")),
-          p.role === "contributor" && p.status === "active" && h("div", { class: "acts" }, act("Record what I confirmed", "confirm-credentials", { person: p.id }, [field("confirmed", "What, with whom, and how?", { area: true, required: true, hint: "Use contact details you found yourself, not ones they gave" })]), p.standing === "new" && act("Make trusted", "make-trusted", { person: p.id }, [])))))
+          p.role === "contributor" && p.status === "active" && h("div", { class: "acts" }, act("Record what I confirmed", "confirm-credentials", { person: p.id }, [field("confirmed", "What, with whom, and how?", { area: true, required: true, hint: "Use contact details you found yourself, not ones they gave" })]), p.standing === "new" && act("Make trusted", "make-trusted", { person: p.id }, []),
+            p.vouching_paused ? act("Let them vouch again", "resume-vouching", { person: p.id }, [why("What did you look at?")]) : null,
+            ties.filter((t) => t.a === p.id && ![t.a, t.b].includes(me.id)).map((t) => act(`Remove the tie to ${nameOf(t.b)}`, "remove-tie", t, [why()]))))))
       ];
     },
   },
@@ -360,6 +370,12 @@ openPages({
   pages,
   mine: (me) => Object.keys(pages).filter((k) => (pages[k].may === null || me.may.includes(pages[k].may)) && !(me.details && me.details.standing !== "trusted" && TRUSTED_ONLY.includes(pages[k].may))),
   above: reviewNotice,
+  // They have now been told, and their time to answer starts.
+  shown: async (me) => {
+    if (!me.review || me.review.told_at) return;
+    me.review.told_at = Date.now() / 1000;
+    await ask("saw-review", { id: me.review.id });
+  },
   // The rules come before anything else.
   first: (me) => (me.details && !me.details.agreed_at ? "me" : null),
 });

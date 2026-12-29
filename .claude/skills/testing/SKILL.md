@@ -37,7 +37,11 @@ tests (`supabase/`) and the iPad, iPhone and Mac app's own tests (`native/`, sin
 twice, built for the Mac and then inside the iPad app in the simulator (since 2026-12-23), so a
 test of code only the iPad and iPhone have has somewhere to run. A third run then presses Share
 and Save in the iPad app and finds Apple's own windows (`make app-press-test`, since 2026-12-23),
-on this branch's public web build, which the push puts in the app first.
+on this branch's public web build, which the push puts in the app first. Since 2026-12-28 that
+run also moves the page's bookmark corners with a finger (`GestureTests`: pulled down drops a
+bookmark, carried across turns the page, upright and sideways), and a change to the reading
+screen's code (`apps/web/src/`) starts the app's tests too, not only a change under `native/`.
+Each corner test checks what the move does and what it must not do.
 
 | run | what it is | which files |
 |---|---|---|

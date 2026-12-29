@@ -20,6 +20,7 @@
   "refTime": "من {from} إلى {to}",
   "refWholeWork": "العمل كله",
   "refPrinting": "طبعة {name}",
+  "refYearAh": "{year} هـ",
   "refGivenBy": "أضافه",
   "refCheckedBy": "تحقق من الصفحات",
   "refSomeone": "مساهم معروف لدى حفظ",
@@ -33,5 +34,9 @@
   "refEveryone": "كل المساهمين",
   "refPeople": "المساهمون",
   "refBack": "رجوع",
-  "refFailed": "تعذّر تحميل المراجع. تحقق من الاتصال ثم افتح هذه القائمة من جديد."
+  "refFailed": "تعذّر تحميل المراجع. تحقق من الاتصال ثم افتح هذه القائمة من جديد.",
+  "refReadHere": "اقرأه بجانب الآية",
+  "refReadHereName": "اقرأ «{title}» بجانب الآية",
+  "refInLibrary": "اعرضه في المكتبة",
+  "refInLibraryName": "اعرض «{title}» في المكتبة"
 }

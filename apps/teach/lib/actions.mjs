@@ -27,6 +27,10 @@ const ending = (db, id, now) => [
   db.prepare("DELETE FROM questions WHERE join_id = ?").bind(id),
   db.prepare("UPDATE joins SET ended_at = ? WHERE id = ? AND ended_at IS NULL").bind(now, id),
 ];
+/** A copy or a question is written only while its join is open, asked in the same step as the write. */
+const STILL_OPEN = "SELECT 1 FROM joins WHERE id = ? AND ended_at IS NULL AND accepted_at IS NOT NULL";
+const ENDED = refuse(404, "This teacher has not accepted yet, or it has ended. Nothing was sent.");
+const unlessEnded = (body) => ([written]) => (written.meta.changes === 0 ? ENDED : body);
 const blocked = (db, a, b) => db.prepare("SELECT 1 FROM blocks WHERE (by_id = ?1 AND who_id = ?2) OR (by_id = ?2 AND who_id = ?1)").bind(a, b).first();
 
 /** Leave, block or report, the same for both sides. */
@@ -100,13 +104,13 @@ export const actions = {
     may: "learn", fromApp: true, change: true,
     async run({ who, db, body, now }) {
       const join = await openJoin(db, "student_id", who, body.join);
-      if (!join) return refuse(404, "This teacher has not accepted yet, or it has ended. Nothing was sent.");
+      if (!join) return ENDED;
       const problem = copyProblem(body.copy, { notes: body.notes === true });
       if (problem) return refuse(400, `${problem} Nothing was sent.`);
       return {
-        changes: [db.prepare("INSERT INTO shared (join_id, copy, sent_at) VALUES (?, ?, ?) ON CONFLICT (join_id) DO UPDATE SET copy = excluded.copy, sent_at = excluded.sent_at").bind(join.id, JSON.stringify(body.copy), now)],
+        changes: [db.prepare(`INSERT INTO shared (join_id, copy, sent_at) SELECT ?, ?, ? WHERE EXISTS (${STILL_OPEN}) ON CONFLICT (join_id) DO UPDATE SET copy = excluded.copy, sent_at = excluded.sent_at`).bind(join.id, JSON.stringify(body.copy), now, join.id)],
         log: { about: `join:${join.id}` },
-        body: { sent: count(body.copy) },
+        after: unlessEnded({ sent: count(body.copy) }),
       };
     },
   },
@@ -122,14 +126,14 @@ export const actions = {
     may: "learn", fromApp: true, change: true,
     async run({ who, db, body, now }) {
       const join = await openJoin(db, "student_id", who, body.join);
-      if (!join) return refuse(404, "This teacher has not accepted yet, or it has ended. Nothing was sent.");
+      if (!join) return ENDED;
       const asks = line(body.asks);
       if (!asks || !isVerse(body.verse) || (body.word !== undefined && !isWord(body.word))) return refuse(400, "Write your question on a verse.");
       if (hasContact(asks)) return NO_CONTACT;
       const { n } = await db.prepare("SELECT COUNT(*) AS n FROM questions WHERE join_id = ? AND answer IS NULL").bind(join.id).first();
       if (n >= MOST_WAITING) return refuse(429, "Your teacher has many of your questions to answer first. Take one back, or wait.");
       const id = newId("q");
-      return { changes: [db.prepare("INSERT INTO questions (id, join_id, verse, word, asks, asked_at) VALUES (?, ?, ?, ?, ?, ?)").bind(id, join.id, body.verse, body.word ?? null, asks, now)], log: { about: `question:${id}` }, body: { id } };
+      return { changes: [db.prepare(`INSERT INTO questions (id, join_id, verse, word, asks, asked_at) SELECT ?, ?, ?, ?, ?, ? WHERE EXISTS (${STILL_OPEN})`).bind(id, join.id, body.verse, body.word ?? null, asks, now, join.id)], log: { about: `question:${id}` }, after: unlessEnded({ id }) };
     },
   },
   "take-back-question": {

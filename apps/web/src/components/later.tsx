@@ -1,11 +1,13 @@
 import { Component, lazy, Suspense, useState, type ComponentProps, type ComponentType, type ReactNode } from "react";
 import { ROOTS } from "../roots-in-build";
 import type { RootLens as RootLensImpl } from "./RootLens";
+import { PITCH } from "../pitch/pitch";
 import { REFERENCES } from "../references/in-build";
 import { TEACHERS } from "../teachers/in-build";
 import type { MyTeachers as MyTeachersImpl } from "../teachers/MyTeachers";
 import type { AskTeacher as AskTeacherImpl } from "../teachers/AskTeacher";
 import type { TeacherAnswers as TeacherAnswersImpl, TeacherAnswersTrigger as TeacherAnswersTriggerImpl } from "../teachers/TeacherAnswers";
+import type { Library as LibraryImpl, LibraryDoor as LibraryDoorImpl } from "../library/Library";
 import type { DiscussedIn as DiscussedInImpl, DiscussedInTrigger as DiscussedInTriggerImpl } from "../references/DiscussedIn";
 
 /*
@@ -136,6 +138,14 @@ class Missing extends Component<{ children: ReactNode }, { failed: boolean }> {
     return this.state.failed ? null : this.props.children;
   }
 }
+
+/* The library of books is in the pitch build alone, so its import is left out of every other. */
+export const Library: ComponentType<ComponentProps<typeof LibraryImpl>> = PITCH
+  ? later(() => import("../library/Library").then((m) => m.Library))
+  : () => null;
+export const LibraryDoor: ComponentType<ComponentProps<typeof LibraryDoorImpl>> = PITCH
+  ? later(() => import("../library/Library").then((m) => m.LibraryDoor))
+  : () => null;
 
 /**
  * True from the first time `open` is true, and from then on.

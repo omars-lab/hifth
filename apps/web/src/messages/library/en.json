@@ -1,0 +1,14 @@
+{
+  "libTitle": "Library",
+  "libLede": "Books to read beside the verse. The Qur'an itself is always free, with every tool for memorising it.",
+  "libDemo": "“Get” takes no money here. It shows how a book would open.",
+  "libGet": "Get",
+  "libGetLabel": "Get {book}",
+  "libReading": "Beside your verse",
+  "libRead": "Read this one",
+  "libReadLabel": "Read {book} beside the verse",
+  "libPutBack": "Put it back",
+  "libPutBackLabel": "Put {book} back on the shelf",
+  "libOpen": "Open the library",
+  "libChange": "Change book"
+}

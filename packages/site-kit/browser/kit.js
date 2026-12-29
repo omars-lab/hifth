@@ -72,19 +72,26 @@ export const redraw = () => redrawNow();
 
 /**
  * Runs a site. `pages` are its pages, each { name, draw }; `mine(me)` lists the ones this person
- * has, first one first; `above(me)` may put a notice over every page.
+ * has, first one first; `above(me)` may put a notice over every page, and
+ * `shown(me)` runs once a page is on screen.
  */
-export async function openPages({ siteName, pages, mine, above = () => null, first = () => null }) {
+export async function openPages({ siteName, pages, mine, above = () => null, first = () => null, shown = () => {} }) {
   let me;
+  let drawing = 0; // which drawing is the newest: an older one that arrives late is dropped
   const show = async () => {
+    const mineIs = ++drawing;
     const here = mine(me);
     const wanted = location.hash.slice(1).split("/")[0];
     const name = here.includes(wanted) ? wanted : here[0];
     document.getElementById("nav").replaceChildren(...here.filter((k) => pages[k].name).map((k) => h("a", { href: `#${k}`, "aria-current": k === name && "page" }, pages[k].name)));
     document.title = pages[name].name ? `${pages[name].name} · ${siteName}` : siteName;
     try {
-      main.replaceChildren(...[above(me), await pages[name].draw(me)].flat(Infinity).filter(Boolean));
+      const page = await pages[name].draw(me);
+      if (mineIs !== drawing) return;
+      main.replaceChildren(...[above(me), page].flat(Infinity).filter(Boolean));
+      await shown(me);
     } catch (error) {
+      if (mineIs !== drawing) return;
       main.replaceChildren(h("p", { class: "wrong", role: "alert" }, error.message));
     }
   };

@@ -81,7 +81,6 @@ import {
   toAbsoluteAyah,
   type PressKind,
   listTafsirProviders,
-  registerTafsirProvider,
   type TafsirEntry,
   type TafsirProvider,
   refToKey,
@@ -157,6 +156,7 @@ import { useSideRoom } from "./components/useSideRoom";
 import { PhoneToolbarA, PhoneToolbarB, PhoneToolbarC, phoneBarFromUrl } from "./components/PhoneToolbar";
 import { rememberArrowShowing, savedArrowShowing } from "./jump-arrows";
 import { placeAfterMove, rememberSliderBack, savedSliderBack, type SliderBack } from "./slider-back";
+import { rememberPageCount, savedPageCount, showsPageCount, type PageCount } from "./page-count";
 import { rememberNewLayout, savedNewLayout, type NewLayout } from "./new-layout";
 import { BARS_HIDE_MS, barsMayHide, rememberReadingBars, savedReadingBars, type ReadingBars } from "./reading-bars";
 // Opened by few readers and never before the page is up: loaded on first open.
@@ -179,6 +179,8 @@ import {
   RootLens,
   DiscussedIn,
   DiscussedInTrigger,
+  Library,
+  LibraryDoor,
   WordPartsHost,
   HighlightMenu,
   PenHomeAt,
@@ -258,7 +260,7 @@ import {
   moreBookRefs,
   withBookRefs,
   introFor,
-  makePitchProvider,
+  STUDY_QURAN,
   loadPitchKey,
   type Commentator,
   type PitchSurah,
@@ -268,6 +270,9 @@ import { TAJWEED } from "./tajweed-in-build";
 import { ROOTS, withoutRootLinks } from "./roots-in-build";
 import { REFERENCES } from "./references/in-build";
 import { TEACHERS } from "./teachers/in-build";
+import { bookBeside, mayOpen, read as readBook, rememberShelf, savedShelf, type Shelf } from "./library/add-ons";
+import { DEMO_BOOKS } from "./library/demo-books";
+import type { BookShelf } from "./references/DiscussedIn";
 import { useReferenceCount } from "./references/load";
 // The one commentary drawer and its sources (decision `tafsir-provider`): the
 // pitch's book is one source, a live public service another, and the drawer
@@ -283,6 +288,9 @@ import { LIVE_TAFSIR, LIVE_TAFSIR_ID, registerLiveTafsirProvider } from "./tafsi
  */
 const COMMENTARY = PITCH || LIVE_TAFSIR;
 // Every surah's name carries an ⓘ that opens its introduction, in the pitch build.
+/** A book other than The Study Quran has no key to its initials. */
+const NO_SIGLA: ReadonlyMap<string, Commentator> = new Map();
+const NO_SURAHS: ReadonlySet<number> = new Set();
 const INTRO_SURAHS: ReadonlySet<number> = new Set(
   PITCH ? Array.from({ length: 114 }, (_, i) => i + 1) : [],
 );
@@ -316,7 +324,7 @@ import { useRunAhead } from "./run-ahead";
 import { chosenPenHome, rememberPenHome, type PenHome } from "./pen-home";
 import { usePageDestination } from "./page-destination";
 import { isMarkAim, rememberMarkTools, savedMarkTools, toolsFor, type MarkAim, type MarkTools } from "./mark-tools";
-import { chosenTools, rememberToolChoice, savedToolChoice, type ToolChoice } from "./tool-choice";
+import { DOUBLE_CLICK_MS, chosenTools, rememberToolChoice, savedToolChoice, type ToolChoice } from "./tool-choice";
 import { rememberEraserPlace, savedEraserPlace, type EraserPlace } from "./eraser-place";
 import { rememberMistakeTap, savedMistakeTap, type MistakeTap } from "./mistake-tap";
 import { rememberMistakeAsk, savedMistakeAsk, type MistakeAsk } from "./mistake-ask";
@@ -420,12 +428,18 @@ function peelPagesOf(
   page: number,
   total: number,
   available: readonly number[],
+  headOf?: (page: number) => PeelPages["backHead"],
 ): { left: PeelPages | null; right: PeelPages | null } {
   const { right } = spreadOf(page, total);
   if (right === null) return { left: null, right: null };
   const pair = (under: number, back: number): PeelPages | null =>
     available.includes(under) && available.includes(back)
-      ? { under: pageUrl(edition, under), back: pageUrl(edition, back) }
+      ? {
+          under: pageUrl(edition, under),
+          back: pageUrl(edition, back),
+          backHead: headOf?.(back),
+          underHead: headOf?.(under),
+        }
       : null;
   return { left: pair(right + 3, right + 2), right: pair(right - 2, right - 1) };
 }
@@ -458,15 +472,38 @@ export function App(): JSX.Element {
   // The commentary source the drawer reads, registered once. A held or loaded
   // book takes precedence over the open live service, until readers are offered
   // a choice between them. Null in a build with no commentary.
-  const [commentarySource] = useState<TafsirProvider | null>(() => {
-    if (!COMMENTARY) return null;
-    if (PITCH) registerTafsirProvider(makePitchProvider());
+  // In the pitch build it is the book the reader chose in the library.
+  const [shelf, setShelf] = useState<Shelf | null>(() => (PITCH ? savedShelf(DEMO_BOOKS) : null));
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const chooseShelf = useCallback((next: Shelf) => {
+    if (!PITCH) return;
+    rememberShelf(next);
+    setShelf(next);
+  }, []);
+  const [onlySource] = useState<TafsirProvider | null>(() => {
+    if (!COMMENTARY || PITCH) return null;
     if (LIVE_TAFSIR) registerLiveTafsirProvider();
     const all = listTafsirProviders();
     return all.find((p) => p.source.id !== LIVE_TAFSIR_ID) ?? all[0] ?? null;
   });
-  // Each surah's notes from that source, fetched on demand like the shards.
-  const [commentaryBySurah, setCommentaryBySurah] = useState<ReadonlyMap<number, readonly TafsirEntry[]>>(
+  // A reference to a book the library has: read it, or see it in the library when it isn't open yet.
+  const bookShelf = useMemo<BookShelf | undefined>(() => {
+    if (!PITCH || !shelf) return undefined;
+    return {
+      has: (work) => (mayOpen(shelf, work) ? "open" : DEMO_BOOKS.some((b) => b.book.source.id === work) ? "listed" : null),
+      onBook: (work) => {
+        setDiscussedFor(null);
+        setCommentaryOpen(true);
+        if (mayOpen(shelf, work)) chooseShelf(readBook(shelf, work));
+        else setLibraryOpen(true);
+      },
+    };
+  }, [shelf, chooseShelf]);
+  const commentarySource = PITCH && shelf ? bookBeside(shelf, DEMO_BOOKS) : onlySource;
+  // The introductions, cross-references, key and credit are The Study Quran's own.
+  const studyQuran = PITCH && commentarySource?.source.id === STUDY_QURAN.id;
+  // Each surah's notes, by book and surah, fetched on demand like the shards.
+  const [commentaryBySurah, setCommentaryBySurah] = useState<ReadonlyMap<string, readonly TafsirEntry[]>>(
     new Map(),
   );
   // The verse whose note a link asked to see led by its surah's introduction
@@ -543,10 +580,10 @@ export function App(): JSX.Element {
     new Map(),
   );
   const [rootsOpen, setRootsOpen] = useState(false);
-  // The verse whose "Discussed in" list is open. Kept as a verse, not a yes or
-  // no, so moving to another verse closes it with nothing else to remember.
+  // The verse whose "Discussed in" list is open: one card for a verse at a
+  // time, so the roots and a look-alikes list take its place (closed below).
   const [discussedFor, setDiscussedFor] = useState<string | null>(null);
-  const discussedOpen = REFERENCES && discussedFor !== null && discussedFor === selectedKey;
+  const discussedOpen = REFERENCES && discussedFor !== null && discussedFor === selectedKey && !rootsOpen && openDirection === null;
   const discussedCount = useReferenceCount(selectedKey);
   // The verse whose answers from a teacher are open, held the same way.
   const [answersFor, setAnswersFor] = useState<string | null>(null);
@@ -1232,13 +1269,15 @@ export function App(): JSX.Element {
   }, []);
 
   // A surah's notes from the commentary source, asked for at most once.
-  const requestedNotes = useRef(new Set<number>());
+  const requestedNotes = useRef(new Set<string>());
   const ensureNotes = useCallback(
     (surah: number) => {
-      if (!COMMENTARY || !commentarySource?.has(surah) || requestedNotes.current.has(surah)) return;
-      requestedNotes.current.add(surah);
+      if (!COMMENTARY || !commentarySource?.has(surah)) return;
+      const at = `${commentarySource.source.id}/${surah}`;
+      if (requestedNotes.current.has(at)) return;
+      requestedNotes.current.add(at);
       void commentarySource.load(surah).then((entries) => {
-        setCommentaryBySurah((m) => new Map(m).set(surah, entries));
+        setCommentaryBySurah((m) => new Map(m).set(at, entries));
       });
     },
     [commentarySource],
@@ -1348,11 +1387,16 @@ export function App(): JSX.Element {
   // having to remember).
   useEffect(() => {
     setRootsOpen(false);
+    setDiscussedFor(null);
     setShareInDrawer(false);
     setListenInDrawer(false);
     setLooksFolded(false);
     setPickedTab(null);
   }, [selectedKey]);
+  // Forgotten, not only hidden, or it would come back unasked as the other closes.
+  useEffect(() => {
+    if (rootsOpen || openDirection !== null) setDiscussedFor(null);
+  }, [rootsOpen, openDirection]);
   // Moving the selection also stops any recitation: the ▶ belongs to the verse
   // you are on, so a hop or a fresh tap should not leave the last one sounding.
   // `stopAudio` is stable, so this fires only when the selection actually moves.
@@ -1381,13 +1425,13 @@ export function App(): JSX.Element {
   const commentaryEntry = useMemo(() => {
     if (!COMMENTARY || !commentarySource || !selectedKey) return null;
     const surah = parseAyahKey(selectedKey)?.surah;
-    const entries = surah ? commentaryBySurah.get(surah) : undefined;
+    const entries = surah ? commentaryBySurah.get(`${commentarySource.source.id}/${surah}`) : undefined;
     if (!surah || !entries) return null;
-    const intro = PITCH
+    const intro = PITCH && studyQuran
       ? introFor(pitchSurahs.get(surah) ?? null, selectedKey, contextFor !== null && contextFor === selectedKey)
       : null;
     return noteFor(entryForAyah(indexEntries(entries), selectedKey), commentarySource.source, selectedKey, intro);
-  }, [commentarySource, selectedKey, commentaryBySurah, pitchSurahs, contextFor]);
+  }, [commentarySource, studyQuran, selectedKey, commentaryBySurah, pitchSurahs, contextFor]);
   const hasCommentary = commentaryEntry !== null;
   // Whether a verse's note is up, for the page following a run: a note the
   // presenter is reading stays up when the recitation, not the presenter,
@@ -1406,20 +1450,21 @@ export function App(): JSX.Element {
     [ensurePitch],
   );
   const introLabel = useCallback((surah: number) => `${t.surahIntro}${t.sep}${t.surahName(surah)}`, [t]);
-  // Only the pitch build makes the names buttons, so the public bundle drops the drawing.
+  // Only the pitch build makes the names buttons, so the public bundle drops the drawing. Under
+  // another book it draws none, which also takes away the ones drawn before the book changed.
   const paintIntro = useMemo(
-    () => (PITCH ? (svg: SVGSVGElement) => drawIntroBadges(svg, INTRO_SURAHS, introLabel) : undefined),
-    [introLabel],
+    () => (PITCH ? (svg: SVGSVGElement) => drawIntroBadges(svg, studyQuran ? INTRO_SURAHS : NO_SURAHS, introLabel) : undefined),
+    [introLabel, studyQuran],
   );
   const introSheet = useMemo(() => {
-    if (!PITCH || introSurah === null || !commentarySource || !resolver) return null;
+    if (!PITCH || !studyQuran || introSurah === null || !commentarySource || !resolver) return null;
     const p = pitchSurahs.get(introSurah);
     if (!p || p.intro.length === 0) return null;
     return introNote(commentarySource.source, formatAyahKey(resolver.edition, introSurah, 1), {
       title: p.title,
       paragraphs: p.intro,
     });
-  }, [introSurah, commentarySource, resolver, pitchSurahs]);
+  }, [introSurah, commentarySource, studyQuran, resolver, pitchSurahs]);
   useEffect(() => {
     setIntroSurah(null);
   }, [selectedKey]);
@@ -1464,11 +1509,20 @@ export function App(): JSX.Element {
   // was then swapped for the list. Once the list is up (or the verse turns out
   // to have none) the note is open under it, as after a tap.
   const listOnItsWay = pendingSheet?.panel === "lookalikes" && pendingSheet.key === selectedKey;
+  // Another book beside the verse: the introduction that was open belonged to the one before, and
+  // choosing a book asks for its note, even on a verse picked by its number. Before the effect
+  // below, which reads the ref.
+  const bookId = commentarySource?.source.id;
+  useEffect(() => {
+    if (!PITCH) return;
+    setIntroSurah(null);
+    pickedFromNumberRef.current = null;
+  }, [bookId]);
   useEffect(() => {
     const fromNumber = pickedFromNumberRef.current === selectedKey;
     if (!fromNumber) pickedFromNumberRef.current = null;
     setCommentaryOpen(PITCH && hasCommentary && !fromNumber && !listOnItsWay);
-  }, [selectedKey, hasCommentary, listOnItsWay]);
+  }, [selectedKey, hasCommentary, listOnItsWay, bookId]);
 
   useEffect(() => {
     if (contextFor !== null && contextFor !== selectedKey) setContextFor(null);
@@ -1496,6 +1550,7 @@ export function App(): JSX.Element {
   // As tabs, they stay open beside the others.
   const looksInDrawer =
     toolsInDrawer &&
+    !discussedOpen &&
     !looksFolded &&
     (tabsInDrawer || (!listenInDrawer && !shareInDrawer && rootFamilies === null)) &&
     selectedKey !== null &&
@@ -1588,20 +1643,21 @@ export function App(): JSX.Element {
   // reading and the navigation live on one surface instead of the note covering
   // a rail.
   const commentaryRoads = useMemo(() => {
-    if (!PITCH || !adjacency || !commentaryOpen || !selectedKey) return [];
+    // The list says "where this book connects the verse", so another book shows none of these.
+    if (!PITCH || !studyQuran || !adjacency || !commentaryOpen || !selectedKey) return [];
     const at = parseAyahKey(selectedKey);
     const book = at ? pitchSurahs.get(at.surah)?.shard[String(at.ayah)] : undefined;
     return withBookRefs(adjacency.hopsForKey(selectedKey), book);
-  }, [adjacency, commentaryOpen, selectedKey, pitchSurahs]);
+  }, [adjacency, commentaryOpen, selectedKey, pitchSurahs, studyQuran]);
   // The book's further references from the open note, past the few it shows,
   // offered under a line that says how many. Left out of the pages kept ready
   // below: a hop to one finds its page when it is pressed.
   const commentaryMore = useMemo(() => {
-    if (!PITCH || !commentaryOpen || !selectedKey) return [];
+    if (!PITCH || !studyQuran || !commentaryOpen || !selectedKey) return [];
     const at = parseAyahKey(selectedKey);
     const book = at ? pitchSurahs.get(at.surah)?.shard[String(at.ayah)] : undefined;
     return moreBookRefs(commentaryRoads, book);
-  }, [commentaryOpen, selectedKey, pitchSurahs, commentaryRoads]);
+  }, [commentaryOpen, selectedKey, pitchSurahs, commentaryRoads, studyQuran]);
 
   // Pages to keep mounted: the current page + the selection's vendored hop
   // targets (and the open note's), so a hop's tween has both endpoints ready
@@ -1772,6 +1828,13 @@ export function App(): JSX.Element {
   // default): the page the reader left by a jump. A jump names its landing
   // page in `jumpToRef` as it sets off; a page that changes any other way (a
   // turn, a hop between verses, a link opening) records nothing.
+  // When the line counting the pages under the slider shows (page-count.ts; a
+  // setting since 2026-12-28, always unless this device picked the other way).
+  const [pageCount, setPageCount] = useState<PageCount>(() => savedPageCount());
+  const choosePageCount = useCallback((choice: PageCount) => {
+    rememberPageCount(choice);
+    setPageCount(choice);
+  }, []);
   const [sliderBack, setSliderBack] = useState<SliderBack>(() => savedSliderBack());
   const chooseSliderBack = useCallback((choice: SliderBack) => {
     rememberSliderBack(choice);
@@ -2180,6 +2243,8 @@ export function App(): JSX.Element {
   }, []);
   // Which tools stand on the bar, and in what order (tool-choice.ts): the
   // reader's own since the owner asked for it on 2026-12-28.
+  // The tool put down a moment ago (see chosenTools).
+  const [putDown, setPutDown] = useState<PageTool | null>(null);
   const [toolChoice, setToolChoice] = useState<ToolChoice>(() => savedToolChoice());
   const chooseToolChoice = useCallback((choice: ToolChoice) => {
     rememberToolChoice(choice);
@@ -2227,13 +2292,19 @@ export function App(): JSX.Element {
     () => (eraserInTools ? [...marksTools, { tool: "erase" as const, letter: "E" }] : marksTools),
     [eraserInTools, marksTools],
   );
-  const barTools = useMemo(() => chosenTools(allTools, toolChoice, markTools, tool), [allTools, toolChoice, markTools, tool]);
+  const barTools = useMemo(() => chosenTools(allTools, toolChoice, markTools, tool, putDown), [allTools, toolChoice, markTools, tool, putDown]);
+  useEffect(() => {
+    if (putDown === null) return;
+    const over = window.setTimeout(() => setPutDown(null), DOUBLE_CLICK_MS);
+    return () => window.clearTimeout(over);
+  }, [putDown]);
   const chooseTool = useCallback(
     (next: PageTool, lock = false) => {
       const keep = lock && next !== "select";
       if (toolRef.current === next && lockedRef.current === keep) return;
       const pen = USE_PENS.find((p) => p === next);
       if (pen && toolRef.current !== next) void countUse(`pen-${pen}`);
+      if (toolRef.current !== next) setPutDown(toolRef.current);
       toolRef.current = next;
       lockedRef.current = keep;
       if (next !== "select") lastToolRef.current = next;
@@ -3493,7 +3564,10 @@ export function App(): JSX.Element {
         id: "note",
         caption: commentarySource ? `${t.vdCommentary}${t.sep}${commentarySource.source.label}` : t.vdCommentary,
         glyph: "✎",
-        onPick: () => setCommentaryOpen(true),
+        onPick: () => {
+          setDiscussedFor(null);
+          setCommentaryOpen(true);
+        },
       });
     for (const chip of railChips)
       items.push({
@@ -3521,7 +3595,7 @@ export function App(): JSX.Element {
         },
       });
     const surah = parseAyahKey(key)?.surah;
-    if (surah && INTRO_SURAHS.has(surah))
+    if (studyQuran && surah && INTRO_SURAHS.has(surah))
       items.push({
         id: "intro",
         caption: t.surahIntro,
@@ -3529,7 +3603,7 @@ export function App(): JSX.Element {
         onPick: () => openIntro(surah),
       });
     return items;
-  }, [verseMenuAt, selectedKey, hasCommentary, commentarySource, railChips, rootCount, audio, openIntro, t]);
+  }, [verseMenuAt, selectedKey, hasCommentary, commentarySource, studyQuran, railChips, rootCount, audio, openIntro, t]);
 
   // A marquee released over ayahs (Loop 5). The passage replaces the selection —
   // one open hop list at a time — and the stage keeps the amber marks while L3
@@ -4984,7 +5058,20 @@ export function App(): JSX.Element {
                   <EdgeGrabRails
                     driver={edgeTurn}
                     aside={pointsAtWords}
-                    peel={manifest ? peelPagesOf(manifest.edition, page, totalPages, pageTurns.pages) : undefined}
+                    peel={
+                      manifest
+                        ? peelPagesOf(manifest.edition, page, totalPages, pageTurns.pages, (p) => {
+                            // The same words the page prints above and below itself
+                            // (PageStage's printRunningHeads), for the real-page turn.
+                            const opens = resolver ? (pageSpan(resolver, p)?.first ?? null) : null;
+                            return {
+                              surah: opens ? t.surahName(opens.surah) : "",
+                              juz: opens ? t.juzN(juzOf(opens.surah, opens.ayah)) : "",
+                              page: t.num(p),
+                            };
+                          })
+                        : undefined
+                    }
                     turnStyle={turnStyle}
                     opening={page}
                     playRef={playTurnRef}
@@ -4994,6 +5081,7 @@ export function App(): JSX.Element {
                       setOpenDirection(null);
                       setSelectedRange(null);
                       setRootsOpen(false);
+                      setDiscussedFor(null);
                       if (introSheet) setIntroSurah(null);
                       else setCommentaryOpen(false);
                     }}
@@ -5230,6 +5318,7 @@ export function App(): JSX.Element {
                   onClose={() => setDiscussedFor(null)}
                   onCover={setListTop}
                   onSide={setListSide}
+                  shelf={PITCH ? bookShelf : undefined}
                 />
               </Later>
             )}
@@ -5279,8 +5368,16 @@ export function App(): JSX.Element {
                 onTall={setNoteTall}
                 onStandTop={setNoteStandTop}
                 onClose={() => (introSheet ? setIntroSurah(null) : setCommentaryOpen(false))}
-                creditNote={PITCH ? t.pitchCredit : undefined}
-                sigla={pitchKey}
+                creditNote={studyQuran ? t.pitchCredit : undefined}
+                sigla={studyQuran ? pitchKey : NO_SIGLA}
+                discussed={
+                  PITCH && REFERENCES && discussedCount > 0 && selectedKey && !introSheet ? (
+                    <Later>
+                      <DiscussedInTrigger inNote verseKey={selectedKey} count={discussedCount} onOpen={() => setDiscussedFor(selectedKey)} />
+                    </Later>
+                  ) : null
+                }
+                library={PITCH ? <Later><LibraryDoor change onOpen={() => setLibraryOpen(true)} /></Later> : null}
                 back={
                   breadcrumbKey && !introSheet
                     ? {
@@ -5387,6 +5484,7 @@ export function App(): JSX.Element {
                   )
                 : undefined
             }
+            library={PITCH ? <Later><LibraryDoor onOpen={() => setLibraryOpen(true)} /></Later> : undefined}
             onClose={() => {
               setColophonOpen(false);
               setAppPage("mushaf");
@@ -5424,6 +5522,8 @@ export function App(): JSX.Element {
             onArrowShowing={chooseArrowShowing}
             sliderBack={sliderBack}
             onSliderBack={chooseSliderBack}
+            pageCount={pageCount}
+            onPageCount={choosePageCount}
             newLayout={newLayout}
             onNewLayout={chooseNewLayout}
             readingBars={readingBars}
@@ -5725,19 +5825,33 @@ export function App(): JSX.Element {
           <CommentaryTrigger
             source={commentarySource?.source.label ?? ""}
             has={hasCommentary}
-            open={commentaryOpen}
-            onToggle={() => setCommentaryOpen((o) => !o)}
+            open={commentaryOpen && !discussedOpen}
+            onToggle={() => {
+              // The list stands in the note's place, so a press brings the note, never shuts it unseen.
+              setDiscussedFor(null);
+              setCommentaryOpen((o) => discussedOpen || !o);
+            }}
             caption={t.vdCommentary}
           />
         )}
         {REFERENCES && discussedCount > 0 && selectedKey && (
           <Later>
-            <DiscussedInTrigger verseKey={selectedKey} count={discussedCount} onOpen={() => { setAnswersFor(null); setDiscussedFor(selectedKey); }} />
+            <DiscussedInTrigger verseKey={selectedKey} count={discussedCount} onOpen={() => {
+              setOpenDirection(null);
+              setRootsOpen(false);
+              setAnswersFor(null);
+              setDiscussedFor(selectedKey);
+            }} />
           </Later>
         )}
         {TEACHERS && selectedKey && (
           <Later>
-            <TeacherAnswersTrigger verseKey={selectedKey} onOpen={() => { setDiscussedFor(null); setAnswersFor(selectedKey); }} />
+            <TeacherAnswersTrigger verseKey={selectedKey} onOpen={() => {
+              setOpenDirection(null);
+              setRootsOpen(false);
+              setDiscussedFor(null);
+              setAnswersFor(selectedKey);
+            }} />
           </Later>
         )}
         {ROOTS && (
@@ -5860,6 +5974,7 @@ export function App(): JSX.Element {
       <PageSlider
         total={totalPages}
         available={pageTurns.pages}
+        countShown={showsPageCount(pageCount, pageTurns.pages.length, totalPages)}
         page={page}
         onStep={stepPage}
         onGoTo={handleScrubTo}
@@ -5900,6 +6015,11 @@ export function App(): JSX.Element {
         }
       />
 
+      {PITCH && libraryOpen && shelf && (
+        <Later>
+          <Library addOns={DEMO_BOOKS} shelf={shelf} onShelf={chooseShelf} onClose={() => setLibraryOpen(false)} />
+        </Later>
+      )}
       {PITCH && verseMenuAt && verseMenuItems.length > 0 && (
         <Later>
         <VerseMenu

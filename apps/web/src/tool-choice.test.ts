@@ -43,6 +43,20 @@ describe("which tools stand on the bar", () => {
     expect(list(chosenTools(ALL, three, "three", "select"))).toEqual(expect.arrayContaining(["sign", "word"]));
   });
 
+  it("keeps the one button while any of the three it stands for is not put away", () => {
+    const three = toggleTool(USUAL_TOOLS, "note", "three");
+    for (const aim of ["note", "sign", "word"] as const) expect(list(chosenTools(toolsFor(ALL, "one", aim), three, "one", "select"))).toContain(aim);
+    // Unticking the shared row then puts all three away, and ticking it brings all three back.
+    const none = toggleTool(three, "note", "one");
+    expect([...none.hidden].sort()).toEqual(["note", "sign", "word"]);
+    expect(toggleTool(none, "note", "one").hidden).toEqual([]);
+  });
+
+  it("keeps the place of a tool just put down", () => {
+    const c = toggleTool(USUAL_TOOLS, "crop", "three");
+    expect(list(chosenTools(ALL, c, "three", "select", "crop"))).toEqual(list(ALL));
+  });
+
   it("moves a tool one place, and stops at the ends", () => {
     const shown = list(ALL);
     const c = moveTool(USUAL_TOOLS, shown, "mistake", -1);

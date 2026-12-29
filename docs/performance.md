@@ -701,6 +701,12 @@ Split out of the launch page's larger-text item (㊾) on 2026-11-19. Building in
 
 ### ㉖ The first download has 2.0 KB of room, and small fixes are spending it · **open**
 
+**Measured again 2026-12-28:** the Real page turn style, the page-count setting and the heading on
+the uncovered page added 2.1 KB, recorded with `make budget-update` when the size check refused the
+push. The first download is now 159.8 KB of 161 (1.2 KB of room), the whole app 221.7 KB of 225
+(3.3 KB). Those features went in without the trim this item asks for first, so the trim, or a new
+start-up timing, comes before the next feature that adds code.
+
 Measured 2026-12-22, after the kept-juz fix took another 0.5 KB: the first download is 159.0 KB against its 161 KB limit, the tighter of the two, and the whole app is 220.1 KB against 225. Nothing is failing. The last 1.1 KB went on several small fixes (the data-file fix, new sentences in the Account section, the copy question), each too small to notice alone; the size check stopped the push only when they added up. A feature that adds more than 2.0 KB to the first download, or 4.9 KB anywhere, would be refused.
 
 To answer it: before the next feature that adds code, either take the next trim on the speed guide's list, or run the start-up timing again and raise the limit only if it shows room (the rule in the optimizing-performance skill). Not started: no feature is waiting on it today. Backlog row `size-limit-5-kb-of-room`.

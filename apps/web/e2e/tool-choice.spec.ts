@@ -75,6 +75,13 @@ test.describe("Hifth · the reader chooses the tools on the bar", () => {
     await earlier.focus();
     await page.keyboard.press("Enter");
     await expect(earlier).toBeFocused();
+    // Later goes another way through the page: the row itself is moved (review, 2026-12-28).
+    const later = row(page, "mistake").getByRole("button", { name: "Move Mistake later" });
+    await later.focus();
+    await page.keyboard.press("Enter");
+    await expect(later).toBeFocused();
+    await earlier.focus();
+    await page.keyboard.press("Enter");
     await page.keyboard.press("Escape");
     await showTools(page, !!isMobile);
     const now = await order(page);
@@ -109,5 +116,11 @@ test.describe("Hifth · the reader chooses the tools on the bar", () => {
     await expect(tool(page, "Crop")).toHaveAttribute("aria-checked", "true");
     await page.keyboard.press("v");
     await expect(tool(page, "Crop")).toHaveCount(0);
+
+    // A double-click on it locks it, not the tool that would slide into its place.
+    await page.keyboard.press("c");
+    await tool(page, "Crop").dblclick();
+    await expect(tool(page, "Crop")).toHaveAttribute("aria-checked", "true");
+    await expect(tool(page, "Jump")).toHaveAttribute("aria-checked", "false");
   });
 });

@@ -112,6 +112,8 @@ export function openSite({ site, signIn, actions, alsoFrom = [], clock = () => M
         .prepare("INSERT INTO change_log (at, person_id, action, about, detail) VALUES (?, ?, ?, ?, ?)")
         .bind(now, who.id, name, done.log.about, JSON.stringify(done.log.detail ?? {})),
     ]);
-    return done.after ? reply(200, done.after(results)) : reply(200, done.body ?? {});
+    // `after` reads what was really written: it may still refuse, when what the change rested on went meanwhile.
+    const said = done.after ? done.after(results) : (done.body ?? {});
+    return said.refused ? reply(said.refused, { say: said.say }) : reply(200, said);
   }
 }

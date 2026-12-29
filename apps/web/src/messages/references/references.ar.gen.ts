@@ -22,6 +22,8 @@ const messages: Catalog = {
   refGave: "المراجع المقدَّمة",
   refGaveCount: (d) => plural(LC, d.n, { zero: "لا مراجع", one: "مرجع واحد", two: "مرجعان", few: d.nText + " مراجع", many: d.nText + " مرجعًا", other: d.nText + " مرجع" }),
   refGivenBy: "أضافه",
+  refInLibrary: "اعرضه في المكتبة",
+  refInLibraryName: (d) => "اعرض «" + d.title + "» في المكتبة",
   refKindArticle: "مقالات",
   refKindBook: "كتب",
   refKindLecture: "دروس",
@@ -38,6 +40,8 @@ const messages: Catalog = {
   refPerson: "مساهم",
   refPersonLink: "الموقع الشخصي",
   refPrinting: (d) => "طبعة " + d.name,
+  refReadHere: "اقرأه بجانب الآية",
+  refReadHereName: (d) => "اقرأ «" + d.title + "» بجانب الآية",
   refSomeone: "مساهم معروف لدى حفظ",
   refStory: "يذكر قصتها",
   refTime: (d) => "من " + d.from + " إلى " + d.to,
@@ -45,6 +49,7 @@ const messages: Catalog = {
   refUnder: (d) => "عند " + d.verse,
   refVolume: (d) => "المجلد " + d.volume,
   refWholeWork: "العمل كله",
+  refYearAh: (d) => d.year + " هـ",
 };
 
 export default messages;

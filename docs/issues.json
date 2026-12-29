@@ -851,7 +851,7 @@
       "useCase": "refuse-a-bundle-that-would-not-load-on-a-phone",
       "feature": "performance",
       "next": "Before the next feature that adds code: take the next trim on the speed guide's list, or run the start-up timing again and raise the limit only if it shows room.",
-      "note": "Measured 2026-12-22, after the kept-juz fix took another 0.5 KB: the first download is 159.0 KB against its 161 KB limit (2.0 KB of room, the tighter of the two), and the whole app is 220.1 KB against 225 (4.9 KB of room). Nothing fails today. The last 1.1 KB went on several small fixes, and the size check stopped a push only when they added up; the new size was accepted in the baseline file that day. Names no goal: no feature on any of the three goals is waiting on it today, so it waits until one is."
+      "note": "2026-12-28: Real page, the page-count setting and the uncovered heading added 2.1 KB (budget-update on turning-page-picture): first download 159.8/161 KB (1.2 KB room), total 221.7/225 (3.3 KB); the trim or a new start-up timing is owed before the next feature that adds code. Measured 2026-12-22, after the kept-juz fix took another 0.5 KB: the first download is 159.0 KB against its 161 KB limit (2.0 KB of room, the tighter of the two), and the whole app is 220.1 KB against 225 (4.9 KB of room). Nothing fails today. The last 1.1 KB went on several small fixes, and the size check stopped a push only when they added up; the new size was accepted in the baseline file that day. Names no goal: no feature on any of the three goals is waiting on it today, so it waits until one is."
     },
     {
       "id": "both-locales-at-first-paint",
@@ -2744,7 +2744,7 @@
       "status": "suspected",
       "severity": "defect",
       "owner": "agent",
-      "note": "Four pitch browser tests each failed their first try once on 2026-12-23 and passed on the second (the pitch test file's tests of: the first screen's hint and the Mark up button on an iPad on its side; a note read to its end on an iPad mini on its side; the look-alike buttons on the note card on an iPad mini on its side; a tap on an initial in a bracket on a phone). Worked the same day with every core busy and no second tries. Two failed on demand and both are mended in the test: the initials test asked the page about a spot that was off the screen when the bracket ended on the screen's last line (13 of 40 runs, then 72 of 72 after the fix); the iPad mini test read once, straight after the card settled, how much of the verse lay under it (7 of 80 runs, then 160 of 160 once the read is looked for; what still moves in that moment was not looked at). Still open: the Mark up button test and the look-alike buttons test passed 160 runs each, and holding the note short or its data late passed too; each has needed a second try once in 243 saved runs. The iPad mini test's recorded failure (the card never grew after one scroll) did not show in about 150 runs that reached it. Cause not checked for these three. Final run of the four: 280 of 280.",
+      "note": "2026-12-28, push of turning-page-picture with the 15-minute load average near 105 (other programs, a backup among them): in pitch-firefox, a page.reload in the note-paragraphs test never reached load in 60 s on both tries, and two note tests needed a second try; all three passed alone, twice each. Four pitch browser tests each failed their first try once on 2026-12-23 and passed on the second (the pitch test file's tests of: the first screen's hint and the Mark up button on an iPad on its side; a note read to its end on an iPad mini on its side; the look-alike buttons on the note card on an iPad mini on its side; a tap on an initial in a bracket on a phone). Worked the same day with every core busy and no second tries. Two failed on demand and both are mended in the test: the initials test asked the page about a spot that was off the screen when the bracket ended on the screen's last line (13 of 40 runs, then 72 of 72 after the fix); the iPad mini test read once, straight after the card settled, how much of the verse lay under it (7 of 80 runs, then 160 of 160 once the read is looked for; what still moves in that moment was not looked at). Still open: the Mark up button test and the look-alike buttons test passed 160 runs each, and holding the note short or its data late passed too; each has needed a second try once in 243 saved runs. The iPad mini test's recorded failure (the card never grew after one scroll) did not show in about 150 runs that reached it. Cause not checked for these three. Final run of the four: 280 of 280.",
       "next": "When the Mark up button test, the look-alike buttons test or the note-never-grew step of the iPad mini test next needs a second try, read what the push prints for it, then mend the test or the app. The history now keeps the first line of what a first try saw, and the report the first two tests mark for it (where things stand, in numbers and states). More repeat runs will not find them."
     },
     {
@@ -6407,6 +6407,86 @@
       "feature": "bookmarks"
     },
     {
+      "id": "push-restarts-a-stuck-simulator",
+      "source": {
+        "file": "docs/decisions/bookmark-fold.md",
+        "item": "⑥"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "launch": true,
+      "note": "2026-12-28, three times: GestureTests' sideways tests failed on launch()'s guard (asked for sideways, the web view stayed upright) and one refused the push of turning-page-picture; xcrun simctl shutdown then boot cleared it each time. Fix: scripts/app-tests-before-push.mjs restarts the simulator once on that guard's message only and reruns the failed tests, logged; other failures still refuse.",
+      "useCase": "mark-a-page-to-come-back-to",
+      "feature": "bookmarks"
+    },
+    {
+      "id": "ipad-upright-pull-test-fails-one-run-in-four",
+      "source": {
+        "file": "docs/decisions/bookmark-fold.md",
+        "item": "⑤"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "launch": true,
+      "note": "GestureTests testPullingTheCornerDownUprightDropsABookmark failed once (corner stayed unfolded) in four full runs of GestureTests on 2026-12-28, passed alone twice; it runs after the sideways pull. launch() had asserted upright. Cause not checked: read the failing xcresult's attachment and whether the card opened.",
+      "useCase": "mark-a-page-to-come-back-to",
+      "feature": "bookmarks"
+    },
+    {
+      "id": "highlight-letters-black-firefox-second-try",
+      "source": {
+        "file": "docs/design/highlight-texture-options.md",
+        "item": "⑥"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "note": "highlight.spec.ts, every mark blends with the page so the letters under it stay black, desktop-firefox: failed then passed on retry in the push of app-gesture-tests, 2026-12-28 (1 of the last 20 runs). Cause not checked."
+    },
+    {
+      "id": "page-count-line-when-missing",
+      "source": {
+        "file": "docs/decisions/page-bar.md",
+        "item": "①"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "pitch": true,
+      "note": "Page comment t_5e3d25, 2026-12-28: should the 604 of 604 line be in a developer menu? Built as a setting (page-count.ts, PageSlider countShown, the info panel): Always (default, today) or Only when pages are missing; hidden, the line keeps its id, so it stays the slider's aria description. Tests: pagebar spec (hidden whole, shown with a page taken away, description both ways), page-count unit test. Waits on the owner: which way is the default.",
+      "useCase": "turn-the-page"
+    },
+    {
+      "id": "turning-leaf-shows-the-next-page",
+      "source": {
+        "file": "docs/decisions/page-turn-curl.md",
+        "item": "①"
+      },
+      "status": "done",
+      "severity": "question",
+      "owner": "agent",
+      "pitch": true,
+      "note": "Since the review: the page uncovered beneath the leaf, which showed no heading mid-turn, prints its own heading and number too (underHead, edge-peel-under-head/folio), seen in an iPad-sized touch window in Chromium, not the iPad app; a magnified book has no lifted leaf (by design since 2026-11-07); the default question is waiting-list row D36. Owner's ask in chat, 2026-12-28, with a picture of a page half turned by its edge and the leaf blank; page comment t_8a4038 the same day said the heading is missing mid-turn. Built as a fourth turn style, page (Real page), in turn-style.ts and the info panel: the edge-lifted leaf (EdgeGrabRails PeelOverlay) carries the pages.back picture inside its flap, laid at the side it lands on, so the flap's matrix folds it over with the paper. Keyed and swiped turns (PageStage's fold) draw the curl under this style. The flat seam stays the default. Tests: edge-peel spec, real-page tests for both edges; turn-style spec, the keyed curl and the fourth settings choice; watched failing first. The heading (sura name, juz) and page number sit above and below the page drawing, outside the picture, so the first look found them missing (t_8a4038); now PeelPages carries backHead (App computes it as printRunningHeads does) and measurePaper measures each side's bands (place, font, colour, padding), and PeelBand prints them on the flap. The test compares them with the landed page's. Still to do if the owner wants it: the same picture on keyed and swiped turns.",
+      "useCase": "turn-the-page"
+    },
+    {
+      "id": "corner-carried-across-upright-turns-nothing",
+      "source": {
+        "file": "docs/decisions/bookmark-fold.md",
+        "item": "④"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "pitch": true,
+      "launch": true,
+      "note": "Found 2026-12-28 by the iPad app's new corner test (native/HifthUITests/GestureTests.swift) on its first run. Upright, one page shows with no edge grab strips, so the bookmark corner's hand-over of an across drag (EDGE_TAKE, bookmark-hand.ts) reaches no one: a corner carried across turns nothing and drops nothing, while a swipe from the middle of the page turns it. Seen in the iPad simulator and with make drive DEVICE=ipad (no edge-grab strips at 1024x1366). Fix: when no strip takes the hand-over, start the page's own swipe from it (PageStage's drag). The iPad test testCarryingTheCornerAcrossUprightTurnsThePage is wrapped in XCTExpectFailure naming this row; take the wrapper off with the fix. Cause of the swipe not starting: not checked beyond the strips being absent.",
+      "useCase": "mark-a-page-to-come-back-to",
+      "feature": "bookmarks"
+    },
+    {
       "id": "bookmark-pull-by-hand",
       "source": {
         "file": "docs/decisions/bookmark-fold.md",
@@ -9935,6 +10015,19 @@
       "note": "Owner asked 2026-12-28 for the mistake marker to have an icon of its own. Four drawings are on the page beside today's. Recommended: joined Arabic writing over a wave. Serves the pitch: the Mistake tool is on the bar the demo shows."
     },
     {
+      "id": "put-down-tool-slides-on-two-quick-changes",
+      "source": {
+        "file": "docs/design/choose-your-tools.md",
+        "item": "②"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "useCase": "have-it-my-way-and-keep-it",
+      "feature": "settings",
+      "note": "From the review of 2026-12-28, marked not a must-fix. The bar holds the place of one tool just put down, so a double-click still lands on it. Two changes inside 0.9 seconds (put away Crop, press C, press V, then double-click another tool at once) still let the bar shift under the second click. One more click undoes it. Fix with the next change to the bar: hold every tool put down in that time, not only the last."
+    },
+    {
       "id": "tool-sets-hold-the-right-tools",
       "source": {
         "file": "docs/design/choose-your-tools.md",
@@ -10014,7 +10107,7 @@
       "owner": "agent",
       "useCase": "mark-a-mistake-in-full-screen",
       "feature": "page-notes",
-      "note": "Owner, 2026-12-28: huffaz share mistakes with registered teachers from the app, and maybe ask them questions; teachers use teach.hifth.app. Sharing and asking are built on the laptop with made-up people (make teach, make teach-app, make teach-walk), with report, block and a contact filter, and no other build carries them. Left: the choice to keep a teacher up to date; the site in Arabic. Going live waits on the owner, reader sign-in, a privacy page and an answer on children. Names no goal: the pitch page sets sharing between readers aside."
+      "note": "Owner, 2026-12-28: huffaz share mistakes with registered teachers from the app, and maybe ask them questions; teachers use teach.hifth.app. Sharing and asking are built on the laptop with made-up people (make teach, make teach-app, make teach-walk), with report, block and a contact filter, and no other build carries them. Left: the choice to keep a teacher up to date; the site in Arabic. Going live waits on the owner, reader sign-in, a privacy page and an answer on children. Names no goal: the pitch page sets sharing between readers aside. Small, with the next change: when the teacher site's page index fails, it is asked for once a mistake, so a long list draws late; stop after the first failure."
     },
     {
       "id": "contributor-terms-and-pay",
@@ -10040,7 +10133,7 @@
       "owner": "user",
       "useCase": "find-everything-about-my-verse-in-one-place",
       "feature": "tafsir-seam",
-      "note": "Holds up inviting the first scholar: large decisions and the first page checks need a second person."
+      "note": "Holds up inviting the first scholar: large decisions and the first page checks need a second person. Seen in the check of 2026-12-28: with only two admins, a reported reference that one invited and the other confirmed has nobody left to settle it. It stays hidden from readers until a third person can."
     },
     {
       "id": "contributor-return-after-invention",

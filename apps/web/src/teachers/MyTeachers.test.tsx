@@ -10,7 +10,7 @@ const V = (s: string) => `quran/hafs-kfqc/${s}`;
 const AT = 1_790_000_000_000;
 const note = (over: Partial<Note>): Note => ({ id: "n-1", key: V("2:30"), page: 6, word: 4, x: 1, y: 2, onHarakah: false, kind: "correction", text: "", createdAt: AT, updatedAt: AT, ...over });
 const NOTES = [note({ what: "word", text: "I rush here." }), note({ id: "n-2", key: V("2:31") })];
-const JUMPS: Confusion[] = [{ id: "j-1", from: { key: V("2:58") }, to: { key: V("7:161") }, times: [{ at: AT, device: "ipad" }], state: "sometimes", createdAt: AT, updatedAt: AT }];
+const JUMPS: Confusion[] = [{ id: "j-1", from: { key: V("2:58") }, to: { key: V("7:161") }, kind: "slip", times: [{ at: AT, device: "ipad" }], state: "sometimes", createdAt: AT, updatedAt: AT }];
 
 type Row = { join: string; name: string; stated: string; asked_at: number; accepted_at: number | null; sent_at: number | null; has: object | null };
 let site: { teachers: Row[]; sent: { name: string; body: unknown }[]; refuse: Record<string, number> };
@@ -56,7 +56,7 @@ test("the Send button that names the teacher sends the copy, with no time, devic
   await press("Send my mistakes");
   await press("Send to Made-up Teacher");
   await screen.findByText("Sent to Made-up Teacher.");
-  expect(site.sent).toEqual([{ name: "share", body: { join: "j-aa", notes: false, copy: { mistakes: [{ verse: V("2:30"), word: 4, what: "word" }, { verse: V("2:31"), word: 4 }], jumps: [{ from: V("2:58"), to: V("7:161"), times: 1 }] } } }]);
+  expect(site.sent).toEqual([{ name: "share", body: { join: "j-aa", notes: false, copy: { mistakes: [{ verse: V("2:30"), word: 4, what: "word" }, { verse: V("2:31"), word: 4, what: "word" }], jumps: [{ from: V("2:58"), to: V("7:161"), times: 1 }] } } }]);
   expect(JSON.stringify(site.sent)).not.toMatch(/17900|ipad|rush/);
   expect(screen.getByText(/^They have 2 mistakes and 1 pair of verses you mix up, sent on/)).toBeTruthy();
 });
@@ -67,6 +67,8 @@ test("the reader can read every line first, and a note shows there only once it 
   const lines = screen.getByText("See exactly what goes").closest("details")!;
   expect(within(lines).getAllByRole("listitem", { hidden: true })).toHaveLength(3);
   expect(lines.textContent).not.toContain("I rush here.");
+  expect(lines.textContent).toContain("the exact word");
+  expect(lines.textContent).toMatch(/From .* to .*, 1 time/);
   fireEvent.click(screen.getByRole("checkbox"));
   await waitFor(() => expect(lines.textContent).toContain("I rush here."));
   await press("Send to Made-up Teacher");
@@ -123,6 +125,37 @@ test("each refusal is said in words, and what was typed stays", async () => {
   await press("Look up the code");
   await screen.findByText(/No registered teacher has that code/);
   expect(box.value).toBe("nope");
+});
+
+test("a send that arrived is never called a failure because the list could not be read again", async () => {
+  await open();
+  await press("Send my mistakes");
+  site.refuse = { "my-teachers": 500 };
+  await press("Send to Made-up Teacher");
+  await screen.findByText(/^Sent to Made-up Teacher\. Close this panel/);
+  expect(screen.queryByText(/Nothing was/)).toBeNull();
+});
+
+test("a teacher who ended it on their side leaves the list, and the reader is told", async () => {
+  Object.assign(site.teachers[0]!, { sent_at: 1, has: { mistakes: 2, jumps: 0, notes: 0 } });
+  await open();
+  await screen.findByRole("button", { name: "Take it back" });
+  site.refuse = { "stop-sharing": 404 };
+  site.teachers = [];
+  await press("Take it back");
+  await screen.findByText(/This has ended/);
+  expect(screen.queryByText("Made-up Teacher")).toBeNull();
+});
+
+test("a copy too big for the site is not sent, and leaving the notes out makes it fit", async () => {
+  await open(Array.from({ length: 1200 }, (_, i) => note({ id: `n-${i}`, text: "ب".repeat(500) })));
+  await press("Send my mistakes");
+  const go = () => screen.getByRole("button", { name: "Send to Made-up Teacher" }) as HTMLButtonElement;
+  fireEvent.click(screen.getByRole("checkbox"));
+  await screen.findByText(/too much to send at once/);
+  expect(go().disabled).toBe(true);
+  fireEvent.click(screen.getByRole("checkbox"));
+  await waitFor(() => expect(go().disabled).toBe(false));
 });
 
 test("with nothing marked there is nothing to send", async () => {

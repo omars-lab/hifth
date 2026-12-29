@@ -1,7 +1,7 @@
-import type { JSX } from "react";
+import { useLayoutEffect, useRef, type JSX } from "react";
 import { useT } from "../i18n";
 import type { MarkTools } from "../mark-tools";
-import { KEPT_TOOLS, USUAL_TOOLS, choiceName, inOrder, type ToolChoice } from "../tool-choice";
+import { KEPT_TOOLS, USUAL_TOOLS, choiceName, inOrder, isAway, type ToolChoice } from "../tool-choice";
 import { TOOL_SETS, moveTool, sameChoice, setAsChoice, toggleTool, type ToolSet } from "../tool-choice-edit";
 import { TOOLS, ToolIcon, toolName, type ToolEntry } from "./PageToolbar";
 import styles from "./ToolChooser.module.css";
@@ -35,6 +35,13 @@ export function ToolChooser({
   onChoice: (choice: ToolChoice) => void;
 }): JSX.Element {
   const { t } = useT();
+  // A row moved later is taken out of the page and put back, which drops the
+  // keyboard behind the panel: the button that moved it takes it again.
+  const moved = useRef<HTMLButtonElement | null>(null);
+  useLayoutEffect(() => {
+    moved.current?.focus({ preventScroll: true });
+    moved.current = null;
+  }, [choice]);
   const rows = inOrder(tools, choice, shape).map((x) => ({ ...x, name: choiceName(x.tool, shape) }));
   const names = rows.map((x) => x.name);
   const sets = [
@@ -59,7 +66,7 @@ export function ToolChooser({
               <label className={styles.show}>
                 <input
                   type="checkbox"
-                  checked={!choice.hidden.includes(name)}
+                  checked={!isAway(choice, name, shape)}
                   disabled={kept}
                   onChange={() => onChoice(toggleTool(choice, name, shape))}
                 />
@@ -82,7 +89,11 @@ export function ToolChooser({
                     className={styles.move}
                     aria-label={by === -1 ? t.toolEarlier(label) : t.toolLater(label)}
                     aria-disabled={end || undefined}
-                    onClick={() => !end && onChoice(moveTool(choice, names, name, by))}
+                    onClick={(e) => {
+                      if (end) return;
+                      moved.current = e.currentTarget;
+                      onChoice(moveTool(choice, names, name, by));
+                    }}
                   >
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d={by === -1 ? "M3 10l5-5 5 5" : "M3 6l5 5 5-5"} />

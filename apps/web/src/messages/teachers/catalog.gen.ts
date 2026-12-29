@@ -22,6 +22,7 @@ export interface Catalog {
   readonly tchCodeLabel: string;
   readonly tchContact: string;
   readonly tchEnded: string;
+  readonly tchExactWord: string;
   readonly tchFailed: string;
   readonly tchGoes: (d: { readonly name: string | number; readonly mistakes: number; readonly mistakesText: string | number; readonly jumps: number; readonly jumpsText: string | number }) => string;
   readonly tchHas: (d: { readonly mistakes: number; readonly mistakesText: string | number; readonly jumps: number; readonly jumpsText: string | number; readonly day: string | number }) => string;
@@ -47,7 +48,7 @@ export interface Catalog {
   readonly tchOffline: string;
   readonly tchOpen: (d: { readonly verse: string | number }) => string;
   readonly tchOpenNew: (d: { readonly verse: string | number }) => string;
-  readonly tchPair: (d: { readonly from: string | number; readonly to: string | number }) => string;
+  readonly tchPair: (d: { readonly from: string | number; readonly to: string | number; readonly times: number; readonly timesText: string | number }) => string;
   readonly tchQuestionBack: string;
   readonly tchQuestionGone: string;
   readonly tchReason: string;
@@ -64,9 +65,11 @@ export interface Catalog {
   readonly tchShare: string;
   readonly tchShareAgain: string;
   readonly tchSignedOut: string;
+  readonly tchStale: string;
   readonly tchTaken: (d: { readonly name: string | number }) => string;
   readonly tchTitle: string;
   readonly tchTooMany: string;
+  readonly tchTooMuch: string;
   readonly tchWaiting: string;
   readonly tchWhatLetter: string;
   readonly tchWhatRule: string;

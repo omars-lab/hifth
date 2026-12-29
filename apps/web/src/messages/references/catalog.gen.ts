@@ -16,6 +16,8 @@ export interface Catalog {
   readonly refGave: string;
   readonly refGaveCount: (d: { readonly n: number; readonly nText: string | number }) => string;
   readonly refGivenBy: string;
+  readonly refInLibrary: string;
+  readonly refInLibraryName: (d: { readonly title: string | number }) => string;
   readonly refKindArticle: string;
   readonly refKindBook: string;
   readonly refKindLecture: string;
@@ -32,6 +34,8 @@ export interface Catalog {
   readonly refPerson: string;
   readonly refPersonLink: string;
   readonly refPrinting: (d: { readonly name: string | number }) => string;
+  readonly refReadHere: string;
+  readonly refReadHereName: (d: { readonly title: string | number }) => string;
   readonly refSomeone: string;
   readonly refStory: string;
   readonly refTime: (d: { readonly from: string | number; readonly to: string | number }) => string;
@@ -39,4 +43,5 @@ export interface Catalog {
   readonly refUnder: (d: { readonly verse: string | number }) => string;
   readonly refVolume: (d: { readonly volume: string | number }) => string;
   readonly refWholeWork: string;
+  readonly refYearAh: (d: { readonly year: string | number }) => string;
 }
