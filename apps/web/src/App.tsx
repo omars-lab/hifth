@@ -264,8 +264,9 @@ import { RECITATION } from "./recitation";
 import { TAJWEED } from "./tajweed-in-build";
 import { ROOTS, withoutRootLinks } from "./roots-in-build";
 import { REFERENCES } from "./references/in-build";
-import { bookBeside, rememberShelf, savedShelf, type Shelf } from "./library/add-ons";
+import { bookBeside, mayOpen, read as readBook, rememberShelf, savedShelf, type Shelf } from "./library/add-ons";
 import { DEMO_BOOKS } from "./library/demo-books";
+import type { BookShelf } from "./references/DiscussedIn";
 import { useReferenceCount } from "./references/load";
 // The one commentary drawer and its sources (decision `tafsir-provider`): the
 // pitch's book is one source, a live public service another, and the drawer
@@ -472,6 +473,19 @@ export function App(): JSX.Element {
     const all = listTafsirProviders();
     return all.find((p) => p.source.id !== LIVE_TAFSIR_ID) ?? all[0] ?? null;
   });
+  // A reference to a book the library has: read it, or see it in the library when it isn't open yet.
+  const bookShelf = useMemo<BookShelf | undefined>(() => {
+    if (!PITCH || !shelf) return undefined;
+    return {
+      has: (work) => (mayOpen(shelf, work) ? "open" : DEMO_BOOKS.some((b) => b.book.source.id === work) ? "listed" : null),
+      onBook: (work) => {
+        setDiscussedFor(null);
+        setCommentaryOpen(true);
+        if (mayOpen(shelf, work)) chooseShelf(readBook(shelf, work));
+        else setLibraryOpen(true);
+      },
+    };
+  }, [shelf, chooseShelf]);
   const commentarySource = PITCH && shelf ? bookBeside(shelf, DEMO_BOOKS) : onlySource;
   // The introductions, cross-references, key and credit are The Study Quran's own.
   const studyQuran = PITCH && commentarySource?.source.id === STUDY_QURAN.id;
@@ -5240,6 +5254,7 @@ export function App(): JSX.Element {
                   onClose={() => setDiscussedFor(null)}
                   onCover={setListTop}
                   onSide={setListSide}
+                  shelf={PITCH ? bookShelf : undefined}
                 />
               </Later>
             )}
@@ -5286,6 +5301,13 @@ export function App(): JSX.Element {
                 onClose={() => (introSheet ? setIntroSurah(null) : setCommentaryOpen(false))}
                 creditNote={studyQuran ? t.pitchCredit : undefined}
                 sigla={studyQuran ? pitchKey : NO_SIGLA}
+                discussed={
+                  PITCH && REFERENCES && discussedCount > 0 && selectedKey && !introSheet ? (
+                    <Later>
+                      <DiscussedInTrigger inNote verseKey={selectedKey} count={discussedCount} onOpen={() => setDiscussedFor(selectedKey)} />
+                    </Later>
+                  ) : null
+                }
                 library={PITCH ? <Later><LibraryDoor change onOpen={() => setLibraryOpen(true)} /></Later> : null}
                 back={
                   breadcrumbKey && !introSheet

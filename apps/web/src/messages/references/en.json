@@ -33,5 +33,9 @@
   "refEveryone": "Everyone who contributed",
   "refPeople": "Contributors",
   "refBack": "Back",
-  "refFailed": "The references could not be loaded. Check your connection, then open this again."
+  "refFailed": "The references could not be loaded. Check your connection, then open this again.",
+  "refReadHere": "Read it beside the verse",
+  "refReadHereName": "Read “{title}” beside the verse",
+  "refInLibrary": "See it in the library",
+  "refInLibraryName": "See “{title}” in the library"
 }

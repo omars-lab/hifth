@@ -12,11 +12,11 @@ what a step shows, open it in the pitch build (`make pitch`).
 
 - **Where:** the iPad app, held on its side (two pages open), English interface, pitch build.
   The room may have no internet.
-- **How long:** about ten minutes, 16 steps.
+- **How long:** about twelve minutes, 19 steps.
 - **The passages:** 2:255 (the Throne Verse), 2:48 and its look-alikes, 15:30–31, 18:10–14, the
   long story 18:60–82, and one verse off the path.
 - **A step passes** when it works *and* looks right on the first try, with nothing covering the
-  verse being talked about. Count passes out of 16.
+  verse being talked about. Count passes out of 19.
 
 ## The passages, and whether each is demo-ready
 
@@ -94,6 +94,9 @@ the small iPad. On the owner's own iPad, do the same taps by hand.
 | 14 | With a note open, play the surah from its corner | It recites; the verse being recited is never under the note | by hand; the browser test is "lies clear of the verse being recited" in `e2e/pitch.spec.ts` |
 | 15 | Pick the Mistake pen, tap a word, mark it, then erase it and Undo | The question stands clear of the word; the mark shows, goes, and comes back | `make app-probe TARGET=ipad SIDEWAYS=1 LOCALE=en ROUTE=/hafs-kfqc/p7 EVALFILE=.claude/skills/walk-app/scripts/mistake-ask-walk.js DELAY_MS=2500 PROBE_TIMEOUT_S=200` |
 | 16 | Tap a verse nobody planned for (say 2:37) | Its note opens like the others, never empty, never a wait that does not end | `make app-walk ROUTES='/hafs-kfqc/2:37?open=commentary' SIDEWAYS=1` |
+| 17 | Go back to 2:255 and press the open book in the note's heading | "Discussed in": two places, each with its pages, who added it and who checked it; the verse stays in sight. Say aloud that these books and people are made up | `make pitch-walk STEP=17` |
+| 18 | Press a contributor's name, then Back | What that person gave and how many they checked; Back returns to the verse | `make pitch-walk STEP=18` |
+| 19 | Press "See it in the library", get The Sample Lamp, close the library | Their book was open from the first tap; the second stands beside the verse at once, with no trace of The Study Quran's words or credit. Then "Change book" brings The Study Quran back | `make pitch-walk STEP=19` |
 
 **Then once with the wifi off**, on the owner's own iPad: steps 1, 3, 7 and 16 again. The notes
 and pages must still be there; only recitation may need the internet (unless the surah was kept
@@ -122,6 +125,6 @@ must not block a push. A browser pass is not a demo pass; the iPad walk still de
 ## Counting
 
 After a walk, write the count into the goal page's "current numbers" table: steps passing out of
-16, and passages ready out of 6, with the date. A step that fails gets a backlog row tagged
+19, and passages ready out of 6, with the date. A step that fails gets a backlog row tagged
 `"pitch": true` (see `make issues PITCH=1`), a test, and a line in the walk checklist, as for any
 fault.

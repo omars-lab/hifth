@@ -154,16 +154,18 @@ pitch-script: core ## The pitch demo, one test per step: prints how many of its 
 	@# goes into .claude/goals/study-quran-pitch.md. In WebKit, the iPad's engine;
 	@# HIFTH_PITCH_BROWSER=chromium to compare.
 	@test -f $(PITCH_DATA) || { echo "  No private pitch data — $(PITCH_DATA)"; exit 1; }
+	@node packages/etl/tools/pitch/sample-references.mjs
 	@HIFTH_PITCH=1 $(WEB) exec playwright test --project=pitch-script --reporter=list; \
 	  echo ""; echo "  Steps written in .claude/skills/walk-app/pitch-script.md; count the ✓ lines above."
 
 .PHONY: pitch-walk
-pitch-walk: ## The pitch demo walked in the real iPad app on its side, in one start of the app [STEP=3,4] [NO_BUILD=1] [ON="iPhone 17"] [UPRIGHT=1] (local only — needs the note file)
+pitch-walk: core ## The pitch demo walked in the real iPad app on its side, in one start of the app [STEP=3,4] [NO_BUILD=1] [ON="iPhone 17"] [UPRIGHT=1] (local only — needs the note file)
 	@# The same steps and checks as pitch-script, asked inside the iPad app
 	@# (its WebKit is not Playwright's). Builds the private bundle into the app
 	@# first; pictures and answers go to a dated folder in native/shots, which
 	@# git never sees, because they show the book's text.
 	@test -f $(PITCH_DATA) || { echo "  No private pitch data — $(PITCH_DATA)"; exit 1; }
+	@node packages/etl/tools/pitch/sample-references.mjs
 	@node .claude/skills/walk-app/scripts/pitch-walk.mjs $(if $(STEP),--step $(STEP)) $(if $(NO_BUILD),--no-build) $(if $(ON),--ipad "$(ON)") $(if $(UPRIGHT),--upright)
 
 .PHONY: feature-links
