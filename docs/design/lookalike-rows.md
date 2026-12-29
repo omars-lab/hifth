@@ -651,6 +651,30 @@ marks side by side have to be read each time.
 button at its real size beside a verse, with the way (this surah, earlier, later) kept as a
 second, smaller part or moved to the list itself. The loser stays a setting.
 
+**Built (2026-12-29), as a setting in the info panel ("The look-alike button's sign"):** three
+drawn signs in the line style of the tool bar's icons, beside today's ≈, which stays the default
+until the owner picks. The way (this surah, earlier, later) stays as the smaller mark after the
+sign. From left to right below, at a computer's width and then a phone's: today's ≈; **two
+lines alike**, each ending in its verse's sign; **two rings** that overlap, as the two verses'
+words do; **two pages**, one behind the other.
+
+![The look-alike button with each of the four signs, at a computer's width and a phone's](lookalike-rows/sign-options.png)
+
+What the build showed, at the button's real size, that a list made beforehand would not have:
+
+- **Two lines alike reads as a list.** Two dots with a line after each is the sign most apps use
+  for a bulleted list, and at this size the verse signs are dots.
+- **Two pages reads as "copy".** It is the sign most apps put on a copy button.
+- **Two rings is the only one not already taken** by a common meaning, and it stays clear at a
+  phone's width. It is the recommendation.
+- Every drawn sign is about as wide as ≈, so the button keeps its size.
+
+The sign also appears in the verse's menu and its little card of look-alikes, which use the same
+setting. The look-alike sections in the verse's drawer and the share sheet still write ≈; they
+follow once a sign is picked. Waiting-list row: the owner's pick. In the decision index as
+lookalike-button-sign; this page, built ([lookalike-rows.html](lookalike-rows.html)), is on the site at
+<https://design.hifth.app/docs/design/lookalike-rows.html>.
+
 ### ㉑ Where else could a verse's menu show, so the look-alikes are not missed? · **open**
 
 **Asked by the owner, in a comment left on the app's page (2026-12-28):** today a click on a verse

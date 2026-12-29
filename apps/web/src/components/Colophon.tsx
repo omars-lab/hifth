@@ -38,6 +38,7 @@ import { LOOKALIKE_COMPARES, rememberLookalikeCompare, useLookalikeCompare } fro
 import { PASSAGE_ROWS, rememberPassageRows, usePassageRows } from "../passage-rows";
 import { PASSAGE_HOPS, rememberPassageHop, usePassageHop } from "../passage-hop";
 import { LOOKALIKE_ARROWS, rememberLookalikeArrows, useLookalikeArrows } from "../lookalike-arrows";
+import { LOOKALIKE_SIGNS, rememberLookalikeSign, useLookalikeSign } from "../lookalike-sign";
 import { TURN_LANDINGS, rememberTurnLanding, useTurnLanding } from "../turn-landing";
 import { OPEN_SIZES, rememberOpenSize, useOpenSize } from "../open-size";
 import { UPRIGHT_AGAINS, rememberUprightAgain, useUprightAgain } from "../upright-again";
@@ -556,6 +557,7 @@ export function Colophon({
   const passageRows = usePassageRows();
   const passageHop = usePassageHop();
   const lookalikeArrows = useLookalikeArrows();
+  const lookalikeSign = useLookalikeSign();
   const turnLanding = useTurnLanding();
   const openSize = useOpenSize();
   const uprightAgain = useUprightAgain();
@@ -963,6 +965,10 @@ export function Colophon({
         {/* Which way the look-alike signs' arrows point (knowledge-graph-commentary.md,
             item 8): the owner picked the book's way, 2026-10-12; the old way stays. */}
         <Choice id="lookalike-arrows" title={t.lookalikeArrowsTitle} note={t.lookalikeArrowsNote} value={lookalikeArrows} options={LOOKALIKE_ARROWS} label={(choice) => choice === "book" ? t.lookalikeArrowsBook : t.lookalikeArrowsReading} data="lookalike-arrows" onPick={rememberLookalikeArrows} />
+
+        {/* The look-alike button's sign (lookalike-rows.md, question ⑳): the owner
+            asked for a sign made for it, 2026-12-28; today's stays until the pick. */}
+        <Choice id="lookalike-sign" title={t.lookalikeSignTitle} note={t.lookalikeSignNote} value={lookalikeSign} options={LOOKALIKE_SIGNS} label={(sign) => ({ today: t.lookalikeSignToday, lines: t.lookalikeSignLines, rings: t.lookalikeSignRings, pages: t.lookalikeSignPages })[sign]} data="lookalike-sign" onPick={rememberLookalikeSign} />
 
         {/* Where a turn lands when the page opened bigger than the screen
             (docs/PLAN.md, item 97): the owner picked the top, 2026-10-13; the old way stays. */}

@@ -84,6 +84,14 @@ final class GestureTests: XCTestCase {
         return try! XCTUnwrap(corner, "no bookmark corner has a place on the screen")
     }
 
+    /// The laptop's load over the last 1, 5 and 15 minutes. The simulator's
+    /// processes run on the laptop's own kernel, so this is the laptop's figure.
+    private func laptopLoad() -> String {
+        var avg = [Double](repeating: 0, count: 3)
+        guard getloadavg(&avg, 3) == 3 else { return "unknown" }
+        return avg.map { String(format: "%.1f", $0) }.joined(separator: " ")
+    }
+
     private func attach(_ app: XCUIApplication, named name: String) {
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = name
@@ -97,13 +105,19 @@ final class GestureTests: XCTestCase {
         let app = launch(route: route, sideways: sideways)
         let start = rightmostCorner(in: app).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 160)))
+        // The upright pull failed now and then (2026-12-28 and 29), each time with
+        // the laptop busy, then passed 15 runs in a row. The load at the pull goes
+        // with every run, so the next failure says whether load was the cause.
+        let load = laptopLoad()
         // A drop opens the new bookmark's card, which hides the rest of the page
         // from the app's tree (seen 2026-12-28), so the card is the first sign.
         let card = app.buttons["Close"].waitForExistence(timeout: 5)
-        attach(app, named: "corner-pulled-down")
+        // The load rides in the picture's name: a text attachment and an empty
+        // step both left no trace in the results (tried 2026-12-29).
+        attach(app, named: "corner-pulled-down, laptop load \(load)")
         closeCard(in: app)
-        XCTAssertTrue(card, "pulling the corner down opened no bookmark's card")
-        XCTAssertTrue(folded(in: app).waitForExistence(timeout: 3), "pulling the corner down left the corner unfolded")
+        XCTAssertTrue(card, "pulling the corner down opened no bookmark's card (laptop load \(load))")
+        XCTAssertTrue(folded(in: app).waitForExistence(timeout: 3), "pulling the corner down left the corner unfolded (laptop load \(load))")
         XCTAssertEqual(shownRoute(in: app), "#\(route)", "pulling the corner down turned the page")
         liftLeftovers(in: app)
     }

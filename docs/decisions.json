@@ -2785,6 +2785,37 @@
         "sign-in-accounts-home",
         "sign-in-locked-copy"
       ]
+    },
+    {
+      "id": "lookalike-button-sign",
+      "question": "Which sign should the button that opens a verse's look-alikes wear: today's wavy equals sign, or one of three drawn signs?",
+      "status": "open",
+      "options": [
+        {
+          "id": "today",
+          "label": "Keep today's wavy equals sign"
+        },
+        {
+          "id": "lines",
+          "label": "Two lines alike, each ending in its verse's sign"
+        },
+        {
+          "id": "rings",
+          "label": "Two rings that overlap"
+        },
+        {
+          "id": "pages",
+          "label": "Two pages, one behind the other"
+        }
+      ],
+      "artifact": "https://design.hifth.app/docs/design/lookalike-rows.html",
+      "page": "docs/design/lookalike-rows.html",
+      "builtBy": "scripts/build-design-note.mjs",
+      "screen": {
+        "device": "phone",
+        "zone": "verse"
+      },
+      "doc": "docs/design/lookalike-rows.md"
     }
   ]
 }

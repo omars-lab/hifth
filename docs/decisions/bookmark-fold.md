@@ -427,6 +427,10 @@ shows the page as before the pull: corner flat, no card, same page. The screen r
 shows WebKit's grey tap square over the corner as it is pressed, so the press did reach the corner,
 and nothing followed it. Cause still not checked; the grey square itself was a fault (⑦).
 
+**Later on 2026-12-29:** it passed 18 runs in a row, one of them with the laptop's load at 74, so
+load alone does not explain it. The test now puts the laptop's load in the name of its picture
+after the pull and in its failure messages, so the next failure says what the load was.
+
 ### ⑥ Should the push restart the iPad simulator when it stops turning sideways? · **fixed**
 
 **Seen three times on 2026-12-28:** the simulator reported sideways but stayed upright, and the
@@ -461,4 +465,48 @@ as a glitch, not as the button's own pressed look.
 shows well enough without it has not been looked at on a device yet.
 A browser test on the iPhone and Android runs reads the setting on the corner and a toolbar button,
 watched failing on both first.
+
+
+### ⑧ Why did both corners blink when a page turned? · **fixed**
+
+*Seen by the owner (2026-12-29):* "when I turn a page, both sides blink … (edges)".
+
+**What it changed for a hafiz:** the two folded corners at the book's top outer corners went away
+for the length of every turn and came back after it. A reader turning page after page saw the book's
+corners flicker on each turn.
+
+**Cause, measured frame by frame in a recording of one turn:** a turn lays pictures over the book (the
+page uncovered beneath the leaf, the page on the leaf's back, and that page once the leaf lies flat),
+and none of them had the corner. That hid both corners for about 0.4 seconds. Then, on the frame the
+turn landed, the page that had just arrived drew its corner before it was laid out, so the corner
+stood ten points too high for about three frames.
+
+*Fixed (2026-12-29):* the turn copies the corner onto each picture, where the live one stands, folded
+as that picture's own page is: deep on a page that holds a bookmark, shallow on one that does not.
+How deep a corner is folded is now set on the corner itself, not on the page around it, so the copy
+carries it. Until a newly arrived page is laid out, its corner takes its height, size and zoom from
+the facing page, which at rest match; its place across is its own, since zoomed in the two pages
+stand apart. Browser tests in Chrome and Firefox follow every frame: a turn by the edge, the arrow
+keys forward and back, and the same zoomed in; a bookmarked page coming in shows its deep corner
+beneath the leaf. Before the fix they failed for each reason. The bookmark ribbons are the next
+section.
+
+### ⑨ Zoomed in, why does the page that comes in stand off its place for a moment? · **open**
+
+*Found 2026-12-29 by the test for ⑧:* zoomed in, after an arrow turn, the page that comes in stands
+about 80 points off its place across for some 40 milliseconds (three frames), then moves to it; its
+corner moves with it. It is older than the fix for ⑧ (the app on main does the same).
+
+**What it changes for a hafiz:** a reader who reads zoomed in sees the new page jump sideways a
+little as each turn ends. Backlog row zoomed-arrow-turn-page-stands-off.
+
+### ⑩ Why does a bookmark's ribbon vanish while its page turns? · **open**
+
+*Found 2026-12-29 in a picture taken mid-turn for ⑧:* the turn's pictures carry each page's corner
+now, but not its ribbons. A page that holds a bookmark shows its deep corner beneath the leaf with no
+ribbon hanging from it, and the ribbon appears only once the turn lands; the page turning away loses
+its ribbon the same way.
+
+**What it changes for a hafiz:** a reader turning onto the page they marked sees their ribbon pop in a
+moment late, and the page they leave drops its ribbon early. Backlog row turn-pictures-leave-off-ribbons.
 

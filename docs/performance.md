@@ -699,7 +699,7 @@ Split out of the launch page's larger-text item (㊾) on 2026-11-19. Building in
 
 *Fixed (2026-11-20):* a fresh start-up timing run gave 2106 ms as built and 2406 ms with 50 KB added, still under the 2.5 s goal, so there is about 50 KB of room. The limit went from 220 to 225 KB, a tenth of that room, and the larger-text build now passes the size check with 4.2 KB spare. The size check fails the push if the app ever passes 225 KB. The cap's history is in the speed guide (the optimizing-performance skill).
 
-### ㉖ The first download has 2.0 KB of room, and small fixes are spending it · **fixed**
+### ㉖ The first download had too little room, and small fixes were spending it · **fixed**
 
 *Fixed (2026-12-29), by measuring, not trimming.* Only two parts could still load later without
 loading at first paint (the jump picker and the listening options, under 1 KB together; the share

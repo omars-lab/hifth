@@ -1,6 +1,6 @@
 # What slows down or trips up building and checking the app?
 
-**Short version:** seven things got in the way while building features in November 2026. None
+**Short version:** seven things got in the way while building features in November 2026 (two more added in December). None
 changes the app a reader sees. Each is small, and each will trip the next session the same
 way until it is fixed once, in the tool or the skill it belongs to.
 
@@ -108,3 +108,30 @@ today, so nothing breaks.
 **What would close it:** Omar pulls the key from LastPass and rebuilds the settings file in the
 main folder (`make env-keys-pull`, `make env-bootstrap`, then `make env-check`). Claude never
 handles the key itself.
+
+### ⑧ Why does a pull request clash with main every time another session merges first? · **open**
+
+**Seen 2026-12-29:** one pull request needed four merges of main in a row, about 35 minutes of
+push checks each, before it could land. Each time the only clashing files were the three pages
+built from the records: the backlog, the issue list and the waiting list. They are checked in, and
+any two branches that touch the records both change them.
+
+**What it changes for a hafiz:** nothing directly; a fix that waits a morning to merge reaches them
+a morning later.
+
+**What would answer it:** git rebuilding those pages itself on a clash (a merge driver that runs
+`make issues-doc backlog tasks-doc`), or not checking them in and building them where they are
+read. Either changes how every session works, so it needs a test of both first.
+
+### ⑨ Should the push check main again just before it starts, and merge only once GitHub has caught up? · **open**
+
+**Seen 2026-12-29:** two habits cut the clashes in ⑧: look at main again after waiting for the
+laptop to be quiet, and stop if it moved; after the push, wait until GitHub reports on the new
+commit before trusting "clashes" or "clean". Both live only in a shell command typed for that one
+pull request, so the next session starts without them.
+
+**What it changes for a hafiz:** nothing directly.
+
+**What would answer it:** a script beside the push (in the testing skill) that does both and is
+tested on a made-up repo.
+

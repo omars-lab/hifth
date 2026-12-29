@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-29. Running the command again writes over it.*
 
-283 open tasks: 30 now, 167 next, 86 later. 126 name a use case, 13 name only a part of the product, 144 are tied to nothing yet.
+288 open tasks: 32 now, 170 next, 86 later. 130 name a use case, 13 name only a part of the product, 145 are tied to nothing yet.
 
-157 of 283 open tasks name nobody they are for.
+158 of 288 open tasks name nobody they are for.
 
 ## Now
 
@@ -43,12 +43,25 @@ When I touch a verse, put everything I can do with it in one drawer under the pa
 - **contribute-site**: Owner, 2026-12-28: contributing and running it happen at contribute.hifth.app, not in the app.
 - **contributor-trust**: Owner, 2026-12-28: a vouching network modelled on how hadith scholars trace a report; every contribution linked to its contributor; contributors review each…
 
+### hop-to-something-that-resembles-it
+
+Show me the ayahs I keep confusing this one with — the reason I opened this app.
+
+- **lookalike-button-own-sign**: Owner's page comment of 2026-12-28 on the look-alike button beside a selected verse: the sign, looks-like then a small arrow for which way, is an odd…
+
 ### turn-the-page
 
 Move to the next page the way a mushaf moves — right to left — and be told honestly when there is no next page.
 
 - **page-count-line-when-missing**: Page comment t_5e3d25, 2026-12-28: should the 604 of 604 line be in a developer menu?
 - **turning-leaf-shows-the-next-page**: Since the review: the page uncovered beneath the leaf, which showed no heading mid-turn, prints its own heading and number too (underHead…
+- **zoomed-arrow-turn-page-stands-off**: Found 2026-12-29 while testing the corner blink fix: on a computer, zoomed in to 125%, after an arrow-key turn back, the page that comes in on the left is…
+
+### mark-a-page-to-come-back-to
+
+Let me mark this page the way I would mark a mus'haf, with a ribbon I can pull out and push back, and find it there tomorrow.
+
+- **turn-pictures-leave-off-ribbons**: Found 2026-12-29 in a mid-turn picture for the corner blink fix: the pictures a turn lays over the book carry each page's corner but not its bookmark ribbons…
 
 ### keep-what-i-saw-on-the-ipad-walk
 
@@ -99,9 +112,8 @@ When I read in full screen, keep my tools where I can reach them, so I can mark 
 
 - **mistake-tool-icon**: Owner asked 2026-12-28 for the mistake marker to have an icon of its own.
 
-### Tied to nothing yet (4)
+### Tied to nothing yet (3)
 
-- **lookalike-button-own-sign**: Owner's page comment of 2026-12-28 on the look-alike button beside a selected verse: the sign, looks-like then a small arrow for which way, is an odd…
 - **verse-menu-where-lookalikes-are-seen**: Owner's page comment of 2026-12-28: the rail of buttons a click on a verse shows is easy to pass over, and the look-alikes are one button there.
 - **app-reaches-laptop-over-tailscale**: For walking the iPad together: the page inside the app comes from a private address, and it may need extra settings before it may call the laptop's comment…
 - **walk-the-ipad-together**: Owner's ask of 2026-11-12: while he holds the iPad, Claude opens pages and marks spots for him to look at, and he leaves comments with a button.
@@ -141,6 +153,7 @@ When I read in full screen, keep my tools where I can reach them, so I can mark 
 - **full-screen-keeps-tools**: Owner's page comment of 2026-11-07: 'Where is the side tool bar?' Full screen hides every bar, the tools too, so marking means leaving it.
 - **note-kinds-question-and-developers**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 - **share-with-a-registered-teacher**: Owner, 2026-12-28: huffaz share mistakes with registered teachers from the app, and maybe ask them questions; teachers use teach.hifth.app.
+- **four-small-choices-of-2026-12-29**: Four choices built without asking, each easy to undo: a typed report goes with a block, a question link closes the panel, a repeated row in a sheet is named…
 
 ### get-back-to-where-i-was
 
@@ -152,7 +165,7 @@ After three hops, take me back — I came here from somewhere and I want to fini
 
 Let me mark this page the way I would mark a mus'haf, with a ribbon I can pull out and push back, and find it there tomorrow.
 
-- **ipad-upright-pull-test-fails-one-run-in-four**: 2026-12-29: failed 1 of 2 full runs and 1 of 3 alone with the carry fix in (which cannot reach a straight pull); the picture shows nothing happened, and the…
+- **ipad-upright-pull-test-fails-one-run-in-four**: 2026-12-29, later: passed 18 runs in a row: 9 pushes, 6 alone at loads 20 to 47, and 3 alone, one of them at load 74, so load alone does not explain it.
 - **bookmark-pull-by-hand**: Owner's page comment of 2026-11-07: asked how to pull a bookmark down or push it up, in full screen or not.
 - **design-page-marks**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 
@@ -363,7 +376,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 
 - **layout-where-losing-options-go**: Most of the 47 groups of settings are options that lost a choice and were kept as a switch, by the owner's rule.
 
-### Tied to nothing yet (77)
+### Tied to nothing yet (79)
 
 - **does-a-real-fore-edge-stack-vary**: Curiosity, not a blocker — SS4.6 fixes it constant here regardless.
 - **check-perf-verdict-on-device**
@@ -424,6 +437,8 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **sharing-teacher-view**: Both ways are built on the laptop (2026-12-28): the teacher sees a student's mistakes on the printed page or as a list, and picks with a button that is…
 - **highlight-letters-black-firefox-second-try**: highlight.spec.ts, every mark blends with the page so the letters under it stay black, desktop-firefox: failed then passed on retry in the push of…
 - **word-stack-test-tap-read-as-hold**: Found as a flaky Firefox check (2026-12-02, 2 to 7 in 50 with no second tries): the test's second tap on the lit verse sometimes opened the press-and-hold menu…
+- **generated-pages-clash-on-every-merge**: 2026-12-29: pull request 768 needed four merges of main in a row, about 35 minutes of push checks each; every clash was only the backlog, issue list and…
+- **push-rechecks-main-and-waits-for-github**: 2026-12-29: looking at main again after the wait for a quiet laptop, and waiting until GitHub reports on the pushed commit before trusting its answer, got pull…
 - **cloudflare-settings-only-in-one-folder**: Found 2026-11-13: the Cloudflare settings file and its key were made in the walk worktree, so the main folder only has the encrypted copy.
 - **comment-bar-covers-bottom-row-on-phone-width**: On the dev server at phone width the comment tool's bar lies over the bottom of the app, so a bottom row of icons cannot be pressed until the bar is hidden.
 - **backlog-rows-name-a-goal**: make issues NOGOAL=1 lists the open rows that name no goal (141 on 2026-12-02).

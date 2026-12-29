@@ -1309,7 +1309,7 @@ export const PageStage = forwardRef<PageStageHandle, PageStageProps>(function Pa
   const stageRef = useRef<HTMLDivElement>(null);
   const layerRef = useRef<HTMLDivElement>(null);
   /** The frame the overlay sits in; it is told where the leaf is on every write. */
-  const overlayRef = useRef<HTMLDivElement>(null);
+  const overlayRef = useRef<HTMLDivElement | null>(null);
   const pagesRef = useRef(new Map<number, MountedPage>());
   /** Mounts still in flight, so concurrent callers share one fetch (see ensurePage). */
   const pendingRef = useRef(new Map<number, Promise<MountedPage | null>>());
@@ -1790,14 +1790,45 @@ export const PageStage = forwardRef<PageStageHandle, PageStageProps>(function Pa
     const cur = pagesRef.current.get(currentPageRef.current);
     const frame = overlayRef.current;
     const layer = layerRef.current;
-    if (!cur || !frame || !layer) return;
+    if (!frame || !layer) return;
+    if (!cur) {
+      // A page that has only just come on the stage, as a turn lands, is not
+      // laid out yet, so it cannot say where its paper's top is; its corner
+      // stood at the top of the box, ten points high, for the frames until it
+      // was (owner, 2026-12-29: a corner that blinked as the turn ended). At
+      // rest both pages of the open book stand at the same height, size and
+      // zoom, so it borrows the facing page's until its own is known. Not its
+      // place across: zoomed in, the two pages stand apart, and the page's own
+      // is already known (a borrowed one stood 95 points off, 2026-12-29).
+      const facing = [...(stageRef.current?.closest("[data-book]")?.querySelectorAll<HTMLElement>("[data-free-side]") ?? [])].find(
+        (f) => f !== frame && f.style.getPropertyValue("--leaf-y"),
+      );
+      if (!facing) return;
+      frame.style.setProperty("--leaf-x", `${layer.offsetLeft + view.current.x}px`);
+      for (const name of ["--leaf-y", "--leaf-z", "--leaf-w", "--leaf-h"]) {
+        const value = facing.style.getPropertyValue(name);
+        if (value) frame.style.setProperty(name, value);
+      }
+      return;
+    }
     const { x, y, z } = view.current;
     frame.style.setProperty("--leaf-x", `${layer.offsetLeft + x}px`);
     frame.style.setProperty("--leaf-y", `${layer.offsetTop + y}px`);
+    frame.style.setProperty("--leaf-z", String(z));
     frame.style.setProperty("--leaf-w", `${cur.host.offsetWidth * z}px`);
     frame.style.setProperty("--leaf-h", `${cur.host.offsetHeight * z}px`);
-    frame.style.setProperty("--leaf-z", String(z));
   }, []);
+
+  // The overlay's frame can come after the page itself (a turn lands, and the
+  // corner arrives a moment later), so it is told where the paper is the moment
+  // it is attached, not only when the page changes (owner, 2026-12-29).
+  const attachOverlay = useCallback(
+    (el: HTMLDivElement | null) => {
+      overlayRef.current = el;
+      if (el) writeLeaf();
+    },
+    [writeLeaf],
+  );
 
   const applyTransform = useCallback(() => {
     const cur = pagesRef.current.get(currentPageRef.current);
@@ -4742,7 +4773,7 @@ export const PageStage = forwardRef<PageStageHandle, PageStageProps>(function Pa
       <div ref={layerRef} className={styles.layer} aria-busy={status === "loading"} />
       {overlay && (
         <div
-          ref={overlayRef}
+          ref={attachOverlay}
           className={styles.overlayFrame}
           // Which top corner of the leaf is free (the other is bound into the
           // spine). A lone page with no partner is treated as a left leaf.
