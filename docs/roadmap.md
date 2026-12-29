@@ -2,17 +2,11 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-28. Running the command again writes over it.*
 
-270 open tasks: 27 now, 157 next, 86 later. 113 name a use case, 13 name only a part of the product, 144 are tied to nothing yet.
+269 open tasks: 26 now, 157 next, 86 later. 112 name a use case, 13 name only a part of the product, 144 are tied to nothing yet.
 
-157 of 270 open tasks name nobody they are for.
+157 of 269 open tasks name nobody they are for.
 
 ## Now
-
-### refuse-a-bundle-that-would-not-load-on-a-phone
-
-Fail a commit that pushes the JS past what a mid-tier phone on a slow connection can afford.
-
-- **size-limit-5-kb-of-room**: 2026-12-28: Real page, the page-count setting and the uncovered heading added 2.1 KB (budget-update on turning-page-picture): first download 159.8/161 KB (1.2…
 
 ### revise-with-no-network
 

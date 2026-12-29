@@ -845,13 +845,14 @@
         "file": "docs/performance.md",
         "item": "㉖"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "risk",
       "owner": "agent",
       "useCase": "refuse-a-bundle-that-would-not-load-on-a-phone",
+      "closedBy": "scripts/gate-budget.mjs",
       "feature": "performance",
       "next": "Before the next feature that adds code: take the next trim on the speed guide's list, or run the start-up timing again and raise the limit only if it shows room.",
-      "note": "2026-12-28: Real page, the page-count setting and the uncovered heading added 2.1 KB (budget-update on turning-page-picture): first download 159.8/161 KB (1.2 KB room), total 221.7/225 (3.3 KB); the trim or a new start-up timing is owed before the next feature that adds code. Measured 2026-12-22, after the kept-juz fix took another 0.5 KB: the first download is 159.0 KB against its 161 KB limit (2.0 KB of room, the tighter of the two), and the whole app is 220.1 KB against 225 (4.9 KB of room). Nothing fails today. The last 1.1 KB went on several small fixes, and the size check stopped a push only when they added up; the new size was accepted in the baseline file that day. Names no goal: no feature on any of the three goals is waiting on it today, so it waits until one is."
+      "note": "Fixed 2026-12-29 by measuring: start-up timing run alone gave 2106/2256/2407 ms at +0/+25/+50 KB (as on 2026-11-20), so the whole-app limit went 225 to 230 KB; a run in 1 KB steps put the first download's 150 ms step about 3.6 KB up (+3 KB 2105 ms, +4 mixed, +6 2255), so its limit went 161 to 162 KB. Room: 2.2 KB first download, 8.2 KB whole app. No trim taken: the two parts that could still load later are under 1 KB together. 2026-12-28: Real page, the page-count setting and the uncovered heading added 2.1 KB (budget-update on turning-page-picture): first download 159.8/161 KB (1.2 KB room), total 221.7/225 (3.3 KB); the trim or a new start-up timing is owed before the next feature that adds code. Measured 2026-12-22, after the kept-juz fix took another 0.5 KB: the first download is 159.0 KB against its 161 KB limit (2.0 KB of room, the tighter of the two), and the whole app is 220.1 KB against 225 (4.9 KB of room). Nothing fails today. The last 1.1 KB went on several small fixes, and the size check stopped a push only when they added up; the new size was accepted in the baseline file that day. Names no goal: no feature on any of the three goals is waiting on it today, so it waits until one is."
     },
     {
       "id": "both-locales-at-first-paint",

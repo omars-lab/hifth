@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * CI gate: JS bundle budget. The web app's total gzipped JS must stay under
- * 225 KB (PLAN §6 set 150; raised 2026-09-27, 2026-10-11, 2026-11-10, 2026-11-16 and 2026-11-20 on measured start-up sweeps —
+ * 230 KB (PLAN §6 set 150; raised 2026-09-27, 2026-10-11, 2026-11-10, 2026-11-16, 2026-11-20 and 2026-12-29 on measured start-up sweeps —
  * see the optimizing-performance skill). Runs after `pnpm build`.
  *
  * The budget alone was not enough, and performance.md ⑤ named why: **it notices at the
@@ -51,7 +51,7 @@ import { gzipSync } from "node:zlib";
 const ROOT = process.env.HIFTH_GATE_ROOT ?? new URL("..", import.meta.url).pathname;
 const DIST = join(ROOT, "apps", "web", "dist");
 const BASELINE = join(ROOT, "scripts", "budget-baseline.json");
-const BUDGET_GZ = 225 * 1024;
+const BUDGET_GZ = 230 * 1024;
 
 /** How far the total may drift before someone has to look. See the docblock. */
 const TOLERANCE_GZ = 1024;
@@ -204,8 +204,12 @@ if (totalGz > BUDGET_GZ) {
 // 2026-11-11: the step from about 2140 ms to about 2290 ms is near 160 KB, the
 // app is at 170 KB, and 190 KB still read 2290 ms, so the limit was 185. Measured
 // 2026-11-14 (item ㉑): 159.5 KB reads about 2107 ms and 162.6 KB about 2257, so
-// the step sits between them. 161 keeps the app on the lower step.
-const STARTUP_GZ = 161 * 1024;
+// the step sits between them. 161 keeps the app on the lower step. Measured again
+// 2026-12-29 in 1 KB steps, run alone, from a first download of 159.8 KB: +0 to
+// +3 KB of script read 2104-2110 ms, +4 mixed (2137), +6 the slow step (2255). So
+// the step is about 3.6 KB up, near 163.4 KB; 162 stays on the lower step with
+// 1.4 KB to spare (docs/performance.md item 26).
+const STARTUP_GZ = 162 * 1024;
 const startupFiles = walk(DIST)
   .map((f) => f.replace(DIST + "/", ""))
   .filter((n) => /^assets\/(index|en\.gen)-[A-Za-z0-9_-]{8}\.(js|css)$/.test(n));
