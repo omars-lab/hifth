@@ -68,6 +68,7 @@ export interface Catalog {
   readonly tchStale: string;
   readonly tchTaken: (d: { readonly name: string | number }) => string;
   readonly tchTitle: string;
+  readonly tchTooLong: string;
   readonly tchTooMany: string;
   readonly tchTooMuch: string;
   readonly tchWaiting: string;

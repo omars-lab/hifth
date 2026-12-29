@@ -69,6 +69,7 @@
   "tchBlocked": "You blocked {name}. Everything you sent them is deleted.",
   "tchContact": "Leave out links, mail addresses and phone numbers. Nothing was sent.",
   "tchTooMany": "Your teacher has many of your questions to answer first. Nothing was sent.",
+  "tchTooLong": "This is too long to send. Make it shorter. Nothing was sent.",
   "tchAnswers": "Questions you asked",
   "tchNew": "new answer"
 }

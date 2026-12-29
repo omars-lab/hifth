@@ -74,6 +74,7 @@ const messages: Catalog = {
   tchStale: "Close this panel and open it again to see how things stand now.",
   tchTaken: (d) => "Taken back. " + d.name + " can't see it any more.",
   tchTitle: "My teachers",
+  tchTooLong: "This is too long to send. Make it shorter. Nothing was sent.",
   tchTooMany: "Your teacher has many of your questions to answer first. Nothing was sent.",
   tchTooMuch: "This is too much to send at once. Leave your notes out and it will fit.",
   tchWaiting: "Waiting for them to accept. They can't see anything of yours.",
