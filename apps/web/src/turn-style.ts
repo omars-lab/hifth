@@ -2,7 +2,9 @@
  * How a page turn looks, and where the reader's choice is remembered.
  *
  * The owner settled this on 2026-09-26 (docs/decisions/page-turn-curl.md): three
- * turn styles, one chosen in settings, and the flat seam as the default.
+ * turn styles, one chosen in settings, and the flat seam as the default. On
+ * 2026-12-28 the owner added the real page and made it the default ("real page
+ * turn style").
  *
  *   seam   the flat seam (A) — a band sweeps over the page; no word moves.
  *   curl   the skeleton curl (B) — a leaf curls over carrying grey lines where
@@ -25,7 +27,7 @@
 export type TurnStyle = "seam" | "curl" | "lift" | "page";
 
 /** In settings order: the default first. */
-export const TURN_STYLES: readonly TurnStyle[] = ["seam", "curl", "lift", "page"];
+export const TURN_STYLES: readonly TurnStyle[] = ["page", "seam", "curl", "lift"];
 
 /** Versioned: a style that later changes what it does gets a new key. */
 export const TURN_STYLE_KEY = "hifth.turn.style.v1";
@@ -34,15 +36,15 @@ function isTurnStyle(value: unknown): value is TurnStyle {
   return value === "seam" || value === "curl" || value === "lift" || value === "page";
 }
 
-/** The style this device chose, or the flat seam when it never chose. */
+/** The style this device chose, or the real page when it never chose. */
 export function savedTurnStyle(): TurnStyle {
   try {
     const stored = localStorage.getItem(TURN_STYLE_KEY);
-    return isTurnStyle(stored) ? stored : "seam";
+    return isTurnStyle(stored) ? stored : "page";
   } catch {
     // Safari private mode throws on localStorage; a device we cannot remember
     // gets the default.
-    return "seam";
+    return "page";
   }
 }
 

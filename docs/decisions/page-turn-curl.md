@@ -205,9 +205,10 @@ owner's report that the animation glitched when zoomed): it turns without it, so
 leaf are never drawn at a magnified size. It is a picture, not the
 page's live drawing, so this decision's rule still holds for the drawn words. A turn by a key, a
 button or a swipe has no picture in hand yet, and draws the curl's grey lines under this style.
-The flat seam stays the default until the owner says otherwise (waiting-list row D36, which says
-that as the default, every turn without an edge, on a phone or an upright iPad, would draw the
-grey-line curl). Tests: edge-peel spec, the
+**Settled 2026-12-28 by the owner: Real page is the default** ("real page turn style", in chat,
+answering waiting-list row D36). That row said what it costs: every turn without an edge to lift,
+on a phone or an upright iPad, and every turn by a key or a button, draws the grey-line curl. The
+flat seam, the curl and the shadow stay as settings, and the settings list puts Real page first. Tests: edge-peel spec, the
 real-page tests for both edges (the left carries the next page, the right the earlier one), watched
 failing first, and they check the leaf's heading and page number match what the page shows once it
 lands, and the same for the page uncovered beneath (each watched failing first); turn-style spec, a button turn under this style draws the curl,
