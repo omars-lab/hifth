@@ -250,6 +250,83 @@ test.describe("Hifth · lifting a page by its corner", () => {
     expect(bad, "a frame after the release showed a blank or misplaced page").toEqual([]);
   });
 
+  // Owner, 2026-12-29: "when i turn a page, both sides blink ... (edges)". The
+  // pictures a turn lays over the book were drawn without the bookmark corner,
+  // so both top outer corners went missing for the turn and came back after it
+  // (measured: about 0.4 s). A corner looks the same on every page, so the turn
+  // carries a copy of it on the page beneath, on the leaf's back, and on the
+  // page once the leaf lies flat, each where the live corner stands.
+  test("both bookmark corners stay through a turn, on the page beneath and on the leaf", async ({ page }) => {
+    await openAt8(page);
+    await expect(pageSvg(page, 7)).toBeVisible();
+    const box = async (loc: Locator) => {
+      const b = (await loc.boundingBox())!;
+      return [b.x, b.y, b.width, b.height].map(Math.round);
+    };
+    const corners = page.locator("[data-bookmark-fold]:visible");
+    await expect(corners).toHaveCount(2);
+    const boxes = await Promise.all([0, 1].map((i) => box(corners.nth(i))));
+    const [leftCorner, rightCorner] = boxes.sort((a, b) => a[0]! - b[0]!);
+
+    // Every frame from the grab on: where the back's corner stands once the leaf
+    // lies flat, and where each live corner stands (one jumped up for a frame as
+    // the turn landed, 2026-12-29).
+    await page.evaluate(() => {
+      const w = window as unknown as { __corner: string[]; __live: string[]; __stop?: boolean };
+      w.__corner = [];
+      w.__live = [];
+      const tick = () => {
+        for (const f of document.querySelectorAll("[data-bookmark-fold]")) {
+          const b = f.getBoundingClientRect();
+          if (b.width > 0) w.__live.push([b.x, b.y, b.width, b.height].map(Math.round).join(","));
+        }
+        const c = document.querySelector('[data-testid="edge-peel"][data-landed] [data-testid="edge-peel-back-corner"] > *');
+        if (c) {
+          const b = c.getBoundingClientRect();
+          const shown = getComputedStyle(c).visibility !== "hidden";
+          w.__corner.push(`${shown ? "shown" : "hidden"}@${[b.x, b.y, b.width, b.height].map(Math.round).join(",")}`);
+        }
+        if (!w.__stop) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+
+    const rail = await railBox(page, "left");
+    const y = rail.y + rail.height * 0.5;
+    await page.mouse.move(rail.x + 6, y);
+    await page.mouse.down();
+    for (let i = 1; i <= 5; i += 1) await page.mouse.move(rail.x + 6 + i * 60, y);
+
+    // Held: the page beneath carries its corner exactly where the left corner stands.
+    const under = peel(page).locator('[data-testid="edge-peel-under-corner"] > *');
+    await expect(under).toHaveCount(1);
+    expect(await box(under), "the page beneath has no corner where the live one stands").toEqual(leftCorner);
+    // The leaf coming over carries the corner of the page on its back.
+    await expect(peel(page).locator('[data-testid="edge-peel-flap-corner"] > *')).toHaveCount(1);
+
+    await page.mouse.up();
+    await expect(page.locator(NUM)).toHaveText(pageNumber(9));
+    await expect(peel(page)).toHaveCount(0);
+    await page.waitForTimeout(300);
+    const { frames, live } = await page.evaluate(() => {
+      const w = window as unknown as { __corner: string[]; __live: string[]; __stop?: boolean };
+      w.__stop = true;
+      return { frames: w.__corner, live: w.__live };
+    });
+    expect(
+      [...new Set(live)].filter((b) => b !== leftCorner!.join(",") && b !== rightCorner!.join(",")),
+      "a live corner stood somewhere else for a frame",
+    ).toEqual([]);
+    expect(frames.length, "the leaf was never laid flat with a corner on its back").toBeGreaterThan(0);
+    expect(
+      frames.filter((f) => f !== `shown@${rightCorner!.join(",")}`),
+      "a frame of the laid-down leaf showed its corner missing or out of place",
+    ).toEqual([]);
+    // And the live corners afterwards stand where they stood.
+    const after = (await Promise.all([0, 1].map((i) => box(corners.nth(i))))).sort((a, b) => a[0]! - b[0]!);
+    expect(after).toEqual([leftCorner, rightCorner]);
+  });
+
   test.describe("when the new page is slow to draw", () => {
     // A held-back download is only seen with the app's offline helper out of the way.
     test.use({ serviceWorkers: "block" });

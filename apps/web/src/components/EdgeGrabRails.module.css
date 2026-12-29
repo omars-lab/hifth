@@ -132,6 +132,14 @@
   background: var(--paper-raised);
 }
 
+/* The bookmark corner's copy on a turn's picture: its child stands where the
+   live corner does, in the same coordinates as the faces and pictures. */
+.corner {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
 /* A page's heading or page number on the turning leaf: laid out as the live
    band is (PageStage.module.css, `.runningHead`), with its size measured. */
 .band {

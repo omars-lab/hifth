@@ -68,6 +68,10 @@ one of them. *Pitch* means the private build (`make pitch`); everything else is 
   down: a ribbon comes out and its name box opens. · desktop · Found 2026-12-28 (owner's page
   comment): the corner took a turn as a pull. · test: edge-peel spec, "a corner carried across
   from the bookmark corner"
+- [ ] Turn a page by each edge, and with the arrow keys, watching both top outer corners of the
+  book: each folded corner stays put through the whole turn and on the frame it lands, never gone
+  for a moment. · desktop · Found 2026-12-29 (owner: "both sides blink"). · test: edge-peel spec, "both bookmark
+  corners stay through a turn"
 - [ ] On an iPad held upright (one page showing), lift the top outer corner with a finger and carry
   it across: the page turns, and no bookmark drops (backlog row
   `corner-carried-across-upright-turns-nothing`, fixed 2026-12-29). · iPad upright · Found

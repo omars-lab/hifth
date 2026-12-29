@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type MutableRefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MutableRefObject } from "react";
 import { cornerOf, landedCorner, peelShape, type PeelSide, type Pt } from "../peel";
 import type { TurnStyle } from "../turn-style";
 import { EDGE_TAKE, type EdgeTake } from "../bookmark-hand";
@@ -117,6 +117,8 @@ interface Held {
   look: Partial<Record<PeelSide, PaperLook>>;
   /** Each side's heading and page-number bands, where a page's words sit outside its drawing. */
   bands: Partial<Record<PeelSide, { head: Band; folio: Band }>>;
+  /** Each side's bookmark corner, copied as it stands (see `cornerCopy`). */
+  corners: Partial<Record<PeelSide, HTMLElement>>;
   /**
    * The pages this leaf shows, fixed as the grab begins. Read live, they would
    * change to the next opening's the moment the turn lands, and the laid-down
@@ -177,6 +179,7 @@ function measurePaper(book: HTMLElement): {
   drawings: Record<PeelSide, Box>;
   look: Partial<Record<PeelSide, PaperLook>>;
   bands: Partial<Record<PeelSide, { head: Band; folio: Band }>>;
+  corners: Partial<Record<PeelSide, HTMLElement>>;
 } {
   const b = book.getBoundingClientRect();
   const half = b.width / 2;
@@ -237,7 +240,48 @@ function measurePaper(book: HTMLElement): {
     const els = bandEls[side];
     if (els) bands[side] = { head: bandOf(els.head), folio: bandOf(els.folio) };
   }
-  return { top, h, drawings, look, bands };
+  const corners: Partial<Record<PeelSide, HTMLElement>> = {};
+  for (const fold of book.querySelectorAll("[data-bookmark-fold]")) {
+    const r = fold.getBoundingClientRect();
+    if (r.width === 0) continue;
+    corners[r.left + r.width / 2 - b.left < half ? "left" : "right"] = cornerCopy(fold, r.left - b.left, r.top - b.top - top);
+  }
+  return { top, h, drawings, look, bands, corners };
+}
+
+/**
+ * A still copy of a page's bookmark corner, for the pictures a turn lays over
+ * the book. Drawn without it, both top corners went missing for the length of
+ * every turn and came back after it (owner, 2026-12-29: "both sides blink").
+ * The corner looks the same on every page (a bookmark shows as a ribbon, not on
+ * the corner), so the live one, copied with every style it has as computed,
+ * stands for the page beneath and the page on the leaf's back alike. It keeps
+ * none of its classes, labels or buttons: it is paper, not a control.
+ */
+function cornerCopy(fold: Element, x: number, y: number): HTMLElement {
+  const copy = fold.cloneNode(true) as HTMLElement;
+  const freeze = (from: Element, to: Element): void => {
+    const cs = getComputedStyle(from);
+    const style = (to as HTMLElement).style;
+    for (let i = 0; i < cs.length; i += 1) style.setProperty(cs[i]!, cs.getPropertyValue(cs[i]!));
+    style.transition = style.animation = "none";
+    for (const name of to.getAttributeNames()) if (name !== "style") to.removeAttribute(name);
+    [...from.children].forEach((child, i) => freeze(child, to.children[i]!));
+  };
+  freeze(fold, copy);
+  copy.inert = true;
+  Object.assign(copy.style, { inset: "auto", left: `${x}px`, top: `${y}px`, margin: "0", pointerEvents: "none" });
+  return copy;
+}
+
+/** A corner copy laid on one of the turn's pictures; a new node each time it is placed. */
+function CornerCopy({ node, testId }: { node: HTMLElement | undefined; testId: string }): JSX.Element | null {
+  const host = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!node || !host.current) return;
+    host.current.replaceChildren(node.cloneNode(true));
+  }, [node]);
+  return node ? <div ref={host} className={styles.corner} data-testid={testId} aria-hidden="true" /> : null;
 }
 
 /** Every leaf of the book has its page drawn: a picture over it can go. */
@@ -607,7 +651,7 @@ export function EdgeGrabRails({
     const paper = measurePaper(el);
     const corner = cornerOf(side, leafW, paper.h, paper.h);
     const to = landedCorner(corner, leafW);
-    put({ side, step, corner, pointer: corner, leafW, bookH: paper.h, drawings: paper.drawings, paperTop: paper.top, look: paper.look, bands: paper.bands, pages });
+    put({ side, step, corner, pointer: corner, leafW, bookH: paper.h, drawings: paper.drawings, paperTop: paper.top, look: paper.look, bands: paper.bands, corners: paper.corners, pages });
     const t0 = performance.now();
     const frame = (t: number): void => {
       const cur = liftedRef.current;
@@ -702,6 +746,7 @@ export function EdgeGrabRails({
               paperTop: paper.top,
               look: paper.look,
               bands: paper.bands,
+              corners: paper.corners,
               pages,
             });
           }
@@ -853,7 +898,7 @@ function PeelOverlay({
   shape: NonNullable<ReturnType<typeof peelShape>>;
   turnStyle: TurnStyle;
 }): JSX.Element {
-  const { leafW, bookH, side, drawings, paperTop, look, bands, landed = false } = held;
+  const { leafW, bookH, side, drawings, paperTop, look, bands, corners, landed = false } = held;
   const landsSide: PeelSide = side === "left" ? "right" : "left";
   // A piece of paper: the leaf's box, with that leaf's frame and rounded
   // fore-edge. A leaf not on screen borrows the other's frame, mirrored.
@@ -914,6 +959,7 @@ function PeelOverlay({
             <PeelBand band={bands[side]!.folio} testId="edge-peel-under-folio" words={[["page", pages.underHead.page]]} />
           </>
         )}
+        <CornerCopy node={corners[side]} testId="edge-peel-under-corner" />
         {!landed && (
           <div
             className={styles.cast}
@@ -966,6 +1012,7 @@ function PeelOverlay({
                 <PeelBand band={bands[landsSide]!.folio} testId="edge-peel-flap-folio" words={[["page", pages.backHead.page]]} />
               </>
             )}
+            <CornerCopy node={corners[landsSide]} testId="edge-peel-flap-corner" />
             <div
               className={styles.sheen}
               style={{ background: gradient(shape.shade, "var(--peel-fold)", 120) }}
@@ -983,6 +1030,7 @@ function PeelOverlay({
         draggable={false}
         style={{ ...drawingOf(landsSide), visibility: landed ? "visible" : "hidden" }}
       />
+      {landed && <CornerCopy node={corners[landsSide]} testId="edge-peel-back-corner" />}
     </div>
   );
 }

@@ -466,3 +466,24 @@ shows well enough without it has not been looked at on a device yet.
 A browser test on the iPhone and Android runs reads the setting on the corner and a toolbar button,
 watched failing on both first.
 
+
+### ⑧ Why did both corners blink when a page turned? · **fixed**
+
+*Seen by the owner (2026-12-29):* "when I turn a page, both sides blink … (edges)".
+
+**What it changed for a hafiz:** the two folded corners at the book's top outer corners went away
+for the length of every turn and came back after it. A reader turning page after page saw the book's
+corners flicker on each turn.
+
+**Cause, measured frame by frame in a recording of one turn:** a turn lays pictures over the book (the
+page uncovered beneath the leaf, the page on the leaf's back, and that page once the leaf lies flat),
+and none of them had the corner. That hid both corners for about 0.4 seconds. Then, on the frame the
+turn landed, the page that had just arrived drew its corner before it was laid out, so the corner
+stood ten points too high for about three frames.
+
+*Fixed (2026-12-29):* a corner looks the same on every page (a bookmark shows as a ribbon, not on the
+corner), so the turn copies the live corner as it stands onto each picture. Until a newly arrived page
+is laid out, its corner takes its height from the facing page, which at rest stands at the same height.
+A browser test in Chrome and Firefox follows every frame of a turn: the page beneath and the leaf carry
+the corner, and neither live corner moves. Before the fix it failed for each reason. The bookmark
+ribbons of the pages coming into view are still left off the pictures (not looked at).

@@ -6489,6 +6489,22 @@
       "useCase": "turn-the-page"
     },
     {
+      "id": "turn-hides-bookmark-corners",
+      "source": {
+        "file": "docs/decisions/bookmark-fold.md",
+        "item": "⑧"
+      },
+      "status": "fixed",
+      "closedBy": "apps/web/e2e/edge-peel.spec.ts",
+      "severity": "defect",
+      "owner": "agent",
+      "pitch": true,
+      "launch": true,
+      "useCase": "mark-a-page-to-come-back-to",
+      "feature": "bookmarks",
+      "note": "Seen by the owner on 2026-12-29: both corners blinked on every page turn. The turn's pictures (the page beneath, the leaf's back, the page laid flat) were drawn without the bookmark corner, so both top corners went missing for about 0.4 s; then the newly arrived page drew its corner ten points high for about three frames, before it was laid out. Fixed the same day: the turn copies the live corner onto each picture, and a page not yet laid out borrows the facing page's height. The browser test follows every frame of a turn in Chrome and Firefox and failed for each reason before the fix. Not done: the ribbons of the pages coming into view are still left off the pictures."
+    },
+    {
       "id": "corner-carried-across-upright-turns-nothing",
       "source": {
         "file": "docs/decisions/bookmark-fold.md",
