@@ -9987,7 +9987,7 @@
       "owner": "agent",
       "useCase": "find-everything-about-my-verse-in-one-place",
       "feature": "tafsir-seam",
-      "note": "Owner, 2026-12-28: contributing and running it happen at contribute.hifth.app, not in the app. Built on a base that teach.hifth.app reuses. Going online waits for the owner's yes. The page parts and the look now live in packages/site-kit/browser, and only the laptop server serves them, as /kit.js and /kit.css: the upload must copy both beside each site's own pages, or a page comes up bare."
+      "note": "Owner, 2026-12-28: contributing and running it happen at contribute.hifth.app, not in the app. Built on a base that teach.hifth.app reuses. Going online waits for the owner's yes. One set-up command now serves every site (make site-setup SITE=contribute, looks only; make site-check builds what an upload would send), and the deploy-site skill says how to add another. Left: the upload command, written when a site gets the owner's yes; the Suggestions page, merging duplicate works, and reading a book's details from a Zotero or BibTeX file (a sheet of places can be imported now); the site in Arabic; a browser test in the repo."
     },
     {
       "id": "contributor-trust",
