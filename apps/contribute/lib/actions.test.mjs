@@ -238,7 +238,7 @@ test("a sheet is looked over first, then every row becomes a reference of its ow
   assert.equal(wrong[0], null);
   assert.match(wrong[1], /here already/);
   assert.ok(wrong[2], "2:287 is not a verse");
-  assert.match(wrong[3], /here already/, "the same row twice");
+  assert.match(wrong[3], /Another row of this sheet/, "the same row twice");
   assert.equal(s.rows("verse_references").length, before, "looking keeps nothing");
 
   assert.equal((await s.as("sam", "give-many", sheet(31, 287))).status, 422);
@@ -472,7 +472,7 @@ test("in a sheet, another heading or another relation is another reference, and 
   const headed = (section) => at({ at: { under: reference(31).at?.under ?? { verse: reference(31).verse }, section } });
   const rows = [headed("Chapter one"), headed("Chapter five"), headed("Chapter one"), at({ relation: "explains" }), at({ relation: "cites" })];
   const { wrong } = await s.ok("sam", "look-over", { rows, how: "saw-a-scan", via: "example-lamp.first" });
-  assert.deepEqual(wrong.map((w) => /here already/.test(w ?? "")), [false, false, true, false, false], JSON.stringify(wrong));
+  assert.deepEqual(wrong.map((w) => /Another row/.test(w ?? "")), [false, false, true, false, false], JSON.stringify(wrong));
   const id = await s.give("sam", 31);
   const sheet = { rows: [reference(31)], how: "saw-a-scan", via: "example-lamp.first" };
   assert.match((await s.ok("sam", "look-over", sheet)).wrong[0], /here already/);

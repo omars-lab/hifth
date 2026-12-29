@@ -97,6 +97,15 @@ export function NoteBox({
   const areaRef = useRef<HTMLTextAreaElement>(null);
   const aboutRef = useRef<HTMLButtonElement>(null);
   const [at, setAt] = useState<{ left: number; top: number } | null>(null);
+  // A part another file draws (asking a teacher) grows the box by steps this file can't see.
+  const [grown, setGrown] = useState(0);
+  const growing = extra !== undefined;
+  useEffect(() => {
+    if (!growing || !boxRef.current || typeof ResizeObserver === "undefined") return;
+    const watch = new ResizeObserver(([box]) => setGrown(Math.round(box!.contentRect.height)));
+    watch.observe(boxRef.current);
+    return () => watch.disconnect();
+  }, [growing]);
   const draftRef = useRef(draft);
   draftRef.current = draft;
   const onCloseRef = useRef(onClose);
@@ -133,7 +142,7 @@ export function NoteBox({
       setAt({ left, top });
     });
     return () => cancelAnimationFrame(frame);
-  }, [note.id, aboutOpen, aboutSaid]);
+  }, [note.id, aboutOpen, aboutSaid, grown]);
 
   // Focus once the box stands where it belongs: until then it is hidden, and a
   // hidden text box cannot take focus.

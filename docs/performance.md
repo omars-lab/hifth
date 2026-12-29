@@ -714,7 +714,7 @@ between 163.4 and 164.5 KB. It is not a fixed point on the three files the limit
 2026-11-14 a build of 162.6 KB, split differently between the files, read slow. That limit went
 from 161 to 162 KB, 1.4 KB under the last all-fast point. Room after the upright corner fix and the
 tap-square fix (0.2 KB): 2.0 KB on the first download, 8.1 KB on the whole app. After merging
-main's library and teacher work the same day: 1.3 KB and 6.2 KB (160.7 and 223.8 KB). The cheapest look
+main's library and teacher work the same day: 1.2 KB and 6.0 KB (160.8 and 224.0 KB). The cheapest look
 the speed guide lists, the build settings, was not tried this time. Both runs are in
 `docs/performance/sweep.json`, drawn on the bundle report.
 

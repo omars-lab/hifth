@@ -125,6 +125,17 @@ test("a report too long to send says so, and is kept to shorten", async () => {
   expect(box.value).toBe("Too long.");
 });
 
+test("blocking with a report typed sends both, and the button says so first", async () => {
+  hold({ answer: "Something unkind." });
+  render(<LangProvider><TeacherAnswers verseKey={V("2:30")} onClose={() => {}} /></LangProvider>);
+  await press("Report or block");
+  fireEvent.input(screen.getByRole("textbox"), { target: { value: "This was unkind." } });
+  expect(screen.queryByRole("button", { name: "Block Made-up Teacher" })).toBeNull();
+  await press("Send the report and block Made-up Teacher");
+  await screen.findByText(/^You blocked Made-up Teacher/);
+  expect(names().filter((n) => n.startsWith("student-"))).toEqual(["student-report", "student-block"]);
+});
+
 test("the keyboard stays in the panel when the pressed question goes", async () => {
   hold({});
   render(<LangProvider><TeacherAnswers verseKey={V("2:30")} onClose={() => {}} /></LangProvider>);

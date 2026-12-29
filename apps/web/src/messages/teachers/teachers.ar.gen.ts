@@ -61,6 +61,7 @@ const messages: Catalog = {
   tchRegistered: "مسجّل لدى حِفظ: تحقّقنا من هويته، وليس في ذلك حكم على علمه.",
   tchReplaces: "ويحلّ محلّ ما أرسلته من قبل.",
   tchReport: "أبلغ أو احظر",
+  tchReportBlock: (d) => "أرسل البلاغ واحظر " + d.name,
   tchReportSees: "يقرأ هذا شخص في حِفظ، ومعه سؤالك والجواب.",
   tchReportSeesReason: "يقرأ هذا شخص في حِفظ، ولا يرى الأخطاء التي أرسلتها.",
   tchReportSend: "أرسل البلاغ",

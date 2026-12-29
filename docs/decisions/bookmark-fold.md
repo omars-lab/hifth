@@ -441,10 +441,11 @@ starts the simulator again once (`make app-restart-ipad`), runs the click-throug
 says so in its log. Any other failure still refuses the push. It leaves the simulator alone when
 another session's tests are using it.
 
-**Seen three more times on 2026-12-29,** on one branch's pushes before this fix reached it, once
-straight after a restart by hand and a clean run. That branch first made every click-through run
-restart the simulator before it started; it took that back on merging this fix, because that
-restart came before the wait for another session's tests and could cut them off.
+**Seen twice more on 2026-12-29,** refusing two of one branch's pushes before this fix reached it;
+the second came after a restart by hand and a push whose app tests all passed. That branch first
+made every click-through run restart the simulator before it started; it took that back on merging
+this fix, because that restart came before the wait for another session's tests and could cut
+them off.
 
 ### ⑦ Does a grey box flash over the corner when a finger presses it? · **fixed**
 

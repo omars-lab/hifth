@@ -173,6 +173,8 @@ const pages = {
                 const { given } = await ask("give-many", sheet(right));
                 const sent = `Sent ${count(given)} to be checked.`;
                 if (!wrong.length) await redraw();
+                // The form was changed meanwhile, so what was looked over is gone already.
+                else if (now !== turn) return say(sent);
                 else {
                   // The sheet stays, so the rows to mend are not lost; a row already sent is known by the site.
                   seen.querySelector("h2").textContent = `${sent} ${count(wrong.length)} still to mend`;
