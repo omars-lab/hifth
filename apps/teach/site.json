@@ -1,0 +1,12 @@
+{
+  "name": "teach",
+  "host": "teach.hifth.app",
+  "database": "hifth-teach",
+  "signIn": "own",
+  "askedFrom": ["https://hifth.app"],
+  "roles": {
+    "student": ["see-own", "learn"],
+    "teacher": ["see-own", "apply", "teach"],
+    "admin": ["see-own", "run-teachers"]
+  }
+}

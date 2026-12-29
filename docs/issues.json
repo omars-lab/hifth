@@ -4481,7 +4481,7 @@
       "status": "open",
       "severity": "question",
       "owner": "agent",
-      "note": "Build the teacher's view two rough ways, mistakes on the real page and as a list, open both on an iPad, and keep the loser as a setting. Names no goal (read 2026-12-21 against each goal page's own test): the pitch page sets sharing between readers aside by name, and the launch page names no sharing among what a first release needs, so no upload or review waits on it. It is free to build once sharing becomes a goal."
+      "note": "Both ways are built on the laptop (2026-12-28): the teacher sees a student's mistakes on the printed page or as a list, and picks with a button that is remembered. Run make teach and open localhost:7441/as/teacher. Left: try both on an iPad and say which opens first; the other stays as the second button. Names no goal, like share-with-a-registered-teacher."
     },
     {
       "id": "note-left-open-stays-empty",
@@ -9126,7 +9126,7 @@
       "owner": "user",
       "useCase": "mark-a-mistake-in-full-screen",
       "feature": "page-notes",
-      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The decision of 2026-09-02 names four kinds of note: a comment, a correction, a note to the developers and a question for scholars. The Note tool makes comments and the Mistake pen makes corrections. Nothing lets a reader mark a note as a question or as one for the developers, and nothing would carry either anywhere. Owed from the owner: who a question for scholars goes to, and how (a file the reader sends, an email they write, or nothing yet). Then a rough build of the picker in the note box, kinds kept in the saved file as they are today."
+      "note": "Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page. The decision of 2026-09-02 names four kinds of note: a comment, a correction, a note to the developers and a question for scholars. The Note tool makes comments and the Mistake pen makes corrections. Nothing lets a reader mark a note as a question or as one for the developers, and nothing would carry either anywhere. Part answered 2026-12-28: a question can go to a teacher the hafiz has joined (row share-with-a-registered-teacher). Still owed from the owner: who a question for scholars goes to, and how (a file the reader sends, an email they write, or nothing yet). Then a rough build of the picker in the note box, kinds kept in the saved file as they are today."
     },
     {
       "id": "mistake-ask-row-cuts-a-button",
@@ -9999,6 +9999,219 @@
       "useCase": "find-everything-about-my-verse-in-one-place",
       "next": "With the next change to either loader: write a test that drops the file once, then let a request that got no answer be asked again. The private pitch loader keeps the failed answer in its own list, so the fix is there as well as in the app's once-a-session mark.",
       "note": "Read 2026-12-23 while fixing the same fault for look-alikes and tajweed colours (row lookalike-file-missed-once-never-asked-again): three more loaders count a request that got no answer as asked for, for the rest of the session. The two same-root loaders (a surah's roots, and a root's list): the same-root panel is off in every build today, so no reader meets it. The private pitch build's loader of the book's notes for a surah: it also keeps the failed answer itself. In the iPad app those files are read from the app's own copy, not the network, so a drop is unlikely there; on a laptop served over wifi it could leave a surah without its notes until reload. Not reproduced; read from the code only. The loader of notes a reader brings in themselves reads the device's own store and does not have the fault. It names no goal: the panel is off, and the pitch on the iPad does not use the network for these files."
+    },
+    {
+      "id": "mistake-tool-icon",
+      "pitch": true,
+      "source": {
+        "file": "docs/design/choose-your-tools.md",
+        "item": "①"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "useCase": "mark-a-mistake-in-full-screen",
+      "feature": "settings",
+      "note": "Owner asked 2026-12-28 for the mistake marker to have an icon of its own. Four drawings are on the page beside today's. Recommended: joined Arabic writing over a wave. Serves the pitch: the Mistake tool is on the bar the demo shows."
+    },
+    {
+      "id": "put-down-tool-slides-on-two-quick-changes",
+      "source": {
+        "file": "docs/design/choose-your-tools.md",
+        "item": "②"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "useCase": "have-it-my-way-and-keep-it",
+      "feature": "settings",
+      "note": "From the review of 2026-12-28, marked not a must-fix. The bar holds the place of one tool just put down, so a double-click still lands on it. Two changes inside 0.9 seconds (put away Crop, press C, press V, then double-click another tool at once) still let the bar shift under the second click. One more click undoes it. Fix with the next change to the bar: hold every tool put down in that time, not only the last."
+    },
+    {
+      "id": "tool-sets-hold-the-right-tools",
+      "source": {
+        "file": "docs/design/choose-your-tools.md",
+        "item": "②"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "useCase": "have-it-my-way-and-keep-it",
+      "feature": "settings",
+      "note": "The list and the three sets are built (2026-12-28, apps/web/e2e/tool-choice.spec.ts). The agent chose which tools each set shows; a hafiz has not tried them."
+    },
+    {
+      "id": "verse-says-where-it-is-discussed",
+      "pitch": true,
+      "source": {
+        "file": "docs/design/books-and-references.md",
+        "item": "①"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "useCase": "find-everything-about-my-verse-in-one-place",
+      "feature": "tafsir-seam",
+      "note": "Owner, 2026-12-28: a verse points to pages of a book by its ISBN, a blog post, a lecture, with the person who gave it. Shown to The Study Quran's team, so it serves the pitch."
+    },
+    {
+      "id": "shelf-of-books",
+      "pitch": true,
+      "source": {
+        "file": "docs/design/books-and-references.md",
+        "item": "②"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "useCase": "read-the-commentary-beside-my-verse",
+      "feature": "tafsir-seam",
+      "note": "Owner, 2026-12-28: The Study Quran and each shaykh's commentary as add-ons. The demo shelf is in; real purchases stay with paid-features-build."
+    },
+    {
+      "id": "contribute-site",
+      "pitch": true,
+      "source": {
+        "file": "docs/design/books-and-references.md",
+        "item": "③"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "useCase": "find-everything-about-my-verse-in-one-place",
+      "feature": "tafsir-seam",
+      "note": "Owner, 2026-12-28: contributing and running it happen at contribute.hifth.app, not in the app. Built on a base that teach.hifth.app reuses. Going online waits for the owner's yes. The page parts and the look now live in packages/site-kit/browser, and only the laptop server serves them, as /kit.js and /kit.css: the upload must copy both beside each site's own pages, or a page comes up bare."
+    },
+    {
+      "id": "contributor-trust",
+      "pitch": true,
+      "source": {
+        "file": "docs/design/books-and-references.md",
+        "item": "④"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "useCase": "find-everything-about-my-verse-in-one-place",
+      "feature": "tafsir-seam",
+      "note": "Owner, 2026-12-28: a vouching network modelled on how hadith scholars trace a report; every contribution linked to its contributor; contributors review each other; enough reports on one person is a real problem. Research comes first, then the rules."
+    },
+    {
+      "id": "share-with-a-registered-teacher",
+      "source": {
+        "file": "docs/design/books-and-references.md",
+        "item": "⑤"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "useCase": "mark-a-mistake-in-full-screen",
+      "feature": "page-notes",
+      "note": "Owner, 2026-12-28: huffaz share mistakes with registered teachers from the app, and maybe ask them questions; teachers use teach.hifth.app. Sharing is built on the laptop with made-up people (make teach, make teach-app, make teach-walk), and no other build carries it. Left: asking a question from the app and reading the answer on its verse, with report and block beside it; the choice to keep a teacher up to date; the site in Arabic. Going live waits on the owner, reader sign-in, a privacy page and an answer on children. Names no goal: the pitch page sets sharing between readers aside. Small, from the check of 2026-12-28, with the next change: when the teacher site's page index fails, it is asked for once a mistake, so a long list draws late; stop after the first failure."
+    },
+    {
+      "id": "contributor-terms-and-pay",
+      "source": {
+        "file": "docs/design/books-and-references.md",
+        "item": "⑥"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "useCase": "know-where-this-text-came-from",
+      "feature": "provenance",
+      "note": "Needed before the first scholar is invited. Suggested: an open licence with credit."
+    },
+    {
+      "id": "contributor-second-decider",
+      "source": {
+        "file": "docs/design/contributor-trust.md",
+        "item": "①"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "useCase": "find-everything-about-my-verse-in-one-place",
+      "feature": "tafsir-seam",
+      "note": "Holds up inviting the first scholar: large decisions and the first page checks need a second person. Seen in the check of 2026-12-28: with only two admins, a reported reference that one invited and the other confirmed has nobody left to settle it. It stays hidden from readers until a third person can."
+    },
+    {
+      "id": "contributor-return-after-invention",
+      "source": {
+        "file": "docs/design/contributor-trust.md",
+        "item": "②"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "useCase": "find-everything-about-my-verse-in-one-place",
+      "feature": "tafsir-seam",
+      "note": "Recommended: the role ends, and one request to return may be heard after two years, starting as new."
+    },
+    {
+      "id": "contributor-names-shown",
+      "source": {
+        "file": "docs/design/contributor-trust.md",
+        "item": "③"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "useCase": "find-everything-about-my-verse-in-one-place",
+      "feature": "tafsir-seam",
+      "note": "Recommended: shown only if the person agrees. The record always links to the person."
+    },
+    {
+      "id": "isnad-word-on-about-page",
+      "source": {
+        "file": "docs/design/contributor-trust.md",
+        "item": "④"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "useCase": "find-everything-about-my-verse-in-one-place",
+      "feature": "tafsir-seam",
+      "note": "A hadith scholar's yes or no. Until then the word is on no screen."
+    },
+    {
+      "id": "contributor-records-lawful",
+      "source": {
+        "file": "docs/design/contributor-trust.md",
+        "item": "⑤"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "useCase": "find-everything-about-my-verse-in-one-place",
+      "feature": "tafsir-seam",
+      "note": "A lawyer reads the storage table before the first real report is stored."
+    },
+    {
+      "id": "contributor-report-threshold",
+      "source": {
+        "file": "docs/design/contributor-trust.md",
+        "item": "⑥"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "useCase": "find-everything-about-my-verse-in-one-place",
+      "feature": "tafsir-seam",
+      "note": "Three is a guess and a setting. Tried on made-up cases first."
+    },
+    {
+      "id": "note-on-weak-reports-in-commentaries",
+      "source": {
+        "file": "docs/design/contributor-trust.md",
+        "item": "⑦"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "useCase": "find-everything-about-my-verse-in-one-place",
+      "feature": "tafsir-seam",
+      "note": "A scholar's advice on the wording, and on who decides which books."
     }
   ]
 }

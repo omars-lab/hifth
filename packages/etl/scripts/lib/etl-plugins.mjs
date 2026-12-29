@@ -27,9 +27,10 @@
 
 import deriveAndMeasure from "../plugins/derive-and-measure.mjs";
 import heldCopy from "../plugins/held-copy.mjs";
+import reviewedReferences from "../plugins/reviewed-references.mjs";
 
 /** Every registered source, in the order the runner lists and runs them. */
-export const PLUGINS = [deriveAndMeasure, heldCopy];
+export const PLUGINS = [deriveAndMeasure, reviewedReferences, heldCopy];
 
 /** Look one up by name; undefined if there is no such source. */
 export function byName(name) {

@@ -1,0 +1,11 @@
+{
+  "name": "contribute",
+  "host": "contribute.hifth.app",
+  "database": "hifth-contribute",
+  "signIn": "access",
+  "roles": {
+    "contributor": ["see-own", "give", "report", "comment", "vouch", "check"],
+    "adviser": ["see-own", "agree"],
+    "admin": ["see-own", "give", "report", "comment", "vouch", "check", "agree", "run-people", "run-works"]
+  }
+}

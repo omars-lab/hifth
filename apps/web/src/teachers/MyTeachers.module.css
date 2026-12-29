@@ -1,0 +1,67 @@
+/* My teachers, in the info panel. It borrows the account section's words and buttons; only the
+   list of teachers and the "this is what goes" box are its own. */
+
+.list,
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.teacher {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block: var(--space-3);
+  border-block-start: 1px solid var(--hairline);
+}
+
+.ask {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+}
+
+.tick {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--touch-min);
+  font-size: var(--text-sm);
+}
+
+.tick input {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.exact summary {
+  min-block-size: var(--touch-min);
+  align-content: center;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.lines {
+  max-block-size: 14rem;
+  overflow-y: auto;
+  font-size: var(--text-sm);
+  line-height: 1.7;
+}
+
+.note {
+  display: block;
+  color: var(--ink-soft);
+}
+
+.quietLine {
+  margin: 0;
+}
+
+.quietLine:empty {
+  display: none;
+}

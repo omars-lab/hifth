@@ -669,3 +669,30 @@ export {
   type PickChoice,
   type PickSign,
 } from "./decision-options/harakah-pick.js";
+
+// Where a verse is discussed outside the mus'haf, who gave each reference and who checked it.
+export { checkState, fingerprint, referencesOn } from "./references.js";
+export type {
+  Added,
+  Check,
+  CheckState,
+  Contributor,
+  Import,
+  Place,
+  Printing,
+  Recording,
+  Reference,
+  ReferenceSet,
+  ReferenceShard,
+  Relation,
+  ShownPerson,
+  ShownReference,
+  ShownWork,
+  Spot,
+  Step,
+  VerseRef,
+  Withdrawn,
+  Work,
+} from "./references.js";
+// The rules a set must keep are a door of their own, @hifth/core/references-check: the app never
+// checks a set, and through this one they reached every reader's download (1.2 KB, 2026-12-28).

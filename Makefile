@@ -65,6 +65,27 @@ pitch: ## Serve the PRIVATE pitch build (Study Quran commentary across the whole
 	@#   node packages/etl/tools/pitch/extract.mjs
 	VITE_PITCH=1 $(WEB) dev
 
+.PHONY: contribute
+contribute: core ## The contribute site on this laptop, with made-up people and nothing kept (http://localhost:7440/as/admin)
+	node apps/contribute/scripts/laptop.mjs
+
+.PHONY: teach
+teach: core ## The teacher site on this laptop, with made-up teachers and students and nothing kept (http://localhost:7441/as/teacher)
+	node apps/teach/scripts/laptop.mjs
+
+.PHONY: teach-app
+teach-app: core ## The reading app with My teachers in it, on this laptop only, beside `make teach`. Open localhost:7441/as/student first to be the made-up student
+	cd apps/web && VITE_TEACHERS=1 pnpm exec vite --host localhost --port 5173 --strictPort
+
+.PHONY: teach-walk
+teach-walk: core ## Walk a mistake from the app to a made-up teacher's page and back, in a real browser on this laptop
+	node apps/web/scripts/teach-walk.mjs
+
+.PHONY: contribute-pull
+contribute-pull: core ## Bring approved references from the contribute site into the repo, as a change to review (FILE=hifth-references.json, saved from its "For the app" page)
+	@test -n "$(FILE)" || { echo "Say which file: make contribute-pull FILE=~/Downloads/hifth-references.json"; exit 1; }
+	node packages/etl/scripts/pull-references.mjs "$(FILE)"
+
 .PHONY: dev-qul
 dev-qul: ## Dev server with the store-over-print overlay mounted (print / store / both pill)
 	@# VITE_QUL_OVERLAY is read at build time only (src/main.tsx); it is never set
@@ -154,16 +175,18 @@ pitch-script: core ## The pitch demo, one test per step: prints how many of its 
 	@# goes into .claude/goals/study-quran-pitch.md. In WebKit, the iPad's engine;
 	@# HIFTH_PITCH_BROWSER=chromium to compare.
 	@test -f $(PITCH_DATA) || { echo "  No private pitch data — $(PITCH_DATA)"; exit 1; }
+	@node packages/etl/tools/pitch/sample-references.mjs
 	@HIFTH_PITCH=1 $(WEB) exec playwright test --project=pitch-script --reporter=list; \
 	  echo ""; echo "  Steps written in .claude/skills/walk-app/pitch-script.md; count the ✓ lines above."
 
 .PHONY: pitch-walk
-pitch-walk: ## The pitch demo walked in the real iPad app on its side, in one start of the app [STEP=3,4] [NO_BUILD=1] [ON="iPhone 17"] [UPRIGHT=1] (local only — needs the note file)
+pitch-walk: core ## The pitch demo walked in the real iPad app on its side, in one start of the app [STEP=3,4] [NO_BUILD=1] [ON="iPhone 17"] [UPRIGHT=1] (local only — needs the note file)
 	@# The same steps and checks as pitch-script, asked inside the iPad app
 	@# (its WebKit is not Playwright's). Builds the private bundle into the app
 	@# first; pictures and answers go to a dated folder in native/shots, which
 	@# git never sees, because they show the book's text.
 	@test -f $(PITCH_DATA) || { echo "  No private pitch data — $(PITCH_DATA)"; exit 1; }
+	@node packages/etl/tools/pitch/sample-references.mjs
 	@node .claude/skills/walk-app/scripts/pitch-walk.mjs $(if $(STEP),--step $(STEP)) $(if $(NO_BUILD),--no-build) $(if $(ON),--ipad "$(ON)") $(if $(UPRIGHT),--upright)
 
 .PHONY: feature-links

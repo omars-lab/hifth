@@ -170,7 +170,13 @@ export function CommentarySheet({
   listen = null,
   creditNote,
   sigla = NO_KEY,
+  library = null,
+  discussed = null,
 }: {
+  /** The way to where else the verse is discussed, in the heading: a long note hides its foot. */
+  discussed?: ReactNode;
+  /** The way to another book, at the foot of the note. */
+  library?: ReactNode;
   entry: CommentaryNote | null;
   onClose: () => void;
   side?: LeafSide | null;
@@ -619,6 +625,7 @@ export function CommentarySheet({
               </h2>
               <span className={styles.ref}>{label}</span>
             </div>
+            {discussed}
             {listen && (
               <button
                 type="button"
@@ -761,6 +768,7 @@ export function CommentarySheet({
           </span>
           {creditNote && <span className={styles.creditNote}>{creditNote}</span>}
         </footer>
+        {library}
 
         {keyOpen && sigla.has(keyOpen.sig) && (
           <KeyCard

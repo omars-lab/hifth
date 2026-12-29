@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who to trust with a reference</title>
+<meta name="description" content="How does Hifth know who to trust with a reference, and what happens when that trust is in doubt?">
+<!-- Built by scripts/build-design-note.mjs from design/contributor-trust.md. Do not edit by hand. -->
+<style>
+:root { --bg: #fbfaf7; --ink: #1f2328; --muted: #5b636d; --line: #d9dcd3; --tip: #eef6ee; --tip-edge: #3d8b55; --code: #f0efe9; --link: #1f5fa8; --hafiz: #fff3c4; --flow: #4b5563; --marks: #b4690e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; } }
+:root[data-theme="dark"] { --bg: #161c25; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3846; --tip: #17271d; --tip-edge: #5fbf7a; --code: #1d2531; --link: #8cb8f0; --hafiz: #3a3214; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.8rem; }
+a { color: var(--link); overflow-wrap: anywhere; }
+code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+.callout { background: var(--tip); border-left: 4px solid var(--tip-edge); padding: 4px 16px; border-radius: 6px; }
+.callout-title { font-weight: 700; margin-bottom: 0; }
+.callout + .callout, p + .callout, table + .callout { margin-top: 14px; }
+details.callout > summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
+.callout.important, .callout.warning { background: var(--hafiz); border-left-color: var(--marks); }
+img { max-width: 100%; height: auto; }
+pre { overflow-x: auto; max-width: 100%; }
+code.language-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+thead:not(:has(th:not(:empty))) { display: none; }
+table:has(thead th:nth-child(5)) { min-width: 35rem; }
+table:has(thead th:nth-child(6)) { min-width: 42rem; }
+table:has(thead th:nth-child(7)) { min-width: 49rem; }
+tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
+.diagram { margin: 1rem 0; padding: 12px; background: #ffffff; border-radius: 8px; overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.diagram svg .flowchart-link.edge-pattern-solid { stroke: var(--flow) !important; stroke-dasharray: 8 5 !important; animation: note-flow 0.9s linear infinite; }
+.diagram svg .flowchart-link.edge-thickness-thick { stroke: var(--marks) !important; stroke-width: 3.5px !important; }
+.diagram svg .flowchart-link.edge-pattern-dotted { stroke-dasharray: 2 6 !important; stroke-linecap: round; animation: none; }
+@keyframes note-flow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .diagram svg .flowchart-link { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>How does Hifth know who to trust with a reference, and what happens when that trust is in doubt?</h1>
+<p><em>Written 2026-12-28, for the owner&#39;s ask that contributors vouch for one another, that every contribution leads back to a person, and that the whole be modelled on the chain of narrators behind a hadith.</em></p>
+<p><em>This note is the record. It rests on two separate pieces of research and a check of both against the sources. Nothing described here is built, so there are no pictures. Nothing here is a religious ruling, and no line is a verdict on any living person or group. Where a rule has a source, the link is beside it. <strong>A rule with no link is Hifth&#39;s own choice.</strong></em></p>
+<aside class="callout tip"><p class="callout-title">Short version</p>
+
+<p><strong>Every reference carries its chain:</strong> who gave it, how they got it, who opened the pages to check, who vouched for them and who admitted them.</p>
+<p><strong>The book is the judge.</strong> A reference reaches readers only after a second person has opened the pages. A good name never replaces that.</p>
+<p><strong>A vouch opens the door. Two later yeses do the rest:</strong> an admin admits the person, and a separate yes makes them trusted.</p>
+<p><strong>Enough reports do mean there is an issue.</strong> Three separate, explained reports open a review of the person, and no admin can skip it. They open a look, not a verdict. One report with proof is enough to act on.</p>
+<p><strong>The person is told, can answer and can appeal.</strong> Readers see the state of a reference, never a judgement on a person.</p>
+<p><strong>Where it stands:</strong> a design. The next step is the owner&#39;s: name a second person to share decisions (nothing can start without one), and a hadith scholar to read the list near the end.</p>
+</aside>
+
+
+<figure class="diagram"><svg id="note-diagram-0" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: min(1193.2px, 560px); min-width: 716px;" viewBox="4 4 1193.2 98" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#note-diagram-0{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#note-diagram-0 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#note-diagram-0 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#note-diagram-0 .error-icon{fill:#552222;}#note-diagram-0 .error-text{fill:#552222;stroke:#552222;}#note-diagram-0 .edge-thickness-normal{stroke-width:1px;}#note-diagram-0 .edge-thickness-thick{stroke-width:3.5px;}#note-diagram-0 .edge-pattern-solid{stroke-dasharray:0;}#note-diagram-0 .edge-thickness-invisible{stroke-width:0;fill:none;}#note-diagram-0 .edge-pattern-dashed{stroke-dasharray:3;}#note-diagram-0 .edge-pattern-dotted{stroke-dasharray:2;}#note-diagram-0 .marker{fill:#666;stroke:#666;}#note-diagram-0 .marker.cross{stroke:#666;}#note-diagram-0 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#note-diagram-0 p{margin:0;}#note-diagram-0 .label{font-family:ui-sans-serif,system-ui,sans-serif;color:#000000;}#note-diagram-0 .cluster-label text{fill:#333;}#note-diagram-0 .cluster-label span{color:#333;}#note-diagram-0 .cluster-label span p{background-color:transparent;}#note-diagram-0 .label text,#note-diagram-0 span{fill:#000000;color:#000000;}#note-diagram-0 .node rect,#note-diagram-0 .node circle,#note-diagram-0 .node ellipse,#note-diagram-0 .node polygon,#note-diagram-0 .node path{fill:#eee;stroke:#999;stroke-width:1px;}#note-diagram-0 .rough-node .label text,#note-diagram-0 .node .label text,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-anchor:middle;}#note-diagram-0 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#note-diagram-0 .rough-node .label,#note-diagram-0 .node .label,#note-diagram-0 .image-shape .label,#note-diagram-0 .icon-shape .label{text-align:center;}#note-diagram-0 .node.clickable{cursor:pointer;}#note-diagram-0 .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}#note-diagram-0 .arrowheadPath{fill:#333333;}#note-diagram-0 .edgePaths .path{stroke:#666;stroke-width:1px;}#note-diagram-0 .flowchart-link{stroke:#666;fill:none;}#note-diagram-0 .edgeLabel{background-color:white;text-align:center;}#note-diagram-0 .edgeLabel p{background-color:white;}#note-diagram-0 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#note-diagram-0 .cluster rect{fill:hsl(0, 0%, 98.9%);stroke:#707070;stroke-width:1px;}#note-diagram-0 .cluster text{fill:#333;}#note-diagram-0 .cluster span{color:#333;}#note-diagram-0 .node .collapsed-indicator{fill:#707070;stroke:none;opacity:0.6;}#note-diagram-0 .node .collapsed-separator{stroke:#707070;stroke-width:0.7px;}#note-diagram-0 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#note-diagram-0 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#note-diagram-0 rect.text{fill:none;stroke-width:0;}#note-diagram-0 .icon-shape,#note-diagram-0 .image-shape{background-color:white;text-align:center;}#note-diagram-0 .icon-shape p,#note-diagram-0 .image-shape p{background-color:white;padding:2px;}#note-diagram-0 .icon-shape .label rect,#note-diagram-0 .image-shape .label rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-0 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.1em;}#note-diagram-0 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#note-diagram-0 .node .neo-node{stroke:#999;}#note-diagram-0 [data-look="neo"].node rect,#note-diagram-0 [data-look="neo"].cluster rect,#note-diagram-0 [data-look="neo"].node polygon{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].swimlane.cluster rect{filter:none;}#note-diagram-0 [data-look="neo"].node path{stroke:url(#note-diagram-0-gradient);stroke-width:1px;}#note-diagram-0 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#note-diagram-0 [data-look="neo"].node circle{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].node circle .state-start{fill:#000000;}#note-diagram-0 [data-look="neo"].icon-shape .icon{fill:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#note-diagram-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-0 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}</style><g><marker id="note-diagram-0_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="note-diagram-0_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.2" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="note-diagram-0_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="note-diagram-0_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M195.4,58L231.4,58" id="note-diagram-0-L_v_a_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_v_a_0" data-points="W3sieCI6MTk1LjQzNzUsInkiOjU4fSx7IngiOjIzNS40Mzc1LCJ5Ijo1OH1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M387.4,58L423.4,58" id="note-diagram-0-L_a_g_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_a_g_0" data-points="W3sieCI6Mzg3LjQzNzUsInkiOjU4fSx7IngiOjQyNy40Mzc1LCJ5Ijo1OH1d" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M606.0,58L642.0,58" id="note-diagram-0-L_g_c_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_g_c_0" data-points="W3sieCI6NjA2LjA3ODEyNSwieSI6NTh9LHsieCI6NjQ2LjA3ODEyNSwieSI6NTh9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M800.2,49.3L813.5,49.3Q820.2,49.3 820.2,42.6L820.2,42.6Q820.2,36 826.9,36L836.2,36" id="note-diagram-0-L_c_r_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 40.3 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_c_r_0" data-points="W3sieCI6ODAwLjI2NTYyNSwieSI6NDkuMzMzMzMzMzMzMzMzMzN9LHsieCI6ODIwLjI2NTYyNSwieSI6NDkuMzMzMzMzMzMzMzMzMzN9LHsieCI6ODIwLjI2NTYyNSwieSI6MzZ9LHsieCI6ODQwLjI2NTYyNSwieSI6MzZ9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M992.2,36L1005.5,36Q1012.2,36 1012.2,42.6L1012.2,42.6Q1012.2,49.3 1018.9,49.3L1028.2,49.3" id="note-diagram-0-L_r_p_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 40.3 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_r_p_0" data-points="W3sieCI6OTkyLjI2NTYyNSwieSI6MzZ9LHsieCI6MTAxMi4yNjU2MjUsInkiOjM2fSx7IngiOjEwMTIuMjY1NjI1LCJ5Ijo0OS4zMzMzMzMzMzMzMzMzM30seyJ4IjoxMDMyLjI2NTYyNSwieSI6NDkuMzMzMzMzMzMzMzMzMzN9XQ==" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path><path d="M1032.2,66.6L916.2,66.6L820.2,66.6L820.2,66.6L804.2,66.6" id="note-diagram-0-L_p_c_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 224 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_p_c_0" data-points="W3sieCI6MTAzMi4yNjU2MjUsInkiOjY2LjY2NjY2NjY2NjY2NjY2fSx7IngiOjkxNi4yNjU2MjUsInkiOjY2LjY2NjY2NjY2NjY2NjY2fSx7IngiOjgyMC4yNjU2MjUsInkiOjY2LjY2NjY2NjY2NjY2NjY2fSx7IngiOjgyMC4yNjU2MjUsInkiOjY2LjY2NjY2NjY2NjY2NjY2fSx7IngiOjgwMC4yNjU2MjUsInkiOjY2LjY2NjY2NjY2NjY2NjY2fV0=" data-look="neo" marker-end="url(#note-diagram-0_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"></g><g class="nodes"><g class="node default" id="note-diagram-0-flowchart-v-0" data-look="neo" transform="translate(103.7, 58)"><rect class="basic label-container" style="" x="-91.7" y="-36" width="183.4" height="72"></rect><g class="label" style="" transform="translate(-75.7, -24)"><rect></rect><foreignObject width="151.4" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>A trusted contributor<br>vouches</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-a-1" data-look="neo" transform="translate(311.4, 58)"><rect class="basic label-container" style="" x="-76" y="-36" width="152" height="72"></rect><g class="label" style="" transform="translate(-60, -24)"><rect></rect><foreignObject width="120" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center; width: 120px;"><span class="nodeLabel"><p>An admin<br>admits</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-g-2" data-look="neo" transform="translate(516.7, 58)"><rect class="basic label-container" style="" x="-89.3" y="-36" width="178.6" height="72"></rect><g class="label" style="" transform="translate(-73.3, -24)"><rect></rect><foreignObject width="146.6" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>The new contributor<br>gives a reference</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-c-3" data-look="neo" transform="translate(723.1, 58)"><rect class="basic label-container" style="" x="-77.0" y="-36" width="154.1" height="72"></rect><g class="label" style="" transform="translate(-61.0, -24)"><rect></rect><foreignObject width="122.1" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>A second person<br>opens the pages</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-r-4" data-look="neo" transform="translate(916.2, 36)"><rect class="basic label-container" style="" x="-76" y="-24" width="152" height="48"></rect><g class="label" style="" transform="translate(-60, -12)"><rect></rect><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center; width: 120px;"><span class="nodeLabel"><p>Readers see it</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-0-flowchart-p-6" data-look="neo" transform="translate(1110.7, 58)"><rect class="basic label-container" style="" x="-78.4" y="-36" width="156.9" height="72"></rect><g class="label" style="" transform="translate(-62.4, -24)"><rect></rect><foreignObject width="124.9" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 180px; text-align: center;"><span class="nodeLabel"><p>Someone reports<br>a problem</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="note-diagram-0-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="note-diagram-0-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="note-diagram-0-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<h2>What do the words on this page mean?</h2>
+<ul>
+<li><strong>Reference:</strong> one line that says where a book discusses a verse: this verse, this book, this edition, these pages.</li>
+<li><strong>Contributor:</strong> a person invited to add references. <strong>Admin:</strong> a person who runs the site and decides about contributors.</li>
+<li><strong>Vouch:</strong> a named, dated statement: &quot;I know this person, in this way, for this subject&quot;.</li>
+<li><strong>Tafseer:</strong> a commentary on the Qur&#39;an.</li>
+<li><strong>Hadith:</strong> a report of what the Prophet said or did. <strong>Narrator:</strong> a person who passed one on.</li>
+<li><strong>Isnad:</strong> the chain of narrators behind a hadith. This is the exact word for what the owner described.</li>
+<li><strong>Silsila:</strong> Arabic for &quot;chain&quot;. On its own it usually means a <a href="https://www.encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/silsila">Sufi lineage</a>, so this page uses <em>isnad</em>. The owner&#39;s phrase does have a root: Ibn al-Salah, who wrote a standard manual in the 13th century, writes of <a href="https://ar.wikisource.org/wiki/%D9%85%D9%82%D8%AF%D9%85%D8%A9_%D8%A7%D8%A8%D9%86_%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%AD/%D8%A7%D9%84%D9%86%D9%88%D8%B9_%D8%A7%D9%84%D8%A3%D9%88%D9%84">the silsila of the isnad</a>.</li>
+<li><strong>Jarh and ta&#39;dil:</strong> criticising a narrator, and declaring one sound.</li>
+<li><strong>Ijazah:</strong> a teacher&#39;s licence to pass something on. A vouch is not an ijazah.</li>
+</ul>
+<h2>What changes for a hafiz?</h2>
+<aside class="callout important"><p class="callout-title">For a hafiz who opens a reference</p>
+
+<p><strong>They can see that a named person gave it and that someone else opened the book.</strong> If the pages are wrong, one press sends it back to be checked. While that happens, the reference says so. The app says where a book discusses the verse. It does not say the book is right.</p>
+</aside>
+
+<h2>What comes from the tradition, and where does the likeness stop?</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>In the tradition</th>
+<th>In Hifth</th>
+<th>Where the likeness stops</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A report comes with <a href="https://etheses.bham.ac.uk/id/eprint/3405/">its chain</a></td>
+<td>A reference comes with its chain</td>
+<td>A lost conversation could not be heard again. A book can be opened again, so the check of the pages carries the weight</td>
+</tr>
+<tr>
+<td><a href="https://ar.wikisource.org/wiki/%D9%85%D9%82%D8%AF%D9%85%D8%A9_%D8%A7%D8%A8%D9%86_%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%AD/%D8%A7%D9%84%D9%86%D9%88%D8%B9_%D8%A7%D9%84%D8%AB%D8%A7%D9%86%D9%8A">A sound chain does not prove the text</a></td>
+<td>The person and the reference are judged apart</td>
+<td>None: same idea</td>
+</tr>
+<tr>
+<td><a href="https://ar.wikisource.org/wiki/%D9%85%D9%82%D8%AF%D9%85%D8%A9_%D8%A7%D8%A8%D9%86_%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%AD/%D8%A7%D9%84%D9%86%D9%88%D8%B9_%D8%A7%D9%84%D8%AB%D8%A7%D9%84%D8%AB_%D9%88%D8%A7%D9%84%D8%B9%D8%B4%D8%B1%D9%88%D9%86">Precision was measured from the work</a></td>
+<td>Confirmed errors inform the view of a contributor</td>
+<td>Only in that direction. A good record never makes a reference right</td>
+</tr>
+<tr>
+<td><a href="https://ar.wikisource.org/wiki/%D9%85%D9%82%D8%AF%D9%85%D8%A9_%D8%A7%D8%A8%D9%86_%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%AD/%D8%A7%D9%84%D9%86%D9%88%D8%B9_%D8%A7%D9%84%D8%AB%D8%A7%D9%84%D8%AB_%D9%88%D8%A7%D9%84%D8%B9%D8%B4%D8%B1%D9%88%D9%86">One qualified critic could be enough</a>, to praise or to criticise</td>
+<td>One explained report is enough to re-check a reference</td>
+<td>One vouch does <strong>not</strong> admit anyone. That is a modern choice</td>
+</tr>
+<tr>
+<td><a href="https://ar.wikisource.org/wiki/%D9%85%D9%82%D8%AF%D9%85%D8%A9_%D8%A7%D8%A8%D9%86_%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%AD/%D8%A7%D9%84%D9%86%D9%88%D8%B9_%D8%A7%D9%84%D8%AB%D8%A7%D9%84%D8%AB_%D9%88%D8%A7%D9%84%D8%B9%D8%B4%D8%B1%D9%88%D9%86">Criticism had to be explained</a></td>
+<td>A report must say what is wrong and how to check it</td>
+<td>Ibn Kathir accepted <a href="https://ar.wikisource.org/wiki/%D8%A7%D8%AE%D8%AA%D8%B5%D8%A7%D8%B1_%D8%B9%D9%84%D9%88%D9%85_%D8%A7%D9%84%D8%AD%D8%AF%D9%8A%D8%AB">unexplained criticism from recognised masters</a>. Hifth gives nobody that standing</td>
+</tr>
+<tr>
+<td>Unexplained criticism: Ibn al-Salah <a href="https://ar.wikisource.org/wiki/%D9%85%D9%82%D8%AF%D9%85%D8%A9_%D8%A7%D8%A8%D9%86_%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%AD/%D8%A7%D9%84%D9%86%D9%88%D8%B9_%D8%A7%D9%84%D8%AB%D8%A7%D9%84%D8%AB_%D9%88%D8%A7%D9%84%D8%B9%D8%B4%D8%B1%D9%88%D9%86">paused</a>; Ibn Hajar said it <a href="https://etheses.bham.ac.uk/id/eprint/3405/">does not touch an established person</a></td>
+<td>It changes nothing until a reason is given</td>
+<td>A choice between two views. Hifth can ask the reporter, and can open the book</td>
+</tr>
+<tr>
+<td><a href="https://ukm.my/turath/wp-content/uploads/2024/05/turath_2023_vol.8_no.1_146-155.pdf">Rivals&#39; criticism was set aside</a> unless others agreed</td>
+<td>Ties and disputes are declared; linked reports count once</td>
+<td>A second student of the same teacher <a href="https://ar.wikisource.org/wiki/%D9%85%D9%82%D8%AF%D9%85%D8%A9_%D8%A7%D8%A8%D9%86_%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%AD/%D8%A7%D9%84%D9%86%D9%88%D8%B9_%D8%A7%D9%84%D8%AE%D8%A7%D9%85%D8%B3_%D8%B9%D8%B4%D8%B1">did count as support</a>. Counting linked people once is a modern choice</td>
+</tr>
+<tr>
+<td>Hiding how you got a report meant <a href="https://ar.wikisource.org/wiki/%D9%85%D9%82%D8%AF%D9%85%D8%A9_%D8%A7%D8%A8%D9%86_%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%AD/%D8%A7%D9%84%D9%86%D9%88%D8%B9_%D8%A7%D9%84%D8%AB%D8%A7%D9%86%D9%8A_%D8%B9%D8%B4%D8%B1">only plain wording was accepted</a></td>
+<td>&quot;How did you get this?&quot; is a required answer</td>
+<td>None: same idea</td>
+</tr>
+<tr>
+<td>Honest confusion <a href="https://ar.wikisource.org/wiki/%D9%85%D9%82%D8%AF%D9%85%D8%A9_%D8%A7%D8%A8%D9%86_%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%AD/%D8%A7%D9%84%D9%86%D9%88%D8%B9_%D8%A7%D9%84%D8%AB%D8%A7%D9%86%D9%8A_%D9%88%D8%A7%D9%84%D8%B3%D8%AA%D9%88%D9%86">split the work by date</a></td>
+<td>Work from the doubtful period is re-checked</td>
+<td>None: same idea</td>
+</tr>
+<tr>
+<td>Lying about the Prophet: <a href="https://ar.wikisource.org/wiki/%D9%85%D9%82%D8%AF%D9%85%D8%A9_%D8%A7%D8%A8%D9%86_%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%AD/%D8%A7%D9%84%D9%86%D9%88%D8%B9_%D8%A7%D9%84%D8%AB%D8%A7%D9%84%D8%AB_%D9%88%D8%A7%D9%84%D8%B9%D8%B4%D8%B1%D9%88%D9%86">some never accepted the person again</a>; <a href="https://shamela.ws/book/9329/368">al-Nawawi disagreed</a></td>
+<td>A proven invention ends the role</td>
+<td>The old rule is about lying on the Prophet. Whether it bears on a page reference is for a scholar. The rule here is modern</td>
+</tr>
+<tr>
+<td><a href="https://ar.wikisource.org/wiki/%D9%85%D9%82%D8%AF%D9%85%D8%A9_%D8%A7%D8%A8%D9%86_%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%AD/%D8%A7%D9%84%D9%86%D9%88%D8%B9_%D8%A7%D9%84%D8%AD%D8%A7%D8%AF%D9%8A_%D9%88%D8%A7%D9%84%D8%B3%D8%AA%D9%88%D9%86">Named books of weak narrators</a> were published</td>
+<td>No public word about a person</td>
+<td>A clear difference, and a modern choice: the people here are alive, and the book settles most questions</td>
+</tr>
+</tbody></table></div>
+<h2>What is recorded with every reference?</h2>
+<p>The system writes the record. Nobody types their own history, and a change adds a line; it does not replace one.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>What is stored</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Who gave it?</td>
+<td>The contributor, and the date</td>
+<td>The owner&#39;s rule: every contribution leads back to a person</td>
+</tr>
+<tr>
+<td>How did they get it?</td>
+<td>One of: <strong>opened this edition</strong>, <strong>saw a scan of it</strong>, <strong>took it from another work</strong> (named), <strong>was told by someone</strong> (named), <strong>a tool suggested it</strong> (named)</td>
+<td>The tradition had rules for <a href="https://ar.wikisource.org/wiki/%D9%85%D9%82%D8%AF%D9%85%D8%A9_%D8%A7%D8%A8%D9%86_%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%AD/%D8%A7%D9%84%D9%86%D9%88%D8%B9_%D8%A7%D9%84%D8%B1%D8%A7%D8%A8%D8%B9_%D9%88%D8%A7%D9%84%D8%B9%D8%B4%D8%B1%D9%88%D9%86">citing a book you found</a>, and against <a href="https://ar.wikisource.org/wiki/%D9%85%D9%82%D8%AF%D9%85%D8%A9_%D8%A7%D8%A8%D9%86_%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%AD/%D8%A7%D9%84%D9%86%D9%88%D8%B9_%D8%A7%D9%84%D8%AB%D8%A7%D9%86%D9%8A_%D8%B9%D8%B4%D8%B1">hiding how you got something</a></td>
+</tr>
+<tr>
+<td>What exactly?</td>
+<td>Verse, book, author, edition, volume, pages</td>
+<td>A page number means nothing without the edition</td>
+</tr>
+<tr>
+<td>Who opened the pages?</td>
+<td>The checker, the date, and the copy they used</td>
+<td>The check carries the weight</td>
+</tr>
+<tr>
+<td>Who vouched for the giver?</td>
+<td>The voucher, how they know them, for which subject</td>
+<td><a href="https://ar.wikisource.org/wiki/%D9%85%D9%82%D8%AF%D9%85%D8%A9_%D8%A7%D8%A8%D9%86_%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%AD/%D8%A7%D9%84%D9%86%D9%88%D8%B9_%D8%A7%D9%84%D8%AB%D8%A7%D9%84%D8%AB_%D9%88%D8%A7%D9%84%D8%B9%D8%B4%D8%B1%D9%88%D9%86">An unnamed voucher was not enough</a></td>
+</tr>
+<tr>
+<td>Who admitted the giver?</td>
+<td>The admin, and the date</td>
+<td>So admins answer for their decisions too</td>
+</tr>
+<tr>
+<td>What changed later?</td>
+<td>Each correction, re-check and withdrawal, with its reason</td>
+<td>So a doubt can be dated</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>Vouching and admission are stored once, on the person.</strong> Each reference shows the chain as it stood that day.</li>
+<li><strong>&quot;A tool suggested it&quot; is allowed.</strong> Saying &quot;I opened it&quot; when a tool suggested it is not.</li>
+</ul>
+<aside class="callout warning"><p class="callout-title">These rows show the shape only</p>
+
+<p>They are made up. No such book, person or reference exists.</p>
+</aside>
+
+<pre><code class="language-json">{ &quot;reference&quot;: &quot;r1&quot;, &quot;verse&quot;: &quot;0:0&quot;, &quot;work&quot;: &quot;Made-up Commentary&quot;,
+  &quot;edition&quot;: &quot;Made-up Press, 1st&quot;, &quot;volume&quot;: 1, &quot;pages&quot;: &quot;10-15&quot;,
+  &quot;givenBy&quot;: &quot;contributor-1&quot;, &quot;givenOn&quot;: &quot;2027-01-05&quot;, &quot;howObtained&quot;: &quot;opened-this-edition&quot;,
+  &quot;checks&quot;: [ { &quot;by&quot;: &quot;contributor-2&quot;, &quot;on&quot;: &quot;2027-01-07&quot;, &quot;copy&quot;: &quot;scan&quot;, &quot;result&quot;: &quot;matches&quot; } ],
+  &quot;state&quot;: &quot;checked&quot; }
+{ &quot;person&quot;: &quot;contributor-1&quot;, &quot;subject&quot;: &quot;Arabic tafseer&quot;, &quot;standing&quot;: &quot;new&quot;,
+  &quot;vouches&quot;: [ { &quot;by&quot;: &quot;contributor-3&quot;, &quot;basis&quot;: &quot;taught-them&quot;, &quot;on&quot;: &quot;2026-12-30&quot; } ],
+  &quot;admitted&quot;: { &quot;by&quot;: &quot;admin-1&quot;, &quot;on&quot;: &quot;2027-01-02&quot; } }
+</code></pre>
+<h2>How does someone join?</h2>
+<ol>
+<li><strong>A trusted contributor vouches.</strong> They give their name, the subject, and how they know the person: &quot;I taught them&quot;, &quot;I worked with them&quot;, or &quot;I know only their published work&quot;.</li>
+<li><strong>The person applies.</strong> They state their own training and agree to the rules, including what is stored about them.</li>
+<li><strong>An admin confirms the credentials and decides.</strong> The reason is written down, for a yes and for a no.</li>
+</ol>
+<ul>
+<li><strong>One vouch opens an application. No number of vouches admits anyone.</strong> The manuals <a href="https://ar.wikisource.org/wiki/%D9%85%D9%82%D8%AF%D9%85%D8%A9_%D8%A7%D8%A8%D9%86_%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%AD/%D8%A7%D9%84%D9%86%D9%88%D8%B9_%D8%A7%D9%84%D8%AB%D8%A7%D9%84%D8%AB_%D9%88%D8%A7%D9%84%D8%B9%D8%B4%D8%B1%D9%88%D9%86">accepted one qualified person&#39;s word</a>, so this is our choice, not theirs. The reason is modern: review rings at <a href="https://www.scientificamerican.com/article/scams-prompt-attempt-to-plug-holes-in-scientific-publishing-system/">SAGE</a> and <a href="https://retractionwatch.com/2022/09/28/exclusive-hindawi-and-wiley-to-retract-over-500-papers-linked-to-peer-review-rings/">Hindawi</a> worked through reviewers who were not independent of the people they judged.</li>
+<li><strong>Quoting someone is not vouching for them.</strong> <a href="https://ar.wikisource.org/wiki/%D9%85%D9%82%D8%AF%D9%85%D8%A9_%D8%A7%D8%A8%D9%86_%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%AD/%D8%A7%D9%84%D9%86%D9%88%D8%B9_%D8%A7%D9%84%D8%AB%D8%A7%D9%84%D8%AB_%D9%88%D8%A7%D9%84%D8%B9%D8%B4%D8%B1%D9%88%D9%86">The manuals say the same</a>.</li>
+<li><strong>Vouches from one circle count as one.</strong> Friendly praise is a risk too: Stack Overflow once found <a href="https://stackoverflow.blog/2008/12/08/vote-fraud-and-you/">over five times more suspicious upvote patterns than downvote ones</a>. That was votes on one site in 2008, so it is a hint, not a measure.</li>
+<li><strong>The first contributors have no voucher.</strong> The admin invites them, and the record says &quot;invited by the admin&quot;. See &quot;How does it start?&quot;</li>
+</ul>
+<h2>How does someone become trusted?</h2>
+<p><strong>Being invited is not being trusted.</strong> It takes a second yes.</p>
+<ul>
+<li><strong>What it needs:</strong> a set number of checked references, no open question about them, and an admin&#39;s yes. Where there are two admins, it is not the one who invited them.</li>
+<li><strong>What it gives:</strong> the right to vouch, to check other people&#39;s pages, and to comment on credentials.</li>
+<li><strong>What it does not give:</strong> a way round the page check. A trusted person&#39;s references are checked like anyone&#39;s.</li>
+<li><strong>It is per subject.</strong> Trusted for Arabic tafseer does not mean trusted for law.</li>
+<li><strong>It is never given under pressure, or for long service alone.</strong> In the xz case, a helpful newcomer <a href="https://research.swtch.com/xz-timeline">worked for over two years</a>, while other accounts pressed the maintainer to share control, before adding a hidden backdoor.</li>
+</ul>
+<figure class="diagram"><svg id="note-diagram-1" width="100%" xmlns="http://www.w3.org/2000/svg" class="statediagram" style="max-width: min(920.6px, 560px); min-width: 552px;" viewBox="4 4 920.6 954" role="graphics-document document" aria-roledescription="stateDiagram"><style>#note-diagram-1{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#note-diagram-1 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#note-diagram-1 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#note-diagram-1 .error-icon{fill:#552222;}#note-diagram-1 .error-text{fill:#552222;stroke:#552222;}#note-diagram-1 .edge-thickness-normal{stroke-width:1px;}#note-diagram-1 .edge-thickness-thick{stroke-width:3.5px;}#note-diagram-1 .edge-pattern-solid{stroke-dasharray:0;}#note-diagram-1 .edge-thickness-invisible{stroke-width:0;fill:none;}#note-diagram-1 .edge-pattern-dashed{stroke-dasharray:3;}#note-diagram-1 .edge-pattern-dotted{stroke-dasharray:2;}#note-diagram-1 .marker{fill:#666;stroke:#666;}#note-diagram-1 .marker.cross{stroke:#666;}#note-diagram-1 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#note-diagram-1 p{margin:0;}#note-diagram-1 defs [id$="-barbEnd"]{fill:#000;stroke:#000;}#note-diagram-1 g.stateGroup text{fill:#999;stroke:none;font-size:10px;}#note-diagram-1 g.stateGroup text{fill:#000000;stroke:none;font-size:10px;}#note-diagram-1 g.stateGroup .state-title{font-weight:bolder;fill:#111111;}#note-diagram-1 g.stateGroup rect{fill:#eee;stroke:#999;}#note-diagram-1 g.stateGroup line{stroke:#666;stroke-width:1;}#note-diagram-1 .transition{stroke:#000;stroke-width:1;fill:none;}#note-diagram-1 .stateGroup .composit{fill:#ffffff;border-bottom:1px;}#note-diagram-1 .stateGroup .alt-composit{fill:#e0e0e0;border-bottom:1px;}#note-diagram-1 .state-note{stroke:#999;fill:#666;}#note-diagram-1 .state-note text{fill:#fff;stroke:none;font-size:10px;}#note-diagram-1 .stateLabel .box{stroke:none;stroke-width:0;fill:#eee;opacity:0.5;}#note-diagram-1 .edgeLabel .label rect{fill:#eee;opacity:0.5;}#note-diagram-1 .edgeLabel{background-color:white;text-align:center;}#note-diagram-1 .edgeLabel p{background-color:white;}#note-diagram-1 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-1 .edgeLabel .label text{fill:#000000;}#note-diagram-1 .label div .edgeLabel{color:#000000;}#note-diagram-1 .stateLabel text{fill:#111111;font-size:10px;font-weight:bold;}#note-diagram-1 .node circle.state-start{fill:#222;stroke:#222;}#note-diagram-1 .node .fork-join{fill:#222;stroke:#222;}#note-diagram-1 .node circle.state-end{fill:hsl(0, 0%, 83.3%);stroke:#ffffff;stroke-width:1.5;}#note-diagram-1 .end-state-inner{fill:#ffffff;stroke-width:1.5;}#note-diagram-1 .node rect{fill:#eee;stroke:#000;stroke-width:1px;}#note-diagram-1 .node polygon{fill:#eee;stroke:#000;stroke-width:1px;}#note-diagram-1 [id$="-barbEnd"]{fill:#666;}#note-diagram-1 .statediagram-cluster rect{fill:#eee;stroke:#000;stroke-width:1px;}#note-diagram-1 .cluster-label,#note-diagram-1 .nodeLabel{color:#111111;}#note-diagram-1 .statediagram-cluster rect.outer{rx:5px;ry:5px;}#note-diagram-1 .statediagram-state .divider{stroke:#000;}#note-diagram-1 .statediagram-state .title-state{rx:5px;ry:5px;}#note-diagram-1 .statediagram-cluster.statediagram-cluster .inner{fill:#ffffff;}#note-diagram-1 .statediagram-cluster.statediagram-cluster-alt .inner{fill:#f4f4f4;}#note-diagram-1 .statediagram-cluster .inner{rx:0;ry:0;}#note-diagram-1 .statediagram-state rect.basic{rx:5px;ry:5px;}#note-diagram-1 .statediagram-state rect.divider{stroke-dasharray:10,10;fill:#f4f4f4;}#note-diagram-1 .note-edge{stroke-dasharray:5;}#note-diagram-1 .statediagram-note rect{fill:#666;stroke:#999;stroke-width:1px;rx:0;ry:0;}#note-diagram-1 .statediagram-note rect{fill:#666;stroke:#999;stroke-width:1px;rx:0;ry:0;}#note-diagram-1 .statediagram-note text{fill:#fff;}#note-diagram-1 .statediagram-note .nodeLabel{color:#fff;}#note-diagram-1 .statediagram .edgeLabel{color:red;}#note-diagram-1 [id$="-dependencyStart"],#note-diagram-1 [id$="-dependencyEnd"]{fill:#666;stroke:#666;stroke-width:1;}#note-diagram-1 .statediagramTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#note-diagram-1 [data-look="neo"].statediagram-cluster rect{fill:#eee;stroke:url(#note-diagram-1-gradient);stroke-width:1;}#note-diagram-1 [data-look="neo"].statediagram-cluster rect.outer{rx:5px;ry:5px;filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 .node .neo-node{stroke:#999;}#note-diagram-1 [data-look="neo"].node rect,#note-diagram-1 [data-look="neo"].cluster rect,#note-diagram-1 [data-look="neo"].node polygon{stroke:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].swimlane.cluster rect{filter:none;}#note-diagram-1 [data-look="neo"].node path{stroke:url(#note-diagram-1-gradient);stroke-width:1px;}#note-diagram-1 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#note-diagram-1 [data-look="neo"].node circle{stroke:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].node circle .state-start{fill:#000000;}#note-diagram-1 [data-look="neo"].icon-shape .icon{fill:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#note-diagram-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-1 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}</style><g><defs><marker id="note-diagram-1_stateDiagram-barbEnd" refX="19" refY="7" markerWidth="20" markerHeight="14" markerUnits="strokeWidth" orient="auto"><path d="M 19,7 L11,14 L13,7 L11,0 Z"></path></marker></defs><defs><marker id="note-diagram-1_stateDiagram-barbEnd-margin" refX="17" refY="7" markerWidth="20" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M 19,7 L11,14 L13,7 L11,0 Z" fill="#000"></path></marker></defs><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M356.5,26L356.5,148.5" id="note-diagram-1-edge0" class="edge-thickness-normal edge-pattern-solid transition" style="stroke-dasharray: 0 0 122.5 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="edge0" data-points="W3sieCI6MzU2LjUyMTg3NSwieSI6MjZ9LHsieCI6MzU2LjUyMTg3NSwieSI6MTU0fV0=" data-look="neo" marker-end="url(#note-diagram-1_stateDiagram-barbEnd-margin)"></path><path d="M375.8,194L375.8,206.9Q375.8,214 382.9,214L452.4,214Q459.5,214 459.5,221.0L459.5,316.5" id="note-diagram-1-edge1" class="edge-thickness-normal edge-pattern-solid transition" style="stroke-dasharray: 0 0 200.8 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="edge1" data-points="W3sieCI6Mzc1Ljg1NTIwODMzMzMzMzM0LCJ5IjoxOTR9LHsieCI6Mzc1Ljg1NTIwODMzMzMzMzM0LCJ5IjoyMTR9LHsieCI6NDU5LjUyMTg3NSwieSI6MjE0fSx7IngiOjQ1OS41MjE4NzUsInkiOjMyMn1d" data-look="neo" marker-end="url(#note-diagram-1_stateDiagram-barbEnd-margin)"></path><path d="M337.1,194L337.1,206.9Q337.1,214 330.1,214L270.5,214Q263.5,214 263.5,221.0L263.5,316.5" id="note-diagram-1-edge2" class="edge-thickness-normal edge-pattern-solid transition" style="stroke-dasharray: 0 0 190.8 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="edge2" data-points="W3sieCI6MzM3LjE4ODU0MTY2NjY2NjY1LCJ5IjoxOTR9LHsieCI6MzM3LjE4ODU0MTY2NjY2NjY1LCJ5IjoyMTR9LHsieCI6MjYzLjUyMTg3NSwieSI6MjE0fSx7IngiOjI2My41MjE4NzUsInkiOjMyMn1d" data-look="neo" marker-end="url(#note-diagram-1_stateDiagram-barbEnd-margin)"></path><path d="M447.9,362L447.9,394.9Q447.9,402 440.8,402L431.1,402Q424.0,402 424.0,409.0L424.0,510.5" id="note-diagram-1-edge3" class="edge-thickness-normal edge-pattern-solid transition" style="stroke-dasharray: 0 0 167.0 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="edge3" data-points="W3sieCI6NDQ3LjkyMTg3NSwieSI6MzYyfSx7IngiOjQ0Ny45MjE4NzUsInkiOjQwMn0seyJ4Ijo0MjQuMDc2NTYyNSwieSI6NDAyfSx7IngiOjQyNC4wNzY1NjI1LCJ5Ijo1MTZ9XQ==" data-look="neo" marker-end="url(#note-diagram-1_stateDiagram-barbEnd-margin)"></path><path d="M471.1,362L471.1,394.9Q471.1,402 478.1,402L664.7,402Q671.8,402 671.8,409.0L671.8,446L671.8,642L671.8,680.6Q671.8,686 677.2,686L677.2,686Q682.6,686 682.6,691.3L682.6,720.5" id="note-diagram-1-edge4" class="edge-thickness-normal edge-pattern-solid transition" style="stroke-dasharray: 0 0 560.5 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="edge4" data-points="W3sieCI6NDcxLjEyMTg3NTAwMDAwMDA1LCJ5IjozNjJ9LHsieCI6NDcxLjEyMTg3NTAwMDAwMDA1LCJ5Ijo0MDJ9LHsieCI6NjcxLjgzNTkzNzUsInkiOjQwMn0seyJ4Ijo2NzEuODM1OTM3NSwieSI6NDQ2fSx7IngiOjY3MS44MzU5Mzc1LCJ5Ijo2NDJ9LHsieCI6NjcxLjgzNTkzNzUsInkiOjY4Nn0seyJ4Ijo2ODIuNjAxNTYyNSwieSI6Njg2fSx7IngiOjY4Mi42MDE1NjI1LCJ5Ijo3MjZ9XQ==" data-look="neo" marker-end="url(#note-diagram-1_stateDiagram-barbEnd-margin)"></path><path d="M424.0,556L424.0,590.9Q424.0,598 417.0,598L349.2,598Q342.1,598 342.1,605.0L342.1,698.9Q342.1,706 349.2,706L629.1,706Q636.2,706 636.2,713.0L636.2,720.5" id="note-diagram-1-edge5" class="edge-thickness-normal edge-pattern-solid transition" style="stroke-dasharray: 0 0 529.8 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="edge5" data-points="W3sieCI6NDI0LjA3NjU2MjUsInkiOjU1Nn0seyJ4Ijo0MjQuMDc2NTYyNSwieSI6NTk4fSx7IngiOjM0Mi4xNTYyNSwieSI6NTk4fSx7IngiOjM0Mi4xNTYyNSwieSI6NzA2fSx7IngiOjYzNi4yMDE1NjI0OTk5OTk5LCJ5Ijo3MDZ9LHsieCI6NjM2LjIwMTU2MjQ5OTk5OTksInkiOjcyNn1d" data-look="neo" marker-end="url(#note-diagram-1_stateDiagram-barbEnd-margin)"></path><path d="M705.8,726L705.8,693.0Q705.8,686 712.8,686L847.2,686Q854.3,686 854.3,678.9L854.3,642L854.3,446L854.3,389.0Q854.3,382 847.2,382L501.3,382Q494.3,382 494.3,374.9L494.3,367.5" id="note-diagram-1-edge6" class="edge-thickness-normal edge-pattern-solid transition" style="stroke-dasharray: 0 0 856.3 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="edge6" data-points="W3sieCI6NzA1LjgwMTU2MjUsInkiOjcyNn0seyJ4Ijo3MDUuODAxNTYyNSwieSI6Njg2fSx7IngiOjg1NC4zMzU5Mzc1LCJ5Ijo2ODZ9LHsieCI6ODU0LjMzNTkzNzUsInkiOjY0Mn0seyJ4Ijo4NTQuMzM1OTM3NSwieSI6NDQ2fSx7IngiOjg1NC4zMzU5Mzc1LCJ5IjozODJ9LHsieCI6NDk0LjMyMTg3NSwieSI6MzgyfSx7IngiOjQ5NC4zMjE4NzUsInkiOjM2Mn1d" data-look="neo" marker-end="url(#note-diagram-1_stateDiagram-barbEnd-margin)"></path><path d="M659.4,726L659.4,693.0Q659.4,686 652.3,686L542.7,686Q535.6,686 535.6,678.9L535.6,585.0Q535.6,578 528.5,578L460.1,578Q453.0,578 453.0,570.9L453.0,561.5" id="note-diagram-1-edge7" class="edge-thickness-normal edge-pattern-solid transition" style="stroke-dasharray: 0 0 360.1 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="edge7" data-points="W3sieCI6NjU5LjQwMTU2MjUsInkiOjcyNn0seyJ4Ijo2NTkuNDAxNTYyNSwieSI6Njg2fSx7IngiOjUzNS42NTYyNSwieSI6Njg2fSx7IngiOjUzNS42NTYyNSwieSI6NTc4fSx7IngiOjQ1My4wNzY1NjI1LCJ5Ijo1Nzh9LHsieCI6NDUzLjA3NjU2MjUsInkiOjU1Nn1d" data-look="neo" marker-end="url(#note-diagram-1_stateDiagram-barbEnd-margin)"></path><path d="M682.6,766L682.6,818.9Q682.6,826 675.5,826L631.2,826Q624.1,826 624.1,833.0L624.1,882.9Q624.1,890 631.2,890L732.2,890Q739.3,890 739.3,897.0L739.3,904.5" id="note-diagram-1-edge8" class="edge-thickness-normal edge-pattern-solid transition" style="stroke-dasharray: 0 0 301.5 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="edge8" data-points="W3sieCI6NjgyLjYwMTU2MjUsInkiOjc2Nn0seyJ4Ijo2ODIuNjAxNTYyNSwieSI6ODI2fSx7IngiOjYyNC4xMzkwNjI1LCJ5Ijo4MjZ9LHsieCI6NjI0LjEzOTA2MjUsInkiOjg5MH0seyJ4Ijo3MzkuMzU1MjA4MzMzMzMzMywieSI6ODkwfSx7IngiOjczOS4zNTUyMDgzMzMzMzMzLCJ5Ijo5MTB9XQ==" data-look="neo" marker-end="url(#note-diagram-1_stateDiagram-barbEnd-margin)"></path><path d="M778.0,910L778.0,793.0Q778.0,786 770.9,786L712.8,786Q705.8,786 705.8,778.9L705.8,771.5" id="note-diagram-1-edge9" class="edge-thickness-normal edge-pattern-solid transition" style="stroke-dasharray: 0 0 205.3 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="edge9" data-points="W3sieCI6Nzc4LjAyMTg3NSwieSI6OTEwfSx7IngiOjc3OC4wMjE4NzUsInkiOjc4Nn0seyJ4Ijo3MDUuODAxNTYyNSwieSI6Nzg2fSx7IngiOjcwNS44MDE1NjI1LCJ5Ijo3NjZ9XQ==" data-look="neo" marker-end="url(#note-diagram-1_stateDiagram-barbEnd-margin)"></path><path d="M636.2,766L636.2,778.9Q636.2,786 629.1,786L329.8,786Q322.8,786 322.8,793.0L322.8,882.9Q322.8,890 329.8,890L417.9,890Q424.9,890 424.9,897.0L424.9,904.5" id="note-diagram-1-edge10" class="edge-thickness-normal edge-pattern-solid transition" style="stroke-dasharray: 0 0 543.4 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="edge10" data-points="W3sieCI6NjM2LjIwMTU2MjQ5OTk5OTksInkiOjc2Nn0seyJ4Ijo2MzYuMjAxNTYyNDk5OTk5OSwieSI6Nzg2fSx7IngiOjMyMi44MTA5Mzc1LCJ5Ijo3ODZ9LHsieCI6MzIyLjgxMDkzNzUsInkiOjg5MH0seyJ4Ijo0MjQuOTgwMjA4MzMzMzMzMywieSI6ODkwfSx7IngiOjQyNC45ODAyMDgzMzMzMzMzLCJ5Ijo5MTB9XQ==" data-look="neo" marker-end="url(#note-diagram-1_stateDiagram-barbEnd-margin)"></path><path d="M424.7,362L424.7,374.9Q424.7,382 417.6,382L79.0,382Q72,382 72,389.0L72,446L72,642L72,678.9Q72,686 79.0,686L86.0,686Q93.1,686 93.1,693.0L93.1,720.5" id="note-diagram-1-edge11" class="edge-thickness-normal edge-pattern-solid transition" style="stroke-dasharray: 0 0 721.7 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="edge11" data-points="W3sieCI6NDI0LjcyMTg3NDk5OTk5OTk1LCJ5IjozNjJ9LHsieCI6NDI0LjcyMTg3NDk5OTk5OTk1LCJ5IjozODJ9LHsieCI6NzIsInkiOjM4Mn0seyJ4Ijo3MiwieSI6NDQ2fSx7IngiOjcyLCJ5Ijo2NDJ9LHsieCI6NzIsInkiOjY4Nn0seyJ4Ijo5My4xNjY2NjY2NjY2NjY2NCwieSI6Njg2fSx7IngiOjkzLjE2NjY2NjY2NjY2NjY0LCJ5Ijo3MjZ9XQ==" data-look="neo" marker-end="url(#note-diagram-1_stateDiagram-barbEnd-margin)"></path><path d="M395.0,556L395.0,570.9Q395.0,578 388.0,578L160.0,578Q153,578 153,585.0L153,678.9Q153,686 145.9,686L138.9,686Q131.8,686 131.8,693.0L131.8,720.5" id="note-diagram-1-edge12" class="edge-thickness-normal edge-pattern-solid transition" style="stroke-dasharray: 0 0 417.0 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="edge12" data-points="W3sieCI6Mzk1LjA3NjU2MjUsInkiOjU1Nn0seyJ4IjozOTUuMDc2NTYyNSwieSI6NTc4fSx7IngiOjE1MywieSI6NTc4fSx7IngiOjE1MywieSI6Njg2fSx7IngiOjEzMS44MzMzMzMzMzMzMzMzMSwieSI6Njg2fSx7IngiOjEzMS44MzMzMzMzMzMzMzMzMSwieSI6NzI2fV0=" data-look="neo" marker-end="url(#note-diagram-1_stateDiagram-barbEnd-margin)"></path><path d="M463.6,910L463.6,813.0Q463.6,806 470.7,806L652.3,806Q659.4,806 659.4,798.9L659.4,771.5" id="note-diagram-1-edge13" class="edge-thickness-normal edge-pattern-solid transition" style="stroke-dasharray: 0 0 328.9 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="edge13" data-points="W3sieCI6NDYzLjY0Njg3NSwieSI6OTEwfSx7IngiOjQ2My42NDY4NzUsInkiOjgwNn0seyJ4Ijo2NTkuNDAxNTYyNSwieSI6ODA2fSx7IngiOjY1OS40MDE1NjI1LCJ5Ijo3NjZ9XQ==" data-look="neo" marker-end="url(#note-diagram-1_stateDiagram-barbEnd-margin)"></path></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(356.5, 90)"><g class="label" data-id="edge0" transform="translate(-100, -24)"><foreignObject width="200" height="48"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="edgeLabel"><p>one vouch, or invited by the admin</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(459.4, 258)"><g class="label" data-id="edge1" transform="translate(-65.9, -12)"><foreignObject width="131.8" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>an admin says yes</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(263.5, 258)"><g class="label" data-id="edge2" transform="translate(-100, -24)"><foreignObject width="200" height="48"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="edgeLabel"><p>an admin says no, with a reason</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(424.0, 446)"><g class="label" data-id="edge3" transform="translate(-100, -24)"><foreignObject width="200" height="48"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="edgeLabel"><p>checked work and a second yes</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(671.8, 534)"><g class="label" data-id="edge4" transform="translate(-100, -24)"><foreignObject width="200" height="48"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="edgeLabel"><p>enough reports or errors, or one with proof</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(342.1, 642)"><g class="label" data-id="edge5" transform="translate(-100, -24)"><foreignObject width="200" height="48"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="edgeLabel"><p>enough reports or errors, or one with proof</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(854.2, 534)"><g class="label" data-id="edge6" transform="translate(-62.3, -12)"><foreignObject width="124.7" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>cleared, was new</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(535.5, 642)"><g class="label" data-id="edge7" transform="translate(-73.4, -12)"><foreignObject width="146.8" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>cleared, was trusted</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(623.7, 858)"><g class="label" data-id="edge8" transform="translate(-91.5, -12)"><foreignObject width="183.1" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>an admin holds new work</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(791.3, 858)"><g class="label" data-id="edge9" transform="translate(-56.0, -12)"><foreignObject width="112.1" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>the answer is in</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(322.6, 858)"><g class="label" data-id="edge10" transform="translate(-99.2, -12)"><foreignObject width="198.5" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>two yeses, after the answer</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(71.5, 534)"><g class="label" data-id="edge11" transform="translate(-59.5, -12)"><foreignObject width="119.1" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>their own choice</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(152.5, 642)"><g class="label" data-id="edge12" transform="translate(-59.5, -12)"><foreignObject width="119.1" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>their own choice</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(477.0, 858)"><g class="label" data-id="edge13" transform="translate(-35.1, -12)"><foreignObject width="70.2" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>an appeal</p></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default" id="note-diagram-1-state-root_start-0" data-look="neo" transform="translate(356.5, 19)"><circle class="state-start" r="7" width="14" height="14"></circle></g><g class="node  statediagram-state" id="note-diagram-1-state-Applying-2" data-look="neo" transform="translate(356.5, 174)"><rect class="basic label-container" style="" rx="5" ry="5" x="-68" y="-20" width="136" height="40"></rect><g class="label" style="" transform="translate(-60, -12)"><rect></rect><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel markdown-node-label"><p>Applying</p></span></div></foreignObject></g></g><g class="node  statediagram-state" id="note-diagram-1-state-New-11" data-look="neo" transform="translate(459.5, 342)"><rect class="basic label-container" style="" rx="5" ry="5" x="-68" y="-20" width="136" height="40"></rect><g class="label" style="" transform="translate(-60, -12)"><rect></rect><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel markdown-node-label"><p>New</p></span></div></foreignObject></g></g><g class="node default" id="note-diagram-1-state-root_end-2" data-look="neo" transform="translate(263.5, 329)"><g class="outer-path"><path d="M7 0 C7 0.4, 6.9 0.8, 6.8 1.2 C6.8 1.6, 6.7 2.0, 6.5 2.3 C6.4 2.7, 6.2 3.1, 6.0 3.4 C5.8 3.8, 5.6 4.1, 5.3 4.4 C5.1 4.8, 4.8 5.1, 4.4 5.3 C4.1 5.6, 3.8 5.8, 3.5 6.0 C3.1 6.2, 2.7 6.4, 2.3 6.5 C2.0 6.7, 1.6 6.8, 1.2 6.8 C0.8 6.9, 0.4 7, 4.2e-16 7 C-0.4 7, -0.8 6.9, -1.2 6.8 C-1.6 6.8, -2.0 6.7, -2.3 6.5 C-2.7 6.4, -3.1 6.2, -3.4 6.0 C-3.8 5.8, -4.1 5.6, -4.4 5.3 C-4.8 5.1, -5.1 4.8, -5.3 4.4 C-5.6 4.1, -5.8 3.8, -6.0 3.5 C-6.2 3.1, -6.4 2.7, -6.5 2.3 C-6.7 2.0, -6.8 1.6, -6.8 1.2 C-6.9 0.8, -6.9 0.4, -7 1.0e-14 C-7.0 -0.4, -6.9 -0.8, -6.8 -1.2 C-6.8 -1.6, -6.7 -2.0, -6.5 -2.3 C-6.4 -2.7, -6.2 -3.1, -6.0 -3.4 C-5.8 -3.8, -5.6 -4.1, -5.3 -4.4 C-5.1 -4.8, -4.8 -5.1, -4.4 -5.3 C-4.1 -5.6, -3.8 -5.8, -3.5 -6.0 C-3.1 -6.2, -2.7 -6.4, -2.3 -6.5 C-2.0 -6.7, -1.6 -6.8, -1.2 -6.8 C-0.8 -6.9, -0.4 -6.9, -1.9e-14 -7 C0.4 -7.0, 0.8 -6.9, 1.2 -6.8 C1.6 -6.8, 2.0 -6.7, 2.3 -6.5 C2.7 -6.4, 3.1 -6.2, 3.4 -6.0 C3.8 -5.8, 4.1 -5.6, 4.4 -5.3 C4.8 -5.1, 5.1 -4.8, 5.3 -4.4 C5.6 -4.1, 5.8 -3.8, 6.0 -3.5 C6.2 -3.1, 6.4 -2.7, 6.5 -2.3 C6.7 -2.0, 6.8 -1.6, 6.8 -1.2 C6.9 -0.8, 6.9 -0.2, 7 -3.2e-14 C7.0 0.2, 7.0 -0.2, 7 0" stroke="none" stroke-width="0" fill="#eee" style=""></path><path d="M7 0 C7 0.4, 6.9 0.8, 6.8 1.2 C6.8 1.6, 6.7 2.0, 6.5 2.3 C6.4 2.7, 6.2 3.1, 6.0 3.4 C5.8 3.8, 5.6 4.1, 5.3 4.4 C5.1 4.8, 4.8 5.1, 4.4 5.3 C4.1 5.6, 3.8 5.8, 3.5 6.0 C3.1 6.2, 2.7 6.4, 2.3 6.5 C2.0 6.7, 1.6 6.8, 1.2 6.8 C0.8 6.9, 0.4 7, 4.2e-16 7 C-0.4 7, -0.8 6.9, -1.2 6.8 C-1.6 6.8, -2.0 6.7, -2.3 6.5 C-2.7 6.4, -3.1 6.2, -3.4 6.0 C-3.8 5.8, -4.1 5.6, -4.4 5.3 C-4.8 5.1, -5.1 4.8, -5.3 4.4 C-5.6 4.1, -5.8 3.8, -6.0 3.5 C-6.2 3.1, -6.4 2.7, -6.5 2.3 C-6.7 2.0, -6.8 1.6, -6.8 1.2 C-6.9 0.8, -6.9 0.4, -7 1.0e-14 C-7.0 -0.4, -6.9 -0.8, -6.8 -1.2 C-6.8 -1.6, -6.7 -2.0, -6.5 -2.3 C-6.4 -2.7, -6.2 -3.1, -6.0 -3.4 C-5.8 -3.8, -5.6 -4.1, -5.3 -4.4 C-5.1 -4.8, -4.8 -5.1, -4.4 -5.3 C-4.1 -5.6, -3.8 -5.8, -3.5 -6.0 C-3.1 -6.2, -2.7 -6.4, -2.3 -6.5 C-2.0 -6.7, -1.6 -6.8, -1.2 -6.8 C-0.8 -6.9, -0.4 -6.9, -1.9e-14 -7 C0.4 -7.0, 0.8 -6.9, 1.2 -6.8 C1.6 -6.8, 2.0 -6.7, 2.3 -6.5 C2.7 -6.4, 3.1 -6.2, 3.4 -6.0 C3.8 -5.8, 4.1 -5.6, 4.4 -5.3 C4.8 -5.1, 5.1 -4.8, 5.3 -4.4 C5.6 -4.1, 5.8 -3.8, 6.0 -3.5 C6.2 -3.1, 6.4 -2.7, 6.5 -2.3 C6.7 -2.0, 6.8 -1.6, 6.8 -1.2 C6.9 -0.8, 6.9 -0.2, 7 -3.2e-14 C7.0 0.2, 7.0 -0.2, 7 0" stroke="#666" stroke-width="2" fill="none" stroke-dasharray="0 0" style=""></path><g><path d="M2.5 0 C2.5 0.1, 2.4 0.2, 2.4 0.4 C2.4 0.5, 2.3 0.7, 2.3 0.8 C2.2 0.9, 2.2 1.1, 2.1 1.2 C2.0 1.3, 2.0 1.4, 1.9 1.6 C1.8 1.7, 1.7 1.8, 1.6 1.9 C1.4 2.0, 1.3 2.0, 1.2 2.1 C1.1 2.2, 0.9 2.2, 0.8 2.3 C0.7 2.3, 0.5 2.4, 0.4 2.4 C0.2 2.4, 0.1 2.5, 1.5e-16 2.5 C-0.1 2.5, -0.2 2.4, -0.4 2.4 C-0.5 2.4, -0.7 2.3, -0.8 2.3 C-0.9 2.2, -1.1 2.2, -1.2 2.1 C-1.3 2.0, -1.4 2.0, -1.6 1.9 C-1.7 1.8, -1.8 1.7, -1.9 1.6 C-2.0 1.4, -2.0 1.3, -2.1 1.2 C-2.2 1.1, -2.2 0.9, -2.3 0.8 C-2.3 0.7, -2.4 0.5, -2.4 0.4 C-2.4 0.2, -2.5 0.1, -2.5 3.6e-15 C-2.5 -0.1, -2.4 -0.2, -2.4 -0.4 C-2.4 -0.5, -2.3 -0.7, -2.3 -0.8 C-2.2 -0.9, -2.2 -1.1, -2.1 -1.2 C-2.0 -1.3, -2.0 -1.4, -1.9 -1.6 C-1.8 -1.7, -1.7 -1.8, -1.6 -1.9 C-1.4 -2.0, -1.3 -2.0, -1.2 -2.1 C-1.1 -2.2, -0.9 -2.2, -0.8 -2.3 C-0.7 -2.3, -0.5 -2.4, -0.4 -2.4 C-0.2 -2.4, -0.1 -2.4, -7.1e-15 -2.5 C0.1 -2.5, 0.2 -2.4, 0.4 -2.4 C0.5 -2.4, 0.7 -2.3, 0.8 -2.3 C0.9 -2.2, 1.1 -2.2, 1.2 -2.1 C1.3 -2.0, 1.4 -2.0, 1.6 -1.9 C1.7 -1.8, 1.8 -1.7, 1.9 -1.6 C2.0 -1.4, 2.0 -1.3, 2.1 -1.2 C2.2 -1.1, 2.2 -0.9, 2.3 -0.8 C2.3 -0.7, 2.4 -0.5, 2.4 -0.4 C2.4 -0.2, 2.4 -0.0, 2.5 -1.1e-14 C2.5 0.0, 2.5 -0.0, 2.5 0" stroke="none" stroke-width="0" fill="#000" style=""></path><path d="M2.5 0 C2.5 0.1, 2.4 0.2, 2.4 0.4 C2.4 0.5, 2.3 0.7, 2.3 0.8 C2.2 0.9, 2.2 1.1, 2.1 1.2 C2.0 1.3, 2.0 1.4, 1.9 1.6 C1.8 1.7, 1.7 1.8, 1.6 1.9 C1.4 2.0, 1.3 2.0, 1.2 2.1 C1.1 2.2, 0.9 2.2, 0.8 2.3 C0.7 2.3, 0.5 2.4, 0.4 2.4 C0.2 2.4, 0.1 2.5, 1.5e-16 2.5 C-0.1 2.5, -0.2 2.4, -0.4 2.4 C-0.5 2.4, -0.7 2.3, -0.8 2.3 C-0.9 2.2, -1.1 2.2, -1.2 2.1 C-1.3 2.0, -1.4 2.0, -1.6 1.9 C-1.7 1.8, -1.8 1.7, -1.9 1.6 C-2.0 1.4, -2.0 1.3, -2.1 1.2 C-2.2 1.1, -2.2 0.9, -2.3 0.8 C-2.3 0.7, -2.4 0.5, -2.4 0.4 C-2.4 0.2, -2.5 0.1, -2.5 3.6e-15 C-2.5 -0.1, -2.4 -0.2, -2.4 -0.4 C-2.4 -0.5, -2.3 -0.7, -2.3 -0.8 C-2.2 -0.9, -2.2 -1.1, -2.1 -1.2 C-2.0 -1.3, -2.0 -1.4, -1.9 -1.6 C-1.8 -1.7, -1.7 -1.8, -1.6 -1.9 C-1.4 -2.0, -1.3 -2.0, -1.2 -2.1 C-1.1 -2.2, -0.9 -2.2, -0.8 -2.3 C-0.7 -2.3, -0.5 -2.4, -0.4 -2.4 C-0.2 -2.4, -0.1 -2.4, -7.1e-15 -2.5 C0.1 -2.5, 0.2 -2.4, 0.4 -2.4 C0.5 -2.4, 0.7 -2.3, 0.8 -2.3 C0.9 -2.2, 1.1 -2.2, 1.2 -2.1 C1.3 -2.0, 1.4 -2.0, 1.6 -1.9 C1.7 -1.8, 1.8 -1.7, 1.9 -1.6 C2.0 -1.4, 2.0 -1.3, 2.1 -1.2 C2.2 -1.1, 2.2 -0.9, 2.3 -0.8 C2.3 -0.7, 2.4 -0.5, 2.4 -0.4 C2.4 -0.2, 2.4 -0.0, 2.5 -1.1e-14 C2.5 0.0, 2.5 -0.0, 2.5 0" stroke="#000" stroke-width="2" fill="none" stroke-dasharray="0 0" style=""></path></g></g></g><g class="node  statediagram-state" id="note-diagram-1-state-Trusted-12" data-look="neo" transform="translate(424.0, 536)"><rect class="basic label-container" style="" rx="5" ry="5" x="-68" y="-20" width="136" height="40"></rect><g class="label" style="" transform="translate(-60, -12)"><rect></rect><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel markdown-node-label"><p>Trusted</p></span></div></foreignObject></g></g><g class="node  statediagram-state" id="note-diagram-1-state-Review-13" data-look="neo" transform="translate(671.0, 746)"><rect class="basic label-container" style="" rx="5" ry="5" x="-68" y="-20" width="136" height="40"></rect><g class="label" style="" transform="translate(-60, -12)"><rect></rect><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel markdown-node-label"><p>Review</p></span></div></foreignObject></g></g><g class="node  statediagram-state" id="note-diagram-1-state-Paused-9" data-look="neo" transform="translate(758.6, 930)"><rect class="basic label-container" style="" rx="5" ry="5" x="-68" y="-20" width="136" height="40"></rect><g class="label" style="" transform="translate(-60, -12)"><rect></rect><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel markdown-node-label"><p>Paused</p></span></div></foreignObject></g></g><g class="node  statediagram-state" id="note-diagram-1-state-Ended-13" data-look="neo" transform="translate(444.3, 930)"><rect class="basic label-container" style="" rx="5" ry="5" x="-68" y="-20" width="136" height="40"></rect><g class="label" style="" transform="translate(-60, -12)"><rect></rect><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel markdown-node-label"><p>Ended</p></span></div></foreignObject></g></g><g class="node  statediagram-state" id="note-diagram-1-state-Left-12" data-look="neo" transform="translate(112.4, 746)"><rect class="basic label-container" style="" rx="5" ry="5" x="-68" y="-20" width="136" height="40"></rect><g class="label" style="" transform="translate(-60, -12)"><rect></rect><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel markdown-node-label"><p>Left</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="note-diagram-1-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="note-diagram-1-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="note-diagram-1-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<p>These states are private. &quot;New&quot; means not yet known. It never means weak: <a href="https://ar.wikisource.org/wiki/%D8%AA%D9%82%D8%B1%D9%8A%D8%A8_%D8%A7%D9%84%D8%AA%D9%87%D8%B0%D9%8A%D8%A8/%D8%A7%D9%84%D9%85%D9%82%D8%AF%D9%85%D8%A9">the tradition kept those two apart</a> as well.</p>
+<h3>How does it start, when nobody is trusted yet?</h3>
+<p>Only trusted people check pages, and trust needs checked work. So the start needs its own rule.</p>
+<ul>
+<li><strong>The second decider comes first.</strong> Before launch the owner names one other person: a second admin, or an outside adviser. This is open question ① and it holds up the launch.</li>
+<li><strong>Those two check the first references.</strong> The one who did not invite the contributor opens the pages.</li>
+<li><strong>The second yes for the first contributors comes from the second decider.</strong></li>
+<li><strong>If the only free checker is linked to the giver,</strong> an admin checks instead. If the admin is linked too, the reference waits.</li>
+<li><strong>The starting rule ends</strong> once three trusted contributors with no link between them can check.</li>
+</ul>
+<h2>Who reviews credentials?</h2>
+<p><strong>Contributors comment. An admin confirms.</strong> The owner asked that contributors review one another&#39;s credentials. They can say &quot;I know this teacher&quot; or &quot;this date looks wrong&quot;. They do not decide. This differs from the owner&#39;s words, for one reason: people in one circle can confirm each other.</p>
+<ul>
+<li><strong>Confirm with the source.</strong> The admin contacts the university or the teacher, using contact details the admin found, not ones the applicant gave. The SAGE ring ran on <a href="https://www.scientificamerican.com/article/scams-prompt-attempt-to-plug-holes-in-scientific-publishing-system/">contact details that authors supplied</a>.</li>
+<li><strong>Store &quot;stated by the person&quot; and &quot;confirmed by, on, how&quot; as two different things.</strong> On Wikipedia a false professor <a href="https://en.wikipedia.org/wiki/Essjay_controversy">used the claim to win disputes</a>.</li>
+<li><strong>An institution&#39;s email alone is not enough.</strong> <a href="https://blog.arxiv.org/2026/01/21/attention-authors-updated-endorsement-policy/">arXiv stopped accepting it alone</a> in January 2026.</li>
+<li><strong>An ijazah is confirmed with the teacher who gave it.</strong> The Muslim World League launched <a href="https://www.okaz.com.sa/news/local/2211569">a certificate that attests ijazahs</a> in 2025. We found no published account of how it checks a chain, so Hifth records it if shown and does not lean on it.</li>
+<li><strong>No degree is not a bar.</strong> A vouch that explains the person&#39;s training can stand in its place. The admin still decides.</li>
+<li><strong>Do not keep copies of documents.</strong> Keep the result.</li>
+</ul>
+<h2>Who reviews the work?</h2>
+<p><strong>A second person opens the pages before any reader sees the reference.</strong> This is the most important rule on the page.</p>
+<ul>
+<li><strong>The checker is not chosen by the giver.</strong> Most of the retracted SAGE papers had been reviewed <a href="https://www.scientificamerican.com/article/scams-prompt-attempt-to-plug-holes-in-scientific-publishing-system/">only by people the author named</a>.</li>
+<li><strong>The checker is not linked to the giver</strong> (see &quot;What counts as linked?&quot;).</li>
+<li><strong>The giver&#39;s name is hidden during the check.</strong> Reviewers who saw names <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5715744/">favoured famous ones</a> in one study; <a href="https://arxiv.org/pdf/1912.13188">others question its method</a>. Hiding the name costs nothing.</li>
+<li><strong>Three questions:</strong> Is this the edition named? Do these pages discuss this verse? Are the pages complete?</li>
+<li><strong>A review is signed and gives its reason.</strong> The giver sees the reason. The admin sees the name; the giver sees it if the checker agrees.</li>
+<li><strong>A difference of scholarly opinion is a note, not an error.</strong></li>
+</ul>
+<figure class="diagram"><svg id="note-diagram-2" width="100%" xmlns="http://www.w3.org/2000/svg" class="statediagram" style="max-width: min(632.6px, 560px); min-width: 380px;" viewBox="4 4 632.6 650" role="graphics-document document" aria-roledescription="stateDiagram"><style>#note-diagram-2{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#note-diagram-2 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#note-diagram-2 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#note-diagram-2 .error-icon{fill:#552222;}#note-diagram-2 .error-text{fill:#552222;stroke:#552222;}#note-diagram-2 .edge-thickness-normal{stroke-width:1px;}#note-diagram-2 .edge-thickness-thick{stroke-width:3.5px;}#note-diagram-2 .edge-pattern-solid{stroke-dasharray:0;}#note-diagram-2 .edge-thickness-invisible{stroke-width:0;fill:none;}#note-diagram-2 .edge-pattern-dashed{stroke-dasharray:3;}#note-diagram-2 .edge-pattern-dotted{stroke-dasharray:2;}#note-diagram-2 .marker{fill:#666;stroke:#666;}#note-diagram-2 .marker.cross{stroke:#666;}#note-diagram-2 svg{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;}#note-diagram-2 p{margin:0;}#note-diagram-2 defs [id$="-barbEnd"]{fill:#000;stroke:#000;}#note-diagram-2 g.stateGroup text{fill:#999;stroke:none;font-size:10px;}#note-diagram-2 g.stateGroup text{fill:#000000;stroke:none;font-size:10px;}#note-diagram-2 g.stateGroup .state-title{font-weight:bolder;fill:#111111;}#note-diagram-2 g.stateGroup rect{fill:#eee;stroke:#999;}#note-diagram-2 g.stateGroup line{stroke:#666;stroke-width:1;}#note-diagram-2 .transition{stroke:#000;stroke-width:1;fill:none;}#note-diagram-2 .stateGroup .composit{fill:#ffffff;border-bottom:1px;}#note-diagram-2 .stateGroup .alt-composit{fill:#e0e0e0;border-bottom:1px;}#note-diagram-2 .state-note{stroke:#999;fill:#666;}#note-diagram-2 .state-note text{fill:#fff;stroke:none;font-size:10px;}#note-diagram-2 .stateLabel .box{stroke:none;stroke-width:0;fill:#eee;opacity:0.5;}#note-diagram-2 .edgeLabel .label rect{fill:#eee;opacity:0.5;}#note-diagram-2 .edgeLabel{background-color:white;text-align:center;}#note-diagram-2 .edgeLabel p{background-color:white;}#note-diagram-2 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#note-diagram-2 .edgeLabel .label text{fill:#000000;}#note-diagram-2 .label div .edgeLabel{color:#000000;}#note-diagram-2 .stateLabel text{fill:#111111;font-size:10px;font-weight:bold;}#note-diagram-2 .node circle.state-start{fill:#222;stroke:#222;}#note-diagram-2 .node .fork-join{fill:#222;stroke:#222;}#note-diagram-2 .node circle.state-end{fill:hsl(0, 0%, 83.3%);stroke:#ffffff;stroke-width:1.5;}#note-diagram-2 .end-state-inner{fill:#ffffff;stroke-width:1.5;}#note-diagram-2 .node rect{fill:#eee;stroke:#000;stroke-width:1px;}#note-diagram-2 .node polygon{fill:#eee;stroke:#000;stroke-width:1px;}#note-diagram-2 [id$="-barbEnd"]{fill:#666;}#note-diagram-2 .statediagram-cluster rect{fill:#eee;stroke:#000;stroke-width:1px;}#note-diagram-2 .cluster-label,#note-diagram-2 .nodeLabel{color:#111111;}#note-diagram-2 .statediagram-cluster rect.outer{rx:5px;ry:5px;}#note-diagram-2 .statediagram-state .divider{stroke:#000;}#note-diagram-2 .statediagram-state .title-state{rx:5px;ry:5px;}#note-diagram-2 .statediagram-cluster.statediagram-cluster .inner{fill:#ffffff;}#note-diagram-2 .statediagram-cluster.statediagram-cluster-alt .inner{fill:#f4f4f4;}#note-diagram-2 .statediagram-cluster .inner{rx:0;ry:0;}#note-diagram-2 .statediagram-state rect.basic{rx:5px;ry:5px;}#note-diagram-2 .statediagram-state rect.divider{stroke-dasharray:10,10;fill:#f4f4f4;}#note-diagram-2 .note-edge{stroke-dasharray:5;}#note-diagram-2 .statediagram-note rect{fill:#666;stroke:#999;stroke-width:1px;rx:0;ry:0;}#note-diagram-2 .statediagram-note rect{fill:#666;stroke:#999;stroke-width:1px;rx:0;ry:0;}#note-diagram-2 .statediagram-note text{fill:#fff;}#note-diagram-2 .statediagram-note .nodeLabel{color:#fff;}#note-diagram-2 .statediagram .edgeLabel{color:red;}#note-diagram-2 [id$="-dependencyStart"],#note-diagram-2 [id$="-dependencyEnd"]{fill:#666;stroke:#666;stroke-width:1;}#note-diagram-2 .statediagramTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#note-diagram-2 [data-look="neo"].statediagram-cluster rect{fill:#eee;stroke:url(#note-diagram-2-gradient);stroke-width:1;}#note-diagram-2 [data-look="neo"].statediagram-cluster rect.outer{rx:5px;ry:5px;filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-2 .node .neo-node{stroke:#999;}#note-diagram-2 [data-look="neo"].node rect,#note-diagram-2 [data-look="neo"].cluster rect,#note-diagram-2 [data-look="neo"].node polygon{stroke:url(#note-diagram-2-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-2 [data-look="neo"].swimlane.cluster rect{filter:none;}#note-diagram-2 [data-look="neo"].node path{stroke:url(#note-diagram-2-gradient);stroke-width:1px;}#note-diagram-2 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-2 [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#note-diagram-2 [data-look="neo"].node circle{stroke:url(#note-diagram-2-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-2 [data-look="neo"].node circle .state-start{fill:#000000;}#note-diagram-2 [data-look="neo"].icon-shape .icon{fill:url(#note-diagram-2-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-2 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#note-diagram-2-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#note-diagram-2 :root{--mermaid-font-family:ui-sans-serif,system-ui,sans-serif;}</style><g><defs><marker id="note-diagram-2_stateDiagram-barbEnd" refX="19" refY="7" markerWidth="20" markerHeight="14" markerUnits="strokeWidth" orient="auto"><path d="M 19,7 L11,14 L13,7 L11,0 Z"></path></marker></defs><defs><marker id="note-diagram-2_stateDiagram-barbEnd-margin" refX="17" refY="7" markerWidth="20" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M 19,7 L11,14 L13,7 L11,0 Z" fill="#000"></path></marker></defs><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M312.3,26L312.3,124.5" id="note-diagram-2-edge0" class="edge-thickness-normal edge-pattern-solid transition" style="stroke-dasharray: 0 0 98.5 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="edge0" data-points="W3sieCI6MzEyLjM4MDIwODMzMzMzMzI2LCJ5IjoyNn0seyJ4IjozMTIuMzgwMjA4MzMzMzMzMywieSI6MTMwfV0=" data-look="neo" marker-end="url(#note-diagram-2_stateDiagram-barbEnd-margin)"></path><path d="M277.5,170L277.5,182.9Q277.5,190 270.5,190L105.5,190Q98.5,190 98.5,197.0L98.5,266.9Q98.5,274 105.5,274L139.8,274Q146.9,274 146.9,281.0L146.9,288.5" id="note-diagram-2-edge1" class="edge-thickness-normal edge-pattern-solid transition" style="stroke-dasharray: 0 0 335.3 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="edge1" data-points="W3sieCI6Mjc3LjU4MDIwODMzMzMzMzMsInkiOjE3MH0seyJ4IjoyNzcuNTgwMjA4MzMzMzMzMywieSI6MTkwfSx7IngiOjk4LjUsInkiOjE5MH0seyJ4Ijo5OC41LCJ5IjoyNzR9LHsieCI6MTQ2Ljk0MDEwNDE2NjY2NjY5LCJ5IjoyNzR9LHsieCI6MTQ2Ljk0MDEwNDE2NjY2NjY5LCJ5IjoyOTR9XQ==" data-look="neo" marker-end="url(#note-diagram-2_stateDiagram-barbEnd-margin)"></path><path d="M185.6,294L185.6,281.0Q185.6,274 192.6,274L226.9,274Q234.0,274 234.0,266.9L234.0,217.0Q234.0,210 241.1,210L293.7,210Q300.7,210 300.7,202.9L300.7,175.5" id="note-diagram-2-edge2" class="edge-thickness-normal edge-pattern-solid transition" style="stroke-dasharray: 0 0 223.0 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="edge2" data-points="W3sieCI6MTg1LjYwNjc3MDgzMzMzMzM0LCJ5IjoyOTR9LHsieCI6MTg1LjYwNjc3MDgzMzMzMzM0LCJ5IjoyNzR9LHsieCI6MjM0LjA0Njg3NSwieSI6Mjc0fSx7IngiOjIzNC4wNDY4NzUsInkiOjIxMH0seyJ4IjozMDAuNzgwMjA4MzMzMzMzMzUsInkiOjIxMH0seyJ4IjozMDAuNzgwMjA4MzMzMzMzMzUsInkiOjE3MH1d" data-look="neo" marker-end="url(#note-diagram-2_stateDiagram-barbEnd-margin)"></path><path d="M323.9,170L323.9,202.9Q323.9,210 331.0,210L373.4,210Q380.5,210 380.5,217.0L380.5,288.5" id="note-diagram-2-edge3" class="edge-thickness-normal edge-pattern-solid transition" style="stroke-dasharray: 0 0 169.7 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="edge3" data-points="W3sieCI6MzIzLjk4MDIwODMzMzMzMzM0LCJ5IjoxNzB9LHsieCI6MzIzLjk4MDIwODMzMzMzMzM0LCJ5IjoyMTB9LHsieCI6MzgwLjU0NDI3MDgzMzMzMzMsInkiOjIxMH0seyJ4IjozODAuNTQ0MjcwODMzMzMzMywieSI6Mjk0fV0=" data-look="neo" marker-end="url(#note-diagram-2_stateDiagram-barbEnd-margin)"></path><path d="M361.2,334L361.2,346.9Q361.2,354 354.1,354L307.5,354Q300.5,354 300.5,361.0L300.5,410.9Q300.5,418 307.5,418L354.1,418Q361.2,418 361.2,425.0L361.2,432.5" id="note-diagram-2-edge4" class="edge-thickness-normal edge-pattern-solid transition" style="stroke-dasharray: 0 0 209.2 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="edge4" data-points="W3sieCI6MzYxLjIxMDkzNzUsInkiOjMzNH0seyJ4IjozNjEuMjEwOTM3NSwieSI6MzU0fSx7IngiOjMwMC41MDUyMDgzMzMzMzMzNywieSI6MzU0fSx7IngiOjMwMC41MDUyMDgzMzMzMzMzNywieSI6NDE4fSx7IngiOjM2MS4yMTA5Mzc1LCJ5Ijo0MTh9LHsieCI6MzYxLjIxMDkzNzUsInkiOjQzOH1d" data-look="neo" marker-end="url(#note-diagram-2_stateDiagram-barbEnd-margin)"></path><path d="M399.8,438L399.8,425.0Q399.8,418 406.9,418L453.5,418Q460.5,418 460.5,410.9L460.5,361.0Q460.5,354 453.5,354L406.9,354Q399.8,354 399.8,346.9L399.8,339.5" id="note-diagram-2-edge5" class="edge-thickness-normal edge-pattern-solid transition" style="stroke-dasharray: 0 0 209.2 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="edge5" data-points="W3sieCI6Mzk5Ljg3NzYwNDE2NjY2NjYzLCJ5Ijo0Mzh9LHsieCI6Mzk5Ljg3NzYwNDE2NjY2NjYzLCJ5Ijo0MTh9LHsieCI6NDYwLjU4MzMzMzMzMzMzMzMsInkiOjQxOH0seyJ4Ijo0NjAuNTgzMzMzMzMzMzMzMywieSI6MzU0fSx7IngiOjM5OS44Nzc2MDQxNjY2NjY2MywieSI6MzU0fSx7IngiOjM5OS44Nzc2MDQxNjY2NjY2MywieSI6MzM0fV0=" data-look="neo" marker-end="url(#note-diagram-2_stateDiagram-barbEnd-margin)"></path><path d="M380.5,478L380.5,578.9Q380.5,586 387.6,586L427.4,586Q434.5,586 434.5,593.0L434.5,600.5" id="note-diagram-2-edge6" class="edge-thickness-normal edge-pattern-solid transition" style="stroke-dasharray: 0 0 171.1 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="edge6" data-points="W3sieCI6MzgwLjU0NDI3MDgzMzMzMzMsInkiOjQ3OH0seyJ4IjozODAuNTQ0MjcwODMzMzMzMywieSI6NTg2fSx7IngiOjQzNC41MzM4NTQxNjY2NjY2MywieSI6NTg2fSx7IngiOjQzNC41MzM4NTQxNjY2NjY2MywieSI6NjA2fV0=" data-look="neo" marker-end="url(#note-diagram-2_stateDiagram-barbEnd-margin)"></path><path d="M473.2,606L473.2,593.0Q473.2,586 480.2,586L580.8,586Q587.8,586 587.8,578.9L587.8,542L587.8,458L587.8,314L587.8,242L587.8,197.0Q587.8,190 580.8,190L354.2,190Q347.1,190 347.1,182.9L347.1,175.5" id="note-diagram-2-edge7" class="edge-thickness-normal edge-pattern-solid transition" style="stroke-dasharray: 0 0 775.2 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="edge7" data-points="W3sieCI6NDczLjIwMDUyMDgzMzMzMzMsInkiOjYwNn0seyJ4Ijo0NzMuMjAwNTIwODMzMzMzMywieSI6NTg2fSx7IngiOjU4Ny44OTU4MzMzMzMzMzM0LCJ5Ijo1ODZ9LHsieCI6NTg3Ljg5NTgzMzMzMzMzMzQsInkiOjU0Mn0seyJ4Ijo1ODcuODk1ODMzMzMzMzMzNCwieSI6NDU4fSx7IngiOjU4Ny44OTU4MzMzMzMzMzM0LCJ5IjozMTR9LHsieCI6NTg3Ljg5NTgzMzMzMzMzMzQsInkiOjI0Mn0seyJ4Ijo1ODcuODk1ODMzMzMzMzMzNCwieSI6MTkwfSx7IngiOjM0Ny4xODAyMDgzMzMzMzMzLCJ5IjoxOTB9LHsieCI6MzQ3LjE4MDIwODMzMzMzMzMsInkiOjE3MH1d" data-look="neo" marker-end="url(#note-diagram-2_stateDiagram-barbEnd-margin)"></path></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(312.3, 78)"><g class="label" data-id="edge0" transform="translate(-19.4, -12)"><foreignObject width="38.9" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>given</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(98.0, 242)"><g class="label" data-id="edge1" transform="translate(-86.0, -12)"><foreignObject width="172.0" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>the pages do not match</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(233.7, 242)"><g class="label" data-id="edge2" transform="translate(-29.6, -12)"><foreignObject width="59.3" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>mended</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(380.3, 242)"><g class="label" data-id="edge3" transform="translate(-86.8, -12)"><foreignObject width="173.6" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>a second person agrees</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(300.0, 386)"><g class="label" data-id="edge4" transform="translate(-74.5, -12)"><foreignObject width="149.0" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>one explained report</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(460.4, 386)"><g class="label" data-id="edge5" transform="translate(-65.9, -12)"><foreignObject width="131.8" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>right, or corrected</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(380.5, 542)"><g class="label" data-id="edge6" transform="translate(-100, -24)"><foreignObject width="200" height="48"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="edgeLabel"><p>wrong and cannot be mended</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(587.5, 386)"><g class="label" data-id="edge7" transform="translate(-41.1, -12)"><foreignObject width="82.2" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>given again</p></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default" id="note-diagram-2-state-root_start-0" data-look="neo" transform="translate(312.3, 19)"><circle class="state-start" r="7" width="14" height="14"></circle></g><g class="node  statediagram-state" id="note-diagram-2-state-Waiting-7" data-look="neo" transform="translate(312.3, 150)"><rect class="basic label-container" style="" rx="5" ry="5" x="-68" y="-20" width="136" height="40"></rect><g class="label" style="" transform="translate(-60, -12)"><rect></rect><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel markdown-node-label"><p>Waiting</p></span></div></foreignObject></g></g><g class="node  statediagram-state" id="note-diagram-2-state-Returned-2" data-look="neo" transform="translate(166.2, 314)"><rect class="basic label-container" style="" rx="5" ry="5" x="-68" y="-20" width="136" height="40"></rect><g class="label" style="" transform="translate(-60, -12)"><rect></rect><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel markdown-node-label"><p>Returned</p></span></div></foreignObject></g></g><g class="node  statediagram-state" id="note-diagram-2-state-Checked-5" data-look="neo" transform="translate(380.5, 314)"><rect class="basic label-container" style="" rx="5" ry="5" x="-68" y="-20" width="136" height="40"></rect><g class="label" style="" transform="translate(-60, -12)"><rect></rect><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel markdown-node-label"><p>Checked</p></span></div></foreignObject></g></g><g class="node  statediagram-state" id="note-diagram-2-state-Rechecking-6" data-look="neo" transform="translate(380.5, 458)"><rect class="basic label-container" style="" rx="5" ry="5" x="-68" y="-20" width="136" height="40"></rect><g class="label" style="" transform="translate(-60, -12)"><rect></rect><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel markdown-node-label"><p>Rechecking</p></span></div></foreignObject></g></g><g class="node  statediagram-state" id="note-diagram-2-state-Withdrawn-7" data-look="neo" transform="translate(453.8, 626)"><rect class="basic label-container" style="" rx="5" ry="5" x="-68" y="-20" width="136" height="40"></rect><g class="label" style="" transform="translate(-60, -12)"><rect></rect><foreignObject width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel markdown-node-label"><p>Withdrawn</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="note-diagram-2-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="note-diagram-2-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.0" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="note-diagram-2-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3%)" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(0, 0%, 88.9%)" stop-opacity="1"></stop></linearGradient></svg></figure>
+
+
+<h2>What does a report do?</h2>
+<p><strong>A report is about a reference, and says what is wrong and how to check it.</strong> The form asks: did you open the pages yourself, did someone tell you, or do you see a pattern? One early critic, al-Juzjani, <a href="https://www.cambridge.org/core/product/7AED3A48583488FCE718FA006793B387/core-reader">named much the same three</a> as the roots of his own criticism. A report about a person goes to an admin only.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What arrives</th>
+<th>What happens to the reference</th>
+<th>What happens to the person</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>One explained report</strong></td>
+<td>It is re-checked. Readers see &quot;being re-checked&quot; once an admin sees the report can be tested</td>
+<td>Nothing, unless an error is confirmed</td>
+</tr>
+<tr>
+<td><strong>Several explained reports</strong>, from separate people, on different references</td>
+<td>Each is re-checked</td>
+<td><strong>A review opens by itself.</strong> An admin must decide, within a set time and in writing, whether new work waits</td>
+</tr>
+<tr>
+<td><strong>A proven invention:</strong> the person knowingly made up a reference or a credential</td>
+<td>It is withdrawn. <strong>Every</strong> earlier reference is re-checked</td>
+<td>The role ends, after the person has had the chance to answer and two people agree. One is enough to start</td>
+</tr>
+<tr>
+<td><strong>A report with no reason</strong></td>
+<td>Nothing yet</td>
+<td>Nothing. The reporter is asked for a reason. Without one it is never counted</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>Confirmed errors open a review too,</strong> at a set number.</li>
+<li><strong>The giver hears of a report on their reference</strong> when the re-check starts, with the reason and without the reporter&#39;s name.</li>
+<li><strong>A small slip is thanked and fixed.</strong> Only errors that would send a reader to the wrong place are counted.</li>
+<li><strong>Reports from readers re-check a reference.</strong> Only contributors&#39; reports count towards a review of a person.</li>
+<li><strong>Knowingly false reports are a conduct matter</strong> for the reporter. An honest mistake is not.</li>
+</ul>
+<h3>How is this different from &quot;enough reports means there is an issue&quot;?</h3>
+<aside class="callout important"><p class="callout-title">The owner's rule is kept, and made harder to abuse</p>
+
+<p><strong>Enough reports do open an issue, automatically.</strong> No admin can wave it away. Three things differ from a plain count.</p>
+</aside>
+
+<ol>
+<li><strong>It counts separate sources, not reports.</strong> Ten reports from one circle are one source. Groups do <a href="https://purl.stanford.edu/cs867xt4586">organise mass reporting</a> to silence people, and <a href="https://www.usenix.org/legacy/publications/library/proceedings/sec98/full_papers/levien/levien_html/levien.html">a good trust measure asks for independent sources</a>.</li>
+<li><strong>It counts only explained reports.</strong> The manuals <a href="https://ar.wikisource.org/wiki/%D9%85%D9%82%D8%AF%D9%85%D8%A9_%D8%A7%D8%A8%D9%86_%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%AD/%D8%A7%D9%84%D9%86%D9%88%D8%B9_%D8%A7%D9%84%D8%AB%D8%A7%D9%84%D8%AB_%D9%88%D8%A7%D9%84%D8%B9%D8%B4%D8%B1%D9%88%D9%86">weighed the reason</a> before the number.</li>
+<li><strong>It opens a look, not a verdict.</strong> A small technical forum works this way: <a href="https://lobste.rs/about">two flags put an item before the moderators, and nobody is punished automatically</a>.</li>
+</ol>
+<p>It also works in the other direction. The owner&#39;s rule waits for &quot;enough&quot;. Here <strong>one</strong> report with proof is enough, because the tradition <a href="https://ar.wikisource.org/wiki/%D9%85%D9%82%D8%AF%D9%85%D8%A9_%D8%A7%D8%A8%D9%86_%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%AD/%D8%A7%D9%84%D9%86%D9%88%D8%B9_%D8%A7%D9%84%D8%AB%D8%A7%D9%84%D8%AB_%D9%88%D8%A7%D9%84%D8%B9%D8%B4%D8%B1%D9%88%D9%86">accepted one qualified critic</a>. Numbers still matter at the far end: ending a role takes two people, and some critics would not drop a narrator <a href="https://ar.wikisource.org/wiki/%D9%85%D9%82%D8%AF%D9%85%D8%A9_%D8%A7%D8%A8%D9%86_%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%AD/%D8%A7%D9%84%D9%86%D9%88%D8%B9_%D8%A7%D9%84%D8%AB%D8%A7%D9%84%D8%AB_%D9%88%D8%A7%D9%84%D8%B9%D8%B4%D8%B1%D9%88%D9%86">until all agreed</a>.</p>
+<h3>What counts as linked?</h3>
+<p>Two people are linked if one vouched for the other, if the same contributor vouched for both, or if either declares a tie: same teacher, same institute, same employer, family, or a dispute. Linked reports count as <strong>one source, not zero</strong>, and the pages are still opened. Being invited by the same admin does not link people; if it did, every early contributor would be linked.</p>
+<h3>What does a hold do?</h3>
+<p>New references wait. Checked references stay up, unless the check finds a fault. An admin starts a hold and gives the reason; reports alone cannot. An automatic hold would hand a weapon to anyone who can gather three friends.</p>
+<h2>What can the person see and answer?</h2>
+<ul>
+<li><strong>They are told</strong> what was said, about which reference, and what may follow, before any decision about them. In an urgent case a hold may come first, and they are told the same day.</li>
+<li><strong>They have time to answer.</strong> Their answer stays on the file. <a href="https://authorservices.taylorandfrancis.com/publishing-your-research/after-publication/what-to-expect-when-raising-a-concern/">Journals do the same</a>.</li>
+<li><strong>They are not told who reported,</strong> unless that person agrees. The admin always knows. What the law lets them ask for is a question for a lawyer.</li>
+<li><strong>They can appeal.</strong> Someone who did not make the decision hears it.</li>
+<li><strong>Silence does not stop a correction to a reference.</strong> It is not proof against the person.</li>
+<li><strong>If the doubt is cleared,</strong> they return to where they were, and the record says so. Ibn al-Salah <a href="https://ar.wikisource.org/wiki/%D9%85%D9%82%D8%AF%D9%85%D8%A9_%D8%A7%D8%A8%D9%86_%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%AD/%D8%A7%D9%84%D9%86%D9%88%D8%B9_%D8%A7%D9%84%D8%AB%D8%A7%D9%84%D8%AB_%D9%88%D8%A7%D9%84%D8%B9%D8%B4%D8%B1%D9%88%D9%86">also lifts the pause</a> once enquiry clears it. A formal right to answer and to appeal is modern; we found none in the manuals.</li>
+</ul>
+<h2>What happens when someone is removed, and to their earlier work?</h2>
+<p>Four separate acts: <strong>correct</strong> a reference, <strong>withdraw</strong> a reference, <strong>pause</strong> a person, <strong>end</strong> a role.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Cause</th>
+<th>The person</th>
+<th>Their earlier references</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>An honest slip</td>
+<td>Thanked</td>
+<td>That one is corrected</td>
+</tr>
+<tr>
+<td>Many careless errors</td>
+<td>New work gets a closer check; may be paused</td>
+<td>A sample is re-checked; all, if the sample is bad</td>
+</tr>
+<tr>
+<td>A decline from a certain time</td>
+<td>Kindly paused</td>
+<td>Those from that time on, or of unknown date, <a href="https://ar.wikisource.org/wiki/%D9%85%D9%82%D8%AF%D9%85%D8%A9_%D8%A7%D8%A8%D9%86_%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%AD/%D8%A7%D9%84%D9%86%D9%88%D8%B9_%D8%A7%D9%84%D8%AB%D8%A7%D9%86%D9%8A_%D9%88%D8%A7%D9%84%D8%B3%D8%AA%D9%88%D9%86">are re-checked</a></td>
+</tr>
+<tr>
+<td>Hid how they got a reference</td>
+<td>Asked to say; may be paused</td>
+<td>Those that rest on &quot;I opened it&quot; are re-checked</td>
+</tr>
+<tr>
+<td>Shown an error and <a href="https://ar.wikisource.org/wiki/%D9%85%D9%82%D8%AF%D9%85%D8%A9_%D8%A7%D8%A8%D9%86_%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%AD/%D8%A7%D9%84%D9%86%D9%88%D8%B9_%D8%A7%D9%84%D8%AB%D8%A7%D9%84%D8%AB_%D9%88%D8%A7%D9%84%D8%B9%D8%B4%D8%B1%D9%88%D9%86">stubbornly repeats it</a></td>
+<td>A review</td>
+<td>Those of the same kind are re-checked</td>
+</tr>
+<tr>
+<td>Proven invention</td>
+<td>The role ends</td>
+<td><strong>All are re-checked.</strong> Meanwhile each says &quot;being checked again&quot;, with no name on it</td>
+</tr>
+<tr>
+<td>Left by choice</td>
+<td>Thanked</td>
+<td>Checked references stay</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>Why all of it, after an invention?</strong> Journal editors hold that a fraudulent author&#39;s earlier work <a href="https://icmje.acponline.org/recommendations/browse/publishing-and-editorial-issues/scientific-misconduct-expressions-of-concern-and-retraction.html">cannot be assumed sound</a>. One hadith scholar, al-Sam&#39;ani, <a href="https://ar.wikisource.org/wiki/%D8%A7%D8%AE%D8%AA%D8%B5%D8%A7%D8%B1_%D8%B9%D9%84%D9%88%D9%85_%D8%A7%D9%84%D8%AD%D8%AF%D9%8A%D8%AB">held something close</a> about reports, and al-Nawawi <a href="https://shamela.ws/book/9329/368">objected</a>. The rule rests on the first; the second is only a likeness.</li>
+<li><strong>A reference that passes the re-check stays.</strong> It is right because of the book, not because of the person.</li>
+<li><strong>The voucher is not guilty.</strong> Their right to vouch pauses while an admin looks again at others they vouched for.</li>
+<li><strong>Can the person ever return?</strong> The tradition was divided even on its own gravest case. This is left open below.</li>
+</ul>
+<h2>What about conflicts of interest, including admins?</h2>
+<ul>
+<li><strong>Nobody checks, reviews or decides on someone they are linked to.</strong> That includes admins.</li>
+<li><strong>An admin who vouched for or invited the person steps aside</strong> from any review of them.</li>
+<li><strong>Two people</strong> must agree to end a role, to make an admin, and to clear someone after a claim of invention. Hindawi&#39;s rings <a href="https://retractionwatch.com/2022/09/28/exclusive-hindawi-and-wiley-to-retract-over-500-papers-linked-to-peer-review-rings/">included editors</a>.</li>
+<li><strong>A report about an admin goes to the other admin,</strong> never to the one it names.</li>
+<li><strong>An admin&#39;s own references</strong> get the same check.</li>
+<li><strong>While there is only one admin,</strong> the second yes comes from an outside adviser named beforehand. If there is nobody in that place for a while, people can be paused but no role can end.</li>
+<li><strong>School of thought, sect and politics are never a reason</strong> in a vouch, a report or a decision. Ibn Hajar warns that <a href="https://etheses.bham.ac.uk/id/eprint/3405/">difference of creed alone is not a good ground</a>. Say which tradition the <em>book</em> belongs to, not the contributor.</li>
+</ul>
+<h2>What do readers see?</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Readers see</th>
+<th>Readers never see</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Book, edition, pages</td>
+<td>Vouches, and who admitted whom</td>
+</tr>
+<tr>
+<td>&quot;Added by&quot; and &quot;Pages checked by&quot;, with dates, and names only where the person agreed</td>
+<td>Reports, or that a person is under review</td>
+</tr>
+<tr>
+<td>The state of the reference</td>
+<td>A person&#39;s standing, or why someone left</td>
+</tr>
+<tr>
+<td>A short note where one was withdrawn, with no name on it</td>
+<td>A score, stars or a league table</td>
+</tr>
+</tbody></table></div>
+<p><strong>The name comes off while a reference is being checked again,</strong> on every such reference. Otherwise a reader who saw one name beside many of them could guess that the person is under review. It returns when the reference passes.</p>
+<p>The full chain is always kept. An admin can follow it from any reference. Readers see the part that helps them judge the reference.</p>
+<h3>What are the words on screen?</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Place</th>
+<th>Words</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Heading of the chain</td>
+<td><strong>Source trail</strong></td>
+</tr>
+<tr>
+<td>A checked reference</td>
+<td>&quot;Added by [name]. Pages checked by [name] against [edition], [date].&quot;</td>
+</tr>
+<tr>
+<td>Name withheld</td>
+<td>&quot;Added by a contributor known to Hifth.&quot;</td>
+</tr>
+<tr>
+<td>Under every reference</td>
+<td>&quot;This shows where the book discusses the verse. It does not judge what the book says.&quot;</td>
+</tr>
+<tr>
+<td>Report button</td>
+<td>&quot;Report a problem with this reference&quot;</td>
+</tr>
+<tr>
+<td>During a re-check</td>
+<td>&quot;This reference is being checked again.&quot; No name is shown.</td>
+</tr>
+<tr>
+<td>After a fix</td>
+<td>&quot;Corrected on [date]: the page numbers were wrong.&quot;</td>
+</tr>
+<tr>
+<td>After a withdrawal</td>
+<td>&quot;Withdrawn on [date]: the pages did not match the verse.&quot;</td>
+</tr>
+<tr>
+<td>To a person under review</td>
+<td>&quot;Three people raised questions about your references. Here is what they said. Nothing has been decided. You have 14 days to answer, and can ask for more.&quot;</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>Say &quot;checked&quot;, never &quot;authentic&quot; or &quot;approved&quot;.</strong> A right page can repeat an invented report: Ibn al-Salah <a href="https://ar.wikisource.org/wiki/%D9%85%D9%82%D8%AF%D9%85%D8%A9_%D8%A7%D8%A8%D9%86_%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%AD/%D8%A7%D9%84%D9%86%D9%88%D8%B9_%D8%A7%D9%84%D8%AD%D8%A7%D8%AF%D9%8A_%D9%88%D8%A7%D9%84%D8%B9%D8%B4%D8%B1%D9%88%D9%86">faults some commentators</a> for exactly that.</li>
+<li><strong>No hadith grades</strong> for people or references: no <em>sahih</em> (sound), <em>da&#39;if</em> (weak) or <em>thiqa</em> (reliable). They are scholars&#39; verdicts, and the app has not earned them.</li>
+<li><strong>&quot;Isnad&quot; appears once, on the About page,</strong> if a scholar agrees: &quot;inspired by the care of the isnad; not a hadith grading&quot;.</li>
+</ul>
+<h2>What is stored, and for how long?</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>How long</th>
+<th>Who can see it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A reference, its checks and changes</td>
+<td>As long as the reference is offered, and after a withdrawal as a record</td>
+<td>Admins; readers see their part</td>
+</tr>
+<tr>
+<td>Vouches, admission, standing</td>
+<td>While the person contributes, then as below</td>
+<td>Admins; the person sees their own</td>
+</tr>
+<tr>
+<td>Credential result</td>
+<td>Same. No copies of documents</td>
+<td>Admins; the person</td>
+</tr>
+<tr>
+<td>A report with no reason</td>
+<td>90 days</td>
+<td>Admins</td>
+</tr>
+<tr>
+<td>A report found wrong</td>
+<td>12 months, marked as found wrong</td>
+<td>Admins; the person sees what it said</td>
+</tr>
+<tr>
+<td>A confirmed finding about a person</td>
+<td>24 months after they leave</td>
+<td>Admins; the person</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>No public ledger, and nothing that can never be deleted.</strong> In 2019 attackers <a href="https://gist.github.com/rjhansen/67ab921ffb4084c865b3618d6955275f">flooded a system that could not delete</a>.</li>
+<li><strong>A vouch or a report can reveal someone&#39;s religion.</strong> European law gives that <a href="https://gdpr-info.eu/art-9-gdpr/">extra protection</a>, asks that data be <a href="https://gdpr-info.eu/art-5-gdpr/">kept no longer than needed</a>, and has rules on <a href="https://gdpr-info.eu/art-14-gdpr/">telling the person</a>. Which law applies is for a lawyer.</li>
+<li><strong>After someone leaves,</strong> their name can come off what readers see. The internal chain keeps it for as long as the law allows.</li>
+</ul>
+<h2>Which numbers does this use?</h2>
+<p>Every number is <strong>our own choice and a setting</strong>. None comes from the tradition or from a study.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Start with</th>
+<th>What would change it</th>
+<th>Where it comes from</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Vouches that open an application</td>
+<td>1</td>
+<td>Poor applications</td>
+<td>Our own choice; a setting</td>
+</tr>
+<tr>
+<td>People who check before readers see it</td>
+<td>1, besides the giver</td>
+<td>Errors that slip through</td>
+<td>Our own choice; a setting</td>
+</tr>
+<tr>
+<td>Checked references before someone can be trusted</td>
+<td>10</td>
+<td>Trusted people making errors</td>
+<td>Our own choice; a setting</td>
+</tr>
+<tr>
+<td>Separate, explained reports that open a review</td>
+<td>3 sources, on different references, in 12 months</td>
+<td>A group too small to have 3 separate sources</td>
+<td>Our own choice; a setting</td>
+</tr>
+<tr>
+<td>Confirmed serious errors that open a review</td>
+<td>3 in 12 months</td>
+<td>A very active contributor: use a share of their work instead</td>
+<td>Our own choice; a setting</td>
+</tr>
+<tr>
+<td>Time for an admin to decide on a hold</td>
+<td>3 days</td>
+<td></td>
+<td>Our own choice; a setting</td>
+</tr>
+<tr>
+<td>Time to answer</td>
+<td>14 days</td>
+<td>Illness, travel, language</td>
+<td>Our own choice; a setting</td>
+</tr>
+<tr>
+<td>Time to appeal</td>
+<td>30 days</td>
+<td></td>
+<td>Our own choice; a setting</td>
+</tr>
+<tr>
+<td>People who agree to end a role</td>
+<td>2</td>
+<td></td>
+<td>Our own choice; a setting</td>
+</tr>
+<tr>
+<td>References sampled after careless errors</td>
+<td>20, or all if fewer</td>
+<td></td>
+<td>Our own choice; a setting</td>
+</tr>
+<tr>
+<td>Credentials looked at again</td>
+<td>Every 24 months</td>
+<td></td>
+<td>Our own choice; a setting</td>
+</tr>
+<tr>
+<td>Keeping reports</td>
+<td>90 days, 12 months, 24 months, as above</td>
+<td>A lawyer&#39;s answer</td>
+<td>Our own choice; a setting</td>
+</tr>
+<tr>
+<td>Trusted, unlinked people before the starting rule ends</td>
+<td>3</td>
+<td></td>
+<td>Our own choice; a setting</td>
+</tr>
+</tbody></table></div>
+<p><strong>With under ten contributors, three separate sources may not exist.</strong> Then the &quot;three confirmed errors&quot; line and the &quot;one report with proof&quot; line do the work.</p>
+<h2>What must a person check?</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Who</th>
+<th>What to confirm</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A qualified scholar of hadith</strong></td>
+<td>Is &quot;isnad&quot; fitting for page references, even once on an About page?</td>
+</tr>
+<tr>
+<td></td>
+<td>Does the allowance for criticising narrators reach private reports about living contributors, and within what limits?</td>
+</tr>
+<tr>
+<td></td>
+<td>Are Ibn al-Salah and Ibn Hajar described fairly here, against printed editions? Above all on unexplained criticism, where they differ</td>
+</tr>
+<tr>
+<td></td>
+<td>Is the disagreement over the repentant liar (Ahmad ibn Hanbal and al-Suyuti on one side, al-Nawawi on the other) described fairly?</td>
+</tr>
+<tr>
+<td></td>
+<td>Does any of that bear on an invented page reference?</td>
+</tr>
+<tr>
+<td></td>
+<td>What makes an ijazah acceptable, and for which subjects?</td>
+</tr>
+<tr>
+<td></td>
+<td>How should a commentary known to hold weak or invented reports be marked?</td>
+</tr>
+<tr>
+<td></td>
+<td>The manuals used are Sunni. What must change if Shi&#39;i works or contributors are included?</td>
+</tr>
+<tr>
+<td><strong>A lawyer</strong></td>
+<td>Which countries&#39; laws apply, and on what basis may reports about people be kept?</td>
+</tr>
+<tr>
+<td></td>
+<td>Does a vouch or report count as data about religion?</td>
+</tr>
+<tr>
+<td></td>
+<td>What may a person see about who reported them?</td>
+</tr>
+<tr>
+<td></td>
+<td>How long may each kind of record be kept, and what must go when someone asks?</td>
+</tr>
+<tr>
+<td></td>
+<td>Is the wording for withdrawals and removals safe? Who is liable for what an admin writes?</td>
+</tr>
+<tr>
+<td></td>
+<td>What must contributors agree to on joining, and may anyone under 18 join?</td>
+</tr>
+</tbody></table></div>
+<h2>What should be built first?</h2>
+<ol>
+<li>The starting rule, the record with every reference, and the check by a second person.</li>
+<li>What readers see, with the report button.</li>
+<li>Vouching and admission, done by hand by an admin, with the record kept.</li>
+<li>The automatic review. It is needed once there are enough contributors for three separate sources.</li>
+</ol>
+<h2>Open questions, and what would answer each</h2>
+<h3>① Who is the second person for large decisions? · <strong>open</strong></h3>
+<p><strong>This holds up the launch.</strong> Checking the first references, the first second yes, ending a role and hearing an appeal all need someone besides the first admin. An appeal against both needs a third. <strong>Answer:</strong> the owner names a second admin or an outside adviser, and says who hears an appeal against both. Backlog: <code>contributor-second-decider</code>.</p>
+<h3>② Can someone who invented a reference ever return? · <strong>open</strong></h3>
+<p>Never; after a set time, starting as new; or case by case. <strong>Recommended:</strong> the role ends, and one request to return may be heard after two years. <strong>Answer:</strong> the scholar&#39;s view, then the owner&#39;s choice. Backlog: <code>contributor-return-after-invention</code>.</p>
+<h3>③ Do contributors&#39; names show to readers? · <strong>open</strong></h3>
+<p>The owner wants every contribution linked to a person. The record always does that. Showing the name is a separate step. <strong>Recommended:</strong> shown if the person agrees, and otherwise &quot;a contributor known to Hifth&quot;. <strong>Answer:</strong> the owner&#39;s choice, after the lawyer&#39;s. Backlog: <code>contributor-names-shown</code>.</p>
+<h3>④ Does the word &quot;isnad&quot; appear at all? · <strong>open</strong></h3>
+<p><strong>Recommended:</strong> once, on the About page. <strong>Answer:</strong> a hadith scholar&#39;s yes or no. Backlog: <code>isnad-word-on-about-page</code>.</p>
+<h3>⑤ What is lawful to keep about a person, and for how long? · <strong>open</strong></h3>
+<p>The times above are guesses. <strong>Answer:</strong> a lawyer&#39;s reading of the storage table, before the first real report is stored. Backlog: <code>contributor-records-lawful</code>.</p>
+<h3>⑥ Is three the right number of separate reports? · <strong>open</strong></h3>
+<p>It is a guess. <strong>Answer:</strong> try it on made-up cases with the first contributors, then look again after six months of use. Backlog: <code>contributor-report-threshold</code>.</p>
+<h3>⑦ Do commentaries known to hold weak reports carry a note? · <strong>open</strong></h3>
+<p>The line under every reference says the app does not judge the book. That may not be enough for some books. <strong>Answer:</strong> a scholar&#39;s advice on wording, and on who would decide which books. Backlog: <code>note-on-weak-reports-in-commentaries</code>.</p>
+<h2>What is this not settling?</h2>
+<ul>
+<li>Which scholars are invited first, and which books.</li>
+<li>Whether a book&#39;s interpretation is right, or whether a report in it is authentic.</li>
+<li>How contributors sign in, and what the site looks like.</li>
+<li>Payment or public thanks for contributors.</li>
+<li>Any religious question. Those are on the scholar&#39;s list.</li>
+</ul>
+
+</main>
+</body>
+</html>

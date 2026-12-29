@@ -126,6 +126,10 @@ const RECORDS = [
         "packages/core/src/marks-copy.ts",
         "puts two saved files together for the copy on hifth.app; pure, sends nothing, and the copy goes only when the reader presses the keep button",
       ],
+      [
+        "packages/core/src/teacher-copy.ts",
+        "builds what a reader sends a teacher, field by field, with no time and no device; pure, sends nothing (TEACHER_COPY says who may)",
+      ],
       ["packages/core/src/index.ts", "the barrel that exports it"],
     ]),
   },
@@ -194,6 +198,17 @@ const ASKERS = new Map([
 ]);
 const ASK = /\bimport\s*\{[^}]*\baskApp\b[^}]*\}\s*from\s*["'][^"']*(?:native-bridge|ask-app)(\.(js|ts))?["']/;
 
+/**
+ * The copy a reader sends a teacher they chose (docs/design/books-and-references.md ⑤). One file
+ * builds it, one draws it with the Send button that names the teacher, and one talks to the
+ * teachers' site. Each is listed with who may import it, so nothing else in the app can build a
+ * copy or reach the site..
+ */
+const TEACHER_COPY = [
+  { file: "teacher-copy", allowed: ["apps/web/src/teachers/MyTeachers.tsx", "apps/web/src/teachers/teach-site.ts"], why: "builds the copy a teacher is sent" },
+  { file: "teach-site", allowed: ["apps/web/src/teachers/MyTeachers.tsx"], why: "is the app's one way to the teachers' site" },
+];
+
 /** Ways out of the device. Matched as plain substrings — a grep, not a parse. */
 const ESCAPE_HATCHES = [
   "fetch(",
@@ -260,6 +275,20 @@ for (const record of RECORDS) {
         `    ${record.why}, and it does not\n` +
         `    leave the device. If this module genuinely needs it and cannot send it\n` +
         `    anywhere, add it to that record's allowed list in this file with the reason.`,
+    );
+  }
+}
+
+// ── Invariant 1b: who may build a teacher's copy, or reach the teachers' site ─
+for (const way of TEACHER_COPY) {
+  const imports = new RegExp(`(?:\\bfrom\\s+|\\bimport\\s*\\(\\s*|\\bimport\\s+)["'][^"']*\\/${way.file}(\\.(js|ts))?["']`);
+  for (const file of sources()) {
+    const rel = relative(ROOT, file);
+    if (/\.test\.(ts|tsx|mjs)$/.test(rel) || way.allowed.includes(rel) || !imports.test(readFileSync(file, "utf8"))) continue;
+    failures.push(
+      `${rel} imports ${way.file}, which ${way.why}.\n` +
+        `    A reader's mistakes go to a teacher only from the Send button that names them.\n` +
+        `    If this file is that button, add it to TEACHER_COPY in this file and say why.`,
     );
   }
 }
