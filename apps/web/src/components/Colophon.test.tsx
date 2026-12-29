@@ -8,6 +8,7 @@ import { LOOKALIKE_COMPARE_KEY } from "../lookalike-compare";
 import { PASSAGE_ROWS_KEY } from "../passage-rows";
 import { PASSAGE_HOP_KEY } from "../passage-hop";
 import { LOOKALIKE_ARROWS_KEY } from "../lookalike-arrows";
+import { LOOKALIKE_SIGN_KEY } from "../lookalike-sign";
 import { TURN_LANDING_KEY } from "../turn-landing";
 import { OPEN_SIZE_KEY } from "../open-size";
 import { UPRIGHT_AGAIN_KEY } from "../upright-again";
@@ -380,6 +381,20 @@ describe("which way the look-alike arrows point, in settings", () => {
     expect(way("reading")).toHaveAttribute("aria-checked", "true");
     expect(localStorage.getItem(LOOKALIKE_ARROWS_KEY)).toBe("reading");
     localStorage.removeItem(LOOKALIKE_ARROWS_KEY);
+  });
+});
+
+describe("the look-alike button's sign, in settings", () => {
+  it("offers today's sign and the three drawn ones, today's checked, and keeps the one picked", () => {
+    localStorage.removeItem(LOOKALIKE_SIGN_KEY);
+    const { container } = render(<Colophon open onClose={() => {}} fisheye onToggleFisheye={() => {}} />);
+    const sign = (c: string) => container.querySelector(`[data-lookalike-sign="${c}"]`)!;
+    expect(sign("today")).toHaveAttribute("aria-checked", "true");
+    for (const c of ["lines", "rings", "pages"]) expect(sign(c)).toHaveAttribute("aria-checked", "false");
+    fireEvent.click(sign("rings"));
+    expect(sign("rings")).toHaveAttribute("aria-checked", "true");
+    expect(localStorage.getItem(LOOKALIKE_SIGN_KEY)).toBe("rings");
+    localStorage.removeItem(LOOKALIKE_SIGN_KEY);
   });
 });
 

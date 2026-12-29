@@ -6378,7 +6378,9 @@
       "severity": "question",
       "owner": "agent",
       "pitch": true,
-      "note": "Owner's page comment of 2026-12-28 on the look-alike button beside a selected verse: the sign, looks-like then a small arrow for which way, is an odd composition; the owner wants a sign made for it. Next: draw two or three signs from the app's one icon set and try each on the button at its real size; keep the way as a second, smaller part or move it into the list."
+      "useCase": "hop-to-something-that-resembles-it",
+      "note": "Owner's page comment of 2026-12-28 on the look-alike button beside a selected verse: the sign, looks-like then a small arrow for which way, is an odd composition; the owner wants a sign made for it. Built 2026-12-29 as a setting in the info panel: three drawn signs (two lines alike, two rings, two pages) beside today's ≈, which stays the default until the owner picks; the way stays the smaller mark after the sign. Tried at its real size on the button at 1280 and 390 wide: two lines alike reads as a bulleted list and two pages as a copy button; two rings is the recommendation (docs/design/lookalike-rows.md, question 20). It cost 0.4 KB of the first download (160.8 to 161.2 of 162). The look-alike sections in the verse's drawer and the share sheet still write ≈; they follow the pick.",
+      "next": "The owner picks (waiting-list row D37). Then the pick becomes the default, the others stay in the setting, and the drawer's sections and the share sheet take the same sign. A default change re-takes saved pictures that show the button, which needs the owner's yes after a look at the difference."
     },
     {
       "id": "verse-menu-where-lookalikes-are-seen",

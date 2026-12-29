@@ -1099,6 +1099,12 @@ export interface Strings {
   lookalikeArrowsBook: string;
   lookalikeArrowsReading: string;
   lookalikeArrowsNote: string;
+  lookalikeSignTitle: string;
+  lookalikeSignToday: string;
+  lookalikeSignLines: string;
+  lookalikeSignRings: string;
+  lookalikeSignPages: string;
+  lookalikeSignNote: string;
   turnLandingTitle: string;
   turnLandingTop: string;
   turnLandingSame: string;

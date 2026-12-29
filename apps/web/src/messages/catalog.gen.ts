@@ -308,6 +308,12 @@ export interface Catalog {
   readonly lookalikePreviewNote: string;
   readonly lookalikePreviewPicture: string;
   readonly lookalikePreviewTitle: string;
+  readonly lookalikeSignLines: string;
+  readonly lookalikeSignNote: string;
+  readonly lookalikeSignPages: string;
+  readonly lookalikeSignRings: string;
+  readonly lookalikeSignTitle: string;
+  readonly lookalikeSignToday: string;
   readonly lookalikesAria: (d: { readonly count: string | number }) => string;
   readonly lookalikesNone: string;
   readonly lookalikesTitle: string;

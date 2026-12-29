@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-29. Running the command again writes over it.*
 
-286 open tasks: 30 now, 170 next, 86 later. 127 name a use case, 13 name only a part of the product, 146 are tied to nothing yet.
+286 open tasks: 30 now, 170 next, 86 later. 128 name a use case, 13 name only a part of the product, 145 are tied to nothing yet.
 
-159 of 286 open tasks name nobody they are for.
+158 of 286 open tasks name nobody they are for.
 
 ## Now
 
@@ -42,6 +42,12 @@ When I touch a verse, put everything I can do with it in one drawer under the pa
 - **verse-says-where-it-is-discussed**: Owner, 2026-12-28: a verse points to pages of a book by its ISBN, a blog post, a lecture, with the person who gave it.
 - **contribute-site**: Owner, 2026-12-28: contributing and running it happen at contribute.hifth.app, not in the app.
 - **contributor-trust**: Owner, 2026-12-28: a vouching network modelled on how hadith scholars trace a report; every contribution linked to its contributor; contributors review each…
+
+### hop-to-something-that-resembles-it
+
+Show me the ayahs I keep confusing this one with — the reason I opened this app.
+
+- **lookalike-button-own-sign**: Owner's page comment of 2026-12-28 on the look-alike button beside a selected verse: the sign, looks-like then a small arrow for which way, is an odd…
 
 ### turn-the-page
 
@@ -99,9 +105,8 @@ When I read in full screen, keep my tools where I can reach them, so I can mark 
 
 - **mistake-tool-icon**: Owner asked 2026-12-28 for the mistake marker to have an icon of its own.
 
-### Tied to nothing yet (4)
+### Tied to nothing yet (3)
 
-- **lookalike-button-own-sign**: Owner's page comment of 2026-12-28 on the look-alike button beside a selected verse: the sign, looks-like then a small arrow for which way, is an odd…
 - **verse-menu-where-lookalikes-are-seen**: Owner's page comment of 2026-12-28: the rail of buttons a click on a verse shows is easy to pass over, and the look-alikes are one button there.
 - **app-reaches-laptop-over-tailscale**: For walking the iPad together: the page inside the app comes from a private address, and it may need extra settings before it may call the laptop's comment…
 - **walk-the-ipad-together**: Owner's ask of 2026-11-12: while he holds the iPad, Claude opens pages and marks spots for him to look at, and he leaves comments with a button.
