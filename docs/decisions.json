@@ -1389,11 +1389,15 @@
         {
           "id": "ABD",
           "label": "Keep A, B and D, and let the reader pick one in settings; flat seam stays the default; C is left out"
+        },
+        {
+          "id": "ABDE",
+          "label": "Keep A, B and D, and add the real page: a leaf lifted by its edge carries a picture of the page it turns to; the real page is the default; C is left out"
         }
       ],
-      "decided": "ABD",
+      "decided": "ABDE",
       "by": "omar",
-      "date": "2026-09-26",
+      "date": "2026-12-28",
       "artifact": "https://design.hifth.app/docs/design/page-turn-curl-options.html",
       "page": "docs/design/page-turn-curl-options.html",
       "builtBy": "scripts/build-page-turn-curl-options.mjs",

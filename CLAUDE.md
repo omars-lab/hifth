@@ -78,6 +78,11 @@ your head.
   each with its own label lines. Don't hold a finished feature back to batch it, and a fix
   someone is waiting on still merges alone. A merge that only changes Markdown or the agent
   folder publishes nothing, so it is free. (Owner, 2026-11-11.)
+- **Merge your own reviewed pull requests; don't ask first.** When the push checks passed and a code
+  review left nothing that must be fixed, merge and start the next piece, even though the merge
+  publishes the site. Passing checks is not a review. Still stop for failing tests, held text, spend,
+  or a change that can't be undone; a new site's first upload is its own yes. (Owner, 2026-09-27
+  and 2026-12-28.)
 - **Saved secrets go through `make` only, and Claude never sees a value.** The checks
   (`make env-check`, `make cf-tokens`) print names, shapes and dates; saving or replacing a value
   is the owner's, in their own terminal. A guard refuses any command that could print one. The
