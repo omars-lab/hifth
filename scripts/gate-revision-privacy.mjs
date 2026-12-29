@@ -206,6 +206,7 @@ const ASK = /\bimport\s*\{[^}]*\baskApp\b[^}]*\}\s*from\s*["'][^"']*(?:native-br
  */
 const TEACHER_COPY = [
   { file: "teacher-copy", allowed: ["apps/web/src/teachers/MyTeachers.tsx", "apps/web/src/teachers/teach-site.ts"], why: "builds the copy a teacher is sent" },
+  { file: "questions", allowed: ["MyTeachers.tsx", "AskTeacher.tsx", "TeacherAnswers.tsx"].map((f) => `apps/web/src/teachers/${f}`), why: "holds what the reader asked their teacher, and asks the site for answers" },
   { file: "teach-site", allowed: ["MyTeachers.tsx", "AskTeacher.tsx", "TeacherAnswers.tsx", "questions.ts", "trouble.ts"].map((f) => `apps/web/src/teachers/${f}`), why: "is the app's one way to the teachers' site" },
 ];
 

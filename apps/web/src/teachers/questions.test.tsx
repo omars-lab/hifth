@@ -113,6 +113,28 @@ test("a press that went through is never called a failure because the questions 
   expect(localStorage.getItem(KEY)).toBeNull();
 });
 
+test("a report too long to send says so, and is kept to shorten", async () => {
+  hold({ answer: "Something unkind." });
+  render(<LangProvider><TeacherAnswers verseKey={V("2:30")} onClose={() => {}} /></LangProvider>);
+  await press("Report or block");
+  site.refuse = { "student-report": 413 };
+  const box = screen.getByRole("textbox") as HTMLTextAreaElement;
+  fireEvent.input(box, { target: { value: "Too long." } });
+  fireEvent.submit(box.closest("form")!);
+  await screen.findByText(/^This is too long to send/);
+  expect(box.value).toBe("Too long.");
+});
+
+test("the keyboard stays in the panel when the pressed question goes", async () => {
+  hold({});
+  render(<LangProvider><TeacherAnswers verseKey={V("2:30")} onClose={() => {}} /></LangProvider>);
+  const back = await screen.findByRole("button", { name: "Take this question back" });
+  back.focus();
+  fireEvent.click(back);
+  await waitFor(() => expect(localStorage.getItem(KEY)).toBeNull());
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("dialog")));
+});
+
 test("a double press takes a question back once", async () => {
   hold({});
   render(<LangProvider><TeacherAnswers verseKey={V("2:30")} onClose={() => {}} /></LangProvider>);

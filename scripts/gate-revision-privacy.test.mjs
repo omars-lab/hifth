@@ -273,12 +273,12 @@ test("gate:revision-privacy refuses the record's reader under another name", () 
 });
 
 test("gate:revision-privacy refuses anything but the Send button's own file reaching the teachers' site", () => {
-  for (const way of ["./teachers/teach-site", "@hifth/core/teacher-copy"]) {
+  for (const way of ["./teachers/teach-site", "@hifth/core/teacher-copy", "./teachers/questions"]) {
     const reach = "import { share } " + "from " + `"${way}";\n`;
     withFixture({ ...clean, "apps/web/src/auto-send.ts": reach }, (root) => {
       const r = runGate("revision-privacy", root);
       assert.equal(r.status, 1, r.out);
-      assert.match(r.out, /auto-send\.ts imports teach/);
+      assert.match(r.out, /auto-send\.ts imports (teach|questions)/);
     });
     withFixture({ ...clean, "apps/web/src/teachers/MyTeachers.tsx": reach }, (root) => assert.equal(runGate("revision-privacy", root).status, 0));
   }

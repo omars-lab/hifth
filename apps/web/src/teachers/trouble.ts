@@ -9,6 +9,7 @@ export const TROUBLE = {
   ended: "tchEnded",
   contact: "tchContact",
   "too-many": "tchTooMany",
+  "too-long": "tchTooLong",
   offline: "tchOffline",
   failed: "tchFailed",
 } as const satisfies Record<Trouble, keyof Catalog>;

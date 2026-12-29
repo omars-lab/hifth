@@ -90,7 +90,7 @@ export function readRows(text, { work, printing, relation }) {
       if (get("pages") && !pages) throw new Error('Write the pages like "212" or "212-215".');
       const from = get("from") || pages?.[1];
       const to = get("to") || pages?.[2];
-      if ([from, to].some(madeADate) || (to && /^\d+$/.test(from) !== /^\d+$/.test(to) && ![from, to].some((p) => /^[ivxlcdm]+$/i.test(p) || /^(\d+[a-z]|[a-z]\d+)$/i.test(p)))) throw new Error(`The sheet turned these pages into a date: "${get("pages") || [from, to].filter(Boolean).join(" - ")}". Make that column plain text and type them again.`);
+      if ([from, to].some(madeADate) || (to && /^\d+$/.test(from) !== /^\d+$/.test(to) && ![from, to].some((p) => /^[ivxlcdm]+$/i.test(p) || /^(\d+\p{L}|\p{L}\d+)$/u.test(p)))) throw new Error(`The sheet turned these pages into a date: "${get("pages") || [from, to].filter(Boolean).join(" - ")}". Make that column plain text and type them again.`);
       if (!get("note")) throw new Error("The note is empty. Say in one line what a reader will find there.");
       read.reference = {
         ...verse, work: work.id, relation: does, note: get("note"),
