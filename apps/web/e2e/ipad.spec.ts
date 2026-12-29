@@ -73,6 +73,35 @@ test.describe("Hifth · on an iPad", () => {
     expect(new URL(page.url()).hash).toBe("#/hafs-kfqc/2:255");
   });
 
+  // Upright there is one page and no edge strip, so a corner carried across
+  // had nothing to hand its drag to: it turned nothing and dropped nothing,
+  // while a swipe in the middle of the page turned it. Found 2026-12-28 by the
+  // iPad app's corner test (GestureTests); backlog row
+  // corner-carried-across-upright-turns-nothing.
+  test("the large iPad upright turns its one page when its corner is carried across", async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 1366 });
+    await page.goto("/#/hafs-kfqc/p8");
+    await shown(page, 8);
+    await expect(leaf(page, 7)).toHaveCount(0);
+    // The leaves either side are mounted too, out of sight: take the corner on screen.
+    const corner = page.locator("button[data-bookmark-fold]:not([data-folded]):visible").first();
+    await expect(corner, "the page has no bookmark corner").toBeVisible();
+    const b = (await corner.boundingBox())!;
+    const x = b.x + b.width / 2;
+    const y = b.y + b.height / 2;
+    // A slow carry of 40 % of the screen, let go after a pause, so the
+    // distance alone has to turn the page (see the swipe test below).
+    const far = 1024 * 0.4;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    for (let i = 1; i <= 10; i += 1) await page.mouse.move(x + (far * i) / 10, y + i * 3);
+    await page.waitForTimeout(300);
+    await page.mouse.up();
+    await expect(leaf(page, 9), "carrying the corner across turns to the next page").toHaveCount(1, { timeout: 10_000 });
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(page.locator("button[data-bookmark]")).toHaveCount(0);
+  });
+
   // The large iPad is wide enough for the desktop layout, where a page turns
   // by its edge rather than by a swipe across it. With one page showing there
   // is no edge to take, so a finger has to be able to swipe it over, as it

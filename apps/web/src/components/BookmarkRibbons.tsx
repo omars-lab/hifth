@@ -17,6 +17,13 @@ interface BookmarkRibbonsProps {
   onOpen: (id: string) => void;
   /** Lift one ribbon the reader pushed back up by hand (the reader can undo it). */
   onLift: (id: string) => void;
+  /**
+   * The corner was carried across and let go, and no page edge took the press
+   * (EDGE_TAKE): upright, one page shows and there is no edge strip. `dx` is how
+   * far it went across, `velocityX` how fast at the end (px per ms), so the
+   * page can turn by the same rule a swipe does.
+   */
+  onCarriedAcross?: (dx: number, velocityX: number) => void;
   /** The ribbon just dropped, which unrolls; every other one is already hanging. */
   freshId?: string | null;
   /** The red seam — where the reader left off — lies on this page. */
@@ -59,6 +66,7 @@ export function BookmarkRibbons({
   onUnfold,
   onOpen,
   onLift,
+  onCarriedAcross,
   freshId = null,
   seam = false,
   aside = false,
@@ -75,6 +83,8 @@ export function BookmarkRibbons({
   pulls.current = pullsByHand(hand);
   const pulled = useRef<{ drop: () => void; lift: (id: string) => void }>({ drop: onDrop, lift: onLift });
   pulled.current = { drop: onDrop, lift: onLift };
+  const carried = useRef(onCarriedAcross);
+  carried.current = onCarriedAcross;
   // A page that holds a bookmark keeps its corner folded down until the reader
   // unfolds it (docs/decisions/bookmark-fold.md, 2026-09-25): so the corner
   // folds a flat page and unfolds a folded one.
@@ -91,7 +101,18 @@ export function BookmarkRibbons({
     if (!root) return;
     let pressed: HTMLButtonElement | null = null;
     // Where a pulling press began, and how long the pressed ribbon was then.
-    let start: { x: number; y: number; pointer: number; length: number; at: number; kept: boolean } | null = null;
+    // `kept`: the press was offered to a page edge and none took it. `last` and
+    // `vx`: the latest move and the speed across at it, for a carry let go.
+    let start: {
+      x: number;
+      y: number;
+      pointer: number;
+      length: number;
+      at: number;
+      kept: boolean;
+      last: { x: number; t: number };
+      vx: number;
+    } | null = null;
     const buttonOf = (e: Event) => (e.target as Element | null)?.closest("button") ?? null;
     const on = (b: HTMLButtonElement) => (b.dataset.bookmark !== undefined ? "ribbon" : "corner");
     const stop = (e: Event) => {
@@ -112,7 +133,16 @@ export function BookmarkRibbons({
       if (!pressed) return;
       e.stopPropagation();
       if (!pulls.current || e.button > 0) return;
-      start = { x: e.clientX, y: e.clientY, pointer: e.pointerId, length: pressed.getBoundingClientRect().height, at: e.timeStamp, kept: false };
+      start = {
+        x: e.clientX,
+        y: e.clientY,
+        pointer: e.pointerId,
+        length: pressed.getBoundingClientRect().height,
+        at: e.timeStamp,
+        kept: false,
+        last: { x: e.clientX, t: e.timeStamp },
+        vx: 0,
+      };
       try {
         pressed.setPointerCapture(e.pointerId);
       } catch {
@@ -124,6 +154,9 @@ export function BookmarkRibbons({
       e.stopPropagation();
       const dx = e.clientX - start.x;
       const dy = e.clientY - start.y;
+      const dt = e.timeStamp - start.last.t;
+      if (dt > 0) start.vx = (e.clientX - start.last.x) / dt;
+      start.last = { x: e.clientX, t: e.timeStamp };
       if (Math.hypot(dx, dy) <= PULL_SLOP) return;
       // Carried across, the corner is a page being turned: hand the press to
       // the page edge beneath, which takes the pointer from here on. Asked at
@@ -146,9 +179,18 @@ export function BookmarkRibbons({
     const up = (e: PointerEvent) => {
       const b = pressed;
       if (b && start && e.pointerId === start.pointer) {
-        const verdict = pullVerdict(on(b), e.clientX - start.x, e.clientY - start.y, start.length);
+        const dx = e.clientX - start.x;
+        const dy = e.clientY - start.y;
+        const verdict = pullVerdict(on(b), dx, dy, start.length);
         const id = b.dataset.bookmark;
+        // A pause before letting go is no flick: the distance alone decides.
+        const vx = e.timeStamp - start.last.t > 100 ? 0 : start.vx;
+        const across = start.kept && on(b) === "corner" && verdict === "back" && cornerHandsOver(dx, dy);
         letGo();
+        if (across) {
+          carried.current?.(dx, vx);
+          return;
+        }
         if (verdict === "click") act.current(b);
         else if (verdict === "drop") pulled.current.drop();
         else if (verdict === "lift" && id) pulled.current.lift(id);

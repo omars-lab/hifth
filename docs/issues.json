@@ -845,13 +845,14 @@
         "file": "docs/performance.md",
         "item": "㉖"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "risk",
       "owner": "agent",
       "useCase": "refuse-a-bundle-that-would-not-load-on-a-phone",
+      "closedBy": "scripts/gate-budget.mjs",
       "feature": "performance",
       "next": "Before the next feature that adds code: take the next trim on the speed guide's list, or run the start-up timing again and raise the limit only if it shows room.",
-      "note": "2026-12-28: Real page, the page-count setting and the uncovered heading added 2.1 KB (budget-update on turning-page-picture): first download 159.8/161 KB (1.2 KB room), total 221.7/225 (3.3 KB); the trim or a new start-up timing is owed before the next feature that adds code. Measured 2026-12-22, after the kept-juz fix took another 0.5 KB: the first download is 159.0 KB against its 161 KB limit (2.0 KB of room, the tighter of the two), and the whole app is 220.1 KB against 225 (4.9 KB of room). Nothing fails today. The last 1.1 KB went on several small fixes, and the size check stopped a push only when they added up; the new size was accepted in the baseline file that day. Names no goal: no feature on any of the three goals is waiting on it today, so it waits until one is."
+      "note": "Fixed 2026-12-29 by measuring: start-up timing gave 2106/2256/2407 ms at +0/+25/+50 KB (as on 2026-11-20 to within 1 ms), so the whole-app limit went 225 to 230 KB; a run alone in small steps found the first download's 150 ms step between 163.4 KB (all fast) and 164.5 (mixed; 166.7 slow), so its limit went 161 to 162 KB. Room after the corner and tap-square fixes: 2.0 KB first download, 8.1 KB whole app. Build settings not tried this time. No trim taken: the two parts that could still load later are under 1 KB together. 2026-12-28: Real page, the page-count setting and the uncovered heading added 2.1 KB (budget-update on turning-page-picture): first download 159.8/161 KB (1.2 KB room), total 221.7/225 (3.3 KB); the trim or a new start-up timing is owed before the next feature that adds code. Measured 2026-12-22, after the kept-juz fix took another 0.5 KB: the first download is 159.0 KB against its 161 KB limit (2.0 KB of room, the tighter of the two), and the whole app is 220.1 KB against 225 (4.9 KB of room). Nothing fails today. The last 1.1 KB went on several small fixes, and the size check stopped a push only when they added up; the new size was accepted in the baseline file that day. Names no goal: no feature on any of the three goals is waiting on it today, so it waits until one is."
     },
     {
       "id": "both-locales-at-first-paint",
@@ -6407,6 +6408,21 @@
       "feature": "bookmarks"
     },
     {
+      "id": "grey-tap-square-over-pressed-buttons",
+      "source": {
+        "file": "docs/decisions/bookmark-fold.md",
+        "item": "⑦"
+      },
+      "status": "fixed",
+      "closedBy": "apps/web/e2e/tap-square.spec.ts",
+      "severity": "defect",
+      "owner": "agent",
+      "launch": true,
+      "note": "Found 2026-12-29 in the iPad app gesture test's screen recording: WebKit's 40% grey tap square (Android Chrome: 40% blue) over the bookmark corner and every button, since the app never set -webkit-tap-highlight-color. Fixed in styles/global.css; the test reads it on the corner and a toolbar button, watched failing on iphone and android first.",
+      "useCase": "mark-a-page-to-come-back-to",
+      "feature": "bookmarks"
+    },
+    {
       "id": "push-restarts-a-stuck-simulator",
       "source": {
         "file": "docs/decisions/bookmark-fold.md",
@@ -6417,7 +6433,7 @@
       "owner": "agent",
       "launch": true,
       "closedBy": "scripts/app-tests-before-push.test.mjs",
-      "note": "2026-12-28, three times: GestureTests' sideways tests failed on launch()'s guard (asked for sideways, the web view stayed upright) and one refused the push of turning-page-picture; xcrun simctl shutdown then boot cleared it each time. Fix: scripts/app-tests-before-push.mjs restarts the simulator once on that guard's message only and reruns the failed tests, logged; other failures still refuse. Fixed 2026-12-28, after a fourth time: make app-restart-ipad starts it again, unless another session's tests are using it, and every click-through test runs once more. Later the same day a push failed because another session was testing its own app on the shared simulator; a run now waits its turn, 15 minutes at most (native/scripts/wait-for-simulator.sh), tried on a real run.",
+      "note": "2026-12-28, three times: GestureTests' sideways tests failed on launch()'s guard (asked for sideways, the web view stayed upright) and one refused the push of turning-page-picture; xcrun simctl shutdown then boot cleared it each time. Fix: scripts/app-tests-before-push.mjs restarts the simulator once on that guard's message only and reruns the failed tests, logged; other failures still refuse. Fixed 2026-12-28, after a fourth time: make app-restart-ipad starts it again, unless another session's tests are using it, and every click-through test runs once more. Later the same day a push failed because another session was testing its own app on the shared simulator; a run now waits its turn, 15 minutes at most (native/scripts/wait-for-simulator.sh), tried on a real run. Seen twice more on 2026-12-29, refusing two of one branch's pushes before this fix reached it (the second after a restart by hand and a push whose app tests passed).",
       "useCase": "mark-a-page-to-come-back-to",
       "feature": "bookmarks"
     },
@@ -6431,7 +6447,7 @@
       "severity": "defect",
       "owner": "agent",
       "launch": true,
-      "note": "GestureTests testPullingTheCornerDownUprightDropsABookmark failed once (corner stayed unfolded) in four full runs of GestureTests on 2026-12-28, passed alone twice; it runs after the sideways pull. launch() had asserted upright. Cause not checked: read the failing xcresult's attachment and whether the card opened.",
+      "note": "2026-12-29: failed 1 of 2 full runs and 1 of 3 alone with the carry fix in (which cannot reach a straight pull); the picture shows nothing happened, and the recording shows the press reached the corner (WebKit's grey tap square). Cause not checked. GestureTests testPullingTheCornerDownUprightDropsABookmark failed once (corner stayed unfolded) in four full runs of GestureTests on 2026-12-28, passed alone twice; it runs after the sideways pull. launch() had asserted upright. Cause not checked: read the failing xcresult's attachment and whether the card opened.",
       "useCase": "mark-a-page-to-come-back-to",
       "feature": "bookmarks"
     },
@@ -6478,12 +6494,13 @@
         "file": "docs/decisions/bookmark-fold.md",
         "item": "④"
       },
-      "status": "open",
+      "status": "fixed",
+      "closedBy": "apps/web/e2e/ipad.spec.ts",
       "severity": "defect",
       "owner": "agent",
       "pitch": true,
       "launch": true,
-      "note": "Found 2026-12-28 by the iPad app's new corner test (native/HifthUITests/GestureTests.swift) on its first run. Upright, one page shows with no edge grab strips, so the bookmark corner's hand-over of an across drag (EDGE_TAKE, bookmark-hand.ts) reaches no one: a corner carried across turns nothing and drops nothing, while a swipe from the middle of the page turns it. Seen in the iPad simulator and with make drive DEVICE=ipad (no edge-grab strips at 1024x1366). Fix: when no strip takes the hand-over, start the page's own swipe from it (PageStage's drag). The iPad test testCarryingTheCornerAcrossUprightTurnsThePage is wrapped in XCTExpectFailure naming this row; take the wrapper off with the fix. Cause of the swipe not starting: not checked beyond the strips being absent.",
+      "note": "Fixed 2026-12-29: with no edge to take it, a corner carried across turns the page by the swipe rule (browser test at large-iPad size watched failing first; GestureTests upright carry passes with its expected failure removed). Found 2026-12-28 by the iPad app's new corner test (native/HifthUITests/GestureTests.swift) on its first run. Upright, one page shows with no edge grab strips, so the bookmark corner's hand-over of an across drag (EDGE_TAKE, bookmark-hand.ts) reaches no one: a corner carried across turns nothing and drops nothing, while a swipe from the middle of the page turns it. Seen in the iPad simulator and with make drive DEVICE=ipad (no edge-grab strips at 1024x1366). Fix: when no strip takes the hand-over, start the page's own swipe from it (PageStage's drag). The iPad test testCarryingTheCornerAcrossUprightTurnsThePage is wrapped in XCTExpectFailure naming this row; take the wrapper off with the fix. Cause of the swipe not starting: not checked beyond the strips being absent.",
       "useCase": "mark-a-page-to-come-back-to",
       "feature": "bookmarks"
     },
@@ -7645,7 +7662,7 @@
       "status": "suspected",
       "severity": "defect",
       "owner": "agent",
-      "note": "Three full push runs on 2026-12-02 each failed on different Firefox laptop checks (a verse tap with the bars away; the record month view; the crease on page 2; the word drawer closing) while other projects held the laptop load at 70 to 110 on 18 cores, on a branch with no app change. Alone, the verse tap passed 69 of 69; the word drawer still failed 2 of 6 under load, with the verse chosen and the word parts never opening, so that one may be a real race. Explained the same day by the sign-in session: under load Firefox's test click arrives more than 350 ms after the press, so the app reads it as a hold and opens the hold menu (the page was busy only about 100 ms); the test's fix is row word-stack-test-tap-read-as-hold, on its own branch. The other three stay suspected. Next: rerun the Firefox laptop project on a quiet laptop; if it passes, make the slow steps load-aware or keep pushes to quiet hours; if the word drawer still fails, fix it with its test. 2026-12-04, a cousin fixed: the commit checks' sittings-server test always used port 4187, so with two worktrees checking at once the second test talked to the first one's server and two of its tests failed. It now takes a free port and refuses any server that is not serving its own folder (packages/etl/scripts/serve-sittings.test.mjs). 2026-12-11: seen again on the loop-pass-11 push: the pitch Firefox test \"what is picked from the menu lies over the facing page: Similar verses in later surahs\" passed only on its second try, the list never opening after the menu item's click (1 of the last 20 runs). 2026-12-13: the same family on Android: both \"the open root stays open while the others are still arriving\" tests found no root open on the loop-pass-13 push, while a Docker backup drill ran beside the checks (one passed on retry, one failed twice). Alone, and 16 at once, they pass, and so does the old version, so the cause is not proven. The test waited a fixed 300 ms after the last file landed; it now waits up to 10 s for the root to open, then checks it never changed."
+      "note": "2026-12-29, load 50 to 80 from other sessions: the commit check's design-note test (each visible table heading sits over its own column, firefox) found one table's headings out of line after 40 s, and passed alone. Three full push runs on 2026-12-02 each failed on different Firefox laptop checks (a verse tap with the bars away; the record month view; the crease on page 2; the word drawer closing) while other projects held the laptop load at 70 to 110 on 18 cores, on a branch with no app change. Alone, the verse tap passed 69 of 69; the word drawer still failed 2 of 6 under load, with the verse chosen and the word parts never opening, so that one may be a real race. Explained the same day by the sign-in session: under load Firefox's test click arrives more than 350 ms after the press, so the app reads it as a hold and opens the hold menu (the page was busy only about 100 ms); the test's fix is row word-stack-test-tap-read-as-hold, on its own branch. The other three stay suspected. Next: rerun the Firefox laptop project on a quiet laptop; if it passes, make the slow steps load-aware or keep pushes to quiet hours; if the word drawer still fails, fix it with its test. 2026-12-04, a cousin fixed: the commit checks' sittings-server test always used port 4187, so with two worktrees checking at once the second test talked to the first one's server and two of its tests failed. It now takes a free port and refuses any server that is not serving its own folder (packages/etl/scripts/serve-sittings.test.mjs). 2026-12-11: seen again on the loop-pass-11 push: the pitch Firefox test \"what is picked from the menu lies over the facing page: Similar verses in later surahs\" passed only on its second try, the list never opening after the menu item's click (1 of the last 20 runs). 2026-12-13: the same family on Android: both \"the open root stays open while the others are still arriving\" tests found no root open on the loop-pass-13 push, while a Docker backup drill ran beside the checks (one passed on retry, one failed twice). Alone, and 16 at once, they pass, and so does the old version, so the cause is not proven. The test waited a fixed 300 ms after the last file landed; it now waits up to 10 s for the root to open, then checks it never changed."
     },
     {
       "id": "supabase-move",
