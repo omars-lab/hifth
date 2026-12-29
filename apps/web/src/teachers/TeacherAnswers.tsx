@@ -8,7 +8,7 @@ import { useT } from "../i18n";
 import type { Catalog } from "../messages/teachers/catalog.gen";
 import { spokenName } from "../spoken-name";
 import styles from "./MyTeachers.module.css";
-import { isNew, lookForAnswers, markSeen, useQuestions } from "./questions";
+import { drop, isNew, lookForAnswers, markSeen, useQuestions } from "./questions";
 import { TROUBLE } from "./trouble";
 import { block, report, takeBackQuestion, TeachTrouble, type Question, type Trouble } from "./teach-site";
 import { useTeacherWords } from "./words";
@@ -49,6 +49,7 @@ export function TeacherAnswers({ verseKey, side = null, onClose, onCover, onSide
   const here = useQuestions().filter((q) => q.verse === verseKey);
   const [trouble, setTrouble] = useState<Trouble | null>(null);
   const [said, setSaid] = useState<string | null>(null);
+  const working = useRef(false);
   const beside = side !== null;
   const ready = w !== null;
   const sheet = useRef<HTMLDivElement>(null);
@@ -57,19 +58,29 @@ export function TeacherAnswers({ verseKey, side = null, onClose, onCover, onSide
   useSideCover(ready, beside, sheet, onSide);
 
   const run = async (what: () => Promise<unknown>, done: string | null): Promise<boolean> => {
+    // One press, one thing done; a second press while the first is on its way does nothing.
+    if (working.current) return false;
+    working.current = true;
     setTrouble(null);
     setSaid(null);
     try {
       await what();
-      await lookForAnswers();
-      setSaid(done);
+      // It is done. Questions that can't be read again now must not say that nothing was.
+      const fresh = await lookForAnswers().then(() => true, () => false);
+      setSaid(done !== null && !fresh ? `${done} ${w?.tchStale ?? ""}` : done);
       return true;
     } catch (e) {
       setTrouble(e instanceof TeachTrouble ? e.why : "failed");
       return false;
+    } finally {
+      working.current = false;
     }
   };
-  useEffect(() => void run(async () => undefined, null), [verseKey]);
+  useEffect(() => {
+    let here = true;
+    lookForAnswers().catch((e: unknown) => here && setTrouble(e instanceof TeachTrouble ? e.why : "failed"));
+    return () => void (here = false);
+  }, [verseKey]);
   // Shown is seen: the mark on the button goes once the answer has been on the screen.
   const fresh = here.filter(isNew).map((q) => q.id).join(" ");
   useEffect(() => {
@@ -136,7 +147,7 @@ function Asked({ q, w, run }: { q: Question; w: Catalog; run: (what: () => Promi
         <TellUs join={q.join} question={q.id} name={q.teacher} w={w} run={run} onClose={() => setOpen(false)} />
       ) : (
         <div className={account.actions}>
-          <button type="button" className={account.quiet} onClick={() => void run(() => takeBackQuestion(q.id), w.tchQuestionGone)}>{w.tchQuestionBack}</button>
+          <button type="button" className={account.quiet} onClick={() => void run(() => takeBackQuestion(q.id).then(() => drop((x) => x.id === q.id)), w.tchQuestionGone)}>{w.tchQuestionBack}</button>
           <button type="button" className={account.quiet} onClick={() => setOpen(true)}>{w.tchReport}</button>
         </div>
       )}
@@ -166,7 +177,7 @@ export function TellUs({ join, question, name, w, run, onClose }: { join: string
       </div>
       <p className={account.body}>{w.tchBlockMeans({ name })}</p>
       <div className={account.actions}>
-        <button type="button" className={account.quiet} onClick={() => void run(() => block(join), w.tchBlocked({ name }))}>{w.tchBlock({ name })}</button>
+        <button type="button" className={account.quiet} onClick={() => void run(() => block(join).then(() => drop((x) => x.join === join)), w.tchBlocked({ name }))}>{w.tchBlock({ name })}</button>
       </div>
     </form>
   );

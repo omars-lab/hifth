@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readRows, readVerse } from "../public/rows.js";
+import { readRows, readText, readVerse } from "../public/rows.js";
 
 /* Made-up work and notes. */
 const WORK = { id: "example-lamp", order: "verse" };
@@ -40,4 +40,15 @@ test("a verse is written one way", () => {
   assert.deepEqual(readVerse(" 2 : 30 - 39 "), { verse: V("2:30"), through: V("2:39") });
   assert.deepEqual(readVerse("2:30-2:39"), { verse: V("2:30"), through: V("2:39") });
   assert.throws(() => readVerse("2.30"));
+});
+
+test("pages a spreadsheet turned into a date are refused, and roman pages are not", () => {
+  const { rows } = read("Verse,Pages,Note\n2:30,5-Jan,A note\n2:31,Oct-45,A note\n2:32,1/5/2027,A note\n2:33,xii-3,A note\n2:34,12-15,A note\n2:35,45a-46b,A note");
+  assert.deepEqual(rows.map((r) => /into a date/.test(r.problem ?? "")), [true, true, true, false, false, false]);
+  assert.deepEqual(rows.slice(3).map((r) => r.problem), [undefined, undefined, undefined]);
+});
+
+test("a file whose letters can't be read back is refused, not kept with holes in it", () => {
+  assert.equal(readText(new TextEncoder().encode("Ibn À ب")), "Ibn À ب");
+  assert.throws(() => readText(new Uint8Array([73, 98, 110, 32, 0xc0, 0x20])), /CSV UTF-8/);
 });

@@ -1,7 +1,7 @@
 // contribute.hifth.app's pages, on the parts every Hifth site shares (/kit.js).
 
 import { act, ask, choose, day, field, form, h, openPages, opens, radios, redraw, restart, say, tick, why } from "/kit.js";
-import { readRows, readVerse } from "/rows.js";
+import { readRows, readText, readVerse } from "/rows.js";
 
 /* ---- Words ---- */
 
@@ -115,7 +115,17 @@ const pages = {
       const seen = h("div", {});
       const file = h("input", { type: "file", accept: ".csv,.tsv,.txt,text/csv" });
       const paste = field("sheet", "Or paste the cells, with their heading row", { area: true, rows: 6, dir: "auto", hint: "Columns: Verse, Volume, Pages, Heading, Relation, Note. Verse and Note are needed." });
-      file.addEventListener("change", async () => { if (file.files[0]) paste.querySelector("textarea").value = await file.files[0].text(); });
+      file.addEventListener("change", async () => {
+        if (!file.files[0]) return;
+        const box = paste.querySelector("textarea");
+        try {
+          box.value = readText(await file.files[0].arrayBuffer());
+        } catch (error) {
+          box.value = "";
+          file.value = "";
+          say(error.message);
+        }
+      });
       const how = choose("how", "How did you get these references?", HOW, { hint: "One honest answer for the whole sheet. Send two sheets if they differ." });
       const from = field("via", "Where did they come from?", { hint: "Name the work, the person or the search", dir: "auto" });
       const showFrom = () => (from.hidden = ["opened-this-edition", "saw-a-scan"].includes(how.querySelector("select").value));

@@ -36,6 +36,9 @@ function keep(questions: readonly Question[]): void {
 /** Ask the site for the questions and their answers. Throws a TeachTrouble. */
 export const lookForAnswers = async (): Promise<void> => keep(await myQuestions());
 
+/** Off this device at once, for what the site has just deleted, whether or not it can be asked again now. */
+export const drop = (gone: (q: Question) => boolean): void => keep(now.filter((q) => !gone(q)));
+
 /** The reader has the answer in front of them. Failing only means it is marked new once more. */
 export async function markSeen(questions: readonly Question[]): Promise<void> {
   const fresh = questions.filter(isNew);

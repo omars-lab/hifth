@@ -101,6 +101,28 @@ test("a report says who reads it before it goes, and carries the question it is 
   expect(site.asked.find((a) => a.name === "student-report")!.body).toEqual({ join: "j-1", reason: "This was unkind.", question: "q-1" });
 });
 
+test("a press that went through is never called a failure because the questions could not be read again", async () => {
+  hold({ answer: "Something unkind." });
+  render(<LangProvider><TeacherAnswers verseKey={V("2:30")} onClose={() => {}} /></LangProvider>);
+  await waitFor(() => expect(names()).toContain("my-questions"));
+  site.refuse = { "my-questions": 500 };
+  await press("Report or block");
+  await press("Block Made-up Teacher");
+  await screen.findByText(/^You blocked Made-up Teacher.*Close this panel/);
+  expect(screen.queryByText(/Nothing was/)).toBeNull();
+  expect(localStorage.getItem(KEY)).toBeNull();
+});
+
+test("a double press takes a question back once", async () => {
+  hold({});
+  render(<LangProvider><TeacherAnswers verseKey={V("2:30")} onClose={() => {}} /></LangProvider>);
+  const back = await screen.findByRole("button", { name: "Take this question back" });
+  fireEvent.click(back);
+  fireEvent.click(back);
+  await waitFor(() => expect(localStorage.getItem(KEY)).toBeNull());
+  expect(names().filter((n) => n === "take-back-question")).toHaveLength(1);
+});
+
 test("blocking takes the questions off the device too", async () => {
   hold({ answer: "Something unkind." });
   render(<LangProvider><TeacherAnswers verseKey={V("2:30")} onClose={() => {}} /></LangProvider>);

@@ -233,3 +233,14 @@ test("a report on one question keeps its words, even after a block deletes it", 
   assert.equal(s.rows("questions").length, 0);
   assert.match(s.rows("reports")[0].words, /Something unkind/);
 });
+
+test("a question as long as a note may be goes whole, and a longer one is refused, never cut", async () => {
+  const s = await open();
+  const join = await s.joined("student", "teacher", await s.register("teacher"));
+  const ask = (n) => s.as("student", "ask", { join, verse: V("2:30"), asks: "a ".repeat(n / 2 - 1) + "ab" });
+  assert.equal((await ask(2000)).status, 200);
+  assert.equal(s.rows("questions")[0].asks.length, 2000);
+  assert.equal((await ask(2002)).status, 413);
+  assert.equal((await s.as("teacher", "answer", { id: s.rows("questions")[0].id, answer: "b".repeat(4001) })).status, 413);
+  assert.equal(s.rows("questions")[0].answer, null);
+});

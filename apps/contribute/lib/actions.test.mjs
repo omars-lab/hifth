@@ -464,3 +464,18 @@ test("the page of open reviews costs the same however many there are", async () 
   assert.deepEqual([of(samId).reports.length, of(samId).takesTwoToClear], [1, true]);
   assert.ok(reviews.filter((v) => v.person !== samId).every((v) => v.reports.length === 0 && !v.takesTwoToClear));
 });
+
+test("in a sheet, another heading or another relation is another reference, and one sent back can be given again", async () => {
+  const s = await open();
+  await s.person("sam");
+  const at = (over) => ({ ...reference(31), ...over });
+  const headed = (section) => at({ at: { under: reference(31).at?.under ?? { verse: reference(31).verse }, section } });
+  const rows = [headed("Chapter one"), headed("Chapter five"), headed("Chapter one"), at({ relation: "explains" }), at({ relation: "cites" })];
+  const { wrong } = await s.ok("sam", "look-over", { rows, how: "saw-a-scan", via: "example-lamp.first" });
+  assert.deepEqual(wrong.map((w) => /here already/.test(w ?? "")), [false, false, true, false, false], JSON.stringify(wrong));
+  const id = await s.give("sam", 31);
+  const sheet = { rows: [reference(31)], how: "saw-a-scan", via: "example-lamp.first" };
+  assert.match((await s.ok("sam", "look-over", sheet)).wrong[0], /here already/);
+  await s.db.prepare("UPDATE verse_references SET state = 'returned' WHERE id = ?").bind(id).run();
+  assert.equal((await s.ok("sam", "look-over", sheet)).wrong[0], null);
+});

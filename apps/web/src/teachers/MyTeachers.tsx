@@ -6,7 +6,7 @@ import { longDay } from "../format";
 import { localDay, useT } from "../i18n";
 import type { Catalog } from "../messages/teachers/catalog.gen";
 import styles from "./MyTeachers.module.css";
-import { isNew, lookForAnswers, useQuestions } from "./questions";
+import { drop, isNew, lookForAnswers, useQuestions } from "./questions";
 import { join, leave, myTeachers, share, takeBack, TeachTrouble, whoseCode, type MyTeacher, type Trouble } from "./teach-site";
 import { TellUs } from "./TeacherAnswers";
 import { TROUBLE } from "./trouble";
@@ -165,7 +165,7 @@ function Teacher({ teacher, notes, jumps, busy, press, w }: { teacher: MyTeacher
         <div className={styles.ask}>
           <p className={account.ask}>{w.tchLeaveAsk({ name })}</p>
           <div className={account.actions}>
-            <button type="button" className={account.danger} disabled={busy} onClick={() => void press(() => leave(teacher.join), w.tchLeft({ name })).then((ok) => ok && close())}>{w.tchLeaveYes}</button>
+            <button type="button" className={account.danger} disabled={busy} onClick={() => void press(() => leave(teacher.join).then(() => drop((q) => q.join === teacher.join)), w.tchLeft({ name })).then((ok) => ok && close())}>{w.tchLeaveYes}</button>
             <button type="button" className={account.quiet} disabled={busy} onClick={close}>{w.tchCancel}</button>
           </div>
         </div>

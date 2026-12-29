@@ -71,14 +71,17 @@ async function versionOf(row) {
   return Array.from(new Uint8Array(hash).slice(0, 8), (n) => n.toString(16).padStart(2, "0")).join("");
 }
 
+/** The references still live on these verses, as the app's rules read them. */
+const liveOn = async (db, verses) =>
+  (await rows(
+    db.prepare(`SELECT r.* FROM verse_references r WHERE r.verse IN (SELECT value FROM json_each(?)) AND r.state <> 'withdrawn'
+      AND (r.state <> 'returned' OR EXISTS (SELECT 1 FROM checks c WHERE c.reference_id = r.id AND c.verdict = 'confirmed'))`).bind(JSON.stringify(verses)),
+  )).map((r) => ({ ...JSON.parse(r.record), id: r.id, added: { on: day(r.given_at), chain: chainOf(r.giver_id, r.how, r.via) }, checks: [] }));
+
 /** Whether a reference that is still live already says the same: the app's own rule 47. */
 async function alreadyGiven(db, reference, now) {
-  const near = await rows(
-    db.prepare(`SELECT r.* FROM verse_references r WHERE r.verse = ? AND r.work_id = ? AND r.id <> ? AND r.state <> 'withdrawn'
-      AND (r.state <> 'returned' OR EXISTS (SELECT 1 FROM checks c WHERE c.reference_id = r.id AND c.verdict = 'confirmed'))`).bind(reference.verse, reference.work, reference.id),
-  );
-  if (near.length === 0) return false;
-  const others = near.map((r) => ({ ...JSON.parse(r.record), id: r.id, added: { on: day(r.given_at), chain: chainOf(r.giver_id, r.how, r.via) }, checks: [] }));
+  const others = (await liveOn(db, [reference.verse])).filter((r) => r.work === reference.work && r.id !== reference.id);
+  if (others.length === 0) return false;
   const faults = await checkReferences({ works: await works(db), references: [...others, reference], contributors: [], imports: [] }, { today: day(now) });
   return faults.some((f) => f.rule === 47 && f.where === `reference ${reference.id}`);
 }
@@ -118,17 +121,16 @@ async function readSheet(db, who, body, now) {
     record: Object.fromEntries(FIELDS.filter((f) => sent?.[f] !== undefined).map((f) => [f, sent[f]])),
   }));
   const known = await works(db);
+  // Those already here come first, so a row that says the same as one of them is the one named.
+  const others = await liveOn(db, read.map((r) => r.record.verse).filter((v) => typeof v === "string"));
   const faults = await checkReferences(
-    { works: known, references: read.map((r) => ({ ...r.record, id: r.id, added: { on: day(now), chain: chainOf(who.id, body.how, via) }, checks: [] })), contributors: [PERSON(who.id, now)], imports: [] },
+    { works: known, references: [...others, ...read.map((r) => ({ ...r.record, id: r.id, added: { on: day(now), chain: chainOf(who.id, body.how, via) }, checks: [] }))], contributors: [PERSON(who.id, now)], imports: [] },
     { today: day(now) },
   );
-  // The same verse in the same pages of the same work, from anyone, or twice in this sheet.
-  const place = (r) => JSON.stringify([r.work, r.verse, r.through ?? null, (r.at?.spots ?? []).map((s) => [s.printing, s.volume ?? null, s.from])]);
-  const here = new Set((await rows(db.prepare("SELECT record FROM verse_references WHERE state <> 'withdrawn'"))).map((r) => place(JSON.parse(r.record))));
   for (const r of read) {
-    // First, because the app's own rule for this names record ids, which nobody here has seen.
-    r.wrong = here.has(place(r.record)) ? "This place is here already." : [...new Set(faults.filter((f) => f.where === `reference ${r.id}`).map((f) => f.say))].join(" ");
-    here.add(place(r.record));
+    const mine = faults.filter((f) => f.where === `reference ${r.id}`);
+    // Rule 47 in our own words, because the app's name record ids, which nobody here has seen.
+    r.wrong = mine.some((f) => f.rule === 47) ? "This place is here already." : [...new Set(mine.map((f) => f.say))].join(" ");
   }
   return { read, how: body.how, via };
 }

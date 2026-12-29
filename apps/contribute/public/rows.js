@@ -48,6 +48,17 @@ export function cells(text) {
   return out.map((r) => r.map((c) => c.trim()));
 }
 
+/** "Jan" or "1/5/2027": pages like 1-5 that a spreadsheet took for a date. A roman number is a page. */
+const MONTH = /^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i;
+const madeADate = (page) => page !== undefined && (MONTH.test(page) || /\d[/.]\d/.test(page));
+
+/** Text from a file. Saved in another alphabet's old coding, its letters can't be read back, so it is refused. */
+export function readText(bytes) {
+  const text = new TextDecoder().decode(bytes);
+  if (text.includes("\uFFFD")) throw new Error('Some letters in this file can\'t be read. Save it as "CSV UTF-8", or paste the cells instead.');
+  return text;
+}
+
 /**
  * The rows, each { line, verse, reference } or { line, verse, problem }. `line` is the row's number
  * in the sheet, its heading row being 1. `work` and `printing` are the ones chosen for all of them;
@@ -79,6 +90,7 @@ export function readRows(text, { work, printing, relation }) {
       if (get("pages") && !pages) throw new Error('Write the pages like "212" or "212-215".');
       const from = get("from") || pages?.[1];
       const to = get("to") || pages?.[2];
+      if ([from, to].some(madeADate) || (to && /^\d+$/.test(from) !== /^\d+$/.test(to) && ![from, to].some((p) => /^[ivxlcdm]+$/i.test(p)))) throw new Error(`The sheet turned these pages into a date: "${get("pages") || [from, to].filter(Boolean).join(" - ")}". Make that column plain text and type them again.`);
       if (!get("note")) throw new Error("The note is empty. Say in one line what a reader will find there.");
       read.reference = {
         ...verse, work: work.id, relation: does, note: get("note"),

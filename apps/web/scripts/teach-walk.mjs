@@ -152,6 +152,16 @@ try {
   await hafiz.locator("[data-teacher-answers]").first().click();
   await hafiz.getByText("Sample answer: yes, a light stop.").waitFor();
   await picture(hafiz, "answer");
+  // Leaving the verse and coming back to it opens nothing and asks the site nothing.
+  const answers = hafiz.locator('[data-panel="teacher-answers"]');
+  asked.length = 0;
+  await hafiz.goto(`${APP}/#/hafs-kfqc/2:40`);
+  await answers.waitFor({ state: "detached" });
+  await hafiz.goto(`${APP}/#/hafs-kfqc/${verseAsked}`);
+  await hafiz.locator("[data-teacher-answers]").first().waitFor();
+  await hafiz.waitForTimeout(500);
+  assert.equal(await answers.count(), 0, "the answers opened again without a press");
+  assert.deepEqual(asked, [], "coming back to a verse asked something of the teachers' site");
   say("answered", `verse=${verseAsked}`);
 
   await hafiz.reload();
