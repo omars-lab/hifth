@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-28. Running the command again writes over it.*
 
-269 open tasks: 26 now, 157 next, 86 later. 112 name a use case, 13 name only a part of the product, 144 are tied to nothing yet.
+268 open tasks: 25 now, 157 next, 86 later. 111 name a use case, 13 name only a part of the product, 144 are tied to nothing yet.
 
-157 of 269 open tasks name nobody they are for.
+157 of 268 open tasks name nobody they are for.
 
 ## Now
 
@@ -45,12 +45,6 @@ Move to the next page the way a mushaf moves — right to left — and be told h
 
 - **page-count-line-when-missing**: Page comment t_5e3d25, 2026-12-28: should the 604 of 604 line be in a developer menu?
 - **turning-leaf-shows-the-next-page**: Since the review: the page uncovered beneath the leaf, which showed no heading mid-turn, prints its own heading and number too (underHead…
-
-### mark-a-page-to-come-back-to
-
-Let me mark this page the way I would mark a mus'haf, with a ribbon I can pull out and push back, and find it there tomorrow.
-
-- **corner-carried-across-upright-turns-nothing**: Found 2026-12-28 by the iPad app's new corner test (native/HifthUITests/GestureTests.swift) on its first run.
 
 ### keep-what-i-saw-on-the-ipad-walk
 
@@ -148,7 +142,7 @@ After three hops, take me back — I came here from somewhere and I want to fini
 Let me mark this page the way I would mark a mus'haf, with a ribbon I can pull out and push back, and find it there tomorrow.
 
 - **push-restarts-a-stuck-simulator**: 2026-12-28, three times: GestureTests' sideways tests failed on launch()'s guard (asked for sideways, the web view stayed upright) and one refused the push of…
-- **ipad-upright-pull-test-fails-one-run-in-four**: GestureTests testPullingTheCornerDownUprightDropsABookmark failed once (corner stayed unfolded) in four full runs of GestureTests on 2026-12-28, passed alone…
+- **ipad-upright-pull-test-fails-one-run-in-four**: 2026-12-29: failed 1 of 2 full runs and 1 of 3 alone with the carry fix in (which cannot reach a straight pull); the picture shows nothing happened, and the…
 - **bookmark-pull-by-hand**: Owner's page comment of 2026-11-07: asked how to pull a bookmark down or push it up, in full screen or not.
 - **design-page-marks**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 

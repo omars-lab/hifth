@@ -387,7 +387,12 @@ code from before the fix, failed: the page did not turn. The push runs these wit
 other click-through tests, and since that day any change to the reading screen's code starts
 them, not only a change to the app's own folder.
 
-### ④ Upright, does a corner carried across turn the page? · **open**
+### ④ Upright, does a corner carried across turn the page? · **fixed**
+
+*Fixed (2026-12-29):* when no page edge takes the press, a corner carried across and let go now
+turns the page by the same rule a swipe does (far enough, or a flick), and drops no bookmark. The
+browser test at large-iPad size watched failing first; the iPad app's corner test now passes
+without its expected-failure mark (both upright tests, twice).
 
 **Found by the new iPad test on its first run (2026-12-28):** with the iPad upright, one page
 shows and it has no edge strips to grab, so the corner hands its drag to nothing. A finger that
@@ -414,6 +419,13 @@ bookmark, a reader would pull again and wonder.
 **What would answer it:** the failing run's pictures (the test attaches one after the pull), and
 whether the bookmark card opened at all.
 
+**Seen again 2026-12-29:** it failed in one of two full runs and one of three runs alone, with the
+carry fix in. That fix cannot reach a pull straight down (it acts only on a mostly sideways carry
+judged "spring back"), and the sideways browser and iPad tests still pass. The failing run's picture
+shows the page as before the pull: corner flat, no card, same page. The screen recording's last frame
+shows WebKit's grey tap square over the corner as it is pressed, so the press did reach the corner,
+and nothing followed it. Cause still not checked; the grey square itself was a fault (⑦).
+
 ### ⑥ Should the push restart the iPad simulator when it stops turning sideways? · **open**
 
 **Seen three times on 2026-12-28:** the simulator reported sideways but stayed upright, and the
@@ -426,4 +438,18 @@ fixes that reach them.
 **What would answer it:** the push's app-test step, on that guard's message only, restarts the
 simulator once and runs the failed tests again, saying so in its log; any other failure still
 refuses the push.
+
+### ⑦ Does a grey box flash over the corner when a finger presses it? · **fixed**
+
+**Seen 2026-12-29** in the iPad app test's screen recording: pressing the bookmark corner laid
+WebKit's own grey tap square over it. Safari and the iPad app's web view draw that square, 40%
+grey, over anything pressable, and Chrome on Android draws a blue one, unless the page turns it off.
+The app never did, so every button flashed it.
+
+**What it changes for a hafiz:** a grey or blue box blinking over each button and the corner reads
+as a glitch, not as the button's own pressed look.
+
+*Fixed (2026-12-29):* the whole app turns the square off; its buttons keep their own pressed look.
+A browser test on the iPhone and Android runs reads the setting on the corner and a toolbar button,
+watched failing on both first.
 

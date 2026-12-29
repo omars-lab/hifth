@@ -6408,6 +6408,21 @@
       "feature": "bookmarks"
     },
     {
+      "id": "grey-tap-square-over-pressed-buttons",
+      "source": {
+        "file": "docs/decisions/bookmark-fold.md",
+        "item": "⑦"
+      },
+      "status": "fixed",
+      "closedBy": "apps/web/e2e/tap-square.spec.ts",
+      "severity": "defect",
+      "owner": "agent",
+      "launch": true,
+      "note": "Found 2026-12-29 in the iPad app gesture test's screen recording: WebKit's 40% grey tap square (Android Chrome: 40% blue) over the bookmark corner and every button, since the app never set -webkit-tap-highlight-color. Fixed in styles/global.css; the test reads it on the corner and a toolbar button, watched failing on iphone and android first.",
+      "useCase": "mark-a-page-to-come-back-to",
+      "feature": "bookmarks"
+    },
+    {
       "id": "push-restarts-a-stuck-simulator",
       "source": {
         "file": "docs/decisions/bookmark-fold.md",
@@ -6431,7 +6446,7 @@
       "severity": "defect",
       "owner": "agent",
       "launch": true,
-      "note": "GestureTests testPullingTheCornerDownUprightDropsABookmark failed once (corner stayed unfolded) in four full runs of GestureTests on 2026-12-28, passed alone twice; it runs after the sideways pull. launch() had asserted upright. Cause not checked: read the failing xcresult's attachment and whether the card opened.",
+      "note": "2026-12-29: failed 1 of 2 full runs and 1 of 3 alone with the carry fix in (which cannot reach a straight pull); the picture shows nothing happened, and the recording shows the press reached the corner (WebKit's grey tap square). Cause not checked. GestureTests testPullingTheCornerDownUprightDropsABookmark failed once (corner stayed unfolded) in four full runs of GestureTests on 2026-12-28, passed alone twice; it runs after the sideways pull. launch() had asserted upright. Cause not checked: read the failing xcresult's attachment and whether the card opened.",
       "useCase": "mark-a-page-to-come-back-to",
       "feature": "bookmarks"
     },
@@ -6478,12 +6493,13 @@
         "file": "docs/decisions/bookmark-fold.md",
         "item": "④"
       },
-      "status": "open",
+      "status": "fixed",
+      "closedBy": "apps/web/e2e/ipad.spec.ts",
       "severity": "defect",
       "owner": "agent",
       "pitch": true,
       "launch": true,
-      "note": "Found 2026-12-28 by the iPad app's new corner test (native/HifthUITests/GestureTests.swift) on its first run. Upright, one page shows with no edge grab strips, so the bookmark corner's hand-over of an across drag (EDGE_TAKE, bookmark-hand.ts) reaches no one: a corner carried across turns nothing and drops nothing, while a swipe from the middle of the page turns it. Seen in the iPad simulator and with make drive DEVICE=ipad (no edge-grab strips at 1024x1366). Fix: when no strip takes the hand-over, start the page's own swipe from it (PageStage's drag). The iPad test testCarryingTheCornerAcrossUprightTurnsThePage is wrapped in XCTExpectFailure naming this row; take the wrapper off with the fix. Cause of the swipe not starting: not checked beyond the strips being absent.",
+      "note": "Fixed 2026-12-29: with no edge to take it, a corner carried across turns the page by the swipe rule (browser test at large-iPad size watched failing first; GestureTests upright carry passes with its expected failure removed). Found 2026-12-28 by the iPad app's new corner test (native/HifthUITests/GestureTests.swift) on its first run. Upright, one page shows with no edge grab strips, so the bookmark corner's hand-over of an across drag (EDGE_TAKE, bookmark-hand.ts) reaches no one: a corner carried across turns nothing and drops nothing, while a swipe from the middle of the page turns it. Seen in the iPad simulator and with make drive DEVICE=ipad (no edge-grab strips at 1024x1366). Fix: when no strip takes the hand-over, start the page's own swipe from it (PageStage's drag). The iPad test testCarryingTheCornerAcrossUprightTurnsThePage is wrapped in XCTExpectFailure naming this row; take the wrapper off with the fix. Cause of the swipe not starting: not checked beyond the strips being absent.",
       "useCase": "mark-a-page-to-come-back-to",
       "feature": "bookmarks"
     },

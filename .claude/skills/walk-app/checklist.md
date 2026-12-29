@@ -69,10 +69,13 @@ one of them. *Pitch* means the private build (`make pitch`); everything else is 
   comment): the corner took a turn as a pull. · test: edge-peel spec, "a corner carried across
   from the bookmark corner"
 - [ ] On an iPad held upright (one page showing), lift the top outer corner with a finger and carry
-  it across: the page should turn. Today it turns nothing (backlog row
-  `corner-carried-across-upright-turns-nothing`); a swipe from the middle turns it. · iPad
-  upright · Found 2026-12-28 by the iPad app's corner test · test: GestureTests,
-  testCarryingTheCornerAcrossUprightTurnsThePage (marked as an expected failure until fixed)
+  it across: the page turns, and no bookmark drops (backlog row
+  `corner-carried-across-upright-turns-nothing`, fixed 2026-12-29). · iPad upright · Found
+  2026-12-28 by the iPad app's corner test · test: GestureTests,
+  testCarryingTheCornerAcrossUprightTurnsThePage, and the iPad spec's upright carry
+- [ ] On an iPad or a phone, press a button and the bookmark corner: no grey (or, on Android, blue)
+  box flashes over it; only the button's own pressed look shows. · iPad app, iphone, android ·
+  Found 2026-12-29 in the iPad app test's screen recording · test: tap-square spec
 - [ ] Lift a page by its outer edge and stop half way, from both edges: the page uncovered beneath
   shows its own sura name, juz and page number as it comes into view (from pages 19 and 20, "Juz 2"
   beneath). Under the Real page style, the leaf's back also shows the page you are turning to, its
