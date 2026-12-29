@@ -41,6 +41,9 @@ export interface PeelPages {
   backHead?: { surah: string; juz: string; page: string } | undefined;
   /** The same words for the page uncovered beneath the leaf, in every style. */
   underHead?: { surah: string; juz: string; page: string } | undefined;
+  /** Whether each of the two pages holds a bookmark, so its corner is drawn folded down. */
+  underFolded?: boolean;
+  backFolded?: boolean;
 }
 
 /** A band of words above or below a page, as measured on the live leaf. */
@@ -118,7 +121,7 @@ interface Held {
   /** Each side's heading and page-number bands, where a page's words sit outside its drawing. */
   bands: Partial<Record<PeelSide, { head: Band; folio: Band }>>;
   /** Each side's bookmark corner, copied as it stands (see `cornerCopy`). */
-  corners: Partial<Record<PeelSide, HTMLElement>>;
+  corners: Partial<Record<PeelSide, Corner>>;
   /**
    * The pages this leaf shows, fixed as the grab begins. Read live, they would
    * change to the next opening's the moment the turn lands, and the laid-down
@@ -179,7 +182,7 @@ function measurePaper(book: HTMLElement): {
   drawings: Record<PeelSide, Box>;
   look: Partial<Record<PeelSide, PaperLook>>;
   bands: Partial<Record<PeelSide, { head: Band; folio: Band }>>;
-  corners: Partial<Record<PeelSide, HTMLElement>>;
+  corners: Partial<Record<PeelSide, Corner>>;
 } {
   const b = book.getBoundingClientRect();
   const half = b.width / 2;
@@ -240,7 +243,7 @@ function measurePaper(book: HTMLElement): {
     const els = bandEls[side];
     if (els) bands[side] = { head: bandOf(els.head), folio: bandOf(els.folio) };
   }
-  const corners: Partial<Record<PeelSide, HTMLElement>> = {};
+  const corners: Partial<Record<PeelSide, Corner>> = {};
   for (const fold of book.querySelectorAll("[data-bookmark-fold]")) {
     const r = fold.getBoundingClientRect();
     if (r.width === 0) continue;
@@ -249,39 +252,41 @@ function measurePaper(book: HTMLElement): {
   return { top, h, drawings, look, bands, corners };
 }
 
-/**
- * A still copy of a page's bookmark corner, for the pictures a turn lays over
- * the book. Drawn without it, both top corners went missing for the length of
- * every turn and came back after it (owner, 2026-12-29: "both sides blink").
- * The corner looks the same on every page (a bookmark shows as a ribbon, not on
- * the corner), so the live one, copied with every style it has as computed,
- * stands for the page beneath and the page on the leaf's back alike. It keeps
- * none of its classes, labels or buttons: it is paper, not a control.
- */
-function cornerCopy(fold: Element, x: number, y: number): HTMLElement {
-  const copy = fold.cloneNode(true) as HTMLElement;
-  const freeze = (from: Element, to: Element): void => {
-    const cs = getComputedStyle(from);
-    const style = (to as HTMLElement).style;
-    for (let i = 0; i < cs.length; i += 1) style.setProperty(cs[i]!, cs.getPropertyValue(cs[i]!));
-    style.transition = style.animation = "none";
-    for (const name of to.getAttributeNames()) if (name !== "style") to.removeAttribute(name);
-    [...from.children].forEach((child, i) => freeze(child, to.children[i]!));
-  };
-  freeze(fold, copy);
-  copy.inert = true;
-  Object.assign(copy.style, { inset: "auto", left: `${x}px`, top: `${y}px`, margin: "0", pointerEvents: "none" });
-  return copy;
+/** A page's bookmark corner, copied for the turn's pictures (see `cornerCopy`). */
+interface Corner {
+  node: HTMLElement;
+  /** The leaf's free top corner, which the corner's styles read from its page. */
+  freeSide: string;
 }
 
-/** A corner copy laid on one of the turn's pictures; a new node each time it is placed. */
-function CornerCopy({ node, testId }: { node: HTMLElement | undefined; testId: string }): JSX.Element | null {
+/**
+ * A copy of a page's bookmark corner, for the pictures a turn lays over the
+ * book. Drawn without it, both top corners went missing for the length of
+ * every turn and came back after it (owner, 2026-12-29: "both sides blink").
+ * It keeps the corner's own classes and sizes, standing where the live one
+ * stands; how far it is folded is set when it is laid on a page, from whether
+ * that page holds a bookmark. It keeps no label or button: it is paper.
+ */
+function cornerCopy(fold: Element, x: number, y: number): Corner {
+  const node = fold.cloneNode(true) as HTMLElement;
+  for (const name of node.getAttributeNames()) if (name !== "class" && name !== "data-clear") node.removeAttribute(name);
+  node.querySelector("[data-bookmark-pull]")?.remove();
+  node.inert = true;
+  Object.assign(node.style, { inset: "auto", left: `${x}px`, top: `${y}px`, pointerEvents: "none" });
+  node.style.setProperty("--leaf-z", getComputedStyle(fold).getPropertyValue("--leaf-z") || "1");
+  return { node, freeSide: fold.closest<HTMLElement>("[data-free-side]")?.dataset.freeSide ?? "left" };
+}
+
+/** A corner copy laid on one of the turn's pictures, folded as its page is. */
+function CornerCopy({ corner, folded, testId }: { corner: Corner | undefined; folded: boolean; testId: string }): JSX.Element | null {
   const host = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    if (!node || !host.current) return;
-    host.current.replaceChildren(node.cloneNode(true));
-  }, [node]);
-  return node ? <div ref={host} className={styles.corner} data-testid={testId} aria-hidden="true" /> : null;
+    if (!corner || !host.current) return;
+    const node = corner.node.cloneNode(true) as HTMLElement;
+    node.toggleAttribute("data-folded", folded);
+    host.current.replaceChildren(node);
+  }, [corner, folded]);
+  return corner ? <div ref={host} className={styles.corner} data-testid={testId} data-free-side={corner.freeSide} aria-hidden="true" /> : null;
 }
 
 /** Every leaf of the book has its page drawn: a picture over it can go. */
@@ -959,7 +964,7 @@ function PeelOverlay({
             <PeelBand band={bands[side]!.folio} testId="edge-peel-under-folio" words={[["page", pages.underHead.page]]} />
           </>
         )}
-        <CornerCopy node={corners[side]} testId="edge-peel-under-corner" />
+        <CornerCopy corner={corners[side]} folded={!!pages.underFolded} testId="edge-peel-under-corner" />
         {!landed && (
           <div
             className={styles.cast}
@@ -1012,7 +1017,7 @@ function PeelOverlay({
                 <PeelBand band={bands[landsSide]!.folio} testId="edge-peel-flap-folio" words={[["page", pages.backHead.page]]} />
               </>
             )}
-            <CornerCopy node={corners[landsSide]} testId="edge-peel-flap-corner" />
+            <CornerCopy corner={corners[landsSide]} folded={!!pages.backFolded} testId="edge-peel-flap-corner" />
             <div
               className={styles.sheen}
               style={{ background: gradient(shape.shade, "var(--peel-fold)", 120) }}
@@ -1030,7 +1035,7 @@ function PeelOverlay({
         draggable={false}
         style={{ ...drawingOf(landsSide), visibility: landed ? "visible" : "hidden" }}
       />
-      {landed && <CornerCopy node={corners[landsSide]} testId="edge-peel-back-corner" />}
+      {landed && <CornerCopy corner={corners[landsSide]} folded={!!pages.backFolded} testId="edge-peel-back-corner" />}
     </div>
   );
 }

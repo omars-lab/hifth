@@ -48,6 +48,41 @@
   pointer-events: auto;
 }
 
+/* How far the corner is folded, in paper units, so it scales with the page
+   like the ink does. Set on the corner itself, not the stage, so the copy a
+   turning page carries is folded as its own page is (2026-12-29). The clearer
+   corner (bookmark-hand.ts): a page with no bookmark rests a little further
+   folded, so the corner reads as something to take hold of (the owner,
+   2026-11-07: "how do I pull it down?"). A page that holds a bookmark keeps its
+   corner folded well down, deep enough to tell from the small curl every page
+   has, at a glance. Under a mouse or the keyboard the corner moves toward what
+   a press would do: a flat corner starts to fold, a folded one starts to open.
+   Only where there is a real pointer: a phone keeps "hover" after a tap, which
+   would leave the corner stuck half-way. */
+.fold {
+  --dog-ear: 16px;
+}
+.fold[data-clear] {
+  --dog-ear: 24px;
+}
+.fold[data-folded] {
+  --dog-ear: 44px;
+}
+@media (hover: hover) {
+  .fold:hover {
+    --dog-ear: 26px;
+  }
+  .fold[data-folded]:hover {
+    --dog-ear: 32px;
+  }
+}
+.fold:focus-visible {
+  --dog-ear: 26px;
+}
+.fold[data-folded]:focus-visible {
+  --dog-ear: 32px;
+}
+
 :global([data-free-side="right"]) .fold {
   left: calc(var(--leaf-x, 0px) + var(--leaf-w, 100%) - var(--touch-min) - var(--fold-inset));
 }
@@ -163,8 +198,9 @@
 }
 
 /* While the corner is pulled down, it folds further, and a new ribbon comes
-   out of it as far as the hand has come (--pull, set by the component). */
-.fold[data-pulling] {
+   out of it as far as the hand has come (--pull, set by the component).
+   Doubled, to stand above the folded, hovered and focused depths. */
+.fold.fold[data-pulling] {
   --dog-ear: 36px;
   cursor: grabbing;
 }

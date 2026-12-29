@@ -1796,13 +1796,17 @@ export const PageStage = forwardRef<PageStageHandle, PageStageProps>(function Pa
       // laid out yet, so it cannot say where its paper's top is; its corner
       // stood at the top of the box, ten points high, for the frames until it
       // was (owner, 2026-12-29: a corner that blinked as the turn ended). At
-      // rest both pages of the open book stand at the same height and size, so
-      // it borrows the facing page's until its own is known.
+      // rest both pages of the open book stand at the same height, size and
+      // zoom, so it borrows the facing page's until its own is known. Not its
+      // place across: zoomed in, the two pages stand apart, and the page's own
+      // is already known (a borrowed one stood 95 points off, 2026-12-29).
       const facing = [...(stageRef.current?.closest("[data-book]")?.querySelectorAll<HTMLElement>("[data-free-side]") ?? [])].find(
         (f) => f !== frame && f.style.getPropertyValue("--leaf-y"),
       );
-      for (const name of ["--leaf-x", "--leaf-y", "--leaf-z"]) {
-        const value = facing?.style.getPropertyValue(name);
+      if (!facing) return;
+      frame.style.setProperty("--leaf-x", `${layer.offsetLeft + view.current.x}px`);
+      for (const name of ["--leaf-y", "--leaf-z", "--leaf-w", "--leaf-h"]) {
+        const value = facing.style.getPropertyValue(name);
         if (value) frame.style.setProperty(name, value);
       }
       return;

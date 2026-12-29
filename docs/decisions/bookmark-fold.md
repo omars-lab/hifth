@@ -481,9 +481,21 @@ and none of them had the corner. That hid both corners for about 0.4 seconds. Th
 turn landed, the page that had just arrived drew its corner before it was laid out, so the corner
 stood ten points too high for about three frames.
 
-*Fixed (2026-12-29):* a corner looks the same on every page (a bookmark shows as a ribbon, not on the
-corner), so the turn copies the live corner as it stands onto each picture. Until a newly arrived page
-is laid out, its corner takes its height from the facing page, which at rest stands at the same height.
-A browser test in Chrome and Firefox follows every frame of a turn: the page beneath and the leaf carry
-the corner, and neither live corner moves. Before the fix it failed for each reason. The bookmark
-ribbons of the pages coming into view are still left off the pictures (not looked at).
+*Fixed (2026-12-29):* the turn copies the corner onto each picture, where the live one stands, folded
+as that picture's own page is: deep on a page that holds a bookmark, shallow on one that does not.
+How deep a corner is folded is now set on the corner itself, not on the page around it, so the copy
+carries it. Until a newly arrived page is laid out, its corner takes its height, size and zoom from
+the facing page, which at rest match; its place across is its own, since zoomed in the two pages
+stand apart. Browser tests in Chrome and Firefox follow every frame: a turn by the edge, the arrow
+keys forward and back, and the same zoomed in; a bookmarked page coming in shows its deep corner
+beneath the leaf. Before the fix they failed for each reason. The bookmark ribbons of the pages coming
+into view are still left off the pictures (not looked at).
+
+### ⑨ Zoomed in, why does the page that comes in stand off its place for a moment? · **open**
+
+*Found 2026-12-29 by the test for ⑧:* zoomed in, after an arrow turn, the page that comes in stands
+about 80 points off its place across for some 40 milliseconds (three frames), then moves to it; its
+corner moves with it. It is older than the fix for ⑧ (the app on main does the same).
+
+**What it changes for a hafiz:** a reader who reads zoomed in sees the new page jump sideways a
+little as each turn ends. Backlog row zoomed-arrow-turn-page-stands-off.

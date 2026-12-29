@@ -69,9 +69,12 @@ one of them. *Pitch* means the private build (`make pitch`); everything else is 
   comment): the corner took a turn as a pull. · test: edge-peel spec, "a corner carried across
   from the bookmark corner"
 - [ ] Turn a page by each edge, and with the arrow keys, watching both top outer corners of the
-  book: each folded corner stays put through the whole turn and on the frame it lands, never gone
-  for a moment. · desktop · Found 2026-12-29 (owner: "both sides blink"). · test: edge-peel spec, "both bookmark
-  corners stay through a turn"
+  book, once zoomed in too, and once onto a page that holds a bookmark: each folded corner stays put
+  through the whole turn and on the frame it lands, never gone for a moment, and a bookmarked page's
+  corner is folded deep as it comes in. Zoomed, also watch the incoming page's place across (open:
+  zoomed-arrow-turn-page-stands-off). · desktop · Found 2026-12-29 (owner: "both sides blink"). ·
+  test: edge-peel spec, "both bookmark corners stay through a turn", "a bookmarked page coming in",
+  "turned by the arrow keys, forward and back"
 - [ ] On an iPad held upright (one page showing), lift the top outer corner with a finger and carry
   it across: the page turns, and no bookmark drops (backlog row
   `corner-carried-across-upright-turns-nothing`, fixed 2026-12-29). · iPad upright · Found

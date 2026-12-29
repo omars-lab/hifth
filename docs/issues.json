@@ -852,7 +852,7 @@
       "closedBy": "scripts/gate-budget.mjs",
       "feature": "performance",
       "next": "Before the next feature that adds code: take the next trim on the speed guide's list, or run the start-up timing again and raise the limit only if it shows room.",
-      "note": "Fixed 2026-12-29 by measuring: start-up timing gave 2106/2256/2407 ms at +0/+25/+50 KB (as on 2026-11-20 to within 1 ms), so the whole-app limit went 225 to 230 KB; a run alone in small steps found the first download's 150 ms step between 163.4 KB (all fast) and 164.5 (mixed; 166.7 slow), so its limit went 161 to 162 KB. Room after the corner and tap-square fixes: 2.0 KB first download, 8.1 KB whole app. Build settings not tried this time. No trim taken: the two parts that could still load later are under 1 KB together. 2026-12-28: Real page, the page-count setting and the uncovered heading added 2.1 KB (budget-update on turning-page-picture): first download 159.8/161 KB (1.2 KB room), total 221.7/225 (3.3 KB); the trim or a new start-up timing is owed before the next feature that adds code. Measured 2026-12-22, after the kept-juz fix took another 0.5 KB: the first download is 159.0 KB against its 161 KB limit (2.0 KB of room, the tighter of the two), and the whole app is 220.1 KB against 225 (4.9 KB of room). Nothing fails today. The last 1.1 KB went on several small fixes, and the size check stopped a push only when they added up; the new size was accepted in the baseline file that day. Names no goal: no feature on any of the three goals is waiting on it today, so it waits until one is."
+      "note": "Fixed 2026-12-29 by measuring: start-up timing gave 2106/2256/2407 ms at +0/+25/+50 KB (as on 2026-11-20 to within 1 ms), so the whole-app limit went 225 to 230 KB; a run alone in small steps found the first download's 150 ms step between 163.4 KB (all fast) and 164.5 (mixed; 166.7 slow), so its limit went 161 to 162 KB. Room after the corner and tap-square fixes: 2.0 KB first download, 8.1 KB whole app. Later that day the look-alike signs (+0.4 KB) and the corner copies on a turning page (+0.1) left 0.7 KB first download (161.3/162) and 5.0 KB whole app (225.0/230); the next feature that adds start-up code needs a trim first. Build settings not tried this time. No trim taken: the two parts that could still load later are under 1 KB together. 2026-12-28: Real page, the page-count setting and the uncovered heading added 2.1 KB (budget-update on turning-page-picture): first download 159.8/161 KB (1.2 KB room), total 221.7/225 (3.3 KB); the trim or a new start-up timing is owed before the next feature that adds code. Measured 2026-12-22, after the kept-juz fix took another 0.5 KB: the first download is 159.0 KB against its 161 KB limit (2.0 KB of room, the tighter of the two), and the whole app is 220.1 KB against 225 (4.9 KB of room). Nothing fails today. The last 1.1 KB went on several small fixes, and the size check stopped a push only when they added up; the new size was accepted in the baseline file that day. Names no goal: no feature on any of the three goals is waiting on it today, so it waits until one is."
     },
     {
       "id": "both-locales-at-first-paint",
@@ -6505,6 +6505,21 @@
       "useCase": "mark-a-page-to-come-back-to",
       "feature": "bookmarks",
       "note": "Seen by the owner on 2026-12-29: both corners blinked on every page turn. The turn's pictures (the page beneath, the leaf's back, the page laid flat) were drawn without the bookmark corner, so both top corners went missing for about 0.4 s; then the newly arrived page drew its corner ten points high for about three frames, before it was laid out. Fixed the same day: the turn copies the live corner onto each picture, and a page not yet laid out borrows the facing page's height. The browser test follows every frame of a turn in Chrome and Firefox and failed for each reason before the fix. Not done: the ribbons of the pages coming into view are still left off the pictures."
+    },
+    {
+      "id": "zoomed-arrow-turn-page-stands-off",
+      "source": {
+        "file": "docs/decisions/bookmark-fold.md",
+        "item": "⑨"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "pitch": true,
+      "launch": true,
+      "useCase": "turn-the-page",
+      "note": "Found 2026-12-29 while testing the corner blink fix: on a computer, zoomed in to 125%, after an arrow-key turn back, the page that comes in on the left is drawn about 80 points off its place across for some 40 ms (three frames), then moves to it. Its bookmark corner rides with it. The app on main does the same, so it is older than the blink fix. Measured in the edge-peel spec's arrow-key test, zoomed: page 9 at 343 where the left page rests at 261.",
+      "next": "Find which write sets the incoming page's place across late (the carried zoom's pan, or the turn's own landing), test first: the zoomed arrow-key test in the edge-peel spec, made to hold the place across too, must fail before the fix."
     },
     {
       "id": "corner-carried-across-upright-turns-nothing",

@@ -327,6 +327,119 @@ test.describe("Hifth · lifting a page by its corner", () => {
     expect(after).toEqual([leftCorner, rightCorner]);
   });
 
+  // A page that holds a bookmark keeps its corner folded well down, so the copy
+  // on the turn's picture is folded as its own page is, or a bookmarked page
+  // would blink from a shallow corner to a deep one as the turn lands.
+  test("a bookmarked page coming in brings its corner folded down, and a plain page does not", async ({ page }) => {
+    await openAt8(page);
+    // A made-up bookmark on page 10, put in the app's own store, then the page read again.
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve, reject) => {
+          const open = indexedDB.open("hifth.bookmarks.v1", 1); // the app's own version: see bookmark-store.ts
+          open.onupgradeneeded = () => open.result.createObjectStore("sets", { keyPath: "id" });
+          open.onerror = () => reject(open.error);
+          open.onsuccess = () => {
+            const tx = open.result.transaction("sets", "readwrite");
+            const mark = { id: "b10", key: "quran/hafs-kfqc/2:70", page: 10, name: "made-up", timeline: [{ at: 1, what: "dropped", page: 10 }] };
+            tx.objectStore("sets").put({ id: "mine", bookmarks: [mark] });
+            tx.oncomplete = () => {
+              open.result.close();
+              resolve();
+            };
+            tx.onerror = () => reject(tx.error);
+          };
+        }),
+    );
+    await page.reload();
+    await expect(pageSvg(page, 7)).toBeVisible();
+    const box = async (loc: Locator) => {
+      const b = (await loc.boundingBox())!;
+      return [b.width, b.height].map(Math.round);
+    };
+    const live = page.locator("[data-bookmark-fold]:visible");
+    await expect(live).toHaveCount(2);
+    const plain = await box(live.first().locator("> span").first());
+
+    const rail = await railBox(page, "left");
+    const y = rail.y + rail.height * 0.5;
+    await page.mouse.move(rail.x + 6, y);
+    await page.mouse.down();
+    for (let i = 1; i <= 5; i += 1) await page.mouse.move(rail.x + 6 + i * 60, y);
+    // Beneath the leaf: page 10, which holds the bookmark, folded down.
+    const under = peel(page).locator('[data-testid="edge-peel-under-corner"] > *');
+    await expect(under).toHaveAttribute("data-folded", "");
+    const underSize = await box(under.locator("> span").first());
+    // On the leaf's back: page 9, with none, folded as plain pages are.
+    const back = peel(page).locator('[data-testid="edge-peel-flap-corner"] > *');
+    await expect(back).not.toHaveAttribute("data-folded", "");
+    expect(await box(back.locator("> span").first()), "page 9's corner is not the plain depth").toEqual(plain);
+    await page.mouse.up();
+    await expect(page.locator(NUM)).toHaveText(pageNumber(9));
+    await expect(peel(page)).toHaveCount(0);
+    // Page 10's own corner, once it is the live page, is the one its copy showed.
+    const folded = page.locator("[data-bookmark-fold][data-folded]:visible");
+    await expect(folded).toHaveCount(1);
+    await page.mouse.move(5, 5);
+    expect(underSize, "page 10's corner on the turn was not folded as deep as its own").toEqual(await box(folded.locator("> span").first()));
+    expect(underSize[0]!).toBeGreaterThan(plain[0]!);
+  });
+
+  for (const zoomed of [false, true]) {
+  test(`turned by the arrow keys, forward and back${zoomed ? ", zoomed in" : ""}, neither live corner moves for a frame`, async ({ page }) => {
+    await openAt8(page);
+    await expect(pageSvg(page, 7)).toBeVisible();
+    if (zoomed) {
+      // Zoomed, the two pages of the opening stand at different places, so a page
+      // that borrows its corner's place from the facing page must still land true.
+      const zoom = page.getByRole("group", { name: /^(التكبير|Zoom)$/ });
+      await zoom.getByRole("button", { name: /^(تكبير|Zoom in)$/ }).click();
+      await expect(zoom).toContainText(/125|١٢٥/);
+      await page.waitForTimeout(400);
+    }
+    const corners = page.locator("[data-bookmark-fold]:visible");
+    await expect(corners).toHaveCount(2);
+    const rest = new Set(
+      await Promise.all(
+        [0, 1].map(async (i) => {
+          const b = (await corners.nth(i).boundingBox())!;
+          return [b.x, b.y, b.width, b.height].map(Math.round).join(",");
+        }),
+      ),
+    );
+    await page.evaluate(() => {
+      const w = window as unknown as { __live: string[]; __stop?: boolean };
+      w.__live = [];
+      const tick = () => {
+        for (const f of document.querySelectorAll("[data-bookmark-fold]")) {
+          const b = f.getBoundingClientRect();
+          if (b.width > 0) w.__live.push([b.x, b.y, b.width, b.height].map(Math.round).join(","));
+        }
+        if (!w.__stop) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    await page.keyboard.press("ArrowLeft");
+    await expect(page.locator(NUM)).toHaveText(pageNumber(9));
+    await expect(peel(page)).toHaveCount(0);
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator(NUM)).toHaveText(pageNumber(7));
+    await expect(peel(page)).toHaveCount(0);
+    await page.waitForTimeout(300);
+    const live = await page.evaluate(() => {
+      const w = window as unknown as { __live: string[]; __stop?: boolean };
+      w.__stop = true;
+      return w.__live;
+    });
+    // Zoomed, the page itself still stands off its place across for a few frames
+    // after the turn, and its corner rides with it (backlog row
+    // zoomed-arrow-turn-page-stands-off); so there only the height and size are held.
+    const held = (b: string) => (zoomed ? b.split(",").slice(1).join(",") : b);
+    const restHeld = new Set([...rest].map(held));
+    expect([...new Set(live.map(held))].filter((b) => !restHeld.has(b)), `a live corner stood somewhere else for a frame; at rest: ${[...rest].join(" ")}`).toEqual([]);
+  });
+  }
+
   test.describe("when the new page is slow to draw", () => {
     // A held-back download is only seen with the app's offline helper out of the way.
     test.use({ serviceWorkers: "block" });

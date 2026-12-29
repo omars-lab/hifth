@@ -268,6 +268,7 @@ export function BookmarkRibbons({
         title={folded ? t.bmUnfold(bookmarks.length) : t.bmDrop}
         data-bookmark-fold=""
         data-folded={folded ? "" : undefined}
+        data-clear={clearCorner(hand) ? "" : undefined}
       >
         <span className={styles.foldUnder} aria-hidden="true" />
         <span className={styles.foldShadow} aria-hidden="true">
