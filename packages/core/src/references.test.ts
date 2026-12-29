@@ -88,11 +88,13 @@ describe("a set of references", () => {
     [34, "opening something that is not in the record", (s) => (s.references[0].added.chain[0].via = "example-lamp.ninth")],
     [35, "checking your own", (s) => (s.references[0].checks[0].by = "c-4n8t2w6b")],
     [36, "a check older than the reference", (s) => (s.references[0].checks[0].on = "2027-01-09")],
-    [37, "a check against a printing with no pages given", (s) => (s.references[0].checks[0].saw = "example-lamp.second")],
     [38, "a dispute with no reason", (s) => (s.references[0].checks[0].verdict = "disputed")],
     [40, "a double that names nothing", (s) => (s.references[1].withdrawn = { on: "2027-01-20", by: "c-9h3v7d5k", why: "double" })],
     [41, "someone who left, with no date", (s) => (s.contributors[0].status = "left")],
     [42, "an email in a public record", (s) => (s.contributors[0].name = "reader@example.org")],
+    [42, "a phone number in a public record", (s) => (s.contributors[0].name = "Reader +1 555 010 0199")],
+    [42, "an address that rings a phone", (s) => (s.contributors[0].link = "https://wa.me/15550100199")],
+    [31, "a run in the mus'haf's own spelling", (s) => (s.references[2].noteAr = Array(3).fill("بۡبَبۡ").join(" "))],
     [43, "a count with no checked table", (s) => (s.imports[0].numbering = "warsh")],
     [44, "a row past the end of the list", (s) => (s.references[1].added.import.row = 10)],
     [47, "the same reference given twice", (s) => s.references.push({ ...s.references[1], id: "r-againaaa" })],
@@ -101,6 +103,26 @@ describe("a set of references", () => {
     const set = good();
     change(set);
     expect(await rulesOf(set)).toContain(rule);
+  });
+
+  it("a profile address with a long number in it is not a phone number", async () => {
+    const set = good();
+    set.contributors[0].link = "https://orcid.org/0000-0000-0000-0000";
+    expect(await run(set)).toEqual([]);
+  });
+
+  it("rule 37 stops a new check with no pages given, and lets an old one stand when the pages move", async () => {
+    const before = good();
+    const set = good();
+    set.references[0].checks.push({ ...set.references[0].checks[0], saw: "example-lamp.second", seen: await fingerprint(set.references[0] as never, "example-lamp.second") });
+    expect(await rulesOf(set, { before: before as unknown as ReferenceSet })).toContain(37);
+    // The build has no earlier set to compare with, and readers would see "Pages checked by" from it.
+    expect(await rulesOf(set)).toContain(37);
+    // The pages are corrected to another printing: the check is kept, and just stops counting.
+    const moved = good();
+    moved.references[0].at.spots[0].printing = "example-lamp.second";
+    expect(await rulesOf(moved)).not.toContain(37);
+    expect(await rulesOf(moved, { before: before as unknown as ReferenceSet })).not.toContain(37);
   });
 
   it("rule 39 asks for the three questions before a loose reference is confirmed", async () => {

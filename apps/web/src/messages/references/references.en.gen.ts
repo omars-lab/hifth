@@ -45,6 +45,7 @@ const messages: Catalog = {
   refUnder: (d) => "Under " + d.verse,
   refVolume: (d) => "Volume " + d.volume,
   refWholeWork: "The whole work",
+  refYearAh: (d) => d.year + " AH",
 };
 
 export default messages;

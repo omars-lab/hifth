@@ -538,10 +538,10 @@ export function App(): JSX.Element {
     new Map(),
   );
   const [rootsOpen, setRootsOpen] = useState(false);
-  // The verse whose "Discussed in" list is open. Kept as a verse, not a yes or
-  // no, so moving to another verse closes it with nothing else to remember.
+  // The verse whose "Discussed in" list is open: one card for a verse at a
+  // time, so the roots and a look-alikes list take its place (closed below).
   const [discussedFor, setDiscussedFor] = useState<string | null>(null);
-  const discussedOpen = REFERENCES && discussedFor !== null && discussedFor === selectedKey;
+  const discussedOpen = REFERENCES && discussedFor !== null && discussedFor === selectedKey && !rootsOpen && openDirection === null;
   const discussedCount = useReferenceCount(selectedKey);
   // Which root files the lens reads (root-source.ts): today's, or our own
   // table's draft for a scholar's look. The draft is only looked for on the
@@ -1340,11 +1340,16 @@ export function App(): JSX.Element {
   // having to remember).
   useEffect(() => {
     setRootsOpen(false);
+    setDiscussedFor(null);
     setShareInDrawer(false);
     setListenInDrawer(false);
     setLooksFolded(false);
     setPickedTab(null);
   }, [selectedKey]);
+  // Forgotten, not only hidden, or it would come back unasked as the other closes.
+  useEffect(() => {
+    if (rootsOpen || openDirection !== null) setDiscussedFor(null);
+  }, [rootsOpen, openDirection]);
   // Moving the selection also stops any recitation: the ▶ belongs to the verse
   // you are on, so a hop or a fresh tap should not leave the last one sounding.
   // `stopAudio` is stable, so this fires only when the selection actually moves.
@@ -1488,6 +1493,7 @@ export function App(): JSX.Element {
   // As tabs, they stay open beside the others.
   const looksInDrawer =
     toolsInDrawer &&
+    !discussedOpen &&
     !looksFolded &&
     (tabsInDrawer || (!listenInDrawer && !shareInDrawer && rootFamilies === null)) &&
     selectedKey !== null &&
@@ -3485,7 +3491,10 @@ export function App(): JSX.Element {
         id: "note",
         caption: commentarySource ? `${t.vdCommentary}${t.sep}${commentarySource.source.label}` : t.vdCommentary,
         glyph: "✎",
-        onPick: () => setCommentaryOpen(true),
+        onPick: () => {
+          setDiscussedFor(null);
+          setCommentaryOpen(true);
+        },
       });
     for (const chip of railChips)
       items.push({
@@ -4986,6 +4995,7 @@ export function App(): JSX.Element {
                       setOpenDirection(null);
                       setSelectedRange(null);
                       setRootsOpen(false);
+                      setDiscussedFor(null);
                       if (introSheet) setIntroSurah(null);
                       else setCommentaryOpen(false);
                     }}
@@ -5703,14 +5713,22 @@ export function App(): JSX.Element {
           <CommentaryTrigger
             source={commentarySource?.source.label ?? ""}
             has={hasCommentary}
-            open={commentaryOpen}
-            onToggle={() => setCommentaryOpen((o) => !o)}
+            open={commentaryOpen && !discussedOpen}
+            onToggle={() => {
+              // The list stands in the note's place, so a press brings the note, never shuts it unseen.
+              setDiscussedFor(null);
+              setCommentaryOpen((o) => discussedOpen || !o);
+            }}
             caption={t.vdCommentary}
           />
         )}
         {REFERENCES && discussedCount > 0 && selectedKey && (
           <Later>
-            <DiscussedInTrigger verseKey={selectedKey} count={discussedCount} onOpen={() => setDiscussedFor(selectedKey)} />
+            <DiscussedInTrigger verseKey={selectedKey} count={discussedCount} onOpen={() => {
+              setOpenDirection(null);
+              setRootsOpen(false);
+              setDiscussedFor(selectedKey);
+            }} />
           </Later>
         )}
         {ROOTS && (
