@@ -525,6 +525,20 @@ test.describe("Hifth · lifting a page by its corner", () => {
   // turning leaf carries the picture of the page on its back, the same picture
   // that shows once the leaf lands, so the page you turn to is there mid-turn:
   // the next page from the left edge, the earlier one from the right.
+  test("with no turn style chosen, the leaf lifted by its edge carries the page it turns to", async ({ page }) => {
+    // The owner chose the real page as the default, 2026-12-28.
+    await openAt8(page);
+    const rail = await railBox(page, "left");
+    const x = rail.x + 6;
+    const y = rail.y + rail.height * 0.15;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    for (let i = 1; i <= 5; i += 1) await page.mouse.move(x + i * 40, y + i * 4);
+    await expect(peel(page)).toHaveAttribute("data-style", "page");
+    await expect(peel(page).getByTestId("edge-peel-flap-page")).toHaveAttribute("src", /\/9\.svg$/);
+    await page.mouse.up();
+  });
+
   for (const [side, carries, lands] of [
     ["left", 9, 9],
     // Back from (7, 8) lands on (5, 6); the header names the opening's first page.

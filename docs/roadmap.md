@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-28. Running the command again writes over it.*
 
-269 open tasks: 27 now, 156 next, 86 later. 112 name a use case, 13 name only a part of the product, 144 are tied to nothing yet.
+270 open tasks: 27 now, 157 next, 86 later. 113 name a use case, 13 name only a part of the product, 144 are tied to nothing yet.
 
-157 of 269 open tasks name nobody they are for.
+157 of 270 open tasks name nobody they are for.
 
 ## Now
 
@@ -12,7 +12,7 @@
 
 Fail a commit that pushes the JS past what a mid-tier phone on a slow connection can afford.
 
-- **size-limit-5-kb-of-room**: Measured 2026-12-22, after the kept-juz fix took another 0.5 KB: the first download is 159.0 KB against its 161 KB limit (2.0 KB of room, the tighter of the…
+- **size-limit-5-kb-of-room**: 2026-12-28: Real page, the page-count setting and the uncovered heading added 2.1 KB (budget-update on turning-page-picture): first download 159.8/161 KB (1.2…
 
 ### revise-with-no-network
 
@@ -27,7 +27,7 @@ Open it in a masjid basement, on a plane, a week after I last used it, and have 
 When a verse puzzles me, show me what a commentary I trust says about it, right beside the verse, and tell me whose words they are.
 
 - **pitch-first-passage-ready**: The next most important thing for the pitch (2026-11-09): none of the six chosen passages is demo-ready yet.
-- **pitch-tests-second-try-when-busy**: Four pitch browser tests each failed their first try once on 2026-12-23 and passed on the second (the pitch test file's tests of: the first screen's hint and…
+- **pitch-tests-second-try-when-busy**: 2026-12-28, push of turning-page-picture with the 15-minute load average near 105 (other programs, a backup among them): in pitch-firefox, a page.reload in the…
 - **iphone-walk-pitch**: Walk the pitch build in the iPhone simulator app, upright and on its side, as a reader would; every fault found gets a test and a walk-checklist line.
 
 ### sign-in-so-my-marks-follow-me
@@ -153,6 +153,7 @@ After three hops, take me back — I came here from somewhere and I want to fini
 
 Let me mark this page the way I would mark a mus'haf, with a ribbon I can pull out and push back, and find it there tomorrow.
 
+- **push-restarts-a-stuck-simulator**: 2026-12-28, three times: GestureTests' sideways tests failed on launch()'s guard (asked for sideways, the web view stayed upright) and one refused the push of…
 - **ipad-upright-pull-test-fails-one-run-in-four**: GestureTests testPullingTheCornerDownUprightDropsABookmark failed once (corner stayed unfolded) in four full runs of GestureTests on 2026-12-28, passed alone…
 - **bookmark-pull-by-hand**: Owner's page comment of 2026-11-07: asked how to pull a bookmark down or push it up, in full screen or not.
 - **design-page-marks**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
