@@ -646,6 +646,17 @@
   font-size: var(--text-xs);
 }
 
+/* The same line out of sight (page-count.ts, "only when pages are missing"):
+   still in the accessibility tree, where it is the slider's description. */
+.inventoryUnseen {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /*
  * "The new layout" (new-layout.ts): the bar carries Go to, one page or two, the
  * size buttons and Full screen as well as the slider. A wrapping row rather

@@ -150,6 +150,27 @@ special case into a sixty-page one.
   apart from the grey inventory rail, not for either question here.
 - Which page a juz jump lands on.
 
+## Open questions, and what would answer each
+
+### ① Should the line counting the pages always show? (added 2026-12-28) · **open**
+
+**Asked by the owner (page comment, 2026-12-28)** of the line under the slider, «604 of 604 pages
+available»: "should this kind of information be in a dev mode hover menu?"
+
+**What it changes for a hafiz:** one line less under the slider while the book is whole; the line
+comes back the moment pages are missing (offline, or a build that is not whole), which is when it
+tells a reader something.
+
+**Why it was always shown:** written when the build had 3 of 604 pages, so the slider would not
+imply a book that was not there, and kept at 604 on the reasoning that a line seen only when the
+news is bad is one a reader has no reason to trust when it is gone.
+
+**Built 2026-12-28 as a setting in the info panel,** "The page count under the slider": Always
+(today, the default) or Only when pages are missing. Hidden, the line stays the slider's
+description, so a screen reader hears it either way. Tests: the page bar spec, the hidden and shown
+cases with the description kept; a unit test of when it shows. What would answer it: the owner's
+pick of the default, after trying both.
+
 ## So what was decided?
 
 Both, on 2 September 2026, by the owner, and both to option C:

@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { contextWithout } from "./inventory";
+import { PAGE_COUNT_KEY } from "../src/page-count";
 import { pageNumber } from "./page-number";
 
 /*
@@ -57,6 +58,38 @@ test.describe("Hifth · the page bar", () => {
       await expect(page.getByRole("slider")).toHaveAttribute("max", "604");
     } finally {
       await context.close();
+    }
+  });
+
+  // Page comment, 2026-12-28: "should this kind of information be in a dev mode
+  // hover menu?" With all 604 pages in every build the line says nothing to a
+  // reader, so a setting shows it only when pages are missing. Either way it is
+  // still the slider's description, so a listener hears it.
+  test("under 'only when pages are missing' the count is hidden while the book is whole", async ({ browser }) => {
+    for (const [missing, shown] of [
+      [[], false],
+      [[8], true],
+    ] as const) {
+      const { context, page } = await contextWithout(browser, missing);
+      try {
+        await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [PAGE_COUNT_KEY, "missing"] as const);
+        await page.goto("/");
+        await expect(page.locator("svg[role='group']").first()).toBeVisible();
+        // Out of sight, the line is clipped to a pixel and kept in the tree (so
+        // Playwright still counts it as visible): measured by its drawn width.
+        const count = page.locator("#hifth-page-inventory");
+        await expect(count).toBeVisible();
+        await expect
+          .poll(() => count.evaluate((el) => el.getBoundingClientRect().width > 1))
+          .toBe(shown);
+        const describes = await page.getByRole("slider").evaluate((el) => {
+          const id = el.getAttribute("aria-describedby");
+          return id ? document.getElementById(id)?.textContent : null;
+        });
+        expect(describes).toBe(shown ? "المتوفّر ٦٠٣ من ٦٠٤ صفحة" : "المتوفّر ٦٠٤ من ٦٠٤ صفحة");
+      } finally {
+        await context.close();
+      }
     }
   });
 

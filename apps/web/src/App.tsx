@@ -157,6 +157,7 @@ import { useSideRoom } from "./components/useSideRoom";
 import { PhoneToolbarA, PhoneToolbarB, PhoneToolbarC, phoneBarFromUrl } from "./components/PhoneToolbar";
 import { rememberArrowShowing, savedArrowShowing } from "./jump-arrows";
 import { placeAfterMove, rememberSliderBack, savedSliderBack, type SliderBack } from "./slider-back";
+import { rememberPageCount, savedPageCount, showsPageCount, type PageCount } from "./page-count";
 import { rememberNewLayout, savedNewLayout, type NewLayout } from "./new-layout";
 import { BARS_HIDE_MS, barsMayHide, rememberReadingBars, savedReadingBars, type ReadingBars } from "./reading-bars";
 // Opened by few readers and never before the page is up: loaded on first open.
@@ -411,12 +412,18 @@ function peelPagesOf(
   page: number,
   total: number,
   available: readonly number[],
+  headOf?: (page: number) => PeelPages["backHead"],
 ): { left: PeelPages | null; right: PeelPages | null } {
   const { right } = spreadOf(page, total);
   if (right === null) return { left: null, right: null };
   const pair = (under: number, back: number): PeelPages | null =>
     available.includes(under) && available.includes(back)
-      ? { under: pageUrl(edition, under), back: pageUrl(edition, back) }
+      ? {
+          under: pageUrl(edition, under),
+          back: pageUrl(edition, back),
+          backHead: headOf?.(back),
+          underHead: headOf?.(under),
+        }
       : null;
   return { left: pair(right + 3, right + 2), right: pair(right - 2, right - 1) };
 }
@@ -1755,6 +1762,13 @@ export function App(): JSX.Element {
   // default): the page the reader left by a jump. A jump names its landing
   // page in `jumpToRef` as it sets off; a page that changes any other way (a
   // turn, a hop between verses, a link opening) records nothing.
+  // When the line counting the pages under the slider shows (page-count.ts; a
+  // setting since 2026-12-28, always unless this device picked the other way).
+  const [pageCount, setPageCount] = useState<PageCount>(() => savedPageCount());
+  const choosePageCount = useCallback((choice: PageCount) => {
+    rememberPageCount(choice);
+    setPageCount(choice);
+  }, []);
   const [sliderBack, setSliderBack] = useState<SliderBack>(() => savedSliderBack());
   const chooseSliderBack = useCallback((choice: SliderBack) => {
     rememberSliderBack(choice);
@@ -4966,7 +4980,20 @@ export function App(): JSX.Element {
                   <EdgeGrabRails
                     driver={edgeTurn}
                     aside={pointsAtWords}
-                    peel={manifest ? peelPagesOf(manifest.edition, page, totalPages, pageTurns.pages) : undefined}
+                    peel={
+                      manifest
+                        ? peelPagesOf(manifest.edition, page, totalPages, pageTurns.pages, (p) => {
+                            // The same words the page prints above and below itself
+                            // (PageStage's printRunningHeads), for the real-page turn.
+                            const opens = resolver ? (pageSpan(resolver, p)?.first ?? null) : null;
+                            return {
+                              surah: opens ? t.surahName(opens.surah) : "",
+                              juz: opens ? t.juzN(juzOf(opens.surah, opens.ayah)) : "",
+                              page: t.num(p),
+                            };
+                          })
+                        : undefined
+                    }
                     turnStyle={turnStyle}
                     opening={page}
                     playRef={playTurnRef}
@@ -5381,6 +5408,8 @@ export function App(): JSX.Element {
             onArrowShowing={chooseArrowShowing}
             sliderBack={sliderBack}
             onSliderBack={chooseSliderBack}
+            pageCount={pageCount}
+            onPageCount={choosePageCount}
             newLayout={newLayout}
             onNewLayout={chooseNewLayout}
             readingBars={readingBars}
@@ -5807,6 +5836,7 @@ export function App(): JSX.Element {
       <PageSlider
         total={totalPages}
         available={pageTurns.pages}
+        countShown={showsPageCount(pageCount, pageTurns.pages.length, totalPages)}
         page={page}
         onStep={stepPage}
         onGoTo={handleScrubTo}

@@ -520,6 +520,88 @@ test.describe("Hifth · lifting a page by its corner", () => {
     });
   }
 
+  // Owner, 2026-12-28: "when turning the page ... how can i get next or previous
+  // page svg to render on the page being turned?" Under the real-page style the
+  // turning leaf carries the picture of the page on its back, the same picture
+  // that shows once the leaf lands, so the page you turn to is there mid-turn:
+  // the next page from the left edge, the earlier one from the right.
+  for (const [side, carries, lands] of [
+    ["left", 9, 9],
+    // Back from (7, 8) lands on (5, 6); the header names the opening's first page.
+    ["right", 6, 5],
+  ] as const) {
+    test(`under the real-page turn style the ${side} edge's leaf carries page ${carries}`, async ({ page }) => {
+      await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [TURN_STYLE_KEY, "page"] as const);
+      await openAt8(page);
+      const rail = await railBox(page, side);
+      const x = side === "left" ? rail.x + 6 : rail.x + rail.width - 6;
+      const dir = side === "left" ? 1 : -1;
+      const y = rail.y + rail.height * 0.15;
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      for (let i = 1; i <= 5; i += 1) await page.mouse.move(x + dir * i * 40, y + i * 4);
+
+      await expect(peel(page)).toHaveAttribute("data-style", "page");
+      const flap = peel(page).getByTestId("edge-peel-flap");
+      await expect(flap).toHaveCount(1);
+      const carried = flap.getByTestId("edge-peel-flap-page");
+      await expect(carried).toBeVisible();
+      await expect(carried).toHaveAttribute("src", new RegExp(`/${carries}\\.svg$`));
+      await expect(peel(page).locator("[data-skeleton] i")).toHaveCount(0);
+      // Its heading and page number ride with it (page comment t_8a4038, 2026-12-28:
+      // the sura name and juz were missing mid-turn): the same words the page shows
+      // once it lands.
+      const head = flap.getByTestId("edge-peel-flap-head");
+      await expect(head).toBeVisible();
+      const words = async (el: Locator) =>
+        (await el.locator("[data-running-head]").allTextContents()).map((w) => w.trim());
+      const carriedWords = await words(head);
+      const carriedFolio = await flap.getByTestId("edge-peel-flap-folio").textContent();
+      expect(carriedWords.every((w) => w.length > 0)).toBe(true);
+      // And the page uncovered beneath it shows its own heading as it comes into view.
+      const beneathHead = peel(page).getByTestId("edge-peel-under-head");
+      await expect(beneathHead).toHaveCount(1);
+      const beneathWords = await words(beneathHead);
+      const beneathFolio = await peel(page).getByTestId("edge-peel-under-folio").textContent();
+      expect(beneathFolio?.trim()).not.toBe(carriedFolio?.trim());
+      for (let i = 6; i <= 9; i += 1) await page.mouse.move(x + dir * i * 40, y + i * 4);
+      await page.mouse.up();
+      await expect(page.locator(NUM)).toHaveText(pageNumber(lands));
+      // The landed page prints its words a moment after it arrives.
+      const landedWords = () => page.evaluate((folio) => {
+        for (const f of document.querySelectorAll('[data-live] [data-running-head="page"]')) {
+          if (f.textContent?.trim() !== folio?.trim()) continue;
+          // The page's own host: its heading, drawing and page number are siblings.
+          const host = f.parentElement!.parentElement!;
+          return [...host.querySelectorAll('[data-running-head="surah"], [data-running-head="juz"]')].map((e) =>
+            (e.textContent ?? "").trim(),
+          );
+        }
+        return null;
+      }, carriedFolio);
+      await expect
+        .poll(landedWords, { message: `the landed page with the folio the leaf carried (${carriedFolio})` })
+        .toEqual(carriedWords);
+      // The page that was beneath now lies on the side the leaf left, with the same words.
+      await expect
+        .poll(
+          () =>
+            page.evaluate((folio) => {
+              for (const f of document.querySelectorAll('[data-live] [data-running-head="page"]')) {
+                if (f.textContent?.trim() !== folio?.trim()) continue;
+                const host = f.parentElement!.parentElement!;
+                return [...host.querySelectorAll('[data-running-head="surah"], [data-running-head="juz"]')].map((e) =>
+                  (e.textContent ?? "").trim(),
+                );
+              }
+              return null;
+            }, beneathFolio),
+          { message: `the landed page with the folio shown beneath (${beneathFolio})` },
+        )
+        .toEqual(beneathWords);
+    });
+  }
+
   test("a reader who asked for less motion gets the turn and no peel", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await openAt8(page);

@@ -65,6 +65,11 @@ interface PageSliderProps {
   total: number;
   /** The pages this build actually has, ascending. Empty until the manifest lands. */
   available: readonly number[];
+  /**
+   * Whether the line under the slider that counts the pages is shown (the
+   * reader's setting, page-count.ts). Hidden, it stays the slider's description.
+   */
+  countShown?: boolean;
   /** The page currently on the stage. */
   page: number;
   /** One page earlier (−1) or later (+1) among the vendored pages. */
@@ -196,6 +201,7 @@ interface PageSliderProps {
 export function PageSlider({
   total,
   available,
+  countShown = true,
   page,
   onStep,
   onGoTo,
@@ -988,7 +994,12 @@ export function PageSlider({
           so the fact reaches a listener who will never see the runs. The bar
           runs right to left, so without `dir="auto"` the English line put its
           leading number at the far end ("of 604 pages available 604"). */}
-      <span id="hifth-page-inventory" className={styles.inventory} dir="auto" {...away}>
+      <span
+        id="hifth-page-inventory"
+        className={countShown ? styles.inventory : styles.inventoryUnseen}
+        dir="auto"
+        {...away}
+      >
         {t.pagesVendored(available.length, total)}
       </span>
     </nav>

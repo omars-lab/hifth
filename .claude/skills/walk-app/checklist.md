@@ -73,6 +73,14 @@ one of them. *Pitch* means the private build (`make pitch`); everything else is 
   `corner-carried-across-upright-turns-nothing`); a swipe from the middle turns it. · iPad
   upright · Found 2026-12-28 by the iPad app's corner test · test: GestureTests,
   testCarryingTheCornerAcrossUprightTurnsThePage (marked as an expected failure until fixed)
+- [ ] Lift a page by its outer edge and stop half way, from both edges: the page uncovered beneath
+  shows its own sura name, juz and page number as it comes into view (from pages 19 and 20, "Juz 2"
+  beneath). Under the Real page style, the leaf's back also shows the page you are turning to, its
+  words the right way round, with that page's heading and number. Hold it with `down=`/`up=` (a
+  mouse) or `swipehold=`/`lift=` (a finger). · desktop, iPad on its side · Found 2026-12-28 (the
+  owner's picture and page comment): the leaf was blank and the uncovered page had no heading
+  mid-turn. · test: edge-peel spec, "under the real-page turn style the left/right edge's leaf
+  carries page 9/6"
 - [ ] On a first visit at a desk or on a big iPad, grab the outer edge within a second of the page
   showing: the edge is there and turns the page. Since 2026-11-14 it comes in a file of its own,
   a moment after the page. · desktop, ipad · test: wide-screen-later spec
