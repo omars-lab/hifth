@@ -29,11 +29,14 @@ export function MyTeachers({
   jumps,
   sectionClass,
   headingClass,
+  onGo,
 }: {
   notes: Marks[0];
   jumps: Marks[1];
   sectionClass?: string | undefined;
   headingClass?: string | undefined;
+  /** Pressing a question goes to its verse, so the panel over the page closes. */
+  onGo?: (() => void) | undefined;
 }): JSX.Element | null {
   const w = useTeacherWords();
   const id = useId();
@@ -89,7 +92,7 @@ export function MyTeachers({
             ))}
           </ul>
         )}
-        {teachers !== null && <Questions w={w} />}
+        {teachers !== null && <Questions w={w} onGo={onGo} />}
         {teachers !== null && <AddTeacher busy={busy} press={press} w={w} />}
         <p className={said || trouble ? account.line : styles.quietLine} role="status">{trouble ? w[TROUBLE[trouble]] : said}</p>
       </div>
@@ -182,7 +185,7 @@ function Teacher({ teacher, notes, jumps, busy, press, w }: { teacher: MyTeacher
 }
 
 /** Each question, leading to its verse, where the answer is. */
-function Questions({ w }: { w: Catalog }): JSX.Element | null {
+function Questions({ w, onGo }: { w: Catalog; onGo?: (() => void) | undefined }): JSX.Element | null {
   const { t } = useT();
   const questions = useQuestions();
   if (questions.length === 0) return null;
@@ -192,7 +195,7 @@ function Questions({ w }: { w: Catalog }): JSX.Element | null {
       <ul className={styles.lines}>
         {questions.map((q) => (
           <li key={q.id}>
-            <a href={`#/${q.verse.replace(/^quran\//, "")}`}>{t.ayahLabel(q.verse) ?? q.verse}</a>
+            <a onClick={onGo} href={`#/${q.verse.replace(/^quran\//, "")}`}>{t.ayahLabel(q.verse) ?? q.verse}</a>
             {isNew(q) && <strong> · {w.tchNew}</strong>}
           </li>
         ))}

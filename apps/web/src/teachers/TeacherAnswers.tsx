@@ -162,12 +162,13 @@ function Asked({ q, w, run }: { q: Question; w: Catalog; run: (what: () => Promi
 /** Report to a person at Hifth, or block. Said before either press: what we see, and what blocking ends. */
 export function TellUs({ join, question, name, w, run, onClose }: { join: string; question?: string; name: string; w: Catalog; run: (what: () => Promise<unknown>, done: string | null) => Promise<boolean>; onClose: () => void }): JSX.Element {
   const [reason, setReason] = useState("");
+  const typed = reason.trim() !== "";
   return (
     <form
       className={styles.ask}
       onSubmit={(e) => {
         e.preventDefault();
-        if (reason.trim()) void run(() => report(join, reason, question), w.tchReported).then((ok) => ok && onClose());
+        if (typed) void run(() => report(join, reason, question), w.tchReported).then((ok) => ok && onClose());
       }}
     >
       <label className={account.code}>
@@ -181,7 +182,15 @@ export function TellUs({ join, question, name, w, run, onClose }: { join: string
       </div>
       <p className={account.body}>{w.tchBlockMeans({ name })}</p>
       <div className={account.actions}>
-        <button type="button" className={account.quiet} onClick={() => void run(() => block(join).then(() => drop((x) => x.join === join)), w.tchBlocked({ name }))}>{w.tchBlock({ name })}</button>
+        <button type="button" className={account.quiet} onClick={() => void run(async () => {
+          // What they typed is not lost, and the button says that it goes too. First, because blocking deletes the question it is about.
+          if (typed) {
+            await report(join, reason, question);
+            setReason("");
+          }
+          await block(join);
+          drop((x) => x.join === join);
+        }, w.tchBlocked({ name }))}>{typed ? w.tchReportBlock({ name }) : w.tchBlock({ name })}</button>
       </div>
     </form>
   );

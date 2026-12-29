@@ -138,9 +138,13 @@
 }
 
 :dir(rtl) .person::before {
-  transform: rotate(135deg);
+  transform: rotate(45deg);
 }
 
 details[open] > .person::before {
   transform: rotate(45deg);
+}
+
+:dir(rtl) details[open] > .person::before {
+  transform: rotate(-45deg);
 }

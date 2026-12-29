@@ -88,6 +88,10 @@ await walk({ name: "teach_walk", site: "teach", address: SITE, env: { VITE_TEACH
   assert.deepEqual(asked, [], "opening the app or typing a note asked something of the teachers' site");
   await note.getByRole("button", { name: "Ask my teacher" }).click();
   await note.getByText(/^This goes to Made-up Teacher/).waitFor();
+  // Grown by the question, the box is placed again: all of it stays in the window.
+  await hafiz.waitForTimeout(200);
+  const grown = await note.boundingBox();
+  assert.ok(grown.y >= 0 && grown.y + grown.height <= 900, "the note box runs past the window once it asks");
   assert.equal(asked.filter((a) => a.name === "ask").length, 0, "the question went before the Send press");
   await picture(hafiz, "ask");
   await note.getByRole("button", { name: "Send to Made-up Teacher" }).click();
@@ -119,6 +123,10 @@ await walk({ name: "teach_walk", site: "teach", address: SITE, env: { VITE_TEACH
   say("answered", `verse=${verseAsked}`);
 
   await hafiz.reload();
+  await hafiz.getByRole("button", { name: /About Hifth/ }).click();
+  // A question leads to its verse, and the panel over the page closes.
+  await mine.getByRole("link", { name: new RegExp(verseAsked) }).click();
+  await mine.waitFor({ state: "hidden" });
   await hafiz.getByRole("button", { name: /About Hifth/ }).click();
   await press("Take it back");
   await mine.getByText("They can't see anything of yours.").waitFor();
