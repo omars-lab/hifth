@@ -36,3 +36,36 @@ test("a test file under the tools does not count", () => {
   age(join(d, "data.json"), 100); age(join(d, "fixes.json"), 200); age(join(d, "tools/italics.mjs"), 200);
   assert.deepEqual(staleBecause(join(d, "data.json"), [join(d, "fixes.json"), join(d, "tools")]), []);
 });
+
+// 2026-12-29: the "Discussed in" sample has its own writer and its own output. A push failed on two
+// pitch tests because the sample had never been written on this copy, and the check, seeing the
+// sample's writer newer than the notes, named the notes' rebuild, which does not write the sample.
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+const SCRIPT = fileURLToPath(new URL("./pitch-data-fresh.mjs", import.meta.url));
+const run = (...args) => spawnSync(process.execPath, [SCRIPT, ...args], { encoding: "utf8" });
+
+test("a built file that is not there at all is named, with the command that writes it", () => {
+  const d = setup();
+  const r = run(join(d, "never-written.json"), join(d, "tools"), "--rebuild", "node tools/sample.mjs");
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /ev=pitch_data_missing/);
+  assert.match(r.stderr, /node tools\/sample\.mjs/);
+});
+
+test("a stale file names the command given for it, not the notes' rebuild", () => {
+  const d = setup();
+  age(join(d, "data.json"), 100); age(join(d, "tools/italics.mjs"), 10);
+  const r = run(join(d, "data.json"), join(d, "tools"), "--rebuild", "node tools/sample.mjs");
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /node tools\/sample\.mjs/);
+  assert.doesNotMatch(r.stderr, /extract\.mjs/);
+});
+
+test("a source left out with --except does not make the file stale", () => {
+  const d = setup();
+  writeFileSync(join(d, "tools/sample.mjs"), "x");
+  age(join(d, "data.json"), 100); age(join(d, "fixes.json"), 200); age(join(d, "tools/italics.mjs"), 200);
+  const r = run(join(d, "data.json"), join(d, "fixes.json"), join(d, "tools"), "--except", join(d, "tools/sample.mjs"));
+  assert.equal(r.status, 0, r.stderr);
+});

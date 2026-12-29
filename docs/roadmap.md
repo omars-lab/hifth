@@ -1,18 +1,12 @@
 # What is still open
 
-*This is a draft, written by `intent roadmap` on 2026-12-28. Running the command again writes over it.*
+*This is a draft, written by `intent roadmap` on 2026-12-29. Running the command again writes over it.*
 
-270 open tasks: 27 now, 157 next, 86 later. 113 name a use case, 13 name only a part of the product, 144 are tied to nothing yet.
+283 open tasks: 30 now, 167 next, 86 later. 126 name a use case, 13 name only a part of the product, 144 are tied to nothing yet.
 
-157 of 270 open tasks name nobody they are for.
+157 of 283 open tasks name nobody they are for.
 
 ## Now
-
-### refuse-a-bundle-that-would-not-load-on-a-phone
-
-Fail a commit that pushes the JS past what a mid-tier phone on a slow connection can afford.
-
-- **size-limit-5-kb-of-room**: 2026-12-28: Real page, the page-count setting and the uncovered heading added 2.1 KB (budget-update on turning-page-picture): first download 159.8/161 KB (1.2…
 
 ### revise-with-no-network
 
@@ -29,6 +23,7 @@ When a verse puzzles me, show me what a commentary I trust says about it, right 
 - **pitch-first-passage-ready**: The next most important thing for the pitch (2026-11-09): none of the six chosen passages is demo-ready yet.
 - **pitch-tests-second-try-when-busy**: 2026-12-28, push of turning-page-picture with the 15-minute load average near 105 (other programs, a backup among them): in pitch-firefox, a page.reload in the…
 - **iphone-walk-pitch**: Walk the pitch build in the iPhone simulator app, upright and on its side, as a reader would; every fault found gets a test and a walk-checklist line.
+- **shelf-of-books**: Owner, 2026-12-28: The Study Quran and each shaykh's commentary as add-ons. The demo shelf is in; real purchases stay with paid-features-build.
 
 ### sign-in-so-my-marks-follow-me
 
@@ -44,6 +39,9 @@ When I touch a verse, put everything I can do with it in one drawer under the pa
 - **word-drawer-stacks-on-verse**: Owner's page comment of 2026-11-07 asked whether a tap on a word opens a word drawer stacked on the verse drawer.
 - **drawer-holds-its-tools**: Owner's page comment of 2026-11-07 asked for Share, Same roots and the commentary to open as sections inside the verse drawer instead of their own sheets.
 - **root-and-pitch-files-missed-once-never-asked-again**: Read 2026-12-23 while fixing the same fault for look-alikes and tajweed colours (row lookalike-file-missed-once-never-asked-again): three more loaders count a…
+- **verse-says-where-it-is-discussed**: Owner, 2026-12-28: a verse points to pages of a book by its ISBN, a blog post, a lecture, with the person who gave it.
+- **contribute-site**: Owner, 2026-12-28: contributing and running it happen at contribute.hifth.app, not in the app.
+- **contributor-trust**: Owner, 2026-12-28: a vouching network modelled on how hadith scholars trace a report; every contribution linked to its contributor; contributors review each…
 
 ### turn-the-page
 
@@ -51,12 +49,6 @@ Move to the next page the way a mushaf moves — right to left — and be told h
 
 - **page-count-line-when-missing**: Page comment t_5e3d25, 2026-12-28: should the 604 of 604 line be in a developer menu?
 - **turning-leaf-shows-the-next-page**: Since the review: the page uncovered beneath the leaf, which showed no heading mid-turn, prints its own heading and number too (underHead…
-
-### mark-a-page-to-come-back-to
-
-Let me mark this page the way I would mark a mus'haf, with a ribbon I can pull out and push back, and find it there tomorrow.
-
-- **corner-carried-across-upright-turns-nothing**: Found 2026-12-28 by the iPad app's new corner test (native/HifthUITests/GestureTests.swift) on its first run.
 
 ### keep-what-i-saw-on-the-ipad-walk
 
@@ -101,6 +93,12 @@ Send this exact view to someone else, and have them see what I see.
 
 - **written-notes-have-no-hub-page**: The owner asked on 2026-12-22 why the drafts opened in a code editor and were not on the design site.
 
+### mark-a-mistake-in-full-screen
+
+When I read in full screen, keep my tools where I can reach them, so I can mark a mistake without leaving it.
+
+- **mistake-tool-icon**: Owner asked 2026-12-28 for the mistake marker to have an icon of its own.
+
 ### Tied to nothing yet (4)
 
 - **lookalike-button-own-sign**: Owner's page comment of 2026-12-28 on the look-alike button beside a selected verse: the sign, looks-like then a small arrow for which way, is an odd…
@@ -142,6 +140,7 @@ When I read in full screen, keep my tools where I can reach them, so I can mark 
 - **full-screen-side-tool-bar**: Owner's page comment of 2026-11-07: in full screen, keep the tool bar down the left or right edge, with a switch to hide and show it like the Mac Dock.
 - **full-screen-keeps-tools**: Owner's page comment of 2026-11-07: 'Where is the side tool bar?' Full screen hides every bar, the tools too, so marking means leaving it.
 - **note-kinds-question-and-developers**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
+- **share-with-a-registered-teacher**: Owner, 2026-12-28: huffaz share mistakes with registered teachers from the app, and maybe ask them questions; teachers use teach.hifth.app.
 
 ### get-back-to-where-i-was
 
@@ -153,8 +152,7 @@ After three hops, take me back — I came here from somewhere and I want to fini
 
 Let me mark this page the way I would mark a mus'haf, with a ribbon I can pull out and push back, and find it there tomorrow.
 
-- **push-restarts-a-stuck-simulator**: 2026-12-28, three times: GestureTests' sideways tests failed on launch()'s guard (asked for sideways, the web view stayed upright) and one refused the push of…
-- **ipad-upright-pull-test-fails-one-run-in-four**: GestureTests testPullingTheCornerDownUprightDropsABookmark failed once (corner stayed unfolded) in four full runs of GestureTests on 2026-12-28, passed alone…
+- **ipad-upright-pull-test-fails-one-run-in-four**: 2026-12-29: failed 1 of 2 full runs and 1 of 3 alone with the carry fix in (which cannot reach a straight pull); the picture shows nothing happened, and the…
 - **bookmark-pull-by-hand**: Owner's page comment of 2026-11-07: asked how to pull a bookmark down or push it up, in full screen or not.
 - **design-page-marks**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 
@@ -163,6 +161,13 @@ Let me mark this page the way I would mark a mus'haf, with a ribbon I can pull o
 When I touch a verse, put everything I can do with it in one drawer under the page, so I never hunt for a button or lose sight of the verse.
 
 - **verse-glows-on-drawer-hover**: Owner's page comment of 2026-11-07 asked for the lit verse to glow while the pointer rests on its drawer.
+- **contributor-second-decider**: Holds up inviting the first scholar: large decisions and the first page checks need a second person.
+- **contributor-return-after-invention**: Recommended: the role ends, and one request to return may be heard after two years, starting as new.
+- **contributor-names-shown**: Recommended: shown only if the person agrees. The record always links to the person.
+- **isnad-word-on-about-page**: A hadith scholar's yes or no. Until then the word is on no screen.
+- **contributor-records-lawful**: A lawyer reads the storage table before the first real report is stored.
+- **contributor-report-threshold**: Three is a guess and a setting. Tried on made-up cases first.
+- **note-on-weak-reports-in-commentaries**: A scholar's advice on the wording, and on who decides which books.
 
 ### have-it-my-way-and-keep-it
 
@@ -171,6 +176,8 @@ Where the app could work two ways, let me pick the one I like, and remember it n
 - **app-pages-settings-and-developer**: Owner's page comment of 2026-11-07: settings should be a page of their own, reached from page icons along the bottom like a Mac app, with the mushaf as the…
 - **layout-settings-sorted-by-subject**: Owner, 2026-11-16 (page comment t_1fe0f7): one settings button like the phone's own Settings, for which mus'haf, tajweed on or off, language and the rest.
 - **page-view-pick-not-remembered**: Found 2026-12-22 while writing the design page for the page and getting around.
+- **put-down-tool-slides-on-two-quick-changes**: From the review of 2026-12-28, marked not a must-fix.
+- **tool-sets-hold-the-right-tools**: The list and the three sets are built (2026-12-28, apps/web/e2e/tool-choice.spec.ts). The agent chose which tools each set shows; a hafiz has not tried them.
 
 ### pick-a-pen-without-leaving-the-verse
 
@@ -246,6 +253,7 @@ Tell me whose mushaf this is and under what terms, without making me hunt for it
 
 - **page-copy-moves-words**: Found 2026-11-17 by the check behind ㊺.
 - **launch-website-recitation**: Quran.com's terms (personal use only) reach the website too.
+- **contributor-terms-and-pay**: Needed before the first scholar is invited. Suggested: an open licence with credit.
 
 ### use-it-without-seeing-it
 
@@ -413,7 +421,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **sign-in-invite-codes-made-and-set**: The owner's step before sign-in is switched on, since they chose invite codes on 2026-11-18: run make hifth-app-invites in their own terminal, hand each code…
 - **sign-in-apple-logo-artwork**: Holds up the store apps showing the sign-in button (the launch file's on list), not the server switch.
 - **sharing-who-has-my-data**: The reader decides who sees their data (owner, 2026-11-12), so every way out needs one place listing who has what since when, with a way to stop each, and a…
-- **sharing-teacher-view**: Build the teacher's view two rough ways, mistakes on the real page and as a list, open both on an iPad, and keep the loser as a setting.
+- **sharing-teacher-view**: Both ways are built on the laptop (2026-12-28): the teacher sees a student's mistakes on the printed page or as a list, and picks with a button that is…
 - **highlight-letters-black-firefox-second-try**: highlight.spec.ts, every mark blends with the page so the letters under it stay black, desktop-firefox: failed then passed on retry in the push of…
 - **word-stack-test-tap-read-as-hold**: Found as a flaky Firefox check (2026-12-02, 2 to 7 in 50 with no second tries): the test's second tap on the lit verse sometimes opened the press-and-hold menu…
 - **cloudflare-settings-only-in-one-folder**: Found 2026-11-13: the Cloudflare settings file and its key were made in the walk worktree, so the main folder only has the encrypted copy.
@@ -421,7 +429,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **backlog-rows-name-a-goal**: make issues NOGOAL=1 lists the open rows that name no goal (141 on 2026-12-02).
 - **older-plans-folded-into-goals**: The older plans in .claude/plans (the launch plan, the sign-in build, the hifth.app site, November's open-work list, the commit labels, the calendar) may hold…
 - **mistake-kinds-beyond-the-word**: Owner, 2026-11-12 (page comment t_2413cf): the Mistake pen should ask the kind of mistake first (harakah, makharij, a tajweed rule left out such as idgham, a…
-- **firefox-checks-fail-under-load**: Three full push runs on 2026-12-02 each failed on different Firefox laptop checks (a verse tap with the bars away; the record month view; the crease on page 2…
+- **firefox-checks-fail-under-load**: 2026-12-29, load 50 to 80 from other sessions: the commit check's design-note test (each visible table heading sits over its own column, firefox) found one…
 - **supabase-move**: The outside-library store is moving to a new Supabase account.
 - **launch-recitation-permission**: Waits on the owner sending email 3.
 - **launch-backups**: A backup on a schedule kept off the database's own host, a message when one fails, and one restore into a scratch database with its rows counted.

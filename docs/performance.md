@@ -699,7 +699,25 @@ Split out of the launch page's larger-text item (㊾) on 2026-11-19. Building in
 
 *Fixed (2026-11-20):* a fresh start-up timing run gave 2106 ms as built and 2406 ms with 50 KB added, still under the 2.5 s goal, so there is about 50 KB of room. The limit went from 220 to 225 KB, a tenth of that room, and the larger-text build now passes the size check with 4.2 KB spare. The size check fails the push if the app ever passes 225 KB. The cap's history is in the speed guide (the optimizing-performance skill).
 
-### ㉖ The first download has 2.0 KB of room, and small fixes are spending it · **open**
+### ㉖ The first download has 2.0 KB of room, and small fixes are spending it · **fixed**
+
+*Fixed (2026-12-29), by measuring, not trimming.* Only two parts could still load later without
+loading at first paint (the jump picker and the listening options, under 1 KB together; the share
+sheet and the look-alike chips' popover are always drawn and run before they show nothing), so no
+trim was worth a pass. The start-up timing on the phone the checks pin gave 2106 ms as built, 2256 with 25 KB added and
+2407 with 50 KB, the same as 2026-11-20 to within 1 ms (a build overlapped this run, so the match is
+what vouches for it). So the whole app's limit went from 225 to 230 KB, a tenth of that room. A
+second run, alone, added filler to the main script in small steps to find the first download's
+150 ms step. In compressed sizes: every run was fast up to a first download of 163.4 KB (2104 to
+2110 ms), 164.5 KB was mixed (2137), and 166.7 KB was on the slow step (2255). So the step is
+between 163.4 and 164.5 KB. It is not a fixed point on the three files the limit adds up: on
+2026-11-14 a build of 162.6 KB, split differently between the files, read slow. That limit went
+from 161 to 162 KB, 1.4 KB under the last all-fast point. Room after the upright corner fix and the
+tap-square fix (0.2 KB): 2.0 KB on the first download, 8.1 KB on the whole app. After merging
+main's library and teacher work the same day: 1.2 KB and 6.0 KB (160.8 and 224.0 KB). The cheapest look
+the speed guide lists, the build settings, was not tried this time. Both runs are in
+`docs/performance/sweep.json`, drawn on the bundle report.
+
 
 **Measured again 2026-12-28:** the Real page turn style, the page-count setting and the heading on
 the uncovered page added 2.1 KB, recorded with `make budget-update` when the size check refused the

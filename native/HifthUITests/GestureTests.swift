@@ -109,10 +109,7 @@ final class GestureTests: XCTestCase {
     }
 
     /// Carried across, the corner turns the page and drops no bookmark.
-    /// `knownFault` names the backlog row when the turn is known not to happen yet:
-    /// only that one check is then expected to fail, so a failed launch, a stuck
-    /// orientation or a missing corner still fails the test.
-    private func carryAcross(route: String, sideways: Bool, knownFault: String? = nil) {
+    private func carryAcross(route: String, sideways: Bool) {
         let app = launch(route: route, sideways: sideways)
         let start = rightmostCorner(in: app).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         // Mostly across, a little down, as a hand turning a page by its corner does.
@@ -122,12 +119,7 @@ final class GestureTests: XCTestCase {
             for: [XCTNSPredicateExpectation(predicate: turned, object: app.staticTexts["hifth.route"])],
             timeout: 10
         )
-        let turnCheck = { XCTAssertEqual(waited, .completed, "carrying the corner across did not turn the page") }
-        if let knownFault {
-            XCTExpectFailure(knownFault) { turnCheck() }
-        } else {
-            turnCheck()
-        }
+        XCTAssertEqual(waited, .completed, "carrying the corner across did not turn the page")
         sleep(1)
         attach(app, named: "corner-carried-across")
         XCTAssertFalse(app.buttons["Close"].exists, "carrying the corner across opened a bookmark's card")
@@ -147,19 +139,9 @@ final class GestureTests: XCTestCase {
     func testPullingTheCornerDownSidewaysDropsABookmark() { pullDown(route: "/hafs-kfqc/p411", sideways: true) }
     func testCarryingTheCornerAcrossSidewaysTurnsThePage() { carryAcross(route: "/hafs-kfqc/p413", sideways: true) }
     func testPullingTheCornerDownUprightDropsABookmark() { pullDown(route: "/hafs-kfqc/p415", sideways: false) }
-    /// Fails today, on purpose and in view: upright, one page shows and it has no
-    /// edge strips, so the corner hands the drag to nothing and the page stays
-    /// (found by this test on its first run, 2026-12-28; backlog row
-    /// corner-carried-across-upright-turns-nothing). When that is fixed this
-    /// reports "expected failure did not occur": take `knownFault` off then. Only
-    /// the turn is expected to fail; every other check still counts (the XCTest
-    /// plugin session's review, 2026-12-28).
-    func testCarryingTheCornerAcrossUprightTurnsThePage() {
-        carryAcross(
-            route: "/hafs-kfqc/p417",
-            sideways: false,
-            knownFault: "upright, a corner carried across turns nothing yet: backlog row corner-carried-across-upright-turns-nothing"
-        )
-    }
+    /// Upright, one page shows and it has no edge strips; the corner itself turns
+    /// it (found failing by this test on its first run, 2026-12-28; backlog row
+    /// corner-carried-across-upright-turns-nothing, fixed the same week).
+    func testCarryingTheCornerAcrossUprightTurnsThePage() { carryAcross(route: "/hafs-kfqc/p417", sideways: false) }
     #endif
 }

@@ -4,55 +4,135 @@
     ".claude/skills/optimizing-performance/scripts/perf-report.mjs. startupMs is Lighthouse's time-to-interactive, median",
     "of `runs`, on the phone pinned in .lighthouserc.json. The goal is 2500."
   ],
-  "measuredAt": "2026-11-20T12:42:50.875Z",
+  "measuredAt": "2026-12-29T01:50:06.400Z",
   "goalMs": 2500,
   "points": [
     {
       "addedKb": 0,
-      "scriptGzKb": 124.3,
-      "appScriptGzKb": 124.3,
+      "scriptGzKb": 124.8,
+      "appScriptGzKb": 124.8,
       "runs": 5,
       "startupMs": 2106,
       "largestPaintMs": 2106,
+      "blockingMs": 8,
+      "allStartupMs": [
+        2561,
+        2106,
+        2555,
+        2105,
+        2106
+      ]
+    },
+    {
+      "addedKb": 1,
+      "scriptGzKb": 126,
+      "appScriptGzKb": 124.8,
+      "runs": 5,
+      "startupMs": 2104,
+      "largestPaintMs": 2104,
       "blockingMs": 1,
       "allStartupMs": [
-        2559,
-        2106,
+        2005,
+        1979,
+        2104,
+        2107,
+        2106
+      ]
+    },
+    {
+      "addedKb": 2,
+      "scriptGzKb": 127.2,
+      "appScriptGzKb": 124.8,
+      "runs": 5,
+      "startupMs": 2110,
+      "largestPaintMs": 2110,
+      "blockingMs": 22,
+      "allStartupMs": [
+        2108,
+        2556,
+        2119,
+        2110,
+        2108
+      ]
+    },
+    {
+      "addedKb": 3,
+      "scriptGzKb": 128.4,
+      "appScriptGzKb": 124.8,
+      "runs": 5,
+      "startupMs": 2105,
+      "largestPaintMs": 2105,
+      "blockingMs": 0,
+      "allStartupMs": [
         2106,
         2105,
+        2106,
+        2104,
+        2008
+      ]
+    },
+    {
+      "addedKb": 4,
+      "scriptGzKb": 129.5,
+      "appScriptGzKb": 124.8,
+      "runs": 5,
+      "startupMs": 2137,
+      "largestPaintMs": 2134,
+      "blockingMs": 4,
+      "allStartupMs": [
+        1981,
+        2137,
+        2259,
+        2708,
         2104
       ]
     },
     {
-      "addedKb": 25,
-      "scriptGzKb": 150.2,
-      "appScriptGzKb": 124.3,
+      "addedKb": 6,
+      "scriptGzKb": 131.7,
+      "appScriptGzKb": 124.8,
       "runs": 5,
       "startupMs": 2255,
       "largestPaintMs": 2255,
-      "blockingMs": 0,
+      "blockingMs": 1,
       "allStartupMs": [
-        2162,
+        2106,
+        2257,
         2255,
-        2255,
-        2704,
-        2705
+        2256,
+        2029
+      ]
+    },
+    {
+      "addedKb": 25,
+      "scriptGzKb": 150.7,
+      "appScriptGzKb": 124.8,
+      "runs": 5,
+      "startupMs": 2256,
+      "largestPaintMs": 2256,
+      "blockingMs": 10,
+      "allStartupMs": [
+        2261,
+        2256,
+        2254,
+        2262,
+        2208
       ]
     },
     {
       "addedKb": 50,
-      "scriptGzKb": 175.2,
-      "appScriptGzKb": 124.3,
+      "scriptGzKb": 175.7,
+      "appScriptGzKb": 124.8,
       "runs": 5,
-      "startupMs": 2406,
-      "largestPaintMs": 2406,
-      "blockingMs": 0,
+      "startupMs": 2407,
+      "largestPaintMs": 2407,
+      "blockingMs": 1,
       "allStartupMs": [
-        2281,
-        2406,
-        2855,
-        2855,
-        2284
+        2408,
+        2404,
+        2411,
+        2407,
+        2404
       ]
     }
   ]
