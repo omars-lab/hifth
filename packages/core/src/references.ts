@@ -146,7 +146,8 @@ export interface Check {
 
 export interface Withdrawn {
   readonly on: Day;
-  readonly by: ContributorId;
+  /** Left out where it would say whose judgement it was: the repo is public. */
+  readonly by?: ContributorId;
   readonly why: "wrong-verse" | "wrong-place" | "copied-text" | "double" | "asked" | "other";
   readonly instead?: ReferenceId; // needed for "double"
   readonly remark?: string;       // needed for "other"

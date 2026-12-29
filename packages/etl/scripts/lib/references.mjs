@@ -53,11 +53,15 @@ export function buildReferences({ from, ...rest }) {
 /**
  * Bring a set from the contribute site into the folder. What the folder already holds stays; a
  * record with the same id is replaced. Nothing is written unless the whole result keeps the rules,
- * checks made since included, so a file that lost records or was edited by hand is refused.
+ * checks made since included, so a file that lost records or was edited by hand is refused. So is
+ * one saved before the last one pulled: it would undo what was withdrawn or questioned since.
  */
 export async function pullReferences({ sent, into, wordsDir, today }) {
   const kinds = ["works", "references", "contributors", "imports"];
   for (const kind of kinds) if (!Array.isArray(sent?.[kind])) throw new Error(`The file has no list of ${kind}. Save it again from the site's "For the app" page.`);
+  if (!(Date.parse(sent.savedAt) > 0)) throw new Error('The file does not say when it was saved. Save it again from the site\'s "For the app" page.');
+  const last = existsSync(join(into, "pulled.json")) ? read(join(into, "pulled.json")).savedAt : null;
+  if (last && Date.parse(sent.savedAt) < Date.parse(last)) throw new Error(`This file was saved ${sent.savedAt}, before the last one pulled (${last}). Save a new one from the site's "For the app" page.`);
   const { set: before, misplaced } = readReferenceSet(into);
   const byId = (a, b) => (a.id < b.id ? -1 : 1);
   const after = Object.fromEntries(kinds.map((kind) => [kind, [...new Map([...before[kind], ...sent[kind]].map((r) => [r.id, r])).values()].sort(byId)]));
@@ -72,6 +76,7 @@ export async function pullReferences({ sent, into, wordsDir, today }) {
   for (const surah of new Set(after.references.map(surahOf))) put(`by-surah/${surah}.json`, after.references.filter((r) => surahOf(r) === surah));
   put("contributors.json", after.contributors);
   put("imports.json", after.imports);
+  put("pulled.json", { savedAt: sent.savedAt });
   const old = new Map(before.references.map((r) => [r.id, JSON.stringify(r)]));
   return { added: after.references.filter((r) => !old.has(r.id)).length, changed: after.references.filter((r) => old.has(r.id) && old.get(r.id) !== JSON.stringify(r)).length, total: after.references.length };
 }

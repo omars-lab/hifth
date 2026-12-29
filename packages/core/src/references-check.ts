@@ -120,7 +120,7 @@ const REFERENCE: Shape = {
     import: ["may", { id: ["must", importId], row: ["must", whole], asGiven: ["may", text] }],
   }],
   checks: ["must", [{ by: ["must", personId], on: ["must", day], saw: ["must", text], seen: ["must", text], verdict: ["must", oneOf("confirmed", "disputed")], reason: ["may", text], noneFits: ["may", yes] }]],
-  withdrawn: ["may", { on: ["must", day], by: ["must", personId], why: ["must", oneOf("wrong-verse", "wrong-place", "copied-text", "double", "asked", "other")], instead: ["may", referenceId], remark: ["may", text] }],
+  withdrawn: ["may", { on: ["must", day], by: ["may", personId], why: ["must", oneOf("wrong-verse", "wrong-place", "copied-text", "double", "asked", "other")], instead: ["may", referenceId], remark: ["may", text] }],
 };
 const PAGE_SPOT: Shape = { printing: ["must", partId("printing")], volume: ["may", text], from: ["must", text], to: ["may", text] };
 const TIME_SPOT: Shape = { recording: ["must", partId("recording")], start: ["must", number], end: ["must", number] };
@@ -383,7 +383,7 @@ export async function checkReferences(set: ReferenceSet, { today, wordAt, before
     }
     if (ref.withdrawn) {
       const { why, instead, remark, by } = ref.withdrawn;
-      there(personOf, "contributor", by, say);
+      if (by !== undefined) there(personOf, "contributor", by, say);
       const other = instead === undefined ? undefined : referenceOf.get(instead);
       if ((why === "double" && (!other || other.withdrawn || other.id === ref.id)) || (why === "other" && !remark)) say(40, "Name the reference to use instead, or say why in one line.");
     }
