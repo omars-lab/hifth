@@ -4,8 +4,8 @@ import { test, expect } from "@playwright/test";
  * No grey box flashes over what a finger presses (found 2026-12-29 in the iPad
  * app's gesture test recording: pressing the bookmark corner laid WebKit's own
  * grey tap square over it). Safari and the iPad app's web view draw that square
- * on anything pressable unless the page says otherwise; the app's buttons have
- * their own pressed look, so the square only reads as a fault.
+ * on anything pressable unless the page says otherwise, and over the corner it
+ * reads as a glitch.
  */
 
 test.use({ locale: "en-US" });

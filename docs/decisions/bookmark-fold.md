@@ -392,7 +392,8 @@ them, not only a change to the app's own folder.
 *Fixed (2026-12-29):* when no page edge takes the press, a corner carried across and let go now
 turns the page by the same rule a swipe does (far enough, or a flick), and drops no bookmark. The
 browser test at large-iPad size watched failing first; the iPad app's corner test now passes
-without its expected-failure mark (both upright tests, twice).
+without its expected-failure mark (it passed in both full runs; the upright pull-down beside it
+failed in one of them, item ⑤).
 
 **Found by the new iPad test on its first run (2026-12-28):** with the iPad upright, one page
 shows and it has no edge strips to grab, so the corner hands its drag to nothing. A finger that
@@ -449,7 +450,8 @@ The app never did, so every button flashed it.
 **What it changes for a hafiz:** a grey or blue box blinking over each button and the corner reads
 as a glitch, not as the button's own pressed look.
 
-*Fixed (2026-12-29):* the whole app turns the square off; its buttons keep their own pressed look.
+*Fixed (2026-12-29):* the whole app turns the square off. Whether each button's own pressed look
+shows well enough without it has not been looked at on a device yet.
 A browser test on the iPhone and Android runs reads the setting on the corner and a toolbar button,
 watched failing on both first.
 

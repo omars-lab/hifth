@@ -74,7 +74,7 @@ one of them. *Pitch* means the private build (`make pitch`); everything else is 
   2026-12-28 by the iPad app's corner test · test: GestureTests,
   testCarryingTheCornerAcrossUprightTurnsThePage, and the iPad spec's upright carry
 - [ ] On an iPad or a phone, press a button and the bookmark corner: no grey (or, on Android, blue)
-  box flashes over it; only the button's own pressed look shows. · iPad app, iphone, android ·
+  box flashes over it, and the button still shows it was pressed. · iPad app, iphone, android ·
   Found 2026-12-29 in the iPad app test's screen recording · test: tap-square spec
 - [ ] Lift a page by its outer edge and stop half way, from both edges: the page uncovered beneath
   shows its own sura name, juz and page number as it comes into view (from pages 19 and 20, "Juz 2"

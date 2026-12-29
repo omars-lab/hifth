@@ -205,10 +205,12 @@ if (totalGz > BUDGET_GZ) {
 // app is at 170 KB, and 190 KB still read 2290 ms, so the limit was 185. Measured
 // 2026-11-14 (item ㉑): 159.5 KB reads about 2107 ms and 162.6 KB about 2257, so
 // the step sits between them. 161 keeps the app on the lower step. Measured again
-// 2026-12-29 in 1 KB steps, run alone, from a first download of 159.8 KB: +0 to
-// +3 KB of script read 2104-2110 ms, +4 mixed (2137), +6 the slow step (2255). So
-// the step is about 3.6 KB up, near 163.4 KB; 162 stays on the lower step with
-// 1.4 KB to spare (docs/performance.md item 26).
+// 2026-12-29 by adding filler to the main script, run alone, from a first download
+// of 159.8 KB (compressed sizes): up to 163.4 KB every run was fast (2104-2110 ms),
+// 164.5 was mixed (2137), 166.7 slow (2255). So the step is between 163.4 and
+// 164.5 KB: it is not a fixed point on this three-file total (162.6 read slow on
+// 2026-11-14, with a different split between the files). 162 stays 1.4 KB under the
+// last all-fast point (docs/performance.md item 26).
 const STARTUP_GZ = 162 * 1024;
 const startupFiles = walk(DIST)
   .map((f) => f.replace(DIST + "/", ""))

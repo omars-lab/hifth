@@ -704,13 +704,17 @@ Split out of the launch page's larger-text item (㊾) on 2026-11-19. Building in
 *Fixed (2026-12-29), by measuring, not trimming.* Only two parts could still load later without
 loading at first paint (the jump picker and the listening options, under 1 KB together; the share
 sheet and the look-alike chips' popover are always drawn and run before they show nothing), so no
-trim was worth a pass. The start-up timing, run alone on the phone the checks pin, gave the same as
-2026-11-20: 2106 ms as built, 2256 with 25 KB added, 2407 with 50 KB, so the whole app's limit went
-from 225 to 230 KB, a tenth of that room. A second run in 1 KB steps found where the first
-download's 150 ms step really is: 0 to 3 KB added read 2104 to 2110 ms, 4 KB was mixed (2137), and
-6 KB was on the slow step (2255). So the step sits about 3.6 KB above today's 159.8 KB, near
-163.4 KB, and that limit went from 161 to 162 KB, still on the fast step with 1.4 KB to spare.
-Room now: 2.2 KB on the first download, 8.2 KB on the whole app. Both runs are in
+trim was worth a pass. The start-up timing on the phone the checks pin gave 2106 ms as built, 2256 with 25 KB added and
+2407 with 50 KB, the same as 2026-11-20 to within 1 ms (a build overlapped this run, so the match is
+what vouches for it). So the whole app's limit went from 225 to 230 KB, a tenth of that room. A
+second run, alone, added filler to the main script in small steps to find the first download's
+150 ms step. In compressed sizes: every run was fast up to a first download of 163.4 KB (2104 to
+2110 ms), 164.5 KB was mixed (2137), and 166.7 KB was on the slow step (2255). So the step is
+between 163.4 and 164.5 KB. It is not a fixed point on the three files the limit adds up: on
+2026-11-14 a build of 162.6 KB, split differently between the files, read slow. That limit went
+from 161 to 162 KB, 1.4 KB under the last all-fast point. Room after the upright corner fix and the
+tap-square fix (0.2 KB): 2.0 KB on the first download, 8.1 KB on the whole app. The cheapest look
+the speed guide lists, the build settings, was not tried this time. Both runs are in
 `docs/performance/sweep.json`, drawn on the bundle report.
 
 
