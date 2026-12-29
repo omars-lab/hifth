@@ -21,6 +21,7 @@ PNPM  := pnpm
 WEB   := $(PNPM) -C apps/web
 # The private pitch notes, gitignored; the pitch suite needs them (pitch-e2e).
 PITCH_DATA ?= apps/web/public/assets/private/study-quran/1.json
+PITCH_REFS ?= apps/web/public/assets/private/references/works.json
 CORE  := $(PNPM) -C packages/core
 ETL   := $(PNPM) -C packages/etl
 
@@ -161,7 +162,10 @@ pitch-e2e: core ## Playwright check of the PRIVATE pitch commentary (local only 
 	}
 	@# Notes built before the extractor or the hand-made fixes changed fail far from the cause
 	@# (2026-12-08: an italics count, 16 for more than 17), so say "rebuild" before the browsers start.
-	@node scripts/pitch-data-fresh.mjs $(PITCH_DATA) packages/etl/tools/pitch "$(NOTE_FIXES)"
+	@node scripts/pitch-data-fresh.mjs $(PITCH_DATA) packages/etl/tools/pitch "$(NOTE_FIXES)" --except packages/etl/tools/pitch/sample-references.mjs
+	@# The made-up "Discussed in" sample has its own writer and output (2026-12-29: never written on
+	@# one copy, two library tests failed and the line above named the wrong rebuild).
+	@node scripts/pitch-data-fresh.mjs $(PITCH_REFS) packages/etl/tools/pitch/sample-references.mjs packages/etl/scripts/lib/references.mjs --rebuild "node packages/etl/tools/pitch/sample-references.mjs"
 	HIFTH_PITCH=1 $(WEB) exec playwright test --project=pitch --project=pitch-firefox; s=$$?; node scripts/second-tries.mjs; exit $$s
 
 .PHONY: second-tries
