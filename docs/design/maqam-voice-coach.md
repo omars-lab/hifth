@@ -744,9 +744,17 @@ Backlog: `tilawa-hold-counts`.
 ### ③ Where are the ordinary long vowels, the ones that must not be stretched? · **open**
 
 The tajweed data marks them only where the print uses a small sign. The coach needs them all, as the
-letters to leave alone and as the student's own measure of one count. **Answer:** a script beside
-`packages/etl/scripts/build-tajweed.mjs` that writes letter positions only, checked by hand on 58:6.
-Backlog: `tilawa-ordinary-long-vowels`.
+letters to leave alone and as the student's own measure of one count.
+
+**Found, 2026-12-29:** `packages/etl/scripts/lib/long-vowels.mjs` reads them from the print's own
+spelling and gives places only, never text. It finds 45,322 in the 6,236 verses. The tajweed data, made
+by other people from another text, marks 9,026 of them; 9,020 are found, and the other 6 are in verses
+already known not to line up (`pnpm probe:long-vowels`). In 58:6 they are in words 3, 4, 6, 9, 10, 12, 15
+and 16, and in word 19 if the reader does not stop there. Words 3, 10 and 15 are the name Allah, whose
+long vowel the print does not write.
+
+**Still to answer:** a reader looks at 58:6 and says the list is right. Backlog:
+`tilawa-ordinary-long-vowels`.
 
 ### ④ Is the iPad's microphone good enough, and can one letter's length be measured? · **open**
 

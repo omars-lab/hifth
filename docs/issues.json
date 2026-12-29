@@ -10352,7 +10352,7 @@
       "owner": "agent",
       "useCase": "hold-a-recitation-untouched",
       "feature": "edge-data-etl",
-      "note": "Tilawa coach goal. Letter positions only, never text."
+      "note": "Tilawa coach goal. The finder is built and checked against the tajweed data over the whole print. A reader still has to look at the list for 58:6."
     },
     {
       "id": "tilawa-microphone-and-holds",

@@ -37,13 +37,15 @@ step 3's numbers.
   `scripts/shoot-journeys.mjs` and are listed in `docs/design/journeys/`.
 - **2026-12-29:** surah 58 held untouched (`packages/etl/scripts/hold-recitation.mjs`). It covers
   58:6 to 58:11, so the first verse is 58:6, not 58:20.
+- **2026-12-29:** the ordinary long vowels found over the whole print
+  (`packages/etl/scripts/lib/long-vowels.mjs`). A reader still has to look at the list for 58:6.
 
 ## Open
 
 1. The owner comments on the screens (`tilawa-coach-screens`) and hears the recording once
    (`tilawa-example-heard`).
-2. Settle how long each kind of long vowel is held (`tilawa-hold-counts`), find the ordinary long
-   vowels (`tilawa-ordinary-long-vowels`), and mark the words and holds of 58:6.
+2. Settle how long each kind of long vowel is held (`tilawa-hold-counts`), have a reader check the
+   ordinary long vowels of 58:6 (`tilawa-ordinary-long-vowels`), and mark the words and holds of 58:6.
 3. Test the iPad's microphone and the measuring of one letter (`tilawa-microphone-and-holds`).
 4. Build the rough coach for one verse, in the owner's private build only.
 5. Let a student send one take to a teacher, on the laptop with made-up people.
