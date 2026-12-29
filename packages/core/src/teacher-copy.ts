@@ -10,8 +10,8 @@
  * It sends nothing. The app does, when the reader presses the button that says
  * what goes and to whom.
  */
-import type { Confusion } from "./confusions.js";
-import type { MistakeKind, Note } from "./notes.js";
+import { kindOf, type Confusion } from "./confusions.js";
+import { mistakeKindOf, type MistakeKind, type Note } from "./notes.js";
 
 export interface SentMistake {
   readonly verse: string;
@@ -32,6 +32,9 @@ export interface TeacherCopy {
 
 /** The longest note a copy carries; the rest of a longer one stays on the device. */
 export const SENT_NOTE_MOST = 500;
+/** The biggest copy the teachers' site reads, a little under its door's own limit (site-kit, MOST_BYTES). */
+export const SENT_BYTES_MOST = 500 * 1024;
+export const fitsTheDoor = (copy: TeacherCopy): boolean => new TextEncoder().encode(JSON.stringify(copy)).length <= SENT_BYTES_MOST;
 
 const inOrder = (a: string, b: string): number => a.localeCompare(b, "en", { numeric: true });
 
@@ -46,8 +49,9 @@ export function teacherCopy(
       const said = withNotes ? n.text.trim().slice(0, SENT_NOTE_MOST) : "";
       return {
         verse: n.key,
-        ...(n.word === null ? {} : { word: n.word }),
-        ...(n.what ? { what: n.what } : {}),
+        // The app's own reading of the kind: a mark made without the question says none, an old one
+        // only its sign, and one from a newer app a kind the site would refuse.
+        ...(n.word === null ? {} : { word: n.word, what: mistakeKindOf(n) }),
         ...(said ? { note: said } : {}),
       };
     })
@@ -56,6 +60,8 @@ export function teacherCopy(
 
   const mixed = new Map<string, SentJump>();
   for (const j of jumps) {
+    // A jump is only a link they noticed; a slip is the wrong turn (confusions.ts).
+    if (kindOf(j) !== "slip") continue;
     // One the reader has beaten or put away is not a place they slip.
     if (!j.to || j.to.key === j.from.key || j.state === "beaten" || j.state === "dismissed") continue;
     const id = `${j.from.key} ${j.to.key}`;

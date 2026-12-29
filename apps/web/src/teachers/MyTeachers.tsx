@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef, useState } from "react";
-import { teacherCopy, type SentMistake, type TeacherCopy } from "@hifth/core/teacher-copy";
+import { Suspense, useEffect, useId, useRef, useState } from "react";
+import { fitsTheDoor, teacherCopy, type SentMistake, type TeacherCopy } from "@hifth/core/teacher-copy";
 import account from "../components/Account.module.css";
+import { SharedWords } from "../components/later";
 import { longDay } from "../format";
 import { localDay, useT } from "../i18n";
 import type { Catalog } from "../messages/teachers/catalog.gen";
@@ -40,8 +41,9 @@ export function MyTeachers({
   const [busy, setBusy] = useState(false);
   const working = useRef(false);
 
-  const load = () => myTeachers().then(setTeachers, (e: unknown) => setTrouble(e instanceof TeachTrouble ? e.why : "failed"));
-  useEffect(() => void load(), []);
+  const whyOf = (e: unknown): Trouble => (e instanceof TeachTrouble ? e.why : "failed");
+  const load = () => myTeachers().then(setTeachers);
+  useEffect(() => void load().catch((e: unknown) => setTrouble(whyOf(e))), []);
   if (!w) return null;
 
   /** One press, one thing done; a second press while the first is on its way does nothing. */
@@ -53,11 +55,14 @@ export function MyTeachers({
     setTrouble(null);
     try {
       await what();
-      await load();
-      setSaid(done);
+      // It is done. A list that can't be read again now must not say that nothing was.
+      const fresh = await load().then(() => true, () => false);
+      setSaid(done !== null && !fresh ? `${done} ${w.tchStale}` : done);
       return true;
     } catch (e) {
-      setTrouble(e instanceof TeachTrouble ? e.why : "failed");
+      // It ended on the other side: the row and its buttons go too.
+      if (whyOf(e) === "ended") await load().catch(() => {});
+      setTrouble(whyOf(e));
       return false;
     } finally {
       working.current = false;
@@ -91,13 +96,16 @@ function Teacher({ teacher, notes, jumps, busy, press, w }: { teacher: MyTeacher
   const { t, lang } = useT();
   const [open, setOpen] = useState<"send" | "leave" | null>(null);
   const [withNotes, setWithNotes] = useState(false);
+  const [reading, setReading] = useState(false);
   const { name, has } = teacher;
   const copy = teacherCopy(notes, jumps, { withNotes });
   const written = teacherCopy(notes, jumps, { withNotes: true }).mistakes.filter((m) => m.note).length;
   const amount = (n: { mistakes: number; jumps: number }) => ({ mistakes: n.mistakes, mistakesText: t.num(n.mistakes), jumps: n.jumps, jumpsText: t.num(n.jumps) });
   const empty = copy.mistakes.length + copy.jumps.length === 0;
+  const fits = open !== "send" || fitsTheDoor(copy);
   const close = () => {
     setOpen(null);
+    setReading(false);
     setWithNotes(false);
   };
 
@@ -128,15 +136,16 @@ function Teacher({ teacher, notes, jumps, busy, press, w }: { teacher: MyTeacher
                   <span>{w.tchNotes({ nText: t.num(written) })}</span>
                 </label>
               )}
-              <details className={styles.exact}>
+              <details className={styles.exact} onToggle={(e) => setReading(e.currentTarget.open)}>
                 <summary>{w.tchSee}</summary>
-                <Exactly copy={copy} w={w} />
+                <Exactly copy={copy} notes={notes} pictures={reading} w={w} />
               </details>
+              {!fits && <p className={account.ask} role="alert">{w.tchTooMuch}</p>}
             </>
           )}
           <div className={account.actions}>
             {!empty && (
-              <button type="button" className={account.danger} disabled={busy} onClick={() => void press(() => share(teacher.join, copy, withNotes), w.tchSent({ name })).then((ok) => ok && close())}>
+              <button type="button" className={account.danger} disabled={busy || !fits} onClick={() => void press(() => share(teacher.join, copy, withNotes), w.tchSent({ name })).then((ok) => ok && close())}>
                 {w.tchSend({ name })}
               </button>
             )}
@@ -162,21 +171,36 @@ function Teacher({ teacher, notes, jumps, busy, press, w }: { teacher: MyTeacher
   );
 }
 
-/** Every line that goes, as the reader reads it. Drawn from the copy itself, so it can't say less than is sent. */
-function Exactly({ copy, w }: { copy: TeacherCopy; w: Catalog }): JSX.Element {
+/**
+ * Every line that goes, as the reader reads it. Drawn from the copy itself, so it can't say less
+ * than is sent. The word is shown as it is printed, never by its number: the data counts a joined
+ * "and" as a word of its own. Its page comes from the reader's own marks and is not in the copy.
+ */
+function Exactly({ copy, notes, pictures, w }: { copy: TeacherCopy; notes: Marks[0]; pictures: boolean; w: Catalog }): JSX.Element {
   const { t } = useT();
+  const pageOf = new Map(notes.map((n) => [`${n.key} ${n.word}`, n.page]));
+  const run = (m: SentMistake) => {
+    const page = pageOf.get(`${m.verse} ${m.word}`);
+    return m.word === undefined || page === undefined ? null : { key: m.verse.split("/")[2]!, page, from: m.word, to: m.word, words: 1 };
+  };
   const verse = (key: string) => t.ayahLabel(key) ?? key;
   return (
     <ul className={styles.lines}>
       {copy.mistakes.map((m, i) => (
         <li key={i}>
           {verse(m.verse)}
-          {m.what && ` · ${w[WHAT[m.what]]}`}
+          {m.what && `${t.sep}${w[WHAT[m.what]]}`}
+          {m.word !== undefined && `${t.sep}${w.tchExactWord}`}
+          {pictures && run(m) && (
+            <Suspense fallback={null}>
+              <span aria-hidden="true"><SharedWords run={run(m)!} edition="hafs-kfqc" /></span>
+            </Suspense>
+          )}
           {m.note && <span className={styles.note} dir="auto">{m.note}</span>}
         </li>
       ))}
       {copy.jumps.map((j) => (
-        <li key={`${j.from} ${j.to}`}>{w.tchPair({ from: verse(j.from), to: verse(j.to) })}</li>
+        <li key={`${j.from} ${j.to}`}>{w.tchPair({ from: verse(j.from), to: verse(j.to), times: j.times, timesText: t.num(j.times) })}</li>
       ))}
     </ul>
   );

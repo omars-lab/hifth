@@ -76,15 +76,20 @@ export const redraw = () => redrawNow();
  */
 export async function openPages({ siteName, pages, mine, above = () => null, first = () => null }) {
   let me;
+  let drawing = 0; // which drawing is the newest: an older one that arrives late is dropped
   const show = async () => {
+    const mineIs = ++drawing;
     const here = mine(me);
     const wanted = location.hash.slice(1).split("/")[0];
     const name = here.includes(wanted) ? wanted : here[0];
     document.getElementById("nav").replaceChildren(...here.filter((k) => pages[k].name).map((k) => h("a", { href: `#${k}`, "aria-current": k === name && "page" }, pages[k].name)));
     document.title = pages[name].name ? `${pages[name].name} · ${siteName}` : siteName;
     try {
-      main.replaceChildren(...[above(me), await pages[name].draw(me)].flat(Infinity).filter(Boolean));
+      const page = await pages[name].draw(me);
+      if (mineIs !== drawing) return;
+      main.replaceChildren(...[above(me), page].flat(Infinity).filter(Boolean));
     } catch (error) {
+      if (mineIs !== drawing) return;
       main.replaceChildren(h("p", { class: "wrong", role: "alert" }, error.message));
     }
   };

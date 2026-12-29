@@ -180,7 +180,32 @@ test("the site takes exactly what the app makes, with every kind of mistake in i
   const join = await s.joined("student", "teacher", await s.register("teacher"));
   const note = (over) => ({ id: "n", key: V("2:30"), page: 6, word: 4, x: 1, y: 2, onHarakah: false, kind: "correction", text: "x".repeat(900), createdAt: 1, updatedAt: 1, ...over });
   const notes = [note({ word: null }), ...["word", "sign", "letter", "rule"].map((what) => note({ what }))];
-  const jumps = [{ id: "j", from: { key: V("2:58") }, to: { key: V("7:161") }, times: [{ at: 1, device: "x" }], state: "every-pass", createdAt: 1, updatedAt: 1 }];
+  const jumps = [{ id: "j", from: { key: V("2:58") }, to: { key: V("7:161") }, times: [{ at: 1, device: "x" }], kind: "slip", state: "every-pass", createdAt: 1, updatedAt: 1 }];
   const copy = teacherCopy(notes, jumps, { withNotes: true });
   assert.deepEqual((await s.ok("student", "share", { join, copy, notes: true })).sent, { mistakes: 5, jumps: 1, notes: 5 });
+});
+
+test("a copy or a question that crosses with the end of the join is not kept", async () => {
+  const s = await open();
+  const join = await s.joined("student", "teacher", await s.register("teacher"));
+  const who = { id: "student" }, now = 1_800_000_000;
+  for (const [name, body] of [["share", { join, copy: COPY }], ["ask", { join, verse: V("2:30"), asks: "Is this a stop?" }]]) {
+    // Read while it was open; the teacher ends it before the write.
+    const done = await actions[name].run({ who, db: s.db, body, now });
+    await s.db.prepare("UPDATE joins SET ended_at = 5 WHERE id = ?").bind(join).run();
+    assert.equal(done.after(await s.db.batch(done.changes)).refused, 404, name);
+    await s.db.prepare("UPDATE joins SET ended_at = NULL WHERE id = ?").bind(join).run();
+  }
+  assert.deepEqual([s.rows("shared").length, s.rows("questions").length], [0, 0]);
+  await s.ok("student", "share", { join, copy: COPY });
+});
+
+test("a report on one question keeps its words, even after a block deletes it", async () => {
+  const s = await open();
+  const join = await s.joined("student", "teacher", await s.register("teacher"));
+  const { id } = await s.ok("student", "ask", { join, verse: V("2:30"), asks: "Something unkind." });
+  await s.ok("teacher", "teacher-report", { join, question: id, reason: "Not a question." });
+  await s.ok("teacher", "teacher-block", { join });
+  assert.equal(s.rows("questions").length, 0);
+  assert.match(s.rows("reports")[0].words, /Something unkind/);
 });

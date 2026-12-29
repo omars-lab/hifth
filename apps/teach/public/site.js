@@ -8,18 +8,25 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 /* ---- The printed page ---- */
 
-let printed; // which page each verse is on, asked for once
+/** Asked for once and kept. A failure is not kept, so the next visit asks again. */
+const kept = new Map();
+function once(path) {
+  if (!kept.has(path)) {
+    kept.set(path, fetch(path).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${path} answered ${r.status}`)))));
+    kept.get(path).catch(() => kept.delete(path));
+  }
+  return kept.get(path);
+}
 async function pageOf(verse, ayahCounts) {
-  printed ??= fetch("/mushaf/manifest").then((r) => r.json());
-  const { ayahPages } = await printed;
+  const { ayahPages } = await once("/mushaf/manifest"); // which page each verse is on
   const [surah, ayah] = short(verse).split(":").map(Number);
   return ayahPages[ayahCounts.slice(0, surah - 1).reduce((a, b) => a + b, 0) + ayah - 1];
 }
 const SVG = "http://www.w3.org/2000/svg";
-const placed = new Map(); // a page's size and where its words stand, asked for once
-const placesOn = (number) => {
-  if (!placed.has(number)) placed.set(number, Promise.all([printed, fetch(`/mushaf/words/${number}`).then((r) => r.json())]).then(([m, { words }]) => ({ box: m.viewBoxOverrides[number] ?? m.viewBox, words })));
-  return placed.get(number);
+/** A page's size and where its words stand. */
+const placesOn = async (number) => {
+  const [m, { words }] = await Promise.all([once("/mushaf/manifest"), once(`/mushaf/words/${number}`)]);
+  return { box: m.viewBoxOverrides[number] ?? m.viewBox, words };
 };
 /** A verse that began on the page before counts its words from there. */
 const boxOf = (words, m) => words[short(m.verse)]?.boxes[m.word - (words[short(m.verse)].from ?? 1)];
@@ -66,7 +73,7 @@ async function drawPage(number, mistakes) {
   return h("figure", { class: "page" }, h("img", { src: `/mushaf/pages/${number}`, alt: `Page ${number} of the mus'haf, with ${plural(mistakes.length, "mistake", "mistakes")} marked` }), over);
 }
 const mistakeRow = async (m, ayahCounts) => h("li", {},
-  h("p", { class: "line" }, h("strong", {}, short(m.verse)), await wordPicture(m, ayahCounts), h("span", { class: "state" }, m.what ? WHAT[m.what] : "the verse")),
+  h("p", { class: "line" }, h("strong", {}, short(m.verse)), await wordPicture(m, ayahCounts).catch(() => null), h("span", { class: "state" }, m.what ? WHAT[m.what] : "the verse")),
   m.note && h("p", { dir: "auto" }, m.note));
 
 /* ---- Pages ---- */
@@ -108,23 +115,32 @@ const pages = {
       const s = await ask("student", { join });
       const mistakes = s.copy?.mistakes ?? [], jumps = s.copy?.jumps ?? [];
       const byPage = new Map();
+      // Without the pages, everything else is still here to read: a list, and no pictures.
+      const NO_PAGES = "The printed pages could not be loaded, so this is a list. Reload to try again.";
+      let noPages = false;
       for (const m of mistakes) {
-        const page = await pageOf(m.verse, me.ayahCounts);
+        const page = await pageOf(m.verse, me.ayahCounts).catch(() => ((noPages = true), 0));
         byPage.set(page, [...(byPage.get(page) ?? []), m]);
       }
       const numbers = [...byPage.keys()].sort((a, b) => a - b);
       const listOf = async (some) => h("ul", { class: "rows" }, await Promise.all(some.map((m) => mistakeRow(m, me.ayahCounts))));
-      for (const q of s.questions) q.picture = await wordPicture(q, me.ayahCounts);
+      for (const q of s.questions) q.picture = await wordPicture(q, me.ayahCounts).catch(() => null);
       const place = h("div", {});
+      let turning = 0; // the newest press on Earlier, Later or a view wins
       const show = async (view, at = 0) => {
+        const mine = ++turning;
+        const put = (...what) => mine === turning && place.replaceChildren(...what);
+        const asList = async () => listOf(numbers.flatMap((n) => byPage.get(n)));
         localStorage.setItem(VIEW_KEY, view);
         for (const b of views.children) b.setAttribute("aria-pressed", String(b.dataset.view === view));
-        if (view === "list") return place.replaceChildren(await listOf(numbers.flatMap((n) => byPage.get(n))));
+        if (view === "list") return put(await asList());
+        const picture = noPages ? null : await drawPage(numbers[at], byPage.get(numbers[at])).catch(() => null);
+        if (!picture) return put(h("p", { class: "quiet", role: "status" }, NO_PAGES), await asList());
         const n = numbers[at];
         const go = (to, label) => h("button", { type: "button", disabled: !(to in numbers), onclick: () => show("page", to) }, label);
-        place.replaceChildren(
+        put(
           h("div", { class: "turn" }, go(at - 1, "Earlier"), h("p", { role: "status" }, `Page ${n} · ${at + 1} of ${numbers.length}`), go(at + 1, "Later")),
-          h("div", { class: "beside" }, await drawPage(n, byPage.get(n)), await listOf(byPage.get(n))));
+          h("div", { class: "beside" }, picture, await listOf(byPage.get(n))));
       };
       const views = h("div", { class: "views" }, [["page", "On the page"], ["list", "As a list"]].map(([view, label]) => h("button", { type: "button", "data-view": view, onclick: () => show(view) }, label)));
       if (mistakes.length > 0) await show(savedView());
@@ -137,8 +153,8 @@ const pages = {
           h("p", { class: "line" }, h("strong", {}, short(q.verse)), q.picture),
           h("p", { dir: "auto" }, q.asks),
           q.answer && h("ol", { class: "trail" }, h("li", { dir: "auto" }, q.answer)),
-          h("div", { class: "acts" }, act(q.answer ? "Change my answer" : "Answer", "answer", { id: q.id }, [field("answer", "Your answer", { area: true, required: true, dir: "auto" })]))))),
-        mistakes.length > 0 && [h("h2", {}, plural(mistakes.length, "mistake", "mistakes")), views, place],
+          h("div", { class: "acts" }, act(q.answer ? "Change my answer" : "Answer", "answer", { id: q.id }, [field("answer", "Your answer", { area: true, required: true, dir: "auto" })]), act("Report this question", "teacher-report", { join, question: q.id }, [field("reason", "What is wrong with it?", { area: true, required: true, hint: "A person at Hifth reads this, with the question and your answer." })]))))),
+        mistakes.length > 0 && [h("h2", {}, plural(mistakes.length, "mistake", "mistakes")), !noPages && views, place],
         jumps.length > 0 && [h("h2", {}, "Verses they mix up"), h("ul", { class: "rows" }, jumps.map((j) => h("li", {}, h("p", { class: "line" }, h("strong", {}, `From ${short(j.from)} to ${short(j.to)}`), h("span", { class: "state" }, plural(j.times, "time", "times"))))))],
         h("h2", {}, "If something is wrong"),
         tell(join, "teacher"),
