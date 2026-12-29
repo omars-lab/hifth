@@ -136,6 +136,35 @@ test("blocking with a report typed sends both, and the button says so first", as
   expect(names().filter((n) => n.startsWith("student-"))).toEqual(["student-report", "student-block"]);
 });
 
+test("a refused report never stands between someone and the block", async () => {
+  hold({ answer: "Something unkind." });
+  render(<LangProvider><TeacherAnswers verseKey={V("2:30")} onClose={() => {}} /></LangProvider>);
+  await press("Report or block");
+  site.refuse = { "student-report": 413 };
+  const box = screen.getByRole("textbox") as HTMLTextAreaElement;
+  fireEvent.input(box, { target: { value: "Too long." } });
+  await press("Send the report and block Made-up Teacher");
+  await screen.findByText(/^This is too long to send.* Made-up Teacher is not blocked yet/);
+  expect(box.value).toBe("Too long.");
+  await press("Block Made-up Teacher");
+  await screen.findByText(/^You blocked Made-up Teacher/);
+  expect(names().filter((n) => n.startsWith("student-"))).toEqual(["student-block"]);
+});
+
+test("a block that fails after its report says that the report went, and goes on the next press", async () => {
+  hold({ answer: "Something unkind." });
+  render(<LangProvider><TeacherAnswers verseKey={V("2:30")} onClose={() => {}} /></LangProvider>);
+  await press("Report or block");
+  site.refuse = { "student-block": 500 };
+  fireEvent.input(screen.getByRole("textbox"), { target: { value: "This was unkind." } });
+  await press("Send the report and block Made-up Teacher");
+  await screen.findByText("Your report was sent, but Made-up Teacher is not blocked yet. Press Block again.");
+  site.refuse = {};
+  await press("Block Made-up Teacher");
+  await screen.findByText(/^You blocked Made-up Teacher/);
+  expect(names().filter((n) => n.startsWith("student-"))).toEqual(["student-report", "student-block"]);
+});
+
 test("the keyboard stays in the panel when the pressed question goes", async () => {
   hold({});
   render(<LangProvider><TeacherAnswers verseKey={V("2:30")} onClose={() => {}} /></LangProvider>);

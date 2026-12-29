@@ -125,8 +125,12 @@ await walk({ name: "teach_walk", site: "teach", address: SITE, env: { VITE_TEACH
   await hafiz.reload();
   await hafiz.getByRole("button", { name: /About Hifth/ }).click();
   // A question leads to its verse, and the panel over the page closes.
+  // From another page, so that only the link can have brought the reader there.
+  await hafiz.evaluate(() => { location.hash = "#/hafs-kfqc/p50"; });
   await mine.getByRole("link", { name: new RegExp(verseAsked) }).click();
   await mine.waitFor({ state: "hidden" });
+  await hafiz.waitForFunction((v) => location.hash.includes(v), verseAsked);
+  await hafiz.locator("[data-teacher-answers]").first().waitFor();
   await hafiz.getByRole("button", { name: /About Hifth/ }).click();
   await press("Take it back");
   await mine.getByText("They can't see anything of yours.").waitFor();

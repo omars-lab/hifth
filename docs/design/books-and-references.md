@@ -126,6 +126,19 @@ Apple requires reporting, blocking, filtering and a way to reach us where people
 
 Suggested: an open licence with credit, because this repo is public. **What would answer it:** the owner's pick, before the first scholar is invited.
 
+### ⑦ Do these four small choices, made on 2026-12-29, feel right? · **open**
+
+Each was built without asking, and each can be undone on its own.
+
+| What to look at | What was chosen, and why | To undo it |
+|---|---|---|
+| Blocking a teacher with a report half typed (`make teach-app`) | The button reads "Send the report and block", so the words are not lost. If the report is refused, the reader is told the teacher is not blocked yet, and the next press blocks without it | `TellUs` in `TeacherAnswers.tsx`: block only, and drop the report |
+| A question's link in My teachers | It closes the panel, because the verse opened behind it | `onGo` in `MyTeachers.tsx` |
+| Two rows of one sheet with the same place (`make contribute-walk`) | The second is named as a repeat, so the person keeps the note they want | `readSheet` in `apps/contribute/lib/actions.mjs` |
+| The teachers' site when its list of pages does not load | It waits five seconds before asking again, so a long list does not ask once a line | `once` in `apps/teach/public/site.js` |
+
+**What would answer it:** the owner's yes, or the one to change. Nothing waits on this.
+
 ## What is this not settling?
 
 - Real purchases. They wait on the store licence answer and each publisher's written yes: [paid features](paid-features.md).

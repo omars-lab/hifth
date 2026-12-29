@@ -43,6 +43,7 @@ export interface Catalog {
   readonly tchNoCode: string;
   readonly tchNoQuestions: string;
   readonly tchNone: string;
+  readonly tchNotBlocked: (d: { readonly name: string | number }) => string;
   readonly tchNotes: (d: { readonly nText: string | number }) => string;
   readonly tchNothing: string;
   readonly tchOffline: string;
@@ -63,6 +64,7 @@ export interface Catalog {
   readonly tchSee: string;
   readonly tchSend: (d: { readonly name: string | number }) => string;
   readonly tchSent: (d: { readonly name: string | number }) => string;
+  readonly tchSentNotBlocked: (d: { readonly name: string | number }) => string;
   readonly tchShare: string;
   readonly tchShareAgain: string;
   readonly tchSignedOut: string;

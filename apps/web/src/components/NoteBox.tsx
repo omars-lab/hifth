@@ -97,13 +97,15 @@ export function NoteBox({
   const areaRef = useRef<HTMLTextAreaElement>(null);
   const aboutRef = useRef<HTMLButtonElement>(null);
   const [at, setAt] = useState<{ left: number; top: number } | null>(null);
-  // A part another file draws (asking a teacher) grows the box by steps this file can't see.
+  // A part another file draws (asking a teacher) grows the box by steps this file can't see. Only
+  // that part is watched: the reader may drag the text box taller, and the box must not move then.
+  const extraRef = useRef<HTMLDivElement>(null);
   const [grown, setGrown] = useState(0);
   const growing = extra !== undefined;
   useEffect(() => {
-    if (!growing || !boxRef.current || typeof ResizeObserver === "undefined") return;
+    if (!growing || !extraRef.current || typeof ResizeObserver === "undefined") return;
     const watch = new ResizeObserver(([box]) => setGrown(Math.round(box!.contentRect.height)));
-    watch.observe(boxRef.current);
+    watch.observe(extraRef.current);
     return () => watch.disconnect();
   }, [growing]);
   const draftRef = useRef(draft);
@@ -262,7 +264,7 @@ export function NoteBox({
           </div>
         </div>
       )}
-      {extra?.(draft)}
+      {extra && <div ref={extraRef}>{extra(draft)}</div>}
       <div className={styles.actions}>
         <button type="button" className={styles.delete} onClick={onDelete}>
           {deleteLabel ?? t.noteDelete}
