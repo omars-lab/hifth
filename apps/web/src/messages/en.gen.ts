@@ -818,7 +818,7 @@ const messages: Catalog = {
   turnSectionTitle: "Turning the page",
   turnStyleCurl: "Curl",
   turnStyleLift: "Shadow",
-  turnStyleNote: "How a turn looks. Flat seam: a band passes over the page. Curl: the leaf curls over with grey lines, and the words appear once it lies flat. Shadow: a shadow lifts off the edge and the page changes under it. Real page: the leaf you lift by its edge carries a picture of the page you are turning to. In the first three, the words never move while the page turns.",
+  turnStyleNote: "How a turn looks. Real page: the leaf you lift by its edge carries a picture of the page you are turning to; a turn by a key, a button or a swipe curls with grey lines. Flat seam: a band passes over the page. Curl: the leaf curls over with grey lines, and the words appear once it lies flat. Shadow: a shadow lifts off the edge and the page changes under it. In the last three, the words never move while the page turns.",
   turnStylePage: "Real page",
   turnStyleSeam: "Flat seam",
   twin: "twin",

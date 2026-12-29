@@ -851,7 +851,7 @@
       "useCase": "refuse-a-bundle-that-would-not-load-on-a-phone",
       "feature": "performance",
       "next": "Before the next feature that adds code: take the next trim on the speed guide's list, or run the start-up timing again and raise the limit only if it shows room.",
-      "note": "Measured 2026-12-22, after the kept-juz fix took another 0.5 KB: the first download is 159.0 KB against its 161 KB limit (2.0 KB of room, the tighter of the two), and the whole app is 220.1 KB against 225 (4.9 KB of room). Nothing fails today. The last 1.1 KB went on several small fixes, and the size check stopped a push only when they added up; the new size was accepted in the baseline file that day. Names no goal: no feature on any of the three goals is waiting on it today, so it waits until one is."
+      "note": "2026-12-28: Real page, the page-count setting and the uncovered heading added 2.1 KB (budget-update on turning-page-picture): first download 159.8/161 KB (1.2 KB room), total 221.7/225 (3.3 KB); the trim or a new start-up timing is owed before the next feature that adds code. Measured 2026-12-22, after the kept-juz fix took another 0.5 KB: the first download is 159.0 KB against its 161 KB limit (2.0 KB of room, the tighter of the two), and the whole app is 220.1 KB against 225 (4.9 KB of room). Nothing fails today. The last 1.1 KB went on several small fixes, and the size check stopped a push only when they added up; the new size was accepted in the baseline file that day. Names no goal: no feature on any of the three goals is waiting on it today, so it waits until one is."
     },
     {
       "id": "both-locales-at-first-paint",
@@ -2744,7 +2744,7 @@
       "status": "suspected",
       "severity": "defect",
       "owner": "agent",
-      "note": "Four pitch browser tests each failed their first try once on 2026-12-23 and passed on the second (the pitch test file's tests of: the first screen's hint and the Mark up button on an iPad on its side; a note read to its end on an iPad mini on its side; the look-alike buttons on the note card on an iPad mini on its side; a tap on an initial in a bracket on a phone). Worked the same day with every core busy and no second tries. Two failed on demand and both are mended in the test: the initials test asked the page about a spot that was off the screen when the bracket ended on the screen's last line (13 of 40 runs, then 72 of 72 after the fix); the iPad mini test read once, straight after the card settled, how much of the verse lay under it (7 of 80 runs, then 160 of 160 once the read is looked for; what still moves in that moment was not looked at). Still open: the Mark up button test and the look-alike buttons test passed 160 runs each, and holding the note short or its data late passed too; each has needed a second try once in 243 saved runs. The iPad mini test's recorded failure (the card never grew after one scroll) did not show in about 150 runs that reached it. Cause not checked for these three. Final run of the four: 280 of 280.",
+      "note": "2026-12-28, push of turning-page-picture with the 15-minute load average near 105 (other programs, a backup among them): in pitch-firefox, a page.reload in the note-paragraphs test never reached load in 60 s on both tries, and two note tests needed a second try; all three passed alone, twice each. Four pitch browser tests each failed their first try once on 2026-12-23 and passed on the second (the pitch test file's tests of: the first screen's hint and the Mark up button on an iPad on its side; a note read to its end on an iPad mini on its side; the look-alike buttons on the note card on an iPad mini on its side; a tap on an initial in a bracket on a phone). Worked the same day with every core busy and no second tries. Two failed on demand and both are mended in the test: the initials test asked the page about a spot that was off the screen when the bracket ended on the screen's last line (13 of 40 runs, then 72 of 72 after the fix); the iPad mini test read once, straight after the card settled, how much of the verse lay under it (7 of 80 runs, then 160 of 160 once the read is looked for; what still moves in that moment was not looked at). Still open: the Mark up button test and the look-alike buttons test passed 160 runs each, and holding the note short or its data late passed too; each has needed a second try once in 243 saved runs. The iPad mini test's recorded failure (the card never grew after one scroll) did not show in about 150 runs that reached it. Cause not checked for these three. Final run of the four: 280 of 280.",
       "next": "When the Mark up button test, the look-alike buttons test or the note-never-grew step of the iPad mini test next needs a second try, read what the push prints for it, then mend the test or the app. The history now keeps the first line of what a first try saw, and the report the first two tests mark for it (where things stand, in numbers and states). More repeat runs will not find them."
     },
     {
@@ -6403,6 +6403,20 @@
       "owner": "agent",
       "pitch": true,
       "note": "Owner's page comment of 2026-12-28, on the right page's edge: dragging there dropped a bookmark instead of turning the page. The bookmark corner sits over the top of the page edge's grab strip, and it counted any drag that went 36 pixels down as a pull, however far it went across, so lifting the top corner to turn the page dropped a bookmark and opened its card. Fixed 2026-12-28: a corner drag that goes more across than down is handed to the page edge, which turns the page; one that goes more down still pulls out a bookmark, and a drag straight down the strip below the corner still does nothing. Tests: edge-peel spec, \"a corner carried across from the bookmark corner turns the page and drops no bookmark\" (Chrome and Firefox), and bookmark-hand unit test, both watched failing first. Looked at on the dev server at the comment's window size: the same drag turned from pages 7 and 8 back to 5 and 6.",
+      "useCase": "mark-a-page-to-come-back-to",
+      "feature": "bookmarks"
+    },
+    {
+      "id": "push-restarts-a-stuck-simulator",
+      "source": {
+        "file": "docs/decisions/bookmark-fold.md",
+        "item": "⑥"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "launch": true,
+      "note": "2026-12-28, three times: GestureTests' sideways tests failed on launch()'s guard (asked for sideways, the web view stayed upright) and one refused the push of turning-page-picture; xcrun simctl shutdown then boot cleared it each time. Fix: scripts/app-tests-before-push.mjs restarts the simulator once on that guard's message only and reruns the failed tests, logged; other failures still refuse.",
       "useCase": "mark-a-page-to-come-back-to",
       "feature": "bookmarks"
     },

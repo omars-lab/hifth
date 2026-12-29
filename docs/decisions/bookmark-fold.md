@@ -414,3 +414,16 @@ bookmark, a reader would pull again and wonder.
 **What would answer it:** the failing run's pictures (the test attaches one after the pull), and
 whether the bookmark card opened at all.
 
+### ⑥ Should the push restart the iPad simulator when it stops turning sideways? · **open**
+
+**Seen three times on 2026-12-28:** the simulator reported sideways but stayed upright, and the
+sideways corner tests failed on their own guard ("a stuck simulator does this, restart it"). Once
+it refused a push. Each time, shutting the simulator down and starting it again cleared it.
+
+**What it changes for a hafiz:** nothing directly; a push held up by a stuck simulator delays the
+fixes that reach them.
+
+**What would answer it:** the push's app-test step, on that guard's message only, restarts the
+simulator once and runs the failed tests again, saying so in its log; any other failure still
+refuses the push.
+
