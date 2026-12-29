@@ -19,7 +19,7 @@
  * Its own module, free of React and CSS, so the e2e tier imports the key rather
  * than retyping it, as with `mark-tools.ts`.
  */
-import { isMarkAim, type MarkTools } from "./mark-tools";
+import { MARK_AIMS, isMarkAim, type MarkTools } from "./mark-tools";
 
 export interface ToolChoice {
   /** Tools by name, in the reader's order. One not named keeps its usual place. */
@@ -33,6 +33,9 @@ export const USUAL_TOOLS: ToolChoice = { order: [], hidden: [] };
 
 /** Versioned: a shape that later changes what it does gets a new key. */
 export const TOOL_CHOICE_KEY = "hifth.tools.choice.v1";
+
+/** Longer than a slow double-click on any system. */
+export const DOUBLE_CLICK_MS = 900;
 
 /** The tools that can't be put away. */
 export const KEPT_TOOLS: readonly string[] = ["read", "select"];
@@ -64,6 +67,12 @@ export function choiceName(tool: string, shape: MarkTools): string {
   return shape === "one" && isMarkAim(tool) ? "note" : tool;
 }
 
+/** Whether a tool is put away. The one button for three is away only when all three are. */
+export function isAway(choice: ToolChoice, name: string, shape: MarkTools): boolean {
+  if (shape === "one" && name === "note") return MARK_AIMS.every((n) => choice.hidden.includes(n));
+  return choice.hidden.includes(name);
+}
+
 /** Every tool in the reader's order, those put away included: what the settings list shows. */
 export function inOrder<T extends { tool: string }>(tools: readonly T[], choice: ToolChoice, shape: MarkTools): T[] {
   const place = (x: T) => choice.order.indexOf(choiceName(x.tool, shape));
@@ -79,7 +88,11 @@ export function inOrder<T extends { tool: string }>(tools: readonly T[], choice:
   return out;
 }
 
-/** The tools the bar shows: the reader's, and whichever tool is on. */
-export function chosenTools<T extends { tool: string }>(tools: readonly T[], choice: ToolChoice, shape: MarkTools, on: string): T[] {
-  return inOrder(tools, choice, shape).filter((x) => x.tool === on || !choice.hidden.includes(choiceName(x.tool, shape)));
+/**
+ * The tools the bar shows: the reader's, and whichever tool is on. `putDown` is one put down a
+ * moment ago: it keeps its place until a double-click is over, or the second click would land on
+ * the tool that slid under the pointer and lock that one.
+ */
+export function chosenTools<T extends { tool: string }>(tools: readonly T[], choice: ToolChoice, shape: MarkTools, on: string, putDown: string | null = null): T[] {
+  return inOrder(tools, choice, shape).filter((x) => x.tool === on || x.tool === putDown || !isAway(choice, choiceName(x.tool, shape), shape));
 }

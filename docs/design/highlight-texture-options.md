@@ -415,6 +415,15 @@ while the words are held and is not left on the page afterwards.
 
 ---
 
+### ⑥ Why does the "letters stay black" check pass only on a second try in Firefox? · **open**
+
+**Seen 2026-12-28** in the full check before a push: the browser test that every mark blends with
+the page so the letters under it stay black failed once in Firefox, then passed on its second try;
+the record says it needed a second try in 1 of the last 20 runs. Cause not checked.
+
+**What would answer it:** the failing run's picture, and whether the mark's colour was read before
+it finished drawing.
+
 *The page is rebuilt by `scripts/build-highlight-texture-options.mjs`; its pictures are cut by
 `scripts/shoot-highlight-texture-options.mjs`; the two screenshots of the app were taken with
 `apps/web/e2e/tools/drive.mjs` against the built app. The checker's browser reproduction of the

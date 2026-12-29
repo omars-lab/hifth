@@ -20,6 +20,7 @@
   "refTime": "{from} to {to}",
   "refWholeWork": "The whole work",
   "refPrinting": "In the {name} printing",
+  "refYearAh": "{year} AH",
   "refGivenBy": "Added by",
   "refCheckedBy": "Pages checked by",
   "refSomeone": "A contributor known to Hifth",
