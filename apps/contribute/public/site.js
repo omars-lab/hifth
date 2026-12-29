@@ -156,10 +156,14 @@ const pages = {
         if (read.length) (await ask("look-over", sheet(read))).wrong.forEach((w, i) => w && (read[i].problem = w));
         if (now !== turn) throw new Error("The sheet changed while it was being looked over. Look it over again.");
         const right = rows.filter((r) => !r.problem);
-        const wrong = rows.filter((r) => r.problem);
+        // Sent before, by this sheet or another: nothing to mend, so it is only counted.
+        const isHere = (r) => r.problem === "This place is here already.";
+        const here = rows.filter(isHere);
+        const wrong = rows.filter((r) => r.problem && !isHere(r));
         const count = (n) => (n === 1 ? "1 row" : `${n} rows`);
         seen.replaceChildren(
           h("h2", { tabindex: "-1" }, `${count(right.length)} ready, ${wrong.length} to mend`),
+          ...(here.length ? [h("p", {}, `Already here, so not sent again: ${here.map((r) => `row ${r.line}`).join(", ")}.`)] : []),
           ...(unknown.length ? [h("p", {}, `Not used: ${unknown.map((u) => `"${u}"`).join(", ")}.`)] : []),
           ...(wrong.length ? [h("ul", { class: "rows" }, wrong.map((r) => h("li", {}, h("p", { class: "line" }, h("strong", {}, `Row ${r.line} · `, h("bdi", {}, r.verse || "no verse")), h("span", { class: "state", "data-bad": true }, "not ready")), h("p", {}, r.problem))))] : []),
           ...(right.length ? [

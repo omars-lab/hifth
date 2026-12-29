@@ -81,6 +81,15 @@ await walk({ name: "contribute_walk", site: "contribute", address: SITE, env: { 
   assert.match(await scholar.locator('[name="sheet"]').inputValue(), /Sample line to mend/, "the sheet was cleared with a row still to mend");
   assert.equal(await scholar.getByRole("button", { name: /^Send the/ }).count(), 0, "rows already sent are offered again");
   await picture(scholar, "import");
+  // Mended in the same sheet, it goes too, and the row sent before is not called a mistake.
+  const sheet = scholar.locator('[name="sheet"]');
+  await sheet.fill((await sheet.inputValue()).replace("5-Jan", "224-225"));
+  await scholar.getByRole("button", { name: "Look it over" }).click();
+  await scholar.getByRole("heading", { name: "1 row ready, 0 to mend" }).waitFor();
+  await scholar.getByText("Already here, so not sent again: row 2.").waitFor();
+  await picture(scholar, "import-mended");
+  await scholar.getByRole("button", { name: "Send 1 row to be checked" }).click();
+  await scholar.waitForFunction(() => document.querySelector('[name="sheet"]')?.value === "");
   say("imported");
 
   const admin = await as("admin");
