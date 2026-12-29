@@ -6417,7 +6417,7 @@
       "owner": "agent",
       "launch": true,
       "closedBy": "scripts/app-tests-before-push.test.mjs",
-      "note": "2026-12-28, three times: GestureTests' sideways tests failed on launch()'s guard (asked for sideways, the web view stayed upright) and one refused the push of turning-page-picture; xcrun simctl shutdown then boot cleared it each time. Fix: scripts/app-tests-before-push.mjs restarts the simulator once on that guard's message only and reruns the failed tests, logged; other failures still refuse. Fixed 2026-12-28, after a fourth time: make app-restart-ipad starts it again, unless another session's tests are using it, and every click-through test runs once more.",
+      "note": "2026-12-28, three times: GestureTests' sideways tests failed on launch()'s guard (asked for sideways, the web view stayed upright) and one refused the push of turning-page-picture; xcrun simctl shutdown then boot cleared it each time. Fix: scripts/app-tests-before-push.mjs restarts the simulator once on that guard's message only and reruns the failed tests, logged; other failures still refuse. Fixed 2026-12-28, after a fourth time: make app-restart-ipad starts it again, unless another session's tests are using it, and every click-through test runs once more. Later the same day a push failed because another session was testing its own app on the shared simulator; a run now waits its turn, 15 minutes at most (native/scripts/wait-for-simulator.sh), tried on a real run.",
       "useCase": "mark-a-page-to-come-back-to",
       "feature": "bookmarks"
     },
