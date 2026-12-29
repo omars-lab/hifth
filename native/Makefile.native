@@ -169,7 +169,7 @@ TEAM         ?= $(shell sh native/scripts/signing-team.sh)
 DEVICE       ?=
 SHOT_NAME     = $(TARGET)-$(subst /,_,$(subst ?,_,$(subst =,-,$(subst :,-,$(patsubst /%,%,$(ROUTE))))))$(if $(filter-out light,$(APPEARANCE)),-$(APPEARANCE),)$(if $(LOCALE),-$(LOCALE)).png
 
-.PHONY: need-ipad-simulator app-unit-test-ipad app-press-test app-icon app-generate app-web app-build-mac app-build-ipad app-run-mac app-run-mac-stdout app-callback-check \
+.PHONY: need-ipad-simulator app-restart-ipad app-unit-test-ipad app-press-test app-icon app-generate app-web app-build-mac app-build-ipad app-run-mac app-run-mac-stdout app-callback-check \
         app-run-ipad app-shot app-probe app-open app-test app-walk app-shared-screen need-look app-test-mac-ui app-unit-test app-logs app-clean \
         app-golden app-golden-update app-device-install app-device-open app-release-ipad app-crash-logs app-devices app-device-register app-archive app-export app-testflight \
         walk-pull walk-gallery walk-list walk-current
@@ -401,6 +401,13 @@ app-unit-test: app-generate ## Route, bundle-path and bridge unit tests (Mac, se
 
 need-ipad-simulator:
 	@test -n '$(IPAD_UDID)' || { echo '  error: no simulator named "$(IPAD)". Make one in Xcode (Window, Devices and Simulators), or name one you have: IPAD="<its name>"'; exit 2; }
+
+# A simulator can report sideways and stay upright; starting it again clears it. Never under
+# another session's tests: every checkout shares the default one.
+app-restart-ipad: need-ipad-simulator ## Start the iPad simulator again, when it says sideways and stays upright (the push does it by itself, once)
+	@! ps -axo args= | awk '/bin\/[x]codebuild / && /id=$(IPAD_UDID)/ { found = 1 } END { exit !found }' || { echo '  error: another test run is using "$(IPAD)", so it is not restarted. Wait for it, or give this run its own: IPAD="<its name>"'; exit 3; }
+	-xcrun simctl shutdown $(IPAD_UDID)
+	xcrun simctl bootstatus $(IPAD_UDID) -b
 
 app-unit-test-ipad: need-ipad-simulator app-generate ## The same unit tests, built into the iPad app and run in the simulator (seconds once built; the only run that compiles the iPad-only code)
 	set -o pipefail; $(XCB) -scheme Hifth-iOS -destination 'platform=iOS Simulator,id=$(IPAD_UDID)' \

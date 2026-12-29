@@ -9,7 +9,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { appFiles, decide, readPressed, readResult, RUNS, runAll } from "./app-tests-before-push.mjs";
+import { appFiles, decide, onlyStuck, readPressed, readResult, RUNS, runAll } from "./app-tests-before-push.mjs";
 
 const makefile = readFileSync(new URL("../Makefile", import.meta.url), "utf8");
 
@@ -281,4 +281,38 @@ test("the install on a plugged-in iPad says which web build it is putting on it"
   assert.ok(says > 0, "it reads which web build is in the app's folder");
   assert.ok(says < body.indexOf("devicectl device install"), "and says so before the install, not after");
   assert.match(body, /make app-web FLAVOUR=pitch/, "it names the command that puts the pitch build there");
+});
+
+const STUCK = `    ✖ testMadeUpSideways, XCTAssertEqual failed: ("false") is not equal to ("true") - asked for sideways, the page was 10.0 x 20.0; a stuck simulator does this, restart it
+Executed 2 tests, with 1 failure (0 unexpected) in 26.003 (26.005) seconds`;
+
+test("a simulator stuck upright is started again once, said, and the tests run once more", () => {
+  const started = [], said = [];
+  const answer = (presses) => (run) => {
+    started.push(run.target);
+    if (run.target === "app-press-test") return presses.shift();
+    return { out: PASSED, status: 0 };
+  };
+  const ok = runAll(RUNS, answer([{ out: STUCK, status: 65 }, { out: PRESSED, status: 0 }]), (l) => said.push(l));
+  assert.equal(ok.ok, true);
+  assert.deepEqual(started.slice(-3), ["app-press-test", "app-restart-ipad", "app-press-test"]);
+  assert.match(said.join(), /ev=simulator_restarted/);
+
+  started.length = 0;
+  const still = runAll(RUNS, answer([{ out: STUCK, status: 65 }, { out: STUCK, status: 65 }]), () => {});
+  assert.equal(still.ok, false, "stuck twice refuses the push");
+  assert.equal(started.filter((t) => t === "app-restart-ipad").length, 1);
+});
+
+test("a real failure beside a stuck one restarts nothing and refuses the push", () => {
+  const mixed = `${STUCK}\n    ✖ testMadeUpPressOne, the made-up window never came`;
+  assert.equal(onlyStuck(mixed), false);
+  assert.equal(onlyStuck(PRESSED), false);
+  const started = [];
+  const r = runAll(RUNS, (run) => {
+    started.push(run.target);
+    return run.target === "app-press-test" ? { out: mixed, status: 65 } : { out: PASSED, status: 0 };
+  }, () => {});
+  assert.equal(r.ok, false);
+  assert.equal(started.includes("app-restart-ipad"), false);
 });
