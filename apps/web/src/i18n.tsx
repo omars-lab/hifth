@@ -161,6 +161,7 @@ export interface Strings {
   turnStyleSeam: string;
   turnStyleCurl: string;
   turnStyleLift: string;
+  turnStylePage: string;
   turnStyleNote: string;
   /* ---- the tips, started from settings (owner, 2026-09-25) ---------------- */
   tipsSectionTitle: string;
@@ -223,6 +224,10 @@ export interface Strings {
   sliderBackOff: string;
   sliderBackOn: string;
   sliderBackNote: string;
+  pageCountTitle: string;
+  pageCountAlways: string;
+  pageCountMissing: string;
+  pageCountNote: string;
   /** Settings: "the new layout" (new-layout.ts). */
   newLayoutTitle: string;
   newLayoutToday: string;

@@ -499,6 +499,10 @@ export interface Catalog {
   readonly packsUnsupported: string;
   readonly pageBar: string;
   readonly pageChoose: string;
+  readonly pageCountAlways: string;
+  readonly pageCountMissing: string;
+  readonly pageCountNote: string;
+  readonly pageCountTitle: string;
   readonly pageN: (d: { readonly page: string | number }) => string;
   readonly pageOfTotal: (d: { readonly page: string | number; readonly total: string | number }) => string;
   readonly pageStoppedBody: string;
@@ -798,6 +802,7 @@ export interface Catalog {
   readonly turnStyleCurl: string;
   readonly turnStyleLift: string;
   readonly turnStyleNote: string;
+  readonly turnStylePage: string;
   readonly turnStyleSeam: string;
   readonly twin: string;
   readonly uprightAgainNote: string;

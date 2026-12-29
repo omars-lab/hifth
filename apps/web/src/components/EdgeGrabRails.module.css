@@ -132,6 +132,17 @@
   background: var(--paper-raised);
 }
 
+/* A page's heading or page number on the turning leaf: laid out as the live
+   band is (PageStage.module.css, `.runningHead`), with its size measured. */
+.band {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  direction: ltr;
+  white-space: nowrap;
+}
+
 /* The skeleton curl's face — the same grey lines its full turn carries
    (PageStage.module.css, `.leafFace`), where words will be, never a glyph. */
 .skeleton {

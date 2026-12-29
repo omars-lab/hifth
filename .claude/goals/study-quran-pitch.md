@@ -44,6 +44,10 @@ would actually see.
 
 ## Done
 
+- **2026-12-28:** a page turned by its edge can now carry the page you are turning to, its
+  words, sura name, juz and page number showing as the leaf comes over (`turning-leaf-shows-the-next-page`,
+  the owner's ask that day). It is a fourth turn style, "Real page", in the info panel; the flat
+  seam stays the default until the owner picks.
 - **2026-12-28:** lifting a page's top corner to turn it no longer drops a bookmark
   (`bookmark-corner-takes-a-page-turn`, the owner's page comment of that day). A corner carried
   more across than down turns the page, even one that dips down first; more down still pulls out

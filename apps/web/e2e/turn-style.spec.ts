@@ -45,8 +45,10 @@ test.describe("Hifth · turn style", () => {
     [null, "seam"],
     ["curl", "curl"],
     ["lift", "lift"],
+    // The real page has no picture in hand on a button turn, so it curls.
+    ["page", "curl"],
   ] as const) {
-    test(`a leaf turns in the ${drawn} style${stored ? "" : " when nothing was chosen"}`, async ({ page }) => {
+    test(`a leaf turns in the ${drawn} style${stored === null ? " when nothing was chosen" : stored === drawn ? "" : ` when the ${stored} style was chosen`}`, async ({ page }) => {
       await openWith(page, stored);
       await turnTwice(page);
       const seen = await foldsSeen(page);
@@ -66,5 +68,16 @@ test.describe("Hifth · turn style", () => {
     await group.getByRole("radio", { name: "انثناء الورقة" }).tap();
     await expect(group.getByRole("radio", { checked: true })).toHaveText("انثناء الورقة");
     expect(await page.evaluate((k) => localStorage.getItem(k), TURN_STYLE_KEY)).toBe("curl");
+  });
+
+  test("the real page is a fourth choice in the about sheet, and is remembered", async ({ page }) => {
+    await openWith(page, null);
+    await page.getByRole("button", { name: /عن حِفظ/ }).tap();
+    const sheet = page.getByRole("dialog", { name: "عن حِفظ" });
+    const group = sheet.getByRole("radiogroup", { name: "تقليب الصفحة" });
+    await expect(group.getByRole("radio")).toHaveCount(4);
+    await group.getByRole("radio", { name: "الصفحة نفسها" }).tap();
+    await expect(group.getByRole("radio", { checked: true })).toHaveText("الصفحة نفسها");
+    expect(await page.evaluate((k) => localStorage.getItem(k), TURN_STYLE_KEY)).toBe("page");
   });
 });

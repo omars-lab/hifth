@@ -9,6 +9,11 @@
  *          words will be, and the real page settles in once it lies flat.
  *   lift   the shadow lift (D) — the page stays flat, a soft shadow lifts off the
  *          edge you turn from, and the page swaps under it.
+ *   page   the real page (owner, 2026-12-28: "how can i get next or previous page
+ *          svg to render on the page being turned?") — a leaf lifted by its edge
+ *          carries a picture of the page on its back, the one it lands on. A
+ *          picture, never the live drawing, so the rule below still holds for
+ *          the page's own words; keyed and swiped turns draw it as the curl.
  *
  * All three keep the rule the turn was built on: the drawn words never move
  * during a turn. Only what passes over them differs.
@@ -17,16 +22,16 @@
  * than retyping it — the discipline `pagebar-fisheye.ts` keeps.
  */
 
-export type TurnStyle = "seam" | "curl" | "lift";
+export type TurnStyle = "seam" | "curl" | "lift" | "page";
 
 /** In settings order: the default first. */
-export const TURN_STYLES: readonly TurnStyle[] = ["seam", "curl", "lift"];
+export const TURN_STYLES: readonly TurnStyle[] = ["seam", "curl", "lift", "page"];
 
 /** Versioned: a style that later changes what it does gets a new key. */
 export const TURN_STYLE_KEY = "hifth.turn.style.v1";
 
 function isTurnStyle(value: unknown): value is TurnStyle {
-  return value === "seam" || value === "curl" || value === "lift";
+  return value === "seam" || value === "curl" || value === "lift" || value === "page";
 }
 
 /** The style this device chose, or the flat seam when it never chose. */
