@@ -172,3 +172,4 @@
 {"commit": "5210eec38a85cf83005d0f77be0a084282f45406", "kind": "none", "by": "hand", "sure": true, "words": "Records only: this session's finished tasks moved to the done list; no product change"}
 {"commit": "86af2dde1ecc85db9fa7bf0d556e28670774e919", "kind": "task", "name": "shelf-of-books", "by": "hand", "sure": true, "words": "The demo reaches \"Discussed in\" and the library, and three steps prove it"}
 {"commit": "7bf7f962ee6a4ced3bbb8f4d0a6f604118316505", "kind": "task", "name": "contribute-site", "by": "hand", "sure": true, "words": "Walk one reference from a scholar's page to its verse, and name contributors in settings"}
+{"commit": "6a6b78ce9edcd57f83eec01fc0251c2aad060b09", "kind": "task", "name": "contribute-site", "by": "hand", "sure": true, "words": "Records: what the review of the walk left for the next change"}
