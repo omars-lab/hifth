@@ -9,7 +9,7 @@ import type { Catalog } from "../messages/teachers/catalog.gen";
 import { spokenName } from "../spoken-name";
 import styles from "./MyTeachers.module.css";
 import { drop, isNew, lookForAnswers, markSeen, useQuestions } from "./questions";
-import { TROUBLE } from "./trouble";
+import { Halfway, TROUBLE } from "./trouble";
 import { block, report, takeBackQuestion, TeachTrouble, type Question, type Trouble } from "./teach-site";
 import { useTeacherWords } from "./words";
 
@@ -71,7 +71,8 @@ export function TeacherAnswers({ verseKey, side = null, onClose, onCover, onSide
       setSaid(done !== null && !fresh ? `${done} ${w?.tchStale ?? ""}` : done);
       return true;
     } catch (e) {
-      setTrouble(e instanceof TeachTrouble ? e.why : "failed");
+      if (e instanceof Halfway) setSaid(e.message);
+      else setTrouble(e instanceof TeachTrouble ? e.why : "failed");
       return false;
     } finally {
       working.current = false;
@@ -162,7 +163,28 @@ function Asked({ q, w, run }: { q: Question; w: Catalog; run: (what: () => Promi
 /** Report to a person at Hifth, or block. Said before either press: what we see, and what blocking ends. */
 export function TellUs({ join, question, name, w, run, onClose }: { join: string; question?: string; name: string; w: Catalog; run: (what: () => Promise<unknown>, done: string | null) => Promise<boolean>; onClose: () => void }): JSX.Element {
   const [reason, setReason] = useState("");
+  // A report that was refused no longer stands in the way: the next press blocks without it.
+  const [refused, setRefused] = useState(false);
   const typed = reason.trim() !== "";
+  const both = typed && !refused;
+  const blockThem = async () => {
+    // What they typed is not lost, and the button says that it goes too. First, because blocking deletes the question it is about.
+    if (both) {
+      try {
+        await report(join, reason, question);
+      } catch (e) {
+        const why = e instanceof TeachTrouble ? e.why : "failed";
+        if (why === "ended") throw e;
+        setRefused(true);
+        throw new Halfway(`${w[TROUBLE[why]]} ${w.tchNotBlocked({ name })}`);
+      }
+      setReason("");
+    }
+    await block(join).catch((e: unknown) => {
+      throw both ? new Halfway(w.tchSentNotBlocked({ name })) : e;
+    });
+    drop((x) => x.join === join);
+  };
   return (
     <form
       className={styles.ask}
@@ -174,7 +196,10 @@ export function TellUs({ join, question, name, w, run, onClose }: { join: string
       <label className={account.code}>
         <span className={account.codeLabel}>{w.tchReason}</span>
         <span className={account.body}>{question ? w.tchReportSees : w.tchReportSeesReason}</span>
-        <textarea className={account.box} rows={2} dir="auto" value={reason} onInput={(e) => setReason(e.currentTarget.value)} />
+        <textarea className={account.box} rows={2} dir="auto" value={reason} onInput={(e) => {
+          setReason(e.currentTarget.value);
+          setRefused(false);
+        }} />
       </label>
       <div className={account.actions}>
         <button type="submit" className={account.danger}>{w.tchReportSend}</button>
@@ -182,15 +207,7 @@ export function TellUs({ join, question, name, w, run, onClose }: { join: string
       </div>
       <p className={account.body}>{w.tchBlockMeans({ name })}</p>
       <div className={account.actions}>
-        <button type="button" className={account.quiet} onClick={() => void run(async () => {
-          // What they typed is not lost, and the button says that it goes too. First, because blocking deletes the question it is about.
-          if (typed) {
-            await report(join, reason, question);
-            setReason("");
-          }
-          await block(join);
-          drop((x) => x.join === join);
-        }, w.tchBlocked({ name }))}>{typed ? w.tchReportBlock({ name }) : w.tchBlock({ name })}</button>
+        <button type="button" className={account.quiet} onClick={() => void run(blockThem, w.tchBlocked({ name }))}>{both ? w.tchReportBlock({ name }) : w.tchBlock({ name })}</button>
       </div>
     </form>
   );

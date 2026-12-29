@@ -10147,7 +10147,7 @@
       "owner": "agent",
       "useCase": "mark-a-mistake-in-full-screen",
       "feature": "page-notes",
-      "note": "Owner, 2026-12-28: huffaz share mistakes with registered teachers from the app, and maybe ask them questions; teachers use teach.hifth.app. Sharing and asking are built on the laptop with made-up people (make teach, make teach-app, make teach-walk), with report, block and a contact filter, and no other build carries them. Left: the choice to keep a teacher up to date; the site in Arabic. Going live waits on the owner, reader sign-in, a privacy page and an answer on children. Names no goal: the pitch page sets sharing between readers aside. Kept on purpose: the filter for phone numbers also refuses a long list of page numbers, because letting those through would let a number through too. Small, from the review of 2026-12-29: when a typed report is refused, the block after it does not happen and no words say so (clearing the box brings plain Block back); when the report goes and the block fails, the words say nothing was sent; dragging the corner of the note's text box places the box again at each step; make teach-walk checks that a question's link closes the panel, not that its verse opens."
+      "note": "Owner, 2026-12-28: huffaz share mistakes with registered teachers from the app, and maybe ask them questions; teachers use teach.hifth.app. Sharing and asking are built on the laptop with made-up people (make teach, make teach-app, make teach-walk), with report, block and a contact filter, and no other build carries them. Left: the choice to keep a teacher up to date; the site in Arabic. Going live waits on the owner, reader sign-in, a privacy page and an answer on children. Names no goal: the pitch page sets sharing between readers aside. Kept on purpose: the filter for phone numbers also refuses a long list of page numbers, because letting those through would let a number through too. Small, from the review of 2026-12-29: the note box is not placed again when More notes opens (every build); after a report fails because the site did not answer, the words still offer to change it; a report whose reply is lost is said not to be sent, and sending again stores it twice; no test covers the half-done words in My teachers."
     },
     {
       "id": "contributor-terms-and-pay",
@@ -10161,6 +10161,19 @@
       "useCase": "know-where-this-text-came-from",
       "feature": "provenance",
       "note": "Needed before the first scholar is invited. Suggested: an open licence with credit."
+    },
+    {
+      "id": "four-small-choices-of-2026-12-29",
+      "source": {
+        "file": "docs/design/books-and-references.md",
+        "item": "⑦"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "useCase": "mark-a-mistake-in-full-screen",
+      "feature": "page-notes",
+      "note": "Four choices built without asking, each easy to undo: a typed report goes with a block, a question link closes the panel, a repeated row in a sheet is named, and the teachers' site waits five seconds before asking again. Nothing waits on this."
     },
     {
       "id": "contributor-second-decider",

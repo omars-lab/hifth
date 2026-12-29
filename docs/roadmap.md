@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-29. Running the command again writes over it.*
 
-285 open tasks: 30 now, 169 next, 86 later. 126 name a use case, 13 name only a part of the product, 146 are tied to nothing yet.
+286 open tasks: 30 now, 170 next, 86 later. 127 name a use case, 13 name only a part of the product, 146 are tied to nothing yet.
 
-159 of 285 open tasks name nobody they are for.
+159 of 286 open tasks name nobody they are for.
 
 ## Now
 
@@ -141,6 +141,7 @@ When I read in full screen, keep my tools where I can reach them, so I can mark 
 - **full-screen-keeps-tools**: Owner's page comment of 2026-11-07: 'Where is the side tool bar?' Full screen hides every bar, the tools too, so marking means leaving it.
 - **note-kinds-question-and-developers**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 - **share-with-a-registered-teacher**: Owner, 2026-12-28: huffaz share mistakes with registered teachers from the app, and maybe ask them questions; teachers use teach.hifth.app.
+- **four-small-choices-of-2026-12-29**: Four choices built without asking, each easy to undo: a typed report goes with a block, a question link closes the panel, a repeated row in a sheet is named…
 
 ### get-back-to-where-i-was
 

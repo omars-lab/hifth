@@ -13,3 +13,6 @@ export const TROUBLE = {
   offline: "tchOffline",
   failed: "tchFailed",
 } as const satisfies Record<Trouble, keyof Catalog>;
+
+/** Two things were asked for and not both were done. It carries the words that say which. */
+export class Halfway extends Error {}
