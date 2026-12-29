@@ -116,7 +116,31 @@
 .person {
   display: flex;
   align-items: center;
+  gap: var(--space-2);
+  list-style: none;
   min-block-size: var(--touch-min);
   color: var(--accent-strong);
   cursor: pointer;
+}
+
+.person::-webkit-details-marker {
+  display: none;
+}
+
+/* A row has no triangle of the browser's own, so it draws one, as JumpShelf does. */
+.person::before {
+  content: "";
+  inline-size: 6px;
+  block-size: 6px;
+  border-inline-end: 1.5px solid currentColor;
+  border-block-end: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+}
+
+:dir(rtl) .person::before {
+  transform: rotate(135deg);
+}
+
+details[open] > .person::before {
+  transform: rotate(45deg);
 }

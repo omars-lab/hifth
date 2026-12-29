@@ -115,6 +115,14 @@ const pages = {
       const seen = h("div", {});
       const file = h("input", { type: "file", accept: ".csv,.tsv,.txt,text/csv" });
       const paste = field("sheet", "Or paste the cells, with their heading row", { area: true, rows: 6, dir: "auto", hint: "Columns: Verse, Volume, Pages, Heading, Relation, Note. Verse and Note are needed." });
+      // Each change to the form is a turn; what was looked over in an earlier one is out of date.
+      let turn = 0;
+      const changed = () => {
+        turn += 1;
+        seen.replaceChildren();
+      };
+      // The same file, mended and chosen again, is a change too.
+      file.addEventListener("click", () => (file.value = ""));
       file.addEventListener("change", async () => {
         if (!file.files[0]) return;
         const box = paste.querySelector("textarea");
@@ -125,6 +133,7 @@ const pages = {
           file.value = "";
           say(error.message);
         }
+        changed();
       });
       const how = choose("how", "How did you get these references?", HOW, { hint: "One honest answer for the whole sheet. Send two sheets if they differ." });
       const from = field("via", "Where did they come from?", { hint: "Name the work, the person or the search", dir: "auto" });
@@ -143,7 +152,9 @@ const pages = {
         const own = ["opened-this-edition", "saw-a-scan"].includes(d.how);
         const sheet = (list) => ({ rows: list.map((r) => r.reference), how: d.how, via: own ? d.printing : d.via });
         const read = rows.filter((r) => r.reference);
+        const now = turn;
         if (read.length) (await ask("look-over", sheet(read))).wrong.forEach((w, i) => w && (read[i].problem = w));
+        if (now !== turn) throw new Error("The sheet changed while it was being looked over. Look it over again.");
         const right = rows.filter((r) => !r.problem);
         const wrong = rows.filter((r) => r.problem);
         const count = (n) => (n === 1 ? "1 row" : `${n} rows`);
@@ -152,24 +163,31 @@ const pages = {
           ...(unknown.length ? [h("p", {}, `Not used: ${unknown.map((u) => `"${u}"`).join(", ")}.`)] : []),
           ...(wrong.length ? [h("ul", { class: "rows" }, wrong.map((r) => h("li", {}, h("p", { class: "line" }, h("strong", {}, `Row ${r.line} · `, h("bdi", {}, r.verse || "no verse")), h("span", { class: "state", "data-bad": true }, "not ready")), h("p", {}, r.problem))))] : []),
           ...(right.length ? [
-            h("div", { class: "acts" }, h("button", { type: "button", class: "main", onclick: async (e) => {
+            h("div", { class: "acts", "data-ready": true }, h("button", { type: "button", class: "main", onclick: async (e) => {
               e.target.disabled = true;
               try {
                 const { given } = await ask("give-many", sheet(right));
-                await redraw();
-                say(`Sent ${count(given)} to be checked.${wrong.length ? ` ${count(wrong.length)} were left out.` : ""}`);
+                const sent = `Sent ${count(given)} to be checked.`;
+                if (!wrong.length) await redraw();
+                else {
+                  // The sheet stays, so the rows to mend are not lost; a row already sent is known by the site.
+                  seen.querySelector("h2").textContent = `${sent} ${count(wrong.length)} still to mend`;
+                  seen.querySelectorAll("[data-ready]").forEach((part) => part.remove());
+                  seen.querySelector("h2").focus();
+                }
+                say(sent);
               } catch (error) {
                 e.target.disabled = false;
                 say(error.message);
               }
             } }, wrong.length ? `Send the ${right.length} that are ready` : `Send ${count(right.length)} to be checked`)),
-            h("ul", { class: "rows" }, right.map((r) => h("li", {}, h("p", { class: "line" }, h("strong", {}, `Row ${r.line} · ${verseShort(r.reference)}`), h("span", { class: "state" }, "ready")), h("p", { dir: "auto" }, r.reference.note), h("p", { class: "quiet" }, `${placeText(r.reference, works)}; it ${RELATION_SHORT[r.reference.relation]}`)))),
+            h("ul", { class: "rows", "data-ready": true }, right.map((r) => h("li", {}, h("p", { class: "line" }, h("strong", {}, `Row ${r.line} · ${verseShort(r.reference)}`), h("span", { class: "state" }, "ready")), h("p", { dir: "auto" }, r.reference.note), h("p", { class: "quiet" }, `${placeText(r.reference, works)}; it ${RELATION_SHORT[r.reference.relation]}`)))),
           ] : []),
         );
         seen.querySelector("h2").focus();
       });
       // What was looked over no longer matches once the sheet is changed.
-      box.addEventListener("input", () => seen.replaceChildren());
+      box.addEventListener("input", changed);
       return [...head, box, seen];
     },
   },

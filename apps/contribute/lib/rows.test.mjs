@@ -43,9 +43,9 @@ test("a verse is written one way", () => {
 });
 
 test("pages a spreadsheet turned into a date are refused, and roman pages are not", () => {
-  const { rows } = read("Verse,Pages,Note\n2:30,5-Jan,A note\n2:31,Oct-45,A note\n2:32,1/5/2027,A note\n2:33,xii-3,A note\n2:34,12-15,A note\n2:35,45a-46b,A note\n2:36,45a-46,A note\n2:37,45-46b,A note");
-  assert.deepEqual(rows.map((r) => /into a date/.test(r.problem ?? "")), [true, true, true, false, false, false, false, false]);
-  assert.deepEqual(rows.slice(3).map((r) => r.problem), [undefined, undefined, undefined, undefined, undefined]);
+  const { rows } = read("Verse,Pages,Note\n2:30,5-Jan,A note\n2:31,Oct-45,A note\n2:32,1/5/2027,A note\n2:33,xii-3,A note\n2:34,12-15,A note\n2:35,45a-46b,A note\n2:36,45a-46,A note\n2:37,45-46b,A note\n2:38,12ب-13,A note");
+  assert.deepEqual(rows.map((r) => /into a date/.test(r.problem ?? "")), [true, true, true, false, false, false, false, false, false]);
+  assert.deepEqual(rows.slice(3).map((r) => r.problem), [undefined, undefined, undefined, undefined, undefined, undefined]);
 });
 
 test("a file whose letters can't be read back is refused, not kept with holes in it", () => {

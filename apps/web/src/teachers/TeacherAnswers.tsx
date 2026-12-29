@@ -50,6 +50,7 @@ export function TeacherAnswers({ verseKey, side = null, onClose, onCover, onSide
   const [trouble, setTrouble] = useState<Trouble | null>(null);
   const [said, setSaid] = useState<string | null>(null);
   const working = useRef(false);
+  const pressed = useRef(false);
   const beside = side !== null;
   const ready = w !== null;
   const sheet = useRef<HTMLDivElement>(null);
@@ -60,7 +61,7 @@ export function TeacherAnswers({ verseKey, side = null, onClose, onCover, onSide
   const run = async (what: () => Promise<unknown>, done: string | null): Promise<boolean> => {
     // One press, one thing done; a second press while the first is on its way does nothing.
     if (working.current) return false;
-    working.current = true;
+    working.current = pressed.current = true;
     setTrouble(null);
     setSaid(null);
     try {
@@ -74,11 +75,14 @@ export function TeacherAnswers({ verseKey, side = null, onClose, onCover, onSide
       return false;
     } finally {
       working.current = false;
+      // What was pressed may be gone with its question; the keyboard stays in the panel.
+      setTimeout(() => document.activeElement === document.body && sheet.current?.focus());
     }
   };
   useEffect(() => {
     let here = true;
-    lookForAnswers().catch((e: unknown) => here && setTrouble(e instanceof TeachTrouble ? e.why : "failed"));
+    pressed.current = false;
+    lookForAnswers().catch((e: unknown) => here && !pressed.current && setTrouble(e instanceof TeachTrouble ? e.why : "failed"));
     return () => void (here = false);
   }, [verseKey]);
   // Shown is seen: the mark on the button goes once the answer has been on the screen.
