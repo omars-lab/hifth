@@ -120,7 +120,7 @@ const REFERENCE: Shape = {
     import: ["may", { id: ["must", importId], row: ["must", whole], asGiven: ["may", text] }],
   }],
   checks: ["must", [{ by: ["must", personId], on: ["must", day], saw: ["must", text], seen: ["must", text], verdict: ["must", oneOf("confirmed", "disputed")], reason: ["may", text], noneFits: ["may", yes] }]],
-  withdrawn: ["may", { on: ["must", day], by: ["must", personId], why: ["must", oneOf("wrong-verse", "wrong-place", "copied-text", "double", "asked", "other")], instead: ["may", referenceId], remark: ["may", text] }],
+  withdrawn: ["may", { on: ["must", day], by: ["may", personId], why: ["must", oneOf("wrong-verse", "wrong-place", "copied-text", "double", "asked", "other")], instead: ["may", referenceId], remark: ["may", text] }],
 };
 const PAGE_SPOT: Shape = { printing: ["must", partId("printing")], volume: ["may", text], from: ["must", text], to: ["may", text] };
 const TIME_SPOT: Shape = { recording: ["must", partId("recording")], start: ["must", number], end: ["must", number] };
@@ -185,13 +185,17 @@ function readVerse(key: string): Spot | null {
   return { surah: got.surah, ayah: got.ayah, words: word ? { from: word.from, to: word.to } : null };
 }
 
-/** Whether some text holds a run of fully vowelled Arabic words, the mark of copied scripture. */
+/**
+ * Whether some text holds a run of fully vowelled Arabic words, the mark of copied scripture. The
+ * letters, signs and share are scripts/gate-scripture.mjs's own: the mus'haf's spelling writes many
+ * of its signs, its sukun among them, with the small high marks (U+06D6 to U+06ED).
+ */
 export function holdsVowelledRun(value: string): boolean {
   let run = 0;
   for (const word of value.normalize("NFC").split(/\s+/)) {
-    const letters = word.match(/[\u0621-\u064A\u0671]/g)?.length ?? 0;
-    const signs = word.match(/[\u064B-\u0652\u0670]/g)?.length ?? 0;
-    run = letters >= 2 && signs / letters >= 0.6 ? run + 1 : 0;
+    const letters = word.match(/[\u0621-\u063F\u0641-\u064A\u0671-\u06D3]/g)?.length ?? 0;
+    const signs = word.match(/[\u064B-\u0655\u0670\u06D6-\u06ED]/g)?.length ?? 0;
+    run = letters >= 2 && signs / letters >= 0.5 ? run + 1 : 0;
     if (run >= VOWELLED_RUN) return true;
   }
   return false;
@@ -251,7 +255,10 @@ export async function checkReferences(set: ReferenceSet, { today, wordAt, before
   for (const p of people) {
     const say = sayFor(`contributor ${p.id}`);
     if ((p.status !== "active" && !p.statusOn) || (p.name === null && p.link)) say(41, "Give the date the status changed, and remove the link if the name is removed.");
-    if ([...textsOf({ name: p.name, link: p.link })].some(([, v]) => /[^\s@]+@[^\s@]+\.[^\s@]+/.test(v) || /(?:\+|\b00)?\d(?:[\s().-]?\d){7,}/.test(v))) say(42, "Contributor records are public. Remove the email or phone number.");
+    // A long number in an address is an id (an ORCID page is sixteen digits), unless the address is one that rings a phone.
+    const email = /[^\s@]+@[^\s@]+\.[^\s@]+/;
+    const phone = /(?:\+|\b00)?\d(?:[\s().-]?\d){7,}/.test(p.name ?? "") || /^https:\/\/(?:wa\.me|(?:api|chat)\.whatsapp\.com)\//i.test(p.link ?? "");
+    if (phone || email.test(p.name ?? "") || email.test(p.link ?? "")) say(42, "Contributor records are public. Remove the email or phone number.");
   }
   for (const i of imports) {
     const say = sayFor(`import ${i.id}`);
@@ -370,20 +377,22 @@ export async function checkReferences(set: ReferenceSet, { today, wordAt, before
     const old = oldChecks.get(ref.id);
     for (const check of ref.checks) {
       const isNew = !old?.has(JSON.stringify(check));
+      // Without the set as it was, no check can be told to be new. One that still fits the reference
+      // counts for readers, so it must name pages that are there (37); one that no longer fits
+      // counts for nothing, and is let pass (45).
       const matches = check.seen === (await fingerprint(ref, check.saw));
       there(personOf, "contributor", check.by, say);
       canOpen(check.saw);
       if (givers.includes(check.by)) say(35, `${check.by} gave this reference and cannot also check it.`);
       if (check.on < added.on) say(36, "This check is older than the reference.");
-      if (isNew && at.spots?.length && !at.spots.some((s) => ("printing" in s ? s.printing : s.recording) === check.saw)) say(37, `The check names ${check.saw}, but the reference gives no pages in it. Add those pages first.`);
+      if ((before ? isNew : matches) && at.spots?.length && !at.spots.some((s) => ("printing" in s ? s.printing : s.recording) === check.saw)) say(37, `The check names ${check.saw}, but the reference gives no pages in it. Add those pages first.`);
       if (check.verdict === "disputed" && !(check.reason && oneLine(check.reason, NOTE_MOST))) say(38, "Say in one line what is wrong.");
       if (check.verdict === "confirmed" && ref.relation === "discusses" && matches && !check.noneFits) say(39, 'Before you confirm "discusses", ask the three questions. If none fits, set "noneFits": true.');
-      // Without the set as it was, no check can be told to be new, so an old one is let pass.
       if (before && isNew && !matches) say(45, `This check was made on a different version of ${ref.id}. Ask the checker to look again.`);
     }
     if (ref.withdrawn) {
       const { why, instead, remark, by } = ref.withdrawn;
-      there(personOf, "contributor", by, say);
+      if (by !== undefined) there(personOf, "contributor", by, say);
       const other = instead === undefined ? undefined : referenceOf.get(instead);
       if ((why === "double" && (!other || other.withdrawn || other.id === ref.id)) || (why === "other" && !remark)) say(40, "Name the reference to use instead, or say why in one line.");
     }

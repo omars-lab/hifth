@@ -379,3 +379,51 @@ drag that goes more down than across still pulls out a ribbon. A drag straight d
 below the corner still does nothing: a page turns by going across. The browser test for the
 corner turn runs in Chrome and Firefox and was watched failing first. Looked at on the laptop at
 the window size of the comment: the drag that dropped a bookmark now turns back one opening.
+
+**Checked in the iPad app too (2026-12-28):** a real finger in the iPad simulator, sideways,
+carries the right page's corner across and the page turns, and the page it was pressed on holds
+no bookmark afterwards; pulled straight down, the corner drops one. The same test, run on the
+code from before the fix, failed: the page did not turn. The push runs these with the app's
+other click-through tests, and since that day any change to the reading screen's code starts
+them, not only a change to the app's own folder.
+
+### ④ Upright, does a corner carried across turn the page? · **open**
+
+**Found by the new iPad test on its first run (2026-12-28):** with the iPad upright, one page
+shows and it has no edge strips to grab, so the corner hands its drag to nothing. A finger that
+lifts the top corner and carries it across turns nothing and drops nothing; the same swipe from
+the middle of the page turns it. Seen in the iPad simulator and in a browser at iPad size.
+
+**What it changes for a hafiz:** a reader holding the iPad upright who turns by the corner, as
+with a paper mus'haf, finds the page will not move, and has to learn to swipe from the middle.
+
+**What would answer it:** the corner handing an across drag to the page's own swipe when no edge
+strip is there. The iPad test for it is in place and marked as an expected failure, so it turns
+red to say so the day this is fixed.
+
+### ⑤ Why does the iPad's upright pull-down test fail one run in four? · **open**
+
+**Seen 2026-12-28:** in the iPad simulator, the test that pulls the corner straight down with the
+iPad upright failed once ("the corner stayed unfolded") in four runs of the whole set of corner
+tests, and passed both times it ran alone. It runs right after the sideways pull-down. The launch
+had checked the screen was upright, so the turn of the screen is not the cause. Cause not checked.
+
+**What it changes for a hafiz:** nothing yet that we know of; if a real pull sometimes drops no
+bookmark, a reader would pull again and wonder.
+
+**What would answer it:** the failing run's pictures (the test attaches one after the pull), and
+whether the bookmark card opened at all.
+
+### ⑥ Should the push restart the iPad simulator when it stops turning sideways? · **open**
+
+**Seen three times on 2026-12-28:** the simulator reported sideways but stayed upright, and the
+sideways corner tests failed on their own guard ("a stuck simulator does this, restart it"). Once
+it refused a push. Each time, shutting the simulator down and starting it again cleared it.
+
+**What it changes for a hafiz:** nothing directly; a push held up by a stuck simulator delays the
+fixes that reach them.
+
+**What would answer it:** the push's app-test step, on that guard's message only, restarts the
+simulator once and runs the failed tests again, saying so in its log; any other failure still
+refuses the push.
+

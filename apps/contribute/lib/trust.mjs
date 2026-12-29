@@ -14,6 +14,7 @@ export const SETTINGS = Object.freeze({
   countedFor: 365 * DAY,
   timeToAnswer: 14 * DAY,
   peopleToEndARole: 2,
+  peopleToClearInvention: 2,
 });
 
 /** How a contributor came by a reference. Each but the first two names where. */
@@ -93,12 +94,17 @@ export function reviewDue({ person, reports = [], errors = [], now }, facts, set
 const no = (say) => ({ ok: false, say });
 const YES = Object.freeze({ ok: true });
 
-/** May this person open the pages for this reference? `standing` is "new", "trusted" or "admin". */
-export function mayCheck({ checker, giver, invitedBy }, facts) {
+/**
+ * May this person open the pages for this reference? `standing` is "new", "trusted" or "admin".
+ * When it is being checked again, `questions` are the people whose word is in question: whoever
+ * reported it and whoever confirmed it before.
+ */
+export function mayCheck({ checker, giver, invitedBy, questions = [] }, facts) {
   if (checker.id === giver) return no("You gave this one. Someone else has to open the pages.");
   if (!["trusted", "admin"].includes(checker.standing)) return no("Checking opens once you are trusted.");
   // The starting rule: while admins do the checking, it is the one who did not invite the giver.
   if (checker.id === invitedBy) return no("You let in the person who gave this, so someone else has to check it.");
+  if (questions.includes(checker.id)) return no("You reported this one or checked it before, so someone else has to open the pages.");
   if (linked(checker.id, giver, facts)) return no("You and the person who gave this are linked, so someone else has to check it.");
   return YES;
 }

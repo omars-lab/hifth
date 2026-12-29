@@ -39,9 +39,15 @@ async function open() {
     works.sent = true;
     return (await ok(who, "give", body)).id;
   };
-  const yes = (who, id) => ok(who, "check", { id, saw: "example-lamp.first", verdict: "confirmed" });
+  /** A check of the reference as it stands now, sent the way the page sends it. */
+  const check = async (who, id, over = {}) => {
+    const shown = (await as(who, "to-check")).body.references?.find((r) => r.id === id);
+    return as(who, "check", { id, version: shown?.version, saw: "example-lamp.first", verdict: "confirmed", ...over });
+  };
+  const yes = async (who, id) => assert.equal((await check(who, id)).status, 200);
+  const no = async (who, id, over = {}) => assert.equal((await check(who, id, { verdict: "disputed", reason: "Other pages.", ...over })).status, 200);
   const state = (id) => s.rows("verse_references").find((r) => r.id === id).state;
-  return { ...s, as, ok, person, trust, give, yes, state, later: (days) => (now += days * DAY) };
+  return { ...s, as, ok, person, trust, give, check, yes, no, state, later: (days) => (now += days * DAY) };
 }
 
 test("a reference goes from giver to a second person to the repo, by the app's own rules", async () => {
@@ -60,7 +66,7 @@ test("nobody checks their own, and the admin who let someone in doesn't check th
   const s = await open();
   await s.trust(await s.person("sam"));
   const id = await s.give("sam", 30);
-  for (const who of ["sam", "admin"]) assert.equal((await s.as(who, "check", { id, saw: "example-lamp.first", verdict: "confirmed" })).status, 403, who);
+  for (const who of ["sam", "admin"]) assert.equal((await s.check(who, id)).status, 403, who);
   assert.equal(s.state(id), "waiting");
 });
 
@@ -76,8 +82,8 @@ test("a wrong page is sent back with a reason, mended, and checked again", async
   const s = await open();
   await s.person("sam");
   const id = await s.give("sam", 30);
-  assert.equal((await s.as("admin-2", "check", { id, saw: "example-lamp.first", verdict: "disputed" })).status, 400);
-  await s.ok("admin-2", "check", { id, saw: "example-lamp.first", verdict: "disputed", reason: "Those pages are about 2:31." });
+  assert.equal((await s.check("admin-2", id, { verdict: "disputed" })).status, 400);
+  await s.no("admin-2", id, { reason: "Those pages are about 2:31." });
   const [mine] = (await s.ok("sam", "my-references")).references;
   assert.deepEqual([mine.state, mine.reason], ["returned", "Those pages are about 2:31."]);
   await s.ok("sam", "mend", { id, reference: reference(31), how: "opened-this-edition", via: "example-lamp.first" });
@@ -169,6 +175,7 @@ async function inReview() {
   const id = await s.give("sam", 1);
   await s.yes("admin-2", id);
   await s.person("ali");
+  await s.trust(await s.person("third"));
   await s.ok("ali", "report", { id, reason: "No such page exists.", basis: "opened-the-pages", invention: true });
   return { s, sam, id, review: s.rows("reviews")[0].id };
 }
@@ -180,16 +187,19 @@ test("a hold is a person's decision, stops only new work, and not by the one who
   const waiting = await s.give("sam", 5);
   const list = async () => (await s.ok("admin-2", "to-check")).references.map((r) => r.id);
   assert.ok(!(await list()).includes(waiting));
-  await s.ok("admin-2", "clear-review", { id: review });
+  for (const who of ["admin-2", "adviser"]) await s.ok(who, "clear-review", { id: review, reason: "The pages are there." });
   assert.ok((await list()).includes(waiting));
 });
 
 test("a role ends only after an answer or the time for one, with two free people", async () => {
   const { s, sam, id, review } = await inReview();
   // The report was tested and the pages were there; the claim about the person is still open.
-  await s.yes("admin-2", id);
+  await s.yes("third", id);
   const end = (who) => s.as(who, "agree-to-end", { id: review, reason: "Shown to be made up." });
-  assert.equal((await end("admin-2")).status, 409);
+  s.later(15);
+  assert.match((await end("admin-2")).body.say, /told first/, "a review nobody told them of gives no time to answer");
+  await s.ok("sam", "saw-review", { id: review });
+  assert.match((await end("admin-2")).body.say, /still have time/);
   s.later(15);
   assert.equal((await end("admin")).status, 403, "the admin who let them in steps aside");
   assert.deepEqual((await end("admin-2")).body, { ended: false });
@@ -209,6 +219,7 @@ test("the log has a line for every change, and holds nobody's name, email or wor
 
 test("the public file never says who reported, who is under review or who was ended, nor a hidden name", async () => {
   const { s, id, review } = await inReview();
+  await s.ok("admin-2", "told-them", { id: review, how: "By telephone, with the reasons." });
   s.later(15);
   for (const who of ["admin-2", "adviser"]) await s.ok(who, "agree-to-end", { id: review, reason: "Shown to be made up." });
   const set = await s.ok("admin", "for-the-app");
@@ -224,10 +235,13 @@ test("a withdrawn reference stays in the file, says so, and gives nobody's words
   const id = await s.give("sam", 1);
   await s.yes("admin-2", id);
   await s.ok("ali", "report", { id, reason: "Wrong volume.", basis: "opened-the-pages" });
-  await s.ok("admin-2", "check", { id, saw: "example-lamp.first", verdict: "disputed", reason: "It is volume two." });
+  await s.trust(await s.person("third", { showName: true }));
+  await s.no("third", id, { reason: "It is volume two." });
   const set = await readyForTheRepo(s.db);
   assert.equal(set.references[0].withdrawn.why, "wrong-place");
   assert.ok(!JSON.stringify(set).includes("volume"));
+  const third = s.rows("people").find((p) => p.name === "third").id;
+  assert.ok(!JSON.stringify(set).includes(third), "nor whose judgement it was");
   assert.deepEqual(await checkReferences(set, { today: "2027-02-01" }), []);
 });
 
@@ -250,4 +264,172 @@ test("only someone trusted comments on a colleague's training, and it changes no
   const people = await s.ok("admin", "people");
   assert.equal(people.comments[0].says, "I know the school.");
   assert.equal(people.people.find((p) => p.id === sam).confirmed, null);
+});
+
+test("a check is of the wording on the checker's page, not of one mended meanwhile", async () => {
+  const s = await open();
+  await s.person("sam");
+  await s.trust(await s.person("third"));
+  const id = await s.give("sam", 30);
+  const old = (await s.ok("third", "to-check")).references[0].version;
+  await s.no("admin-2", id);
+  await s.ok("sam", "mend", { id, reference: reference(30, { at: { under: { verse: "quran/hafs-kfqc/2:30" }, spots: [{ printing: "example-lamp.first", from: "90", to: "95" }] } }), how: "opened-this-edition", via: "example-lamp.first" });
+  assert.equal((await s.check("third", id, { version: old })).status, 409);
+  assert.equal(s.state(id), "waiting");
+  await s.yes("third", id);
+});
+
+test("whoever reported it, or confirmed it before, does not settle the report", async () => {
+  const s = await open();
+  await s.person("sam");
+  for (const who of ["third", "fourth"]) await s.trust(await s.person(who));
+  const id = await s.give("sam", 1);
+  await s.yes("third", id);
+  await s.ok("fourth", "report", { id, reason: "Other pages.", basis: "opened-the-pages" });
+  const version = (await s.ok("admin-2", "to-check")).references[0].version;
+  for (const who of ["third", "fourth"]) {
+    assert.deepEqual((await s.ok(who, "to-check")).references, [], who);
+    assert.equal((await s.check(who, id, { version })).status, 403, who);
+  }
+  await s.yes("admin-2", id);
+});
+
+test("a hold stops a check that was already open", async () => {
+  const { s, review } = await inReview();
+  const id = await s.give("sam", 5);
+  const { version } = (await s.ok("third", "to-check")).references.find((r) => r.id === id);
+  await s.ok("admin-2", "hold", { id: review, reason: "Wait." });
+  assert.equal((await s.check("third", id, { version })).status, 409);
+  assert.equal(s.state(id), "waiting");
+});
+
+test("ties declared after a review opened keep nobody from deciding, and an admin outside one can remove it", async () => {
+  const { s, sam, review } = await inReview();
+  s.later(1);
+  const everyone = s.rows("people").filter((p) => p.id !== sam);
+  for (const p of everyone) await s.ok("sam", "declare-tie", { person: p.id });
+  await s.ok("admin-2", "hold", { id: review, reason: "Wait." });
+  // One the other side declared still counts.
+  await s.ok("adviser", "declare-tie", { person: sam });
+  assert.equal((await s.as("adviser", "clear-review", { id: review, reason: "Fine." })).status, 403);
+  const tie = { a: sam, b: "c-admin222", reason: "Not a real tie." };
+  assert.equal((await s.as("admin-2", "remove-tie", tie)).status, 403);
+  await s.ok("admin", "remove-tie", tie);
+  assert.ok(!s.rows("ties").some((t) => t.a_id === sam && t.b_id === "c-admin222"));
+});
+
+test("an admin under review sees neither their review nor who reported them", async () => {
+  const s = await open();
+  await s.person("ali");
+  await s.trust(await s.person("third"));
+  const id = await s.give("admin-2", 1);
+  await s.yes("third", id);
+  await s.ok("ali", "report", { id, reason: "No such page.", basis: "opened-the-pages", invention: true });
+  assert.deepEqual((await s.ok("admin-2", "reviews")).reviews, []);
+  const mine = JSON.stringify((await s.ok("admin-2", "me")).review);
+  assert.ok(mine.includes("No such page.") && !mine.includes("ali"));
+  // Someone who has to step aside is told no names either.
+  await s.ok("admin", "declare-tie", { person: "c-admin222" });
+  const [seen] = (await s.ok("admin", "reviews")).reviews;
+  assert.deepEqual([seen.stepAside, "reporter" in seen.reports[0]], [true, false]);
+});
+
+test("clearing takes a reason, and two people after a claim of invention", async () => {
+  const { s, review } = await inReview();
+  assert.equal((await s.as("admin-2", "clear-review", { id: review })).status, 400);
+  assert.deepEqual(await s.ok("admin-2", "clear-review", { id: review, reason: "The page is there." }), { cleared: false });
+  assert.equal((await s.as("admin-2", "clear-review", { id: review, reason: "Again." })).status, 409);
+  assert.deepEqual(await s.ok("adviser", "clear-review", { id: review, reason: "I looked too." }), { cleared: true });
+  assert.equal(s.rows("reviews")[0].outcome, "cleared");
+});
+
+test("the same reference is not given twice, so the pull is never stopped by a pair", async () => {
+  const s = await open();
+  for (const who of ["sam", "ali"]) await s.person(who);
+  const id = await s.give("sam", 30);
+  const again = { reference: reference(30, { note: "Other words." }), how: "opened-this-edition", via: "example-lamp.first" };
+  assert.match((await s.as("ali", "give", again)).body.say, /already given/);
+  // One that was sent back does not stand in the way; then the mended one is the double.
+  await s.no("admin-2", id);
+  await s.ok("ali", "give", again);
+  assert.equal((await s.as("sam", "mend", { id, ...again })).status, 409);
+});
+
+test("a name leaves the public file when it may no longer show", async () => {
+  const s = await open();
+  await s.person("sam");
+  await s.person("ali");
+  const third = await s.person("third", { showName: true });
+  await s.trust(third);
+  const id = await s.give("sam", 1);
+  await s.yes("third", id);
+  const shown = async () => (await readyForTheRepo(s.db)).contributors.find((c) => c.id === third);
+  assert.equal((await shown()).name, "third");
+  await s.ok("ali", "report", { id, reason: "Other pages.", basis: "opened-the-pages" });
+  assert.equal((await shown()).name, null, "listed with no name, so the next pull takes the old one away");
+});
+
+test("someone vouched for is let in by that application, and a paused voucher is freed by an admin", async () => {
+  const s = await open();
+  const root = await s.person("root");
+  await s.trust(root);
+  await s.ok("root", "vouch", { name: "Noor", email: "noor@example.org", subject: "Tafseer", basis: "taught-them", says: "Mine." });
+  assert.equal((await s.as("admin", "invite", { name: "Noor", email: "noor@example.org", subject: "Tafseer", reason: "Known." })).status, 409);
+  await s.db.prepare("UPDATE contributors SET vouching_paused = 1 WHERE person_id = ?").bind(root).run();
+  const vouch = (email) => s.as("root", "vouch", { name: "Zayd", email, subject: "Tafseer", basis: "taught-them", says: "Mine." });
+  assert.equal((await vouch("zayd@example.org")).status, 403);
+  assert.equal((await s.as("admin", "resume-vouching", { person: root })).status, 400);
+  await s.ok("admin", "resume-vouching", { person: root, reason: "The others are fine." });
+  assert.equal((await vouch("zayd@example.org")).status, 200);
+});
+
+test("no second review opens about someone whose role is over", async () => {
+  const { s, sam, review } = await inReview();
+  for (const ayah of [2, 3]) await s.yes("admin-2", await s.give("sam", ayah));
+  await s.ok("sam", "saw-review", { id: review });
+  s.later(15);
+  for (const who of ["admin-2", "adviser"]) await s.ok(who, "agree-to-end", { id: review, reason: "Made up." });
+  s.later(1);
+  for (const r of s.rows("verse_references").filter((r) => r.giver_id === sam)) await s.no("third", r.id, { serious: true });
+  assert.equal(s.rows("reviews").length, 1);
+});
+
+test("a profile the public record would refuse is refused at once", async () => {
+  const s = await open();
+  await s.person("sam");
+  const save = (link) => s.as("sam", "accept-rules", { stated: "Studied.", agree: true, link });
+  assert.equal((await save("https://example.org/sam@example.org")).status, 422);
+  assert.equal((await save("https://example.org/sam")).status, 200);
+});
+
+test("many references cost few questions: the online database allows fifty in one visit", async () => {
+  const s = await open();
+  await s.person("sam");
+  for (let i = 1; i <= 12; i++) await s.yes("admin-2", await s.give("sam", i));
+  let asked = 0;
+  const counting = { ...s.db, prepare: (sql) => (asked++, s.db.prepare(sql)) };
+  assert.equal((await readyForTheRepo(counting)).references.length, 12);
+  assert.ok(asked <= 6, `${asked} questions`);
+  asked = 0;
+  await actions["my-references"].run({ who: { id: s.rows("people").find((p) => p.name === "sam").id }, db: counting });
+  assert.ok(asked <= 3, `${asked} questions`);
+});
+
+test("the page of open reviews costs the same however many there are", async () => {
+  const { s, sam } = await inReview();
+  for (let i = 1; i <= 9; i++) {
+    const id = await s.person(`other-${i}`);
+    await s.db.prepare("INSERT INTO reviews (id, person_id, because, opened_at) VALUES (?, ?, 'Made up for this test.', 5)").bind(`v-${i}`, id).run();
+  }
+  let asked = 0;
+  const counting = { ...s.db, prepare: (sql) => (asked++, s.db.prepare(sql)) };
+  const who = s.rows("people").find((p) => p.email.startsWith("admin-2@"));
+  const { reviews } = (await actions.reviews.run({ who, db: counting, may: () => true })).body;
+  assert.equal(reviews.length, 10);
+  assert.ok(asked <= 6, `${asked} questions`);
+  // Each one shows its own reports and no one else's.
+  const of = (person) => reviews.find((v) => v.person === person);
+  const samId = typeof sam === "string" ? sam : s.rows("people").find((p) => p.name === "sam").id;
+  assert.deepEqual([of(samId).reports.length, of(samId).takesTwoToClear], [1, true]);
+  assert.ok(reviews.filter((v) => v.person !== samId).every((v) => v.reports.length === 0 && !v.takesTwoToClear));
 });

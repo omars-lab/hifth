@@ -157,6 +157,7 @@ import { useSideRoom } from "./components/useSideRoom";
 import { PhoneToolbarA, PhoneToolbarB, PhoneToolbarC, phoneBarFromUrl } from "./components/PhoneToolbar";
 import { rememberArrowShowing, savedArrowShowing } from "./jump-arrows";
 import { placeAfterMove, rememberSliderBack, savedSliderBack, type SliderBack } from "./slider-back";
+import { rememberPageCount, savedPageCount, showsPageCount, type PageCount } from "./page-count";
 import { rememberNewLayout, savedNewLayout, type NewLayout } from "./new-layout";
 import { BARS_HIDE_MS, barsMayHide, rememberReadingBars, savedReadingBars, type ReadingBars } from "./reading-bars";
 // Opened by few readers and never before the page is up: loaded on first open.
@@ -313,7 +314,7 @@ import { useRunAhead } from "./run-ahead";
 import { chosenPenHome, rememberPenHome, type PenHome } from "./pen-home";
 import { usePageDestination } from "./page-destination";
 import { isMarkAim, rememberMarkTools, savedMarkTools, toolsFor, type MarkAim, type MarkTools } from "./mark-tools";
-import { chosenTools, rememberToolChoice, savedToolChoice, type ToolChoice } from "./tool-choice";
+import { DOUBLE_CLICK_MS, chosenTools, rememberToolChoice, savedToolChoice, type ToolChoice } from "./tool-choice";
 import { rememberEraserPlace, savedEraserPlace, type EraserPlace } from "./eraser-place";
 import { rememberMistakeTap, savedMistakeTap, type MistakeTap } from "./mistake-tap";
 import { rememberMistakeAsk, savedMistakeAsk, type MistakeAsk } from "./mistake-ask";
@@ -417,12 +418,18 @@ function peelPagesOf(
   page: number,
   total: number,
   available: readonly number[],
+  headOf?: (page: number) => PeelPages["backHead"],
 ): { left: PeelPages | null; right: PeelPages | null } {
   const { right } = spreadOf(page, total);
   if (right === null) return { left: null, right: null };
   const pair = (under: number, back: number): PeelPages | null =>
     available.includes(under) && available.includes(back)
-      ? { under: pageUrl(edition, under), back: pageUrl(edition, back) }
+      ? {
+          under: pageUrl(edition, under),
+          back: pageUrl(edition, back),
+          backHead: headOf?.(back),
+          underHead: headOf?.(under),
+        }
       : null;
   return { left: pair(right + 3, right + 2), right: pair(right - 2, right - 1) };
 }
@@ -540,10 +547,10 @@ export function App(): JSX.Element {
     new Map(),
   );
   const [rootsOpen, setRootsOpen] = useState(false);
-  // The verse whose "Discussed in" list is open. Kept as a verse, not a yes or
-  // no, so moving to another verse closes it with nothing else to remember.
+  // The verse whose "Discussed in" list is open: one card for a verse at a
+  // time, so the roots and a look-alikes list take its place (closed below).
   const [discussedFor, setDiscussedFor] = useState<string | null>(null);
-  const discussedOpen = REFERENCES && discussedFor !== null && discussedFor === selectedKey;
+  const discussedOpen = REFERENCES && discussedFor !== null && discussedFor === selectedKey && !rootsOpen && openDirection === null;
   const discussedCount = useReferenceCount(selectedKey);
   // Which root files the lens reads (root-source.ts): today's, or our own
   // table's draft for a scholar's look. The draft is only looked for on the
@@ -1342,11 +1349,16 @@ export function App(): JSX.Element {
   // having to remember).
   useEffect(() => {
     setRootsOpen(false);
+    setDiscussedFor(null);
     setShareInDrawer(false);
     setListenInDrawer(false);
     setLooksFolded(false);
     setPickedTab(null);
   }, [selectedKey]);
+  // Forgotten, not only hidden, or it would come back unasked as the other closes.
+  useEffect(() => {
+    if (rootsOpen || openDirection !== null) setDiscussedFor(null);
+  }, [rootsOpen, openDirection]);
   // Moving the selection also stops any recitation: the ▶ belongs to the verse
   // you are on, so a hop or a fresh tap should not leave the last one sounding.
   // `stopAudio` is stable, so this fires only when the selection actually moves.
@@ -1490,6 +1502,7 @@ export function App(): JSX.Element {
   // As tabs, they stay open beside the others.
   const looksInDrawer =
     toolsInDrawer &&
+    !discussedOpen &&
     !looksFolded &&
     (tabsInDrawer || (!listenInDrawer && !shareInDrawer && rootFamilies === null)) &&
     selectedKey !== null &&
@@ -1766,6 +1779,13 @@ export function App(): JSX.Element {
   // default): the page the reader left by a jump. A jump names its landing
   // page in `jumpToRef` as it sets off; a page that changes any other way (a
   // turn, a hop between verses, a link opening) records nothing.
+  // When the line counting the pages under the slider shows (page-count.ts; a
+  // setting since 2026-12-28, always unless this device picked the other way).
+  const [pageCount, setPageCount] = useState<PageCount>(() => savedPageCount());
+  const choosePageCount = useCallback((choice: PageCount) => {
+    rememberPageCount(choice);
+    setPageCount(choice);
+  }, []);
   const [sliderBack, setSliderBack] = useState<SliderBack>(() => savedSliderBack());
   const chooseSliderBack = useCallback((choice: SliderBack) => {
     rememberSliderBack(choice);
@@ -2174,6 +2194,8 @@ export function App(): JSX.Element {
   }, []);
   // Which tools stand on the bar, and in what order (tool-choice.ts): the
   // reader's own since the owner asked for it on 2026-12-28.
+  // The tool put down a moment ago (see chosenTools).
+  const [putDown, setPutDown] = useState<PageTool | null>(null);
   const [toolChoice, setToolChoice] = useState<ToolChoice>(() => savedToolChoice());
   const chooseToolChoice = useCallback((choice: ToolChoice) => {
     rememberToolChoice(choice);
@@ -2221,13 +2243,19 @@ export function App(): JSX.Element {
     () => (eraserInTools ? [...marksTools, { tool: "erase" as const, letter: "E" }] : marksTools),
     [eraserInTools, marksTools],
   );
-  const barTools = useMemo(() => chosenTools(allTools, toolChoice, markTools, tool), [allTools, toolChoice, markTools, tool]);
+  const barTools = useMemo(() => chosenTools(allTools, toolChoice, markTools, tool, putDown), [allTools, toolChoice, markTools, tool, putDown]);
+  useEffect(() => {
+    if (putDown === null) return;
+    const over = window.setTimeout(() => setPutDown(null), DOUBLE_CLICK_MS);
+    return () => window.clearTimeout(over);
+  }, [putDown]);
   const chooseTool = useCallback(
     (next: PageTool, lock = false) => {
       const keep = lock && next !== "select";
       if (toolRef.current === next && lockedRef.current === keep) return;
       const pen = USE_PENS.find((p) => p === next);
       if (pen && toolRef.current !== next) void countUse(`pen-${pen}`);
+      if (toolRef.current !== next) setPutDown(toolRef.current);
       toolRef.current = next;
       lockedRef.current = keep;
       if (next !== "select") lastToolRef.current = next;
@@ -3487,7 +3515,10 @@ export function App(): JSX.Element {
         id: "note",
         caption: commentarySource ? `${t.vdCommentary}${t.sep}${commentarySource.source.label}` : t.vdCommentary,
         glyph: "✎",
-        onPick: () => setCommentaryOpen(true),
+        onPick: () => {
+          setDiscussedFor(null);
+          setCommentaryOpen(true);
+        },
       });
     for (const chip of railChips)
       items.push({
@@ -4978,7 +5009,20 @@ export function App(): JSX.Element {
                   <EdgeGrabRails
                     driver={edgeTurn}
                     aside={pointsAtWords}
-                    peel={manifest ? peelPagesOf(manifest.edition, page, totalPages, pageTurns.pages) : undefined}
+                    peel={
+                      manifest
+                        ? peelPagesOf(manifest.edition, page, totalPages, pageTurns.pages, (p) => {
+                            // The same words the page prints above and below itself
+                            // (PageStage's printRunningHeads), for the real-page turn.
+                            const opens = resolver ? (pageSpan(resolver, p)?.first ?? null) : null;
+                            return {
+                              surah: opens ? t.surahName(opens.surah) : "",
+                              juz: opens ? t.juzN(juzOf(opens.surah, opens.ayah)) : "",
+                              page: t.num(p),
+                            };
+                          })
+                        : undefined
+                    }
                     turnStyle={turnStyle}
                     opening={page}
                     playRef={playTurnRef}
@@ -4988,6 +5032,7 @@ export function App(): JSX.Element {
                       setOpenDirection(null);
                       setSelectedRange(null);
                       setRootsOpen(false);
+                      setDiscussedFor(null);
                       if (introSheet) setIntroSurah(null);
                       else setCommentaryOpen(false);
                     }}
@@ -5413,6 +5458,8 @@ export function App(): JSX.Element {
             onArrowShowing={chooseArrowShowing}
             sliderBack={sliderBack}
             onSliderBack={chooseSliderBack}
+            pageCount={pageCount}
+            onPageCount={choosePageCount}
             newLayout={newLayout}
             onNewLayout={chooseNewLayout}
             readingBars={readingBars}
@@ -5714,14 +5761,22 @@ export function App(): JSX.Element {
           <CommentaryTrigger
             source={commentarySource?.source.label ?? ""}
             has={hasCommentary}
-            open={commentaryOpen}
-            onToggle={() => setCommentaryOpen((o) => !o)}
+            open={commentaryOpen && !discussedOpen}
+            onToggle={() => {
+              // The list stands in the note's place, so a press brings the note, never shuts it unseen.
+              setDiscussedFor(null);
+              setCommentaryOpen((o) => discussedOpen || !o);
+            }}
             caption={t.vdCommentary}
           />
         )}
         {REFERENCES && discussedCount > 0 && selectedKey && (
           <Later>
-            <DiscussedInTrigger verseKey={selectedKey} count={discussedCount} onOpen={() => setDiscussedFor(selectedKey)} />
+            <DiscussedInTrigger verseKey={selectedKey} count={discussedCount} onOpen={() => {
+              setOpenDirection(null);
+              setRootsOpen(false);
+              setDiscussedFor(selectedKey);
+            }} />
           </Later>
         )}
         {ROOTS && (
@@ -5844,6 +5899,7 @@ export function App(): JSX.Element {
       <PageSlider
         total={totalPages}
         available={pageTurns.pages}
+        countShown={showsPageCount(pageCount, pageTurns.pages.length, totalPages)}
         page={page}
         onStep={stepPage}
         onGoTo={handleScrubTo}

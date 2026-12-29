@@ -20,6 +20,7 @@
   "refTime": "من {from} إلى {to}",
   "refWholeWork": "العمل كله",
   "refPrinting": "طبعة {name}",
+  "refYearAh": "{year} هـ",
   "refGivenBy": "أضافه",
   "refCheckedBy": "تحقق من الصفحات",
   "refSomeone": "مساهم معروف لدى حفظ",

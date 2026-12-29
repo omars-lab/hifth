@@ -71,7 +71,7 @@ test("the source refuses one of --from and --out without the other", async () =>
 
 test("a pull adds and replaces, keeps what was there, and refuses a check of another version", async () => {
   const { dir } = await folder();
-  const pull = (sent) => pullReferences({ sent, into: join(dir, "in"), wordsDir: join(dir, "words"), today: "2027-02-01" });
+  const pull = (sent, savedAt = "2027-02-01T10:00:00.000Z") => pullReferences({ sent: { savedAt, ...sent }, into: join(dir, "in"), wordsDir: join(dir, "words"), today: "2027-02-01" });
   const { set } = readReferenceSet(join(dir, "in"));
   const [ref] = set.references;
   const fresh = { ...ref, id: "r-cccccccc", verse: "quran/hafs-kfqc/3:7", checks: [] };
@@ -81,4 +81,8 @@ test("a pull adds and replaces, keeps what was there, and refuses a check of ano
   await assert.rejects(pull({ ...set, references: [{ ...fresh, checks: ref.checks }] }), /rule 45/);
   assert.equal(readFileSync(join(dir, "in/by-surah/3.json"), "utf8"), kept);
   await assert.rejects(pull({ works: [] }), /no list of references/);
+  // An older file would bring back what was withdrawn since.
+  await assert.rejects(pull(set, "2027-01-31T10:00:00.000Z"), /before the last one pulled/);
+  await assert.rejects(pull(set, null), /does not say when/);
+  assert.equal(readFileSync(join(dir, "in/by-surah/3.json"), "utf8"), kept);
 });
