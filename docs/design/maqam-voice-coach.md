@@ -1,5 +1,14 @@
 # Could the app let a hafiz recite a passage, hear it in several maqamat, and see where their voice drifts from a reciter they choose to follow?
 
+> [!important] Changed 2026-12-29: the owner chose, and work has started
+> The first build is a **coach for one verse in Nahawand**, with al-Minshawi as the example. It
+> compares the student's holds and melody with his, and says which letters may be held longer. The
+> goal page is `.claude/goals/tilawa-coach.md`; the screens are drawn in Figma for comments
+> ([every screen](https://www.figma.com/design/ViFStBb6wXIpMQC4HC8WhY)). Where this note and the
+> goal page differ, the goal page is newer: the passage is one verse, not Al-Fatihah, there is one
+> reciter, not three, and the student may send a take to a teacher. What is still open is in
+> "Open questions, and what would answer each", below.
+
 *Design note, 2026-10-09, open. Nothing here is built. It is a first look, written from outside
 sources, so that a rough build can be started; the options and their pros and cons below are
 the ones visible before building, and they get rewritten once the rough build exists. No
@@ -688,9 +697,73 @@ rewritten from what it taught**, and only then does a decision get written up.
 | Singing trainers (Singing Tutor, Singing Carrots, Vocal Pitch, PitchMonitorPro) | Your live pitch line over a reference melody | Yes | No | Search snippets only |
 | [Seeing Speech](https://www.seeingspeech.ac.uk/) | Animated heads, MRI and ultrasound per sound | No | Shows, does not measure | Opened |
 
-No app was found that labels recordings by maqam and compares your melody to a maqam you choose. The
-nearest is Tajweeed, whose listing names recitation styles but not maqam. None of the apps above were
-installed and tried; everything about them is from their own pages.
+*Corrected 2026-12-29.* This note first said no app compares your melody with a reciter's in a maqam.
+That is out of date: [Maqam](https://maqamapp.com/faq), [Utlu](https://getutlu.app/) and
+[Saif Voice](https://saifvoice.com/pages/practice-studio) draw your melody against a reciter's. On the
+pages read, none says **which letters may be held longer**, and that is what ours adds. None of the apps
+here were installed and tried; everything about them is from their own pages.
+
+## Which recording is the example, and which verse?
+
+Held 2026-12-29, untouched, in the private folder: surah 58 from
+[this Internet Archive page](https://archive.org/details/M053M058NahawandMinshawi). Its title says
+Nahawand and Minshawi; that is the uploader's word, no licence is stated, and nobody here has
+confirmed it by ear. `node packages/etl/scripts/hold-recitation.mjs --check` proves the copy is still
+the published file.
+
+A speech model run on the laptop found that it covers **58:6 to 58:11 only**. The first choice, 58:20,
+is not in it. Counted from the tajweed data, for the verses it does cover:
+
+| Verse | Words | Before a hamza in the next word (may be held longer) | Hamza in the same word (must) | At the stop (may, if stopping) | Before a fixed sukun (must) |
+| --- | --- | --- | --- | --- | --- |
+| **58:6** | 19 | 1 | 0 | 1 | 0 |
+| 58:7 | 54 | 2 | 0 | 1 | 0 |
+| 58:8 | 46 | 1 | 1 | 1 | 0 |
+| 58:9 | 25 | 3 | 0 | 1 | 0 |
+| 58:10 | 20 | 0 | 0 | 1 | 1 |
+| 58:11 | 35 | 2 | 0 | 1 | 0 |
+
+**58:6 is the first verse.** It is the shortest, it has both kinds a student may hold longer, and he
+says it once without repeating a phrase (about 0:08 to 0:41, the model's times, to be corrected by
+ear). It has none of the "must" kinds, so 58:8 or 58:10 comes second. The Figma screens still show
+58:20, as a drawing.
+
+## Open questions, and what would answer each
+
+### ① Is the held recording al-Minshawi in Nahawand, and does 58:6 run from 0:08 to 0:41? · **open**
+
+The label is the uploader's. **Answer:** a person who knows both listens once and says so; the name goes
+in the recording's record. The coach may not use the recording before that. Backlog: `tilawa-example-heard`.
+
+### ② How many counts may, or must, each kind of long vowel be held? · **open**
+
+The sources read so far do not agree. **Answer:** two researchers work apart, a third checks both against
+the sources, and then a qualified reader signs the table. Until then only the owner's build shows counts.
+Backlog: `tilawa-hold-counts`.
+
+### ③ Where are the ordinary long vowels, the ones that must not be stretched? · **open**
+
+The tajweed data marks them only where the print uses a small sign. The coach needs them all, as the
+letters to leave alone and as the student's own measure of one count. **Answer:** a script beside
+`packages/etl/scripts/build-tajweed.mjs` that writes letter positions only, checked by hand on 58:6.
+Backlog: `tilawa-ordinary-long-vowels`.
+
+### ④ Is the iPad's microphone good enough, and can one letter's length be measured? · **open**
+
+**Answer:** record on the real iPad, in the app and in Firefox, and log what arrives; then compare our
+measured lengths with lengths marked by ear, in his recitation and in the owner's. If both fail, the
+coach would be guessing and the work stops. Backlog: `tilawa-microphone-and-holds`.
+
+### ⑤ Who owns al-Minshawi's recordings, and would they say yes? · **open**
+
+Not looked up. It does not hold up the owner's private build. **Answer:** the owner of the rights in
+writing, or a teacher who records the verses for us with written permission, before anyone else uses the
+coach. Backlog: `tilawa-recording-rights`.
+
+### ⑥ Are the coach's screens right? · **open**
+
+Drawn in Figma on 2026-12-29 for phone and iPad, with six questions on yellow notes. **Answer:** the
+owner's comments there. Building the screens waits on them. Backlog: `tilawa-coach-screens`.
 
 ## Which sources were opened, and which only seen in a search?
 
