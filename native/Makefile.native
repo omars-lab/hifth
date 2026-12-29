@@ -340,6 +340,7 @@ ifeq ($(TARGET)$(SIDEWAYS),ipad1)
 	@# named by its absolute path (the app and the test start in different folders).
 	@# A restart first, as for a sideways walk: a stuck simulator stays upright.
 	$(MAKE) app-generate
+	@$(NATIVE)/scripts/wait-for-simulator.sh "$(IPAD_UDID)" "$(IPAD)" $$PPID
 	@rm -rf $(SHOTS)/ipad-probe.xcresult $(PROBE_OUT) $(PROBE_SHOT_AT)
 	-xcrun simctl shutdown $(IPAD_UDID)
 	xcrun simctl boot $(IPAD_UDID)
@@ -402,14 +403,15 @@ app-unit-test: app-generate ## Route, bundle-path and bridge unit tests (Mac, se
 need-ipad-simulator:
 	@test -n '$(IPAD_UDID)' || { echo '  error: no simulator named "$(IPAD)". Make one in Xcode (Window, Devices and Simulators), or name one you have: IPAD="<its name>"'; exit 2; }
 
-# Two runs on one simulator press each other's app, so a run waits its turn (15 minutes at most).
+# Two runs on one simulator press each other's app, so a run waits its turn (15 minutes at most)
+# and holds the simulator until this make ends.
 ipad-free: need-ipad-simulator
-	@$(NATIVE)/scripts/wait-for-simulator.sh "$(IPAD_UDID)" "$(IPAD)"
+	@$(NATIVE)/scripts/wait-for-simulator.sh "$(IPAD_UDID)" "$(IPAD)" $$PPID
 
 # A simulator can report sideways and stay upright; starting it again clears it. Never under
 # another session's tests: every checkout shares the default one.
 app-restart-ipad: need-ipad-simulator ## Start the iPad simulator again, when it says sideways and stays upright (the push does it by itself, once)
-	@$(NATIVE)/scripts/wait-for-simulator.sh "$(IPAD_UDID)" "$(IPAD)" 0
+	@$(NATIVE)/scripts/wait-for-simulator.sh "$(IPAD_UDID)" "$(IPAD)" look 0
 	-xcrun simctl shutdown $(IPAD_UDID)
 	xcrun simctl bootstatus $(IPAD_UDID) -b
 
