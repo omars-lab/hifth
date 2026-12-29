@@ -24,7 +24,7 @@ flowchart LR
 ## What changes for a hafiz?
 
 > [!important] For a hafiz mid-revision
-> **A verse that keeps slipping can be understood, not only repeated.** One press shows which books and lectures explain it, and who vouches for that. A teacher they chose can see their slips and answer a question, on the verse it is about.
+> **A verse that keeps going wrong can be understood, not only repeated.** One press shows which books and lectures explain it, and who vouches for that. A teacher they chose can see their mistakes and answer a question, on the verse it is about.
 
 ## What was decided on 2026-12-28?
 
@@ -47,15 +47,47 @@ flowchart LR
 
 ### ① How does a verse show where else it is discussed, and who said so? · **open**
 
-Recommended: a "Discussed in" button among the verse's tools. It works with no book installed and puts nothing on the printed page. The other ways are a list under the note, and a small mark in the margin. **What would answer it:** a rough build with made-up references, tried by hand, once two researchers and a checker have looked at how others store links from verses to books.
+**Built, with made-up references (2026-12-28).** A "Discussed in" button stands among the verse's tools. It works with no book installed and puts nothing on the printed page. Where a book's note opens in place of those tools, as in the private demo, the same button stands in the note's heading.
+
+![Where a verse is discussed, on a computer](books-and-references/discussed-1280.png)
+
+*A copy built with the made-up references. No such book, talk or person exists. The page is the King Fahd Complex's print, here and below.*
+
+Each place names the work, the printing and its pages, who gave it and who checked the pages. A name opens what that person gave.
+
+![A contributor's page, on a phone](books-and-references/person-390.png)
+
+*The same copy on a phone, after pressing a contributor's name.*
+
+![The same list in Arabic, on a phone](books-and-references/discussed-390-ar.png)
+
+*The same copy in Arabic.*
+
+- **Not built:** a list under the note, and a small mark in the margin. The first hides at the foot of a long note. The second adds ink to the printed page.
+- **The research** two researchers and a checker did on how others link verses to books is in [the checked findings](../research/verse-references/checked.md), and the record's shape follows it.
+
+**What would answer it:** the owner trying it in the demo, and the first real references.
 
 ### ② What does the shelf of books look like, and how is a book opened? · **open**
 
-Recommended: a page of its own, reached from the verse and from the settings. In the private demo a "Get" button opens the book on that device and takes no money. **What would answer it:** a rough build in the private demo.
+**Built, in the private demo only (2026-12-28).** The library opens over the page from the verse's note ("Change book") and from the settings. A "Get" button opens a book on that device and takes no money, and one press changes which book stands beside the verse. A reference to a book in the library leads to that book.
+
+There is no picture here: the demo shows a real book that is not ours to publish. It is walked step by step in the browser and in the iPad app before each showing.
+
+**What would answer it:** the owner trying it in the demo. Real purchases wait on three things: the store licence answer, a first App Store release, and each publisher's written permission.
 
 ### ③ What must contribute.hifth.app do before the first scholar is invited? · **open**
 
-Add a reference by choosing the verse on the page, bring in a list, check another person's work, and run people and books. Nobody approves their own. **What would answer it:** a build that runs on the laptop, then the owner's yes to put it online.
+**Built, on the laptop only, with made-up people (2026-12-28).** `make contribute` opens it. A contributor adds a reference or imports a sheet of them; someone else opens the pages and checks each one; admins invite people and settle reports. Nobody approves their own. Checked references leave as one file, and `make contribute-pull` brings it into the repo as an ordinary change to review.
+
+![A sheet of references looked over before it is sent](books-and-references/import-1280.png)
+
+*The contribute site on the laptop, with a made-up book. The site says row by row what it understood, and keeps nothing until "Send" is pressed.*
+
+- **One set-up serves every Hifth site.** `make site-setup` says which parts are in place online, and the same shared base runs the teachers' site.
+- **Waiting for a need:** suggestions found by a program, and merging a book entered twice. Neither can happen before there are real references.
+
+**What would answer it:** the owner's yes to put it online, and the questions in ④ and ⑥.
 
 ### ④ How is a contributor trusted, and what happens when others report them? · **open**
 
@@ -74,6 +106,14 @@ The teacher works at teach.hifth.app and is approved by an admin before their cl
 - **Chosen for now:** the hafiz sends each time. "Keep my teacher up to date" is the other way, not built yet. Our server could read what is sent; the way where only the teacher could is not built either.
 
 **Asking a question is built too, on the same terms (2026-12-28).** The hafiz writes in the note box and presses "Ask my teacher". The box says what goes and to whom, and a second press sends it. The answer shows among that verse's tools, with a dot while it is new.
+
+![Asking a teacher, from the box a note is typed in](books-and-references/ask.png)
+
+*The reading app built with teachers switched on, and a made-up teacher. The first press sends nothing; it says what would go.*
+
+![The teacher's answer on its verse](books-and-references/answer.png)
+
+*The same copy after the teacher answered.*
 
 - **The app looks for answers only when the hafiz opens something of their teacher's.** Asking at every start would tell our server when they read. So a new answer waits until they look.
 - **Report and block stand beside every answer** and beside every teacher. A report shows a person at Hifth the question and the answer, never the mistakes that were sent. Blocking deletes everything, and neither side can write again.
