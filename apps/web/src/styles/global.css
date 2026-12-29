@@ -17,6 +17,10 @@ html {
   /* Prevent iOS text-size auto-inflation on rotate; lock the stage feel. */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* No grey square over what a finger presses: Safari and the iPad app's web
+     view draw one on anything pressable, and our buttons have their own pressed
+     look (e2e/tap-square.spec.ts). */
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {

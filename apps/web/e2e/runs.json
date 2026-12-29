@@ -400,6 +400,10 @@
       "desktop",
       "desktop-firefox"
     ],
+    "tap-square.spec.ts": [
+      "android",
+      "iphone"
+    ],
     "touch-full-screen.spec.ts": [
       "android",
       "iphone"
