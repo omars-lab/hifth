@@ -201,14 +201,16 @@ function Row({ r, behind, w, onPerson, shelf }: { r: ShownReference; behind: Beh
   const title = titleIn(work, lang);
   const note = lang === "ar" ? (r.noteAr ?? r.note) : (r.note ?? r.noteAr);
   const held = shelf?.has(work.id) ?? null;
-  const web = work.links?.find((l) => !l.gone)?.url;
+  // A talk's address is on its recording (rule 17), not on the talk.
+  const heard = (r.at.spots ?? []).flatMap((s) => ("recording" in s ? (work.recordings ?? []).filter((x) => x.id === s.recording) : []));
+  const web = [...(work.links ?? []), ...heard.flatMap((x) => x.links ?? [])].find((l) => !l.gone)?.url;
   // Pages are kept as printed, "xii" included; only plain numbers take the reader's own digits.
   const own = (s: string) => (/^\d+$/.test(s) ? [...s].map((d) => t.num(Number(d))).join("") : s);
   const spotText = (s: Spot): string => {
     if ("recording" in s) return w.refTime({ from: clock(s.start), to: clock(s.end) });
     const printing = [...behind.works.values()].flatMap((x) => x.printings ?? []).find((p) => p.id === s.printing);
     const pages = s.to && s.to !== s.from ? w.refPages({ from: own(s.from), to: own(s.to) }) : w.refPage({ from: own(s.from) });
-    const name = [printing?.publisher, printing?.year?.ce ?? printing?.year?.ah].filter(Boolean).join(" ");
+    const name = [printing?.publisher, printing?.year?.ce ?? (printing?.year?.ah && w.refYearAh({ year: String(printing.year.ah) }))].filter(Boolean).join(" ");
     return [s.volume && w.refVolume({ volume: own(s.volume) }), pages, name && w.refPrinting({ name })].filter(Boolean).join(t.sep);
   };
   const under = r.at.under && [r.at.under.verse, r.at.under.through].filter((x): x is string => !!x).map((k) => t.ayahLabel(k) ?? k).join(" – ");

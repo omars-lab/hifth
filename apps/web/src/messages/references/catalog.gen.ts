@@ -43,4 +43,5 @@ export interface Catalog {
   readonly refUnder: (d: { readonly verse: string | number }) => string;
   readonly refVolume: (d: { readonly volume: string | number }) => string;
   readonly refWholeWork: string;
+  readonly refYearAh: (d: { readonly year: string | number }) => string;
 }

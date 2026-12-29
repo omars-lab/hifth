@@ -14,7 +14,7 @@ const FILES: Record<string, unknown> = {
   ] },
   works: { works: [
     { id: "lamp", kind: "tafsir", title: "The Example Lamp", lang: "en", by: [{ name: "Author Example", role: "author" }], printings: [{ id: "lamp.first", publisher: "Example House", year: { ce: 2000 }, volumes: 10, describedFrom: "title-page" }] },
-    { id: "talk", kind: "lecture", title: "An Example Talk", lang: "en", by: [{ name: "Speaker Example", role: "speaker" }], links: [{ url: "https://example.org/talk", seen: "2026-12-28" }] },
+    { id: "talk", kind: "lecture", title: "An Example Talk", lang: "en", by: [{ name: "Speaker Example", role: "speaker" }], recordings: [{ id: "talk.site", length: 4000, links: [{ url: "https://example.org/talk", seen: "2026-12-28" }] }] },
   ] },
   people: { people: [
     { id: "c-1", name: "Giver Example", gave: [{ work: "lamp", count: 1 }], checked: 0 },
@@ -55,6 +55,15 @@ test("each place shows its work, its pages in a named printing, and both people'
   expect(within(panel).getByRole("button", { name: "Giver Example" })).toBeTruthy();
   expect(within(panel).getAllByRole("button", { name: "Checker Example" })).toHaveLength(2);
   expect(within(panel).getByRole("link").getAttribute("rel")).toContain("noreferrer");
+  // The talk's address is on its recording, as the rules ask.
+  expect(within(panel).getByRole("link").getAttribute("href")).toBe("https://example.org/talk");
+});
+
+test("a printing dated only in the Hijri calendar says so", async () => {
+  const works = structuredClone(FILES.works) as { works: { printings?: { year: unknown }[] }[] };
+  works.works[0]!.printings![0]!.year = { ah: 1420 };
+  get.mockImplementation(async (url: string) => answer(url.endsWith("works.json") ? works : FILES[/([^/]+)\.json$/.exec(url)![1]!]));
+  expect((await open()).textContent).toContain("In the Example House 1420 AH printing");
 });
 
 test("a book the reader has opens beside the verse, one the library offers leads there, and any other has no button", async () => {

@@ -6,18 +6,18 @@
     "Keys have vite's content hash stripped; see `stable` in gate-budget.mjs.",
     "Regenerate with `make budget-update` — and look at the diff before committing."
   ],
-  "totalGz": 227515,
+  "totalGz": 228929,
   "chunks": {
     "assets/account.ar.gen.js": 2105,
     "assets/account.en.gen.js": 1762,
-    "assets/ar.gen.js": 22399,
-    "assets/en.gen.js": 18567,
-    "assets/index.js": 127938,
-    "assets/PenHomes.js": 3113,
-    "assets/pwa-update.js": 518,
-    "assets/rarely-used.js": 37436,
-    "assets/wide-screen.js": 4821,
-    "sw.js": 1279,
+    "assets/ar.gen.js": 22613,
+    "assets/en.gen.js": 18764,
+    "assets/index.js": 128307,
+    "assets/PenHomes.js": 3112,
+    "assets/pwa-update.js": 521,
+    "assets/rarely-used.js": 37575,
+    "assets/wide-screen.js": 5311,
+    "sw.js": 1282,
     "workbox.js": 7577
   }
 }

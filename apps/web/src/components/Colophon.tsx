@@ -22,6 +22,7 @@ import { RUN_FOLLOWS, rememberRunFollow, useRunFollow } from "../run-follow";
 import { RUN_AHEADS, rememberRunAhead, useRunAhead } from "../run-ahead";
 import { ARROW_SHOWINGS } from "../jump-arrows";
 import { SLIDER_BACKS, type SliderBack } from "../slider-back";
+import { PAGE_COUNTS, type PageCount } from "../page-count";
 import { NEW_LAYOUTS, type NewLayout } from "../new-layout";
 import { READING_BARS, type ReadingBars } from "../reading-bars";
 import { CARD_EDGES, rememberCardEdge, useCardEdge } from "../card-edge";
@@ -127,6 +128,9 @@ interface ColophonProps {
   /** The Back button beside the slider, a rough build; remembered on this device. */
   sliderBack?: SliderBack;
   onSliderBack?: (choice: SliderBack) => void;
+  /** When the line counting the pages under the slider is shown; remembered on this device. */
+  pageCount?: PageCount;
+  onPageCount?: (choice: PageCount) => void;
   /** "The new layout", a rough build; remembered on this device. */
   newLayout?: NewLayout;
   onNewLayout?: (choice: NewLayout) => void;
@@ -494,6 +498,8 @@ export function Colophon({
   onArrowShowing,
   sliderBack,
   onSliderBack,
+  pageCount,
+  onPageCount,
   newLayout,
   onNewLayout,
   readingBars,
@@ -727,7 +733,7 @@ export function Colophon({
             the reader picks). Three states, so a radio group like the language
             one, each button naming the style it offers. */}
         {turnStyle && onTurnStyle && (
-          <Choice id="turn" title={t.turnSectionTitle} note={t.turnStyleNote} value={turnStyle} options={TURN_STYLES} label={(style) => style === "seam" ? t.turnStyleSeam : style === "curl" ? t.turnStyleCurl : t.turnStyleLift} data="turn-style" onPick={onTurnStyle} />
+          <Choice id="turn" title={t.turnSectionTitle} note={t.turnStyleNote} value={turnStyle} options={TURN_STYLES} label={(style) => style === "seam" ? t.turnStyleSeam : style === "curl" ? t.turnStyleCurl : style === "lift" ? t.turnStyleLift : t.turnStylePage} data="turn-style" onPick={onTurnStyle} />
         )}
 
         {/* What a tap and a hold on a verse do (docs/design/verse-tap-and-hold.md):
@@ -859,6 +865,9 @@ export function Colophon({
         )}
         {sliderBack && onSliderBack && (
           <Choice id="slider-back" title={t.sliderBackTitle} note={t.sliderBackNote} value={sliderBack} options={SLIDER_BACKS} label={(choice) => choice === "on" ? t.sliderBackOn : t.sliderBackOff} data="slider-back" onPick={onSliderBack} />
+        )}
+        {pageCount && onPageCount && (
+          <Choice id="page-count" title={t.pageCountTitle} note={t.pageCountNote} value={pageCount} options={PAGE_COUNTS} label={(choice) => choice === "always" ? t.pageCountAlways : t.pageCountMissing} data="page-count" onPick={onPageCount} />
         )}
         {readingBars && onReadingBars && (
           <Choice id="reading-bars" title={t.readingBarsTitle} note={t.readingBarsNote} value={readingBars} options={READING_BARS} label={(choice) => choice === "hide" ? t.readingBarsHide : t.readingBarsStay} data="reading-bars" onPick={onReadingBars} />
