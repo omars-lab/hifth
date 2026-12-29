@@ -427,7 +427,7 @@ shows the page as before the pull: corner flat, no card, same page. The screen r
 shows WebKit's grey tap square over the corner as it is pressed, so the press did reach the corner,
 and nothing followed it. Cause still not checked; the grey square itself was a fault (⑦).
 
-### ⑥ Should the push restart the iPad simulator when it stops turning sideways? · **open**
+### ⑥ Should the push restart the iPad simulator when it stops turning sideways? · **fixed**
 
 **Seen three times on 2026-12-28:** the simulator reported sideways but stayed upright, and the
 sideways corner tests failed on their own guard ("a stuck simulator does this, restart it"). Once
@@ -439,6 +439,13 @@ fixes that reach them.
 **What would answer it:** the push's app-test step, on that guard's message only, restarts the
 simulator once and runs the failed tests again, saying so in its log; any other failure still
 refuses the push.
+
+**Fixed 2026-12-29, a simpler way than that.** It happened three more times on 2026-12-29, twice in
+a row on one branch, once on the push straight after a restart and a clean run. So the push's
+click-through run now restarts the simulator before it starts, every time, as the sideways walk
+and probe already did. It costs about half a minute and needs no reading of messages. A dry run of
+the make target checks the restart comes before the tests
+(`scripts/native-make-press-test-restart.test.mjs`).
 
 ### ⑦ Does a grey box flash over the corner when a finger presses it? · **fixed**
 

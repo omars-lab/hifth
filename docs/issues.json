@@ -6428,11 +6428,12 @@
         "file": "docs/decisions/bookmark-fold.md",
         "item": "⑥"
       },
-      "status": "open",
+      "status": "fixed",
+      "closedBy": "scripts/native-make-press-test-restart.test.mjs",
       "severity": "defect",
       "owner": "agent",
       "launch": true,
-      "note": "2026-12-28, three times: GestureTests' sideways tests failed on launch()'s guard (asked for sideways, the web view stayed upright) and one refused the push of turning-page-picture; xcrun simctl shutdown then boot cleared it each time. Fix: scripts/app-tests-before-push.mjs restarts the simulator once on that guard's message only and reruns the failed tests, logged; other failures still refuse.",
+      "note": "Fixed 2026-12-29: make app-press-test restarts the simulator before every run, as the sideways walk and probe do (three more refused pushes that day, one straight after a restart). Before: 2026-12-28, three times: GestureTests' sideways tests failed on launch()'s guard (asked for sideways, the web view stayed upright) and one refused the push of turning-page-picture; xcrun simctl shutdown then boot cleared it each time. Fix: scripts/app-tests-before-push.mjs restarts the simulator once on that guard's message only and reruns the failed tests, logged; other failures still refuse.",
       "useCase": "mark-a-page-to-come-back-to",
       "feature": "bookmarks"
     },

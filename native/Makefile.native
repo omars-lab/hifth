@@ -416,9 +416,16 @@ app-unit-test-ipad: need-ipad-simulator app-generate ## The same unit tests, bui
 # (GestureTests: pulled down drops a bookmark, carried across turns the page),
 # upright and sideways, about two minutes more.
 PRESS_TESTS := SmokeTests/testShareAVerseOpensApplesShareWindow SmokeTests/testSavingTheBookmarksOpensApplesSaveWindow GestureTests
-app-press-test: need-ipad-simulator ## Press Share and Save in the iPad app in the simulator and find Apple's windows, then move the page's corners with a finger (about 3 minutes; the push runs it when the app's code changes)
+app-press-test: need-ipad-simulator ## Press Share and Save in the iPad app in the simulator and find Apple's windows, then move the page's corners with a finger, from a restarted simulator (about 3 minutes; the push runs it when the app's code changes)
 	@test -e $(WEB_BUNDLE)/index.html || { echo "  ✗ the app has no copy of the web app in $(WEB_BUNDLE), so there is nothing to press: run make app-web FLAVOUR=public NO_TAJWEED=1, then this again"; exit 1; }
 	@test "$$(cat $(WEB_BUNDLE)/.hifth-web-flavour 2>/dev/null)" = public || { echo "  ✗ the app's copy of the web app is the $$(cat $(WEB_BUNDLE)/.hifth-web-flavour 2>/dev/null || echo unmarked) build, and this run presses the store app's buttons: run make app-web FLAVOUR=public NO_TAJWEED=1, then this again (make app-web puts the pitch build back afterwards)"; exit 1; }
+	@# The simulator sometimes stops turning (it says sideways and the page stays
+	@# upright), and the sideways corner tests then fail on their own guard: six
+	@# pushes refused on 2026-12-28 and 29. A restart cures it, so this run starts
+	@# from one, as a sideways walk does.
+	-xcrun simctl shutdown $(IPAD_UDID)
+	xcrun simctl boot $(IPAD_UDID)
+	xcrun simctl bootstatus $(IPAD_UDID) -b > /dev/null
 	@$(MAKE) --no-print-directory app-test ONLY="$(PRESS_TESTS)"
 
 app-test: $(if $(ONLY),app-generate,app-unit-test) ## Unit tests plus the XCUITest smoke on the iPad simulator [ONLY=SmokeTests/testName]
