@@ -6522,6 +6522,22 @@
       "next": "Find which write sets the incoming page's place across late (the carried zoom's pan, or the turn's own landing), test first: the zoomed arrow-key test in the edge-peel spec, made to hold the place across too, must fail before the fix."
     },
     {
+      "id": "turn-pictures-leave-off-ribbons",
+      "source": {
+        "file": "docs/decisions/bookmark-fold.md",
+        "item": "⑩"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "pitch": true,
+      "launch": true,
+      "useCase": "mark-a-page-to-come-back-to",
+      "feature": "bookmarks",
+      "note": "Found 2026-12-29 in a mid-turn picture for the corner blink fix: the pictures a turn lays over the book carry each page's corner but not its bookmark ribbons, so a marked page's ribbon appears only once the turn lands, and the page turning away drops its ribbon early.",
+      "next": "Draw each page's ribbons on the turn's pictures, as the corner copies are, from the bookmarks the app already knows for the page beneath and the leaf's back; test first in the edge-peel spec, a bookmarked page's ribbon shown beneath the leaf mid-turn."
+    },
+    {
       "id": "corner-carried-across-upright-turns-nothing",
       "source": {
         "file": "docs/decisions/bookmark-fold.md",

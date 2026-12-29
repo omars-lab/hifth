@@ -440,6 +440,35 @@ test.describe("Hifth · lifting a page by its corner", () => {
   });
   }
 
+  // A pen that points at single words fades the corner, so the copies on the
+  // turn's pictures fade with it, or the corner would flash bright as the page turns.
+  test("with a word pen on, the corners on a turn's pictures are as faint as the live ones", async ({ page }) => {
+    await openAt8(page);
+    await expect(pageSvg(page, 7)).toBeVisible();
+    await page.keyboard.press("w");
+    const live = page.locator("[data-bookmark-fold]:visible");
+    await expect(live.first()).toHaveCSS("opacity", "0.25");
+    await page.evaluate(() => {
+      const w = window as unknown as { __faint: string[]; __stop?: boolean };
+      w.__faint = [];
+      const tick = () => {
+        for (const c of document.querySelectorAll('[data-testid="edge-peel"] [data-testid$="-corner"] > *')) w.__faint.push(getComputedStyle(c).opacity);
+        if (!w.__stop) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    await page.keyboard.press("ArrowLeft");
+    await expect(page.locator(NUM)).toHaveText(pageNumber(9));
+    await expect(peel(page)).toHaveCount(0);
+    const faint = await page.evaluate(() => {
+      const w = window as unknown as { __faint: string[]; __stop?: boolean };
+      w.__stop = true;
+      return w.__faint;
+    });
+    expect(faint.length, "the turn showed no corner copies to check").toBeGreaterThan(0);
+    expect([...new Set(faint)], "a corner copy was brighter than the live corner").toEqual(["0.25"]);
+  });
+
   test.describe("when the new page is slow to draw", () => {
     // A held-back download is only seen with the app's offline helper out of the way.
     test.use({ serviceWorkers: "block" });

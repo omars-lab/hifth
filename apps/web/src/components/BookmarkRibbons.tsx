@@ -254,7 +254,6 @@ export function BookmarkRibbons({
       data-ribbon={leftOffLook === "tabs" ? "tab" : ribbonLength}
       data-left-off={leftOffLook}
       data-hand={pullsByHand(hand) ? "pull" : "tap"}
-      data-clear-corner={clearCorner(hand) ? "" : undefined}
     >
       {seam && <span className={styles.seam} role="img" aria-label={t.bmSeam} title={t.bmSeam} data-bookmark-seam="" />}
       {showLabel && (

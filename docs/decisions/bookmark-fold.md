@@ -488,8 +488,8 @@ carries it. Until a newly arrived page is laid out, its corner takes its height,
 the facing page, which at rest match; its place across is its own, since zoomed in the two pages
 stand apart. Browser tests in Chrome and Firefox follow every frame: a turn by the edge, the arrow
 keys forward and back, and the same zoomed in; a bookmarked page coming in shows its deep corner
-beneath the leaf. Before the fix they failed for each reason. The bookmark ribbons of the pages coming
-into view are still left off the pictures (not looked at).
+beneath the leaf. Before the fix they failed for each reason. The bookmark ribbons are the next
+section.
 
 ### ⑨ Zoomed in, why does the page that comes in stand off its place for a moment? · **open**
 
@@ -499,3 +499,14 @@ corner moves with it. It is older than the fix for ⑧ (the app on main does the
 
 **What it changes for a hafiz:** a reader who reads zoomed in sees the new page jump sideways a
 little as each turn ends. Backlog row zoomed-arrow-turn-page-stands-off.
+
+### ⑩ Why does a bookmark's ribbon vanish while its page turns? · **open**
+
+*Found 2026-12-29 in a picture taken mid-turn for ⑧:* the turn's pictures carry each page's corner
+now, but not its ribbons. A page that holds a bookmark shows its deep corner beneath the leaf with no
+ribbon hanging from it, and the ribbon appears only once the turn lands; the page turning away loses
+its ribbon the same way.
+
+**What it changes for a hafiz:** a reader turning onto the page they marked sees their ribbon pop in a
+moment late, and the page they leave drops its ribbon early. Backlog row turn-pictures-leave-off-ribbons.
+

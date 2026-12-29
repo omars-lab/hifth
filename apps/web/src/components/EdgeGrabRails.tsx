@@ -273,7 +273,10 @@ function cornerCopy(fold: Element, x: number, y: number): Corner {
   node.querySelector("[data-bookmark-pull]")?.remove();
   node.inert = true;
   Object.assign(node.style, { inset: "auto", left: `${x}px`, top: `${y}px`, pointerEvents: "none" });
-  node.style.setProperty("--leaf-z", getComputedStyle(fold).getPropertyValue("--leaf-z") || "1");
+  const live = getComputedStyle(fold);
+  node.style.setProperty("--leaf-z", live.getPropertyValue("--leaf-z") || "1");
+  // Faint while a pen points at single words (the overlay's "aside"), as the live one is.
+  node.style.opacity = live.opacity;
   return { node, freeSide: fold.closest<HTMLElement>("[data-free-side]")?.dataset.freeSide ?? "left" };
 }
 
