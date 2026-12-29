@@ -105,14 +105,14 @@ rows.sort((a, b) => b[1] - a[1]);
 // constant the bundler could fold, and the whole commentary sheet shipped
 // unused, pushing the app over this budget. The drawer is drawn only when a
 // build has a commentary source (the pitch, or a live service it was built
-// for); the pitch's held book only in the pitch. The marker is a name only the
+// for); the pitch's held book and its demo library only in the pitch. The marker is a name only the
 // drawer's own code writes, not one of its words: those live in the shared word
 // list with every other screen's, so they are in every build.
 const PITCH = Boolean(process.env.VITE_PITCH);
 const LIVE = Boolean(process.env.VITE_TAFSIR_QF_BASE && process.env.VITE_TAFSIR_QF_ID);
 const MUST_BE_ABSENT = [
   ...(PITCH || LIVE ? [] : ["data-tall"]),
-  ...(PITCH ? [] : ["private/study-quran"]),
+  ...(PITCH ? [] : ["private/study-quran", "data-library-door", "sample-lamp", "hifth.library.demo"]),
 ];
 const leaked = jsFiles.flatMap((f) => {
   const src = readFileSync(f, "utf8");
@@ -139,6 +139,21 @@ if (developer.length) {
     "gate:budget — FAIL: the developer page is in a build.\n" +
       developer.join("\n") +
       "\n  Check that App.tsx still reaches it only behind import.meta.env.DEV.",
+  );
+  process.exit(1);
+}
+
+// "My teachers" sends a reader's mistakes to someone, so it stays out of every build until the
+// owner says a real reader may use it (docs/design/books-and-references.md ⑤). The marker is an
+// attribute only that section writes.
+const teachers = jsFiles
+  .filter((f) => !process.env.VITE_TEACHERS && readFileSync(f, "utf8").includes("data-my-teachers"))
+  .map((f) => `  ${f.replace(DIST + "/", "")}: "data-my-teachers"`);
+if (teachers.length) {
+  console.error(
+    "gate:budget — FAIL: My teachers is in a build that did not ask for it.\n" +
+      teachers.join("\n") +
+      "\n  Check that TEACHERS (src/teachers/in-build.ts) still reads its build-time literal.",
   );
   process.exit(1);
 }

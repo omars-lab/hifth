@@ -1,6 +1,12 @@
 import { Component, lazy, Suspense, useState, type ComponentProps, type ComponentType, type ReactNode } from "react";
 import { ROOTS } from "../roots-in-build";
 import type { RootLens as RootLensImpl } from "./RootLens";
+import { PITCH } from "../pitch/pitch";
+import { REFERENCES } from "../references/in-build";
+import { TEACHERS } from "../teachers/in-build";
+import type { MyTeachers as MyTeachersImpl } from "../teachers/MyTeachers";
+import type { Library as LibraryImpl, LibraryDoor as LibraryDoorImpl } from "../library/Library";
+import type { DiscussedIn as DiscussedInImpl, DiscussedInTrigger as DiscussedInTriggerImpl } from "../references/DiscussedIn";
 
 /*
  * Tools that load the first time one is opened, not with the first page.
@@ -56,6 +62,15 @@ const NoPanel: ComponentType<RootLensProps> = () => null;
 export const RootLens: ComponentType<RootLensProps> = ROOTS
   ? later(() => import("./RootLens").then((m) => m.RootLens))
   : NoPanel;
+/* "Discussed in" has its own file for the same reason: a build with no checked reference ships none of it. */
+const references = () => import("../references/DiscussedIn");
+const NoList: ComponentType<ComponentProps<typeof DiscussedInImpl>> = () => null;
+export const DiscussedIn = REFERENCES ? later(() => references().then((m) => m.DiscussedIn)) : NoList;
+const NoDoor: ComponentType<ComponentProps<typeof DiscussedInTriggerImpl>> = () => null;
+export const DiscussedInTrigger = REFERENCES ? later(() => references().then((m) => m.DiscussedInTrigger)) : NoDoor;
+/* My teachers, the same: only a build made with it carries it. */
+const NoTeachers: ComponentType<ComponentProps<typeof MyTeachersImpl>> = () => null;
+export const MyTeachers = TEACHERS ? later(() => import("../teachers/MyTeachers").then((m) => m.MyTeachers)) : NoTeachers;
 export const VerseNotes = later(() => tools().then((m) => m.VerseNotes));
 export const JumpList = later(() => tools().then((m) => m.JumpList));
 export const JumpShelf = later(() => tools().then((m) => m.JumpShelf));
@@ -113,6 +128,14 @@ class Missing extends Component<{ children: ReactNode }, { failed: boolean }> {
     return this.state.failed ? null : this.props.children;
   }
 }
+
+/* The library of books is in the pitch build alone, so its import is left out of every other. */
+export const Library: ComponentType<ComponentProps<typeof LibraryImpl>> = PITCH
+  ? later(() => import("../library/Library").then((m) => m.Library))
+  : () => null;
+export const LibraryDoor: ComponentType<ComponentProps<typeof LibraryDoorImpl>> = PITCH
+  ? later(() => import("../library/Library").then((m) => m.LibraryDoor))
+  : () => null;
 
 /**
  * True from the first time `open` is true, and from then on.

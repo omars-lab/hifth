@@ -4737,3 +4737,103 @@ test.describe("Hifth · the pitch build in a room with no internet", () => {
     await context.close();
   });
 });
+
+test.describe("Hifth · the pitch build's library", () => {
+  test("the library: get a second book, read it, and go back to The Study Quran", async ({ page }) => {
+    await page.goto("/#/hafs-kfqc/1:5");
+    const note = page.locator('[role="dialog"][data-panel="commentary"]:not([inert])');
+    const library = page.getByRole("dialog", { name: "Library" });
+    await expect(note.getByRole("heading", { name: "The Study Quran" })).toBeVisible({ timeout: 20_000 });
+
+    await note.getByRole("button", { name: "Change book" }).click();
+    await library.getByRole("button", { name: "Get The Sample Lamp" }).click();
+    await page.keyboard.press("Escape");
+    await expect(library).toHaveCount(0);
+    await expect(note.getByRole("heading", { name: "The Sample Lamp" })).toBeVisible();
+    // The Study Quran's own links and credit never stand under another book's name.
+    await expect(note.getByText("Related verses")).toHaveCount(0);
+    await expect(note).not.toContainText("Study Quran");
+
+    // Kept over a reload, and one press brings the first book back.
+    await page.reload();
+    await expect(note.getByRole("heading", { name: "The Sample Lamp" })).toBeVisible({ timeout: 20_000 });
+    await note.getByRole("button", { name: "Change book" }).click();
+    await library.getByRole("button", { name: "Read The Study Quran beside the verse" }).click();
+    await page.keyboard.press("Escape");
+    await expect(note.getByRole("heading", { name: "The Study Quran" })).toBeVisible();
+    await expect(note.getByText("Related verses")).toBeVisible();
+  });
+
+  test("the library keeps the page's keys to itself, and gives the keyboard back when it closes", async ({ page }) => {
+    await page.goto("/#/hafs-kfqc/1:5");
+    const note = page.locator('[role="dialog"][data-panel="commentary"]:not([inert])');
+    const library = page.getByRole("dialog", { name: "Library" });
+    const change = note.getByRole("button", { name: "Change book" });
+    await change.click({ timeout: 20_000 });
+    await expect(library).toBeVisible();
+    const before = page.url();
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("h");
+    await library.getByRole("button", { name: "Get The Sample Lamp" }).click();
+    await library.getByRole("button", { name: "Close" }).click();
+    await expect(library).toHaveCount(0);
+    expect(page.url()).toBe(before);
+    await expect(note.getByRole("heading", { name: "The Sample Lamp" })).toBeVisible();
+    // On the button that opened it, or on the note's own when the new book drew the note again.
+    await expect(note.locator(":focus")).toHaveCount(1);
+  });
+
+  test("another book takes away the introduction buttons, and its own note opens on a verse picked by its number", async ({ page }) => {
+    await page.goto("/#/hafs-kfqc/page/1");
+    await expect(page.locator("g[data-intro-badge]").first()).toBeAttached({ timeout: 20_000 });
+    await pageSvg(page, 1).locator('[data-verse-number][data-verse-key="quran/hafs-kfqc/1:5"]').click();
+    await page.keyboard.press("Escape");
+    const note = page.locator('[role="dialog"][data-panel="commentary"]:not([inert])');
+    await expect(note).toHaveCount(0);
+    await page.getByRole("button", { name: /About Hifth/ }).click();
+    await page.getByRole("button", { name: "Open the library" }).click();
+    const library = page.getByRole("dialog", { name: "Library" });
+    await library.getByRole("button", { name: "Get The Sample Lamp" }).click();
+    await expect(page.locator("g[data-intro-badge]")).toHaveCount(0);
+    await library.getByRole("button", { name: "Close" }).click();
+    await page.keyboard.press("Escape");
+    await expect(note.getByRole("heading", { name: "The Sample Lamp" })).toBeVisible();
+  });
+
+  test("“Discussed in” gives way to the note, and does not come back unasked", async ({ page }) => {
+    await page.goto("/#/hafs-kfqc/2:255");
+    await expect(pageSvg(page, 42)).toBeVisible({ timeout: 20_000 });
+    const note = page.locator('[role="dialog"][data-panel="commentary"]:not([inert])');
+    const list = page.locator('[data-panel="discussed-in"]');
+    const openList = async () => {
+      await page.locator("[data-discussed-in]:visible").first().click();
+      await expect(list).toBeVisible();
+      await expect(note).toHaveCount(0);
+    };
+    await openList();
+    await pageSvg(page, 42).locator('[data-verse-number][data-verse-key="quran/hafs-kfqc/2:255"]').click();
+    await page.getByRole("menuitem", { name: /The Study Quran/ }).click();
+    await expect(note).toBeVisible();
+    await expect(list).toHaveCount(0);
+
+    // Leaving the verse forgets the list: on coming back, the note is what opens.
+    await openList();
+    await page.goto("/#/hafs-kfqc/2:254");
+    await expect(list).toHaveCount(0);
+    await page.goto("/#/hafs-kfqc/2:255");
+    await expect(note).toBeVisible();
+    await expect(list).toHaveCount(0);
+  });
+
+  test("with every book put back a verse has no note, and settings still leads to the library", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("hifth.library.demo.v1", '{"open":[],"reading":null}'));
+    await page.goto("/#/hafs-kfqc/1:5");
+    await expect(pageSvg(page, 1)).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('[role="dialog"][data-panel="commentary"]')).toHaveCount(0);
+    await page.getByRole("button", { name: /About Hifth/ }).click();
+    await page.getByRole("button", { name: "Open the library" }).click();
+    const library = page.getByRole("dialog", { name: "Library" });
+    await library.getByRole("button", { name: "Get The Study Quran" }).click();
+    await expect(library.getByText("Beside your verse")).toBeVisible();
+  });
+});

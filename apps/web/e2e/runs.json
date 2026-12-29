@@ -396,6 +396,12 @@
       "android",
       "iphone"
     ],
+    "tool-choice.spec.ts": [
+      "android",
+      "desktop",
+      "desktop-firefox",
+      "iphone"
+    ],
     "tool-help.spec.ts": [
       "desktop",
       "desktop-firefox"

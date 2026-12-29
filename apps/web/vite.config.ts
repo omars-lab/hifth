@@ -1,6 +1,6 @@
 import pageComments from "../../.page-comments/vite.mjs"; // page-comments
 import { execFileSync } from "node:child_process";
-import { readFileSync, rmSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
@@ -317,6 +317,12 @@ export default defineConfig({
     // Whether the build carries the "same root" panel (src/roots-in-build.ts):
     // off unless the build is made with VITE_ROOTS=1 (owner, 2026-12-15).
     __ROOTS__: JSON.stringify(Boolean(process.env.VITE_ROOTS)),
+    // Whether the build has checked references to show (src/references/in-build.ts).
+    __REFERENCES__: JSON.stringify(
+      Boolean(process.env.VITE_PITCH) || existsSync(resolve(import.meta.dirname, "public/assets/refs/hafs-kfqc/works.json")),
+    ),
+    // Whether the build has "My teachers" (src/teachers/in-build.ts): off unless made with VITE_TEACHERS=1.
+    __TEACHERS__: JSON.stringify(Boolean(process.env.VITE_TEACHERS)),
     __LIVE_TAFSIR__: JSON.stringify(
       Boolean(process.env.VITE_TAFSIR_QF_BASE && process.env.VITE_TAFSIR_QF_ID),
     ),

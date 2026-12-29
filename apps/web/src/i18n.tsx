@@ -1180,6 +1180,17 @@ export interface Strings {
   penSideRight: string;
   penSideLeft: string;
   penSideNote: string;
+  toolChoiceTitle: string;
+  toolChoiceNote: string;
+  toolSetsLabel: string;
+  toolSetAll: string;
+  toolSetRevise: string;
+  toolSetStudy: string;
+  toolSetTeach: string;
+  toolTrio: string;
+  toolAlwaysShown: string;
+  toolEarlier(name: string): string;
+  toolLater(name: string): string;
   markToolsTitle: string;
   markToolsThree: string;
   markToolsOne: string;
@@ -1641,6 +1652,8 @@ export function buildStrings(lang: Lang, m: Catalog): Strings {
     carryArrived: (count) => m.carryArrived({ n: count, nText: n(count) }),
     carryRecordArrived: (count) => m.carryRecordArrived({ n: count, nText: n(count) }),
     toolOn: (name) => m.toolOn({ name }),
+    toolEarlier: (name) => m.toolEarlier({ name }),
+    toolLater: (name) => m.toolLater({ name }),
     toolLocked: (name) => m.toolLocked({ name }),
     toolLockedHint: (name) => m.toolLockedHint({ name }),
     toolLockedHintTouch: (name) => m.toolLockedHintTouch({ name }),
