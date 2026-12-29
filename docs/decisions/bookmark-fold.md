@@ -427,6 +427,10 @@ shows the page as before the pull: corner flat, no card, same page. The screen r
 shows WebKit's grey tap square over the corner as it is pressed, so the press did reach the corner,
 and nothing followed it. Cause still not checked; the grey square itself was a fault (⑦).
 
+**Later on 2026-12-29:** it passed 18 runs in a row, one of them with the laptop's load at 74, so
+load alone does not explain it. The test now puts the laptop's load in the name of its picture
+after the pull and in its failure messages, so the next failure says what the load was.
+
 ### ⑥ Should the push restart the iPad simulator when it stops turning sideways? · **fixed**
 
 **Seen three times on 2026-12-28:** the simulator reported sideways but stayed upright, and the

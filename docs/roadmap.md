@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-29. Running the command again writes over it.*
 
-283 open tasks: 30 now, 167 next, 86 later. 126 name a use case, 13 name only a part of the product, 144 are tied to nothing yet.
+285 open tasks: 30 now, 169 next, 86 later. 126 name a use case, 13 name only a part of the product, 146 are tied to nothing yet.
 
-157 of 283 open tasks name nobody they are for.
+159 of 285 open tasks name nobody they are for.
 
 ## Now
 
@@ -152,7 +152,7 @@ After three hops, take me back — I came here from somewhere and I want to fini
 
 Let me mark this page the way I would mark a mus'haf, with a ribbon I can pull out and push back, and find it there tomorrow.
 
-- **ipad-upright-pull-test-fails-one-run-in-four**: 2026-12-29: failed 1 of 2 full runs and 1 of 3 alone with the carry fix in (which cannot reach a straight pull); the picture shows nothing happened, and the…
+- **ipad-upright-pull-test-fails-one-run-in-four**: 2026-12-29, later: passed 18 runs in a row: 9 pushes, 6 alone at loads 20 to 47, and 3 alone, one of them at load 74, so load alone does not explain it.
 - **bookmark-pull-by-hand**: Owner's page comment of 2026-11-07: asked how to pull a bookmark down or push it up, in full screen or not.
 - **design-page-marks**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 
@@ -363,7 +363,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 
 - **layout-where-losing-options-go**: Most of the 47 groups of settings are options that lost a choice and were kept as a switch, by the owner's rule.
 
-### Tied to nothing yet (77)
+### Tied to nothing yet (79)
 
 - **does-a-real-fore-edge-stack-vary**: Curiosity, not a blocker — SS4.6 fixes it constant here regardless.
 - **check-perf-verdict-on-device**
@@ -424,6 +424,8 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **sharing-teacher-view**: Both ways are built on the laptop (2026-12-28): the teacher sees a student's mistakes on the printed page or as a list, and picks with a button that is…
 - **highlight-letters-black-firefox-second-try**: highlight.spec.ts, every mark blends with the page so the letters under it stay black, desktop-firefox: failed then passed on retry in the push of…
 - **word-stack-test-tap-read-as-hold**: Found as a flaky Firefox check (2026-12-02, 2 to 7 in 50 with no second tries): the test's second tap on the lit verse sometimes opened the press-and-hold menu…
+- **generated-pages-clash-on-every-merge**: 2026-12-29: pull request 768 needed four merges of main in a row, about 35 minutes of push checks each; every clash was only the backlog, issue list and…
+- **push-rechecks-main-and-waits-for-github**: 2026-12-29: looking at main again after the wait for a quiet laptop, and waiting until GitHub reports on the pushed commit before trusting its answer, got pull…
 - **cloudflare-settings-only-in-one-folder**: Found 2026-11-13: the Cloudflare settings file and its key were made in the walk worktree, so the main folder only has the encrypted copy.
 - **comment-bar-covers-bottom-row-on-phone-width**: On the dev server at phone width the comment tool's bar lies over the bottom of the app, so a bottom row of icons cannot be pressed until the bar is hidden.
 - **backlog-rows-name-a-goal**: make issues NOGOAL=1 lists the open rows that name no goal (141 on 2026-12-02).

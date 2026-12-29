@@ -6447,7 +6447,7 @@
       "severity": "defect",
       "owner": "agent",
       "launch": true,
-      "note": "2026-12-29: failed 1 of 2 full runs and 1 of 3 alone with the carry fix in (which cannot reach a straight pull); the picture shows nothing happened, and the recording shows the press reached the corner (WebKit's grey tap square). Cause not checked. GestureTests testPullingTheCornerDownUprightDropsABookmark failed once (corner stayed unfolded) in four full runs of GestureTests on 2026-12-28, passed alone twice; it runs after the sideways pull. launch() had asserted upright. Cause not checked: read the failing xcresult's attachment and whether the card opened.",
+      "note": "2026-12-29, later: passed 18 runs in a row: 9 pushes, 6 alone at loads 20 to 47, and 3 alone, one of them at load 74, so load alone does not explain it. The test now puts the laptop's load in the name of its after-pull picture and in its failure messages, so the next failure says what the load was. Earlier, 2026-12-29: failed 1 of 2 full runs and 1 of 3 alone with the carry fix in (which cannot reach a straight pull); the picture shows nothing happened, and the recording shows the press reached the corner (WebKit's grey tap square). Cause not checked. GestureTests testPullingTheCornerDownUprightDropsABookmark failed once (corner stayed unfolded) in four full runs of GestureTests on 2026-12-28, passed alone twice; it runs after the sideways pull. launch() had asserted upright. Cause not checked: read the failing xcresult's attachment and whether the card opened.",
       "useCase": "mark-a-page-to-come-back-to",
       "feature": "bookmarks"
     },
@@ -6827,6 +6827,28 @@
       "owner": "agent",
       "note": "Answered 2026-11-11: the first push check now looks at the two ports the browser tests serve the app on, and when one is held it stops in a second, naming the port, the program holding it and the command that stops it. Tried for real with a preview server left on the port.",
       "closedBy": "scripts/e2e-port-free.test.mjs"
+    },
+    {
+      "id": "generated-pages-clash-on-every-merge",
+      "source": {
+        "file": "docs/design/build-and-test.md",
+        "item": "⑧"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "note": "2026-12-29: pull request 768 needed four merges of main in a row, about 35 minutes of push checks each; every clash was only the backlog, issue list and waiting list pages, which are built from the records. A merge driver that rebuilds them, or not checking them in, would end it; both change every session's habits, so test both first."
+    },
+    {
+      "id": "push-rechecks-main-and-waits-for-github",
+      "source": {
+        "file": "docs/design/build-and-test.md",
+        "item": "⑨"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "note": "2026-12-29: looking at main again after the wait for a quiet laptop, and waiting until GitHub reports on the pushed commit before trusting its answer, got pull request 768 merged. Both live only in a one-off shell command; a tested script beside the push would keep them."
     },
     {
       "id": "edge-grab-firefox-test-fails-on-its-own",
