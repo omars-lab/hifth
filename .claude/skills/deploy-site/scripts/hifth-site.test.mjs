@@ -101,7 +101,7 @@ test("the upload holds the shared page parts, and a page that asks for a missing
   writeFileSync(join(repo, "packages/site-kit/browser/kit.js"), "");
   writeFileSync(join(repo, "apps/sample/public/_headers"), "/*\n");
   writeFileSync(join(repo, "apps/sample/public/index.html"), '<script src="/kit.js"></script><script src="/gone.js"></script>');
-  writeFileSync(join(repo, "apps/sample/public/site.js"), 'import { h } from "/kit.js";\nimport { read } from "/rows.js";\n');
+  writeFileSync(join(repo, "apps/sample/public/site.js"), 'import { h } from "/kit.js";\nimport { read } from "./rows.js";\n');
   const missing = putTogether(SITE, join(repo, "out"), repo);
   assert.equal(missing.length, 2);
   assert.match(missing[0], /gone\.js/);

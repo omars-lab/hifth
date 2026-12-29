@@ -8,12 +8,12 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 /* ---- The printed page ---- */
 
-/** Asked for once and kept. A failure is not kept, so the next visit asks again. */
+/** Asked for once and kept. A failure is kept for a moment, so a long list asks once and not once a line. */
 const kept = new Map();
 function once(path) {
   if (!kept.has(path)) {
     kept.set(path, fetch(path).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${path} answered ${r.status}`)))));
-    kept.get(path).catch(() => kept.delete(path));
+    kept.get(path).catch(() => setTimeout(() => kept.delete(path), 5000));
   }
   return kept.get(path);
 }

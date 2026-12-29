@@ -209,9 +209,9 @@ export function putTogether(site, out, repo = REPO) {
   const missing = [];
   for (const page of readdirSync(out).filter((f) => f.endsWith(".html")))
     for (const [, path] of readFileSync(join(out, page), "utf8").matchAll(/(?:src|href)="\/([^"#?]+)"/g)) if (!existsSync(join(out, path))) missing.push(`${page} asks for /${path}, which would not be uploaded`);
-  // A script a page's script brings in, "/rows.js", is asked for by no page.
+  // A script a page's script brings in, "/rows.js" or "./rows.js", is asked for by no page.
   for (const file of readdirSync(out).filter((f) => f.endsWith(".js")))
-    for (const [, path] of readFileSync(join(out, file), "utf8").matchAll(/(?:\bfrom|\bimport)\s*\(?\s*["']\/([^"'#?]+)["']/g)) if (!existsSync(join(out, path))) missing.push(`${file} brings in /${path}, which would not be uploaded`);
+    for (const [, path] of readFileSync(join(out, file), "utf8").matchAll(/(?:\bfrom|\bimport)\s*\(?\s*["']\.?\/([^"'#?]+)["']/g)) if (!existsSync(join(out, path))) missing.push(`${file} brings in /${path}, which would not be uploaded`);
   if (!existsSync(join(out, "_headers"))) missing.push("public/_headers is missing: it holds the page rules that keep other sites' scripts out");
   return missing;
 }

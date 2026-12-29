@@ -130,7 +130,9 @@ async function readSheet(db, who, body, now) {
   for (const r of read) {
     const mine = faults.filter((f) => f.where === `reference ${r.id}`);
     // Rule 47 in our own words, because the app's name record ids, which nobody here has seen.
-    r.wrong = mine.some((f) => f.rule === 47) ? "This place is here already." : [...new Set(mine.map((f) => f.say))].join(" ");
+    const twin = mine.find((f) => f.rule === 47);
+    const inSheet = twin && read.some((o) => o !== r && twin.say.includes(` ${o.id}.`));
+    r.wrong = inSheet ? "Another row of this sheet gives the same place. Keep one, with the note you want." : twin ? "This place is here already." : [...new Set(mine.map((f) => f.say))].join(" ");
   }
   return { read, how: body.how, via };
 }

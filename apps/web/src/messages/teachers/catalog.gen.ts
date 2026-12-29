@@ -55,6 +55,7 @@ export interface Catalog {
   readonly tchRegistered: string;
   readonly tchReplaces: string;
   readonly tchReport: string;
+  readonly tchReportBlock: (d: { readonly name: string | number }) => string;
   readonly tchReportSees: string;
   readonly tchReportSeesReason: string;
   readonly tchReportSend: string;

@@ -41,11 +41,15 @@
 }
 
 :dir(rtl) .summary::before {
-  transform: rotate(135deg);
+  transform: rotate(45deg);
 }
 
 .dismissed[open] > .summary::before {
   transform: rotate(45deg);
+}
+
+:dir(rtl) .dismissed[open] > .summary::before {
+  transform: rotate(-45deg);
 }
 
 .summary:focus-visible {

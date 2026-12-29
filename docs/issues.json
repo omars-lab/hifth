@@ -10053,7 +10053,7 @@
       "owner": "agent",
       "useCase": "find-everything-about-my-verse-in-one-place",
       "feature": "tafsir-seam",
-      "note": "Owner, 2026-12-28: a verse points to pages of a book by its ISBN, a blog post, a lecture, with the person who gave it. Shown to The Study Quran's team, so it serves the pitch. Settings lists everyone who contributed too, so no verse has to be open. Small: in Arabic the arrow beside a contributor's name points the wrong way (JumpShelf.module.css has the same fault)."
+      "note": "Owner, 2026-12-28: a verse points to pages of a book by its ISBN, a blog post, a lecture, with the person who gave it. Shown to The Study Quran's team, so it serves the pitch. Settings lists everyone who contributed too, so no verse has to be open."
     },
     {
       "id": "shelf-of-books",
@@ -10081,7 +10081,7 @@
       "owner": "agent",
       "useCase": "find-everything-about-my-verse-in-one-place",
       "feature": "tafsir-seam",
-      "note": "Owner, 2026-12-28: contributing and running it happen at contribute.hifth.app, not in the app. Built on a base that teach.hifth.app reuses. Going online waits for the owner's yes. One set-up command now serves every site (make site-setup SITE=contribute, looks only; make site-check builds what an upload would send), and the deploy-site skill says how to add another. Left: the upload command, written when a site gets the owner's yes; the Suggestions page, merging duplicate works, and reading a book's details from a Zotero or BibTeX file (a sheet of places can be imported now); the site in Arabic. make contribute-walk takes a reference from a made-up scholar, past its checker, through the pull and onto its verse in the app, on a wide screen and a phone. Small, from the review of 2026-12-29: changing the form while part of a sheet is being sent shows a raw error though the rows went; make site-check follows /x.js in scripts, not ./x.js, which no site uses."
+      "note": "Owner, 2026-12-28: contributing and running it happen at contribute.hifth.app, not in the app. Built on a base that teach.hifth.app reuses. Going online waits for the owner's yes. One set-up command now serves every site (make site-setup SITE=contribute, looks only; make site-check builds what an upload would send), and the deploy-site skill says how to add another. Left: the upload command, written when a site gets the owner's yes; the Suggestions page, merging duplicate works, and reading a book's details from a Zotero or BibTeX file (a sheet of places can be imported now); the site in Arabic. make contribute-walk takes a reference from a made-up scholar, past its checker, through the pull and onto its verse in the app, on a wide screen and a phone."
     },
     {
       "id": "contributor-trust",
@@ -10108,7 +10108,7 @@
       "owner": "agent",
       "useCase": "mark-a-mistake-in-full-screen",
       "feature": "page-notes",
-      "note": "Owner, 2026-12-28: huffaz share mistakes with registered teachers from the app, and maybe ask them questions; teachers use teach.hifth.app. Sharing and asking are built on the laptop with made-up people (make teach, make teach-app, make teach-walk), with report, block and a contact filter, and no other build carries them. Left: the choice to keep a teacher up to date; the site in Arabic. Going live waits on the owner, reader sign-in, a privacy page and an answer on children. Names no goal: the pitch page sets sharing between readers aside. Small, with the next change: when the teacher site's page index fails, it is asked for once a mistake, so a long list draws late; stop after the first failure. Also small: the note box is not placed again when the ask step makes it taller; pressing Block drops a report being typed; a question's link in My teachers moves the page under the open panel. Kept on purpose: the filter for phone numbers also refuses a long list of page numbers, because letting those through would let a number through too."
+      "note": "Owner, 2026-12-28: huffaz share mistakes with registered teachers from the app, and maybe ask them questions; teachers use teach.hifth.app. Sharing and asking are built on the laptop with made-up people (make teach, make teach-app, make teach-walk), with report, block and a contact filter, and no other build carries them. Left: the choice to keep a teacher up to date; the site in Arabic. Going live waits on the owner, reader sign-in, a privacy page and an answer on children. Names no goal: the pitch page sets sharing between readers aside. Kept on purpose: the filter for phone numbers also refuses a long list of page numbers, because letting those through would let a number through too. Small, from the review of 2026-12-29: when a typed report is refused, the block after it does not happen and no words say so (clearing the box brings plain Block back); when the report goes and the block fails, the words say nothing was sent; dragging the corner of the note's text box places the box again at each step; make teach-walk checks that a question's link closes the panel, not that its verse opens."
     },
     {
       "id": "contributor-terms-and-pay",

@@ -61,6 +61,7 @@ const messages: Catalog = {
   tchRegistered: "Registered with Hifth: we checked who they are. That says nothing about their scholarship.",
   tchReplaces: "It takes the place of what you sent before.",
   tchReport: "Report or block",
+  tchReportBlock: (d) => "Send the report and block " + d.name,
   tchReportSees: "A person at Hifth reads this, with your question and the answer.",
   tchReportSeesReason: "A person at Hifth reads this. They can't see the mistakes you sent.",
   tchReportSend: "Send the report",

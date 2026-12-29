@@ -694,6 +694,10 @@ export function App(): JSX.Element {
   const [jumperOpen, setJumperOpen] = useState(false);
   const [editionOpen, setEditionOpen] = useState(false);
   const [colophonOpen, setColophonOpen] = useState(false);
+  const closeInfo = useCallback(() => {
+    setColophonOpen(false);
+    setAppPage("mushaf");
+  }, []);
   // The revision map, opened from the page chip. Nothing here holds the record —
   // the sheet reads it itself, so a log of someone's worship is not sitting in
   // this component's state for every future feature to reach into.
@@ -5488,17 +5492,14 @@ export function App(): JSX.Element {
               TEACHERS
                 ? (look) => (
                     <Later>
-                      <MyTeachers notes={notes} jumps={confusions} {...look} />
+                      <MyTeachers notes={notes} jumps={confusions} {...look} onGo={closeInfo} />
                     </Later>
                   )
                 : undefined
             }
             contributors={REFERENCES ? (look) => <Later><Contributors {...look} /></Later> : undefined}
             library={PITCH ? <Later><LibraryDoor onOpen={() => setLibraryOpen(true)} /></Later> : undefined}
-            onClose={() => {
-              setColophonOpen(false);
-              setAppPage("mushaf");
-            }}
+            onClose={closeInfo}
             appPages={appPages}
             onAppPages={chooseAppPages}
             fisheye={fisheye}
