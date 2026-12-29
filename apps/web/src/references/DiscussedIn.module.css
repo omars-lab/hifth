@@ -107,3 +107,16 @@
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
+
+.row .row {
+  border: 0;
+}
+
+/* A contributor in the settings list: the whole line opens what they gave. */
+.person {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--touch-min);
+  color: var(--accent-strong);
+  cursor: pointer;
+}

@@ -64,7 +64,7 @@ tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 <h2>What changes for a hafiz?</h2>
 <aside class="callout important"><p class="callout-title">For a hafiz mid-revision</p>
 
-<p><strong>A verse that keeps slipping can be understood, not only repeated.</strong> One press shows which books and lectures explain it, and who vouches for that. A teacher they chose can see their slips and answer a question, on the verse it is about.</p>
+<p><strong>A verse that keeps going wrong can be understood, not only repeated.</strong> One press shows which books and lectures explain it, and who vouches for that. A teacher they chose can see their mistakes and answer a question, on the verse it is about.</p>
 </aside>
 
 <h2>What was decided on 2026-12-28?</h2>
@@ -86,11 +86,32 @@ tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 </ul>
 <h2>Open questions, and what would answer each</h2>
 <h3>① How does a verse show where else it is discussed, and who said so? · <strong>open</strong></h3>
-<p>Recommended: a &quot;Discussed in&quot; button among the verse&#39;s tools. It works with no book installed and puts nothing on the printed page. The other ways are a list under the note, and a small mark in the margin. <strong>What would answer it:</strong> a rough build with made-up references, tried by hand, once two researchers and a checker have looked at how others store links from verses to books.</p>
+<p><strong>Built, with made-up references (2026-12-28).</strong> A &quot;Discussed in&quot; button stands among the verse&#39;s tools. It works with no book installed and puts nothing on the printed page. Where a book&#39;s note opens in place of those tools, as in the private demo, the same button stands in the note&#39;s heading.</p>
+<p><img src="books-and-references/discussed-1280.png" alt="Where a verse is discussed, on a computer"></p>
+<p><em>A copy built with the made-up references. No such book, talk or person exists. The page is the King Fahd Complex&#39;s print, here and below.</em></p>
+<p>Each place names the work, the printing and its pages, who gave it and who checked the pages. A name opens what that person gave.</p>
+<p><img src="books-and-references/person-390.png" alt="A contributor's page, on a phone"></p>
+<p><em>The same copy on a phone, after pressing a contributor&#39;s name.</em></p>
+<p><img src="books-and-references/discussed-390-ar.png" alt="The same list in Arabic, on a phone"></p>
+<p><em>The same copy in Arabic.</em></p>
+<ul>
+<li><strong>Not built:</strong> a list under the note, and a small mark in the margin. The first hides at the foot of a long note. The second adds ink to the printed page.</li>
+<li><strong>The research</strong> two researchers and a checker did on how others link verses to books is in the checked findings, and the record&#39;s shape follows it.</li>
+</ul>
+<p><strong>What would answer it:</strong> the owner trying it in the demo, and the first real references.</p>
 <h3>② What does the shelf of books look like, and how is a book opened? · <strong>open</strong></h3>
-<p>Recommended: a page of its own, reached from the verse and from the settings. In the private demo a &quot;Get&quot; button opens the book on that device and takes no money. <strong>What would answer it:</strong> a rough build in the private demo.</p>
+<p><strong>Built, in the private demo only (2026-12-28).</strong> The library opens over the page from the verse&#39;s note (&quot;Change book&quot;) and from the settings. A &quot;Get&quot; button opens a book on that device and takes no money, and one press changes which book stands beside the verse. A reference to a book in the library leads to that book.</p>
+<p>There is no picture here: the demo shows a real book that is not ours to publish. It is walked step by step in the browser and in the iPad app before each showing.</p>
+<p><strong>What would answer it:</strong> the owner trying it in the demo. Real purchases wait on three things: the store licence answer, a first App Store release, and each publisher&#39;s written permission.</p>
 <h3>③ What must contribute.hifth.app do before the first scholar is invited? · <strong>open</strong></h3>
-<p>Add a reference by choosing the verse on the page, bring in a list, check another person&#39;s work, and run people and books. Nobody approves their own. <strong>What would answer it:</strong> a build that runs on the laptop, then the owner&#39;s yes to put it online.</p>
+<p><strong>Built, on the laptop only, with made-up people (2026-12-28).</strong> <code>make contribute</code> opens it. A contributor adds a reference or imports a sheet of them; someone else opens the pages and checks each one; admins invite people and settle reports. Nobody approves their own. Checked references leave as one file, and <code>make contribute-pull</code> brings it into the repo as an ordinary change to review.</p>
+<p><img src="books-and-references/import-1280.png" alt="A sheet of references looked over before it is sent"></p>
+<p><em>The contribute site on the laptop, with a made-up book. The site says row by row what it understood, and keeps nothing until &quot;Send&quot; is pressed.</em></p>
+<ul>
+<li><strong>One set-up serves every Hifth site.</strong> <code>make site-setup</code> says which parts are in place online, and the same shared base runs the teachers&#39; site.</li>
+<li><strong>Waiting for a need:</strong> suggestions found by a program, and merging a book entered twice. Neither can happen before there are real references.</li>
+</ul>
+<p><strong>What would answer it:</strong> the owner&#39;s yes to put it online, and the questions in ④ and ⑥.</p>
 <h3>④ How is a contributor trusted, and what happens when others report them? · <strong>open</strong></h3>
 <p>The research is done, and the rules drawn from it are on their own page: <a href="contributor-trust.html">who to trust with a reference</a>. <strong>What would answer it:</strong> a build that follows those rules with made-up people, and the owner&#39;s answers to the questions on that page.</p>
 <h3>⑤ How does a hafiz share mistakes with a teacher, and ask a question? · <strong>open</strong></h3>
@@ -103,7 +124,18 @@ tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 <li><strong>What the teacher sees:</strong> the mistakes on the printed page, or as a list. The list shows the word itself, cut from the page, because the print counts a joined &quot;and&quot; as a word of its own and a number would lead to the wrong word.</li>
 <li><strong>Chosen for now:</strong> the hafiz sends each time. &quot;Keep my teacher up to date&quot; is the other way, not built yet. Our server could read what is sent; the way where only the teacher could is not built either.</li>
 </ul>
-<p><strong>Asking a question is next.</strong> The site can already hold a question, its answer, a report and a block; the app has no way to write one yet. Questions need ways to report and block, which Apple requires where people write to each other (guideline 1.2). <strong>What would answer it:</strong> a build on the laptop with made-up people. Before a real student uses it: sign-in switched on, a privacy page, and an answer on whether children may join.</p>
+<p><strong>Asking a question is built too, on the same terms (2026-12-28).</strong> The hafiz writes in the note box and presses &quot;Ask my teacher&quot;. The box says what goes and to whom, and a second press sends it. The answer shows among that verse&#39;s tools, with a dot while it is new.</p>
+<p><img src="books-and-references/ask.png" alt="Asking a teacher, from the box a note is typed in"></p>
+<p><em>The reading app built with teachers switched on, and a made-up teacher. The first press sends nothing; it says what would go.</em></p>
+<p><img src="books-and-references/answer.png" alt="The teacher's answer on its verse"></p>
+<p><em>The same copy after the teacher answered.</em></p>
+<ul>
+<li><strong>The app looks for answers only when the hafiz opens something of their teacher&#39;s.</strong> Asking at every start would tell our server when they read. So a new answer waits until they look.</li>
+<li><strong>Report and block stand beside every answer</strong> and beside every teacher. A report shows a person at Hifth the question and the answer, never the mistakes that were sent. Blocking deletes everything, and neither side can write again.</li>
+<li><strong>Links, mail addresses and phone numbers are refused both ways,</strong> so nobody is drawn to a place where they can&#39;t report or block. Someone set on it can still write around that; a report is for that.</li>
+<li><strong>One question, one answer,</strong> and at most 20 waiting with one teacher. The hafiz can take a question back.</li>
+</ul>
+<p>Apple requires reporting, blocking, filtering and a way to reach us where people write to each other (guideline 1.2). <strong>What would answer it:</strong> a build on the laptop with made-up people. Before a real student uses it: sign-in switched on, a privacy page, and an answer on whether children may join.</p>
 <h3>⑥ Under what terms do contributors give their references, and are they paid? · <strong>open</strong></h3>
 <p>Suggested: an open licence with credit, because this repo is public. <strong>What would answer it:</strong> the owner&#39;s pick, before the first scholar is invited.</p>
 <h2>What is this not settling?</h2>

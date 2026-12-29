@@ -169,7 +169,7 @@ TEAM         ?= $(shell sh native/scripts/signing-team.sh)
 DEVICE       ?=
 SHOT_NAME     = $(TARGET)-$(subst /,_,$(subst ?,_,$(subst =,-,$(subst :,-,$(patsubst /%,%,$(ROUTE))))))$(if $(filter-out light,$(APPEARANCE)),-$(APPEARANCE),)$(if $(LOCALE),-$(LOCALE)).png
 
-.PHONY: need-ipad-simulator app-unit-test-ipad app-press-test app-icon app-generate app-web app-build-mac app-build-ipad app-run-mac app-run-mac-stdout app-callback-check \
+.PHONY: need-ipad-simulator ipad-free app-restart-ipad app-unit-test-ipad app-press-test app-icon app-generate app-web app-build-mac app-build-ipad app-run-mac app-run-mac-stdout app-callback-check \
         app-run-ipad app-shot app-probe app-open app-test app-walk app-shared-screen need-look app-test-mac-ui app-unit-test app-logs app-clean \
         app-golden app-golden-update app-device-install app-device-open app-release-ipad app-crash-logs app-devices app-device-register app-archive app-export app-testflight \
         walk-pull walk-gallery walk-list walk-current
@@ -340,6 +340,7 @@ ifeq ($(TARGET)$(SIDEWAYS),ipad1)
 	@# named by its absolute path (the app and the test start in different folders).
 	@# A restart first, as for a sideways walk: a stuck simulator stays upright.
 	$(MAKE) app-generate
+	@$(NATIVE)/scripts/wait-for-simulator.sh "$(IPAD_UDID)" "$(IPAD)" $$PPID
 	@rm -rf $(SHOTS)/ipad-probe.xcresult $(PROBE_OUT) $(PROBE_SHOT_AT)
 	-xcrun simctl shutdown $(IPAD_UDID)
 	xcrun simctl boot $(IPAD_UDID)
@@ -402,7 +403,19 @@ app-unit-test: app-generate ## Route, bundle-path and bridge unit tests (Mac, se
 need-ipad-simulator:
 	@test -n '$(IPAD_UDID)' || { echo '  error: no simulator named "$(IPAD)". Make one in Xcode (Window, Devices and Simulators), or name one you have: IPAD="<its name>"'; exit 2; }
 
-app-unit-test-ipad: need-ipad-simulator app-generate ## The same unit tests, built into the iPad app and run in the simulator (seconds once built; the only run that compiles the iPad-only code)
+# Two runs on one simulator press each other's app, so a run waits its turn (15 minutes at most)
+# and holds the simulator until this make ends.
+ipad-free: need-ipad-simulator
+	@$(NATIVE)/scripts/wait-for-simulator.sh "$(IPAD_UDID)" "$(IPAD)" $$PPID
+
+# A simulator can report sideways and stay upright; starting it again clears it. Never under
+# another session's tests: every checkout shares the default one.
+app-restart-ipad: need-ipad-simulator ## Start the iPad simulator again, when it says sideways and stays upright (the push does it by itself, once)
+	@$(NATIVE)/scripts/wait-for-simulator.sh "$(IPAD_UDID)" "$(IPAD)" look 0
+	-xcrun simctl shutdown $(IPAD_UDID)
+	xcrun simctl bootstatus $(IPAD_UDID) -b
+
+app-unit-test-ipad: need-ipad-simulator app-generate ipad-free ## The same unit tests, built into the iPad app and run in the simulator (seconds once built; the only run that compiles the iPad-only code)
 	set -o pipefail; $(XCB) -scheme Hifth-iOS -destination 'platform=iOS Simulator,id=$(IPAD_UDID)' \
 	  CODE_SIGNING_ALLOWED=NO -only-testing:HifthTests-iOS test | $(XCPRETTY)
 
@@ -416,19 +429,12 @@ app-unit-test-ipad: need-ipad-simulator app-generate ## The same unit tests, bui
 # (GestureTests: pulled down drops a bookmark, carried across turns the page),
 # upright and sideways, about two minutes more.
 PRESS_TESTS := SmokeTests/testShareAVerseOpensApplesShareWindow SmokeTests/testSavingTheBookmarksOpensApplesSaveWindow GestureTests
-app-press-test: need-ipad-simulator ## Press Share and Save in the iPad app in the simulator and find Apple's windows, then move the page's corners with a finger, from a restarted simulator (about 3 minutes; the push runs it when the app's code changes)
+app-press-test: need-ipad-simulator ## Press Share and Save in the iPad app in the simulator and find Apple's windows, then move the page's corners with a finger (about 3 minutes; the push runs it when the app's code changes)
 	@test -e $(WEB_BUNDLE)/index.html || { echo "  ✗ the app has no copy of the web app in $(WEB_BUNDLE), so there is nothing to press: run make app-web FLAVOUR=public NO_TAJWEED=1, then this again"; exit 1; }
 	@test "$$(cat $(WEB_BUNDLE)/.hifth-web-flavour 2>/dev/null)" = public || { echo "  ✗ the app's copy of the web app is the $$(cat $(WEB_BUNDLE)/.hifth-web-flavour 2>/dev/null || echo unmarked) build, and this run presses the store app's buttons: run make app-web FLAVOUR=public NO_TAJWEED=1, then this again (make app-web puts the pitch build back afterwards)"; exit 1; }
-	@# The simulator sometimes stops turning (it says sideways and the page stays
-	@# upright), and the sideways corner tests then fail on their own guard: six
-	@# pushes refused on 2026-12-28 and 29. A restart cures it, so this run starts
-	@# from one, as a sideways walk does.
-	-xcrun simctl shutdown $(IPAD_UDID)
-	xcrun simctl boot $(IPAD_UDID)
-	xcrun simctl bootstatus $(IPAD_UDID) -b > /dev/null
 	@$(MAKE) --no-print-directory app-test ONLY="$(PRESS_TESTS)"
 
-app-test: $(if $(ONLY),app-generate,app-unit-test) ## Unit tests plus the XCUITest smoke on the iPad simulator [ONLY=SmokeTests/testName]
+app-test: $(if $(ONLY),app-generate,app-unit-test) ipad-free ## Unit tests plus the XCUITest smoke on the iPad simulator [ONLY=SmokeTests/testName]
 	@rm -rf $(SHOTS)/ipad-smoke.xcresult
 	set -o pipefail; $(XCB) -scheme Hifth-iOS -destination 'platform=iOS Simulator,id=$(IPAD_UDID)' \
 	  CODE_SIGNING_ALLOWED=NO -resultBundlePath $(SHOTS)/ipad-smoke.xcresult \
@@ -439,7 +445,7 @@ app-test: $(if $(ONLY),app-generate,app-unit-test) ## Unit tests plus the XCUITe
 	  | sed -n 's/.*"totalTestCount" : \([0-9]*\).*/\1/p'); \
 	  [ "$${ran:-0}" -ge $(words $(ONLY)) ] || { echo "  ✗ ONLY named $(words $(ONLY)) test(s) and $${ran:-0} ran: write them as SmokeTests/testName"; exit 1; })
 
-app-walk: app-generate ## Open each of ROUTES in the iPad app (SIDEWAYS=1 to turn it) and save a picture of each to native/shots/walk/upright or side/
+app-walk: app-generate ipad-free ## Open each of ROUTES in the iPad app (SIDEWAYS=1 to turn it) and save a picture of each to native/shots/walk/upright or side/
 	@rm -rf $(SHOTS)/ipad-walk.xcresult $(WALK_OUT)
 	@# The simulator sometimes stops turning (it says sideways and stays
 	@# upright); a restart cures it, so a sideways walk starts from one.
@@ -456,7 +462,7 @@ app-walk: app-generate ## Open each of ROUTES in the iPad app (SIDEWAYS=1 to tur
 need-look:
 	@test -n '$(LOOK)' || { echo "  ✗ give the steps, for example LOOK='shrink menu label:Left menu label:Enter_Slide_Over' (every step is listed in native/HifthUITests/WalkTests.swift)"; exit 2; }
 
-app-shared-screen: need-look app-generate ## Put the iPad app in a window that shares the screen (iPadOS 26: LOOK='shrink menu label:Left'), one picture per step into native/shots/shared-screen [LOCALE=ar|en SIDEWAYS=1]
+app-shared-screen: need-look app-generate ipad-free ## Put the iPad app in a window that shares the screen (iPadOS 26: LOOK='shrink menu label:Left'), one picture per step into native/shots/shared-screen [LOCALE=ar|en SIDEWAYS=1]
 	@mkdir -p $(SHARED_OUT) && rm -f $(SHARED_OUT)/*.png $(SHARED_OUT)/*.txt
 	@rm -rf $(SHOTS)/ipad-shared-screen.xcresult
 	@# The simulator sometimes stops turning (it says sideways and stays

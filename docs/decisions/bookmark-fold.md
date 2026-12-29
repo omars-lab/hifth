@@ -436,16 +436,15 @@ it refused a push. Each time, shutting the simulator down and starting it again 
 **What it changes for a hafiz:** nothing directly; a push held up by a stuck simulator delays the
 fixes that reach them.
 
-**What would answer it:** the push's app-test step, on that guard's message only, restarts the
-simulator once and runs the failed tests again, saying so in its log; any other failure still
-refuses the push.
+**Fixed 2026-12-28, after a fourth time.** On that guard's message only, the push's app-test step
+starts the simulator again once (`make app-restart-ipad`), runs the click-through tests once more and
+says so in its log. Any other failure still refuses the push. It leaves the simulator alone when
+another session's tests are using it.
 
-**Fixed 2026-12-29, a simpler way than that.** It happened three more times on 2026-12-29, twice in
-a row on one branch, once on the push straight after a restart and a clean run. So the push's
-click-through run now restarts the simulator before it starts, every time, as the sideways walk
-and probe already did. It costs about half a minute and needs no reading of messages. A dry run of
-the make target checks the restart comes before the tests
-(`scripts/native-make-press-test-restart.test.mjs`).
+**Seen three more times on 2026-12-29,** on one branch's pushes before this fix reached it, once
+straight after a restart by hand and a clean run. That branch first made every click-through run
+restart the simulator before it started; it took that back on merging this fix, because that
+restart came before the wait for another session's tests and could cut them off.
 
 ### ⑦ Does a grey box flash over the corner when a finger presses it? · **fixed**
 

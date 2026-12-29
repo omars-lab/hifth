@@ -65,3 +65,30 @@
 .quietLine:empty {
   display: none;
 }
+
+.answer {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-md);
+  white-space: pre-line;
+}
+
+.trouble {
+  margin-block-start: var(--space-2);
+}
+
+/* A new answer: a dot on the verse's button, and the button's own words say it too. */
+.icon {
+  position: relative;
+}
+
+.icon[data-new]::after {
+  content: "";
+  position: absolute;
+  inset-block-start: -2px;
+  inset-inline-end: -4px;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--accent-strong);
+}

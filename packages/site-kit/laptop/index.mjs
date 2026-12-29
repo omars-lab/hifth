@@ -2,7 +2,7 @@
 // computer only, and nothing is kept when it stops. /as/<name> comes in as one of the people.
 
 import { createServer } from "node:http";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { laptopSignIn, openSite } from "../lib/index.mjs";
@@ -42,7 +42,7 @@ export async function openOnLaptop({ home, site, actions, people, port, fill, mo
   const fileFor = (path) => {
     if (path === "/kit.js" || path === "/kit.css") return join(KIT, path);
     if (path === "/") return join(home, "public/index.html");
-    return /^\/site\.(js|css)$/.test(path) ? join(home, "public", path) : more(path);
+    return /^\/[a-z-]+\.(js|css)$/.test(path) && existsSync(join(home, "public", path)) ? join(home, "public", path) : more(path);
   };
   createServer(async (req, res) => {
     const send = (status, headers, body) => (res.writeHead(status, headers), res.end(body));

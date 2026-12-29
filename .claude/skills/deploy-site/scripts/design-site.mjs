@@ -23,99 +23,18 @@ import { mkdtempSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ask, askZone, errorsOf } from "./site-setup.mjs";
+import { setUpAddress } from "./hifth-site.mjs";
 import { cleanCopy } from "./release-hifth-app.mjs";
 
 export const DESIGN_HOST = "design.hifth.app";
 export const DESIGN_PROJECT = process.env.HIFTH_DESIGN_PAGES_PROJECT || "hifth-design";
-const ZONE = "hifth.app";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, "..", "..", "..", "..");
 
 const log = (ev, fields = "") => console.error(`${new Date().toISOString()} pid=${process.pid} ev=${ev}${fields ? ` ${fields}` : ""}`);
 
-/** The project, its address and the address record: each checked, each added only with make. */
-export async function setupDesignSite({ env = process.env, fetch = globalThis.fetch, say = console.log, make = false } = {}) {
-  const missing = ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"].filter((k) => !env[k]);
-  if (missing.length) {
-    say(`✗ ${missing.join(" and ")} not loaded. Run this through make design-site-setup, which loads the saved keys.`);
-    return false;
-  }
-  const base = `/pages/projects/${DESIGN_PROJECT}`;
-  let complete = true;
-
-  const project = await ask(fetch, env, base);
-  if (project.ok) say(`  project "${DESIGN_PROJECT}": there`);
-  else if (project.status !== 404) {
-    say(`✗ Could not look for the project "${DESIGN_PROJECT}" (${project.status}, ${errorsOf(project.body)}).`);
-    return false;
-  } else if (!make) {
-    say(`  project "${DESIGN_PROJECT}": no project yet (run again with --make)`);
-    complete = false;
-  } else {
-    const made = await ask(fetch, env, "/pages/projects", "POST", { name: DESIGN_PROJECT, production_branch: "main" });
-    if (!made.ok) {
-      say(`✗ Cloudflare would not make the project "${DESIGN_PROJECT}" (${made.status}, ${errorsOf(made.body)}). The saved key may not be allowed to; that is the owner's to widen or do by hand.`);
-      return false;
-    }
-    say(`  project "${DESIGN_PROJECT}": made`);
-  }
-  if (!complete) {
-    say(`  ${DESIGN_HOST}: waits on the project`);
-    return false;
-  }
-
-  const domains = await ask(fetch, env, `${base}/domains`);
-  if (!domains.ok) {
-    say(`✗ Could not look at the project's addresses (${domains.status}, ${errorsOf(domains.body)}).`);
-    return false;
-  }
-  const mine = (domains.body.result ?? []).find((d) => d.name === DESIGN_HOST);
-  if (mine) say(`  ${DESIGN_HOST}: attached, ${mine.status}`);
-  else if (!make) {
-    say(`  ${DESIGN_HOST}: not attached (run again with --make)`);
-    complete = false;
-  } else {
-    const made = await ask(fetch, env, `${base}/domains`, "POST", { name: DESIGN_HOST });
-    if (!made.ok) {
-      say(`✗ Cloudflare would not attach ${DESIGN_HOST} (${made.status}, ${errorsOf(made.body)}).`);
-      return false;
-    }
-    say(`  ${DESIGN_HOST}: attached, ${made.body.result?.status ?? "status unknown"} (active once Cloudflare has checked it)`);
-  }
-
-  const zones = await askZone(fetch, env, `/zones?name=${ZONE}&account.id=${env.CLOUDFLARE_ACCOUNT_ID}`);
-  const zone = zones.ok ? zones.body.result?.[0] : null;
-  if (!zone) {
-    say(`✗ Could not find ${ZONE}'s zone on this account (${zones.status}, ${errorsOf(zones.body)}).`);
-    return false;
-  }
-  const recs = await askZone(fetch, env, `/zones/${zone.id}/dns_records?name=${DESIGN_HOST}`);
-  if (!recs.ok) {
-    say(`✗ Could not read ${DESIGN_HOST}'s records (${recs.status}, ${errorsOf(recs.body)}).`);
-    return false;
-  }
-  const target = `${DESIGN_PROJECT}.pages.dev`;
-  const address = (recs.body.result ?? []).filter((r) => r.name === DESIGN_HOST && ["A", "AAAA", "CNAME"].includes(r.type));
-  if (address.some((r) => r.type === "CNAME" && r.content === target)) say(`  ${DESIGN_HOST} points at ${target}`);
-  else if (address.length) {
-    for (const r of address) say(`✗ ${DESIGN_HOST} already has ${r.type} → ${r.content}; left alone. Remove it by hand if it is not wanted, then run again.`);
-    return false;
-  } else if (!make) {
-    say(`  ${DESIGN_HOST}: no address record (run again with --make)`);
-    complete = false;
-  } else {
-    const made = await askZone(fetch, env, `/zones/${zone.id}/dns_records`, "POST", {
-      type: "CNAME", name: DESIGN_HOST, content: target, proxied: true, comment: "Hifth design pages (Pages)",
-    });
-    if (!made.ok) {
-      say(`✗ Cloudflare would not add CNAME ${DESIGN_HOST} → ${target} (${made.status}, ${errorsOf(made.body)}).`);
-      return false;
-    }
-    say(`  ${DESIGN_HOST} now points at ${target} (proxied)`);
-  }
-  return complete;
-}
+/** The project, its address and the address record: the same set-up every Hifth site gets (hifth-site.mjs). */
+export const setupDesignSite = (given = {}) => setUpAddress({ host: DESIGN_HOST, project: DESIGN_PROJECT, what: "Hifth design pages (Pages)", by: "make design-site-setup", ...given });
 
 /** Every page of the site, as paths from its root: docs/ and each .html file under it. */
 export function sitePages(folder) {

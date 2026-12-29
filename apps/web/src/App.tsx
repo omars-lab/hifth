@@ -179,6 +179,7 @@ import {
   RootLens,
   DiscussedIn,
   DiscussedInTrigger,
+  Contributors,
   Library,
   LibraryDoor,
   WordPartsHost,
@@ -191,6 +192,9 @@ import {
   ShareInDrawer,
   TajweedLegend,
   MyTeachers,
+  AskTeacher,
+  TeacherAnswers,
+  TeacherAnswersTrigger,
 } from "./components/later";
 import type { CropBox } from "./components/CropSheet";
 import type { NoteAbout } from "./components/NoteBox";
@@ -582,6 +586,9 @@ export function App(): JSX.Element {
   const [discussedFor, setDiscussedFor] = useState<string | null>(null);
   const discussedOpen = REFERENCES && discussedFor !== null && discussedFor === selectedKey && !rootsOpen && openDirection === null;
   const discussedCount = useReferenceCount(selectedKey);
+  // The verse whose answers from a teacher are open, held the same way.
+  const [answersFor, setAnswersFor] = useState<string | null>(null);
+  const answersOpen = TEACHERS && answersFor !== null && answersFor === selectedKey && !rootsOpen && openDirection === null;
   // Which root files the lens reads (root-source.ts): today's, or our own
   // table's draft for a scholar's look. The draft is only looked for on the
   // laptop's dev server and in the private pitch build; a public build never
@@ -1382,6 +1389,8 @@ export function App(): JSX.Element {
   useEffect(() => {
     setRootsOpen(false);
     setDiscussedFor(null);
+    // Coming back to the verse must not open it again: that would ask the site, unpressed.
+    setAnswersFor(null);
     setShareInDrawer(false);
     setListenInDrawer(false);
     setLooksFolded(false);
@@ -1389,7 +1398,9 @@ export function App(): JSX.Element {
   }, [selectedKey]);
   // Forgotten, not only hidden, or it would come back unasked as the other closes.
   useEffect(() => {
-    if (rootsOpen || openDirection !== null) setDiscussedFor(null);
+    if (!rootsOpen && openDirection === null) return;
+    setDiscussedFor(null);
+    setAnswersFor(null);
   }, [rootsOpen, openDirection]);
   // Moving the selection also stops any recitation: the ▶ belongs to the verse
   // you are on, so a hop or a fresh tap should not leave the last one sounding.
@@ -1545,6 +1556,7 @@ export function App(): JSX.Element {
   const looksInDrawer =
     toolsInDrawer &&
     !discussedOpen &&
+    !answersOpen &&
     !looksFolded &&
     (tabsInDrawer || (!listenInDrawer && !shareInDrawer && rootFamilies === null)) &&
     selectedKey !== null &&
@@ -3568,6 +3580,7 @@ export function App(): JSX.Element {
         glyph: "✎",
         onPick: () => {
           setDiscussedFor(null);
+          setAnswersFor(null);
           setCommentaryOpen(true);
         },
       });
@@ -4540,7 +4553,7 @@ export function App(): JSX.Element {
   // end, on the chips beside a page on that side. They cross to the page's
   // other side while it is up (⑨).
   const soloAside: "left" | "right" | undefined =
-    desktop && pageMode === "one" && (rootsOpen || discussedOpen || (noteTall && commentaryOpen))
+    desktop && pageMode === "one" && (rootsOpen || discussedOpen || answersOpen || (noteTall && commentaryOpen))
       ? dir === "rtl" ? "right" : "left"
       : undefined;
   // By the chosen verse's page, the side its note does not cover.
@@ -4572,7 +4585,7 @@ export function App(): JSX.Element {
   // too little for the verse as well. So any list there covers the page's side,
   // and the chips ride its top row, as on the share card's, or they sat on its
   // close button and half past its edge (plan item 90).
-  const listCorner = !desktop && !upright && cardWide && (rootsOpen || discussedOpen || openDirection !== null) ? listSide : null;
+  const listCorner = !desktop && !upright && cardWide && (rootsOpen || discussedOpen || answersOpen || openDirection !== null) ? listSide : null;
   const smallCorner = useMemo(
     () => spanOfAll([noteCorner, listCorner, shareCorner]),
     [noteCorner, listCorner, shareCorner],
@@ -4611,6 +4624,7 @@ export function App(): JSX.Element {
     (tool === "select" || tool === "highlight") &&
     (!rootsOpen || toolsInDrawer) &&
     !discussedOpen &&
+    !answersOpen &&
     !commentaryOpen &&
     !introSheet &&
     openDirection === null &&
@@ -5084,6 +5098,7 @@ export function App(): JSX.Element {
                       setSelectedRange(null);
                       setRootsOpen(false);
                       setDiscussedFor(null);
+                      setAnswersFor(null);
                       if (introSheet) setIntroSurah(null);
                       else setCommentaryOpen(false);
                     }}
@@ -5324,6 +5339,11 @@ export function App(): JSX.Element {
                 />
               </Later>
             )}
+            {TEACHERS && answersOpen && selectedKey && (
+              <Later>
+                <TeacherAnswers verseKey={selectedKey} side={sheetSide} onClose={() => setAnswersFor(null)} onCover={setListTop} onSide={setListSide} />
+              </Later>
+            )}
             {rootsMounted && !toolsInDrawer && (
               <Later>
                 <RootLens
@@ -5350,7 +5370,7 @@ export function App(): JSX.Element {
                 // under the note on a spread. A long press's menu waits the
                 // same way where the note is a card over the page's foot.
                 entry={
-                  openChip || rootsOpen || discussedOpen || verseMenuAt || (verseMenu && !sheetSide)
+                  openChip || rootsOpen || discussedOpen || answersOpen || verseMenuAt || (verseMenu && !sheetSide)
                     ? null
                     : (introSheet ?? (commentaryOpen ? commentaryEntry : null))
                 }
@@ -5481,6 +5501,7 @@ export function App(): JSX.Element {
                   )
                 : undefined
             }
+            contributors={REFERENCES ? (look) => <Later><Contributors {...look} /></Later> : undefined}
             library={PITCH ? <Later><LibraryDoor onOpen={() => setLibraryOpen(true)} /></Later> : undefined}
             onClose={() => {
               setColophonOpen(false);
@@ -5822,11 +5843,12 @@ export function App(): JSX.Element {
           <CommentaryTrigger
             source={commentarySource?.source.label ?? ""}
             has={hasCommentary}
-            open={commentaryOpen && !discussedOpen}
+            open={commentaryOpen && !discussedOpen && !answersOpen}
             onToggle={() => {
               // The list stands in the note's place, so a press brings the note, never shuts it unseen.
               setDiscussedFor(null);
-              setCommentaryOpen((o) => discussedOpen || !o);
+              setAnswersFor(null);
+              setCommentaryOpen((o) => discussedOpen || answersOpen || !o);
             }}
             caption={t.vdCommentary}
           />
@@ -5836,7 +5858,18 @@ export function App(): JSX.Element {
             <DiscussedInTrigger verseKey={selectedKey} count={discussedCount} onOpen={() => {
               setOpenDirection(null);
               setRootsOpen(false);
+              setAnswersFor(null);
               setDiscussedFor(selectedKey);
+            }} />
+          </Later>
+        )}
+        {TEACHERS && selectedKey && (
+          <Later>
+            <TeacherAnswersTrigger verseKey={selectedKey} onOpen={() => {
+              setOpenDirection(null);
+              setRootsOpen(false);
+              setDiscussedFor(null);
+              setAnswersFor(selectedKey);
             }} />
           </Later>
         )}
@@ -6099,6 +6132,15 @@ export function App(): JSX.Element {
             note={openNote}
             label={t.ayahLabel(openNote.key) ?? openNote.key}
             about={openAbout}
+            extra={
+              TEACHERS
+                ? (typed) => (
+                    <Later>
+                      <AskTeacher verse={openNote.key} word={openNote.word} words={typed} />
+                    </Later>
+                  )
+                : undefined
+            }
             scopeLook={scopeLook}
             deleteLabel={(noteOfPin(openNote.id)?.verses.length ?? 0) > 1 ? t.noteVerseOut : undefined}
             onClose={closeNote}

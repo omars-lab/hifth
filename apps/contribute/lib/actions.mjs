@@ -71,14 +71,17 @@ async function versionOf(row) {
   return Array.from(new Uint8Array(hash).slice(0, 8), (n) => n.toString(16).padStart(2, "0")).join("");
 }
 
+/** The references still live on these verses, as the app's rules read them. */
+const liveOn = async (db, verses) =>
+  (await rows(
+    db.prepare(`SELECT r.* FROM verse_references r WHERE r.verse IN (SELECT value FROM json_each(?)) AND r.state <> 'withdrawn'
+      AND (r.state <> 'returned' OR EXISTS (SELECT 1 FROM checks c WHERE c.reference_id = r.id AND c.verdict = 'confirmed'))`).bind(JSON.stringify(verses)),
+  )).map((r) => ({ ...JSON.parse(r.record), id: r.id, added: { on: day(r.given_at), chain: chainOf(r.giver_id, r.how, r.via) }, checks: [] }));
+
 /** Whether a reference that is still live already says the same: the app's own rule 47. */
 async function alreadyGiven(db, reference, now) {
-  const near = await rows(
-    db.prepare(`SELECT r.* FROM verse_references r WHERE r.verse = ? AND r.work_id = ? AND r.id <> ? AND r.state <> 'withdrawn'
-      AND (r.state <> 'returned' OR EXISTS (SELECT 1 FROM checks c WHERE c.reference_id = r.id AND c.verdict = 'confirmed'))`).bind(reference.verse, reference.work, reference.id),
-  );
-  if (near.length === 0) return false;
-  const others = near.map((r) => ({ ...JSON.parse(r.record), id: r.id, added: { on: day(r.given_at), chain: chainOf(r.giver_id, r.how, r.via) }, checks: [] }));
+  const others = (await liveOn(db, [reference.verse])).filter((r) => r.work === reference.work && r.id !== reference.id);
+  if (others.length === 0) return false;
   const faults = await checkReferences({ works: await works(db), references: [...others, reference], contributors: [], imports: [] }, { today: day(now) });
   return faults.some((f) => f.rule === 47 && f.where === `reference ${reference.id}`);
 }
@@ -100,6 +103,38 @@ async function readReference(db, who, body, now, id) {
   if (await alreadyGiven(db, reference, now)) return refuse(409, "Someone has already given this one, with the same pages. Nothing more is needed.");
   return { record, how: body.how, via, work };
 }
+/** At most this many rows of a sheet at once: each one is a person's evening of checking. */
+export const MOST_ROWS = 100;
+
+/**
+ * Reads the rows of a sheet: one answer per row, what is wrong with it or nothing. Every row is a
+ * reference of its own, by the same rules as one typed in, and is checked by a person like any other.
+ */
+async function readSheet(db, who, body, now) {
+  if (!Array.isArray(body.rows) || body.rows.length === 0) return refuse(400, "Send at least one row.");
+  if (body.rows.length > MOST_ROWS) return refuse(413, `Send at most ${MOST_ROWS} rows at once.`);
+  if (!Object.hasOwn(HOW_OBTAINED, body.how ?? "")) return refuse(400, "Say how you got them.");
+  const via = line(body.via, 200);
+  if (!via) return refuse(400, "Say where they came from.");
+  const read = body.rows.map((sent) => ({
+    id: newId("r"),
+    record: Object.fromEntries(FIELDS.filter((f) => sent?.[f] !== undefined).map((f) => [f, sent[f]])),
+  }));
+  const known = await works(db);
+  // Those already here come first, so a row that says the same as one of them is the one named.
+  const others = await liveOn(db, read.map((r) => r.record.verse).filter((v) => typeof v === "string"));
+  const faults = await checkReferences(
+    { works: known, references: [...others, ...read.map((r) => ({ ...r.record, id: r.id, added: { on: day(now), chain: chainOf(who.id, body.how, via) }, checks: [] }))], contributors: [PERSON(who.id, now)], imports: [] },
+    { today: day(now) },
+  );
+  for (const r of read) {
+    const mine = faults.filter((f) => f.where === `reference ${r.id}`);
+    // Rule 47 in our own words, because the app's name record ids, which nobody here has seen.
+    r.wrong = mine.some((f) => f.rule === 47) ? "This place is here already." : [...new Set(mine.map((f) => f.say))].join(" ");
+  }
+  return { read, how: body.how, via };
+}
+
 const addWork = (db, work, who, now) => (work ? [db.prepare("INSERT INTO works (id, record, added_by, at) VALUES (?, ?, ?, ?)").bind(work.id, JSON.stringify(work), who.id, now)] : []);
 
 /**
@@ -224,6 +259,33 @@ export const actions = {
         ],
         log: { about: `reference:${id}`, detail: { how: read.how } },
         body: { id },
+      };
+    },
+  },
+
+  /** Before anything is kept: which rows of a sheet are right, and what is wrong with the others. */
+  "look-over": {
+    may: "give", asks: true,
+    async run({ who, db, body, now }) {
+      if (!(await standingOf(db, who)).agreed) return RULES_FIRST;
+      const sheet = await readSheet(db, who, body, now);
+      return sheet.refused ? sheet : { body: { wrong: sheet.read.map((r) => r.wrong || null) } };
+    },
+  },
+
+  /** All of them or none, so nobody has to work out which half of a sheet went in. */
+  "give-many": {
+    may: "give", change: true,
+    async run({ who, db, body, now }) {
+      if (!(await standingOf(db, who)).agreed) return RULES_FIRST;
+      const sheet = await readSheet(db, who, body, now);
+      if (sheet.refused) return sheet;
+      const bad = sheet.read.findIndex((r) => r.wrong);
+      if (bad !== -1) return refuse(422, `Nothing was kept. The first wrong one is number ${bad + 1}: ${sheet.read[bad].wrong}`);
+      return {
+        changes: sheet.read.map((r) => db.prepare("INSERT INTO verse_references (id, giver_id, work_id, verse, record, how, via, given_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(r.id, who.id, r.record.work, r.record.verse, JSON.stringify(r.record), sheet.how, sheet.via, now)),
+        log: { about: `person:${who.id}`, detail: { how: sheet.how, references: sheet.read.map((r) => r.id) } },
+        body: { given: sheet.read.length },
       };
     },
   },

@@ -187,8 +187,13 @@ interface ColophonProps {
   /** This device's marks, for the account section's "Keep a copy of my marks on hifth.app". */
   marks?: CopyMarks | undefined;
   /** Draws "My teachers" in the panel's own look, in a build that has it (src/teachers/in-build.ts). */
-  teachers?: ((look: { sectionClass: string | undefined; headingClass: string | undefined }) => ReactNode) | undefined;
+  teachers?: PanelPart | undefined;
+  /** Draws who gave the references, the same way, in a build that has them (src/references/in-build.ts). */
+  contributors?: PanelPart | undefined;
 }
+
+/** A part the panel makes room for and another file draws, in the panel's own look. */
+type PanelPart = ((look: { sectionClass: string | undefined; headingClass: string | undefined }) => ReactNode);
 
 /** One setting the reader picks from: a heading, a row of radio buttons, a note.
     Each button carries `data-<data>` set to its choice, which the tests find it by.
@@ -491,6 +496,7 @@ export function Colophon({
   asPage = false,
   marks,
   teachers,
+  contributors,
   drawerMarks,
   onDrawerMarks,
   wordTap,
@@ -1016,6 +1022,7 @@ export function Colophon({
           <Choice id="scope-look" title={t.scopeLookTitle} note={t.scopeLookNote} value={scopeLook} options={SCOPE_LOOKS} label={(c) => SCOPE_LOOK_NAME[c](t)} data="scope-look" onPick={onScopeLook} />
         )}
         {library}
+        {contributors?.({ sectionClass: styles.block, headingClass: styles.subhead })}
         {/* Which tools stand on the bar, and in what order: the reader's own
             (owner, 2026-12-28; docs/design/choose-your-tools.md). */}
         {toolChoice && onToolChoice && allTools && (

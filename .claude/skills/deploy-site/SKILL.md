@@ -1,6 +1,6 @@
 ---
 name: deploy-site
-description: Release or publish Hifth's public site — hifth.app (front page plus the web app at /read/) or the older GitHub Pages and Cloudflare copies — and check that only the bare minimum went up, with no development features, pitch build, design pages or debug files. Use for "deploy", "release the site", "publish hifth.app", "push the landing page", "is hifth.app live", "what is on the live site", or when a release check refuses something.
+description: Release or publish Hifth's public site — hifth.app (front page plus the web app at /read/) or the older GitHub Pages and Cloudflare copies — and check that only the bare minimum went up, with no development features, pitch build, design pages or debug files. Use for "deploy", "release the site", "publish hifth.app", "push the landing page", "is hifth.app live", "what is on the live site", "add a Hifth site", "set up contribute.hifth.app or teach.hifth.app", or when a release check refuses something.
 ---
 
 # Releasing Hifth's site
@@ -48,6 +48,34 @@ flowchart LR
 | **design.hifth.app** (design pages) | `make design-site-publish` from this laptop (`make design-site-setup` says the project, address and record are in place) | After a merge that changes a page under `docs/`. It builds from a clean copy of origin/main, copies only the app pictures the pages link to, and checks every page answers without Cloudflare's counting script. |
 | blog.bytesofpurpose.com/hifth/ (old app address, old copy of the design pages) | GitHub Pages, on every merge to main, by itself | Nothing to do. Goes away with GitHub's publish job (`laptop-publish`). |
 | The old Cloudflare copy (`make deploy-cloudflare`) | wrangler's own login, which is a **different account** | Only on a day GitHub is down. Never for hifth.app. |
+
+## Add a Hifth site
+
+For a new address with its own people, like contribute.hifth.app or teach.hifth.app. The shared base,
+`packages/site-kit`, holds the parts every such site needs: who is asking, what they may do, the
+change log, the page look, the laptop server and the safety tests. Two sites run on it.
+
+1. **Copy the shape of `apps/teach`,** the smaller of the two: `site.json`, `lib/actions.mjs`,
+   `migrations/`, `public/` and `scripts/laptop.mjs`.
+2. **Fill in `site.json`:** name (the same as the folder), address, its own database, how people sign
+   in, and each role with the actions it may do. Two sites never share an address, a database or people.
+3. **Write each action with the roles it needs.** An action that changes something says so
+   (`change: true`) and the base logs it. A look-up that should not appear in an address is `asks: true`.
+   One the reading app calls is `fromApp: true`, and only from the addresses in `askedFrom`.
+4. **Run the base's safety tests on it** (`safetyTests` in a test beside the actions, as both sites
+   do): no sign-in, a wrong role, another person's record, a change missing from the log.
+5. **Try it on the laptop** with made-up people: add a make target like `make teach`.
+6. **`make site-check SITE=<name>`** puts together what an upload would send and builds the server
+   code. It sends nothing.
+7. **`make site-setup SITE=<name>`** says which parts are in place online. It changes nothing.
+
+**The steps after that are the owner's yes:** `ARGS=--make` (makes the project, address and database),
+who may sign in, and the first upload. There is no upload command yet: it is written with the first site
+that gets a yes, since only a real upload can prove it. If the site needs something the base lacks, change the
+base, so the next site has it too.
+
+**Not proven yet (2026-12-28):** the set-up has run against a stand-in for Cloudflare, never the real
+one for these sites. The part it shares with the design pages' site is the code that set that site up.
 
 ## What the check refuses
 
@@ -521,6 +549,8 @@ page leaves out. A release missing either copy is refused. To change a source, c
 
 | Script | What it does | When to reach for it | Command |
 |---|---|---|---|
+| `scripts/hifth-site.mjs setup` | Reads a site's settings file (`apps/<name>/site.json`) and says whether its project, address, address record, own database and sign-in rule are in place. With `--make`, adds what is missing except who may sign in; never replaces anything. The design pages' set-up uses the same code | Before a new Hifth site goes live | `make site-setup SITE=contribute` (`ARGS=--make` with the owner's yes) |
+| `scripts/hifth-site.mjs check` | Puts together the folder an upload would send, with the shared page parts, and builds the server code. Names any file a page asks for that would not be sent | After changing a site, and before asking to put it live | `make site-check SITE=contribute` |
 | `scripts/release-hifth-app.mjs check` | Makes a clean copy of main as GitHub has it in a scratch folder (no ignored files, so no private pitch folder, and nothing uncommitted), installs its packages, builds it (make site), puts the release folder together there, and refuses it if it holds anything extra | Before every release; to see what would go up | `make hifth-app-check` (`ARGS=--no-build` looks at this laptop's last build instead, as a look only) |
 | `scripts/release-hifth-app.mjs prepare` | Builds and checks the release folder like `check`, without asking for a merged commit (what would stop a release is listed, not refused). After the check, it adds the local-only side bar (see `dev-sidebar.mjs`), every design page and written note under `/docs/design/`, and the features page from `../hifth-walk/.dev-hub` under `/dev-hub/` when that folder is there. It leaves the script rule (`Content-Security-Policy`) out of the local copy's `_headers`, because the side bar and the comment button are written into each page and the rule would block them; to look at the pages with the rule on, serve the folder `check` builds (`cd apps/landing && wrangler pages dev dist`). It clears the old folder by moving it aside first, because Finder can write into a folder while it is being deleted | First half of looking at hifth.app on this laptop | `make hifth-app-serve` runs it (`ARGS=--no-build` reuses the last build) |
 | `scripts/release-hifth-app.mjs serve --port N` | Serves the prepared folder with Cloudflare's local server, the spam check's always-pass test keys, and the local Supabase list when one is running | Second half; `make hifth-app-serve` has the comment server start it behind itself, so http://127.0.0.1:7124 has the Comment button | `make hifth-app-serve` |
