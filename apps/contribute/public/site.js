@@ -1,6 +1,7 @@
 // contribute.hifth.app's pages, on the parts every Hifth site shares (/kit.js).
 
 import { act, ask, choose, day, field, form, h, openPages, opens, radios, redraw, restart, say, tick, why } from "/kit.js";
+import { readRows, readVerse } from "/rows.js";
 
 /* ---- Words ---- */
 
@@ -11,13 +12,6 @@ const HOW_SHORT = Object.fromEntries(HOW);
 const KINDS = [["tafsir", "Commentary, in the order of the mus'haf"], ["tafsir-other", "Commentary, by theme"], ["book", "Book"], ["article", "Article"], ["post", "Online post"]];
 
 const verseShort = (r) => [r.verse, r.through].filter(Boolean).map((k) => k.split("/")[2]).join(" to ");
-/** "2:30" or "2:30-39" as the record's keys. */
-function readVerse(text) {
-  const m = /^\s*(\d+)\s*:\s*(\d+)(?:\s*[-–]\s*(\d+))?\s*$/.exec(text);
-  if (!m) throw new Error("Write the verse like 2:30, or a range like 2:30-39.");
-  const key = (ayah) => `quran/hafs-kfqc/${Number(m[1])}:${Number(ayah)}`;
-  return { verse: key(m[2]), ...(m[3] ? { through: key(m[3]) } : {}) };
-}
 function placeText(r, works) {
   const printing = (id) => works.flatMap((w) => w.printings ?? []).find((p) => p.id === id);
   const parts = (r.at.spots ?? []).map((s) => {
@@ -102,6 +96,68 @@ const pages = {
           h("ol", { class: "trail" }, h("li", {}, `${HOW_SHORT[r.how]}: ${placeText(r, works)}`), r.reason && h("li", {}, `The checker says: ${r.reason}`)),
           r.reason && h("div", { class: "acts" }, opens("Mend it", () => referenceForm(works, { was: r, button: "Send it again", send: async (body) => { await ask("mend", { id: r.id, ...body }); say("Sent again."); await redraw(); } })))))),
       ];
+    },
+  },
+
+  import: {
+    name: "Import", may: "give",
+    async draw() {
+      const { works } = await ask("works");
+      const mine = works.filter((w) => w.printings?.length);
+      const head = [
+        h("h1", {}, "Import a sheet"),
+        h("p", { class: "quiet" }, "For many places in one book. Each row becomes a reference of its own, and a second person checks each one."),
+      ];
+      if (!mine.length) return [...head, h("p", {}, "Add one reference by hand first, so the book is here to choose.")];
+      const seen = h("div", {});
+      const file = h("input", { type: "file", accept: ".csv,.tsv,.txt,text/csv" });
+      const paste = field("sheet", "Or paste the cells, with their heading row", { area: true, rows: 6, dir: "auto", hint: "Columns: Verse, Volume, Pages, Heading, Relation, Note. Verse and Note are needed." });
+      file.addEventListener("change", async () => { if (file.files[0]) paste.querySelector("textarea").value = await file.files[0].text(); });
+      const how = choose("how", "How did you get these references?", HOW, { hint: "One honest answer for the whole sheet. Send two sheets if they differ." });
+      const from = field("via", "Where did they come from?", { hint: "Name the work, the person or the search", dir: "auto" });
+      const showFrom = () => (from.hidden = ["opened-this-edition", "saw-a-scan"].includes(how.querySelector("select").value));
+      how.addEventListener("change", showFrom);
+      showFrom();
+      const printings = mine.flatMap((w) => w.printings.map((p) => [p.id, `${w.title}: ${[p.publisher ?? "publisher not given", p.year?.ce].filter(Boolean).join(", ")}`]));
+      const box = form([
+        choose("printing", "Which book, in which printing?", printings, { hint: "The page numbers must be this printing's" }),
+        h("label", {}, "A file saved as CSV", file), paste,
+        choose("relation", "What does a row without a relation do?", [["", "Choose, if any row has none"], ...RELATIONS]),
+        how, from,
+      ], "Look it over", async (d) => {
+        const work = mine.find((w) => w.printings.some((p) => p.id === d.printing));
+        const { rows, unknown } = readRows(d.sheet, { work, printing: d.printing, relation: d.relation });
+        const own = ["opened-this-edition", "saw-a-scan"].includes(d.how);
+        const sheet = (list) => ({ rows: list.map((r) => r.reference), how: d.how, via: own ? d.printing : d.via });
+        const read = rows.filter((r) => r.reference);
+        if (read.length) (await ask("look-over", sheet(read))).wrong.forEach((w, i) => w && (read[i].problem = w));
+        const right = rows.filter((r) => !r.problem);
+        const wrong = rows.filter((r) => r.problem);
+        const count = (n) => (n === 1 ? "1 row" : `${n} rows`);
+        seen.replaceChildren(
+          h("h2", { tabindex: "-1" }, `${count(right.length)} ready, ${wrong.length} to mend`),
+          ...(unknown.length ? [h("p", {}, `Not used: ${unknown.map((u) => `"${u}"`).join(", ")}.`)] : []),
+          ...(wrong.length ? [h("ul", { class: "rows" }, wrong.map((r) => h("li", {}, h("p", { class: "line" }, h("strong", {}, `Row ${r.line} · `, h("bdi", {}, r.verse || "no verse")), h("span", { class: "state", "data-bad": true }, "not ready")), h("p", {}, r.problem))))] : []),
+          ...(right.length ? [
+            h("div", { class: "acts" }, h("button", { type: "button", class: "main", onclick: async (e) => {
+              e.target.disabled = true;
+              try {
+                const { given } = await ask("give-many", sheet(right));
+                await redraw();
+                say(`Sent ${count(given)} to be checked.${wrong.length ? ` ${count(wrong.length)} were left out.` : ""}`);
+              } catch (error) {
+                e.target.disabled = false;
+                say(error.message);
+              }
+            } }, wrong.length ? `Send the ${right.length} that are ready` : `Send ${count(right.length)} to be checked`)),
+            h("ul", { class: "rows" }, right.map((r) => h("li", {}, h("p", { class: "line" }, h("strong", {}, `Row ${r.line} · ${verseShort(r.reference)}`), h("span", { class: "state" }, "ready")), h("p", { dir: "auto" }, r.reference.note), h("p", { class: "quiet" }, `${placeText(r.reference, works)}; it ${RELATION_SHORT[r.reference.relation]}`)))),
+          ] : []),
+        );
+        seen.querySelector("h2").focus();
+      });
+      // What was looked over no longer matches once the sheet is changed.
+      box.addEventListener("input", () => seen.replaceChildren());
+      return [...head, box, seen];
     },
   },
 

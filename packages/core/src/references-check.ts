@@ -176,6 +176,9 @@ export function isbnIsRight(value: string): boolean {
 }
 
 interface Spot { surah: number; ayah: number; words: { from: number; to: number } | null }
+/** The people who read these faults know a verse as 2:287, not by its key. */
+const plain = (key: string): string => key.replace(/^quran\/hafs-kfqc\//, "");
+
 function readVerse(key: string): Spot | null {
   const word = parseWordKey(key);
   const got = word ?? parseAyahKey(key);
@@ -315,8 +318,8 @@ export async function checkReferences(set: ReferenceSet, { today, wordAt, before
   function checkRange(verse: string, through: string | undefined, wordsMay: boolean, say: Say): void {
     const from = readVerse(verse);
     const to = through === undefined ? null : readVerse(through);
-    if (!from) say(18, `${verse} is not a verse in hafs-kfqc.`);
-    if (through !== undefined && !to) say(18, `${through} is not a verse in hafs-kfqc.`);
+    if (!from) say(18, `${plain(verse)} is not a verse in this mus'haf.`);
+    if (through !== undefined && !to) say(18, `${plain(through)} is not a verse in this mus'haf.`);
     if (from && to && (from.surah !== to.surah || to.ayah <= from.ayah)) say(19, `The range ${verse} to ${through} must go forward inside one surah. For two surahs, add two references.`);
     if ((from?.words || to?.words) && (through !== undefined || !wordsMay)) say(20, 'Words can be named on one verse only. Remove "through" or the words.');
     else if (from?.words && wordAt) {

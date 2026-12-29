@@ -217,6 +217,37 @@ test("the public file never says who reported, who is under review or who was en
   assert.deepEqual(await checkReferences(set, { today: "2027-02-01" }), []);
 });
 
+test("a sheet is looked over first, then every row becomes a reference of its own", async () => {
+  const s = await open();
+  const sam = await s.person("sam");
+  await s.give("sam", 30);
+  const sheet = (...ayahs) => ({ rows: ayahs.map((a) => reference(a)), how: "saw-a-scan", via: "example-lamp.first" });
+  const before = s.rows("verse_references").length;
+  const { wrong } = await s.ok("sam", "look-over", sheet(31, 30, 287, 31));
+  assert.equal(wrong[0], null);
+  assert.match(wrong[1], /here already/);
+  assert.ok(wrong[2], "2:287 is not a verse");
+  assert.match(wrong[3], /here already/, "the same row twice");
+  assert.equal(s.rows("verse_references").length, before, "looking keeps nothing");
+
+  assert.equal((await s.as("sam", "give-many", sheet(31, 287))).status, 422);
+  assert.equal(s.rows("verse_references").length, before, "one wrong row: none is kept");
+  assert.equal((await s.ok("sam", "give-many", sheet(31, 32))).given, 2);
+  const given = s.rows("verse_references").slice(before);
+  assert.deepEqual(given.map((r) => [r.giver_id, r.how, r.state]), [[sam, "saw-a-scan", "waiting"], [sam, "saw-a-scan", "waiting"]]);
+  assert.deepEqual(JSON.parse(s.rows("change_log").at(-1).detail).references, given.map((r) => r.id));
+});
+
+test("a sheet can't bring its own checks or credit, nor more rows than a person can check", async () => {
+  const s = await open();
+  await s.person("sam");
+  await s.give("sam", 30);
+  const row = { ...reference(31), added: { by: "c-someone1" }, checks: [{ by: "c-someone1" }] };
+  await s.ok("sam", "give-many", { rows: [row], how: "opened-this-edition", via: "example-lamp.first" });
+  assert.doesNotMatch(s.rows("verse_references").at(-1).record, /c-someone1/);
+  assert.equal((await s.as("sam", "give-many", { rows: Array(101).fill(reference(32)), how: "opened-this-edition", via: "example-lamp.first" })).status, 413);
+});
+
 test("a withdrawn reference stays in the file, says so, and gives nobody's words", async () => {
   const s = await open();
   await s.person("sam");
