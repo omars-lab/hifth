@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { LangProvider } from "../i18n";
 import { LANG_STORAGE_KEY } from "../lang";
-import { DiscussedIn } from "./DiscussedIn";
+import { DiscussedIn, type BookShelf } from "./DiscussedIn";
 import { forgetReferences, referencesFor } from "./load";
 
 /* Everything here is made up: no such person, book or page exists. */
@@ -37,11 +37,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
   localStorage.clear();
 });
-const open = async (onClose = () => {}) => {
+const open = async (onClose = () => {}, shelf?: BookShelf) => {
   localStorage.setItem(LANG_STORAGE_KEY, "en");
   render(
     <LangProvider>
-      <DiscussedIn verseKey={V("2:30")} onClose={onClose} />
+      <DiscussedIn verseKey={V("2:30")} onClose={onClose} shelf={shelf} />
     </LangProvider>,
   );
   return screen.findByRole("dialog");
@@ -64,6 +64,20 @@ test("a printing dated only in the Hijri calendar says so", async () => {
   works.works[0]!.printings![0]!.year = { ah: 1420 };
   get.mockImplementation(async (url: string) => answer(url.endsWith("works.json") ? works : FILES[/([^/]+)\.json$/.exec(url)![1]!]));
   expect((await open()).textContent).toContain("In the Example House 1420 AH printing");
+});
+
+test("a book the reader has opens beside the verse, one the library offers leads there, and any other has no button", async () => {
+  const onBook = vi.fn();
+  const panel = await open(undefined, { has: (id) => (id === "lamp" ? "open" : null), onBook });
+  fireEvent.click(within(panel).getByRole("button", { name: "Read “The Example Lamp” beside the verse" }));
+  expect(onBook).toHaveBeenCalledWith("lamp");
+  expect(within(panel).queryByRole("button", { name: /An Example Talk/ })).toBeNull();
+  cleanup();
+  const offered = await open(undefined, { has: () => "listed", onBook });
+  expect(within(offered).getByRole("button", { name: "See “The Example Lamp” in the library" })).toBeTruthy();
+  cleanup();
+  const without = await open();
+  expect(without.querySelector("[data-read-here]")).toBeNull();
 });
 
 test("a name leads to what that person gave, and back returns to the verse", async () => {

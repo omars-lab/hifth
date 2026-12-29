@@ -103,7 +103,12 @@ try {
   await hafiz.getByRole("button", { name: /About Hifth/ }).click();
   await press("Send my mistakes");
   await mine.getByText("See exactly what goes").click();
+  // The word itself, as printed, so the reader sees what the teacher will.
+  await mine.locator("details li svg").first().waitFor();
   await picture(mine, "before-send");
+  await hafiz.setViewportSize({ width: 390, height: 844 });
+  await picture(mine, "before-send-phone");
+  await hafiz.setViewportSize({ width: 1280, height: 900 });
   assert.equal(asked.filter((a) => a.name === "share").length, 0, "something was shared before the Send press");
   await press("Send to Made-up Teacher");
   await mine.getByText("Sent to Made-up Teacher.").waitFor();

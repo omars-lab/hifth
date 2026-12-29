@@ -246,4 +246,44 @@ test.describe("The pitch demo, step by step", () => {
     await expect(note(page)).toBeVisible({ timeout: 10_000 });
     expect(await note(page).locator("p").count()).toBeGreaterThan(0);
   });
+
+  // Steps 17 to 19 show made-up books and people (sample-references.mjs, demo-books.ts).
+  const discussed = (page: Page): Locator => page.locator('[data-panel="discussed-in"]');
+  const openDiscussed = async (page: Page): Promise<void> => {
+    await page.goto("/#/hafs-kfqc/2:255");
+    await expect(pageSvg(page, 42)).toBeVisible({ timeout: 20_000 });
+    await page.locator("[data-discussed-in]:visible").first().click();
+    await expect(discussed(page)).toBeVisible();
+  };
+
+  test("17 · 2:255 shows where else it is discussed, each place with who gave it and who checked it", async ({ page }) => {
+    await openDiscussed(page);
+    const rows = discussed(page).getByRole("listitem").filter({ hasText: "Added by" });
+    await expect(rows).toHaveCount(2);
+    await expect(rows.filter({ hasText: "Pages checked by" })).toHaveCount(2);
+    await settle(discussed(page));
+    const sheet = (await discussed(page).boundingBox())!;
+    for (const line of await litLines(page)) expect(overlaps(line, sheet), "the list covers the verse").toBe(false);
+  });
+
+  test("18 · a contributor's name opens what they gave, and Back returns to the verse", async ({ page }) => {
+    await openDiscussed(page);
+    await discussed(page).getByRole("button", { name: /^Sample Contributor/ }).first().click();
+    await expect(discussed(page).getByRole("heading", { name: "References given" })).toBeVisible();
+    await discussed(page).getByRole("button", { name: "Back" }).click();
+    await expect(discussed(page).getByText("Added by").first()).toBeVisible();
+  });
+
+  test("19 · a reference leads to its book in the library, and one press puts it beside the verse", async ({ page }) => {
+    await openDiscussed(page);
+    await discussed(page).getByRole("button", { name: "See “The Sample Lamp” in the library" }).click();
+    const library = page.getByRole("dialog", { name: "Library" });
+    await library.getByRole("button", { name: "Get The Sample Lamp" }).click();
+    await page.keyboard.press("Escape");
+    const book = page.locator('[role="dialog"][data-panel="commentary"]:not([inert])');
+    await expect(book.getByRole("heading", { name: "The Sample Lamp" })).toBeVisible();
+    // Now that it is on the shelf, the reference opens it straight away.
+    await page.locator("[data-discussed-in]:visible").first().click();
+    await expect(discussed(page).getByRole("button", { name: "Read “The Sample Lamp” beside the verse" })).toBeVisible();
+  });
 });

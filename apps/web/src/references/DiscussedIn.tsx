@@ -19,12 +19,21 @@ function BookIcon(): JSX.Element {
   );
 }
 
-/** The button among a verse's tools. The app draws it only for a verse with a reference. */
-export function DiscussedInTrigger({ verseKey, count, onOpen }: { verseKey: string; count: number; onOpen: () => void }): JSX.Element | null {
+/**
+ * The button among a verse's tools. The app draws it only for a verse with a reference.
+ * Where a book's note opens in place of the tools (the pitch build), it stands in the note's heading.
+ */
+export function DiscussedInTrigger({ verseKey, count, onOpen, inNote = false }: { verseKey: string; count: number; onOpen: () => void; inNote?: boolean }): JSX.Element | null {
   const { t } = useT();
   const w = useReferenceWords();
   if (!w) return null;
   const label = w.refOpen({ verse: t.ayahLabel(verseKey) ?? verseKey, n: count, nText: t.num(count) });
+  if (inNote)
+    return (
+      <button type="button" className={styles.inNote} aria-label={label} title={w.refCaption} onClick={onOpen} data-discussed-in>
+        <BookIcon /> {t.num(count)}
+      </button>
+    );
   return (
     <button type="button" aria-label={spokenName(label, w.refCaption, t.sep)} onClick={onOpen} data-discussed-in>
       <span aria-hidden="true"><BookIcon /></span>
@@ -56,12 +65,14 @@ export function DiscussedIn({
   onClose,
   onCover,
   onSide,
+  shelf,
 }: {
   verseKey: string;
   side?: LeafSide | null;
   onClose: () => void;
   onCover?: (top: number | null) => void;
   onSide?: (span: CardSpan | null) => void;
+  shelf?: BookShelf | undefined;
 }): JSX.Element | null {
   const { t, dir } = useT();
   const w = useReferenceWords();
@@ -151,7 +162,7 @@ export function DiscussedIn({
               <section key={name}>
                 <h3 className={styles.group}>{w[name]}</h3>
                 <ul className={frame.list}>
-                  {rows.map((r) => <Row key={r.id} r={r} behind={got.behind} w={w} onPerson={openPerson} />)}
+                  {rows.map((r) => <Row key={r.id} r={r} behind={got.behind} w={w} onPerson={openPerson} shelf={shelf} />)}
                 </ul>
               </section>
             );
@@ -176,12 +187,20 @@ export function DiscussedIn({
 
 const clock = (s: number) => [Math.floor(s / 3600), Math.floor(s / 60) % 60, Math.floor(s) % 60].map((n) => String(n).padStart(2, "0")).join(":");
 
-function Row({ r, behind, w, onPerson }: { r: ShownReference; behind: Behind; w: Catalog; onPerson: (id: string) => void }): JSX.Element {
+/** The books this app can show beside a verse, when the build has a library. */
+export interface BookShelf {
+  /** "open": the reader has it. "listed": the library offers it. Null: only its website, if any. */
+  readonly has: (work: string) => "open" | "listed" | null;
+  readonly onBook: (work: string) => void;
+}
+
+function Row({ r, behind, w, onPerson, shelf }: { r: ShownReference; behind: Behind; w: Catalog; onPerson: (id: string) => void; shelf?: BookShelf | undefined }): JSX.Element {
   const { t, lang } = useT();
   const work = behind.works.get(r.work)!;
   const book = work.partOf ? behind.works.get(work.partOf.work) : undefined;
   const title = titleIn(work, lang);
   const note = lang === "ar" ? (r.noteAr ?? r.note) : (r.note ?? r.noteAr);
+  const held = shelf?.has(work.id) ?? null;
   // A talk's address is on its recording (rule 17), not on the talk.
   const heard = (r.at.spots ?? []).flatMap((s) => ("recording" in s ? (work.recordings ?? []).filter((x) => x.id === s.recording) : []));
   const web = [...(work.links ?? []), ...heard.flatMap((x) => x.links ?? [])].find((l) => !l.gone)?.url;
@@ -214,6 +233,11 @@ function Row({ r, behind, w, onPerson }: { r: ShownReference; behind: Behind; w:
         <span>{w.refGivenBy} {name(r.by)}</span>
         <span>{w.refCheckedBy} {r.checkedBy.map(name)}</span>
       </p>
+      {held && (
+        <button type="button" className={styles.link} data-read-here={held} onClick={() => shelf!.onBook(work.id)} aria-label={held === "open" ? w.refReadHereName({ title }) : w.refInLibraryName({ title })}>
+          {held === "open" ? w.refReadHere : w.refInLibrary}
+        </button>
+      )}
       {web && (
         <a className={styles.link} href={web} target="_blank" rel="noopener noreferrer" aria-label={w.refOpenWork({ title })}>{w.refOpenWorkShort}</a>
       )}

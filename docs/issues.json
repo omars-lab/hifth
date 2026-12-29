@@ -10107,7 +10107,7 @@
       "owner": "agent",
       "useCase": "mark-a-mistake-in-full-screen",
       "feature": "page-notes",
-      "note": "Owner, 2026-12-28: huffaz share mistakes with registered teachers from the app, and maybe ask them questions; teachers use teach.hifth.app. Sharing is built on the laptop with made-up people (make teach, make teach-app, make teach-walk), and no other build carries it. Left: asking a question from the app and reading the answer on its verse, with report and block beside it; the choice to keep a teacher up to date; the site in Arabic. Going live waits on the owner, reader sign-in, a privacy page and an answer on children. Names no goal: the pitch page sets sharing between readers aside."
+      "note": "Owner, 2026-12-28: huffaz share mistakes with registered teachers from the app, and maybe ask them questions; teachers use teach.hifth.app. Sharing is built on the laptop with made-up people (make teach, make teach-app, make teach-walk), and no other build carries it. Left: asking a question from the app and reading the answer on its verse, with report and block beside it; the choice to keep a teacher up to date; the site in Arabic. Going live waits on the owner, reader sign-in, a privacy page and an answer on children. Names no goal: the pitch page sets sharing between readers aside. Small, from the check of 2026-12-28, with the next change: when the teacher site's page index fails, it is asked for once a mistake, so a long list draws late; stop after the first failure."
     },
     {
       "id": "contributor-terms-and-pay",
@@ -10133,7 +10133,7 @@
       "owner": "user",
       "useCase": "find-everything-about-my-verse-in-one-place",
       "feature": "tafsir-seam",
-      "note": "Holds up inviting the first scholar: large decisions and the first page checks need a second person."
+      "note": "Holds up inviting the first scholar: large decisions and the first page checks need a second person. Seen in the check of 2026-12-28: with only two admins, a reported reference that one invited and the other confirmed has nobody left to settle it. It stays hidden from readers until a third person can."
     },
     {
       "id": "contributor-return-after-invention",
