@@ -13,7 +13,8 @@ set -euo pipefail
 udid=$1 name=$2 holder=$3 most=${4:-900}
 # A link is made whole or not at all, so two runs can't both take it. It points at "pid,started".
 hold="${HIFTH_HOLDS:-/tmp}/hifth-simulator-$udid"
-started() { ps -o lstart= -p "$1" 2>/dev/null | tr -s ' ' '_' || true; }
+# In one language and time zone, whatever the session's own are, so two can compare it.
+started() { LC_ALL=C TZ=UTC ps -o lstart= -p "$1" 2>/dev/null | tr -s ' ' '_' || true; }
 testing() { ps -axo args= | awk -v id="id=$udid" '/bin\/xcodebuild / && index($0, id) && !/awk/ { found = 1 } END { exit !found }'; }
 # Held by a run that is still going. The same pid with another start time is somebody else.
 held() {

@@ -16,12 +16,12 @@ const folder = () => (dirs.push(mkdtempSync(join(tmpdir(), "hifth-hold-"))), dir
 after(() => dirs.forEach((d) => rmSync(d, { recursive: true, force: true })));
 
 /** What `lists` says each time every program is asked for, the last one from then on. */
-function wait({ lists = ["/bin/zsh"], udid = "MADE-UP-1", holder = process.pid, most = 0, holds = folder() }) {
+function wait({ lists = ["/bin/zsh"], udid = "MADE-UP-1", holder = process.pid, most = 0, holds = folder(), env = {} }) {
   const dir = folder();
   lists.forEach((said, i) => writeFileSync(join(dir, `said-${i}`), `${said}\n`));
   writeFileSync(join(dir, "ps"), `#!/bin/bash\n[ "$1" = -axo ] || exec /bin/ps "$@"\nn=$(cat "${dir}/n" 2>/dev/null || echo 0)\necho $((n + 1)) > "${dir}/n"\n[ -e "${dir}/said-$n" ] || n=${lists.length - 1}\ncat "${dir}/said-$n"\n`);
   chmodSync(join(dir, "ps"), 0o755);
-  return spawnSync(script, [udid, "A made-up iPad", String(holder), String(most)], { encoding: "utf8", env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, WAIT_STEP: "0.05", HIFTH_HOLDS: holds } });
+  return spawnSync(script, [udid, "A made-up iPad", String(holder), String(most)], { encoding: "utf8", env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, WAIT_STEP: "0.05", HIFTH_HOLDS: holds, ...env } });
 }
 const another = () => spawn("/bin/sleep", ["30"]);
 
@@ -51,6 +51,7 @@ test("a held simulator is refused though no test is running yet, and is free onc
   try {
     assert.equal(wait({ holds, holder: first.pid }).status, 0);
     assert.equal(wait({ holds }).status, 3, "its holder is restarting the simulator");
+    assert.equal(wait({ holds, env: { TZ: "Asia/Riyadh", LC_ALL: "ar_SA.UTF-8" } }).status, 3, "a session in another language and time zone");
     assert.equal(wait({ holds, holder: "look" }).status, 3, "a stuck one is not restarted under it");
   } finally {
     first.kill("SIGKILL");
