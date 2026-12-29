@@ -46,21 +46,34 @@ export function Library({
     onShelf(next);
     sheet.current?.querySelector<HTMLElement>(`[data-book="${id}"]`)?.focus();
   };
+  // Every way out goes through the dialog's own close, which gives the keyboard back to what opened
+  // it. That may be gone, when choosing a book drew the note again: then to the way in that is there.
+  const shut = () => sheet.current?.close();
+  const closed = () => {
+    const at = document.activeElement;
+    // Just closed, the browser can still name a button inside the library.
+    if (at === null || at === document.body || sheet.current?.contains(at))
+      [...document.querySelectorAll<HTMLElement>("[data-library-door]")].find((el) => el.offsetParent !== null)?.focus();
+    onClose();
+  };
   return (
+    // The role and "modal" are written out because the page's keys look for them (App.tsx).
     <dialog
       ref={sheet}
+      role="dialog"
+      aria-modal="true"
       className={styles.sheet}
       aria-labelledby="library-title"
       dir={dir}
       data-panel="library"
-      onClose={onClose}
+      onClose={closed}
       onKeyDown={(e) => e.key === "Escape" && e.stopPropagation()}
-      onClick={(e) => e.target === e.currentTarget && onClose()}
+      onClick={(e) => e.target === e.currentTarget && shut()}
     >
       <div className={styles.inside}>
         <header className={frame.head}>
           <h2 className={frame.title} id="library-title">{w.libTitle}</h2>
-          <button type="button" className={frame.close} onClick={onClose} aria-label={t.close}>✕</button>
+          <button type="button" className={frame.close} onClick={shut} aria-label={t.close}>✕</button>
         </header>
         <p className={styles.lede}>{w.libLede}</p>
         <ul className={styles.list}>

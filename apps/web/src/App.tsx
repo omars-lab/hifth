@@ -284,6 +284,7 @@ const COMMENTARY = PITCH || LIVE_TAFSIR;
 // Every surah's name carries an ⓘ that opens its introduction, in the pitch build.
 /** A book other than The Study Quran has no key to its initials. */
 const NO_SIGLA: ReadonlyMap<string, Commentator> = new Map();
+const NO_SURAHS: ReadonlySet<number> = new Set();
 const INTRO_SURAHS: ReadonlySet<number> = new Set(
   PITCH ? Array.from({ length: 114 }, (_, i) => i + 1) : [],
 );
@@ -1429,9 +1430,10 @@ export function App(): JSX.Element {
     [ensurePitch],
   );
   const introLabel = useCallback((surah: number) => `${t.surahIntro}${t.sep}${t.surahName(surah)}`, [t]);
-  // Only the pitch build makes the names buttons, so the public bundle drops the drawing.
+  // Only the pitch build makes the names buttons, so the public bundle drops the drawing. Under
+  // another book it draws none, which also takes away the ones drawn before the book changed.
   const paintIntro = useMemo(
-    () => (PITCH && studyQuran ? (svg: SVGSVGElement) => drawIntroBadges(svg, INTRO_SURAHS, introLabel) : undefined),
+    () => (PITCH ? (svg: SVGSVGElement) => drawIntroBadges(svg, studyQuran ? INTRO_SURAHS : NO_SURAHS, introLabel) : undefined),
     [introLabel, studyQuran],
   );
   const introSheet = useMemo(() => {
@@ -1487,11 +1489,20 @@ export function App(): JSX.Element {
   // was then swapped for the list. Once the list is up (or the verse turns out
   // to have none) the note is open under it, as after a tap.
   const listOnItsWay = pendingSheet?.panel === "lookalikes" && pendingSheet.key === selectedKey;
+  // Another book beside the verse: the introduction that was open belonged to the one before, and
+  // choosing a book asks for its note, even on a verse picked by its number. Before the effect
+  // below, which reads the ref.
+  const bookId = commentarySource?.source.id;
+  useEffect(() => {
+    if (!PITCH) return;
+    setIntroSurah(null);
+    pickedFromNumberRef.current = null;
+  }, [bookId]);
   useEffect(() => {
     const fromNumber = pickedFromNumberRef.current === selectedKey;
     if (!fromNumber) pickedFromNumberRef.current = null;
     setCommentaryOpen(PITCH && hasCommentary && !fromNumber && !listOnItsWay);
-  }, [selectedKey, hasCommentary, listOnItsWay]);
+  }, [selectedKey, hasCommentary, listOnItsWay, bookId]);
 
   useEffect(() => {
     if (contextFor !== null && contextFor !== selectedKey) setContextFor(null);
