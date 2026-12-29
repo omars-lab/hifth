@@ -245,6 +245,46 @@ function Row({ r, behind, w, onPerson, shelf }: { r: ShownReference; behind: Beh
   );
 }
 
+/**
+ * Everyone who gave or checked a reference, in the settings, so a reader who has no verse open
+ * can still find who stands behind them. Nothing is drawn until there is somebody to name.
+ */
+export function Contributors({ sectionClass, headingClass }: { sectionClass: string | undefined; headingClass: string | undefined }): JSX.Element | null {
+  const { t } = useT();
+  const w = useReferenceWords();
+  const [behind, setBehind] = useState<Behind | "failed" | null>(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    let live = true;
+    behindThem().then((b) => live && setBehind(b), () => live && setBehind("failed"));
+    return () => void (live = false);
+  }, []);
+  if (!w || !behind || (behind !== "failed" && behind.people.size === 0)) return null;
+  const people = behind === "failed" ? [] : [...behind.people.values()];
+  return (
+    <section className={sectionClass} aria-labelledby="colophon-contributors" data-contributors>
+      <h3 className={headingClass} id="colophon-contributors">{w.refPeople}</h3>
+      {behind === "failed" ? (
+        <p role="alert">{w.refFailed}</p>
+      ) : (
+        <button type="button" className={styles.link} aria-expanded={open} onClick={() => setOpen(!open)}>{w.refEveryone}{t.sep}{t.num(people.length)}</button>
+      )}
+      {open && (
+        <ul className={frame.list}>
+          {people.map((p) => (
+            <li key={p.id} className={styles.row}>
+              <details>
+                <summary className={styles.person}><bdi>{p.name ?? w.refSomeone}</bdi></summary>
+                <Person p={p} works={(behind as Behind).works} w={w} />
+              </details>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 const titleIn = (work: ShownWork, lang: string): string => (lang === "ar" ? work.titleAr : work.titleEn) ?? work.title;
 
 function PersonCounts({ p, w }: { p: ShownPerson; w: Catalog }): JSX.Element {

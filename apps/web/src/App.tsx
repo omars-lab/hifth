@@ -179,6 +179,7 @@ import {
   RootLens,
   DiscussedIn,
   DiscussedInTrigger,
+  Contributors,
   Library,
   LibraryDoor,
   WordPartsHost,
@@ -5492,6 +5493,7 @@ export function App(): JSX.Element {
                   )
                 : undefined
             }
+            contributors={REFERENCES ? (look) => <Later><Contributors {...look} /></Later> : undefined}
             library={PITCH ? <Later><LibraryDoor onOpen={() => setLibraryOpen(true)} /></Later> : undefined}
             onClose={() => {
               setColophonOpen(false);

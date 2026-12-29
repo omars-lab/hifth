@@ -10,13 +10,13 @@
   "chunks": {
     "assets/account.ar.gen.js": 2105,
     "assets/account.en.gen.js": 1762,
-    "assets/ar.gen.js": 22618,
-    "assets/en.gen.js": 18765,
-    "assets/index.js": 128446,
-    "assets/PenHomes.js": 3112,
-    "assets/pwa-update.js": 519,
-    "assets/rarely-used.js": 37599,
-    "assets/wide-screen.js": 5312,
+    "assets/ar.gen.js": 22609,
+    "assets/en.gen.js": 18761,
+    "assets/index.js": 128448,
+    "assets/PenHomes.js": 3111,
+    "assets/pwa-update.js": 520,
+    "assets/rarely-used.js": 37612,
+    "assets/wide-screen.js": 5310,
     "sw.js": 1280,
     "workbox.js": 7577
   }

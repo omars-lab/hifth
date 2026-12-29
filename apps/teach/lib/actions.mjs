@@ -60,8 +60,9 @@ const forEitherSide = (may, fromApp, mine, theirs) => ({
     async run({ who, db, body, now }) {
       const join = await db.prepare(`SELECT id, ${theirs} AS other FROM joins WHERE id = ? AND ${mine} = ?`).bind(String(body.join), who.id).first();
       if (!join) return GONE;
-      const reason = line(body.reason);
+      const reason = line(body.reason, Infinity);
       if (!reason) return refuse(400, "Say what happened.");
+      if (reason.length > MOST_ASKED) return tooLong(MOST_ASKED);
       const q = body.question ? await db.prepare("SELECT asks, answer FROM questions WHERE id = ? AND join_id = ?").bind(String(body.question), join.id).first() : null;
       const id = newId("p");
       return {

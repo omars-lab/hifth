@@ -8,7 +8,7 @@ import type { MyTeachers as MyTeachersImpl } from "../teachers/MyTeachers";
 import type { AskTeacher as AskTeacherImpl } from "../teachers/AskTeacher";
 import type { TeacherAnswers as TeacherAnswersImpl, TeacherAnswersTrigger as TeacherAnswersTriggerImpl } from "../teachers/TeacherAnswers";
 import type { Library as LibraryImpl, LibraryDoor as LibraryDoorImpl } from "../library/Library";
-import type { DiscussedIn as DiscussedInImpl, DiscussedInTrigger as DiscussedInTriggerImpl } from "../references/DiscussedIn";
+import type { Contributors as ContributorsImpl, DiscussedIn as DiscussedInImpl, DiscussedInTrigger as DiscussedInTriggerImpl } from "../references/DiscussedIn";
 
 /*
  * Tools that load the first time one is opened, not with the first page.
@@ -70,6 +70,8 @@ const NoList: ComponentType<ComponentProps<typeof DiscussedInImpl>> = () => null
 export const DiscussedIn = REFERENCES ? later(() => references().then((m) => m.DiscussedIn)) : NoList;
 const NoDoor: ComponentType<ComponentProps<typeof DiscussedInTriggerImpl>> = () => null;
 export const DiscussedInTrigger = REFERENCES ? later(() => references().then((m) => m.DiscussedInTrigger)) : NoDoor;
+const NoPeople: ComponentType<ComponentProps<typeof ContributorsImpl>> = () => null;
+export const Contributors = REFERENCES ? later(() => references().then((m) => m.Contributors)) : NoPeople;
 /* My teachers, the same: only a build made with it carries it. */
 const NoTeachers: ComponentType<ComponentProps<typeof MyTeachersImpl>> = () => null;
 export const MyTeachers = TEACHERS ? later(() => import("../teachers/MyTeachers").then((m) => m.MyTeachers)) : NoTeachers;

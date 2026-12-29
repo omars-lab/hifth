@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { LangProvider } from "../i18n";
 import { LANG_STORAGE_KEY } from "../lang";
-import { DiscussedIn, type BookShelf } from "./DiscussedIn";
+import { Contributors, DiscussedIn, type BookShelf } from "./DiscussedIn";
 import { forgetReferences, referencesFor } from "./load";
 
 /* Everything here is made up: no such person, book or page exists. */
@@ -119,4 +119,26 @@ test("a failed load says so, and opening it again asks again", async () => {
   expect(within(panel).getByRole("alert").textContent).toContain("could not be loaded");
   get.mockImplementation(async () => answer(FILES["2"]));
   await waitFor(async () => expect(await referencesFor(V("2:30"))).toHaveLength(2));
+});
+
+test("settings lists everyone who gave or checked, a hidden name stays hidden, and a name opens their work", async () => {
+  localStorage.setItem(LANG_STORAGE_KEY, "en");
+  render(<LangProvider><Contributors sectionClass={undefined} headingClass={undefined} /></LangProvider>);
+  const door = await screen.findByRole("button", { name: /^Everyone who contributed/ });
+  expect(screen.queryByText("Giver Example")).toBeNull();
+  fireEvent.click(door);
+  expect(screen.getAllByRole("listitem").filter((li) => li.querySelector("details"))).toHaveLength(3);
+  expect(screen.getByText("A contributor known to Hifth")).toBeTruthy();
+  const giver = screen.getByText("Giver Example").closest("details")!;
+  expect(giver.open).toBe(false);
+  fireEvent.click(giver.querySelector("summary")!);
+  expect(within(giver).getByText("The Example Lamp")).toBeTruthy();
+});
+
+test("with nobody to name, settings says nothing about contributors", async () => {
+  get.mockImplementation(async () => answer({}, 404));
+  const { container } = render(<LangProvider><Contributors sectionClass={undefined} headingClass={undefined} /></LangProvider>);
+  await waitFor(() => expect(get).toHaveBeenCalled());
+  await new Promise((r) => setTimeout(r, 20));
+  expect(container.textContent).toBe("");
 });
