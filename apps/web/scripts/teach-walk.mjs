@@ -10,57 +10,11 @@
  * teacher still sees anything after it is taken back.
  */
 import assert from "node:assert/strict";
-import { spawn, spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { chromium } from "@playwright/test";
+import { APP, say, walk } from "./lib/walk.mjs";
 
-const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const SITE = "http://localhost:7441";
-const APP = "http://localhost:4173";
-const at = process.argv.indexOf("--shots");
-const shots = at === -1 ? null : process.argv[at + 1];
-const say = (event, more = "") => console.log(`${new Date().toISOString()} ev=${event}${more && ` ${more}`}`);
 
-const running = [];
-async function start(name, command, args, options, address) {
-  if (await fetch(address).then(() => true, () => false)) throw new Error(`${address} is already in use. Stop what is there, then run this again.`);
-  const child = spawn(command, args, { stdio: ["ignore", "ignore", "inherit"], ...options });
-  running.push(child);
-  for (let i = 0; i < 120; i++) {
-    if (child.exitCode !== null) throw new Error(`${name} stopped before it was ready`);
-    if (await fetch(address).then(() => true, () => false)) return say("ready", `what="${name}"`);
-    await new Promise((r) => setTimeout(r, 500));
-  }
-  throw new Error(`${name} did not answer at ${address} in a minute`);
-}
-
-// A build of its own, in a folder thrown away after. The dev server would do, but it carries the
-// comment button, which writes in the repo's comment files as pages open.
-const built = mkdtempSync(join(tmpdir(), "hifth-teach-walk-"));
-const vite = join(ROOT, "apps/web/node_modules/vite/bin/vite.js");
-const inApp = { cwd: join(ROOT, "apps/web"), env: { ...process.env, VITE_TEACHERS: "1" } };
-
-let browser;
-try {
-  say("building");
-  const build = spawnSync(process.execPath, [vite, "build", "--outDir", built, "--emptyOutDir"], { ...inApp, encoding: "utf8" });
-  if (build.status !== 0) throw new Error(`the app did not build: ${build.stderr.trim().split("\n").slice(-5).join(" ")}`);
-  await start("the teachers' site", process.execPath, [join(ROOT, "apps/teach/scripts/laptop.mjs")], {}, SITE);
-  await start("the app", process.execPath, [vite, "preview", "--outDir", built, "--host", "localhost", "--port", "4173", "--strictPort"], inApp, APP);
-  browser = await chromium.launch();
-  const errors = [];
-  const as = async (who) => {
-    const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US" })).newPage();
-    page.setDefaultTimeout(30_000);
-    page.on("pageerror", (e) => errors.push(`${who}: ${e.message}`));
-    await page.goto(`${SITE}/as/${who}`);
-    return page;
-  };
-  const picture = (what, name) => shots && what.screenshot({ path: join(shots, `${name}.png`) });
-
+await walk({ name: "teach_walk", site: "teach", address: SITE, env: { VITE_TEACHERS: "1" } }, async ({ as, picture, errors }) => {
   const hafiz = await as("student");
   const asked = [];
   hafiz.on("request", (r) => r.url().startsWith(`${SITE}/api/`) && asked.push({ name: r.url().split("/api/")[1], body: r.postData() }));
@@ -173,11 +127,4 @@ try {
   assert.equal(await teacher.locator(".slip").count(), 0, "the teacher still sees a mistake that was taken back");
   assert.deepEqual(errors, []);
   say("done", 'msg="sent, seen, asked, answered and taken back"');
-} catch (error) {
-  console.error(`ev=teach_walk_failed msg=${JSON.stringify(error.message)}`);
-  process.exitCode = 1;
-} finally {
-  await browser?.close();
-  for (const child of running) child.kill();
-  rmSync(built, { recursive: true, force: true });
-}
+});

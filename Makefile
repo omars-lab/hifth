@@ -81,6 +81,10 @@ teach-app: core ## The reading app with My teachers in it, on this laptop only, 
 teach-walk: core ## Walk a mistake from the app to a made-up teacher's page and back, in a real browser on this laptop
 	node apps/web/scripts/teach-walk.mjs
 
+.PHONY: contribute-walk
+contribute-walk: core ## Walk a reference from a made-up scholar's page, past its checker, into the app and onto its verse, in a real browser on this laptop
+	node apps/web/scripts/contribute-walk.mjs
+
 .PHONY: contribute-pull
 contribute-pull: core ## Bring approved references from the contribute site into the repo, as a change to review (FILE=hifth-references.json, saved from its "For the app" page)
 	@test -n "$(FILE)" || { echo "Say which file: make contribute-pull FILE=~/Downloads/hifth-references.json"; exit 1; }

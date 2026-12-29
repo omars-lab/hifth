@@ -244,3 +244,12 @@ test("a question as long as a note may be goes whole, and a longer one is refuse
   assert.equal((await s.as("teacher", "answer", { id: s.rows("questions")[0].id, answer: "b".repeat(4001) })).status, 413);
   assert.equal(s.rows("questions")[0].answer, null);
 });
+
+test("a long report goes whole or is refused, never cut", async () => {
+  const s = await open();
+  const join = await s.joined("student", "teacher", await s.register("teacher"));
+  assert.equal((await s.as("student", "student-report", { join, reason: "a".repeat(2001) })).status, 413);
+  assert.equal(s.rows("reports").length, 0);
+  assert.equal((await s.as("student", "student-report", { join, reason: "a".repeat(2000) })).status, 200);
+  assert.equal(s.rows("reports")[0].reason.length, 2000);
+});
