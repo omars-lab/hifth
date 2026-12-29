@@ -9,7 +9,7 @@ import styles from "./MyTeachers.module.css";
 import { drop, isNew, lookForAnswers, useQuestions } from "./questions";
 import { join, leave, myTeachers, share, takeBack, TeachTrouble, whoseCode, type MyTeacher, type Trouble } from "./teach-site";
 import { TellUs } from "./TeacherAnswers";
-import { TROUBLE } from "./trouble";
+import { Halfway, TROUBLE } from "./trouble";
 import { useTeacherWords } from "./words";
 
 type Marks = Parameters<typeof teacherCopy>;
@@ -71,7 +71,8 @@ export function MyTeachers({
     } catch (e) {
       // It ended on the other side: the row and its buttons go too.
       if (whyOf(e) === "ended") await load().catch(() => {});
-      setTrouble(whyOf(e));
+      if (e instanceof Halfway) setSaid(e.message);
+      else setTrouble(whyOf(e));
       return false;
     } finally {
       working.current = false;

@@ -67,6 +67,8 @@
   "tchBlockMeans": "Blocking ends it with {name} and deletes everything you sent them. Neither of you can write to the other again.",
   "tchBlock": "Block {name}",
   "tchReportBlock": "Send the report and block {name}",
+  "tchNotBlocked": "{name} is not blocked yet. Change the report, or block without it.",
+  "tchSentNotBlocked": "Your report was sent, but {name} is not blocked yet. Press Block again.",
   "tchBlocked": "You blocked {name}. Everything you sent them is deleted.",
   "tchContact": "Leave out links, mail addresses and phone numbers. Nothing was sent.",
   "tchTooMany": "Your teacher has many of your questions to answer first. Nothing was sent.",
