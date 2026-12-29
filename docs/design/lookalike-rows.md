@@ -671,7 +671,9 @@ What the build showed, at the button's real size, that a list made beforehand wo
 
 The sign also appears in the verse's menu and its little card of look-alikes, which use the same
 setting. The look-alike sections in the verse's drawer and the share sheet still write ≈; they
-follow once a sign is picked. Waiting-list row: the owner's pick.
+follow once a sign is picked. Waiting-list row: the owner's pick. In the decision index as
+lookalike-button-sign; this page, built ([lookalike-rows.html](lookalike-rows.html)), is on the site at
+<https://design.hifth.app/docs/design/lookalike-rows.html>.
 
 ### ㉑ Where else could a verse's menu show, so the look-alikes are not missed? · **open**
 
