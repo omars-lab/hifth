@@ -20,7 +20,10 @@ const PASSAGE = "/#/hafs-kfqc/2:47-2:48";
 async function passageFill(page: Page): Promise<string> {
   const ink = page.locator('svg[aria-labelledby="page-label-7"]:visible #hifth-overlay .hl-hlt.hl-ink');
   await expect.poll(() => ink.count(), { timeout: 20_000 }).toBeGreaterThan(0);
-  return ink.first().evaluate((el) => getComputedStyle(el).fill);
+  // A mark taken off the page by a redraw between the two reads has no colour at all: ask again.
+  let fill = "";
+  await expect.poll(async () => (fill = await ink.first().evaluate((el) => getComputedStyle(el).fill))).not.toBe("");
+  return fill;
 }
 
 /** Switch the highlighter on from whichever bar this device shows. */

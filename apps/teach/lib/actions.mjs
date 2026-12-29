@@ -4,13 +4,21 @@
 
 import { refuse } from "@hifth/site-kit";
 import { AYAH_COUNTS } from "@hifth/core";
-import { copyProblem, isVerse, isWord } from "./copy.mjs";
+import { copyProblem, hasContact, isVerse, isWord } from "./copy.mjs";
 
 const LETTERS = "abcdefghjkmnpqrstuvwxyz23456789";
 const random = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => LETTERS[b % LETTERS.length]).join("");
 export const newId = (kind) => `${kind}-${random(12)}`;
 const line = (x, most = 1000) => (typeof x === "string" ? x.trim().slice(0, most) : "");
 const rows = async (q) => (await q.all()).results;
+
+/** Unanswered questions one student may have with one teacher. */
+export const MOST_WAITING = 20;
+const NO_CONTACT = refuse(422, "Leave out links, mail addresses and phone numbers. Write it here instead.");
+/** As long as a note in the app may be, so what was typed there always fits. Longer is refused, never cut. */
+export const MOST_ASKED = 2000;
+export const MOST_ANSWERED = 4000;
+const tooLong = (most) => refuse(413, `This is longer than ${most} letters. Make it shorter. Nothing was sent.`);
 
 const GONE = refuse(404, "That is not here, or it has ended.");
 
@@ -124,10 +132,21 @@ export const actions = {
     async run({ who, db, body, now }) {
       const join = await openJoin(db, "student_id", who, body.join);
       if (!join) return ENDED;
-      const asks = line(body.asks);
+      const asks = line(body.asks, Infinity);
       if (!asks || !isVerse(body.verse) || (body.word !== undefined && !isWord(body.word))) return refuse(400, "Write your question on a verse.");
+      if (asks.length > MOST_ASKED) return tooLong(MOST_ASKED);
+      if (hasContact(asks)) return NO_CONTACT;
+      const { n } = await db.prepare("SELECT COUNT(*) AS n FROM questions WHERE join_id = ? AND answer IS NULL").bind(join.id).first();
+      if (n >= MOST_WAITING) return refuse(429, "Your teacher has many of your questions to answer first. Take one back, or wait.");
       const id = newId("q");
       return { changes: [db.prepare(`INSERT INTO questions (id, join_id, verse, word, asks, asked_at) SELECT ?, ?, ?, ?, ?, ? WHERE EXISTS (${STILL_OPEN})`).bind(id, join.id, body.verse, body.word ?? null, asks, now, join.id)], log: { about: `question:${id}` }, after: unlessEnded({ id }) };
+    },
+  },
+  "take-back-question": {
+    may: "learn", fromApp: true, change: true,
+    async run({ who, db, body }) {
+      const q = await db.prepare("SELECT q.id FROM questions q JOIN joins j ON j.id = q.join_id WHERE q.id = ? AND j.student_id = ?").bind(String(body.id), who.id).first();
+      return q ? { changes: [db.prepare("DELETE FROM questions WHERE id = ?").bind(q.id)], log: { about: `question:${q.id}` } } : GONE;
     },
   },
   "my-questions": {
@@ -194,8 +213,10 @@ export const actions = {
     async run({ who, db, body, now }) {
       const q = await db.prepare("SELECT id, join_id FROM questions WHERE id = ?").bind(String(body.id)).first();
       if (!q || !(await openJoin(db, "teacher_id", who, q.join_id))) return GONE;
-      const answer = line(body.answer, 4000);
+      const answer = line(body.answer, Infinity);
       if (!answer) return refuse(400, "Write an answer.");
+      if (answer.length > MOST_ANSWERED) return tooLong(MOST_ANSWERED);
+      if (hasContact(answer)) return NO_CONTACT;
       return { changes: [db.prepare("UPDATE questions SET answer = ?, answered_at = ?, seen_at = NULL WHERE id = ?").bind(answer, now, q.id)], log: { about: `question:${q.id}` } };
     },
   },

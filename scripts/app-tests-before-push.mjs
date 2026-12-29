@@ -152,11 +152,22 @@ export function readPressed(text, status) {
 }
 
 /**
+ * Whether a click-through run failed only because the simulator reported sideways and stayed
+ * upright (GestureTests' own guard, seen four times on 2026-12-28). Every failed test has to say
+ * so: one real failure among them is still a failure.
+ */
+export function onlyStuck(text) {
+  // eslint-disable-next-line no-control-regex
+  const failed = text.replace(/\u001b\[[0-9;]*m/g, "").split("\n").filter((l) => /✖\s+test\w+/.test(l));
+  return failed.length > 0 && failed.every((l) => l.includes("a stuck simulator does this, restart it"));
+}
+
+/**
  * Do each run in turn with `runOne` (which gives back the run's output and how the tool ended),
  * and stop at the first that fails. Passed only when every run passed. `out` is the failed run's
  * whole output, for the file the last line names.
  */
-export function runAll(runs, runOne) {
+export function runAll(runs, runOne, say = console.log) {
   const counts = [];
   for (const run of runs) {
     if (run.first) {
@@ -165,7 +176,14 @@ export function runAll(runs, runOne) {
         return { ok: false, say: `ev=app_tests_failed where="${run.where}" msg="make ${run.first.join(" ")} ended with status ${made.status}, so this branch's public web build is not in the app and nothing was pressed"`, out: made.out };
       }
     }
-    const { out, status } = runOne(run);
+    let { out, status } = runOne(run);
+    if (run.pressed && onlyStuck(out)) {
+      // Once, and said. Still stuck after that, or failing in any other way, refuses the push.
+      say(`ev=simulator_restarted where="${run.where}" msg="it reported sideways and stayed upright, so it is started again and the tests run once more"`);
+      const again = runOne({ target: "app-restart-ipad" });
+      if (again.status === 0) ({ out, status } = runOne(run));
+      else out += again.out;
+    }
     const result = run.pressed ? readPressed(out, status) : readResult(out, status);
     if (!result.ok) {
       return { ok: false, say: result.say.replace("ev=app_tests_failed ", `ev=app_tests_failed where="${run.where}" `), out };

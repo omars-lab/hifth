@@ -144,11 +144,11 @@ if (developer.length) {
 }
 
 // "My teachers" sends a reader's mistakes to someone, so it stays out of every build until the
-// owner says a real reader may use it (docs/design/books-and-references.md ⑤). The marker is an
-// attribute only that section writes.
+// owner says a real reader may use it (docs/design/books-and-references.md ⑤). The markers are
+// attributes only its own parts write.
 const teachers = jsFiles
-  .filter((f) => !process.env.VITE_TEACHERS && readFileSync(f, "utf8").includes("data-my-teachers"))
-  .map((f) => `  ${f.replace(DIST + "/", "")}: "data-my-teachers"`);
+  .filter((f) => !process.env.VITE_TEACHERS && /data-(my-teachers|ask-teacher|teacher-answers)/.test(readFileSync(f, "utf8")))
+  .map((f) => `  ${f.replace(DIST + "/", "")}`);
 if (teachers.length) {
   console.error(
     "gate:budget — FAIL: My teachers is in a build that did not ask for it.\n" +

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Note } from "@hifth/core";
 import { useT } from "../i18n";
 import styles from "./NoteBox.module.css";
@@ -38,6 +38,8 @@ interface NoteBoxProps {
   about?: NoteAbout | null;
   /** How the parts are drawn: the reader's choice in the about sheet. */
   scopeLook?: ScopeLook;
+  /** Drawn above the buttons, given what is typed so far ("Ask my teacher", in a build that has it). */
+  extra?: ((typed: string) => ReactNode) | undefined;
 }
 
 export interface NoteAbout {
@@ -83,6 +85,7 @@ export function NoteBox({
   joined,
   about,
   scopeLook = "side",
+  extra,
 }: NoteBoxProps): JSX.Element {
   const { t } = useT();
   const [draft, setDraft] = useState(note.text);
@@ -250,6 +253,7 @@ export function NoteBox({
           </div>
         </div>
       )}
+      {extra?.(draft)}
       <div className={styles.actions}>
         <button type="button" className={styles.delete} onClick={onDelete}>
           {deleteLabel ?? t.noteDelete}

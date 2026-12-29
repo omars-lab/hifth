@@ -1015,6 +1015,13 @@ DESIGN_SITE := node .claude/skills/deploy-site/scripts/design-site.mjs
 design-site-setup: ## The design pages' own site (design.hifth.app): say what is in place; ARGS=--make adds what is missing (project, address, record), never replacing a record
 	@dotenvx run --quiet -- $(DESIGN_SITE) setup $(ARGS)
 
+.PHONY: site-setup site-check
+site-setup: ## Any Hifth site with a settings file (SITE=contribute, teach): say which parts are in place online; ARGS=--make adds what is missing, never replacing anything
+	@dotenvx run --quiet -- node .claude/skills/deploy-site/scripts/hifth-site.mjs setup "$(SITE)" $(ARGS)
+
+site-check: ## Put together what a site's upload would send and build its server code, here on the laptop (SITE=contribute)
+	@node .claude/skills/deploy-site/scripts/hifth-site.mjs check "$(SITE)"
+
 design-site-publish: ## Upload the design pages from a clean copy of origin/main (COMMIT=<sha> to try a committed change first) to design.hifth.app with the saved keys, then check every page answers
 	@dotenvx run --quiet -- $(DESIGN_SITE) publish $(if $(COMMIT),--commit $(COMMIT))
 

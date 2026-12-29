@@ -318,8 +318,9 @@ export default defineConfig({
     // off unless the build is made with VITE_ROOTS=1 (owner, 2026-12-15).
     __ROOTS__: JSON.stringify(Boolean(process.env.VITE_ROOTS)),
     // Whether the build has checked references to show (src/references/in-build.ts).
+    // VITE_REFERENCES=1 is for a copy made to take the design page's pictures (scripts/shoot-references.mjs).
     __REFERENCES__: JSON.stringify(
-      Boolean(process.env.VITE_PITCH) || existsSync(resolve(import.meta.dirname, "public/assets/refs/hafs-kfqc/works.json")),
+      Boolean(process.env.VITE_PITCH) || Boolean(process.env.VITE_REFERENCES) || existsSync(resolve(import.meta.dirname, "public/assets/refs/hafs-kfqc/works.json")),
     ),
     // Whether the build has "My teachers" (src/teachers/in-build.ts): off unless made with VITE_TEACHERS=1.
     __TEACHERS__: JSON.stringify(Boolean(process.env.VITE_TEACHERS)),

@@ -22,6 +22,13 @@ const FIELDS = {
 };
 const NEEDED = { mistakes: ["verse"], jumps: ["from", "to"] };
 
+/**
+ * Whether words carry a way to reach someone elsewhere: a link, a mail address, or a phone number
+ * in any digits. Questions and answers stay here, where either side can report or block, so nobody
+ * is drawn away to where they can't. A person can still write around it; a report is for that.
+ */
+export const hasContact = (words) => /https?:|www\.|[\p{L}\p{N}_-]\.(com|net|org|app|me|io)\b|\S@\S/iu.test(words) || /\p{Nd}(?:[\s().-]*\p{Nd}){9}/u.test(words);
+
 /** What is wrong with a copy, in words, or null. `notes` is the student's separate yes to notes. */
 export function copyProblem(copy, { notes }) {
   if (!copy || typeof copy !== "object" || Array.isArray(copy)) return "There is nothing to send.";
