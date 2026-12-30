@@ -233,3 +233,18 @@ flowchart TD
   the old rule when written, and was proved by breaking the number it guards. A pitch test
   asks, for four of these notes, for at least the slanted passages their printed page shows
   (7, 2, 3 and 2; the notes showed 2, 0, 0 and 0 before).
+
+### ⑨ Which notes are read by hand next, before the pitch? · **open**
+
+*Asked 2026-12-29:* in the 5,157 notes nobody has read, about 7 slanted words in 100 show upright.
+The owner's answer (waiting-list row A1): not good enough yet, read more first.
+
+**What it changes for a hafiz, and for the room:** the Study Quran team knows its own book; a term
+shown upright in a note they open is their book shown wrong, however far it is from the demo.
+
+**What would answer it:** a batch picked by how likely a visitor is to tap it, read off the full-size
+page pictures as before, with a dated copy kept and the rebuild compared verse by verse. Proposed
+order: the rest of the surahs most often recited (Al-Kahf, Ya Sin, Al-Mulk, Ar-Rahman, Al-Waqi'ah in
+full), then the rest of the last juz, then the notes the look-alike lists reach in three taps.
+Backlog row pitch-notes-next-batch-by-hand.
+

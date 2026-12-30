@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-29. Running the command again writes over it.*
 
-287 open tasks: 34 now, 167 next, 86 later. 129 name a use case, 13 name only a part of the product, 145 are tied to nothing yet.
+288 open tasks: 37 now, 165 next, 86 later. 130 name a use case, 13 name only a part of the product, 145 are tied to nothing yet.
 
-158 of 287 open tasks name nobody they are for.
+158 of 288 open tasks name nobody they are for.
 
 ## Now
 
@@ -15,12 +15,15 @@ Open it in a masjid basement, on a plane, a week after I last used it, and have 
 - **check-offline-survival**
 - **ipad-crop-save-and-two-parts-untested**: Split on 2026-12-23 from ipad-share-and-save-untested, when its two tests closed.
 - **english-face-differs-by-ipados**: Seen 2026-12-23 in the simulator: in English, the app's name and the words under the page slider are drawn in a sans-serif face on iPadOS 18.5 and a serif face…
+- **team-number-in-tracked-files**: Found 2026-12-22.
+- **older-app-records-are-stale**: Found 2026-12-22 by reading the older records about the apps against the code.
 
 ### read-the-commentary-beside-my-verse
 
 When a verse puzzles me, show me what a commentary I trust says about it, right beside the verse, and tell me whose words they are.
 
 - **pitch-first-passage-ready**: The next most important thing for the pitch (2026-11-09): none of the six chosen passages is demo-ready yet.
+- **pitch-notes-next-batch-by-hand**: Owner, 2026-12-29 (waiting-list row A1): about 7 slanted words in 100 showing upright in the notes nobody has read is not good enough for the room; read more…
 - **pitch-tests-second-try-when-busy**: 2026-12-28, push of turning-page-picture with the 15-minute load average near 105 (other programs, a backup among them): in pitch-firefox, a page.reload in the…
 - **iphone-walk-pitch**: Walk the pitch build in the iPhone simulator app, upright and on its side, as a reader would; every fault found gets a test and a walk-checklist line.
 - **shelf-of-books**: Owner, 2026-12-28: The Study Quran and each shaykh's commentary as add-ons. The demo shelf is in; real purchases stay with paid-features-build.
@@ -333,8 +336,6 @@ Regenerate the mutashabihat shards and know the output is the same as anyone els
 Open it in a masjid basement, on a plane, a week after I last used it, and have it just work.
 
 - **design-page-apps**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
-- **team-number-in-tracked-files**: Found 2026-12-22.
-- **older-app-records-are-stale**: Found 2026-12-22 by reading the older records about the apps against the code.
 
 ### send-someone-what-i-am-looking-at
 
