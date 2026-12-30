@@ -792,6 +792,11 @@ long vowel the print does not write.
 measured lengths with lengths marked by ear, in his recitation and in the owner's. If both fail, the
 coach would be guessing and the work stops. Backlog: `tilawa-microphone-and-holds`.
 
+**Ready to run, 2026-12-29:** `make microphone-check` prints an address to open on the iPad. The page records
+ten seconds, says in plain words whether the sound is good enough, and saves a take to this Mac only when
+Save is pressed. It has been tried with a pretend microphone, not yet on the iPad. What counts as good
+enough (`ENOUGH` in `scripts/microphone-check/measure.mjs`) is a first guess.
+
 ### ⑤ Who owns al-Minshawi's recordings, and would they say yes? · **open**
 
 Not looked up. It does not hold up the owner's private build. **Answer:** the owner of the rights in

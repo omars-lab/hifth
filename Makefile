@@ -686,6 +686,12 @@ phone: build ## Serve the built app for your phone; prints the LAN URL to open
 	@echo ""
 	$(WEB) exec vite preview --host --port $(PORT)
 
+.PHONY: microphone-check
+microphone-check: ## Is the iPad's microphone good enough for the tilawa coach? Prints the address to open
+	@# Only the owner's own devices can open it (Tailscale), and it stops being
+	@# offered on Control-C. Saved takes go to private/tilawa/microphone/.
+	node scripts/microphone-check/serve.mjs --tailscale
+
 .PHONY: text-grow-e2e text-grow-serve
 text-grow-e2e: core ## Browser check of the larger-text rough build (built with its switch on)
 	@# The switch is only in a VITE_TEXT_GROW build (src/main.tsx). This leaves a
