@@ -10,13 +10,13 @@ is in [hifth-app-security.md](hifth-app-security.md).*
 > **The question.** The database holds the email list of people waiting for the app, and the library tables the tools build pages from. Could a visitor, or one of our own tools, reach more of it than its job needs?
 > **Three layers of tests answer it.**
 >
-> 1. **The database's own tests**, on a local copy: what each key and each tool login can reach, asked of the database itself.
+> 1. **The database's own tests**, on a test copy: what each key and each tool login can reach, asked of the database itself.
 > 2. **The outside test**, on the same copy: it calls the database's web door the way a visitor's browser would, carrying only the site's public key.
 > 3. **The live check**: the same questions asked of the real database, read-only, plus the outside test against the real door.
 >
 > **When they run.** Layers 1 and 2 run on every commit and every push that changes the database, and refuse the change if access broke. Layer 3 runs when the owner types `make qul-store-check`.
 >
-> **Each test was proved to fail for the right reason** by breaking access on the local copy on purpose, then putting it back.
+> **Each test was proved to fail for the right reason** by breaking access on a test copy on purpose, then putting it back.
 >
 > **For a hafiz: nothing changes on screen.** It means the list of people waiting for the app cannot quietly become readable by someone who should not have it. A reader's own saved marks are kept elsewhere, on Cloudflare, with tests of their own (below).
 
@@ -27,7 +27,7 @@ is in [hifth-app-security.md](hifth-app-security.md).*
 - **A tool login**: a database login one of our laptop tools uses, each made for one job: the library loader, the library reader, the list counter and the list backup.
 - **Row rules**: rules the database checks on every read or write, row by row. A login with the power to skip them is not held by them.
 - **The web door**: the address Supabase gives the database on the web, which answers plain web calls. It serves only the sections we name; today that is only the list's four sign-up functions.
-- **The local copy**: a copy of the database running on this laptop, built from our own database changes, holding only made-up rows.
+- **The test copy** (also "the local copy"): a new database made from our own database changes, holding only made-up rows. It runs on the Mac Studio and is removed after the tests. `HIFTH_DB_TESTS=here` uses a copy on this laptop instead.
 
 ## What could go wrong, concretely?
 
@@ -45,9 +45,9 @@ Each test below exists to catch one or more of these.
 flowchart TD
   A[A change is committed] --> B{Does it touch the database folder?}
   B -- no --> S[Skipped, and the commit goes on]
-  B -- yes --> C{Is the local copy running?}
-  C -- no --> R[Refused, naming the command that starts it]
-  C -- yes --> D[The local copy gets any database change it has not had]
+  B -- yes --> C{Can the Mac Studio be reached?}
+  C -- no --> R[Refused, saying so and how to run it here instead]
+  C -- yes --> D[The Studio makes a new database from every database change]
   D --> E[Layer 1: the database's own tests]
   E --> F[Layer 2: the outside test with the public key]
   F --> G{All pass?}

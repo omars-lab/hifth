@@ -99,7 +99,8 @@ The schema lives in `supabase/migrations/`, one SQL file per change, named by da
 6. Who can reach what from outside: `make db-tests-before-push` runs the database's own tests and
    then `scripts/db-front-door.mjs`, which tries the web door with the public key the way a
    visitor's browser would (only the list's four functions may answer). Commits and pushes that
-   touch `supabase/` run it by themselves; `make db-front-door-live` tries the live project,
+   touch `supabase/` run it by themselves, on the Mac Studio, in a new database that is removed after
+   (`HIFTH_DB_TESTS=here` runs it on this Mac's copy instead: `supabase start` first); `make db-front-door-live` tries the live project,
    reading only, and `make qul-store-check` runs it too.
    The whole plan of access tests, with what each one catches, is
    `docs/design/access-testing.md`.
@@ -166,7 +167,7 @@ from the dashboard does, because the dashboard re-sends the setting.
 The owner decided on 2026-11-12 that the notify list lives here, not in Cloudflare's own
 database. Since 2026-11-13 the function in `apps/landing/functions/api/` calls it. The table and
 the three functions are in `supabase/migrations/20261113000001_notify_list.sql`, checked by
-`make notify-db-test` against a local copy; the reasons are in
+`make notify-db-test` (on the Mac Studio); the reasons are in
 `docs/design/hifth-app-mailing-list.md`, under "Where does the list live, and who can read it?".
 Pushing it to the real project, and storing the real site key's hash, are the owner's (issue
 `notify-list-not-live`).
