@@ -1715,7 +1715,7 @@
     {
       "id": "calendar-day-look",
       "question": "When a reader opens the calendar of what they have opened, how should one day show how much it held: a deeper colour, a ring that fills, a small card, or dots?",
-      "status": "open",
+      "status": "decided",
       "options": [
         {
           "id": "A",
@@ -1741,7 +1741,10 @@
         "device": "phone",
         "zone": "whole"
       },
-      "doc": "docs/design/calendar-look.md"
+      "doc": "docs/design/calendar-look.md",
+      "decided": "B",
+      "by": "omar",
+      "date": "2026-12-29"
     },
     {
       "id": "larger-text-way",
@@ -2722,7 +2725,7 @@
     {
       "id": "verse-number-marker",
       "question": "Which marker goes round each verse number on the page: today's ornate ring, the printed mus'haf's pale green medallion, or a plain ring of our own?",
-      "status": "open",
+      "status": "decided",
       "options": [
         {
           "id": "today",
@@ -2745,6 +2748,9 @@
         "zone": "page"
       },
       "doc": "docs/design/verse-number-marker.md",
+      "decided": "medallion",
+      "by": "omar",
+      "date": "2026-12-29",
       "related": [
         "native-testflight-licence",
         "comparison-crop"
@@ -2789,7 +2795,7 @@
     {
       "id": "lookalike-button-sign",
       "question": "Which sign should the button that opens a verse's look-alikes wear: today's wavy equals sign, or one of three drawn signs?",
-      "status": "open",
+      "status": "decided",
       "options": [
         {
           "id": "today",
@@ -2815,7 +2821,10 @@
         "device": "phone",
         "zone": "verse"
       },
-      "doc": "docs/design/lookalike-rows.md"
+      "doc": "docs/design/lookalike-rows.md",
+      "decided": "rings",
+      "by": "omar",
+      "date": "2026-12-29"
     }
   ]
 }

@@ -171,6 +171,9 @@ description, so a screen reader hears it either way. Tests: the page bar spec, t
 cases with the description kept; a unit test of when it shows. What would answer it: the owner's
 pick of the default, after trying both.
 
+*Picked by the owner, 2026-12-29 (waiting-list row D34):* only when pages are missing becomes the
+default; always stays the setting. Open until the default is switched in the app.
+
 ## So what was decided?
 
 Both, on 2 September 2026, by the owner, and both to option C:

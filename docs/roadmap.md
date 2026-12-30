@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-29. Running the command again writes over it.*
 
-288 open tasks: 32 now, 170 next, 86 later. 130 name a use case, 13 name only a part of the product, 145 are tied to nothing yet.
+287 open tasks: 34 now, 167 next, 86 later. 129 name a use case, 13 name only a part of the product, 145 are tied to nothing yet.
 
-158 of 288 open tasks name nobody they are for.
+158 of 287 open tasks name nobody they are for.
 
 ## Now
 
@@ -75,6 +75,12 @@ After sending the app on my iPad a link from the laptop, find out from the lapto
 
 - **feature-links-hub**: Owner's ask of 2026-11-12: links that open and test each feature of the app on the real iPad, and a page on the development hub that shows each feature with a…
 
+### see-what-i-have-not-opened-lately
+
+Keep a private record of what I have actually opened, see it — which pages, hizb or juz have gone weeks without me — and press the one that has waited longest…
+
+- **calendar-of-each-days-work**: Owner, 2026-11-10: a calendar with numbers for each day (mistakes added, pages they fall on, pages and verses opened).
+
 ### find-ayahs-sharing-a-root
 
 Show me every ayah built on the same Arabic root — the other way ayahs rhyme.
@@ -112,6 +118,12 @@ When I read in full screen, keep my tools where I can reach them, so I can mark 
 
 - **mistake-tool-icon**: Owner asked 2026-12-28 for the mistake marker to have an icon of its own.
 
+### Part of the product: revision-record
+
+What the reader has opened, by day and by page, hizb or juz — the log, and the pictures drawn from it: a map, a month and a list of days.
+
+- **calendar-looks-plain**: Owner, 2026-11-12 (page comment t_476e84): the month and day views should look more appealing.
+
 ### Tied to nothing yet (3)
 
 - **verse-menu-where-lookalikes-are-seen**: Owner's page comment of 2026-12-28: the rail of buttons a click on a verse shows is easy to pass over, and the look-alikes are one button there.
@@ -125,7 +137,6 @@ When I read in full screen, keep my tools where I can reach them, so I can mark 
 Keep a private record of what I have actually opened, see it — which pages, hizb or juz have gone weeks without me — and press the one that has waited longest…
 
 - **icloud-sync-revision-record**: Should the record of what you have opened follow you to your other Apple device through your own iCloud?
-- **calendar-of-each-days-work**: Owner, 2026-11-10: a calendar with numbers for each day (mistakes added, pages they fall on, pages and verses opened).
 - **design-page-revision-record**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 - **record-has-no-forget-button**: Found 2026-12-22 while writing the design page for the record of what was opened.
 - **record-has-no-save-file**: Found 2026-12-22 while writing the design page for the record of what was opened.
@@ -252,14 +263,6 @@ Fail the commit that renames a symbol out from under a document, on the commit t
 - **design-pages-to-hifth-app**: Move the design pages from the old address to hifth.app; every decision link and the decision check's site address change with them.
 - **design-front-door-phones**: The owner asked (2026-12-10) for a small phone before each design on https://design.hifth.app/docs/, the kind a design file draws beside a mobile screen, with…
 
-### send-someone-what-i-am-looking-at
-
-Send this exact view to someone else, and have them see what I see.
-
-- **share-menu-too-plain**: Owner, 2026-11-12 (page comment t_bffcd4): the share menu looks too plain.
-- **design-page-links**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
-- **tajweed-link-key-read-and-ignored**: Found 2026-12-22; run in a browser on that day's build: a link carrying the tajweed key opens the verse with the colours off, and the key leaves the address.
-
 ### know-where-this-text-came-from
 
 Tell me whose mushaf this is and under what terms, without making me hunt for it.
@@ -333,6 +336,13 @@ Open it in a masjid basement, on a plane, a week after I last used it, and have 
 - **team-number-in-tracked-files**: Found 2026-12-22.
 - **older-app-records-are-stale**: Found 2026-12-22 by reading the older records about the apps against the code.
 
+### send-someone-what-i-am-looking-at
+
+Send this exact view to someone else, and have them see what I see.
+
+- **design-page-links**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
+- **tajweed-link-key-read-and-ignored**: Found 2026-12-22; run in a browser on that day's build: a link carrying the tajweed key opens the verse with the colours off, and the key leaves the address.
+
 ### select-a-whole-passage
 
 Drag across several ayahs, because the thing I half-remember spans more than one.
@@ -363,12 +373,6 @@ Typing hifth.app shows what Hifth is for, opens the app, and lets a reader leave
 What judges a change, and the rule that every gate is reproducible locally.
 
 - **ci-when-others-join**: Owner, 2026-11-17: a plan for turning GitHub's checks and publishing back on once other developers join.
-
-### Part of the product: revision-record
-
-What the reader has opened, by day and by page, hizb or juz — the log, and the pictures drawn from it: a map, a month and a list of days.
-
-- **calendar-looks-plain**: Owner, 2026-11-12 (page comment t_476e84): the month and day views should look more appealing.
 
 ### Part of the product: settings
 

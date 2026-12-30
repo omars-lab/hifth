@@ -6380,7 +6380,7 @@
       "pitch": true,
       "useCase": "hop-to-something-that-resembles-it",
       "note": "Owner's page comment of 2026-12-28 on the look-alike button beside a selected verse: the sign, looks-like then a small arrow for which way, is an odd composition; the owner wants a sign made for it. Built 2026-12-29 as a setting in the info panel: three drawn signs (two lines alike, two rings, two pages) beside today's ≈, which stays the default until the owner picks; the way stays the smaller mark after the sign. Tried at its real size on the button at 1280 and 390 wide: two lines alike reads as a bulleted list and two pages as a copy button; two rings is the recommendation (docs/design/lookalike-rows.md, question 20). It cost 0.4 KB of the first download (160.8 to 161.2 of 162). The look-alike sections in the verse's drawer and the share sheet still write ≈; they follow the pick.",
-      "next": "The owner picks (waiting-list row D37). Then the pick becomes the default, the others stay in the setting, and the drawer's sections and the share sheet take the same sign. A default change re-takes saved pictures that show the button, which needs the owner's yes after a look at the difference."
+      "next": "Owner picked two rings on 2026-12-29 (waiting-list row D37, decision lookalike-button-sign). Make it the default, keep the other three in the setting, give the verse drawer's look-alike sections and the share sheet the same sign, and show the owner the saved-picture difference before any re-take."
     },
     {
       "id": "verse-menu-where-lookalikes-are-seen",
@@ -6474,6 +6474,7 @@
       "severity": "question",
       "owner": "user",
       "pitch": true,
+      "next": "Owner picked only-when-missing as the default on 2026-12-29 (waiting-list row D34). Switch the default in page-count.ts, test first; show the owner any saved-picture difference before a re-take.",
       "note": "Page comment t_5e3d25, 2026-12-28: should the 604 of 604 line be in a developer menu? Built as a setting (page-count.ts, PageSlider countShown, the info panel): Always (default, today) or Only when pages are missing; hidden, the line keeps its id, so it stays the slider's aria description. Tests: pagebar spec (hidden whole, shown with a page taken away, description both ways), page-count unit test. Waits on the owner: which way is the default.",
       "useCase": "turn-the-page"
     },
@@ -6838,6 +6839,7 @@
       "owner": "user",
       "useCase": "see-what-i-have-not-opened-lately",
       "feature": "revision-record",
+      "next": "Owner picked Month as the view the record panel opens on, 2026-12-29 (waiting-list row D14); Map and Days stay as tabs. Ride with the rings build (calendar-looks-plain).",
       "note": "Owner, 2026-11-10: a calendar with numbers for each day (mistakes added, pages they fall on, pages and verses opened). Each look and mistake already keeps its day and the hizb boundaries are in our data, so the new part is the by-day layout and the mistake counts, beside today's picture. Built two ways, a month grid and a list of days; the owner picks and the other stays as a setting. What to build and how to test it: .claude/plans/open-work-2026-11.md, item 4. 2026-11-11: built both ways. The record sheet has Map, Month and Days along its top, remembered on the device; a day shows verses, pages and juz opened, mistakes by kind and the pages they fall on, and each mistake opens its verse. Tests: revision.test.ts (daysOf), revision-store.test.ts, e2e record-days.spec.ts; in the apps, the walk-app script record-days-walk.js. Waiting on the owner: use Month and Days and say which the sheet should favour, or that both should stay beside the map as they are. My suggestion is to leave all three as they are, since the map answers what has been neglected and the month answers what was done on a day. Not built: hizb per day. 2026-12-22: on the waiting list as D14."
     },
     {
@@ -7596,11 +7598,12 @@
         "file": "docs/design/app-links-editions-and-builder.md",
         "item": "④"
       },
-      "status": "open",
+      "status": "answered",
       "severity": "question",
       "owner": "agent",
       "useCase": "send-someone-what-i-am-looking-at",
       "feature": "share-links",
+      "answer": "Owner, 2026-12-29 (waiting-list row D21): the preview card stays the default; tiles and plain stay as settings.",
       "note": "Owner, 2026-11-12 (page comment t_bffcd4): the share menu looks too plain. Build two or three better-looking versions into the real sheet, try them at phone size, the owner picks, the others stay as a setting. Built 2026-11-12 as three looks in the info panel (preview card, the default; tiles; plain), drawn in docs/design/share-look.md; waiting on the owner's pick. Also seen while testing, older than the looks: the menu reopened on the last choice (its roots, say) while the share button stayed on screen, on a phone and on a laptop alike, but never in the verse's drawer. Settled 2026-11-13: every opening starts on the ayah as it is, everywhere (apps/web/e2e/share-menu-fresh.spec.ts, on the phones and laptop Chrome and Firefox, watched failing first). Left: the owner picks the look. 2026-12-22: it is now on the waiting list as a decision of its own (docs/raid.md), since the links design page found the pick had no row there."
     },
     {
@@ -7613,6 +7616,7 @@
       "severity": "question",
       "owner": "agent",
       "feature": "revision-record",
+      "next": "Owner picked rings on 2026-12-29, as nested activity rings like Apple's: one ring each for reading, review and reading with the meaning, each filling toward a daily target (waiting-list row D13). The record holds looks and mistakes only, so first record which kind of work each look was (review: a mistake marked or a review pen used; meaning: a verse's commentary or translation opened), then a rough build of the three rings, with targets the reader can change, to try in the hand; pros and cons written after.",
       "note": "Owner, 2026-11-12 (page comment t_476e84): the month and day views should look more appealing. Look at how good habit and streak calendars draw a day's status, build two or three versions into the record sheet, the owner picks, the others stay as a setting. Built 2026-11-12 as three looks in the info panel (shades, the default; rings; cards), drawn in docs/design/calendar-look.md. A fourth look, dots, added 2026-11-13 from the owner's picture of the Mac's menu-bar calendar: one to three dots for how much was opened, a tick at two pages, a red ring for a day with mistakes, and a key under the month. Waiting on the owner's pick. 2026-12-22: the pick is in the decision index as calendar-day-look (open), its page is docs/design/calendar-look.html, and it is on the waiting list as D13."
     },
     {
@@ -7986,7 +7990,7 @@
       "launch": true,
       "useCase": "know-where-this-text-came-from",
       "note": "Found 2026-11-17 by the checker on the terms research. Text answered the same day: the page text comes from the Complex's own 1441H Hafs drawing files, not its font. quran-svg's first README (d964aaee, 2026-02-07, before our pin) names the Complex's Illustrator files, and nothing of theirs mentions a font; the 'QCF V2 glyph outlines' wording was ours. Pages 2, 7, 300 and 604, as pinned (hashes match the pin), were laid over the same pages of 1441-AI-hafs with no fitting, and every letter landed in place; the drawing files hold no fonts. Still open: the verse-number rings, which quran-svg redrew from a source it does not name, drawn the way font letters are. Measured 2026-11-18 (scripts in .claude/skills/mushaf-reference/scripts/medallion_*): the numerals are the Complex's; the ring (bounds 0,-410 to 1248,1255) is not the Douri U+06DD outline (37,-419 to 1514,1406); upstream's later pages swap it for QCF4 page-font outlines, so no re-pin. All 604 pinned pages: 6236 numerals, one ring each (pages 1 and 2 draw each twice, at scale 0.0075). One medallion from the 1441H drawing of page 7 (sha256 c27f6607...), placed by a line fitted on pages 7, 300, 604 (small-page line from 1 and 2, scale 0.81), puts 5.1% to 6.0% of its green off the drawing's on pages 1, 2, 7, 176, 177, 300, 604, the same as an exact copy (renderer floor about 5%); 176 and 177 held out. Built 2026-11-18, switched off: the swap step is in vendor-pages.mjs before svgo (packages/etl/scripts/lib/verse-rings.mjs, ten tests, one failed first), chosen by the pin's rings.mode, left at 'upstream' so every page is unchanged; the copy step now asserts 6248 rings on every run, and with a swap on, 12 doubled dropped and 6236 placed. Through the real copy path at one decimal place, 5.4% to 6.0% of our green misses the drawing's on the same seven pages; by eye the number sits on top of the medallion and no two merge. The plain ring was looked at the same way. Waits on the owner: the Complex's medallion or our own ring. Then: commit the template (verse-ring-complex.json) if the medallion, flip the mode, vendor:pages --repin, full re-copy, golden diff shown to the owner. Page for the pick built 2026-12-23 (docs/design/verse-number-marker.md, decision row verse-number-marker): the real public app on page 7 at phone and iPad size with each of the three markers, under the highlight, and beside the look-alike comparison. Found there: the medallion's green is close to the shared-words wash of the look-alike comparison, and the number is fainter on the medallion under the highlight. The shape was taken again from the Complex's page 7 file; its fingerprint and both placing lines match the pin's.",
-      "next": "The owner picks on the page (docs/design/verse-number-marker.md; waiting-list row D30). Then set the switch, copy every page again and show the owner the changed test pictures. If the medallion is picked, give the look-alike comparison's shared-words wash a colour that is not close to the medallion's green.",
+      "next": "Owner picked the printed mus'haf's pale green medallion for the verse numbers on 2026-12-29 (waiting-list row D30, decision verse-number-marker). Check the licence of the print's medallion drawing for the store build, then swap it in and show the owner the saved-picture difference before any re-take.",
       "blockedBy": [
         "the owner's pick of the verse-number marker (waiting-list row D30)"
       ]
