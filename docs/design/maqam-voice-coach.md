@@ -705,7 +705,7 @@ here were installed and tried; everything about them is from their own pages.
 
 ## Which recording is the example, and which verse?
 
-Held 2026-12-29, untouched, in the private folder: surah 58 from
+Held 2026-12-29, untouched, in the main checkout's private folder: surah 58 from
 [this Internet Archive page](https://archive.org/details/M053M058NahawandMinshawi). Its title says
 Nahawand and Minshawi; that is the uploader's word, no licence is stated, and nobody here has
 confirmed it by ear. `node packages/etl/scripts/hold-recitation.mjs --check` proves the copy is still
@@ -777,11 +777,13 @@ The tajweed data marks them only where the print uses a small sign. The coach ne
 letters to leave alone and as the student's own measure of one count.
 
 **Found, 2026-12-29:** `packages/etl/scripts/lib/long-vowels.mjs` reads them from the print's own
-spelling and gives places only, never text. It finds 45,322 in the 6,236 verses. The tajweed data, made
+spelling and gives places only, never text. It finds 44,847 in the 6,236 verses. The tajweed data, made
 by other people from another text, marks 9,026 of them; 9,020 are found, and the other 6 are in verses
 already known not to line up (`pnpm probe:long-vowels`). In 58:6 they are in words 3, 4, 6, 9, 10, 12, 15
 and 16, and in word 19 if the reader does not stop there. Words 3, 10 and 15 are the name Allah, whose
-long vowel the print does not write.
+long vowel the print does not write. A review then found faults the tajweed data can't show, because it does not mark
+plain letters: 495 last waws that are dropped when two words join, and four small consonants. They are fixed, and
+the 21 opening letters held two counts were added.
 
 **Still to answer:** a reader looks at 58:6 and says the list is right. Backlog:
 `tilawa-ordinary-long-vowels`.

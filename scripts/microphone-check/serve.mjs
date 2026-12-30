@@ -6,7 +6,7 @@
  * microphone only over https, so `make microphone-check` also asks Tailscale to
  * offer it to the owner's own devices, and takes that back when it stops.
  *
- * What the page saves goes to `private/tilawa/microphone/`, which git ignores:
+ * What the page saves goes to the main checkout's `private/tilawa/microphone/`, which git ignores:
  * a recording of a person's voice is never in the repo.
  *
  *   node scripts/microphone-check/serve.mjs [--port 7121] [--tailscale]
@@ -16,14 +16,14 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { privateTilawa } from "../lib/private-tilawa.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const STORE = join(HERE, "..", "..", "private", "tilawa", "microphone");
 const PAGES = { "/": ["index.html", "text/html; charset=utf-8"], "/measure.mjs": ["measure.mjs", "text/javascript"] };
 /** Ten seconds at 48,000 samples a second is under 1 MB; four times that is plenty. */
 const MOST = 4 * 1024 * 1024;
 
-export function start({ port, store = STORE }) {
+export function start({ port, store = join(privateTilawa(), "microphone") }) {
   const server = createServer(async (req, res) => {
     const say = (code, text, type = "text/plain; charset=utf-8") => res.writeHead(code, { "content-type": type, "cache-control": "no-store" }).end(text);
     if (req.method === "GET" && Object.hasOwn(PAGES, req.url)) {

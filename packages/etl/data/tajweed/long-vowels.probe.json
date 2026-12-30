@@ -1,8 +1,8 @@
 {
   "$comment": "How many ordinary long vowels lib/long-vowels.mjs finds in the print, and how many of the ones the tajweed source marks are among them. Counts only. Written by probe-long-vowels.mjs --write, which reads the gitignored page cache, so this is a saved measurement and not a gate.",
   "verses": 6236,
-  "places": 45322,
-  "beforeStop": 4538,
+  "places": 44847,
+  "beforeStop": 4536,
   "afterHamza": 9,
   "marked": 9026,
   "found": 9020,

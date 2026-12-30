@@ -25,7 +25,7 @@ describe("ordinaryLongVowels", () => {
 
   it("finds each small sign, on the letter it sits on", () => {
     for (const small of ["\u0670", "\u06e5", "\u06e6", TATWEEL + "\u06e7"]) {
-      expect(places(M + B + small + L, END)).toEqual([[1, 1]]);
+      expect(places(M + A + B + small + L, END)).toEqual([[1, 1]]);
     }
   });
 
@@ -60,5 +60,33 @@ describe("ordinaryLongVowels", () => {
   it("says when the vowel follows a hamza that has no letter of its own", () => {
     const longThenHamza = B + I + YA + MADDAH + TATWEEL + "\u0654" + A + "\u0670" + M;
     expect(ordinaryLongVowels([w(longThenHamza), w(END)])).toEqual([{ word: 1, letter: 1, beforeStop: false, afterHamza: true }]);
+  });
+
+  it("leaves out a last waw with a silent alif when the next word joins on, and keeps it otherwise", () => {
+    const wawAlif = B + U + WAW + ALIF + SILENT;
+    expect(places(wawAlif, JOINING_ALIF + L + SUKUN + M, END)).toEqual([]);
+    expect(places(wawAlif, END)).toEqual([[1, 1]]);
+    expect(ordinaryLongVowels([w(wawAlif)])[0].beforeStop).toBe(false);
+  });
+
+  it("does not take a small ya or waw with its own vowel or doubling: that is a consonant", () => {
+    for (const own of [A, I, SHADDA + I]) expect(places(M + B + I + "\u06e6" + own, END)).toEqual([]);
+    expect(places(M + B + U + "\u06e5" + A, END)).toEqual([]);
+  });
+
+  it("finds an alif under a pause sign or a line sign, which change no sound", () => {
+    for (const sign of ["\u06dc", "\u06e4"]) expect(places(B + A + ALIF + sign, END)).toEqual([[1, 1]]);
+  });
+
+  it("does not take an alif that carries a softened hamza", () => {
+    expect(places(B + A + ALIF + "\u06ec" + M, END)).toEqual([]);
+  });
+
+  it("finds the opening letters held two counts, only as a verse's first word", () => {
+    const TA = "\u0637", RA = "\u0631";
+    expect(ordinaryLongVowels([w(TA + H)]).map((p) => [p.letter, p.beforeStop])).toEqual([[0, false], [1, false]]);
+    expect(places(ALIF + L + MADDAH + RA, END)).toEqual([[1, 2]]);
+    expect(places(YA + M + MADDAH, END)).toEqual([[1, 0]]);
+    expect(places(END, TA + H, END)).toEqual([]);
   });
 });

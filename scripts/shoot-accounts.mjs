@@ -33,9 +33,10 @@
  */
 import { existsSync, mkdirSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
-import { join, resolve, sep } from "node:path";
+import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { ROOT } from "./code-pointers.mjs";
+import { outsideTheRepo } from "./lib/outside-the-repo.mjs";
 import { serveBuiltCopy } from "./lib/serve-built-copy.mjs";
 
 const { values } = parseArgs({ options: { dist: { type: "string" }, out: { type: "string" }, only: { type: "string" } } });
@@ -49,7 +50,7 @@ if (!values.dist) {
   process.exit(2);
 }
 const DIST = resolve(values.dist);
-if (DIST === ROOT || DIST.startsWith(ROOT + sep)) stop("the copy must be outside the repo; build it there (see this file's header)");
+if (!outsideTheRepo(DIST)) stop("the copy must be outside the repo; build it there (see this file's header)");
 if (!existsSync(join(DIST, "index.html"))) stop(`no built app in ${DIST}; build the copy first (see this file's header)`);
 const OUT = values.out ? resolve(values.out) : join(ROOT, "docs/design/accounts-and-marks");
 mkdirSync(OUT, { recursive: true });

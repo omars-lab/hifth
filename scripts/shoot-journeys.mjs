@@ -13,9 +13,10 @@
  */
 import { existsSync, mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
-import { join, resolve, sep } from "node:path";
+import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { ROOT } from "./code-pointers.mjs";
+import { outsideTheRepo } from "./lib/outside-the-repo.mjs";
 import { serveBuiltCopy } from "./lib/serve-built-copy.mjs";
 
 const { values } = parseArgs({ options: { dist: { type: "string" }, out: { type: "string" }, only: { type: "string" } } });
@@ -27,7 +28,7 @@ if (!values.dist || !values.out) {
 const DIST = resolve(values.dist);
 const OUT = resolve(values.out);
 for (const [name, folder] of [["--dist", DIST], ["--out", OUT]]) {
-  if (folder === ROOT || folder.startsWith(ROOT + sep)) {
+  if (!outsideTheRepo(folder)) {
     log("error", `msg="${name} must be a folder outside the repo"`);
     process.exit(1);
   }

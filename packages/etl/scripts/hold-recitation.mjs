@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Hold a recitation for the tilawa coach: save it exactly as published, in the
- * gitignored private/ folder, and write down where it came from.
+ * main checkout's gitignored private/ folder, and write down where it came from.
  *
  *   node packages/etl/scripts/hold-recitation.mjs            say what would be saved, touch nothing
  *   node packages/etl/scripts/hold-recitation.mjs --save     download, check, save (skips a good copy)
@@ -14,12 +14,12 @@
  */
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { privateTilawa } from "../../../scripts/lib/private-tilawa.mjs";
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
-export const STORE = join(ROOT, "private/tilawa");
+export const STORE = privateTilawa();
 
 /** What is held. `md5` is the fingerprint the publisher lists, read 2026-12-29. */
 export const RECORDINGS = [
@@ -45,13 +45,31 @@ export function whyNot(recording, bytes) {
   return null;
 }
 
-/** Save one recording with its record beside it. Returns "held" or "saved". */
+function writeRecord(recording, folder, bytes) {
+  const { file, url, page, md5, says, licence } = recording;
+  const record = { file, url, page, says, licence, md5, sha256: hash("sha256", bytes), savedAt: new Date().toISOString(), heardBy: null, isNahawand: null };
+  writeFileSync(join(folder, "record.json"), `${JSON.stringify(record, null, 2)}\n`);
+}
+
+/** Why the copy in the store can't be used, or null when it is the published file with its record beside it. */
+export function whyNotHeld(recording, store = STORE) {
+  const at = join(store, recording.name, recording.file);
+  if (!existsSync(at)) return "it is not held here; run with --save";
+  const why = whyNot(recording, readFileSync(at));
+  if (why) return `${at} was changed: ${why}. Move it away and run --save again`;
+  return existsSync(join(dirname(at), "record.json")) ? null : `the record of where ${at} came from is missing; run with --save to write it again`;
+}
+
+/** Save one recording with its record beside it. Returns "held", "saved", or "record written again". */
 export async function hold(recording, { store = STORE, get = fetch } = {}) {
   const at = join(store, recording.name, recording.file);
   if (existsSync(at)) {
-    const why = whyNot(recording, readFileSync(at));
-    if (why) throw new Error(`${at} was changed: ${why}. Move it away and run --save again.`);
-    return "held";
+    const why = whyNotHeld(recording, store);
+    if (!why) return "held";
+    const bytes = readFileSync(at);
+    if (whyNot(recording, bytes)) throw new Error(why);
+    writeRecord(recording, dirname(at), bytes);
+    return "record written again";
   }
   const answer = await get(recording.url, { signal: AbortSignal.timeout(90_000) });
   if (!answer.ok) throw new Error(`${recording.url} answered ${answer.status}`);
@@ -60,10 +78,9 @@ export async function hold(recording, { store = STORE, get = fetch } = {}) {
   if (why) throw new Error(`${recording.file} was not saved: ${why}`);
   mkdirSync(dirname(at), { recursive: true });
   writeFileSync(`${at}.part`, bytes);
+  // The record first: a stop between the two leaves a record with no sound, which the next run mends.
+  writeRecord(recording, dirname(at), bytes);
   renameSync(`${at}.part`, at);
-  const { url, page, md5, says, licence } = recording;
-  const record = { file: recording.file, url, page, says, licence, md5, sha256: hash("sha256", bytes), savedAt: new Date().toISOString(), heardBy: null, isNahawand: null };
-  writeFileSync(join(dirname(at), "record.json"), `${JSON.stringify(record, null, 2)}\n`);
   return "saved";
 }
 
@@ -72,7 +89,7 @@ export async function main(args) {
   for (const r of RECORDINGS) {
     const at = join(STORE, r.name, r.file);
     if (values.check) {
-      const why = existsSync(at) ? whyNot(r, readFileSync(at)) : "it is not held here; run with --save";
+      const why = whyNotHeld(r);
       if (why) throw new Error(`${r.name}: ${why}`);
       log("unchanged", `name=${r.name}`);
     } else if (values.save) {
