@@ -1,0 +1,118 @@
+{
+  "title": "Hifth today on an iPad",
+  "subtitle": "Pictures of the app as built on 2026-12-29 (834 × 1194, drawn at two thirds). Each row is one journey and each arrow names what was pressed. A map, not a clickable prototype.",
+  "device": "tablet",
+  "page": "Today · iPad",
+  "journeys": [
+    {
+      "name": "1 · Opening and finding a place",
+      "note": "A new reader lands on a page. There is no welcome screen today.",
+      "steps": [
+        {
+          "name": "Opening the app",
+          "shot": "tablet-open.png"
+        },
+        {
+          "name": "Go to",
+          "pressed": "Go to, in the top bar",
+          "shot": "tablet-goto.png"
+        },
+        {
+          "name": "A verse chosen",
+          "pressed": "Type 2:48, or tap the verse",
+          "shot": "tablet-verse.png"
+        }
+      ]
+    },
+    {
+      "name": "2 · A verse and its tools",
+      "note": "The coach will open from this same row of tools: see the Coach page.",
+      "steps": [
+        {
+          "name": "A verse chosen",
+          "shot": "tablet-verse.png"
+        },
+        {
+          "name": "Listening",
+          "pressed": "Listen",
+          "shot": "tablet-listen.png"
+        },
+        {
+          "name": "Sharing",
+          "pressed": "Share",
+          "shot": "tablet-share.png"
+        }
+      ]
+    },
+    {
+      "name": "3 · Verses that look alike",
+      "note": "How a hafiz untangles two verses they mix up.",
+      "steps": [
+        {
+          "name": "A verse chosen",
+          "shot": "tablet-verse.png"
+        },
+        {
+          "name": "Look-alikes in this surah",
+          "pressed": "The number with the wavy sign",
+          "shot": "tablet-lookalikes.png"
+        },
+        {
+          "name": "Compared side by side",
+          "pressed": "A row in the list",
+          "shot": "tablet-compare.png"
+        }
+      ]
+    },
+    {
+      "name": "4 · Marking a mistake",
+      "note": "The reader marks their own slips by hand. The app does not listen yet.",
+      "steps": [
+        {
+          "name": "Page tools",
+          "shot": "tablet-tools.png"
+        },
+        {
+          "name": "What went wrong?",
+          "pressed": "Mistake, then a word",
+          "shot": "tablet-mistake-ask.png"
+        },
+        {
+          "name": "The word is marked",
+          "pressed": "The whole word",
+          "shot": "tablet-mistake-marked.png"
+        }
+      ]
+    },
+    {
+      "name": "5 · A note, and what you have opened",
+      "note": "The note's words are made up.",
+      "steps": [
+        {
+          "name": "Writing a note",
+          "shot": "tablet-note.png"
+        },
+        {
+          "name": "What you have opened",
+          "pressed": "Done, then the record button",
+          "shot": "tablet-opened.png"
+        }
+      ]
+    },
+    {
+      "name": "6 · Colours and settings",
+      "note": "The tajweed colours are marked unchecked in the app itself.",
+      "steps": [
+        {
+          "name": "Tajweed colours",
+          "shot": "tablet-tajweed.png"
+        },
+        {
+          "name": "Settings",
+          "pressed": "The i button",
+          "shot": "tablet-settings.png"
+        }
+      ]
+    }
+  ]
+}

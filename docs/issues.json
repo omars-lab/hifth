@@ -10314,6 +10314,87 @@
       "useCase": "find-everything-about-my-verse-in-one-place",
       "feature": "tafsir-seam",
       "note": "A scholar's advice on the wording, and on who decides which books."
+    },
+    {
+      "id": "tilawa-example-heard",
+      "source": {
+        "file": "docs/design/maqam-voice-coach.md",
+        "item": "①"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "useCase": "hold-a-recitation-untouched",
+      "feature": "edge-data-etl",
+      "note": "Tilawa coach goal. Listen once: surah 58 in the private folder, 0:08 to 0:41. Is it al-Minshawi, is it Nahawand, and are the start and end of 58:6 right?"
+    },
+    {
+      "id": "tilawa-hold-counts",
+      "source": {
+        "file": "docs/design/maqam-voice-coach.md",
+        "item": "②"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "useCase": "hold-a-recitation-untouched",
+      "feature": "edge-data-etl",
+      "note": "Tilawa coach goal. The table is written and checked against four books. A qualified reader signs it and settles five points."
+    },
+    {
+      "id": "tilawa-ordinary-long-vowels",
+      "source": {
+        "file": "docs/design/maqam-voice-coach.md",
+        "item": "③"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "useCase": "hold-a-recitation-untouched",
+      "feature": "edge-data-etl",
+      "note": "Tilawa coach goal. The finder is built and checked against the tajweed data over the whole print. A reader still has to look at the list for 58:6."
+    },
+    {
+      "id": "tilawa-microphone-and-holds",
+      "source": {
+        "file": "docs/design/maqam-voice-coach.md",
+        "item": "④"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "blockedBy": [
+        "the owner's iPad"
+      ],
+      "useCase": "hold-a-recitation-untouched",
+      "feature": "edge-data-etl",
+      "note": "Tilawa coach goal. Two tests before any screen is built; the coach stops here if both fail."
+    },
+    {
+      "id": "tilawa-recording-rights",
+      "source": {
+        "file": "docs/design/maqam-voice-coach.md",
+        "item": "⑤"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "useCase": "hold-a-recitation-untouched",
+      "feature": "edge-data-etl",
+      "note": "Tilawa coach goal. Holds up anyone but the owner using the coach, not the private build."
+    },
+    {
+      "id": "tilawa-coach-screens",
+      "source": {
+        "file": "docs/design/maqam-voice-coach.md",
+        "item": "⑥"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "useCase": "hold-a-recitation-untouched",
+      "feature": "edge-data-etl",
+      "note": "Tilawa coach goal. Comment in Figma on the pages Coach · phone and Coach · iPad; six questions are on yellow notes."
     }
   ]
 }

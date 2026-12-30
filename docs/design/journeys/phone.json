@@ -1,0 +1,118 @@
+{
+  "title": "Hifth today on a phone",
+  "subtitle": "Pictures of the app as built on 2026-12-29 (393 × 852). Each row is one journey and each arrow names what was pressed. A map, not a clickable prototype.",
+  "device": "phone",
+  "page": "Today · phone",
+  "journeys": [
+    {
+      "name": "1 · Opening and finding a place",
+      "note": "A new reader lands on a page. There is no welcome screen today.",
+      "steps": [
+        {
+          "name": "Opening the app",
+          "shot": "phone-open.png"
+        },
+        {
+          "name": "Go to",
+          "pressed": "Go to, in the top bar",
+          "shot": "phone-goto.png"
+        },
+        {
+          "name": "A verse chosen",
+          "pressed": "Type 2:48, or tap the verse",
+          "shot": "phone-verse.png"
+        }
+      ]
+    },
+    {
+      "name": "2 · A verse and its tools",
+      "note": "The coach will open from this same row of tools: see the Coach page.",
+      "steps": [
+        {
+          "name": "A verse chosen",
+          "shot": "phone-verse.png"
+        },
+        {
+          "name": "Listening",
+          "pressed": "Listen",
+          "shot": "phone-listen.png"
+        },
+        {
+          "name": "Sharing",
+          "pressed": "Share",
+          "shot": "phone-share.png"
+        }
+      ]
+    },
+    {
+      "name": "3 · Verses that look alike",
+      "note": "How a hafiz untangles two verses they mix up.",
+      "steps": [
+        {
+          "name": "A verse chosen",
+          "shot": "phone-verse.png"
+        },
+        {
+          "name": "Look-alikes in this surah",
+          "pressed": "The number with the wavy sign",
+          "shot": "phone-lookalikes.png"
+        },
+        {
+          "name": "Compared side by side",
+          "pressed": "A row in the list",
+          "shot": "phone-compare.png"
+        }
+      ]
+    },
+    {
+      "name": "4 · Marking a mistake",
+      "note": "The reader marks their own slips by hand. The app does not listen yet.",
+      "steps": [
+        {
+          "name": "Page tools",
+          "shot": "phone-tools.png"
+        },
+        {
+          "name": "What went wrong?",
+          "pressed": "Mistake, then a word",
+          "shot": "phone-mistake-ask.png"
+        },
+        {
+          "name": "The word is marked",
+          "pressed": "The whole word",
+          "shot": "phone-mistake-marked.png"
+        }
+      ]
+    },
+    {
+      "name": "5 · A note, and what you have opened",
+      "note": "The note's words are made up.",
+      "steps": [
+        {
+          "name": "Writing a note",
+          "shot": "phone-note.png"
+        },
+        {
+          "name": "What you have opened",
+          "pressed": "Done, then the record button",
+          "shot": "phone-opened.png"
+        }
+      ]
+    },
+    {
+      "name": "6 · Colours and settings",
+      "note": "The tajweed colours are marked unchecked in the app itself.",
+      "steps": [
+        {
+          "name": "Tajweed colours",
+          "shot": "phone-tajweed.png"
+        },
+        {
+          "name": "Settings",
+          "pressed": "The i button",
+          "shot": "phone-settings.png"
+        }
+      ]
+    }
+  ]
+}
