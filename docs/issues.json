@@ -2709,11 +2709,12 @@
         "file": "docs/design/lookalike-rows.md",
         "item": "㉒"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "defect",
       "owner": "agent",
       "useCase": "hop-to-something-that-resembles-it",
       "note": "Found 2026-12-30 while re-taking the reference pictures: on an upright iPad (834 wide), tapping 2:47 shows the look-alike button in the page's top strip for about 200 ms, then it moves into the verse bar (y 81, then 1094).",
+      "closedBy": "apps/web/e2e/ipad.spec.ts",
       "next": "Test first: a browser test that watches the button's place from the tap and fails if it moves. Then find which step draws the top-strip button before the verse bar opens, and draw it only where it stays."
     },
     {

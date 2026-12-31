@@ -625,7 +625,7 @@ that are confused with this one, which is what the app is for.</p>
 iPad: the menu as a card by the verse with the look-alikes leading it; the look-alikes opening
 by themselves under the page when a verse is picked; the menu in the tool bar. The first-pick
 becomes the default and the others stay settings.</p>
-<h3>㉒ On an upright iPad, why does the look-alike button jump from the top of the page to the verse bar? · <strong>open</strong></h3>
+<h3>㉒ On an upright iPad, why does the look-alike button jump from the top of the page to the verse bar? · <strong>fixed</strong></h3>
 <p><em>Found 2026-12-30, while re-taking the reference pictures:</em> tap a verse with look-alikes on an upright
 iPad (834 wide, 2:47). For about 200 ms the button stands in the page&#39;s top strip, then it moves into
 the verse bar at the foot of the screen (measured: 81, then 1094 points from the top).</p>
@@ -634,6 +634,11 @@ glitch, and a reader who reaches for it in the first moment misses it.</p>
 <p><strong>What would answer it:</strong> find which step draws the top-strip button before the verse bar opens, and
 draw it only where it will stay; a browser test that watches the button&#39;s place from the tap and
 fails if it moves. Backlog row lookalike-button-jumps-upright.</p>
+<p><em>Fixed 2026-12-30:</em> the page opens whole and magnifies itself to the window&#39;s width over some 300 ms,
+and the room beside it was measured on the first frame, when there was still room: so the button was
+placed beside the page, then moved when the room was gone. Now the first answer waits until the page has
+stood still for 150 ms; later answers (a pinch) apply at once. Held by the iPad browser test that
+watches the button&#39;s place from the first frame.</p>
 
 </main>
 </body>
