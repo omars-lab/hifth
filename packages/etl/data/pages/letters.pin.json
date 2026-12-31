@@ -1,0 +1,6 @@
+{
+  "$comment": "Which copy of the pages the letter lines were cut from. Written by build-letters.mjs, read by gate:pages.",
+  "pagesCopy": "24e0dd7e545f",
+  "cut": 82198,
+  "words": 91451
+}

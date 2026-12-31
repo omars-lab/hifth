@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-31. Running the command again writes over it.*
 
-293 open tasks: 36 now, 170 next, 87 later. 134 name a use case, 13 name only a part of the product, 146 are tied to nothing yet.
+291 open tasks: 36 now, 169 next, 86 later. 132 name a use case, 13 name only a part of the product, 146 are tied to nothing yet.
 
-159 of 293 open tasks name nobody they are for.
+159 of 291 open tasks name nobody they are for.
 
 ## Now
 
@@ -264,7 +264,6 @@ Fail the commit that renames a symbol out from under a document, on the commit t
 
 Tell me whose mushaf this is and under what terms, without making me hunt for it.
 
-- **page-copy-moves-words**: Found 2026-11-17 by the check behind ㊺.
 - **launch-website-recitation**: Quran.com's terms (personal use only) reach the website too.
 - **contributor-terms-and-pay**: Needed before the first scholar is invited. Suggested: an open licence with credit.
 
@@ -484,12 +483,6 @@ Show me every ayah built on the same Arabic root — the other way ayahs rhyme.
 
 - **roots-panel-back-on**: Switch the "same root" panel back on, once our own root table is checked and swapped in (owner, 2026-12-15).
 - **own-root-table**: Owner, 2026-12-09: build our own root for every word of the Qur'an from openly licensed sources, so the "same root" panel can stay in every build once the GPL…
-
-### know-where-this-text-came-from
-
-Tell me whose mushaf this is and under what terms, without making me hunt for it.
-
-- **launch-artwork-font-or-drawings**: Found 2026-11-17 by the checker on the terms research.
 
 ### send-apple-only-the-build-we-checked
 

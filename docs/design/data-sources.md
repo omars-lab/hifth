@@ -164,7 +164,7 @@ One look-alike link: the kind, the verse it leads to, that verse's page, and whi
 > [!note]- What runs when
 > **At every commit:** 32 of the repository's 36 checks, the unit tests, and the checks on the code's shape. Each check has a test of its own beside it.
 > **Before every push:** the same again, the other four checks, and a rebuild of the page list, the look-alike links, the tajweed files and the root files that fails if any file differs from what is committed.
-> **By hand only:** the slow rebuild of the word boxes, the vowel-sign boxes and the letter lines; the measuring of every sign against its ink, which takes about 80 minutes; and every outside ruler, because a ruler reads files that are not in the repository.
+> **By hand only:** the slow rebuild of the word boxes, the vowel-sign boxes and the letter lines; the measuring of every sign against its ink, which takes about half an hour, in six parts side by side; and every outside ruler, because a ruler reads files that are not in the repository.
 > **Nowhere else.** Since 2026-09-27 nothing but the publishing job runs on GitHub. Some older notes and comments still say these checks run "in CI"; they run on this laptop.
 
 ## What would notice a quiet change?

@@ -9,7 +9,7 @@
 > **Why it is asked:** nobody can name where today's ring came from. The other two have a source we can name.
 > **Recommended: the medallion, with two costs.** It is what the Complex's own drawing of the page has, and it comes from files whose terms we already credit. The costs: its green is close to the green the app puts on shared words when it compares look-alike verses, and the number is fainter on it under the highlight.
 > **Every picture below is the real app** on page 7, at phone and iPad size, with only the marker changed.
-> **Nothing has changed in the app.** The swap is built and switched off until you pick.
+> **Picked: the medallion** (2026-12-29). It is on all 604 pages since 2026-12-31.
 
 ```mermaid
 flowchart LR
@@ -136,6 +136,16 @@ When the app compares look-alike verses, it washes the shared words pale green a
 
 - If moving the shared-words green turns out to be hard, or the medallion reads as a tajweed mark on a page that has green ones, the plain ring becomes the better pick.
 - If the source of today's ring is found and it is free to use, keeping it costs nothing.
+
+## What does the finished swap look like?
+
+Before on the left, after on the right, from the app's own test pictures (the pink blocks hide
+parts those tests don't check). The words also moved back to where the print has them, by less
+than the eye sees at this size.
+
+![An iPad opening before and after the swap](verse-number-marker/before-after-ipad.jpg)
+
+![A phone on the last page before and after the swap](verse-number-marker/before-after-phone.jpg)
 
 ## What is this not settling?
 

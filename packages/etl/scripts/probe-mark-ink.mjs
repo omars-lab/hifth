@@ -511,9 +511,12 @@ function scoreAll(corrections, onlyCorrected = false, { radius = RADIUS, only = 
   let lastPage = null;
   let ink = null;
   let pageMarks = null;
-  const pick = rng(seed ^ 0x5bf03635);
+  let pick;
   for (const m of picks) {
     if (m.page !== lastPage) {
+      // A stream of the page's own: a page measured in any run, beside any other
+      // pages, draws the same swap controls, so the book can be measured in parts.
+      pick = rng(seed ^ 0x5bf03635 ^ Math.imul(m.page, 0x9e3779b1));
       ink = readPageInk(readFileSync(join(PAGES, `${m.page}.svg`), "utf8"), 1 / (4 * RES));
       pageMarks = marksOf(m.page);
       lastPage = m.page;
@@ -670,7 +673,10 @@ function refit(rs, fit) {
   };
 }
 
-const fixed = corrections.size ? scoreAll(corrections, SPLIT_HALF) : raw;
+// `--rows-only` wants the measured rows and no report, so it skips this second
+// whole pass, which only the report reads.
+const ROWS_ONLY = process.argv.includes("--rows-only");
+const fixed = corrections.size && !ROWS_ONLY ? scoreAll(corrections, SPLIT_HALF) : raw;
 
 // Everything below reports the boxes as they are. The corrected pass is
 // reported alongside it, never instead of it: what ships today is the first
@@ -713,6 +719,15 @@ if (rowsOut) {
       })),
     ),
   );
+}
+
+if (ROWS_ONLY) {
+  if (!rowsOut) {
+    console.error("--rows-only needs --rows-out <file>");
+    process.exit(2);
+  }
+  console.error(`  ${rows.length} rows written, no report asked for`);
+  process.exit(0);
 }
 
 // ------------------------------------------------------------ aggregation --

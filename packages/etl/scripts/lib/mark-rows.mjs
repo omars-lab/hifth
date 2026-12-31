@@ -20,9 +20,24 @@ export const ROWS_FILE = "packages/etl/out/mark-rows.line-tilt.json";
 /** What a person runs to remake them. */
 export const REBUILD_COMMAND = "make mark-rows";
 
-/** The measuring step's arguments for the whole book. */
-export function probeArgs(rowsOut) {
-  return ["--pages", "1-604", "--rows-out", rowsOut];
+/**
+ * The book in parts that are measured side by side. A page's rows do not depend
+ * on which other pages are in its run, so the parts put end to end are the rows
+ * one run over the whole book writes (checked 2026-12-31).
+ */
+export function bookParts(n) {
+  const at = (i) => Math.round((i * 604) / n);
+  return Array.from({ length: n }, (_, i) => `${at(i) + 1}-${at(i + 1)}`);
+}
+
+/** The measuring step's arguments for one part of the book. */
+export function probeArgs(pages, rowsOut) {
+  return ["--pages", pages, "--rows-only", "--rows-out", rowsOut];
+}
+
+/** The parts' rows as the one file a single run writes; null when a part wrote none. */
+export function joinRows(texts) {
+  return texts.some((t) => t === null) ? null : `[${texts.map((t) => t.slice(1, -1)).filter(Boolean).join(",")}]`;
 }
 
 /**

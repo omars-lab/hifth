@@ -25,6 +25,9 @@
  * that cannot be reached, and the manifest alone would not catch it — the
  * manifest is derived from whatever pages happen to be present.
  *
+ * And that the mark places and letter lines, which are measured from the ink,
+ * name this copy of the pages (`lib/pages-copy.mjs` says why).
+ *
  * And, since PLAN follow-up 14: whether every glyph of scripture falls inside a
  * tappable ayah polygon. That check is the second half of this file and carries
  * its own explanation.
@@ -33,6 +36,7 @@ import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { MEASURED, pagesCopy } from "../packages/etl/scripts/lib/pages-copy.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 // HIFTH_GATE_ROOT points the check at a made-up tree, so a test can feed it one
@@ -57,6 +61,15 @@ if (expected === 0) {
     "FAIL gate:pages — the pin lists no pages. Run `pnpm --filter @hifth/etl vendor:pages --repin`.",
   );
   process.exit(1);
+}
+
+// What was measured from the ink must have been measured on these pages.
+for (const { what, pin: file, run } of MEASURED) {
+  const at = join(REPO, file);
+  const on = existsSync(at) ? JSON.parse(readFileSync(at, "utf8")).pagesCopy : undefined;
+  if (on !== pagesCopy(pin)) {
+    fail(`${what} were measured on another copy of the pages (${on ?? "none named"}, and these are ${pagesCopy(pin)}), so they may sit off the ink. Measure again: ${run}`);
+  }
 }
 
 const onDisk = readdirSync(PAGES_DIR).sort();

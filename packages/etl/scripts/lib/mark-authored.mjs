@@ -92,7 +92,7 @@ export function matchLiveMark(marks, row, eps = 0.05) {
  * refuse to ship while any remain, because an unresolved placement is one a
  * person made and the app is about to ignore.
  */
-export function authoredPlacements(rulings, marksForPage) {
+export function authoredPlacements(rulings, marksForPage, rectOf = (_ruling, row) => row.settled) {
   const placements = new Map();
   const unresolved = [];
   for (const r of rulings) {
@@ -107,7 +107,7 @@ export function authoredPlacements(rulings, marksForPage) {
       const cid = authoredIdOf(m);
       const prev = placements.get(cid);
       if (!prev || at >= prev.at) {
-        placements.set(cid, { id: cid, rect: row.settled, from: r.from, at, page: row.page, name: row.name });
+        placements.set(cid, { id: cid, rect: rectOf(r, row), from: r.from, at, page: row.page, name: row.name });
       }
     }
   }

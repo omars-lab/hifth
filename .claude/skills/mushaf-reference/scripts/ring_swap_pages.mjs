@@ -20,6 +20,7 @@ import { fileURLToPath } from "node:url";
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
 const ETL = join(REPO, "packages", "etl");
 const { optimize } = createRequire(join(ETL, "package.json"))("svgo");
+const { svgoConfig } = await import(join(ETL, "scripts", "lib", "page-svgo.mjs"));
 const { swapRings } = await import(join(ETL, "scripts", "lib", "verse-rings.mjs"));
 
 const arg = (name, fallback) => {
@@ -37,12 +38,8 @@ if (!mode || !out || !pages.length) {
 const pin = JSON.parse(readFileSync(join(ETL, "data", "pages", "quran-svg.pin.json"), "utf8"));
 const rings = { ...pin.rings, mode };
 if (mode === "complex") rings.complex = JSON.parse(readFileSync(arg("shape"), "utf8"));
-const overrides = Object.fromEntries(pin.svgo.disabled.map((n) => [n, false]));
-const config = {
-  multipass: pin.svgo.multipass,
-  floatPrecision: Number(arg("precision", pin.svgo.floatPrecision)),
-  plugins: [{ name: "preset-default", params: { overrides } }],
-};
+const precision = Number(arg("precision", pin.svgo.floatPrecision));
+const config = svgoConfig({ svgo: { ...pin.svgo, floatPrecision: precision } });
 
 mkdirSync(out, { recursive: true });
 for (const page of pages) {

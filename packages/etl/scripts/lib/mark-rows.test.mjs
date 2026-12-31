@@ -13,16 +13,30 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fingerprint } from "./answered.mjs";
-import { REBUILD_COMMAND, ROWS_FILE, judgeRows, probeArgs } from "./mark-rows.mjs";
+import { REBUILD_COMMAND, ROWS_FILE, bookParts, joinRows, judgeRows, probeArgs } from "./mark-rows.mjs";
 
 const read = (rel) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
 
 describe("the command that remakes the measured rows", () => {
   it("measures every page of the book, not the default sample", () => {
-    const args = probeArgs("/made/up/rows.json");
-    expect(args.join(" ")).toContain("--pages 1-604");
+    for (const n of [1, 4, 6, 7]) {
+      const pages = bookParts(n).flatMap((part) => {
+        const [from, to] = part.split("-").map(Number);
+        return Array.from({ length: to - from + 1 }, (_, i) => from + i);
+      });
+      expect(pages, `in ${n} parts`).toEqual(Array.from({ length: 604 }, (_, i) => i + 1));
+    }
+    const args = probeArgs("1-101", "/made/up/rows.json");
+    expect(args.join(" ")).toContain("--pages 1-101");
     expect(args.join(" ")).toContain("--rows-out /made/up/rows.json");
     expect(args).not.toContain("--sample");
+  });
+
+  it("puts the parts end to end as the file one run writes", () => {
+    const rows = [{ page: 1 }, { page: 2 }, { page: 3 }];
+    const text = (r) => JSON.stringify(r);
+    expect(joinRows([text(rows.slice(0, 2)), text([]), text(rows.slice(2))])).toBe(text(rows));
+    expect(joinRows([text(rows), null])).toBe(null);
   });
 
   it("is the command the builder's message and the pin both name", () => {
@@ -81,8 +95,8 @@ describe("make mark-rows, with a stand-in measuring step", () => {
       probe,
       `import { writeFileSync } from "node:fs";
 const out = process.argv[process.argv.indexOf("--rows-out") + 1];
-if (!process.argv.join(" ").includes("--pages 1-604")) process.exit(9);
-${writes === null ? "" : `writeFileSync(out, ${JSON.stringify(writes)});`}
+const first = /--pages 1-/.test(process.argv.join(" "));
+${writes === null ? "" : `writeFileSync(out, first ? ${JSON.stringify(writes)} : "[]");`}
 process.exit(${exit});
 `,
     );
@@ -120,7 +134,7 @@ process.exit(${exit});
     expect(none.out).toMatch(/wrote no rows/);
   });
 
-  // The rows take 80 minutes to make. A run that fails must not cost the copy already there
+  // The rows take half an hour to make. A run that fails must not cost the copy already there
   // (it did once, 2026-12-21, when the command deleted the file before measuring).
   it("leaves the rows already there alone when the new ones are not the pinned ones, and keeps the new ones beside them", () => {
     const r = run({ writes: '[{"page":2}]', exit: 0, pinned: fingerprint(rowsText), before: rowsText });

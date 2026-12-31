@@ -474,7 +474,7 @@ etl-check: core ## Rebuild the shipped data and fail if it differs from what is 
 	  || { echo "  ✗ the data rebuild differs from the committed assets (run: make etl, then commit)"; exit 1; }
 
 .PHONY: mark-rows
-mark-rows: ## Measure every mark in the book (about 80 minutes) and check the result is the one the mark places were built from; a fresh copy runs it once before etl-check-slow
+mark-rows: ## Measure every mark in the book (about half an hour) and check the result is the one the mark places were built from; a fresh copy runs it once before etl-check-slow
 	@# Writes only packages/etl/out/ (git-ignored). The licensed word data is
 	@# locked, as in every store rebuild. Needs the print's cached pages.
 	HIFTH_NO_LICENSED_WORDS=1 node packages/etl/scripts/rebuild-mark-rows.mjs
@@ -485,7 +485,7 @@ etl-check-slow: core ## Rebuild the folders etl-check skips (word boxes, mark pl
 	@# builder says how to fetch them when they are missing.
 	@# The mark places also need the whole book's measured rows
 	@# (packages/etl/out/mark-rows.line-tilt.json, not committed). On a fresh
-	@# copy, run `make mark-rows` first (about 80 minutes).
+	@# copy, run `make mark-rows` first (about half an hour).
 	HIFTH_NO_LICENSED_WORDS=1 node packages/etl/scripts/build-print-word-ids.mjs
 	HIFTH_NO_LICENSED_WORDS=1 node packages/etl/scripts/build-words.mjs
 	HIFTH_NO_LICENSED_WORDS=1 $(ETL) build:mark-placements

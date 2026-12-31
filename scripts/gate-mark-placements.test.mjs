@@ -16,6 +16,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { makeFixture, dropFixture, runGate } from "./gate-fixture.mjs";
+import { HAND_MOVES_FILE } from "../packages/etl/scripts/lib/hand-moves.mjs";
 
 const PIN = "packages/etl/data/pages/mark-boxes.pin.json";
 const MARKS = "apps/web/public/assets/marks/hafs-kfqc";
@@ -79,7 +80,8 @@ function run({ marks = cleanMarks, rulings = cleanRulings, edit = (p) => p, page
     totals: t,
     authored: { sources: Object.entries(placed).map(([file, n]) => ({ file, placed: n })), resolved: 1, unresolved: 0 },
   };
-  const files = { [`${MARKS}/3.json`]: body, ...extra };
+  // Both sittings were made on the pages as they are, unless a test says otherwise.
+  const files = { [`${MARKS}/3.json`]: body, [HAND_MOVES_FILE]: JSON.stringify({ pagesSince: "2026-08-01", moves: {} }), ...extra };
   if (page !== null) files[`${PAGES}/3.svg`] = page;
   if (rulings !== null) files[`${RULINGS}/README.md`] = "what each sitting settled\n";
   for (const [f, j] of Object.entries(rulings ?? {})) files[`${RULINGS}/${f}`] = j;
@@ -97,6 +99,22 @@ test("gate:mark-placements passes a page whose one hand placement is the later r
   assert.equal(r.status, 0, r.out);
   assert.match(r.out, /1 shard\(s\) match the pin; 4 marks drawn \(1 on ink, 1 reaching for the ink, 1 on the line's tilt, 1 by hand\)/);
   assert.match(r.out, /all 1 hand placements trace to a committed ruling and none is stranded/);
+});
+
+test("gate:mark-placements follows a hand placement to where its ink moved when the pages were copied again", () => {
+  const later = JSON.parse(cleanRulings["2026-08-20-b.settled.json"]);
+  later.settledMarks[0].id = "3:1";
+  const rulings = { "2026-08-20-b.settled.json": JSON.stringify(later) };
+  const moved = (move) => ({ [HAND_MOVES_FILE]: JSON.stringify({ pagesSince: "2026-12-31", moves: move ? { "2026-08-20-b.settled.json|3:1": move } : {} }) });
+  const marks = { ...cleanMarks, "2:6": [cleanMarks["2:6"][0], { w: 2, n: "fatha", r: [103, 12, 6, 3], s: "hand" }] };
+  const good = run({ rulings, marks, extra: moved([0.5, -1]) });
+  assert.equal(good.status, 0, good.out);
+  const left = run({ rulings, extra: moved([0.5, -1]) });
+  assert.equal(left.status, 1, left.out);
+  assert.match(left.out, /hand placement stranded/);
+  const unmeasured = run({ rulings, marks, extra: moved(null) });
+  assert.equal(unmeasured.status, 1, unmeasured.out);
+  assert.match(unmeasured.out, /was made on the older pages and has no move/);
 });
 
 test("gate:mark-placements refuses a mark file that no longer matches its pin", () => {
