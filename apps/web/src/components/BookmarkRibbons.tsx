@@ -234,12 +234,12 @@ export function BookmarkRibbons({
       label.style.setProperty("--label-nudge", `${nudge / (scale || 1)}px`);
     };
     place();
-    const sizes = new ResizeObserver(place);
-    sizes.observe(root);
-    sizes.observe(label);
+    const sizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(place);
+    sizes?.observe(root);
+    sizes?.observe(label);
     window.addEventListener("resize", place);
     return () => {
-      sizes.disconnect();
+      sizes?.disconnect();
       window.removeEventListener("resize", place);
     };
   }, [showLabel]);
