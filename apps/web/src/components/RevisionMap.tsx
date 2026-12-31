@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   comparableEvents,
   dayOf,
@@ -364,7 +364,12 @@ function RecordSheet({
   // `openAt`. The cursor goes with it, for the reason the scope buttons clear
   // it: hizb 12 and juz 12 are different places.
   useEffect(() => {
-    if (!open || openAt === undefined) return;
+    if (!open) return;
+    // The scopes, and the kept juzs listed at one of them, are the map's. Opened
+    // for them, the sheet shows the map this once; the reader's own view stays
+    // the one kept, and is back the next time (found by the push, 2026-12-31).
+    setView(openAt === undefined ? readView() : "map");
+    if (openAt === undefined) return;
     setScope(openAt);
     setCursor(null);
   }, [open, openAt]);
@@ -854,7 +859,9 @@ function RecordSheet({
             in a unit the reader is not looking at. */}
         {view === "map" && scope === "juz" && <PackShelf edition={edition} pages={pages} page={page} />}
 
-        {children}
+        {/* Named, so another view above it never takes these lists out and puts
+            them back: a list the reader had open folded shut. */}
+        <Fragment key="lists">{children}</Fragment>
       </div>
     </>
   );

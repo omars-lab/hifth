@@ -940,6 +940,9 @@ test.describe("Hifth · all your jumps, in the page map", () => {
     });
     await page.getByRole("button", { name: /what you have opened/ }).click();
     const sheet = page.getByRole("dialog", { name: "What you have opened" });
+    // Drawn as the month first; then the map, whose own swap this was written for.
+    await expect(sheet.locator('[role="group"][data-look]')).toBeVisible();
+    await sheet.getByRole("radio", { name: "Map", exact: true }).click();
     await expect(sheet.getByRole("list", { name: "Map of the mus'haf" })).toBeVisible();
     await expect(sheet.getByRole("list", { name: "Your jumps" }).getByRole("button")).toHaveCount(4);
     expect(await page.evaluate(() => (window as unknown as { taken: string[] }).taken)).toEqual([]);
