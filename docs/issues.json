@@ -2724,11 +2724,13 @@
         "file": "docs/design/store-upload-licence-choice.md",
         "item": "①"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "question",
       "owner": "agent",
-      "note": "Owner, 2026-12-29: feature switches so a left-out feature is not in the build at all; different builds with different features. Mostly built already (each feature is a build-time switch the bundler drops), but no one page says which build carries what, and only some left-out features are checked absent.",
-      "next": "One page listing the website, the pitch build and the store build with each feature's state, written from the build switches themselves so it cannot drift; and one check per build that every left-out feature's code and data are absent from its output."
+      "note": "Fixed 2026-12-31: docs/design/builds-and-features.md, written from the table in scripts/build-features.mjs; the same table checks each finished build for left-out code and data, and for missing features. Owner, 2026-12-29: feature switches so a left-out feature is not in the build at all; different builds with different features. Mostly built already (each feature is a build-time switch the bundler drops), but no one page says which build carries what, and only some left-out features are checked absent.",
+      "closedBy": "scripts/build-features.test.mjs",
+      "useCase": "send-apple-only-the-build-we-checked",
+      "feature": "native-shell"
     },
     {
       "id": "pitch-notes-next-batch-by-hand",

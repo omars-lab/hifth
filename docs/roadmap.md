@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-31. Running the command again writes over it.*
 
-290 open tasks: 33 now, 170 next, 87 later. 132 name a use case, 12 name only a part of the product, 146 are tied to nothing yet.
+289 open tasks: 32 now, 170 next, 87 later. 132 name a use case, 12 name only a part of the product, 145 are tied to nothing yet.
 
-158 of 290 open tasks name nobody they are for.
+157 of 289 open tasks name nobody they are for.
 
 ## Now
 
@@ -107,9 +107,8 @@ Fail a commit that pushes the JS past what a mid-tier phone on a slow connection
 
 - **info-panel-words-load-at-start**: Measured 2026-12-31 while trimming the record panel's words: the info panel's 267 messages are 8.9 KB of the 161.0 KB first download (limit 162), though the…
 
-### Tied to nothing yet (4)
+### Tied to nothing yet (3)
 
-- **builds-name-their-features**: Owner, 2026-12-29: feature switches so a left-out feature is not in the build at all; different builds with different features.
 - **verse-menu-where-lookalikes-are-seen**: Owner's page comment of 2026-12-28: the rail of buttons a click on a verse shows is easy to pass over, and the look-alikes are one button there.
 - **app-reaches-laptop-over-tailscale**: For walking the iPad together: the page inside the app comes from a private address, and it may need extra settings before it may call the laptop's comment…
 - **walk-the-ipad-together**: Owner's ask of 2026-11-12: while he holds the iPad, Claude opens pages and marks spots for him to look at, and he leaves comments with a button.
