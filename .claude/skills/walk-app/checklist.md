@@ -445,6 +445,14 @@ one of them. *Pitch* means the private build (`make pitch`); everything else is 
   build · checked 2026-10-11 in Chromium and WebKit, clean, zoomed in too; 2026-10-15 in the iPad
   app turned by its UI test (`scripts/hand-turn-walk.js`): the 13-inch in English and Arabic clean
   at 100% and 150%; the real iPad's turn is parked (manual testing 13)
+- [ ] Open a note for a verse near the foot of the right-hand page with the iPad on its side, and press
+  + twice, to 150%: the ends of the verse's lines stay clear of the note, not a finger's width under
+  it. Open and close the note at that size: the book slides to suit at once. · ipad-side, private
+  build · found 2026-12-31 when hiding the count of pages made the page a little larger · test:
+  `e2e/pitch.spec.ts` ("a note opened on its side stays open"), `src/zoom-across.test.ts`
+- [ ] On a phone, close a verse's note and press Share straight away: when the look-alike buttons come
+  up they ride the tray's top edge, never on its title. · phone, both languages, private build · found
+  2026-12-31 (the tray's growth went unseen) · test: `e2e/pitch.spec.ts` ("on the share tray in Arabic")
 - [ ] On an iPad mini on its side, open a verse's page, turn it upright, then back on its side: the
   page comes back at the size it opened at, its top line in sight, not whole and smaller. · ipad
   (1133×744), the iPad app on the mini, private build · issue:

@@ -3174,8 +3174,13 @@ test.describe("Hifth · the pitch commentary on a phone", () => {
     await expect(tray).toBeVisible();
     await tray.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
     const rail = page.getByRole("group").filter({ has: page.locator("button[data-direction]") });
+    // The look-alikes load after the page, so a quick reader opens the tray first.
+    await expect(rail.getByRole("button")).toHaveCount(2);
+    // The tray grows to hold them, and they ride its top edge as it does.
+    await expect
+      .poll(async () => (await rail.getByRole("button").first().boundingBox())!.y - (await tray.boundingBox())!.y)
+      .toBeLessThan(16);
     const chips = await rail.getByRole("button").all();
-    expect(chips.length).toBe(2);
     const title = (await tray.locator("[class*=sheetTitle]").boundingBox())!;
     for (const chip of chips) {
       const box = (await chip.boundingBox())!;
@@ -3598,7 +3603,9 @@ test.describe("Hifth · the pitch commentary on an iPad held upright", () => {
     // pixels taller than the room left above the note, so its last line, with
     // the verse's number, sat under the note. The page now zooms out just
     // enough for the verse to fit, and the zoom readout says the level it is
-    // drawn at, not the one the link asked for.
+    // drawn at, not the one the link asked for. In a window a little shorter
+    // than the screen: on the whole screen the verse now fits by itself.
+    await page.setViewportSize({ width: 1024, height: 1300 });
     await page.goto("/#/hafs-kfqc/p1");
     await page.goto("/#/hafs-kfqc/2:255");
     await expect(sheet(page)).toBeVisible({ timeout: 20_000 });
@@ -3614,12 +3621,14 @@ test.describe("Hifth · the pitch commentary on an iPad held upright", () => {
     const readout = Number((await page.getByRole("group", { name: "Zoom" }).innerText()).match(/(\d+)%/)![1]);
     expect(readout, "the readout says the smaller level").toBeLessThan(155);
     expect(readout).toBeGreaterThanOrEqual(124);
+    expect((await sheet(page).boundingBox())!.height, "the note keeps its height").toBeGreaterThan(1300 * 0.38 - 4);
   });
 
   test("set to open the note shorter, the same verse shows whole with the page kept at its zoom", async ({ page }) => {
     // The other way of making room, kept as a setting: the note opens a
     // little shorter and the page keeps the level the link asked for. Reached
     // in one move: the page's zoom never changes once it has arrived.
+    await page.setViewportSize({ width: 1024, height: 1300 });
     await page.goto("/#/hafs-kfqc/p1");
     await page.getByRole("button", { name: /About Hifth/ }).click();
     const shorter = page.locator('[data-long-verse="shorter"]');
@@ -3649,10 +3658,12 @@ test.describe("Hifth · the pitch commentary on an iPad held upright", () => {
     expect(boxes.length).toBeGreaterThan(4);
     for (const b of boxes) expect(b.y + b.height, "a line of the verse is under the note").toBeLessThanOrEqual(box.y);
     expect(boxes[0]!.y, "the verse's first line is on the screen").toBeGreaterThanOrEqual(0);
-    const readout = Number((await page.getByRole("group", { name: "Zoom" }).innerText()).match(/(\d+)%/)![1]);
-    expect(readout, "the page keeps the level the link asked for").toBeGreaterThanOrEqual(150);
-    expect(box.height, "the note opened shorter than usual").toBeLessThan(1366 * 0.38 - 4);
-    expect(box.height, "but by no more than a fifth").toBeGreaterThanOrEqual(1366 * 0.38 * 0.8 - 1);
+    // The level the link asked for: full lines, just inside both edges. Not a
+    // percentage, which falls as the page at rest grows.
+    const widest = Math.max(...boxes.map((b) => b.width));
+    expect(widest, "the page keeps the level the link asked for").toBeGreaterThan(1024 * 0.92);
+    expect(box.height, "the note opened shorter than usual").toBeLessThan(1300 * 0.38 - 4);
+    expect(box.height, "but by no more than a fifth").toBeGreaterThanOrEqual(1300 * 0.38 * 0.8 - 1);
     const zooms = await page.evaluate(() => (window as unknown as { __zooms: number[] }).__zooms);
     expect(Math.max(...zooms), "the page never went past where it ends").toBeLessThanOrEqual(zooms.at(-1)! + 0.01);
   });
