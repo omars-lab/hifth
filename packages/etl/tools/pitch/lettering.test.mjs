@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { letterSurah, readUprightFaults } from "./lettering.mjs";
+import { letterByHand, letterUnread, readUprightFaults } from "./lettering.mjs";
 
 // Made-up notes: the shape of the commentary, none of its words.
 const verses = () => ({
@@ -7,7 +7,14 @@ const verses = () => ({
   "9:2": { translation: "It passed.", commentary: ["2 The traveller rested."] },
 });
 
-describe("letterSurah", () => {
+/** Both halves, as the build runs them for one surah with nothing learned from the others. */
+function letterSurah(surah, v, { pictureWords, lean, ...hand }) {
+  const used = letterByHand(surah, v, hand);
+  letterUnread(v, { read: used.read, pictureWords, lean });
+  return used;
+}
+
+describe("letterByHand, then letterUnread", () => {
   it("sets the book's quotes before the misreads, so a misread row is written as a reader sees the text", () => {
     const v = verses();
     const used = letterSurah(9, v, { misreads: [{ verse: "9:1", was: "“of the townl", is: "“of the town”" }], italics: [] });

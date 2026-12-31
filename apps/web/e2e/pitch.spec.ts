@@ -2297,6 +2297,16 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
     await expectSlantedRuns(page, [["56:78", 5], ["56:31", 5], ["67:12", 5], ["67:29", 6]]);
   });
 
+  test("a note nobody read by hand slants words that measure nearly upright, as the print does", async ({ page }) => {
+    // Some letters throw the picture's measure of a word's slant off by the
+    // same amount each time, so one line drawn for every word left "they" or
+    // "who" upright inside a quotation: these notes showed 1, 1 and 2 slanted
+    // runs. Each word is now judged against its own usual lean, learned from
+    // the notes read by hand (word-lean.mjs). The counts are the slanted
+    // passages the printed pages show, looked up on 2026-12-31.
+    await expectSlantedRuns(page, [["23:48", 3], ["23:109", 3], ["59:20", 4]]);
+  });
+
   test("a short surah's note printed across two page pictures takes its slant from both", async ({ page }) => {
     // In surahs 103 to 111 the capture names one picture for a note that runs
     // on to the next, so the words on the second were never found and its

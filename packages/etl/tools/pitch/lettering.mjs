@@ -14,12 +14,13 @@ import { slantFromPictures } from "./picture-slant.mjs";
 import { setSurahTypography } from "./typography.mjs";
 
 /**
- * Letter one surah's notes in place; returns which misread and italics rows
- * matched. `pictureWords` are the words read off the surah's page pictures.
+ * The first half of lettering one surah's notes, in place: everything but the
+ * slant of the notes nobody read. Returns which misread and italics rows
+ * matched, and `read`, the notes a reader read.
  * `readUpright` lists the verses a reader read and found nothing slanted in:
  * such a verse has no row, so only this list tells it from one nobody read.
  */
-export function letterSurah(surah, verses, { misreads, italics, readUpright = [], pictureWords = [] }) {
+export function letterByHand(surah, verses, { misreads, italics, readUpright = [] }) {
   setSurahTypography(verses);
   const mended = mendSurah(surah, verses, misreads);
   const slanted = slantSurah(surah, verses, italics);
@@ -35,16 +36,25 @@ export function letterSurah(surah, verses, { misreads, italics, readUpright = []
     upright.add(i);
     for (const note of notes) read.add(note);
   });
-  slantFromPictures(verses, pictureWords, read);
+  return { misreads: mended, italics: slanted, readUpright: upright, read };
+}
+
+/**
+ * The second half: the slant of the notes not in `read`. `pictureWords` are
+ * the words read off the surah's page pictures, and `lean` what the notes read
+ * by hand taught about each word's usual lean (word-lean.mjs), across the whole
+ * book, which is why every surah's first half is done before any second.
+ */
+export function letterUnread(verses, { read, pictureWords = [], lean = null }) {
+  slantFromPictures(verses, pictureWords, read, lean);
   slantMarkedTerms(verses, read);
-  return { misreads: mended, italics: slanted, readUpright: upright };
 }
 
 /**
  * What is wrong with the list of verses read with nothing slanted, once every
  * surah in `built` has been lettered: `stale` are listed verses of a built
  * surah that have no note (`used` holds the list's entries a surah took, as
- * `letterSurah` reports them); `slanted` are listed verses that also have
+ * `letterByHand` reports them); `slanted` are listed verses that also have
  * slanted rows in `italics`, which cannot both be true of one page.
  */
 export function readUprightFaults(readUpright, { used, built, italics }) {

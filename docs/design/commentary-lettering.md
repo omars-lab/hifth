@@ -254,6 +254,12 @@ their 3,260 slanted words upright (about 6 in 100) and slanted 39 the print leav
 match the print. No note's wording changed. 4,985 notes are still unread; the next batch, the rest
 of the last juz, is 381 of them.
 
+**The unread notes got better too, 2026-12-31.** The build used to call a word slanted when it
+leaned 6 degrees or more. Some letters throw that measure off, so "We" and "you" stayed upright in
+the middle of a quotation. It now knows how each word usually measures, from the notes read by
+hand. In notes it was not taught on, about 2 slanted words in 100 show upright (it was 6), and
+wrongly slanted words nearly halved. In the notes nobody read, 4,021 words gained their slant.
+
 - **A second look at the reading itself:** each word's measured lean was set beside the reader's
   answer, and every longer word that disagreed was looked at again. That caught two slips.
 - **Three page pictures nobody had measured** were added (the build now places the end of notes in

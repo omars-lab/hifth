@@ -78,7 +78,7 @@ would actually see.
   The reading also showed why whole quoted passages stayed upright in the short surahs: a note
   printed across two page pictures was read against one. The build now reads both; notes in 7
   surahs gained slant and none lost any (a second browser test counts three of them).
-  Private build only. In the 4,985 notes nobody has read, about 7 slanted words in 100 still
+  Private build only. In the 4,985 notes nobody has read, about 2 slanted words in 100 (7 until 2026-12-31) still
   show upright on average; the agent accepted that for the pitch (waiting-list row A1), and the
   owner can widen the set.
 - **2026-12-21:** the iPhone walk of the pitch build is whole (`iphone-walk-pitch`): a page turned

@@ -53,8 +53,8 @@ import { dropMarginRefs } from "./strays.mjs";
 import { readKey } from "./key.mjs";
 import { noteRange, settleTranslation } from "./translation.mjs";
 import { finishNote } from "./finish.mjs";
-import { letterSurah, readUprightFaults } from "./lettering.mjs";
-import { wordsToRead } from "./picture-slant.mjs";
+import { letterByHand, letterUnread, readUprightFaults } from "./lettering.mjs";
+import { readingsOf, wordsToRead } from "./picture-slant.mjs";
 import { refileSurah } from "./refile.mjs";
 import { opensOnStray, suspects } from "./suspects.mjs";
 import { paragraphStarts, placeStarts } from "./indents.mjs";
@@ -63,6 +63,7 @@ import { endPrint, endUnread } from "./ends.mjs";
 import { orphanPrint, rescueOrphans } from "./orphans.mjs";
 import { mendRunOns } from "./run-ons.mjs";
 import { wordsOf } from "./splits.mjs";
+import { learnLean } from "./word-lean.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, "../../../..");
@@ -358,9 +359,13 @@ function pictureWordsOf(surah, src) {
 const NOTES = [];
 const HOLDING = new Map();
 
-function buildSurah(surah) {
+/**
+ * One surah's notes up to the slant of the ones nobody read: that waits for
+ * what every surah's hand-read notes teach (`readings`), which `finish` takes.
+ */
+function prepareSurah(surah) {
   const src = readSurah(surah);
-  if (!src) return { surah, skipped: true };
+  if (!src) return { surah, readings: [], finish: () => ({ surah, skipped: true }) };
   src.entries = mendRunOns(src.entries, RUN_ONS.filter((r) => r.surah === surah));
 
   // Per-verse held content: the editors' translation + the commentary prose.
@@ -447,16 +452,26 @@ function buildSurah(surah) {
     for (const v of Object.values(verses))
       v.commentary.forEach((text, i) => console.log(`${v.ref} ${i} ${orphanPrint(text)} …${text.slice(0, 30)}…`));
   for (const i of refileSurah(surah, verses, REFILES)) usedRefiles.add(i);
-  const lettered = letterSurah(surah, verses, {
+  const pictureWords = pictureWordsOf(surah, src);
+  const lettered = letterByHand(surah, verses, {
     misreads: MISREADS,
     italics: ITALICS,
     readUpright: READ_UPRIGHT,
-    pictureWords: pictureWordsOf(surah, src),
   });
   for (const i of lettered.misreads) usedMisreads.add(i);
   for (const i of lettered.readUpright) usedReadUpright.add(i);
   for (const i of lettered.italics) usedItalics.add(i);
+  return {
+    surah,
+    readings: readingsOf([...lettered.read], pictureWords),
+    finish(lean) {
+      letterUnread(verses, { read: lettered.read, pictureWords, lean });
+      return writeSurah(surah, src, verses);
+    },
+  };
+}
 
+function writeSurah(surah, src, verses) {
   // Al-Fātiḥah keeps its hand-written roads; every other surah takes the
   // source's own cross-references.
   const shard = surah === 1 ? curatedShard(1) : refShard(surah, src.entries, verses);
@@ -504,12 +519,16 @@ let skipped = 0;
 let totalVerses = 0;
 let totalCommentary = 0;
 let totalEdges = 0;
-for (const surah of surahs) {
-  const r = buildSurah(surah);
+// Every surah is prepared, even when only a few are written: each word's usual
+// lean is learned from all the notes read by hand, wherever they stand.
+const prepared = Array.from({ length: 114 }, (_, i) => prepareSurah(i + 1));
+const lean = learnLean(prepared.flatMap((p) => p.readings));
+for (const { finish } of prepared.filter((p) => surahs.includes(p.surah))) {
+  const r = finish(lean);
   if (r.listed) continue;
   if (r.skipped) {
     skipped++;
-    console.warn(`  surah ${surah}: no source file, skipped`);
+    console.warn(`  surah ${r.surah}: no source file, skipped`);
     continue;
   }
   wrote++;
