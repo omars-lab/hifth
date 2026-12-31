@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { letterByHand, letterUnread, readUprightFaults } from "./lettering.mjs";
+import { letterByHand, letterUnread, readUprightFaults, surahsToPrepare } from "./lettering.mjs";
 
 // Made-up notes: the shape of the commentary, none of its words.
 const verses = () => ({
@@ -93,5 +93,15 @@ describe("readUprightFaults", () => {
 
   it("finds nothing wrong in a list whose verses all have notes and no rows", () => {
     expect(readUprightFaults(["9:2"], { used: new Set([0]), built: [9], italics: [{ verse: "9:3" }] })).toEqual({ stale: [], slanted: [] });
+  });
+});
+
+describe("surahsToPrepare", () => {
+  it("prepares every surah for a build of one, since every surah's hand-read notes teach the slant", () => {
+    expect(surahsToPrepare([112], false)).toHaveLength(114);
+  });
+
+  it("prepares only the surahs asked for when it lists faults, so no other surah's are printed", () => {
+    expect(surahsToPrepare([112, 9], true)).toEqual([112, 9]);
   });
 });

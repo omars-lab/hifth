@@ -36,6 +36,12 @@ describe("slantedWords", () => {
     expect(read(["lamp", 0], ["tone", 0], ["under", 1])).toEqual([false, false, false]);
   });
 
+  it("takes a clear lean as slanted when the word was never seen upright, and not when it was", () => {
+    // Both measure 7, between the two leans: "under" is often seen upright, "plum" never.
+    expect(read(["lamp", 0], ["plum", 7], ["under", 1])[1]).toBe(true);
+    expect(read(["lamp", 0], ["under", 7], ["under", 1])[1]).toBe(false);
+  });
+
   it("never slants a verse number or a reference mark, however it measures", () => {
     expect(read(["stone", 0], ["4:12", 11], ["v", 10], ["lamp", 0])).toEqual([false, false, false, false]);
   });

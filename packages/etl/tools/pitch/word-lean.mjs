@@ -29,6 +29,14 @@ const MISREAD = 0.01;
 /** How strongly a transliterated term, and a reference, lean the judgement (natural logs). */
 const TERM_WEIGHT = 5;
 const REFERENCE_WEIGHT = -6;
+/**
+ * The least lean, in degrees, that speaks for the slant of a word the read notes
+ * never set upright, and how strongly. A rare word has only its letters' guess to
+ * go by, which is too unsure to call a lone word slanted; but the words that
+ * measure this much upright ("of", "see", a commentator's initials) are common.
+ */
+const CLEAR = 6;
+const CLEAR_WEIGHT = 3;
 /** How much the neighbours count beside the measure. */
 const NEIGHBOURS = 0.7;
 /** Word lengths measured alike from here up. */
@@ -107,6 +115,7 @@ function learnStyle(readings) {
     }
   const scatter = new Map([...off].map(([k, d]) => [k, Math.max(1.2, (1.25 * d.reduce((x, y) => x + y, 0)) / d.length)]));
   return {
+    knows: (word) => readings.has(word),
     /** How likely a word set in this style is to measure `lean`. */
     odds(word, lean) {
       const q = scatter.get(Math.min(word.length, LONG)) ?? 3;
@@ -160,6 +169,7 @@ function evidence(model, { text, slant }) {
   const word = letters(text);
   if (REFERENCE.test(word)) return [0, REFERENCE_WEIGHT];
   const odds = slant === null || Math.abs(slant) > STEEPEST || !word ? [0, 0] : model.styles.map((s) => s.odds(word, slant));
+  if (slant !== null && slant >= CLEAR && slant <= STEEPEST && word && !model.styles[0].knows(word)) odds[1] += CLEAR_WEIGHT;
   if (TERM.test(word) && !CAPITAL.test(word)) odds[1] += TERM_WEIGHT;
   return odds;
 }

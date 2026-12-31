@@ -53,7 +53,7 @@ import { dropMarginRefs } from "./strays.mjs";
 import { readKey } from "./key.mjs";
 import { noteRange, settleTranslation } from "./translation.mjs";
 import { finishNote } from "./finish.mjs";
-import { letterByHand, letterUnread, readUprightFaults } from "./lettering.mjs";
+import { letterByHand, letterUnread, readUprightFaults, surahsToPrepare } from "./lettering.mjs";
 import { readingsOf, wordsToRead } from "./picture-slant.mjs";
 import { refileSurah } from "./refile.mjs";
 import { opensOnStray, suspects } from "./suspects.mjs";
@@ -519,9 +519,9 @@ let skipped = 0;
 let totalVerses = 0;
 let totalCommentary = 0;
 let totalEdges = 0;
-// Every surah is prepared, even when only a few are written: each word's usual
-// lean is learned from all the notes read by hand, wherever they stand.
-const prepared = Array.from({ length: 114 }, (_, i) => prepareSurah(i + 1));
+// Each word's usual lean is learned from all the notes read by hand, wherever they stand.
+const listing = LIST_SEAMS || LIST_SPLITS || LIST_ENDS || LIST_ORPHANS || LIST_INDENTS || LIST_REFILES;
+const prepared = surahsToPrepare(surahs, listing).map(prepareSurah);
 const lean = learnLean(prepared.flatMap((p) => p.readings));
 for (const { finish } of prepared.filter((p) => surahs.includes(p.surah))) {
   const r = finish(lean);

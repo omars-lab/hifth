@@ -51,6 +51,13 @@ export function letterUnread(verses, { read, pictureWords = [], lean = null }) {
 }
 
 /**
+ * Which surahs the build works through when `asked` for some. All of them, since
+ * every surah's hand-read notes teach the slant of the rest; but only the ones
+ * asked for when it is `listing` faults, which prints as each is worked through.
+ */
+export const surahsToPrepare = (asked, listing) => (listing ? asked : Array.from({ length: 114 }, (_, i) => i + 1));
+
+/**
  * What is wrong with the list of verses read with nothing slanted, once every
  * surah in `built` has been lettered: `stale` are listed verses of a built
  * surah that have no note (`used` holds the list's entries a surah took, as

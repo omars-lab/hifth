@@ -240,26 +240,27 @@ holds it, against what its letters suggest. Its neighbours count too, since a ru
 ends. A verse number or "v." is never slanted: of 10,403 in the read notes, none is. Nothing is
 saved: every build learns again, so each note read by hand improves the ones nobody read.
 
-| on 1,742 hand-read notes, 32,004 slanted words | one line at 6 degrees | each word's own lean |
+| the same 1,742 hand-read notes, 32,004 slanted words | one line at 6 degrees | each word's own lean |
 |---|---|---|
-| slanted words left upright | 2,044 | 661 |
-| upright words wrongly slanted | 391 | 217 |
+| slanted words left upright | 2,044 | 630 |
+| upright words wrongly slanted | 393 | 218 |
 
-The right-hand column is scored fairly: the surahs are cut into six parts, and each part is judged
-by what the other five taught. `picture-slant-score.mjs` now always scores this way.
+The right-hand column is scored on notes the rule was not taught on: the surahs are cut into six
+parts, and each part is judged by what the other five taught. `picture-slant-score.mjs` now always
+scores this way. The rule's few fixed numbers were chosen on those same parts, so expect the
+notes nobody read to do a little worse.
 
-- **In the notes nobody read:** 4,021 words gain their slant and 874 lose it, in 2,323 notes. No
+- **In the notes nobody read:** 4,021 words gain their slant and 817 lose it, in 2,298 notes. No
   note's wording changed, and no note read by hand changed.
-- **Checked by eye, blind:** 120 changed words were drawn mixed from the first version, unlabelled,
-  and read off the print before looking at what either rule said. That found the first version
-  wrong too often on "was" and "were", which measure over a wide range, so a word read often now uses
-  its own spread. On the 110 clear ones that could be matched again, the old rule is right on 28 and
-  the new on 94. (They were picked because the rules differ, so neither is a rate for the whole book.)
-- **What is left:** about a third of the misses are words no picture gives a reading for. Most of
-  the rest stand inside a slanted passage but measure like upright type; about one in seven is a
-  single slanted word on its own.
-- **Tried and dropped:** measuring the spread above and below a word's usual lean apart. 787
-  errors against 809, not worth a second rule.
+- **Checked by eye, blind, twice.** Changed words were drawn unlabelled, gains and losses mixed, and
+  read off the print before looking at what the rule said. The first 120 shaped the rule: "was" and
+  "were" measure over a wide range, so a word read often now uses its own spread; and a rare word
+  standing alone lost its slant, so a word never seen upright that leans 6 degrees or more now counts
+  as slanted. A fresh sample of the finished rule: right on 78 of 89 (38 of 45 gains, 40 of 44 losses).
+- **What is left:** over a third of the misses are words no picture gives a reading for. Most of the
+  rest stand inside a slanted passage but measure like upright type.
+- **Tried and dropped:** measuring the spread above and below a word's usual lean apart. It
+  removed 22 errors in about 800, not worth a second rule.
 
 ## What was tried before this
 
