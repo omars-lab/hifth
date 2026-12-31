@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-31. Running the command again writes over it.*
 
-288 open tasks: 32 now, 169 next, 87 later. 132 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
+288 open tasks: 32 now, 169 next, 87 later. 133 name a use case, 12 name only a part of the product, 143 are tied to nothing yet.
 
-156 of 288 open tasks name nobody they are for.
+155 of 288 open tasks name nobody they are for.
 
 ## Now
 
@@ -101,9 +101,9 @@ When I read in full screen, keep my tools where I can reach them, so I can mark 
 
 - **mistake-tool-icon**: Owner asked 2026-12-28 for the mistake marker to have an icon of its own.
 
-### Part of the product: revision-record
+### learn-the-gestures-once
 
-What the reader has opened, by day and by page, hizb or juz — the log, and the pictures drawn from it: a map, a month and a list of days.
+Let me open straight onto the page, and show me what I can do here when I ask.
 
 - **review-smalls-of-dec-31**: Small points from the reviews of 2026-12-31, to ride with the next change near them.
 
