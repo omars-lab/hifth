@@ -4,6 +4,10 @@
  * then the transliteration marks) laid on again, and each run the reader marked
  * is scored against what came back. Prints counts only, never a note's words.
  *
+ * Each word's usual lean is learned from the hand-read notes (word-lean.mjs), so
+ * a note must not be judged by what it taught: the surahs are cut into six
+ * parts, and each part is scored on what the other five taught.
+ *
  *   node packages/etl/tools/pitch/picture-slant-score.mjs
  *
  * Needs the pitch notes built (extract.mjs) and the pictures read (page-words.mjs).
@@ -13,7 +17,8 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SLANT_END, SLANT_START, slantMarkedTerms } from "./italics.mjs";
-import { placedShare, slantFromPictures, wordsToRead } from "./picture-slant.mjs";
+import { placedShare, readingsOf, slantFromPictures, wordsToRead } from "./picture-slant.mjs";
+import { learnLean } from "./word-lean.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, "../../../..");
@@ -21,7 +26,8 @@ const main = dirname(resolve(repo, execFileSync("git", ["rev-parse", "--git-comm
 const book = [resolve(repo, "../books/books/study-quran"), resolve(main, "../books/books/study-quran")].find((d) => existsSync(join(d, "tafseer-bundle")));
 if (!book) throw new Error("no captured book beside this checkout");
 const built = join(repo, "apps/web/public/assets/private/study-quran");
-const rows = JSON.parse(readFileSync(join(book, "raw/note-fixes.hand.json"), "utf8")).italics;
+const { italics: rows, readUpright = [] } = JSON.parse(readFileSync(join(book, "raw/note-fixes.hand.json"), "utf8"));
+const readVerses = new Set([...rows.map((r) => r.verse), ...readUpright]);
 
 /** A note's text with its runs taken off, and where the runs were. */
 function unslant(note) {
@@ -54,22 +60,27 @@ const readPictures = existsSync(join(book, ".work/slant"))
 const wordTally = { pictures: {}, "pictures then marks": {} };
 let notes = 0;
 let unread = 0;
-for (const surah of [...new Set(rows.map((r) => Number(r.verse.split(":")[0])))].sort((a, b) => a - b)) {
+const bySurah = [];
+for (const surah of [...new Set([...readVerses].map((v) => Number(v.split(":")[0])))].sort((a, b) => a - b)) {
   const shard = join(built, `${surah}.json`);
   const src = join(book, "tafseer-bundle", `${String(surah).padStart(3, "0")}.json`);
   if (!existsSync(shard) || !existsSync(src)) continue;
   const verses = JSON.parse(readFileSync(shard, "utf8")).verses;
-  const read = [...new Set(rows.filter((r) => Number(r.verse.split(":")[0]) === surah).flatMap((r) => verses[r.verse]?.commentary ?? []))];
+  const read = [...new Set([...readVerses].filter((v) => Number(v.split(":")[0]) === surah).flatMap((v) => verses[v]?.commentary ?? []))];
   const pictures = wordsToRead(surah, JSON.parse(readFileSync(src, "utf8")), readPictures, (png) => {
     const path = join(book, ".work/slant", png.replace(/\.png$/, ".json"));
     return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
   });
   unread += pictures.unread.length;
-  const pictureWords = pictures.words;
+  bySurah.push({ read, pictureWords: pictures.words, readings: readingsOf(read, pictures.words) });
+}
+const PARTS = 6;
+for (const [i, { read, pictureWords }] of bySurah.entries()) {
+  const lean = learnLean(bySurah.filter((_, k) => k % PARTS !== i % PARTS).flatMap((s) => s.readings));
   const truth = read.map(unslant);
   notes += truth.length;
   const v = { all: { commentary: truth.map((t) => t.plain) } };
-  slantFromPictures(v, pictureWords, new Set());
+  slantFromPictures(v, pictureWords, new Set(), lean);
   const afterPictures = v.all.commentary.map((n) => unslant(n).runs);
   slantMarkedTerms(v, new Set());
   const afterMarks = v.all.commentary.map((n) => unslant(n).runs);

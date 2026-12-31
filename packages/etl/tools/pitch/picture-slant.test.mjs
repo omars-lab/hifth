@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SLANT_END, SLANT_START } from "./italics.mjs";
-import { placedShare, slantFromPictures, wordsToRead } from "./picture-slant.mjs";
+import { placedShare, readingsOf, slantFromPictures, wordsToRead } from "./picture-slant.mjs";
+import { learnLean } from "./word-lean.mjs";
 
 // Made-up notes and made-up words read off a made-up picture: the shape of the
 // book, none of its words. A word's lean is in degrees; 10 is the print's slant,
@@ -87,6 +88,36 @@ describe("slantFromPictures", () => {
     slantFromPictures(v, read("8–9 the elder said the well is deep and dry", { 4: 10, 5: 10 }), new Set());
     expect(v["9:8"].commentary[0]).toBe(`8–9 The elder said ${S}the well${E} is deep and dry.`);
     expect(v["9:9"].commentary[0]).toBe(v["9:8"].commentary[0]);
+  });
+});
+
+describe("with the words' usual leans learned from the notes read by hand", () => {
+  it("slants a word that leans far less than six degrees when that is its slant", () => {
+    // "weave" set upright measures -12 and slanted -2; the other words 0 and 10.
+    const line = "1 the old stone and weave of it, then the weave was dry.";
+    const words = read("1 the old stone and weave of it then the weave was dry", { 3: 10, 4: 10, 5: -2, 10: -12 });
+    const hand = `1 the old ${S}stone and weave${E} of it, then the weave was dry.`;
+    const lean = learnLean(Array.from({ length: 80 }, () => readingsOf([hand], words)[0]));
+    const v = { "9:1": { commentary: [line] } };
+    slantFromPictures(v, words, new Set(), lean);
+    expect(v["9:1"].commentary[0]).toBe(hand);
+    expect(one(line, words)).not.toBe(hand);
+  });
+});
+
+describe("readingsOf", () => {
+  it("gives each word of a hand-read note its lean, and whether the reader slanted it", () => {
+    const words = read("1 the well is deep", { 2: 10 });
+    expect(readingsOf([`1 the ${S}well${E}, is deep beyond.`], words)).toEqual([
+      [
+        { text: "1", slant: 0, slanted: false },
+        { text: "the", slant: 0, slanted: false },
+        { text: "well", slant: 10, slanted: true },
+        { text: "is", slant: 0, slanted: false },
+        { text: "deep", slant: 0, slanted: false },
+        { text: "beyond", slant: null, slanted: false },
+      ],
+    ]);
   });
 });
 

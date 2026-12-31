@@ -78,7 +78,8 @@ would actually see.
   The reading also showed why whole quoted passages stayed upright in the short surahs: a note
   printed across two page pictures was read against one. The build now reads both; notes in 7
   surahs gained slant and none lost any (a second browser test counts three of them).
-  Private build only. In the 4,985 notes nobody has read, about 7 slanted words in 100 still
+  Private build only. In the 4,604 notes nobody has read, about 2 slanted words in 100 (7 until 2026-12-31, by
+  tests on the notes read by hand) still
   show upright on average; the agent accepted that for the pitch (waiting-list row A1), and the
   owner can widen the set.
 - **2026-12-21:** the iPhone walk of the pitch build is whole (`iphone-walk-pitch`): a page turned
@@ -129,7 +130,8 @@ build that would answer it.
 Read another batch of the notes by hand before the pitch (owner, 2026-12-29: about 7 slanted
 words in 100 upright in the unread notes is not good enough for the room;
 `pitch-notes-next-batch-by-hand`). Ya Sin, Ar-Rahman, Al-Waqi'ah and Al-Mulk are read in full
-(172 notes, 2026-12-31); the rest of the last juz is next (381 notes).
+(172 notes, 2026-12-31), and so is the rest of the last juz (381 notes, same day). Next, if the owner
+wants more: the notes the look-alike lists reach in three taps.
 
 ### What comes next, in order
 

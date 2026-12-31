@@ -2297,12 +2297,47 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
     await expectSlantedRuns(page, [["56:78", 5], ["56:31", 5], ["67:12", 5], ["67:29", 6]]);
   });
 
+  test("the last juz takes its slant from the hand reading", async ({ page }) => {
+    // Every note of surahs 78 to 114 is read against the full-size page
+    // pictures (2026-12-31, docs/design/commentary-lettering.md, item 9).
+    // Before the reading these notes showed 3, 23, 1 and 0 slanted runs.
+    await expectSlantedRuns(page, [["83:18", 6], ["101:6", 25], ["83:15", 2], ["100:1", 1]]);
+  });
+
+  test("a verse is not shown again as its own note", async ({ page }) => {
+    // 85:12's translation was read again by hand with a curled apostrophe where
+    // the capture has a straight one, so the build took the captured verse for a
+    // note filed in its place, and the drawer showed the verse twice
+    // (translation.mjs). Compared as a yes or no, so no text is ever printed.
+    await page.goto("/#/hafs-kfqc/85:12?open=commentary");
+    const note = sheet(page).getByRole("region", { name: "Commentary" });
+    await expect(note).toBeVisible({ timeout: 20_000 });
+    await expect.poll(async () => ((await note.textContent()) ?? "").length, { timeout: 20_000 }).toBeGreaterThan(80);
+    const repeated = await note.evaluate(async (shown) => {
+      const surah = await (await fetch("assets/private/study-quran/85.json")).json();
+      const plain = (s: string) => s.replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim();
+      return plain(shown.textContent ?? "").includes(plain(surah.verses["85:12"].translation));
+    });
+    expect(repeated).toBe(false);
+  });
+
+  test("a note nobody read by hand slants words that measure nearly upright, as the print does", async ({ page }) => {
+    // Some letters throw the picture's measure of a word's slant off by the
+    // same amount each time, so one line drawn for every word left "they" or
+    // "who" upright inside a quotation: these notes showed 1, 1 and 2 slanted
+    // runs. Each word is now judged against its own usual lean, learned from
+    // the notes read by hand (word-lean.mjs). The counts are the slanted
+    // passages the printed pages show, looked up on 2026-12-31.
+    await expectSlantedRuns(page, [["23:48", 3], ["23:109", 3], ["59:20", 4]]);
+  });
+
   test("a short surah's note printed across two page pictures takes its slant from both", async ({ page }) => {
     // In surahs 103 to 111 the capture names one picture for a note that runs
     // on to the next, so the words on the second were never found and its
     // quoted passages stayed upright: 0, 0 and 1 slanted runs in these three
-    // until 2026-12-23 (picture-slant.mjs, wordsToRead). Nobody has read these
-    // three by hand, so the slant is the pictures' own.
+    // until 2026-12-23 (picture-slant.mjs, wordsToRead). All three were read by
+    // hand on 2026-12-31, so their slant is now the hand reading's; the rule
+    // itself is held by picture-slant.test.mjs.
     await expectSlantedRuns(page, [["106:3", 2], ["107:6", 3], ["104:8", 3]]);
   });
 
@@ -2310,7 +2345,8 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
     // Part of this note stands on a picture filed under the surah before, and
     // that picture also shows a page already read, so the build left it out
     // whole: 2 slanted runs until 2026-12-23, 7 once the picture gives its new
-    // words (picture-slant.mjs, wordsToRead). Nobody has read it by hand.
+    // words (picture-slant.mjs, wordsToRead). Read by hand on 2026-12-31, so
+    // picture-slant.test.mjs is what holds the rule now.
     await expectSlantedRuns(page, [["87:1", 7]]);
   });
 

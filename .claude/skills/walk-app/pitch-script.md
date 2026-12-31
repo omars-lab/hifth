@@ -63,7 +63,9 @@ polished on the iPad. Fill in the last two columns after each walk.
   place among the pictures read for it. A surah named there has a note printed on a picture the
   build does not read, or a page pictured twice, and whole passages stay upright (2026-12-23:
   surahs 103 to 111, hidden for two months behind an average; then 27, 45, 46 and 65, hidden
-  behind a count of words merely found).
+  behind a count of words merely found). It also scores the slant of the read notes, each surah
+  judged only by what the others taught; the build learns each word's usual lean from them, so
+  rebuild the notes after a reading and the unread ones improve as well.
 - To set a note beside its page by eye, run the one pitch test with `HIFTH_PITCH_LOOK=<a folder outside
   the repo>`: it saves a private picture of each note it opens. Look, describe, never quote.
 - Choose the set before reading, in this order: first what the demo's own screens offer as a tap

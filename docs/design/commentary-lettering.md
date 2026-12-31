@@ -254,9 +254,23 @@ their 3,260 slanted words upright (about 6 in 100) and slanted 39 the print leav
 match the print. No note's wording changed. 4,985 notes are still unread; the next batch, the rest
 of the last juz, is 381 of them.
 
+**The unread notes got better too, 2026-12-31.** The build used to call a word slanted when it
+leaned 6 degrees or more. Some letters throw that measure off, so "We" and "you" stayed upright in
+the middle of a quotation. It now knows how each word usually measures, from the notes read by
+hand. Tested on hand-read notes it was not taught on, about 2 slanted words in 100 show upright (it
+was 6), and wrongly slanted words nearly halved. In the notes nobody read, 4,021 words gained their
+slant and 817 lost it; a blind look at 89 of those against the print found 78 right.
+
 - **A second look at the reading itself:** each word's measured lean was set beside the reader's
   answer, and every longer word that disagreed was looked at again. That caught two slips.
 - **Three page pictures nobody had measured** were added (the build now places the end of notes in
   surahs 20, 35 and 72 on them; surah 35's note gained a whole quoted passage). A fourth was tried
   and left out: it repeats a phrase from another surah and took the slant off it there.
 
+**Second batch done, 2026-12-31:** the rest of the last juz, 381 notes in 27 surahs. Every note from
+surah 78 to surah 114 is now read against the print. The build, already judging each word by its
+own lean, had left 116 of their 4,896 slanted words upright (about 2 in 100) and slanted 32 the
+print leaves upright; all now match the print. The reading also found two faults in the words
+themselves: 85:12 showed its verse a second time as a note, because one copy had a straight
+apostrophe and the other a curled one, and one Arabic term in 100:1 had lost its marks. Both are
+mended, and no other note's words changed. 4,604 notes are still unread.

@@ -53,6 +53,21 @@ describe("settleTranslation", () => {
   });
 });
 
+describe("settleTranslation, when only the quote marks differ", () => {
+  it("takes the capture as the verse, not as a note in its place", () => {
+    expect(settleTranslation("The baker's oven is hot.", "The baker\u2019s oven is hot.")).toEqual({
+      translation: "The baker\u2019s oven is hot.",
+      note: "",
+    });
+  });
+
+  it("still keeps the note that follows the verse", () => {
+    expect(settleTranslation("The baker's oven is hot. 4 It cools at noon.", "The baker\u2019s oven is hot.").note).toBe(
+      "4 It cools at noon.",
+    );
+  });
+});
+
 describe("noteRange", () => {
   it("reads a range label in full", () => {
     expect(noteRange("4–6 These verses tell of the hall.")).toEqual([4, 6]);
