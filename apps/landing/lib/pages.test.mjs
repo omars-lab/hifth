@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { appWords } from "../../../scripts/lib/app-words.mjs";
 
 /*
  * What the front pages promise about the list has to match what the list does: one email to
@@ -121,7 +122,6 @@ test("no front page carries a script or style written into the page itself", () 
  * a problem report, so it names that button by the words the app shows, read from the app's own
  * message files: rename the button and this test says the page is out of date.
  */
-const appWords = (lang) => JSON.parse(readFileSync(new URL(`../../web/src/messages/${lang}.json`, import.meta.url), "utf8"));
 
 test("both support pages give hello@hifth.app to write to, and link the privacy page", () => {
   for (const [path, privacy] of [["support.html", "/privacy.html"], ["ar/support.html", "/ar/privacy.html"]]) {

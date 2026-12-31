@@ -126,6 +126,7 @@ import { applyFieldToDocument, fieldFromHash } from "./field";
 import { readRecord, recordLook, startRecord, takeRecord } from "./revision-store";
 import { countUse } from "./usage-store";
 import { useCountChange, useCountUse } from "./use-count";
+import { MEANING_MS, REVIEW_MS, useWork } from "./use-work";
 import { USE_PENS } from "./usage";
 import { useT, type Strings } from "./i18n";
 import { JumpPicker, type JumpChoice } from "./components/JumpPicker";
@@ -430,7 +431,7 @@ function peelPagesOf(
   total: number,
   available: readonly number[],
   headOf?: (page: number) => PeelPages["backHead"],
-  foldedOf?: (page: number) => boolean,
+  marksOf?: (page: number) => readonly string[],
 ): { left: PeelPages | null; right: PeelPages | null } {
   const { right } = spreadOf(page, total);
   if (right === null) return { left: null, right: null };
@@ -441,8 +442,8 @@ function peelPagesOf(
           back: pageUrl(edition, back),
           backHead: headOf?.(back),
           underHead: headOf?.(under),
-          underFolded: foldedOf?.(under) ?? false,
-          backFolded: foldedOf?.(back) ?? false,
+          underMarks: marksOf?.(under),
+          backMarks: marksOf?.(back),
         }
       : null;
   return { left: pair(right + 3, right + 2), right: pair(right - 2, right - 1) };
@@ -4790,6 +4791,20 @@ export function App(): JSX.Element {
   useCountUse(editionOpen ? "edition" : null);
   useCountUse(colophonOpen ? "info-panel" : null);
 
+  // The calendar's review and meaning rings (docs/design/calendar-look.md): a
+  // page stayed on with the mistake pen in hand, a verse with its meaning open.
+  // An open book holds two pages, so the second is due after twice the stay.
+  const reviewing = (p: number | null | undefined): string | null =>
+    (p && tool === "mistake" && manifest?.pages.find((m) => m.page === p)?.polygons[0]?.key) || null;
+  const beside = bookOpen ? spreadOf(page, totalPages) : null;
+  const facingPage = beside ? (beside.right === page ? beside.left : beside.right) : null;
+  useWork("review", reviewing(page), page, REVIEW_MS);
+  useWork("review", reviewing(facingPage), facingPage ?? 0, 2 * REVIEW_MS);
+  // What takes the note's place in the drawer while it waits beneath.
+  const noteWaits = openChip || rootsOpen || discussedOpen || answersOpen || verseMenuAt || (verseMenu && !sheetSide);
+  const noteShown = COMMENTARY && commentaryOpen && hasCommentary && !noteWaits && !introSheet;
+  useWork("meaning", noteShown ? selectedKey : null, page, MEANING_MS);
+
   // What each tool shows inside the verse's drawer, as a tab.
   const drawerTool = (tab: DrawerTab): ReactNode =>
     tab === "listen" && selectedKey ? (
@@ -5121,7 +5136,7 @@ export function App(): JSX.Element {
                               juz: opens ? t.juzN(juzOf(opens.surah, opens.ayah)) : "",
                               page: t.num(p),
                             };
-                          }, (p) => bookmarksOnPage(bookmarks, p).length > 0)
+                          }, (p) => bookmarksOnPage(bookmarks, p).map((b) => b.name))
                         : undefined
                     }
                     turnStyle={turnStyle}
@@ -5406,7 +5421,7 @@ export function App(): JSX.Element {
                 // under the note on a spread. A long press's menu waits the
                 // same way where the note is a card over the page's foot.
                 entry={
-                  openChip || rootsOpen || discussedOpen || answersOpen || verseMenuAt || (verseMenu && !sheetSide)
+                  noteWaits
                     ? null
                     : (introSheet ?? (commentaryOpen ? commentaryEntry : null))
                 }
@@ -5635,6 +5650,7 @@ export function App(): JSX.Element {
             page={page}
             onGoToPage={goToPage}
             openAt={revisionAt}
+            withMeaning={COMMENTARY}
           onGoToVerse={goToJumpFrom}
           >
             <BookmarkShelf

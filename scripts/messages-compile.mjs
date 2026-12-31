@@ -332,6 +332,32 @@ export function emitCatalogType(analyses, pack = null) {
   return lines.join("\n");
 }
 
+/**
+ * A pack's key names, in one file its languages share. A language's file then
+ * holds its words alone, in the same order: written into each language, the
+ * names were a fifth of what the info panel downloads. The `Words` tuple keeps
+ * the completeness lock, since a word missing, extra or of the wrong kind does
+ * not compile; `gate:i18n` refuses two languages whose keys differ.
+ */
+export function emitKeys(analysis, pack) {
+  return [
+    BANNER("The names of this pack's words, shared by every language.", pack),
+    "",
+    'import type { Catalog } from "./catalog.gen";',
+    "",
+    "const KEYS = [",
+    ...[...analysis.asts.keys()].sort().map((key) => `  ${JSON.stringify(key)},`),
+    "] as const;",
+    "",
+    "type Words<K extends readonly (keyof Catalog)[]> = { readonly [I in keyof K]: Catalog[K[I]] };",
+    "",
+    "/** One language's words, given in the order of the names above, as a catalog. */",
+    "export const named = (words: Words<typeof KEYS>): Catalog =>",
+    "  Object.fromEntries(KEYS.map((key, i) => [key, words[i]])) as unknown as Catalog;",
+    "",
+  ].join("\n");
+}
+
 /** One locale's compiled module. Typed `Catalog`, so tsc is the first lock. */
 export function emitLocale(analysis, pack = null) {
   const entries = [];
@@ -339,7 +365,8 @@ export function emitLocale(analysis, pack = null) {
     const used = new Set();
     const body = expr(analysis.asts.get(key), used);
     const member = IDENT.test(key) ? key : JSON.stringify(key);
-    entries.push(used.size > 0 ? `  ${member}: (d) => ${body},` : `  ${member}: ${body},`);
+    const value = used.size > 0 ? `(d) => ${body}` : body;
+    entries.push(pack ? `  /* ${key} */ ${value},` : `  ${member}: ${value},`);
   }
   // Import only the helpers the words call. A pack of plain sentences (the
   // account section's, sign-in ⑳) calls neither, and the lint check refuses
@@ -348,7 +375,7 @@ export function emitLocale(analysis, pack = null) {
   const helpers = ["plural", "select"].filter((name) => new RegExp(`\\b${name}\\(`).test(code));
   const lines = [BANNER(`The ${analysis.locale} chrome, compiled from ICU MessageFormat.`, pack), ""];
   if (helpers.length) lines.push(`import { ${helpers.join(", ")} } from "${pack ? "../" : "./"}plural";`);
-  lines.push('import type { Catalog } from "./catalog.gen";', "");
+  lines.push(pack ? `import { named } from "./${pack}.keys.gen";` : 'import type { Catalog } from "./catalog.gen";', "");
   if (/\bLC\b/.test(code)) {
     lines.push(
       "/** The tag Intl.PluralRules resolves its CLDR categories from. */",
@@ -356,7 +383,8 @@ export function emitLocale(analysis, pack = null) {
       "",
     );
   }
-  lines.push("const messages: Catalog = {", ...entries, "};", "", "export default messages;", "");
+  if (pack) lines.push("export default named([", ...entries, "]);", "");
+  else lines.push("const messages: Catalog = {", ...entries, "};", "", "export default messages;", "");
   return lines.join("\n");
 }
 
@@ -472,6 +500,7 @@ export function compileAll() {
     for (const p of packs) {
       files.set(join(p.dir, "catalog.gen.ts"), emitCatalogType([...p.analyses.values()], p.pack));
       files.set(join(p.dir, "catalogs.gen.ts"), emitRegistry(p.ids, p.pack));
+      if (p.pack) files.set(join(p.dir, `${p.pack}.keys.gen.ts`), emitKeys(p.analyses.get(REFERENCE), p.pack));
       for (const id of p.ids) files.set(join(p.dir, `${localeFile(id, p.pack)}.ts`), emitLocale(p.analyses.get(id), p.pack));
     }
   }

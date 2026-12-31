@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/preact";
 import { describe, expect, it, vi } from "vitest";
 import { Colophon } from "./Colophon";
-import { LangProvider, stringsFor } from "../i18n";
+import { LangProvider } from "../i18n";
+import { loadInfoWords } from "../info-words";
 import { DESIGN_SITE, SOURCE_COPY, SOURCE_HOME, SOURCE_REPO, isCommit, sourceUrl, urlFor } from "../provenance";
 import { CARD_EDGE_KEY } from "../card-edge";
 import { LOOKALIKE_COMPARE_KEY } from "../lookalike-compare";
@@ -456,8 +457,8 @@ describe("what zooming in keeps on the screen, in settings", () => {
 });
 
 describe("report a problem, in the info panel", () => {
-  it("puts the report's own heading one level under its section's", () => {
-    const AR = stringsFor("ar");
+  it("puts the report's own heading one level under its section's", async () => {
+    const AR = await loadInfoWords("ar");
     render(<Colophon open onClose={() => {}} fisheye onToggleFisheye={() => {}} />);
     expect(screen.getByRole("heading", { name: AR.reportSectionTitle, level: 3 })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: AR.reportOpen }));
@@ -481,8 +482,8 @@ describe("support and privacy, in the info panel", () => {
     };
   }
 
-  it("in Arabic, links the Arabic support and privacy pages, opening outside the app", () => {
-    const AR = stringsFor("ar");
+  it("in Arabic, links the Arabic support and privacy pages, opening outside the app", async () => {
+    const AR = await loadInfoWords("ar");
     render(<Colophon open onClose={() => {}} fisheye onToggleFisheye={() => {}} />);
     const support = screen.getByRole("link", { name: AR.supportLink });
     const privacy = screen.getByRole("link", { name: AR.privacyLink });
@@ -495,7 +496,7 @@ describe("support and privacy, in the info panel", () => {
   });
 
   it("in English, links the English pages, in English words", async () => {
-    const EN = stringsFor("en");
+    const EN = await loadInfoWords("en");
     render(
       <LangProvider>
         <Colophon open onClose={() => {}} fisheye onToggleFisheye={() => {}} />

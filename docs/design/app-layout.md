@@ -248,7 +248,9 @@ Each item is built as a rough version first, behind a switch, with its test. Wha
 
 ## Open questions, and what would answer each
 
-### ① Should the "604 of 604 pages available" line show when no page is missing? · **open**
+### ① Should the "604 of 604 pages available" line show when no page is missing? · **fixed**
+
+**Done 2026-12-31** (the owner picked "only when pages are missing" on 2026-12-29). The line is drawn only when a page is missing, and a screen reader still hears the count. Below is what was asked.
 
 **What it changes for a hafiz:** one line less under the page bar on every screen. On a phone that is about half a line of the page.
 

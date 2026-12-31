@@ -86,6 +86,8 @@ const RECORDS = [
       ["apps/web/src/App.tsx", "where a deliberate tap becomes a recorded look, and where the carry card is handed the record (WAYS_OUT)"],
       ["apps/web/src/components/RevisionMap.tsx", "the picture; reads the record, sends nothing"],
       ["apps/web/src/components/RevisionDays.tsx", "the record day by day; reads it, sends nothing"],
+      ["apps/web/src/day-rings.ts", "a day's three rings, worked out from its count; sends nothing"],
+      ["apps/web/src/use-work.ts", "where a stay on a page or a verse's meaning becomes one event; writes, never reads"],
       ["packages/core/src/revision-days.ts", "the day-by-day count, built on the pure module; part of the record itself"],
       ["apps/web/src/revision-store.ts", "the store is built on the pure module"],
       ["packages/core/src/index.ts", "the barrel that exports it"],

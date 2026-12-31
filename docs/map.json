@@ -1648,7 +1648,17 @@
         {
           "file": "apps/web/src/calendar-look.ts",
           "symbol": "dayLevel",
-          "note": "How much a day held, in four steps by different verses (1 to 4, 5 to 14, 15 to 29, 30 or more), and the four looks the month can draw a day in (shades, rings, cards, dots), chosen in the info panel. The owner's pick of a default is the open decision `calendar-day-look`."
+          "note": "How much a day held, in four steps by different verses (1 to 4, 5 to 14, 15 to 29, 30 or more), and the five looks the month can draw a day in, chosen in the info panel. Three nested rings are the default (decision `calendar-day-look`)."
+        },
+        {
+          "file": "apps/web/src/day-rings.ts",
+          "symbol": "ringsOf",
+          "note": "The default look's three rings: verses opened, pages reviewed and verses whose meaning was opened, each filling toward a daily target kept on the device. A build with no commentary draws two."
+        },
+        {
+          "file": "apps/web/src/use-work.ts",
+          "symbol": "useWork",
+          "note": "Writes one `review` event after half a minute on a page with the Mistake pen, and one `meaning` event after ten seconds with a verse's commentary open. Those events stand beside the look that opened the verse, so `comparableEvents` and the counts of looks leave them out."
         },
         {
           "file": "apps/web/e2e/carry-marks.spec.ts",

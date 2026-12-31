@@ -3,21 +3,19 @@
  * `gate:i18n` fails the build if this file and the catalogs disagree. */
 
 
-import type { Catalog } from "./catalog.gen";
+import { named } from "./library.keys.gen";
 
-const messages: Catalog = {
-  libChange: "غيّر الكتاب",
-  libDemo: "زر «احصل عليه» لا يأخذ مالًا هنا، بل يبيّن كيف يُفتح الكتاب.",
-  libGet: "احصل عليه",
-  libGetLabel: (d) => "احصل على " + d.book,
-  libLede: "كتب تقرؤها بجانب الآية. أما القرآن نفسه فمجاني دائمًا، ومعه كل أدوات الحفظ.",
-  libOpen: "افتح المكتبة",
-  libPutBack: "أعده إلى الرف",
-  libPutBackLabel: (d) => "أعد " + d.book + " إلى الرف",
-  libRead: "اقرأ هذا",
-  libReadLabel: (d) => "اقرأ " + d.book + " بجانب الآية",
-  libReading: "بجانب آيتك",
-  libTitle: "المكتبة",
-};
-
-export default messages;
+export default named([
+  /* libChange */ "غيّر الكتاب",
+  /* libDemo */ "زر «احصل عليه» لا يأخذ مالًا هنا، بل يبيّن كيف يُفتح الكتاب.",
+  /* libGet */ "احصل عليه",
+  /* libGetLabel */ (d) => "احصل على " + d.book,
+  /* libLede */ "كتب تقرؤها بجانب الآية. أما القرآن نفسه فمجاني دائمًا، ومعه كل أدوات الحفظ.",
+  /* libOpen */ "افتح المكتبة",
+  /* libPutBack */ "أعده إلى الرف",
+  /* libPutBackLabel */ (d) => "أعد " + d.book + " إلى الرف",
+  /* libRead */ "اقرأ هذا",
+  /* libReadLabel */ (d) => "اقرأ " + d.book + " بجانب الآية",
+  /* libReading */ "بجانب آيتك",
+  /* libTitle */ "المكتبة",
+]);

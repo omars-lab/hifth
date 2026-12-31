@@ -997,6 +997,32 @@ need the app to send something home, and it sends nothing on purpose; that line 
 dropped rather than left looking pending. What remains is the phone check of the
 recovery path, item 9 on the by-hand checklist (`.claude/skills/manual-testing/checklist.md`).
 
+### ㉗ The info panel's words load before the first page, and nobody has opened it yet · **fixed**
+
+The info panel (settings, sources, sharing marks) already loads the first time it is opened. Its
+words do not: 267 messages, 8.9 KB of the 161.0 KB first download (measured 2026-12-31). As a set of
+their own, like the account section's and the record panel's, they would free about 8 KB and may win
+back a start-up step.
+
+**The catch:** the language switch lives in that panel, so changing language must fetch the panel's
+other language before it redraws, or the panel goes blank under the reader's finger.
+
+**Fixed 2026-12-31:** the words are a set of their own, 343 of them with the problem report's, fetched
+when the panel first opens (`info-words.ts`). The first download went from about 161 KB to 151.1 KB.
+While the other language is fetched the panel stays in the one it had. Two languages in two files
+each repeating 343 key names put the whole app 0.3 KB over its 230 KB cap, so every set now keeps its
+names in one file its languages share, and the whole app is 228.3 KB. Not timed yet on the slow-phone
+run, which needs a quiet laptop. Test: `info-words.test.tsx`; the size check refuses the words at
+start-up.
+
+### ㉘ Small points the reviews left about page turns and panels · **open**
+
+A corner that may jump for a few frames when a page at 80% size lands; a page-number button that does
+nothing until the app is reloaded if the record's words fail to load; and an undo line that may lie
+about 3 points over the bar above it on a phone with a home bar. The first and last were worked out
+from the code, not seen. Five more came from a second review the
+same day, listed on the backlog row. They ride with the next change near them.
+
 ---
 
 ## Considered and deliberately not doing

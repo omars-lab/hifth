@@ -399,7 +399,10 @@ sees who has their data and withdraws it (sharing page, item ⑮).
 their control. The wording is now used above and in the check's own description; the check
 itself is unchanged, so anything leaving is still a deliberate act.
 
-### ⑤ Should the record also be shown day by day, with the mistakes marked each day? · **open**
+### ⑤ Should the record also be shown day by day, with the mistakes marked each day? · **fixed**
+
+**Settled 2026-12-29, built 2026-12-31:** the sheet opens on Month until the reader picks another; Map and Days
+stay beside it. The month now also says since when the record runs, as the map does.
 
 **Asked by the owner, 2026-11-10:** a calendar with numbers for each day: how many mistakes
 were added that day, how many pages they covered, and so on.
@@ -454,7 +457,10 @@ the earlier-month arrow sits on the right with no turn of our own; by eye in Eng
 at laptop and phone width; and in the iPad app, both ways up, with the walk-app skill's
 record-days script.
 
-### ⑥ How should the month and day views look, so they are pleasant to open? · **open**
+### ⑥ How should the month and day views look, so they are pleasant to open? · **fixed**
+
+**Settled 2026-12-29, built 2026-12-31:** three rings a day, for reading, review and meaning, on
+[the calendar's own page](calendar-look.md). The four earlier looks stay as a setting.
 
 **Asked by the owner, 2026-11-12** (a comment on the front page's picture of the month view):
 "our calendar needs to be revisited, how do we make more aesthetically appealing calendar

@@ -62,6 +62,12 @@ describe("recordLook", () => {
     expect(events.map((e) => e.slip)).toEqual([true, true, undefined]);
   });
 
+  it("keeps how a verse was worked on, beside the look that opened it", async () => {
+    await recordLook({ key: KEY, page: 7 }, at("2026-03-09T12:00:00Z"));
+    await recordLook({ key: KEY, page: 7, kind: "meaning" }, at("2026-03-09T12:00:10Z"));
+    expect((await read()).events.map((e) => e.kind)).toEqual([undefined, "meaning"]);
+  });
+
   it("records a passage as one look with both ends, not as one look per ayah", async () => {
     await recordLook(
       { key: "quran/hafs-kfqc/2:141", endKey: "quran/hafs-kfqc/2:142", page: 7 },

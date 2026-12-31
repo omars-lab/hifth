@@ -193,12 +193,20 @@ function sourceCommit(): string {
  * VITE_PITCH is set (the pitch build itself), the folder is left in place.
  */
 function dropPrivateUnlessPitch(): Plugin {
+  let outDir = "";
   return {
     name: "hifth-drop-private",
     apply: "build",
+    // Wherever this build writes, as for the root files below: cleaning only
+    // `dist/` left the held notes in a public build made anywhere else.
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir);
+    },
     closeBundle() {
+      // The tajweed colours' data leaves with the colours, the same way.
+      if (process.env.VITE_NO_TAJWEED) rmSync(resolve(outDir, "assets/skins"), { recursive: true, force: true });
       if (process.env.VITE_PITCH) return;
-      rmSync(resolve(import.meta.dirname, "dist/assets/private"), {
+      rmSync(resolve(outDir, "assets/private"), {
         recursive: true,
         force: true,
       });

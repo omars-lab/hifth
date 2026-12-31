@@ -351,6 +351,39 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
     expect(rows.join(" | ")).not.toMatch(/2:255|2:184/);
   });
 
+  // The day's third ring counts a verse whose commentary was kept open for ten
+  // seconds. A list that takes the note's place is not reading its meaning.
+  test("time with a list over the note does not count as reading its meaning", async ({ page }) => {
+    const meant = () =>
+      page.evaluate(
+        () =>
+          new Promise<number>((done, fail) => {
+            const open = indexedDB.open("hifth.revision.v1");
+            open.onerror = () => fail(open.error);
+            open.onsuccess = () => {
+              const all = open.result.transaction("days").objectStore("days").getAll();
+              all.onerror = () => fail(all.error);
+              all.onsuccess = () => done(JSON.stringify(all.result).split('"meaning"').length - 1);
+            };
+          }),
+      );
+    await page.goto("/#/hafs-kfqc/2:48");
+    await expect(page.getByRole("dialog", { name: /2:48/ })).toBeVisible({ timeout: 20_000 });
+    await page.locator('button[data-direction="loop"]').click();
+    await expect(page.getByRole("dialog", { name: /this surah/i })).toBeVisible();
+    await page.waitForTimeout(12_000);
+    expect(await meant(), "the note was counted while a list covered it").toBe(0);
+    await page.keyboard.press("Escape");
+    // The record panel covers the page and the note with it.
+    await page.getByRole("button", { name: /^Page \d+/ }).first().click();
+    await expect(page.locator('[role="dialog"][aria-modal="true"]')).toBeVisible();
+    await page.waitForTimeout(12_000);
+    expect(await meant(), "the note was counted while the record covered it").toBe(0);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog", { name: /2:48/ })).toBeVisible();
+    await expect.poll(meant, { timeout: 20_000, message: "the note, back in sight, was never counted" }).toBe(1);
+  });
+
   test("a note on the right leaves the look-alike chips in sight and in reach", async ({ page }) => {
     // 2:49 sits on the left leaf, so its note lands on the right — the same
     // side the look-alike chips live on. They used to peek out from under it.

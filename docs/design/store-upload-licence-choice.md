@@ -152,7 +152,7 @@ Whether the App Store release waits for two written permissions (A), goes out no
 
 ## Open questions, and what would answer each
 
-### ① Can one page say which build carries which feature, and can each build prove a left-out feature is gone? · **open**
+### ① Can one page say which build carries which feature, and can each build prove a left-out feature is gone? · **fixed**
 
 *Asked by the owner, 2026-12-29:* "we should have feature flags to make sure … they aren't present in
 the app build itself … different builds with different features".
@@ -162,8 +162,11 @@ of the bundle, not only out of sight: the website, the private pitch build and t
 set their own. The store release turns off the recitation and the tajweed colours itself, the copy step
 stops if the tajweed data came along, and the "same root" panel is off unless a build asks for it.
 
-**What is missing:** one page listing every build and which features it carries, and one check per
-build that every left-out feature's code and data are really absent from what it ships (today only the
-recitation's address, the tajweed data and the held commentary are checked). Backlog row
-builds-name-their-features.
+**Fixed 2026-12-31.** [One page](builds-and-features.md) says which of the three builds carries which
+of the nine optional features. It is written from the same table the check reads. Each time the
+website, the store app's or the private demo's web files are made, the check reads the finished files:
+a left-out feature's code or data in them fails the build, and so does a feature that should be there
+and is not. Tried on three real builds: each passed as itself and failed as another. It also found
+that a public build written to a folder other than the usual one kept the private notes' files on this
+laptop; the app's copy step already removed them, and now the build does.
 

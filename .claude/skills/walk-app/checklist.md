@@ -71,8 +71,9 @@ one of them. *Pitch* means the private build (`make pitch`); everything else is 
 - [ ] Turn a page by each edge, and with the arrow keys, watching both top outer corners of the
   book, once zoomed in too, and once onto a page that holds a bookmark: each folded corner stays put
   through the whole turn and on the frame it lands, never gone for a moment, and a bookmarked page's
-  corner is folded deep as it comes in. Zoomed, also watch the incoming page's place across (open:
-  zoomed-arrow-turn-page-stands-off). · desktop · Found 2026-12-29 (owner: "both sides blink"). ·
+  corner is folded deep, with its ribbon hanging from it, as it comes in. Zoomed, also watch the
+  incoming page: it is in its place from its first frame, beside the page that belongs next to it
+  (`zoomed-arrow-turn-page-stands-off`, `turn-pictures-leave-off-ribbons`, fixed 2026-12-31). · desktop · Found 2026-12-29 (owner: "both sides blink"). ·
   test: edge-peel spec, "both bookmark corners stay through a turn", "a bookmarked page coming in",
   "turned by the arrow keys, forward and back"
 - [ ] On an iPad held upright (one page showing), lift the top outer corner with a finger and carry
@@ -209,6 +210,10 @@ one of them. *Pitch* means the private build (`make pitch`); everything else is 
   `scripts/heard-keep-walk.js` (walked 2026-10-15, both ways up: kept) · issue:
   `keep-surah-once-heard-through` · test: e2e/recitation-keep.spec.ts, recitation-keep.test.ts,
   audio.test.ts
+- [ ] Open a verse's note, press the page number at once and look at the calendar for a quarter of a
+  minute. Close it: today's meaning ring has not grown. Only time with the note in sight counts,
+  and the mistake pen's minute of review waits under a panel the same way (use-work.test.tsx,
+  e2e/pitch.spec.ts "time with a list over the note").
 - [ ] A walk script that holds a surah's name picks one a finger could touch: upright, the
   neighbouring page stays mounted beside the screen under another layer, and its name's box
   alone looks in sight (found 2026-10-15, the gap and heard-keep walks pressed it and opened no
@@ -839,6 +844,12 @@ the mini upright and the 13-inch on its side, in Arabic): nothing wrong.
   In the apps, `scripts/record-days-walk.js` makes up three days and takes them out again.
   · phone, desktop, Firefox, iPad both ways · test: record-days spec · issue:
   `calendar-of-each-days-work`
+- [ ] With no choice made, the record opens on Month, drawn as rings: each ring stays inside its own
+  day, a full ring has no seam at the top, the key says which day its numbers are for, and "Active
+  since…" is under it. Change a target: the rings follow and stay so after a reload. The pitch build
+  has three rings, the public one two. · phone, desktop, Firefox, iPad · test: record-days spec
+  ("the sheet opens on the month…") · found 2026-12-31: only the map said since when, and the
+  Arabic for "of two pages" took the wrong ending · issue: `calendar-looks-plain`
 - [ ] The same in Arabic: the week starts on Saturday at the right, the numbers are Arabic-Indic,
   the arrow for the earlier month is on the right and points right, and a day with no verse the
   book can place shows no "0 pages" line. · phone, iPad · test: record-days spec ("in Arabic the
@@ -847,6 +858,12 @@ the mini upright and the 13-inch on its side, in Arabic): nothing wrong.
 - [ ] With any sheet or card open, look along its bottom edge: no line of text shows half its
   letters under it. · desktop, laptop, Firefox · test: desktop spec ("never half a line") ·
   issue: `record-sheet-slices-bar-line`
+- **What a button or a link promises is on the first screen it opens.** Press "Show what is kept" on the
+  "no longer on this device" notice, and open the link to the kept juzs: the record opens on its map at
+  juz scope, with the kept juzs under it, even when the month was the last view picked. Then switch
+  Map, Month, Days with a list open under them: it stays open. · found 2026-12-31: the record had
+  begun to open on the month, where the kept juzs are not shown · all · test: RevisionMap.test.tsx
+  ("opened for the kept juzs"), offline spec ("a sweep is said out loud"), confusions spec ("stay put")
 - [ ] In Firefox, drag a highlight across a full page of lines: each line's wash covers its
   first word and its last, just as in Chrome. · desktop and laptop with `BROWSER=firefox` ·
   test: highlight spec (runs in Firefox) · issue: `firefox-highlight-short-of-first-word`

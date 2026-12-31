@@ -343,6 +343,10 @@ golden-update: core ## Accept new golden baselines for THIS platform — review 
 	@echo "  and open the changed PNGs before committing: this is the gate agreeing"
 	@echo "  with you, not the other way round."
 
+.PHONY: builds-page
+builds-page: ## Rewrite the page that says which build carries which feature, from the switches themselves
+	node scripts/build-features.mjs page
+
 .PHONY: budget-update
 budget-update: core ## Accept a new JS bundle baseline — review the diff first
 	$(WEB) build
@@ -554,6 +558,7 @@ pre-push-checks: e2e-port-free commit-labels secrets-history checks-fast ## The 
 	$(PNPM) gate:pages
 	$(WEB) build
 	$(PNPM) gate:budget
+	$(PNPM) gate:builds
 	$(PNPM) gate:bundle-notext
 	@# All four browser projects, iPhone included: it runs on WebKit, which
 	@# needs a one-time `pnpm -C apps/web exec playwright install webkit`, and
@@ -602,6 +607,7 @@ site: build ## Build the public site and check it the way the deploy does (the d
 	@# text, so the three run here as well as in the hooks. The fourth refuses
 	@# a bundle carrying the outside library's letters or the developer overlay.
 	$(PNPM) gate:budget
+	$(PNPM) gate:builds
 	$(PNPM) gate:bundle-notext
 	$(PNPM) gate:notext
 	$(PNPM) gate:scripture

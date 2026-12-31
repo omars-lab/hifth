@@ -97,11 +97,9 @@ import {
   rangeLabel as fmtRangeLabel,
   digits,
   longDay,
-  longMonth,
   surahName as fmtSurahName,
   surahNames,
   tenths,
-  weekOf,
 } from "./format";
 import type { Catalog } from "./messages/catalog.gen";
 import { CATALOG_LOADERS } from "./messages/catalogs.gen";
@@ -149,29 +147,11 @@ export interface Strings {
    *  a message. It comes from `LOCALES`, where a new locale has to declare it. */
   langName: string;
   langSectionTitle: string;
-  langSectionNote: string;
   /** Accessible name of the switch, naming the language it moves to. */
   langSwitchTo(other: string): string;
 
   /* ---- the page bar's spread switch --------------------------------------- */
-  pagebarSectionTitle: string;
-  pagebarFisheyeLabel: string;
-  pagebarFisheyeNote: string;
-  turnSectionTitle: string;
-  turnStyleSeam: string;
-  turnStyleCurl: string;
-  turnStyleLift: string;
-  turnStylePage: string;
-  turnStyleNote: string;
   /* ---- the tips, started from settings (owner, 2026-09-25) ---------------- */
-  tipsSectionTitle: string;
-  tipsShow: string;
-  tipsNote: string;
-  /** The info panel's way to the mus'haf picker, for when the top bar has no room for ▤. */
-  mushafChoose: string;
-  /** On/off, for the state word beside a two-state switch. */
-  stateOn: string;
-  stateOff: string;
 
   /* ---- chrome ------------------------------------------------------------- */
   about: string;
@@ -219,28 +199,9 @@ export interface Strings {
   sliderBackTo(page: number): string;
   /** A page number alone, in the reader's own numerals. */
   pageNumber(page: number): string;
-  /** Settings: the Back button beside the slider. */
-  sliderBackTitle: string;
-  sliderBackOff: string;
-  sliderBackOn: string;
-  sliderBackNote: string;
-  pageCountTitle: string;
-  pageCountAlways: string;
-  pageCountMissing: string;
-  pageCountNote: string;
-  /** Settings: "the new layout" (new-layout.ts). */
-  newLayoutTitle: string;
-  newLayoutToday: string;
-  newLayoutBar: string;
-  newLayoutNote: string;
   /** The page turns' tooltips under the new layout, naming their key. */
   prevPageKey: string;
   nextPageKey: string;
-  /** Settings: whether the bars hide while reading (reading-bars.ts). */
-  readingBarsTitle: string;
-  readingBarsStay: string;
-  readingBarsHide: string;
-  readingBarsNote: string;
   /**
    * How much of the print is actually in this build. Loop 4b vendors the rest;
    * until then the slider spans 604 pages of which three exist, and saying so
@@ -515,138 +476,17 @@ export interface Strings {
   pageStoppedReload: string;
 
   /* ---- report a problem (components/ReportProblem.tsx) -------------------- */
-  reportSectionTitle: string;
-  /** hifth.app's support and privacy pages, linked under the report (launch item 43). */
-  supportLink: string;
-  privacyLink: string;
-  reportOpen: string;
-  reportTitle: string;
-  reportBody: string;
-  reportTo: string;
-  reportTextLabel: string;
-  reportSend: string;
-  reportCopy: string;
-  reportCopied: string;
-  reportClose: string;
-  reportMailIntro: string;
 
   /* The account section's words are not here: they load with the section
    * itself (account-words.ts, sign-in ⑳), not with these start-up words. */
 
   /* ---- colophon ----------------------------------------------------------- */
-  aboutTitle: string;
-  aboutLede: string;
-  aboutCaveat: string;
-  licenceHead: string;
-  licenceBody: string;
-  sourceLink: string;
-  designsLink: string;
-  devBuild: string;
-  devBuildNote: string;
-  sourcesHead: string;
-  aboutFoot: string;
 
-  /* ---- the revision map --------------------------------------------------- */
-  /**
-   * The sheet's title, and it is deliberately not "revision calendar". The record
-   * behind it is a log of taps; a tap is evidence someone *looked at* an ayah and
-   * not that they recited it. Naming the picture after what it can prove is the
-   * whole difference between an instrument and a flattering one.
-   */
-  mapTitle: string;
-  /** Said once, plainly, under the title. Never repeated per cell. */
-  mapCaveat: string;
-  /** The chip's accessible name — still says the page, then what it opens. */
+  /** The record chip's accessible name — still says the page, then what it opens. Its panel's words are record-words.ts's. */
   mapOpen(page: number): string;
-  mapScopeGroup: string;
-  scopePage: string;
-  scopeHizb: string;
-  scopeJuz: string;
   hizbN(hizb: number): string;
-  /**
-   * How much of the book this build actually holds, at the chosen scope. The
-   * page bar's `pagesVendored` for divisions — same fact, same honesty, counted
-   * in the unit on screen.
-   */
-  mapHeld(have: number, total: number, scope: "page" | "hizb" | "juz"): string;
-  /**
-   * "recording since 2026-07-14". The one line that keeps an emptied record from
-   * reading as an idle one: iOS deletes script-writable storage after seven days
-   * untouched, and a record that resets to empty says "you have revised nothing"
-   * to someone about their own worship. A record that says how old it is cannot
-   * tell that lie — an empty map dated this morning is visibly a new record.
-   */
-  mapSince(day: string): string;
-  /** The time-range switch's accessible name, beside the division switch. */
-  mapRangeGroup: string;
-  /** Colour by every look on record. */
-  mapRangeAll: string;
-  /** Colour by this calendar month's looks only. */
-  mapRangeThisMonth: string;
-  /** Colour by the previous calendar month's looks only. */
-  mapRangeLastMonth: string;
-  /**
-   * Which month the colouring is scoped to, when it is scoped to one:
-   * "Activity in Sept 2026" / «نشاط سبتمبر ٢٠٢٦». It replaces the "active since"
-   * line under a bounded range, because that line dates the *record* and a
-   * bounded picture is dating the *window* instead. `month` is 1–12.
-   */
-  mapActiveIn(year: number, month: number): string;
-  /**
-   * The grid's own name. Sixty unlabelled squares inside a dialog are sixty
-   * anonymous list items to a screen reader; naming the list is what separates
-   * the map from the legend beside it, which is also a list of cells.
-   */
-  mapGrid: string;
-  /** No IndexedDB at all — a private window, or a browser that refuses. */
-  mapNoStore: string;
-  mapLoading: string;
-  /** Legend, and the three things a cell can be. */
-  mapLegend: string;
-  mapAbsent: string;
-  mapNeverOpened: string;
-  mapRecent: string;
-  /** Legend row for the red dot: a division where a mistake was marked. */
-  mapSlips: string;
-  /** A cell's accessible name with its count of marked mistakes added. */
-  mapCellSlips(cell: string, n: number): string;
-  /* ---- the record, day by day (RevisionDays) ---- */
-  /** The switch between the map of the book and the two by-day layouts. */
-  mapViewGroup: string;
-  mapViewMap: string;
-  mapViewMonth: string;
-  mapViewDays: string;
-  /** A day as a reader writes it, and a month with its year. */
-  dayLong(day: string): string;
-  monthLong(year: number, month: number): string;
-  /** The week's first day (0 is Sunday) and its seven short day names from there. */
-  weekStart: number;
-  weekdays: readonly string[];
   /** "3 pages", for a day's count of pages. */
   pagesN(n: number): string;
-  /** The third kind of mistake; the other two reuse the question's own names. */
-  dayKindVerse: string;
-  daysNone: string;
-  /** A month square's name: a day outside the record, an idle day, a day with no mistake. */
-  dayOutside(day: string): string;
-  dayNothing(day: string): string;
-  dayOpened(day: string): string;
-  monthEarlier: string;
-  monthLater: string;
-  dayPick: string;
-  /** A cell's accessible name, one per state. */
-  mapCellAbsent(label: string): string;
-  mapCellNever(label: string): string;
-  mapCellSeen(label: string, days: number): string;
-  /**
-   * What the announcer says when a cell on the map is pressed.
-   *
-   * A sentence rather than two strings joined in the component, because the two
-   * halves are not in the same order in every language and a `${a} · ${b}` is a
-   * word order decided in TypeScript. The page number in the chrome's digits,
-   * following `pageN`, as printed on the leaf the reader is about to see.
-   */
-  mapWentTo(label: string, page: number): string;
 
   /* ---- pinned juz packs (Loop 6b) ----------------------------------------- */
   packsHead: string;
@@ -904,25 +744,6 @@ export interface Strings {
   mistakeAnyLetterPicked: string;
   /** Said when a tajweed rule is picked, by the rule's name. */
   mistakeRulePicked(name: string): string;
-  mistakeAskTitle: string;
-  mistakeAskSteps: string;
-  mistakeAskTabs: string;
-  mistakeAskList: string;
-  mistakeAskNote: string;
-  calendarLookTitle: string;
-  calendarLookShades: string;
-  calendarLookRings: string;
-  calendarLookCards: string;
-  calendarLookDots: string;
-  calendarDotsOpened: string;
-  calendarDotsFull: string;
-  calendarDotsMistakes: string;
-  calendarLookNote: string;
-  shareLookTitle: string;
-  shareLookPreview: string;
-  shareLookTiles: string;
-  shareLookPlain: string;
-  shareLookNote: string;
   toolSign: string;
   toolSignHint: string;
   toolRead: string;
@@ -940,292 +761,29 @@ export interface Strings {
   vdShare: string;
   vdBookmark: string;
   vdBookmarkAria(label: string): string;
-  verseGesturesTitle: string;
-  verseGesturesA: string;
-  verseGesturesB: string;
-  verseGesturesC: string;
-  verseGesturesNote: string;
-  drawerToolsTitle: string;
-  drawerToolsSheet: string;
-  drawerToolsDrawer: string;
-  drawerToolsTabs: string;
   drawerTabsLabel: string;
   closeTab(name: string): string;
-  drawerToolsNote: string;
-  drawerGlowTitle: string;
-  drawerGlowBrighten: string;
-  drawerGlowRing: string;
-  drawerGlowNone: string;
-  drawerGlowNote: string;
-  beatenOfferTitle: string;
-  beatenOfferSixWeeks: string;
-  beatenOfferThreeMonths: string;
-  beatenOfferNever: string;
-  beatenOfferNote: string;
-  fullScreenToolsTitle: string;
-  fullScreenToolsSide: string;
-  fullScreenToolsEdge: string;
-  fullScreenToolsDock: string;
-  fullScreenToolsNone: string;
-  fullScreenToolsNote: string;
-  touchFullToolsButton: string;
-  touchFullToolsRow: string;
-  touchFullToolsNote: string;
   leaveFullScreen: string;
-  toolHelpTitle: string;
-  toolHelpLine: string;
-  toolHelpHover: string;
-  toolHelpNote: string;
   /** The reading settings behind one top-bar button (ayah-drawer.md ①). */
   settingsDrawer: string;
-  settingsAtTitle: string;
-  settingsAtBar: string;
-  settingsAtDrawer: string;
-  settingsAtNote: string;
   /** Page icons along the bottom (app-pages.md ①). */
   appPagesNav: string;
-  appPagesTitle: string;
-  appPagesNote: string;
   /** Which drawer sits on which (ayah-drawer ①). */
   drawerBack(label: string): string;
   drawerWord: string;
   levelSettings: string;
   levelVerse: string;
   levelWord: string;
-  drawerMarksTitle: string;
-  drawerMarksPath: string;
-  drawerMarksTag: string;
-  drawerMarksNote: string;
-  /** Settings: what a second tap on the lit verse does (selection-drawer ①). */
-  wordTapTitle: string;
-  wordTapOff: string;
-  wordTapWord: string;
-  wordTapNote: string;
-  /** Settings: how the page shows the verse a "Play to" run is reciting. */
-  runMarkTitle: string;
-  runMarkLight: string;
-  runMarkRing: string;
-  runMarkNote: string;
-  runFollowTitle: string;
-  runFollowStay: string;
-  runFollowBack: string;
-  runFollowNote: string;
-  zoomAnchorTitle: string;
-  zoomAnchorVerse: string;
-  zoomAnchorMiddle: string;
-  zoomAnchorNote: string;
-  zoomAcrossTitle: string;
-  zoomAcrossStarts: string;
-  zoomAcrossFold: string;
-  zoomAcrossNote: string;
-  noteLeaveTitle: string;
-  noteLeaveSlide: string;
-  noteLeaveAtOnce: string;
-  noteLeaveNote: string;
-  runAheadTitle: string;
-  runAheadHold: string;
-  runAheadAsk: string;
-  runAheadOff: string;
-  runAheadNote: string;
-  /** Settings: how the saved jump arrows show. */
-  jumpArrowsTitle: string;
-  jumpArrowsStays: string;
-  jumpArrowsAsked: string;
-  jumpArrowsNote: string;
-  /** What a card over the facing page does at its outer edge (card-edge.ts). */
-  cardEdgeTitle: string;
-  cardEdgeCovers: string;
-  cardEdgeClear: string;
-  cardEdgeTurns: string;
-  cardEdgeNote: string;
-  openingTextTitle: string;
-  openingTextLarge: string;
-  openingTextEven: string;
-  openingTextNote: string;
-  /** The owner's own count of what gets used (usage.ts, docs/design/feature-usage.md). */
-  useTitle: string;
-  useNote: string;
-  useSince(day: string): string;
-  useTimes(count: number): string;
-  useLast(day: string): string;
-  useStripAria: string;
-  useForget: string;
-  useEmpty: string;
-  useNeverHead(count: number): string;
-  usePen(name: string): string;
-  useTurnPage: string;
-  useLookalikes: string;
-  useCommentary: string;
-  useRoots: string;
-  useListen: string;
   useShare: string;
-  useGoTo: string;
-  useZoom: string;
-  useVerseMenu: string;
   useWordParts: string;
-  useOpenedMap: string;
-  useTajweedKey: string;
-  useEdition: string;
-  useInfoPanel: string;
-  /** How many related verses a note lists before asking (related-list.ts). */
-  longVerseTitle: string;
-  longVerseSmaller: string;
-  longVerseShorter: string;
-  longVerseNote: string;
-  /** How the note sits on a phone (phone-note.ts). */
-  noteLeadTitle: string;
-  noteLeadClamp: string;
-  noteLeadWhole: string;
-  noteLeadTall: string;
-  noteLeadNote: string;
-  noteSidewaysTitle: string;
-  noteSidewaysBeside: string;
-  noteSidewaysFoot: string;
-  noteSidewaysNote: string;
-  lookalikeCompareTitle: string;
-  lookalikeCompareEvery: string;
-  lookalikeComparePlain: string;
-  lookalikeCompareNote: string;
-  passageRowsTitle: string;
-  passageRowsBoth: string;
-  passageRowsGroup: string;
-  passageRowsDrop: string;
-  passageRowsNote: string;
-  passageHopTitle: string;
-  passageHopAlike: string;
-  passageHopFirst: string;
-  passageHopNote: string;
-  lookalikeArrowsTitle: string;
-  lookalikeArrowsBook: string;
-  lookalikeArrowsReading: string;
-  lookalikeArrowsNote: string;
-  lookalikeSignTitle: string;
-  lookalikeSignToday: string;
-  lookalikeSignLines: string;
-  lookalikeSignRings: string;
-  lookalikeSignPages: string;
-  lookalikeSignNote: string;
-  turnLandingTitle: string;
-  turnLandingTop: string;
-  turnLandingSame: string;
-  turnLandingNote: string;
-  openSizeTitle: string;
-  openSizeCloser: string;
-  openSizeWhole: string;
-  openSizeNote: string;
-  uprightAgainTitle: string;
-  uprightAgainOpening: string;
-  uprightAgainWhole: string;
-  uprightAgainNote: string;
-  ribbonLengthTitle: string;
-  ribbonLengthShort: string;
-  ribbonLengthLong: string;
-  ribbonLengthNote: string;
-  bookmarkHandTitle: string;
-  bookmarkHandBoth: string;
-  bookmarkHandPull: string;
-  bookmarkHandCorner: string;
-  bookmarkHandClicks: string;
-  bookmarkHandNote: string;
-  leftOffTitle: string;
-  leftOffLabel: string;
-  leftOffMark: string;
-  leftOffTabs: string;
-  leftOffRibbons: string;
-  leftOffNote: string;
-  lookalikePreviewTitle: string;
-  lookalikePreviewPicture: string;
-  lookalikePreviewCount: string;
-  lookalikePreviewNone: string;
-  lookalikePreviewNote: string;
-  relatedListTitle: string;
-  relatedListLine: string;
-  relatedListAll: string;
-  relatedListNote: string;
   penMarkUp: string;
   penDone: string;
   penGrip: string;
-  penHomeTitle: string;
-  penHomeStrip: string;
-  penHomeFloat: string;
-  penHomeBottom: string;
-  penHomeSide: string;
-  penHomeNote: string;
-  tipPensTitle: string;
-  tipPensRings: string;
-  tipPensRow: string;
-  tipPensNote: string;
   /* The page that explains the pencil's pens (PenGuide.tsx). */
   toolSelectHint: string;
   toolSelectHintClick: string;
   toolHighlightHint: string;
-  penGuideSection: string;
-  penGuideOpen: string;
-  penGuideNote: string;
-  penGuideBack: string;
-  penGuideHowTitle: string;
-  penGuideHowSqueeze: string;
-  penGuideHowDoubleTap: string;
-  penGuideHowSettings: string;
-  penGuideTryTitle: string;
-  penGuideTry: string;
-  penGuideListTitle: string;
-  penGuideWhenRead: string;
-  penGuideWhenSelect: string;
-  penGuideWhenHighlight: string;
-  penGuideWhenBookmark: string;
-  penGuideWhenNote: string;
-  penGuideWhenSign: string;
-  penGuideWhenWord: string;
-  penGuideWhenMistake: string;
-  penGuideWhenCrop: string;
-  penGuideWhenJump: string;
-  penGuidePens: string;
-  penGuideWordPens: string;
-  penSideTitle: string;
-  penSideRight: string;
-  penSideLeft: string;
-  penSideNote: string;
-  toolChoiceTitle: string;
-  toolChoiceNote: string;
-  toolSetsLabel: string;
-  toolSetAll: string;
-  toolSetRevise: string;
-  toolSetStudy: string;
-  toolSetTeach: string;
-  toolTrio: string;
-  toolAlwaysShown: string;
-  toolEarlier(name: string): string;
-  toolLater(name: string): string;
-  markToolsTitle: string;
-  markToolsThree: string;
-  markToolsOne: string;
-  markToolsNote: string;
-  eraserPlaceTitle: string;
-  eraserPlaceTools: string;
-  eraserPlaceUndo: string;
-  eraserPlaceNote: string;
-  mistakeTapTitle: string;
-  mistakeTapAsk: string;
-  mistakeTapQuiet: string;
-  mistakeTapNote: string;
   markAimsLabel: string;
-  railHomeTitle: string;
-  railHomeBar: string;
-  railHomeTools: string;
-  railHomeNote: string;
-  cardRoomTitle: string;
-  cardRoomAside: string;
-  cardRoomSmaller: string;
-  cardRoomNote: string;
-  scopeLookTitle: string;
-  scopeLookSide: string;
-  scopeLookLines: string;
-  scopeLookTall: string;
-  scopeLookSlim: string;
-  scopeLookSteps: string;
-  scopeLookTrail: string;
-  scopeLookNote: string;
   vdPlayTo: string;
   vdPlayToAria(label: string): string;
   listenOptionsAria(label: string): string;
@@ -1266,21 +824,7 @@ export interface Strings {
   recKeep: string;
   recKeeping(done: number, total: number): string;
   recRemove(mb: number): string;
-  recShelfHead: string;
-  recShelfHint: string;
-  recShelfNone: string;
-  recShelfUnsupported: string;
-  recSaving(name: string, done: number, total: number): string;
-  recWhole(name: string, mb: number): string;
-  recTorn(name: string, present: number, total: number): string;
-  recRepin: string;
-  recGone(name: string): string;
-  recRemoveSurah(name: string): string;
   recKeptSaid(name: string): string;
-  keepWhenTitle: string;
-  keepWhenAsked: string;
-  keepWhenHeard: string;
-  keepWhenNote(mb: number): string;
   fullScreen: string;
   showBars: string;
   fullScreenOn: string;
@@ -1570,43 +1114,7 @@ export function buildStrings(lang: Lang, m: Catalog): Strings {
 
     mapOpen: (page) => m.mapOpen({ page: n(page) }),
     hizbN: (hizb) => m.hizbN({ hizbText: n(hizb) }),
-    // "juz" is spelled `other` for the same reason "link" is above: ICU requires
-    // an `other` case, and a fourth case that merely repeats the third is a
-    // branch that can drift out of agreement with it.
-    mapHeld: (have, total, scope) =>
-      m.mapHeld({
-        haveText: n(have),
-        totalText: n(total),
-        scope: scope === "juz" ? "other" : scope,
-      }),
-    // The stored day is an ISO stamp — a fact for a computer. `longDay` turns it
-    // into the date a reader recognises as theirs: "Sept 1st, 2026" / «١ سبتمبر
-    // ٢٠٢٦», in the reader's own month names and digits.
-    mapSince: (day) => m.mapSince({ dayText: longDay(day, lang) }),
-    // `longMonth` names the month in the reader's own month names and digits —
-    // "Sept 2026" / «سبتمبر ٢٠٢٦» — the same table `longDay` draws from.
-    mapActiveIn: (year, month) => m.mapActiveIn({ monthText: longMonth(year, month, lang) }),
-    mapCellSlips: (cell, count) => m.mapCellSlips({ cell, n: count, nText: n(count) }),
-    dayLong: (day) => longDay(day, lang),
-    monthLong: (year, month) => longMonth(year, month, lang),
-    ...weekOf(lang),
     pagesN: (count) => m.distancePages({ n: count, nText: n(count) }),
-    dayOutside: (day) => m.dayOutside({ dayText: longDay(day, lang) }),
-    dayNothing: (day) => m.dayNothing({ dayText: longDay(day, lang) }),
-    dayOpened: (day) => m.dayOpened({ dayText: longDay(day, lang) }),
-    mapCellAbsent: (label) => m.mapCellAbsent({ label }),
-    mapCellNever: (label) => m.mapCellNever({ label }),
-    // Not a plural: "today" and "yesterday" are not categories any CLDR rule
-    // produces, they are three different sentences. So the app's own vocabulary
-    // is mapped to a closed `select` here — the same move `via` makes above —
-    // and only the third case carries a number.
-    mapCellSeen: (label, days) =>
-      m.mapCellSeen({
-        label,
-        when: days <= 0 ? "today" : days === 1 ? "yesterday" : "other",
-        daysText: n(days),
-      }),
-    mapWentTo: (label, page) => m.mapWentTo({ label, page: n(page) }),
 
     packKeep: (juz) => m.packKeep({ juzText: n(juz) }),
     packKeeping: (juz, done, total) =>
@@ -1658,8 +1166,6 @@ export function buildStrings(lang: Lang, m: Catalog): Strings {
     carryArrived: (count) => m.carryArrived({ n: count, nText: n(count) }),
     carryRecordArrived: (count) => m.carryRecordArrived({ n: count, nText: n(count) }),
     toolOn: (name) => m.toolOn({ name }),
-    toolEarlier: (name) => m.toolEarlier({ name }),
-    toolLater: (name) => m.toolLater({ name }),
     toolLocked: (name) => m.toolLocked({ name }),
     toolLockedHint: (name) => m.toolLockedHint({ name }),
     toolLockedHintTouch: (name) => m.toolLockedHintTouch({ name }),
@@ -1699,11 +1205,6 @@ export function buildStrings(lang: Lang, m: Catalog): Strings {
     closeTab: (name) => m.closeTab({ name }),
     vdBookmarkAria: (label) => m.vdBookmarkAria({ label }),
     drawerBack: (label) => m.drawerBack({ label }),
-    useSince: (day) => m.useSince({ dayText: longDay(day, lang) }),
-    useTimes: (count) => m.useTimes({ n: count, nText: n(count) }),
-    useLast: (day) => m.useLast({ dayText: longDay(day, lang) }),
-    useNeverHead: (count) => m.useNeverHead({ n: count, nText: n(count) }),
-    usePen: (name) => m.usePen({ name }),
     vdPlayToAria: (label) => m.vdPlayToAria({ label }),
     listenOptionsAria: (label) => m.listenOptionsAria({ label }),
     listenTimes: (count) => m.listenTimes({ n: n(count) }),
@@ -1721,13 +1222,7 @@ export function buildStrings(lang: Lang, m: Catalog): Strings {
     cornerNotesHead: (which, name) => m.cornerNotesHead({ which: which === "page" ? "page" : "other", name }),
     recKeeping: (done, total) => m.recKeeping({ doneText: n(done), totalText: n(total) }),
     recRemove: (mb) => m.recRemove({ sizeText: tenths(mb, lang) }),
-    recSaving: (name, done, total) => m.recSaving({ name, doneText: n(done), totalText: n(total) }),
-    recWhole: (name, mb) => m.recWhole({ name, sizeText: tenths(mb, lang) }),
-    recTorn: (name, present, total) => m.recTorn({ name, presentText: n(present), totalText: n(total) }),
-    recGone: (name) => m.recGone({ name }),
-    recRemoveSurah: (name) => m.recRemoveSurah({ name }),
     recKeptSaid: (name) => m.recKeptSaid({ name }),
-    keepWhenNote: (mb) => m.keepWhenNote({ sizeText: tenths(mb, lang) }),
     wordParts: (label) => m.wordParts({ label }),
     wordPartsLetter: (count) => m.wordPartsLetter({ nText: n(count) }),
     jumpWhere: (from) => m.jumpWhere({ fromText: fmtAyahRef(from, lang) ?? from }),

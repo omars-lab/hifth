@@ -1,5 +1,5 @@
-import { readFileSync } from "node:fs";
 import { test, expect, type Locator, type Page } from "@playwright/test";
+import { appWords } from "../../../scripts/lib/app-words.mjs";
 import { COACH_STORAGE_KEY } from "../src/coach";
 import { ayahTarget } from "./ayah";
 
@@ -50,7 +50,7 @@ const LABELS = [
 ] as const;
 type Words = Record<(typeof LABELS)[number], string>;
 function words(id: "en" | "ar"): Words {
-  const all = JSON.parse(readFileSync(new URL(`../src/messages/${id}.json`, import.meta.url), "utf8")) as Record<string, string>;
+  const all: Record<string, string> = appWords(id);
   return Object.fromEntries(
     LABELS.map((k) => {
       const v = all[k];

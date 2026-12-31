@@ -644,6 +644,8 @@ test.describe("Hifth · the revision map at desktop", () => {
     const sheet = page.getByRole("dialog", { name: "ما فتحتَه من المصحف" });
     await expect(sheet).toBeVisible();
 
+    await sheet.getByRole("radio", { name: "الخريطة" }).click();
+
     // The card first. It is bounded and centred rather than full-bleed, which is
     // the half this shares with the other seven sheets.
     const card = await boxOf(sheet);
@@ -701,6 +703,7 @@ test.describe("Hifth · the revision map at desktop", () => {
     const sheet = page.getByRole("dialog", { name: "ما فتحتَه من المصحف" });
     await expect(sheet).toBeVisible();
     await sheet.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+    await sheet.getByRole("radio", { name: "الخريطة" }).click();
     // The page scope is the tallest map, so the sheet reaches its full height.
     await sheet.getByRole("radio", { name: "صفحة" }).click();
     expect(await linesCutBy(sheet), "a line beside the sheet is cut in half by its edge").toEqual([]);

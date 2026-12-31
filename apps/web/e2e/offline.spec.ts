@@ -419,6 +419,8 @@ test.describe("Hifth · a pinned juz", () => {
     await page.getByRole("button", { name: /ما فتحتَه من المصحف/ }).tap();
     const sheet = page.getByRole("dialog", { name: "ما فتحتَه من المصحف" });
     await expect(sheet).toBeVisible();
+    // The record opens on the month; the kept juzs are listed under the map.
+    await sheet.getByRole("radio", { name: "الخريطة" }).tap();
     return sheet;
   }
 

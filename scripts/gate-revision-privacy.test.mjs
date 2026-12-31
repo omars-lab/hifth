@@ -39,6 +39,8 @@ const clean = {
   "apps/web/src/App.tsx": importBarrel,
   "apps/web/src/components/RevisionMap.tsx": importBarrel,
   "apps/web/src/components/RevisionDays.tsx": importDays,
+  "apps/web/src/day-rings.ts": importDays,
+  "apps/web/src/use-work.ts": "import { x } " + "from " + '"./revision-store";',
   [DAYS]: "import { dayOf } " + "from " + '"./revision.js";\nexport function daysOf() { return [dayOf]; }',
   "packages/core/src/index.ts": "export * " + "from " + '"./revision.js";',
   "scripts/build-thing.mjs": "export const nothing = 0;",

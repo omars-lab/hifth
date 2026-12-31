@@ -1,11 +1,11 @@
 # How should the calendar show a day?
 
-*Asked 2026-11-12, from the owner's comment on the front page: the calendar should be more appealing to look at. Today every day you opened anything is the same flat colour, so a day of two verses and a day of forty-five look alike. There are now four looks, all built into the app; the fourth, dots, was added 2026-11-13 from the owner's picture of the Mac's menu-bar calendar. Pick one in the info panel under "How the calendar shows a day", use it for a while, then tell Claude which one.*
+*Asked 2026-11-12: every day you opened anything was the same flat colour, so a day of two verses and a day of forty-five looked alike. Decided 2026-12-29 by the owner; built 2026-12-31.*
 
-> [!tip] Recommended
-> **Shades.** It answers "which days were light?" before you read a single number, and it keeps the month as short as it is today, so the day you tap still shows below it without scrolling. Rings look the most like a status widget, but they make the month a row taller on a phone. Dots, the newest, read like the calendar on a Mac or phone, but no one has lived with them yet, and a day with one mistake looks the same as a day with three until you tap it; shades stays the default until you have tried both.
+> [!tip] Decided: three rings, one inside the other
+> The outer ring is **reading**, the middle one **review**, the inner one **meaning**. Each fills toward a daily target you can change. The other four looks stay as a setting in the info panel, under "How the calendar shows a day".
 
-Until you pick, the app uses **shades**.
+![A month on a phone: three rings round each date, teal outside, amber in the middle, purple inside, with a key and today's numbers under it](calendar-look/phone-three-month.png)
 
 *This note is the record. Its page is [calendar-look.html](calendar-look.html), on the site at <https://design.hifth.app/docs/design/calendar-look.html>, rebuilt from this note by `scripts/build-design-note.mjs`. The choice is in the decision index as `calendar-day-look`, and the feature it belongs to is on [the record's design page](record-of-what-you-opened.md).*
 
@@ -21,7 +21,7 @@ Until you pick, the app uses **shades**.
 > [!important] For a hafiz mid-revision
 > Revision lives on not letting days go thin. A month where a light day looks the same as a full one hides exactly that. Each look makes the light days stand out from the full ones at a glance. Shades, rings and cards keep the red number on a day (mistakes marked); dots swaps it for a small red ring, and the count shows when you tap the day.
 
-## The four looks, side by side
+## The four looks before it, side by side
 
 The same made-up month on a phone, in each look from left to right: today, shades, rings, cards, dots.
 
@@ -36,7 +36,7 @@ The same made-up month on a phone, in each look from left to right: today, shade
 
 Each look on a phone, one at a time (laid out this way on 2026-12-22, so the pictures can be read on a phone):
 
-**A. Shades** (today's default)
+**A. Shades** (the default until 2026-12-31)
 
 ![The month in shades: each day with work on it is tinted, deeper for more](calendar-look/phone-shades-month.png)
 
@@ -63,14 +63,37 @@ Each look on a phone, one at a time (laid out this way on 2026-12-22, so the pic
 >
 > Before: [phone](calendar-look/phone-before.png), [computer](calendar-look/wide-before.png).
 
-## What did the owner pick?
+## What fills each ring?
 
-**Rings (2026-12-29), but nested, like Apple's activity rings:** "one layer for reading, another for
-review and another for deep reading with meaning". Each ring fills toward a daily target. Not built
-yet: today's rings show one measure, and the record does not yet say which kind of work a look was.
-Next, a rough build to try in the hand (backlog row calendar-looks-plain).
+```mermaid
+flowchart LR
+  tap[You tap or drag over verses] --> reading((Reading<br/>30 verses a day))
+  pen[Half a minute on a page<br/>with the Mistake pen,<br/>or a mistake marked on it] --> review((Review<br/>2 pages a day))
+  note[A verse's commentary<br/>open for ten seconds] --> meaning((Meaning<br/>3 verses a day))
+```
 
-## What did building it show?
+The owner's words (2026-12-29): "one layer for reading, another for review and another for deep
+reading with meaning". The numbers are where each target starts; "Change daily targets" under the
+month moves them. Leafing past a page with the pen in hand counts for nothing. An open book holds
+two pages, so its second page counts after a full minute.
+
+## What does it change for a hafiz?
+
+> [!important] For a hafiz mid-revision
+> A day of reading and a day of revising no longer look the same. A week with full outer rings and empty middle ones says "you read, but did not revise", which no other look can say.
+
+## What did trying the three rings show?
+
+| | What we saw |
+| --- | --- |
+| Good | The kind of day shows before any number is read, on a phone too, in English and Arabic. |
+| Good | The key under the month gives the day's real numbers, so no one has to judge a ring by eye. |
+| Cost | It is the busiest look, and the month is a row taller on a phone than shades. |
+| Limit | The app can't hear you recite. Review means "stayed on the page with the pen", and the panel still says that a tap is not a revision. |
+| Limit | The public app has no commentary to open, so it draws two rings. The pitch build draws three. |
+| Limit | Days before 2026-12-31 kept no kind of work, so their review ring shows only pages with a mistake marked, and their meaning ring is empty. |
+
+## What did building the first four show?
 
 - **The picked day lost its outline on the deepest shade.** The outline was the same teal as the day. It is now a paper gap with an ink ring, so it shows on any shade.
 - **White numbers only work on the deepest step.** On the third step, white numbers were hard to read, so only the deepest step has them.
@@ -87,9 +110,8 @@ Next, a rough build to try in the hand (backlog row calendar-looks-plain).
 
 ## What would change the answer?
 
-- If the owner reads the month mostly on a computer, where height is free, rings lose their cost.
-- If light days turn out not to matter and mistakes do, a look that puts the red number first would win.
-- If the owner wants the month to look like the calendar they already use every day, dots would win over shades.
+- If the rings feel like a score to chase, shades says less and asks for nothing.
+- If three rings are too small to read on a real phone in the hand, two rings (reading and review) would be the next try.
 
 ## What is this not settling?
 
@@ -98,6 +120,7 @@ Next, a rough build to try in the hand (backlog row calendar-looks-plain).
 
 ## Where it lives
 
+- The three rings: `apps/web/src/day-rings.ts` (what fills them, the targets), `apps/web/src/components/DayRings.tsx` (the drawing and the key), `apps/web/src/use-work.ts` (what counts as a stay). Tests: `day-rings.test.ts`, `use-work.test.tsx`, and in `apps/web/e2e/record-days.spec.ts` "the sheet opens on the month…" and "half a minute on a page with the Mistake pen…".
 - The setting: `apps/web/src/calendar-look.ts` (the key `hifth.record.calendarLook.v1`), offered in the info panel by `apps/web/src/components/Colophon.tsx`.
 - The looks: `apps/web/src/components/RevisionDays.module.css`, keyed on `data-look` on the month and `data-level` on each day. The dots look's marks come from `dayMarks` in `apps/web/src/calendar-look.ts` and are drawn by `Marks` in `apps/web/src/components/RevisionDays.tsx`.
 - The tests: `apps/web/src/calendar-look.test.ts`; `apps/web/e2e/record-days.spec.ts`, "the month shows how much each day held, in the look chosen in the info panel".

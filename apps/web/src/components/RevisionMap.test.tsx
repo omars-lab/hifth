@@ -89,7 +89,42 @@ function cells(): Promise<HTMLElement[]> {
 }
 
 beforeEach(async () => {
+  // These are the map's own tests; the sheet opens on the month until the reader picks.
+  localStorage.setItem("hifth.record.view.v1", "map");
   await forgetRecord();
+});
+
+describe("opened for the kept juzs", () => {
+  it("shows the map at juz scope, where they are listed, whatever view was last picked, and leaves that pick alone", async () => {
+    localStorage.setItem("hifth.record.view.v1", "month");
+    render(<RevisionMap open onClose={() => {}} pages={[]} edition="hafs-kfqc" totalPages={604} page={7} onGoToPage={() => {}} today="2026-03-18" openAt="juz" />);
+    expect((await screen.findByRole("radio", { name: "جزء" })).getAttribute("aria-checked")).toBe("true");
+    expect(localStorage.getItem("hifth.record.view.v1")).toBe("month");
+  });
+});
+
+describe("the month's rings", () => {
+  const NOW = new Date(2026, 2, 18, 12).getTime();
+  const show = async (withMeaning: boolean) => {
+    localStorage.setItem("hifth.record.view.v1", "month");
+    await recordLook({ key: "quran/hafs-kfqc/2:48", page: 7 }, NOW);
+    for (const v of [48, 49, 50]) await recordLook({ key: `quran/hafs-kfqc/2:${v}`, page: 7, kind: "meaning" }, NOW + v);
+    render(<RevisionMap open onClose={() => {}} pages={[]} edition="hafs-kfqc" totalPages={604} page={7} onGoToPage={() => {}} today="2026-03-18" withMeaning={withMeaning} />);
+    await waitFor(() => expect(document.querySelector('[data-day="2026-03-18"]')).toBeTruthy());
+    return (kind: string) => document.querySelector(`[data-day="2026-03-18"] [data-ring="${kind}"]`);
+  };
+
+  it("fill for verses whose meaning was opened, where the build has one to open", async () => {
+    const ring = await show(true);
+    expect(ring("meaning")?.getAttribute("data-fill")).toBe("1.00");
+    expect(ring("reading")?.getAttribute("data-fill")).toBe("0.03");
+  });
+
+  it("leave meaning out where it has none", async () => {
+    const ring = await show(false);
+    expect(ring("reading")).toBeTruthy();
+    expect(ring("meaning")).toBeNull();
+  });
 });
 
 describe("holdings", () => {
