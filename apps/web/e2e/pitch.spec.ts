@@ -4403,8 +4403,15 @@ test.describe("Hifth · a verse's number opens a menu of what to read on it", ()
     // what, and the later one was the very triangle that means listen (owner,
     // 2026-10-04). The arrows follow the book, where later pages lie to the
     // left (owner, 2026-10-12, knowledge-graph-commentary item 8).
-    await expect(icon(/^Similar verses in earlier surahs/)).toHaveText("≈→");
-    await expect(icon(/^Similar verses in later surahs/)).toHaveText("≈←");
+    // The sign is drawn, two rings by default (owner, 2026-12-29), so only the
+    // arrow is text.
+    for (const [name, arrow] of [
+      [/^Similar verses in earlier surahs/, "→"],
+      [/^Similar verses in later surahs/, "←"],
+    ] as const) {
+      await expect(icon(name).locator('svg[data-sign="rings"]')).toHaveCount(1);
+      await expect(icon(name)).toHaveText(arrow);
+    }
   });
 
   test("picking similar verses opens that list, not the note", async ({ page }) => {
