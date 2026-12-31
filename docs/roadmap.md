@@ -1,6 +1,6 @@
 # What is still open
 
-*This is a draft, written by `intent roadmap` on 2026-12-30. Running the command again writes over it.*
+*This is a draft, written by `intent roadmap` on 2026-12-31. Running the command again writes over it.*
 
 293 open tasks: 36 now, 170 next, 87 later. 134 name a use case, 13 name only a part of the product, 146 are tied to nothing yet.
 

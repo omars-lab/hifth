@@ -2290,6 +2290,13 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
     await expectSlantedRuns(page, [["109:6", 8], ["110:3", 11], ["108:3", 7], ["2:2", 19]]);
   });
 
+  test("the surahs recited most often take their slant from the hand reading", async ({ page }) => {
+    // The rest of surahs 36, 55, 56 and 67, read against the full-size page
+    // pictures on 2026-12-31 (docs/design/commentary-lettering.md, item 9).
+    // Before the reading these notes showed 3, 3, 4 and 5 slanted runs.
+    await expectSlantedRuns(page, [["56:78", 5], ["56:31", 5], ["67:12", 5], ["67:29", 6]]);
+  });
+
   test("a short surah's note printed across two page pictures takes its slant from both", async ({ page }) => {
     // In surahs 103 to 111 the capture names one picture for a note that runs
     // on to the next, so the words on the second were never found and its

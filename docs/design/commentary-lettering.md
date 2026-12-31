@@ -248,3 +248,15 @@ order: the rest of the surahs most often recited (Al-Kahf, Ya Sin, Al-Mulk, Ar-R
 full), then the rest of the last juz, then the notes the look-alike lists reach in three taps.
 Backlog row pitch-notes-next-batch-by-hand.
 
+**First batch done, 2026-12-31:** the surahs most often recited. Al-Kahf had none left; the other
+172 unread notes of Ya Sin, Ar-Rahman, Al-Waqi'ah and Al-Mulk are read. The build had left 189 of
+their 3,260 slanted words upright (about 6 in 100) and slanted 39 the print leaves upright; all now
+match the print. No note's wording changed. 4,985 notes are still unread; the next batch, the rest
+of the last juz, is 381 of them.
+
+- **A second look at the reading itself:** each word's measured lean was set beside the reader's
+  answer, and every longer word that disagreed was looked at again. That caught two slips.
+- **Three page pictures nobody had measured** were added (the build now places the end of notes in
+  surahs 20, 35 and 72 on them; surah 35's note gained a whole quoted passage). A fourth was tried
+  and left out: it repeats a phrase from another surah and took the slant off it there.
+
