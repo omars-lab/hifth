@@ -3,16 +3,21 @@
  * Before a commit or a push: run the database's own access tests
  * (supabase/tests/) when the change touches anything under supabase/, then try
  * the public door from outside (scripts/db-front-door.mjs). Together they prove,
- * on the local copy of the database, that each key and each tool login reaches
+ * on a test copy of the database, that each key and each tool login reaches
  * only what its job needs (docs/design/database-row-security.md).
  *
  *   - Nothing changed there: say it was skipped, and pass.
- *   - Changed, and the local copy is up: give it any database change it has
+ *   - Changed: send the database folder to the Mac Studio, which makes a new
+ *     database from it, runs the tests there and removes it
+ *     (scripts/db-tests-on-studio.sh). The commit does not exist yet, or is not
+ *     pushed yet, so the Studio can't fetch it. If the Studio can't be reached,
+ *     refuse: never run here instead without being asked.
+ *   - Asked to run here (HIFTH_DB_TESTS=here, or SUPABASE_WORKDIR names a
+ *     copy), and the local copy is up: give it any database change it has
  *     not had yet (a copy that missed one fails for the wrong reason), then
  *     run the tests.
- *   - Changed, and the local copy is down: refuse, naming the command that
- *     starts it. Most pushes change nothing there, so this asks for the copy
- *     only on the pushes that need it.
+ *   - Asked to run here, and the local copy is down: refuse, naming the command
+ *     that starts it.
  *
  * The database tool prints the live project's id on every run; it is blanked
  * before anything is shown.
@@ -24,6 +29,7 @@
  * Tested by scripts/db-tests-before-push.test.mjs.
  */
 import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 /** The outside test of the public door; a change to it is a change to the database's checks. */
@@ -42,14 +48,15 @@ function named(files) {
 
 /**
  * What to do, given the changed database files (null when they could not be read, or when asked
- * for by hand), whether the copy is up, and what asked: "push" (a branch), "commit" (what is
- * staged) or "always" (by hand).
+ * for by hand), where the tests run ("studio" or "here"), whether the copy here is up, and what
+ * asked: "push" (a branch), "commit" (what is staged) or "always" (by hand).
  */
-export function decide({ changed, running, mode = "push" }) {
+export function decide({ changed, running, mode = "push", where = "here" }) {
   const scope = mode === "commit" ? "commit" : "branch";
   if (mode !== "always" && changed && changed.length === 0) {
     return { action: "skip", say: `  database access tests skipped: this ${scope} changes nothing under supabase/` };
   }
+  if (where === "studio") return { action: "run", say: "  database access tests: running on the Mac Studio, in a new database (about a minute)" };
   if (running) return { action: "run", say: "  database access tests: running on the local copy" };
   const why =
     mode === "always"
@@ -78,19 +85,68 @@ function supabase(...args) {
   return { ok: r.status === 0, out: blankRef(`${r.stdout ?? ""}${r.stderr ?? ""}`) };
 }
 
+/** Where the tests run: on the Studio, unless asked to run here or pointed at a copy here. */
+export function whereToRun(env) {
+  return env.HIFTH_DB_TESTS === "here" || ![undefined, "", "."].includes(env.SUPABASE_WORKDIR) ? "here" : "studio";
+}
+
+/** The files the Studio needs, as a tar: what is staged, the branch's last commit, or the files as they are now. */
+function bundle(mode) {
+  const files = ["supabase", "scripts/db-tests-before-push.mjs", "scripts/db-tests-on-studio.sh", DOOR_TEST];
+  const git = (...args) => spawnSync("git", args, { maxBuffer: 1 << 28 });
+  if (mode !== "always") {
+    const tree = mode === "commit" ? git("write-tree").stdout.toString().trim() : "HEAD";
+    return git("archive", "--format=tar", tree, "--", ...files);
+  }
+  // A file deleted here but not staged is still listed; tar would stop at it.
+  const listed = git("ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", ...files).stdout;
+  const names = String(listed ?? "").split("\0").filter((n) => n && existsSync(n)).join("\0");
+  return spawnSync("tar", ["--null", "-cf", "-", "-T", "-"], { input: names, maxBuffer: 1 << 28 });
+}
+
+/** What to type to run the tests on this Mac instead: the same commit or push again, since no pass is kept between them. */
+export const hereInstead = (mode) =>
+  `supabase start, then HIFTH_DB_TESTS=here ${{ commit: "git commit, as before", push: "git push", always: "make notify-db-test" }[mode]}`;
+
+function onStudio(mode) {
+  const tar = bundle(mode);
+  if (tar.status !== 0 || !tar.stdout?.length) {
+    console.error(`ev=db_tests_refused msg="could not gather the database files to send: ${String(tar.stderr ?? "").trim()}"`);
+    return 1;
+  }
+  const host = process.env.REMOTE_RUN_HOST || "studio";
+  const start =
+    'mkdir -p "$HOME/remote-runs/work" && d=$(mktemp -d "$HOME/remote-runs/work/hifth-db-XXXXXX") && tar -xf - -C "$d" && exec bash "$d/scripts/db-tests-on-studio.sh" "$d"';
+  const r = spawnSync("ssh", ["-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=30", host, start], {
+    input: tar.stdout,
+    maxBuffer: 1 << 28,
+  });
+  process.stdout.write(blankRef(String(r.stdout ?? "")));
+  process.stderr.write(blankRef(String(r.stderr ?? "")));
+  if (r.status === 0) return 0;
+  if (r.status === 255 || r.status === null) {
+    console.error(
+      `ev=db_tests_refused msg="the Mac Studio (${host}) could not be reached, or the connection dropped. Is it awake? To run them on this Mac instead: ${hereInstead(mode)}"`,
+    );
+  }
+  return 1;
+}
+
 function main() {
+  const where = whereToRun(process.env);
   const mode = process.argv.includes("--always") ? "always" : process.argv.includes("--staged") ? "commit" : "push";
   const changed = mode === "always" ? null : changedFiles(mode);
   // Ask whether the copy is running only when the answer matters: a commit that
   // touches nothing under supabase/ should not wait on Docker.
   const skip = mode !== "always" && changed && changed.length === 0;
-  const d = decide({ changed, running: skip ? false : supabase("status").ok, mode });
+  const d = decide({ changed, running: skip || where === "studio" ? false : supabase("status").ok, mode, where });
   if (d.action === "refuse") {
     console.error(d.say);
     return 1;
   }
   console.log(d.say);
   if (d.action === "skip") return 0;
+  if (where === "studio") return onStudio(mode);
   const up = supabase("migration", "up");
   if (!up.ok) {
     console.error(up.out);

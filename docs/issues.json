@@ -7851,7 +7851,7 @@
       "severity": "risk",
       "owner": "agent",
       "launch": true,
-      "note": "Fixed 2026-12-02. The database's own access tests (each key and each tool login reaches only what its job needs; 53 checks) ran only by hand, and that day's first run failed: the local copy had never been given the two newest database changes, so the logins they check did not exist there. Now the push runs them whenever the branch changes anything under supabase/, after bringing the local copy up to date, and refuses with the command to run when the local copy is not up. The database tool prints the live project's id on every run; the check blanks it. make notify-db-test runs the same by hand.",
+      "note": "Fixed 2026-12-02. The database's own access tests (each key and each tool login reaches only what its job needs; 53 checks) ran only by hand, and that day's first run failed: the local copy had never been given the two newest database changes, so the logins they check did not exist there. Now the push runs them whenever the branch changes anything under supabase/, after bringing the local copy up to date, and refuses with the command to run when the local copy is not up. The database tool prints the live project's id on every run; the check blanks it. make notify-db-test runs the same by hand. Since 2026-12-30 the tests run on the Mac Studio, in a new database that is removed after, so nothing has to run on the laptop: a local copy had been left running there for weeks. HIFTH_DB_TESTS=here runs them on the laptop's own copy.",
       "useCase": "sign-in-so-my-marks-follow-me"
     },
     {
@@ -10337,6 +10337,87 @@
       "useCase": "find-everything-about-my-verse-in-one-place",
       "feature": "tafsir-seam",
       "note": "A scholar's advice on the wording, and on who decides which books."
+    },
+    {
+      "id": "tilawa-example-heard",
+      "source": {
+        "file": "docs/design/maqam-voice-coach.md",
+        "item": "①"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "useCase": "hold-a-recitation-untouched",
+      "feature": "edge-data-etl",
+      "note": "Tilawa coach goal. Listen once: surah 58 in the private folder, 0:08 to 0:41. Is it al-Minshawi, is it Nahawand, and are the start and end of 58:6 right?"
+    },
+    {
+      "id": "tilawa-hold-counts",
+      "source": {
+        "file": "docs/design/maqam-voice-coach.md",
+        "item": "②"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "useCase": "hold-a-recitation-untouched",
+      "feature": "edge-data-etl",
+      "note": "Tilawa coach goal. The table is written and checked against four books. A qualified reader signs it and settles five points."
+    },
+    {
+      "id": "tilawa-ordinary-long-vowels",
+      "source": {
+        "file": "docs/design/maqam-voice-coach.md",
+        "item": "③"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "useCase": "hold-a-recitation-untouched",
+      "feature": "edge-data-etl",
+      "note": "Tilawa coach goal. The finder is built and checked against the tajweed data over the whole print. A reader still has to look at the list for 58:6."
+    },
+    {
+      "id": "tilawa-microphone-and-holds",
+      "source": {
+        "file": "docs/design/maqam-voice-coach.md",
+        "item": "④"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "blockedBy": [
+        "the owner's iPad"
+      ],
+      "useCase": "hold-a-recitation-untouched",
+      "feature": "edge-data-etl",
+      "note": "Tilawa coach goal. Two tests before any screen is built; the coach stops here if both fail."
+    },
+    {
+      "id": "tilawa-recording-rights",
+      "source": {
+        "file": "docs/design/maqam-voice-coach.md",
+        "item": "⑤"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "useCase": "hold-a-recitation-untouched",
+      "feature": "edge-data-etl",
+      "note": "Tilawa coach goal. Holds up anyone but the owner using the coach, not the private build."
+    },
+    {
+      "id": "tilawa-coach-screens",
+      "source": {
+        "file": "docs/design/maqam-voice-coach.md",
+        "item": "⑥"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "useCase": "hold-a-recitation-untouched",
+      "feature": "edge-data-etl",
+      "note": "Tilawa coach goal. Comment in Figma on the pages Coach · phone and Coach · iPad; six questions are on yellow notes."
     }
   ]
 }

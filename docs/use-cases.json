@@ -2174,6 +2174,33 @@
         }
       ],
       "gap": "Only the counts the backlog holds. A walk's steps and the live site's numbers keep their own commands, and nothing fails a commit when a page is behind; the loop runs the command first each pass."
+    },
+    {
+      "id": "hold-a-recitation-untouched",
+      "actor": "maintainer",
+      "goal": "Keep a published recitation for the tilawa coach exactly as it was published, with where it came from and what licence it states, and be told if a held copy was ever changed.",
+      "feature": "edge-data-etl",
+      "code": [
+        {
+          "file": "packages/etl/scripts/hold-recitation.mjs",
+          "symbol": "hold"
+        },
+        {
+          "file": "packages/etl/scripts/hold-recitation.mjs",
+          "symbol": "whyNot"
+        }
+      ],
+      "proof": [
+        {
+          "file": "packages/etl/scripts/hold-recitation.test.mjs",
+          "test": "a recording is saved byte for byte, with where it came from"
+        },
+        {
+          "file": "packages/etl/scripts/hold-recitation.test.mjs",
+          "test": "a held copy that was changed is refused"
+        }
+      ],
+      "gap": "Proves the file is the published one, not that its label is true: who recites, and in which maqam, needs a person's ear."
     }
   ]
 }

@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-30. Running the command again writes over it.*
 
-286 open tasks: 35 now, 165 next, 86 later. 128 name a use case, 13 name only a part of the product, 145 are tied to nothing yet.
+292 open tasks: 35 now, 170 next, 87 later. 134 name a use case, 13 name only a part of the product, 145 are tied to nothing yet.
 
-158 of 286 open tasks name nobody they are for.
+158 of 292 open tasks name nobody they are for.
 
 ## Now
 
@@ -343,6 +343,16 @@ Drag across several ayahs, because the thing I half-remember spans more than one
 
 - **highlight-shape-strength-menu**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 
+### hold-a-recitation-untouched
+
+Keep a published recitation for the tilawa coach exactly as it was published, with where it came from and what licence it states, and be told if a held copy…
+
+- **tilawa-example-heard**: Tilawa coach goal. Listen once: surah 58 in the private folder, 0:08 to 0:41. Is it al-Minshawi, is it Nahawand, and are the start and end of 58:6 right?
+- **tilawa-hold-counts**: Tilawa coach goal. The table is written and checked against four books. A qualified reader signs it and settles five points.
+- **tilawa-ordinary-long-vowels**: Tilawa coach goal. The finder is built and checked against the tajweed data over the whole print. A reader still has to look at the list for 58:6.
+- **tilawa-recording-rights**: Tilawa coach goal. Holds up anyone but the owner using the coach, not the private build.
+- **tilawa-coach-screens**: Tilawa coach goal. Comment in Figma on the pages Coach · phone and Coach · iPad; six questions are on yellow notes.
+
 ### Part of the product: native-shell
 
 The Mac, iPad and iPhone app (the feature as it is today, with pictures: docs/design/the-apps.md): a thin native window around the web build, served from…
@@ -519,6 +529,12 @@ Open it in a masjid basement, on a plane, a week after I last used it, and have 
 
 - **app-saved-pictures-out-of-date**: Found 2026-12-23, when the apps' pictures were taken again to add the Mac's.
 - **ipad-window-ipados-27-not-looked-at**: Split on 2026-12-23 from ipad-window-other-versions-not-looked-at, when its looks on iPadOS 17.4, 18.5 and 26.5 closed.
+
+### hold-a-recitation-untouched
+
+Keep a published recitation for the tilawa coach exactly as it was published, with where it came from and what licence it states, and be told if a held copy…
+
+- **tilawa-microphone-and-holds**: Tilawa coach goal. Two tests before any screen is built; the coach stops here if both fail.
 
 ### Part of the product: native-shell
 

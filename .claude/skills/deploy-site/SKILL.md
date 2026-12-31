@@ -270,7 +270,7 @@ the first real check of a note is the live site after the owner's upload.
   logs the confirm link (`ev=notify_confirm_link`), never the address. Count with
   `make hifth-app-list-count ARGS=--local`. Without a local Supabase the form says the list is
   not open yet.
-- **To check the database's own rules:** `make notify-db-test` against the local copy.
+- **To check the database's own rules:** `make notify-db-test`. It runs on the Mac Studio, so nothing is needed here.
 
 **Opening the list, in order** (each step checked before the next; backlog rows
 `notify-list-data-door`, `notify-list-sender`, `notify-list-not-live`). `make

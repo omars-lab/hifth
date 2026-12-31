@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microphone check</title>
+<style>
+  body { font: 18px/1.5 system-ui, sans-serif; background: #f3ede3; color: #2b2620; margin: 0; }
+  main { max-width: 34rem; margin: 0 auto; padding: 1.5rem 1rem; }
+  h1 { font-size: 1.5rem; margin: 0 0 .5rem; }
+  button { font: inherit; font-weight: 600; min-height: 48px; width: 100%; margin: .5rem 0; border-radius: 24px; border: 1px solid #1f6f63; background: #fffaf1; color: #1f6f63; }
+  button.main { background: #1f6f63; color: #fff; }
+  button:disabled { opacity: .45; }
+  progress { width: 100%; height: 12px; accent-color: #1f6f63; }
+  #answer { font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; } td { padding: .35rem 0; border-top: 1px solid #ddd2c0; } td + td { text-align: right; }
+  audio { width: 100%; }
+</style>
+<main>
+  <h1>Microphone check</h1>
+  <p>Press Start, stay quiet for two seconds, then recite until the bar is full. It takes 10 seconds. Nothing leaves this device unless you press Save.</p>
+  <button class="main" id="start">Start</button>
+  <progress id="bar" max="10" value="0" aria-label="Time recorded"></progress>
+  <p id="answer" role="status"></p>
+  <table id="facts"></table>
+  <audio id="play" controls hidden></audio>
+  <button id="save" disabled>Save to my Mac</button>
+</main>
+<script type="module">
+  import { measure, problems, toWav } from "./measure.mjs";
+  const $ = (id) => document.getElementById(id);
+  const SECONDS = 10;
+  // Ask for the voice as it is: these three "helpers" bend a held note.
+  const asked = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
+  const collector = "registerProcessor('collect', class extends AudioWorkletProcessor { process([input]) { if (input[0]) this.port.postMessage(input[0].slice()); return true; } });";
+  let last = null;
+
+  async function record() {
+    const context = new AudioContext();
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: asked });
+      await context.resume();
+      await context.audioWorklet.addModule(URL.createObjectURL(new Blob([collector], { type: "text/javascript" })));
+      const node = new AudioWorkletNode(context, "collect");
+      const parts = [];
+      let count = 0;
+      const full = new Promise((done, fail) => {
+        const giveUp = setTimeout(() => fail(new Error("The microphone stopped sending sound.")), (SECONDS + 10) * 1000);
+        node.port.onmessage = ({ data }) => {
+          parts.push(data);
+          count += data.length;
+          $("bar").value = count / context.sampleRate;
+          if (count >= SECONDS * context.sampleRate) { clearTimeout(giveUp); done(); }
+        };
+      });
+      context.createMediaStreamSource(stream).connect(node);
+      await full;
+      const samples = new Float32Array(count);
+      let at = 0;
+      for (const p of parts) { samples.set(p, at); at += p.length; }
+      return { samples, rate: context.sampleRate, got: stream.getAudioTracks()[0].getSettings() };
+    } finally {
+      stream?.getTracks().forEach((t) => t.stop());
+      await context.close();
+    }
+  }
+
+  const word = (v) => (v === undefined ? "not said" : v ? "on" : "off");
+  $("start").onclick = async () => {
+    $("start").disabled = $("save").disabled = true;
+    $("answer").textContent = "Listening…";
+    $("facts").replaceChildren();
+    try {
+      const { samples, rate, got } = await record();
+      const m = measure(samples, rate);
+      const bad = problems(m);
+      $("answer").textContent = bad.length ? bad.join(" ") : "Good enough for the coach.";
+      const rows = [
+        ["Voice above the room", `${m.aboveRoomDb.toFixed(0)} dB`], ["Highest sound heard", `${m.topHz} Hz`],
+        ["Loud parts cut off", `${(m.clippedShare * 100).toFixed(2)}%`], ["Holes", m.holes], ["Samples a second", rate],
+        ["Echo removal", word(got.echoCancellation)], ["Noise removal", word(got.noiseSuppression)], ["Automatic volume", word(got.autoGainControl)],
+      ];
+      for (const [name, value] of rows) {
+        const tr = $("facts").insertRow();
+        tr.insertCell().textContent = name;
+        tr.insertCell().textContent = value;
+      }
+      const wav = toWav(samples, rate);
+      URL.revokeObjectURL($("play").src);
+      $("play").src = URL.createObjectURL(new Blob([wav], { type: "audio/wav" }));
+      $("play").hidden = false;
+      last = { wav, facts: { ...m, problems: bad, echoCancellation: got.echoCancellation, noiseSuppression: got.noiseSuppression, autoGainControl: got.autoGainControl, browser: navigator.userAgent } };
+      $("save").disabled = false;
+    } catch (e) {
+      $("answer").textContent = e.name === "NotAllowedError" ? "The microphone was refused. Allow it for this page, then press Start." : `It did not work: ${e.message}`;
+    }
+    $("start").disabled = false;
+  };
+  $("save").onclick = async () => {
+    $("save").disabled = true;
+    try {
+      const res = await fetch("save", { method: "POST", headers: { "x-facts": encodeURIComponent(JSON.stringify(last.facts)), "content-type": "audio/wav" }, body: last.wav });
+      if (!res.ok) throw new Error(await res.text());
+      $("answer").textContent = `Saved on your Mac as ${await res.text()}.`;
+    } catch (e) {
+      $("answer").textContent = `Not saved: ${e.message}`;
+      $("save").disabled = false;
+    }
+  };
+</script>
+</html>

@@ -10,7 +10,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { blankRef, databaseFiles, decide } from "./db-tests-before-push.mjs";
+import { blankRef, databaseFiles, decide, hereInstead, whereToRun } from "./db-tests-before-push.mjs";
 
 const makefile = readFileSync(new URL("../Makefile", import.meta.url), "utf8");
 
@@ -96,5 +96,29 @@ test("what changed is worked out before asking whether the local copy is running
   const src = readFileSync(new URL("./db-tests-before-push.mjs", import.meta.url), "utf8");
   const main = src.slice(src.indexOf("function main()"));
   assert.ok(main.indexOf("changedFiles(mode)") < main.indexOf('supabase("status")'), "changedFiles runs first");
-  assert.match(main, /skip \? false : supabase\("status"\)/);
+  assert.match(main, /skip \|\| where === "studio" \? false : supabase\("status"\)/);
+});
+
+test("the tests run on the Mac Studio unless asked to run here", () => {
+  assert.equal(whereToRun({}), "studio");
+  assert.equal(whereToRun({ SUPABASE_WORKDIR: "." }), "studio", "the Makefile always passes the default");
+  assert.equal(whereToRun({ HIFTH_DB_TESTS: "here" }), "here");
+  assert.equal(whereToRun({ SUPABASE_WORKDIR: "/tmp/copy" }), "here", "a named copy is a copy on this Mac");
+  const d = decide({ changed: ["supabase/x.sql"], running: false, where: "studio" });
+  assert.equal(d.action, "run");
+  assert.match(d.say, /Mac Studio/);
+  assert.equal(decide({ changed: [], running: false, where: "studio" }).action, "skip");
+});
+
+test("a Studio that can't be reached refuses, and never runs the tests here by itself", () => {
+  const src = readFileSync(new URL("./db-tests-before-push.mjs", import.meta.url), "utf8");
+  const studio = src.slice(src.indexOf("function onStudio"), src.indexOf("function main()"));
+  assert.match(studio, /could not be reached/);
+  assert.doesNotMatch(studio, /supabase\("/);
+});
+
+test("the way to run here instead repeats what was refused, since no pass is kept", () => {
+  assert.match(hereInstead("commit"), /HIFTH_DB_TESTS=here git commit/);
+  assert.match(hereInstead("push"), /HIFTH_DB_TESTS=here git push/);
+  assert.match(hereInstead("always"), /HIFTH_DB_TESTS=here make notify-db-test/);
 });
