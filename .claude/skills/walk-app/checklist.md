@@ -1336,3 +1336,8 @@ would break. Pictures of this build may be committed; it carries no held text.
   the card is whole, clear of the verse's lines, and on a wide screen off the page. Close it: the
   buttons come back. · found 2026-12-31: the note slid over the card's lower half on an upright iPad ·
   computer, iPad · test: verse-card spec
+- **Choosing a verse on a laptop does not move the page.** At 1260 by 655, nothing chosen, note where
+  the page's foot stands, then click a verse. Right: the page keeps its size, and the drawer
+  stands clear of its last line. Wrong: it shrinks a little, because the row under it grew. Pick each tool once: one short notice over the top bar,
+  never on the page, gone in five seconds, and not again. · found 2026-12-28: 17 points on every
+  first click · computer · test: tool-tips spec

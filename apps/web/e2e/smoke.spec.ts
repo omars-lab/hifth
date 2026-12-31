@@ -41,8 +41,8 @@ test.describe("Hifth shell", () => {
     await page.goto("/");
     await expect(page.locator("svg[role='group']")).toBeVisible();
 
-    // Before any tap, the footer prompts for a selection.
-    await expect(page.getByText(/المس آية على الصفحة لتحديدها/)).toBeVisible();
+    // Before any tap, a notice says once what a tap does.
+    await expect(page.locator("[data-tool-tip]")).toContainText("اضغط آية");
 
     // Tap a real ayah polygon on page 7 (verse-45 = 2:38 per the manifest).
     const poly = page.locator("#verse-45");

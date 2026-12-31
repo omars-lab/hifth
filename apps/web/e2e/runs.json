@@ -410,6 +410,10 @@
       "desktop",
       "desktop-firefox"
     ],
+    "tool-tips.spec.ts": [
+      "desktop",
+      "desktop-firefox"
+    ],
     "touch-full-screen.spec.ts": [
       "android",
       "iphone"

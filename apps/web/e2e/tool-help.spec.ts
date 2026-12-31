@@ -7,8 +7,8 @@ import { TOOL_HELP_KEY } from "../src/tool-help";
  * button (docs/design/ayah-drawer.md ①). The owner asked, on the app's page on
  * 2026-11-07, for the line of help beside the tool bar to move into a hover
  * label on each tool. The label is built for everyone; whether the line beside
- * the bar stays as well is a setting, the line still on by default until the
- * owner has tried it without.
+ * the bar stays as well is a setting. Since 2026-12-31 the default is a notice
+ * the first time each tool is picked (tool-tips.spec.ts), with no line.
  *
  * Written before the build (2026-11-10) and watched failing: a tool's button
  * carried only the browser's own plain title, and the line always showed.
@@ -54,8 +54,8 @@ test.describe("Hifth · tool help in a label on each tool", () => {
     await expect(eraser(page)).toHaveAccessibleDescription(/Click a mark to take it off/);
     // The browser's own plain label would show on top of ours.
     await expect(eraser(page)).not.toHaveAttribute("title", /.*/);
-    // By default the line beside the bar is still there.
-    await expect(line(page)).toBeVisible();
+    // No line beside the bar unless the reader asks for one.
+    await expect(line(page)).toHaveCount(0);
   });
 
   test("the label goes when the pointer leaves", async ({ page }) => {
@@ -81,8 +81,8 @@ test.describe("Hifth · tool help in a label on each tool", () => {
     await expect(page.getByRole("tooltip")).toContainText("Click a mark to take it off");
   });
 
-  test("the info panel switches between the two", async ({ page }) => {
-    await openWith(page);
+  test("the info panel switches from the line to the label", async ({ page }) => {
+    await openWith(page, { [TOOL_HELP_KEY]: "line" });
     await expect(line(page)).toBeVisible();
     await page.getByRole("button", { name: /About Hifth/ }).click();
     const group = page.getByRole("radiogroup", { name: "Help for the page tools" });

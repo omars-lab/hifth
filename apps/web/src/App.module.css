@@ -320,6 +320,47 @@
   }
 }
 
+/* Nothing to hold yet: the row is desk. Its room stays, for the drawer. */
+.trail[data-idle] {
+  border-color: transparent;
+  background: var(--field-far);
+}
+
+/* A tool's help, the first time it is picked: like a phone's own notice, over
+   the top bar for a few seconds. It never lies on the page, and presses go
+   through it to the bar. */
+.toolTip {
+  position: fixed;
+  z-index: 60;
+  inset-block-start: calc(var(--space-2) + env(safe-area-inset-top));
+  inset-inline: 0;
+  inline-size: fit-content;
+  max-inline-size: min(26rem, 100vw - 2 * var(--space-4));
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  background: var(--paper-raised);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 18%);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  pointer-events: none;
+  animation: tipDrop 220ms ease-out;
+}
+@keyframes tipDrop {
+  from {
+    transform: translateY(-120%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toolTip {
+    animation: none;
+  }
+}
+
 /* Page icons along the bottom (app-pages ①). The row is the lowest bar, so it
    clears the home bar and the page slider above it no longer has to. */
 .app[data-pages] {

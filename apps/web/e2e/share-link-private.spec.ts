@@ -37,7 +37,6 @@ const KEYS = new Set(["w", "skin", "field", "via", "trail", "view", "tool", "ope
 const CORNERS = ["page", "surah", "juz"] as const;
 
 const pageSvg = (page: Page): Locator => page.locator("svg[aria-labelledby='page-label-7']:visible");
-const bar = (page: Page): Locator => page.getByRole("toolbar", { name: "Page tools" });
 const pins = (page: Page): Locator => page.locator("[data-note-pin]:visible");
 const washes = (page: Page): Locator => page.locator("[data-mistake-word]:visible");
 const ribbon = (page: Page): Locator => page.getByRole("button", { name: `Bookmark: ${MARKER} ribbon` });
@@ -165,7 +164,7 @@ test.describe("Hifth · a link carries none of the reader's record", () => {
     await expect(ribbon(page)).toBeVisible();
 
     await page.keyboard.press("KeyN");
-    await expect(bar(page)).toContainText("Click a word to pin a note");
+    await expect(page.locator("[data-tool-tip]")).toContainText("Click a word to pin a note");
     const noteAt = await ayahTarget(page, "#verse-45");
     await page.mouse.click(noteAt.x, noteAt.y);
     await page.getByRole("dialog", { name: /^Your note on / }).getByRole("textbox").fill(`${MARKER} note`);
@@ -173,7 +172,7 @@ test.describe("Hifth · a link carries none of the reader's record", () => {
     await expect(pins(page)).toHaveCount(1);
 
     await page.keyboard.press("KeyM");
-    await expect(bar(page)).toContainText("Click a word to mark a mistake");
+    await expect(page.locator("[data-tool-tip]")).toContainText("Click a word to mark a mistake");
     const wrongAt = await ayahTarget(page, "#verse-47");
     await page.mouse.click(wrongAt.x, wrongAt.y);
     await page.getByRole("dialog", { name: /^What went wrong in / }).getByRole("button", { name: "The whole word" }).click();
