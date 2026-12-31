@@ -105,7 +105,7 @@ When I read in full screen, keep my tools where I can reach them, so I can mark 
 
 What the reader has opened, by day and by page, hizb or juz — the log, and the pictures drawn from it: a map, a month and a list of days.
 
-- **review-smalls-of-dec-31**: Three small points from the review of 2026-12-31, to ride with the next change near them.
+- **review-smalls-of-dec-31**: Small points from the reviews of 2026-12-31, to ride with the next change near them.
 
 ### Tied to nothing yet (3)
 

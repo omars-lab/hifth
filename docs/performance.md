@@ -1015,12 +1015,13 @@ names in one file its languages share, and the whole app is 228.3 KB. Not timed 
 run, which needs a quiet laptop. Test: `info-words.test.tsx`; the size check refuses the words at
 start-up.
 
-### ㉘ Three small points a review left about page turns and panels · **open**
+### ㉘ Small points the reviews left about page turns and panels · **open**
 
 A corner that may jump for a few frames when a page at 80% size lands; a page-number button that does
 nothing until the app is reloaded if the record's words fail to load; and an undo line that may lie
 about 3 points over the bar above it on a phone with a home bar. The first and last were worked out
-from the code, not seen. They ride with the next change near them.
+from the code, not seen. Five more came from a second review the
+same day, listed on the backlog row. They ride with the next change near them.
 
 ---
 
