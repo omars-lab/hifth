@@ -1,12 +1,12 @@
 import { useLayoutEffect, useRef, type JSX } from "react";
-import { useT } from "../i18n";
+import { useInfoT, type InfoWords } from "../info-words";
 import type { MarkTools } from "../mark-tools";
 import { KEPT_TOOLS, USUAL_TOOLS, choiceName, inOrder, isAway, type ToolChoice } from "../tool-choice";
 import { TOOL_SETS, moveTool, sameChoice, setAsChoice, toggleTool, type ToolSet } from "../tool-choice-edit";
 import { TOOLS, ToolIcon, toolName, type ToolEntry } from "./PageToolbar";
 import styles from "./ToolChooser.module.css";
 
-type Words = ReturnType<typeof useT>["t"];
+type Words = InfoWords;
 
 const SETS = Object.keys(TOOL_SETS) as ToolSet[];
 const SET_NAME: Record<ToolSet, (t: Words) => string> = {
@@ -34,7 +34,7 @@ export function ToolChooser({
   shape: MarkTools;
   onChoice: (choice: ToolChoice) => void;
 }): JSX.Element {
-  const { t } = useT();
+  const { t } = useInfoT();
   // A row moved later is taken out of the page and put back, which drops the
   // keyboard behind the panel: the button that moved it takes it again.
   const moved = useRef<HTMLButtonElement | null>(null);

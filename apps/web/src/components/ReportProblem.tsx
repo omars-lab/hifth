@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useT } from "../i18n";
+import { useInfoT, useInfoWordsReady } from "../info-words";
 import { SUPPORT_ADDRESS, gatherFacts, mailLink, reportText } from "../problem-report";
 import styles from "./ReportProblem.module.css";
 
@@ -19,8 +19,13 @@ import styles from "./ReportProblem.module.css";
  * says what goes in, and both its test and this one check that made-up notes
  * kept on the device never show up.
  */
-export function ReportProblem({ headingLevel = 3 }: { headingLevel?: 2 | 3 | 4 }): JSX.Element {
-  const { t } = useT();
+export function ReportProblem(props: { headingLevel?: 2 | 3 | 4 }): JSX.Element | null {
+  // On the card a stopped page shows, the info panel may never have been opened.
+  return useInfoWordsReady(true) ? <Report {...props} /> : null;
+}
+
+function Report({ headingLevel = 3 }: { headingLevel?: 2 | 3 | 4 }): JSX.Element {
+  const { t } = useInfoT();
   const [report, setReport] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 

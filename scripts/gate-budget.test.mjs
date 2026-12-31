@@ -214,3 +214,13 @@ test("gate:budget passes the account section's words in a file that loads later"
   const r = checkStartup({ script: PLAIN, late: ACCOUNT_WORDS });
   assert.equal(r.status, 0, r.out);
 });
+
+// The record panel's words, the same way (2026-12-31).
+const RECORD_WORDS = 'const m = { mapCaveat: "Opening a verse is not revising it." };';
+
+test("gate:budget refuses the record panel's words in the start-up download, and passes them later", () => {
+  const r = checkStartup({ script: PLAIN, words: RECORD_WORDS });
+  assert.equal(r.status, 1, r.out);
+  assert.match(r.out, /record panel's words are in the start-up download/);
+  assert.equal(checkStartup({ script: PLAIN, late: RECORD_WORDS }).status, 0);
+});

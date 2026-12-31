@@ -126,6 +126,7 @@ import { applyFieldToDocument, fieldFromHash } from "./field";
 import { readRecord, recordLook, startRecord, takeRecord } from "./revision-store";
 import { countUse } from "./usage-store";
 import { useCountChange, useCountUse } from "./use-count";
+import { MEANING_MS, REVIEW_MS, useWork } from "./use-work";
 import { USE_PENS } from "./usage";
 import { useT, type Strings } from "./i18n";
 import { JumpPicker, type JumpChoice } from "./components/JumpPicker";
@@ -156,6 +157,7 @@ import { useSideRoom } from "./components/useSideRoom";
 import { PhoneToolbarA, PhoneToolbarB, PhoneToolbarC, phoneBarFromUrl } from "./components/PhoneToolbar";
 import { rememberArrowShowing, savedArrowShowing } from "./jump-arrows";
 import { placeAfterMove, rememberSliderBack, savedSliderBack, type SliderBack } from "./slider-back";
+import { useLookalikePlace } from "./lookalike-place";
 import { rememberPageCount, savedPageCount, showsPageCount, type PageCount } from "./page-count";
 import { rememberNewLayout, savedNewLayout, type NewLayout } from "./new-layout";
 import { BARS_HIDE_MS, barsMayHide, rememberReadingBars, savedReadingBars, type ReadingBars } from "./reading-bars";
@@ -175,6 +177,7 @@ import {
   JumpShelf,
   Jumper,
   VerseMenu,
+  VerseCard,
   RevisionMap,
   RootLens,
   DiscussedIn,
@@ -430,7 +433,7 @@ function peelPagesOf(
   total: number,
   available: readonly number[],
   headOf?: (page: number) => PeelPages["backHead"],
-  foldedOf?: (page: number) => boolean,
+  marksOf?: (page: number) => readonly string[],
 ): { left: PeelPages | null; right: PeelPages | null } {
   const { right } = spreadOf(page, total);
   if (right === null) return { left: null, right: null };
@@ -441,8 +444,8 @@ function peelPagesOf(
           back: pageUrl(edition, back),
           backHead: headOf?.(back),
           underHead: headOf?.(under),
-          underFolded: foldedOf?.(under) ?? false,
-          backFolded: foldedOf?.(back) ?? false,
+          underMarks: marksOf?.(under),
+          backMarks: marksOf?.(back),
         }
       : null;
   return { left: pair(right + 3, right + 2), right: pair(right - 2, right - 1) };
@@ -1559,12 +1562,21 @@ export function App(): JSX.Element {
   // the curated edges are pinned above the corpus families, marked as
   // hand-verified. One glyph, one place, one count. (See `RootLensTrigger`.)
   const railChips = useMemo(() => chips.filter((c) => c.direction !== "root"), [chips]);
+  // The verse's menu as a card beside it, its look-alikes first (a setting,
+  // lookalike-place.ts), and where the card last found room.
+  const cardPicked = useLookalikePlace() === "card" && !phone;
+  const [cardRoom, setCardRoom] = useState<"desk" | "page" | null>("desk");
+  const [wordTap, setWordTap] = useState<WordTap>(() => savedWordTap());
+  // Two settings need the drawer: tools that open inside it, and a second tap
+  // that stacks a word on it. With either on, the card is the look-alikes alone.
+  const cardHasTools = !toolsInDrawer && wordTap !== "word";
   // The drawer shows the look-alikes when it holds the verse's tools and no
   // other tool is open in it, once the verse's surah has loaded (so a section
   // never says "None" only because its list has not arrived yet).
   // As tabs, they stay open beside the others.
   const looksInDrawer =
     toolsInDrawer &&
+    !(cardPicked && cardRoom !== null) &&
     !discussedOpen &&
     !answersOpen &&
     !looksFolded &&
@@ -1761,7 +1773,6 @@ export function App(): JSX.Element {
   // What a second tap on the lit verse does: put it out (today), or open the
   // word under the finger above the verse's drawer (selection-drawer ①, a
   // setting since 2026-11-09). handleVerse reads it before the drawer is known.
-  const [wordTap, setWordTap] = useState<WordTap>(() => savedWordTap());
   const chooseWordTap = useCallback((choice: WordTap) => {
     rememberWordTap(choice);
     setWordTap(choice);
@@ -4536,7 +4547,7 @@ export function App(): JSX.Element {
   /* The look-alike chips. One rail, placed by whoever renders it: the stage's
      corner on a phone, the desk beside the live page above the breakpoint. */
   // With the verse's tools in its drawer, the look-alikes are listed there, so no chips.
-  const hopRail = (beside?: "left" | "right", home?: "bar" | "tools") => toolsInDrawer || railWaits ? null : (
+  const hopRail = (beside?: "left" | "right", home?: "bar" | "tools") => toolsInDrawer || railWaits || cardUp ? null : (
     <HopRail
       chips={railChips}
       openDirection={openDirection}
@@ -4641,7 +4652,7 @@ export function App(): JSX.Element {
   // is quick from the device, and stops waiting after a short while, so a list
   // that never comes back cannot keep the tools away. A drawer already up
   // stays up: moving to another verse changes its size anyway.
-  const lookSurah = toolsInDrawer && selectedKey ? (parseAyahKey(selectedKey)?.surah ?? 0) : 0;
+  const lookSurah = (toolsInDrawer || cardPicked) && selectedKey ? (parseAyahKey(selectedKey)?.surah ?? 0) : 0;
   const lookSettled = lookSurah !== 0 && settledShards.has(lookSurah);
   const [looksWaitOver, setLooksWaitOver] = useState<number | null>(null);
   useEffect(() => {
@@ -4652,19 +4663,24 @@ export function App(): JSX.Element {
   }, [lookSurah, lookSettled]);
   const drawerWasUp = useRef(false);
   const waitingForLooks = lookSurah !== 0 && !lookSettled && looksWaitOver !== lookSurah && !drawerWasUp.current;
-  const drawerUp =
+  const toolsFree =
     !waitingForLooks &&
-    drawerKey !== null &&
     !drawerAway &&
     !full &&
     (tool === "select" || tool === "highlight") &&
-    (!rootsOpen || toolsInDrawer) &&
     !discussedOpen &&
     !answersOpen &&
-    !commentaryOpen &&
     !introSheet &&
     openDirection === null &&
     verseMenuAt === null;
+  // The card stands by the verse, so unlike the drawer it stays
+  // while a note is open on the facing page. With no desk beside the page it is
+  // a slim list and the drawer keeps the tools. A verse with no look-alikes, or
+  // with no room around it, keeps the buttons and the drawer.
+  const cardOpen = cardPicked && toolsFree && !rootsOpen && !verseMenu && selectedKey !== null && railChips.length > 0;
+  const cardUp = cardOpen && cardRoom !== null;
+  const drawerUp =
+    toolsFree && !(cardUp && cardRoom === "desk" && cardHasTools) && drawerKey !== null && (!rootsOpen || toolsInDrawer) && !commentaryOpen;
   // Only under the plain pointer: the highlighter keeps its own second tap.
   const openWordsOf = wordTap === "word" && drawerUp && tool === "select" ? selectedKey : null;
   openWordsOfRef.current = openWordsOf;
@@ -4774,6 +4790,132 @@ export function App(): JSX.Element {
   // head, as on the iPad mini, rather than vanish under it.
   const railOnDrawer = desktop && drawerUp && drawerWhole && railAt === "bar";
 
+  // The verse's tools, held by its drawer, or by its card when that is the setting.
+  const verseToolButtons = (
+    <>
+      {/* While a "Play to" run lasts, the button speaks for the verse being
+          recited, not the one the run started from. */}
+      <PlayTrigger
+        selectedKey={listenKey}
+        label={listenKey ? (t.ayahLabel(listenKey) ?? listenKey) : null}
+        phase={audio.phaseFor(listenKey)}
+        onToggle={(k) => {
+          audio.toggle(k);
+          // With the setting on, the press also opens the play options
+          // under the drawer's buttons, folding any other tool open there.
+          if (tabsInDrawer) {
+            setListenInDrawer(true);
+            setPickedTab("listen");
+          } else if (toolsInDrawer && !listenInDrawer) {
+            setRootsOpen(false);
+            setShareInDrawer(false);
+            setListenInDrawer(true);
+          }
+        }}
+        expanded={toolsInDrawer ? listenInDrawer : undefined}
+        caption={listenCaption(audio.phaseFor(listenKey), t)}
+      />
+      {COMMENTARY && (
+        <CommentaryTrigger
+          source={commentarySource?.source.label ?? ""}
+          has={hasCommentary}
+          open={commentaryOpen && !discussedOpen && !answersOpen}
+          onToggle={() => {
+            // The list stands in the note's place, so a press brings the note, never shuts it unseen.
+            setDiscussedFor(null);
+            setAnswersFor(null);
+            setCommentaryOpen((o) => discussedOpen || answersOpen || !o);
+          }}
+          caption={t.vdCommentary}
+        />
+      )}
+      {REFERENCES && discussedCount > 0 && selectedKey && (
+        <Later>
+          <DiscussedInTrigger verseKey={selectedKey} count={discussedCount} onOpen={() => {
+            setOpenDirection(null);
+            setRootsOpen(false);
+            setAnswersFor(null);
+            setDiscussedFor(selectedKey);
+          }} />
+        </Later>
+      )}
+      {TEACHERS && selectedKey && (
+        <Later>
+          <TeacherAnswersTrigger verseKey={selectedKey} onOpen={() => {
+            setOpenDirection(null);
+            setRootsOpen(false);
+            setDiscussedFor(null);
+            setAnswersFor(selectedKey);
+          }} />
+        </Later>
+      )}
+      {ROOTS && (
+        <RootLensTrigger
+          count={rootCount}
+          curated={curatedRoots.length}
+          open={rootsOpen}
+          onToggle={() => {
+            if (tabsInDrawer) return pressToolTab("roots");
+            setShareInDrawer(false);
+            setListenInDrawer(false);
+            setRootsOpen((o) => !o);
+          }}
+          caption={t.vdRoots}
+        />
+      )}
+      <ShareSheet
+        state={selectedKey ? currentState : null}
+        hasTrail={trail.length > 0}
+        pitch={PITCH}
+        onCover={setShareTop}
+        onTop={setShareCardTop}
+        onSide={setShareSide}
+        side={sheetSide}
+        inDrawer={
+          toolsInDrawer
+            ? {
+                open: shareInDrawer,
+                onToggle: () => {
+                  if (tabsInDrawer) return pressToolTab("share");
+                  setRootsOpen(false);
+                  setListenInDrawer(false);
+                  setShareInDrawer((o) => !o);
+                },
+              }
+            : undefined
+        }
+      />
+      {selectedKey && (
+        <DrawerTool
+          glyph="⚑"
+          caption={t.vdBookmark}
+          label={t.vdBookmarkAria(t.ayahLabel(selectedKey) ?? selectedKey)}
+          onClick={() => {
+            const at = resolver?.resolve(selectedKey)?.page;
+            if (at !== undefined) dropOn(at, selectedKey);
+          }}
+        />
+      )}
+      <QulTrigger
+        selectedKey={selectedKey}
+        label={selectedKey ? (t.ayahLabel(selectedKey) ?? selectedKey) : null}
+        caption={t.vdQul}
+      />
+      {/* The fuller drawer of options A and B: what C keeps for its hold. */}
+      {selectedKey && verseGestures !== "c" && (
+        <>
+          {RECITATION && (
+          <DrawerTool glyph={"⏭\uFE0E"} caption={t.vdPlayTo} label={t.vdPlayToAria(t.ayahLabel(selectedKey) ?? selectedKey)} onClick={() => startPlayTo(selectedKey)} />
+          )}
+          <DrawerTool glyph="✎" caption={t.vdMark} label={t.vdMarkAria(t.ayahLabel(selectedKey) ?? selectedKey)} onClick={() => markVerse(selectedKey)} />
+          <DrawerTool glyph={"✍\uFE0E"} caption={t.vdNote} label={t.vdNoteAria(t.ayahLabel(selectedKey) ?? selectedKey)} onClick={() => noteOnVerse(selectedKey)} />
+          <DrawerTool glyph="⧉" caption={trail.length > 0 ? t.vdCopyTrail : t.vdCopy} label={(trail.length > 0 ? t.vdCopyTrailAria : t.vdCopyAria)(t.ayahLabel(selectedKey) ?? selectedKey)} onClick={() => copyVerse(selectedKey)} />
+          <DrawerTool glyph="↝" caption={t.vdJump} label={t.vdJumpAria(t.ayahLabel(selectedKey) ?? selectedKey)} onClick={() => askJumpFrom(selectedKey)} />
+        </>
+      )}
+    </>
+  );
+
   // The owner's own count of what gets used (docs/design/feature-usage.md):
   // one use each time a thing opens, by name only, kept on this device.
   useCountChange("turn-page", page);
@@ -4789,6 +4931,20 @@ export function App(): JSX.Element {
   useCountUse(legendOpen ? "tajweed-key" : null);
   useCountUse(editionOpen ? "edition" : null);
   useCountUse(colophonOpen ? "info-panel" : null);
+
+  // The calendar's review and meaning rings (docs/design/calendar-look.md): a
+  // page stayed on with the mistake pen in hand, a verse with its meaning open.
+  // An open book holds two pages, so the second is due after twice the stay.
+  const reviewing = (p: number | null | undefined): string | null =>
+    (p && tool === "mistake" && manifest?.pages.find((m) => m.page === p)?.polygons[0]?.key) || null;
+  const beside = bookOpen ? spreadOf(page, totalPages) : null;
+  const facingPage = beside ? (beside.right === page ? beside.left : beside.right) : null;
+  useWork("review", reviewing(page), page, REVIEW_MS);
+  useWork("review", reviewing(facingPage), facingPage ?? 0, 2 * REVIEW_MS);
+  // What takes the note's place in the drawer while it waits beneath.
+  const noteWaits = openChip || rootsOpen || discussedOpen || answersOpen || verseMenuAt || (verseMenu && !sheetSide);
+  const noteShown = COMMENTARY && commentaryOpen && hasCommentary && !noteWaits && !introSheet;
+  useWork("meaning", noteShown ? selectedKey : null, page, MEANING_MS);
 
   // What each tool shows inside the verse's drawer, as a tab.
   const drawerTool = (tab: DrawerTab): ReactNode =>
@@ -5121,7 +5277,7 @@ export function App(): JSX.Element {
                               juz: opens ? t.juzN(juzOf(opens.surah, opens.ayah)) : "",
                               page: t.num(p),
                             };
-                          }, (p) => bookmarksOnPage(bookmarks, p).length > 0)
+                          }, (p) => bookmarksOnPage(bookmarks, p).map((b) => b.name))
                         : undefined
                     }
                     turnStyle={turnStyle}
@@ -5406,7 +5562,7 @@ export function App(): JSX.Element {
                 // under the note on a spread. A long press's menu waits the
                 // same way where the note is a card over the page's foot.
                 entry={
-                  openChip || rootsOpen || discussedOpen || answersOpen || verseMenuAt || (verseMenu && !sheetSide)
+                  noteWaits
                     ? null
                     : (introSheet ?? (commentaryOpen ? commentaryEntry : null))
                 }
@@ -5635,6 +5791,7 @@ export function App(): JSX.Element {
             page={page}
             onGoToPage={goToPage}
             openAt={revisionAt}
+            withMeaning={COMMENTARY}
           onGoToVerse={goToJumpFrom}
           >
             <BookmarkShelf
@@ -5850,127 +6007,25 @@ export function App(): JSX.Element {
                   : null
         }
       >
-        {/* While a "Play to" run lasts, the button speaks for the verse being
-            recited, not the one the run started from. */}
-        <PlayTrigger
-          selectedKey={listenKey}
-          label={listenKey ? (t.ayahLabel(listenKey) ?? listenKey) : null}
-          phase={audio.phaseFor(listenKey)}
-          onToggle={(k) => {
-            audio.toggle(k);
-            // With the setting on, the press also opens the play options
-            // under the drawer's buttons, folding any other tool open there.
-            if (tabsInDrawer) {
-              setListenInDrawer(true);
-              setPickedTab("listen");
-            } else if (toolsInDrawer && !listenInDrawer) {
-              setRootsOpen(false);
-              setShareInDrawer(false);
-              setListenInDrawer(true);
-            }
-          }}
-          expanded={toolsInDrawer ? listenInDrawer : undefined}
-          caption={listenCaption(audio.phaseFor(listenKey), t)}
-        />
-        {COMMENTARY && (
-          <CommentaryTrigger
-            source={commentarySource?.source.label ?? ""}
-            has={hasCommentary}
-            open={commentaryOpen && !discussedOpen && !answersOpen}
-            onToggle={() => {
-              // The list stands in the note's place, so a press brings the note, never shuts it unseen.
-              setDiscussedFor(null);
-              setAnswersFor(null);
-              setCommentaryOpen((o) => discussedOpen || answersOpen || !o);
-            }}
-            caption={t.vdCommentary}
-          />
-        )}
-        {REFERENCES && discussedCount > 0 && selectedKey && (
-          <Later>
-            <DiscussedInTrigger verseKey={selectedKey} count={discussedCount} onOpen={() => {
-              setOpenDirection(null);
-              setRootsOpen(false);
-              setAnswersFor(null);
-              setDiscussedFor(selectedKey);
-            }} />
-          </Later>
-        )}
-        {TEACHERS && selectedKey && (
-          <Later>
-            <TeacherAnswersTrigger verseKey={selectedKey} onOpen={() => {
-              setOpenDirection(null);
-              setRootsOpen(false);
-              setDiscussedFor(null);
-              setAnswersFor(selectedKey);
-            }} />
-          </Later>
-        )}
-        {ROOTS && (
-          <RootLensTrigger
-            count={rootCount}
-            curated={curatedRoots.length}
-            open={rootsOpen}
-            onToggle={() => {
-              if (tabsInDrawer) return pressToolTab("roots");
-              setShareInDrawer(false);
-              setListenInDrawer(false);
-              setRootsOpen((o) => !o);
-            }}
-            caption={t.vdRoots}
-          />
-        )}
-        <ShareSheet
-          state={selectedKey ? currentState : null}
-          hasTrail={trail.length > 0}
-          pitch={PITCH}
-          onCover={setShareTop}
-          onTop={setShareCardTop}
-          onSide={setShareSide}
-          side={sheetSide}
-          inDrawer={
-            toolsInDrawer
-              ? {
-                  open: shareInDrawer,
-                  onToggle: () => {
-                    if (tabsInDrawer) return pressToolTab("share");
-                    setRootsOpen(false);
-                    setListenInDrawer(false);
-                    setShareInDrawer((o) => !o);
-                  },
-                }
-              : undefined
-          }
-        />
-        {selectedKey && (
-          <DrawerTool
-            glyph="⚑"
-            caption={t.vdBookmark}
-            label={t.vdBookmarkAria(t.ayahLabel(selectedKey) ?? selectedKey)}
-            onClick={() => {
-              const at = resolver?.resolve(selectedKey)?.page;
-              if (at !== undefined) dropOn(at, selectedKey);
-            }}
-          />
-        )}
-        <QulTrigger
-          selectedKey={selectedKey}
-          label={selectedKey ? (t.ayahLabel(selectedKey) ?? selectedKey) : null}
-          caption={t.vdQul}
-        />
-        {/* The fuller drawer of options A and B: what C keeps for its hold. */}
-        {selectedKey && verseGestures !== "c" && (
-          <>
-            {RECITATION && (
-            <DrawerTool glyph={"⏭\uFE0E"} caption={t.vdPlayTo} label={t.vdPlayToAria(t.ayahLabel(selectedKey) ?? selectedKey)} onClick={() => startPlayTo(selectedKey)} />
-            )}
-            <DrawerTool glyph="✎" caption={t.vdMark} label={t.vdMarkAria(t.ayahLabel(selectedKey) ?? selectedKey)} onClick={() => markVerse(selectedKey)} />
-            <DrawerTool glyph={"✍\uFE0E"} caption={t.vdNote} label={t.vdNoteAria(t.ayahLabel(selectedKey) ?? selectedKey)} onClick={() => noteOnVerse(selectedKey)} />
-            <DrawerTool glyph="⧉" caption={trail.length > 0 ? t.vdCopyTrail : t.vdCopy} label={(trail.length > 0 ? t.vdCopyTrailAria : t.vdCopyAria)(t.ayahLabel(selectedKey) ?? selectedKey)} onClick={() => copyVerse(selectedKey)} />
-            <DrawerTool glyph="↝" caption={t.vdJump} label={t.vdJumpAria(t.ayahLabel(selectedKey) ?? selectedKey)} onClick={() => askJumpFrom(selectedKey)} />
-          </>
-        )}
+        {verseToolButtons}
       </VerseDrawer>
+      {cardOpen && selectedKey && (
+        <Later>
+          <VerseCard
+            label={t.ayahLabel(selectedKey) ?? selectedKey}
+            fromKey={selectedKey}
+            chips={railChips}
+            side={besideSide ?? liveSide}
+            canHop={canHop}
+            onHop={handleHop}
+            onClose={putDrawerAway}
+            onRoom={setCardRoom}
+            floor={highestTop(coverTop, shareTop, listTop, noteStandTop)}
+          >
+            {cardHasTools ? verseToolButtons : null}
+          </VerseCard>
+        </Later>
+      )}
 
       {verseMenu && (
         <Later>

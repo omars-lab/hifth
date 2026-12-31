@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { keptChoice } from "./kept-choice";
 
 /**
  * How a reader drops and lifts a bookmark by hand (decision bookmark-fold ②).
@@ -26,44 +26,8 @@ export const BOOKMARK_HAND_KEY = "hifth.bookmark.hand.v1";
 
 const DEFAULT: BookmarkHand = "both";
 
-function isBookmarkHand(value: unknown): value is BookmarkHand {
-  return value === "both" || value === "pull" || value === "corner" || value === "clicks";
-}
-
 /** The way this device chose, or the default when it never chose. */
-export function savedBookmarkHand(): BookmarkHand {
-  try {
-    const stored = localStorage.getItem(BOOKMARK_HAND_KEY);
-    return isBookmarkHand(stored) ? stored : DEFAULT;
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return DEFAULT;
-  }
-}
-
-const heard = new Set<(choice: BookmarkHand) => void>();
-
-export function rememberBookmarkHand(choice: BookmarkHand): void {
-  try {
-    localStorage.setItem(BOOKMARK_HAND_KEY, choice);
-  } catch {
-    /* nothing to do — see savedBookmarkHand */
-  }
-  for (const tell of heard) tell(choice);
-}
-
-/** The reader's choice, kept current as they change it in settings. */
-export function useBookmarkHand(): BookmarkHand {
-  const [choice, setChoice] = useState<BookmarkHand>(savedBookmarkHand);
-  useEffect(() => {
-    heard.add(setChoice);
-    return () => {
-      heard.delete(setChoice);
-    };
-  }, []);
-  return choice;
-}
+export const [savedBookmarkHand, rememberBookmarkHand, useBookmarkHand] = keptChoice<BookmarkHand>(BOOKMARK_HAND_KEY, BOOKMARK_HANDS, DEFAULT);
 
 /** Whether ribbons are pulled down and pushed up by hand in this way. */
 export const pullsByHand = (hand: BookmarkHand): boolean => hand === "both" || hand === "pull";

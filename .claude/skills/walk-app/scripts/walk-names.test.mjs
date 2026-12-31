@@ -11,13 +11,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { appWords } from "../../../../scripts/lib/app-words.mjs";
 import { spokenName } from "../../../../apps/web/src/spoken-name.ts";
 
 const dir = new URL("./", import.meta.url);
-const messages = (lang) =>
-  JSON.parse(readFileSync(new URL(`../../../../apps/web/src/messages/${lang}.json`, import.meta.url), "utf8"));
-const en = messages("en");
-const ar = messages("ar");
+const en = appWords("en");
+const ar = appWords("ar");
 // The mark the app puts between the words a button shows and the rest of its name (lang.ts).
 const SEP = { en: " · ", ar: "، " };
 

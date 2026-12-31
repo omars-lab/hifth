@@ -61,7 +61,7 @@ async function openRecord(page: Page): Promise<Locator> {
 function seed(
   page: Page,
   day: string,
-  events: { key: string; page: number; at: number; tz: number; slip?: boolean; what?: string }[],
+  events: { key: string; page: number; at: number; tz: number; slip?: boolean; what?: string; kind?: string }[],
 ): Promise<void> {
   return page.evaluate(
     ({ day, events }) =>
@@ -106,6 +106,7 @@ test.describe("Hifth · the record, day by day", () => {
     await expect(days.first()).toContainText("1 page");
     await expect(days.first()).toContainText("Juz 1");
 
+    // The choice made above is kept; the month is where the sheet opens until one is made.
     await sheet.getByRole("radio", { name: "Month", exact: true }).click();
     const month = sheet.getByRole("group", { name: "Mar 2026" });
     await expect(month.locator("[data-day]")).toHaveCount(31);
@@ -218,7 +219,18 @@ test.describe("Hifth · the record, day by day", () => {
     let sheet = await openRecord(page);
     await sheet.getByRole("radio", { name: "Month", exact: true }).click();
     let month = sheet.getByRole("group", { name: "Mar 2026" });
-    // Shades when nobody chose; one verse is the lowest step, twenty the third.
+    // Three rings when nobody chose.
+    await expect(month).toHaveAttribute("data-look", "three");
+    await page.keyboard.press("Escape");
+
+    // Shades: one verse is the lowest step, twenty the third.
+    await page.getByRole("button", { name: /About Hifth/ }).click();
+    const choices = page.getByRole("dialog").locator('[aria-labelledby="colophon-calendar-look"]').getByRole("radio");
+    await expect(choices).toHaveCount(5);
+    await choices.and(page.locator('[data-calendar-look-choice="shades"]')).click();
+    await page.keyboard.press("Escape");
+    sheet = await openRecord(page);
+    month = sheet.getByRole("group", { name: "Mar 2026" });
     await expect(month).toHaveAttribute("data-look", "shades");
     await expect(month.locator('[data-day="2026-03-10"]')).toHaveAttribute("data-level", "1");
     await expect(month.locator('[data-day="2026-03-09"]')).toHaveAttribute("data-level", "3");
@@ -230,8 +242,6 @@ test.describe("Hifth · the record, day by day", () => {
 
     // Rings, picked in the info panel, is what the month draws next time it opens.
     await page.getByRole("button", { name: /About Hifth/ }).click();
-    const choices = page.getByRole("dialog").locator('[aria-labelledby="colophon-calendar-look"]').getByRole("radio");
-    await expect(choices).toHaveCount(4);
     await choices.and(page.locator('[data-calendar-look-choice="rings"]')).click();
     await expect(choices.and(page.locator('[data-calendar-look-choice="rings"]'))).toHaveAttribute("aria-checked", "true");
     await page.keyboard.press("Escape");
@@ -260,6 +270,67 @@ test.describe("Hifth · the record, day by day", () => {
     await expect(month.locator('[data-day="2026-03-09"]')).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   });
 
+  test("the sheet opens on the month, its rings fill toward targets the reader can change, and the change is kept", async ({ page, hasTouch }) => {
+    await page.clock.setFixedTime(DAY_TWO);
+    await page.goto("/#/hafs-kfqc/p7");
+    await expect(page.locator("svg[role='group']").first()).toBeVisible();
+    if (hasTouch) await tapAyah(page, "#verse-55");
+    else {
+      const at = await ayahTarget(page, "#verse-55");
+      await page.mouse.click(at.x, at.y);
+    }
+    await expect.poll(() => saved(page)).toEqual({ looks: 1, mistakes: 0 });
+    // The day before: fifteen verses opened, and one page gone through with the Mistake pen.
+    const at = DAY_ONE.getTime();
+    const tz = -DAY_ONE.getTimezoneOffset();
+    await seed(page, "2026-03-09", [
+      ...Array.from({ length: 15 }, (_, i) => ({ key: `quran/hafs-kfqc/2:${i + 1}`, page: 2, at: at + i, tz })),
+      { key: "quran/hafs-kfqc/2:48", page: 7, at: at + 20, tz, kind: "review" },
+    ]);
+    await page.reload();
+    await expect(page.locator("svg[role='group']").first()).toBeVisible();
+
+    let sheet = await openRecord(page);
+    await expect(sheet.getByRole("radio", { name: "Month", exact: true })).toHaveAttribute("aria-checked", "true");
+    await expect(sheet.getByText("Active since Mar 9th, 2026")).toBeVisible();
+    const day = () => sheet.locator('[data-day="2026-03-09"]');
+    const ring = (kind: string) => day().locator(`[data-ring="${kind}"]`);
+    await expect(ring("reading")).toHaveAttribute("data-fill", "0.50");
+    await expect(ring("review")).toHaveAttribute("data-fill", "0.50");
+    // The public build opens no commentary, so it draws no ring for it.
+    await expect(ring("meaning")).toHaveCount(0);
+    // The rings are round, and stay inside their own day.
+    const box = (await day().boundingBox())!;
+    expect(Math.abs(box.width - box.height)).toBeLessThan(1);
+
+    await day().click();
+    const review = sheet.locator('[data-ring-row="review"]');
+    await expect(review).toContainText("1 of 2 pages");
+    await sheet.getByRole("button", { name: "Change daily targets" }).click();
+    await sheet.getByRole("button", { name: "Review: lower the target" }).click();
+    await expect(review).toContainText("1 of 1 page");
+    await expect(ring("review")).toHaveAttribute("data-fill", "1.00");
+    await expect(sheet.getByRole("button", { name: "Review: lower the target" })).toBeDisabled();
+
+    await page.reload();
+    await expect(page.locator("svg[role='group']").first()).toBeVisible();
+    sheet = await openRecord(page);
+    await expect(ring("review")).toHaveAttribute("data-fill", "1.00");
+  });
+
+  test("half a minute on a page with the Mistake pen counts it as reviewed; leafing past does not", async ({ page }) => {
+    await page.clock.install({ time: DAY_ONE });
+    await page.goto("/#/hafs-kfqc/p7?tool=mistake");
+    await expect(page.locator('svg[aria-labelledby="page-label-7"]:visible')).toBeVisible();
+    await page.clock.runFor(20_000);
+    expect(await saved(page)).toEqual({ looks: 0, mistakes: 0 });
+    await page.clock.runFor(15_000);
+    await expect.poll(() => saved(page)).toEqual({ looks: 1, mistakes: 0 });
+    const sheet = await openRecord(page);
+    await expect(sheet.locator('[data-day="2026-03-09"] [data-ring="review"]')).toHaveAttribute("data-fill", "0.50");
+    await expect(sheet.locator('[data-day="2026-03-09"] [data-ring="reading"]')).toHaveAttribute("data-fill", "0.00");
+  });
+
   test("in Arabic the arrow to the earlier month is on the right and points right", async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("hifth.lang.v1", "ar"));
     await page.addInitScript(() => localStorage.setItem("hifth.record.view.v1", "month"));
@@ -282,8 +353,7 @@ test.describe("Hifth · the record, day by day", () => {
     for (const i of [0, 1]) await expect(steps.nth(i)).toHaveCSS("transform", "none");
   });
 
-  test("mistakes marked on two days are counted on each, by kind, and each opens its verse", async ({ page, isMobile }) => {
-    test.skip(isMobile, "the Mistake pen is on the page's toolbar, which a phone does not have");
+  test("mistakes marked on two days are counted on each, by kind, and each opens its verse", async ({ page }) => {
     await page.clock.setFixedTime(DAY_ONE);
     await page.goto("/#/hafs-kfqc/p7?tool=mistake");
     await expect(page.locator('svg[aria-labelledby="page-label-7"]:visible')).toBeVisible();

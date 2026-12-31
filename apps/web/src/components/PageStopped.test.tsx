@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, afterEach, beforeAll } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/preact";
-import { stringsFor } from "../i18n";
+import { loadInfoWords } from "../info-words";
 import { clearFaults, recentFaults } from "../fault-log";
 import { PageStopped } from "./PageStopped";
 
@@ -11,7 +11,7 @@ import { PageStopped } from "./PageStopped";
  * safe, and offers the one thing that helps: opening the page again.
  */
 
-const AR = stringsFor("ar");
+const AR = await loadInfoWords("ar");
 
 // The report button comes from the rarely used tools' file, which loads after
 // the card shows. The first load also compiles that large file, and under the

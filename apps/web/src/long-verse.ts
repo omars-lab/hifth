@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { keptChoice } from "./kept-choice";
 
 /**
  * How a verse only a little taller than the room above its note is shown
@@ -24,44 +25,8 @@ export const LONG_VERSES: readonly LongVerse[] = ["smaller", "shorter"];
 /** Versioned: a way that later changes what it does gets a new key. */
 export const LONG_VERSE_KEY = "hifth.long-verse.v1";
 
-function isLongVerse(value: unknown): value is LongVerse {
-  return value === "smaller" || value === "shorter";
-}
-
 /** The way this device chose, or the page a little smaller when it never chose. */
-export function savedLongVerse(): LongVerse {
-  try {
-    const stored = localStorage.getItem(LONG_VERSE_KEY);
-    return isLongVerse(stored) ? stored : "smaller";
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return "smaller";
-  }
-}
-
-const heard = new Set<(choice: LongVerse) => void>();
-
-export function rememberLongVerse(choice: LongVerse): void {
-  try {
-    localStorage.setItem(LONG_VERSE_KEY, choice);
-  } catch {
-    /* nothing to do — see savedLongVerse */
-  }
-  for (const tell of heard) tell(choice);
-}
-
-/** The reader's choice, kept current as they change it in settings. */
-export function useLongVerse(): LongVerse {
-  const [choice, setChoice] = useState<LongVerse>(savedLongVerse);
-  useEffect(() => {
-    heard.add(setChoice);
-    return () => {
-      heard.delete(setChoice);
-    };
-  }, []);
-  return choice;
-}
+export const [savedLongVerse, rememberLongVerse, useLongVerse] = keptChoice<LongVerse>(LONG_VERSE_KEY, LONG_VERSES, "smaller");
 
 /*
  * The px the short note gives up so the verse above it shows whole. The page

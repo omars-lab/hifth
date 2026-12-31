@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   comparableEvents,
   dayOf,
@@ -12,7 +12,7 @@ import {
   type RevisionEvent,
   type RevisionScope,
 } from "@hifth/core";
-import { useT } from "../i18n";
+import { useRecordT, useRecordWordsReady } from "../record-words";
 import { readRecord, revisionStoreSupported, type RevisionRecord } from "../revision-store";
 import { PackShelf } from "./PackShelf";
 import { RevisionDays } from "./RevisionDays";
@@ -84,6 +84,8 @@ interface RevisionMapProps {
   today?: string;
   /** Open a verse and close the sheet: a mistake pressed in a by-day view. */
   onGoToVerse?: ((key: string) => void) | undefined;
+  /** Whether this build has a verse's meaning to open, for the calendar's third ring. */
+  withMeaning?: boolean | undefined;
   /**
    * The reader's bookmarks section, drawn under the map at every scope. Passed
    * in rather than built here because the bookmarks belong to the app — the
@@ -299,17 +301,23 @@ export function holdings(
 type RecordView = "map" | "month" | "days";
 const VIEWS: readonly RecordView[] = ["map", "month", "days"];
 const VIEW_KEY = "hifth.record.view.v1";
+// The month until the reader picks another (the owner, 2026-12-29).
 
 function readView(): RecordView {
   try {
     const saved = localStorage.getItem(VIEW_KEY) as RecordView | null;
-    return saved && VIEWS.includes(saved) ? saved : "map";
+    return saved && VIEWS.includes(saved) ? saved : "month";
   } catch {
-    return "map";
+    return "month";
   }
 }
 
-export function RevisionMap({
+/** The panel, once its words are here (record-words.ts). Nothing is fetched before it is opened. */
+export function RevisionMap(props: RevisionMapProps): JSX.Element | null {
+  return useRecordWordsReady(props.open) ? <RecordSheet {...props} /> : null;
+}
+
+function RecordSheet({
   open,
   onClose,
   pages,
@@ -320,9 +328,10 @@ export function RevisionMap({
   openAt,
   today,
   onGoToVerse,
+  withMeaning,
   children,
 }: RevisionMapProps): JSX.Element | null {
-  const { t, dir } = useT();
+  const { t, dir } = useRecordT();
   const sheetRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLUListElement>(null);
   const restoreRef = useRef<HTMLElement | null>(null);
@@ -355,7 +364,12 @@ export function RevisionMap({
   // `openAt`. The cursor goes with it, for the reason the scope buttons clear
   // it: hizb 12 and juz 12 are different places.
   useEffect(() => {
-    if (!open || openAt === undefined) return;
+    if (!open) return;
+    // The scopes, and the kept juzs listed at one of them, are the map's. Opened
+    // for them, the sheet shows the map this once; the reader's own view stays
+    // the one kept, and is back the next time (found by the push, 2026-12-31).
+    setView(openAt === undefined ? readView() : "map");
+    if (openAt === undefined) return;
     setScope(openAt);
     setCursor(null);
   }, [open, openAt]);
@@ -698,6 +712,7 @@ export function RevisionMap({
               since={record.since ?? null}
               today={asOf}
               edition={edition}
+              withMeaning={withMeaning}
               onGoToVerse={onGoToVerse}
             />
           )
@@ -844,7 +859,9 @@ export function RevisionMap({
             in a unit the reader is not looking at. */}
         {view === "map" && scope === "juz" && <PackShelf edition={edition} pages={pages} page={page} />}
 
-        {children}
+        {/* Named, so another view above it never takes these lists out and puts
+            them back: a list the reader had open folded shut. */}
+        <Fragment key="lists">{children}</Fragment>
       </div>
     </>
   );

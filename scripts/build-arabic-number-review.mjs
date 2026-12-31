@@ -29,15 +29,15 @@
  *   node scripts/build-arabic-number-review.mjs      # → docs/design/…-review.html
  *   make arabic-number-review
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { appWords } from "./lib/app-words.mjs";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..");
-const MSG = join(REPO, "apps", "web", "src", "messages");
 const OUT = join(REPO, "docs", "design", "arabic-number-agreement-review.html");
 
-const ar = JSON.parse(readFileSync(join(MSG, "ar.json"), "utf8"));
+const ar = appWords("ar");
 
 // The six CLDR plural categories Arabic uses, with a plain gloss and a count that
 // actually occurs in this app so the hafiz sees the real number+noun pairing.

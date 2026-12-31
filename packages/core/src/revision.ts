@@ -104,7 +104,22 @@ export interface RevisionEvent {
    * is not written back: the record keeps the moment, not the mark.
    */
   readonly what?: MistakeWhat;
+  /**
+   * How a verse or page was worked on, when that is more than opening it (see
+   * `WorkKind`). Such an event stands beside the look that opened the verse, so
+   * nothing that counts looks counts it: only the calendar's rings read it.
+   */
+  readonly kind?: WorkKind;
 }
+
+/**
+ * Work that is more than a look: "review", a page gone through with the mistake
+ * pen in hand; "meaning", a verse whose commentary stayed open.
+ */
+export type WorkKind = "review" | "meaning";
+
+/** Every value `RevisionEvent.kind` may hold, for the code that reads a record back. */
+export const WORK_KINDS: readonly WorkKind[] = ["review", "meaning"];
 
 /** What a mistake's event can say went wrong; see `RevisionEvent.what`. */
 export type MistakeWhat = "sign" | "letter" | "rule" | "verse";
@@ -137,7 +152,9 @@ export function editionOf(event: RevisionEvent): EditionId | null {
  * a reader who revised juz 5 revised juz 5 — and filtering those by edition
  * would *lose* looks that genuinely belong to the same square.
  *
- * So this filters at page scope and is deliberately the identity elsewhere.
+ * So this filters by print at page scope only. At every scope it leaves out an
+ * event that says how a verse was worked on (`RevisionEvent.kind`): the look
+ * that opened it is already here.
  * Both halves are load-bearing; a version that filtered everywhere would be
  * wrong in the quieter direction, showing a hafiz less revision than they did.
  *
@@ -150,8 +167,7 @@ export function comparableEvents(
   scope: RevisionScope,
   edition: EditionId,
 ): readonly RevisionEvent[] {
-  if (scope !== "page") return events;
-  return events.filter((event) => editionOf(event) === edition);
+  return events.filter((event) => !event.kind && (scope !== "page" || editionOf(event) === edition));
 }
 
 /**

@@ -201,8 +201,10 @@ export function ShareSheet({
     window.addEventListener("resize", report);
     // The tray grows a row for the look-alike chips once they come down onto
     // it, and its top moves up with it: say so, or the chips sit a row low.
+    // The row is padding, so the whole box is watched: a plain watch sees only
+    // the contents, and missed it when the chips came down late.
     const seen = new ResizeObserver(report);
-    seen.observe(sheet);
+    seen.observe(sheet, { box: "border-box" });
     return () => {
       seen.disconnect();
       window.removeEventListener("resize", report);

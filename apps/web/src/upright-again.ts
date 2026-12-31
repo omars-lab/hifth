@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { keptChoice } from "./kept-choice";
 
 /**
  * The size a page comes back at when an iPad turned on its side is held upright
@@ -27,21 +27,8 @@ export const UPRIGHT_AGAINS: readonly UprightAgain[] = ["opening", "whole"];
 /** Versioned: a way that later changes what it does gets a new key. */
 export const UPRIGHT_AGAIN_KEY = "hifth.upright-again.v1";
 
-function isUprightAgain(value: unknown): value is UprightAgain {
-  return value === "opening" || value === "whole";
-}
-
 /** The way this device chose, or the opening size when it never chose. */
-export function savedUprightAgain(): UprightAgain {
-  try {
-    const stored = localStorage.getItem(UPRIGHT_AGAIN_KEY);
-    return isUprightAgain(stored) ? stored : "opening";
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return "opening";
-  }
-}
+export const [savedUprightAgain, rememberUprightAgain, useUprightAgain] = keptChoice<UprightAgain>(UPRIGHT_AGAIN_KEY, UPRIGHT_AGAINS, "opening");
 
 /**
  * The size to bring back, or null to leave the page as it is: only from the
@@ -52,27 +39,4 @@ export function uprightAgainZoom(now: number, opened: number | null, choice: Upr
   if (choice !== "opening" || opened === null) return null;
   if (Math.abs(now - 1) > 0.005 || Math.abs(opened - 1) <= 0.005) return null;
   return opened;
-}
-
-const heard = new Set<(choice: UprightAgain) => void>();
-
-export function rememberUprightAgain(choice: UprightAgain): void {
-  try {
-    localStorage.setItem(UPRIGHT_AGAIN_KEY, choice);
-  } catch {
-    /* nothing to do — see savedUprightAgain */
-  }
-  for (const tell of heard) tell(choice);
-}
-
-/** The reader's choice, kept current as they change it in settings. */
-export function useUprightAgain(): UprightAgain {
-  const [choice, setChoice] = useState<UprightAgain>(savedUprightAgain);
-  useEffect(() => {
-    heard.add(setChoice);
-    return () => {
-      heard.delete(setChoice);
-    };
-  }, []);
-  return choice;
 }

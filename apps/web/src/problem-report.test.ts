@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { clearFaults, noteFault } from "./fault-log";
-import { stringsFor } from "./i18n";
+import { loadInfoWords } from "./info-words";
 import { STEP_LIMIT, clearSteps, noteViewChange } from "./step-log";
 import { REPORT_DEVICE_LINES, REPORT_FAULTS, STEP_WORDS, SUPPORT_ADDRESS, deviceKind, gatherFacts, mailLink, reportText, type ReportFacts } from "./problem-report";
 
@@ -202,11 +202,11 @@ describe("the problem report", () => {
     expect(gatherFacts().deviceReports).toBeNull();
   });
 
-  it("keeps the page an error names, so the reader is promised no list of pages, not no page at all", () => {
+  it("keeps the page an error names, so the reader is promised no list of pages, not no page at all", async () => {
     noteFault("uncaught", new Error("page 45 fetch failed: 404"));
     expect(reportText(gatherFacts())).toContain("page 45 fetch failed");
     for (const lang of ["en", "ar"] as const) {
-      const body = stringsFor(lang).reportBody;
+      const body = (await loadInfoWords(lang)).reportBody;
       expect(body).not.toMatch(/none of your notes, marks or the pages|ولا الصفحات التي قرأتها/);
       expect(body).toMatch(/no list of the pages|ولا قائمة بالصفحات/);
     }

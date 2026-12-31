@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { keptChoice } from "./kept-choice";
 
 /**
  * How the book's two opening pages lay out their text, and where the reader's
@@ -24,41 +24,5 @@ export const OPENING_TEXTS: readonly OpeningText[] = ["large", "even"];
 /** Versioned: a way that later changes what it does gets a new key. */
 export const OPENING_TEXT_KEY = "hifth.opening.text.v1";
 
-function isOpeningText(value: unknown): value is OpeningText {
-  return value === "large" || value === "even";
-}
-
 /** The way this device chose, or large text when it never chose. */
-export function savedOpeningText(): OpeningText {
-  try {
-    const stored = localStorage.getItem(OPENING_TEXT_KEY);
-    return isOpeningText(stored) ? stored : "large";
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return "large";
-  }
-}
-
-const heard = new Set<(choice: OpeningText) => void>();
-
-export function rememberOpeningText(choice: OpeningText): void {
-  try {
-    localStorage.setItem(OPENING_TEXT_KEY, choice);
-  } catch {
-    /* nothing to do — see savedOpeningText */
-  }
-  for (const tell of heard) tell(choice);
-}
-
-/** The reader's choice, kept current as they change it in settings. */
-export function useOpeningText(): OpeningText {
-  const [choice, setChoice] = useState<OpeningText>(savedOpeningText);
-  useEffect(() => {
-    heard.add(setChoice);
-    return () => {
-      heard.delete(setChoice);
-    };
-  }, []);
-  return choice;
-}
+export const [savedOpeningText, rememberOpeningText, useOpeningText] = keptChoice<OpeningText>(OPENING_TEXT_KEY, OPENING_TEXTS, "large");

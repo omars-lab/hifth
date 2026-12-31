@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { keptChoice } from "./kept-choice";
 
 /**
  * Which sign the look-alike buttons wear, and where the reader's choice is kept.
@@ -27,35 +27,4 @@ export const LOOKALIKE_SIGN_KEY = "hifth.lookalike-sign.v1";
 export const DEFAULT_LOOKALIKE_SIGN: LookalikeSign = "rings";
 
 /** The sign this device chose, or two rings when it never chose. */
-export function savedLookalikeSign(): LookalikeSign {
-  try {
-    const stored = localStorage.getItem(LOOKALIKE_SIGN_KEY) as LookalikeSign;
-    return LOOKALIKE_SIGNS.includes(stored) ? stored : DEFAULT_LOOKALIKE_SIGN;
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember gets the default.
-    return DEFAULT_LOOKALIKE_SIGN;
-  }
-}
-
-const heard = new Set<(sign: LookalikeSign) => void>();
-
-export function rememberLookalikeSign(sign: LookalikeSign): void {
-  try {
-    localStorage.setItem(LOOKALIKE_SIGN_KEY, sign);
-  } catch {
-    /* nothing to do — see savedLookalikeSign */
-  }
-  for (const tell of heard) tell(sign);
-}
-
-/** The reader's choice, kept current as they change it in settings. */
-export function useLookalikeSign(): LookalikeSign {
-  const [sign, setSign] = useState<LookalikeSign>(savedLookalikeSign);
-  useEffect(() => {
-    heard.add(setSign);
-    return () => {
-      heard.delete(setSign);
-    };
-  }, []);
-  return sign;
-}
+export const [savedLookalikeSign, rememberLookalikeSign, useLookalikeSign] = keptChoice<LookalikeSign>(LOOKALIKE_SIGN_KEY, LOOKALIKE_SIGNS, DEFAULT_LOOKALIKE_SIGN);

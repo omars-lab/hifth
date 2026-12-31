@@ -3,8 +3,10 @@
 .bar {
   position: fixed;
   inset-inline: var(--space-4);
-  /* Over the hint line above the page bar, clear of the page's last line of text. */
-  inset-block-end: calc(64px + env(safe-area-inset-bottom, 0px));
+  /* Over the hint line above the page bar, clear of the page's last line of text:
+     its foot on the slider's row, its top under the bar shown while following a
+     note, which stands 114px up. */
+  inset-block-end: calc(53px + env(safe-area-inset-bottom, 0px));
   z-index: var(--z-sheet);
   display: flex;
   align-items: center;
@@ -19,6 +21,11 @@
   box-shadow: var(--shadow-2);
   font-family: var(--font-chrome);
   font-size: 14px;
+}
+
+/* The slider's row is 22px taller while it says how many pages are here. */
+:root:has([data-count-shown]) .bar {
+  inset-block-end: calc(75px + env(safe-area-inset-bottom, 0px));
 }
 
 .said {

@@ -1,5 +1,6 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { LONG_VERSE_KEY } from "../src/long-verse";
+import { LOOKALIKE_PLACE_KEY } from "../src/lookalike-place";
 import { NOTE_SIDEWAYS_KEY } from "../src/phone-note";
 import { ZOOM_ANCHOR_KEY } from "../src/zoom-anchor";
 import { ayahTarget } from "./ayah";
@@ -351,6 +352,39 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
     expect(rows.join(" | ")).not.toMatch(/2:255|2:184/);
   });
 
+  // The day's third ring counts a verse whose commentary was kept open for ten
+  // seconds. A list that takes the note's place is not reading its meaning.
+  test("time with a list over the note does not count as reading its meaning", async ({ page }) => {
+    const meant = () =>
+      page.evaluate(
+        () =>
+          new Promise<number>((done, fail) => {
+            const open = indexedDB.open("hifth.revision.v1");
+            open.onerror = () => fail(open.error);
+            open.onsuccess = () => {
+              const all = open.result.transaction("days").objectStore("days").getAll();
+              all.onerror = () => fail(all.error);
+              all.onsuccess = () => done(JSON.stringify(all.result).split('"meaning"').length - 1);
+            };
+          }),
+      );
+    await page.goto("/#/hafs-kfqc/2:48");
+    await expect(page.getByRole("dialog", { name: /2:48/ })).toBeVisible({ timeout: 20_000 });
+    await page.locator('button[data-direction="loop"]').click();
+    await expect(page.getByRole("dialog", { name: /this surah/i })).toBeVisible();
+    await page.waitForTimeout(12_000);
+    expect(await meant(), "the note was counted while a list covered it").toBe(0);
+    await page.keyboard.press("Escape");
+    // The record panel covers the page and the note with it.
+    await page.getByRole("button", { name: /^Page \d+/ }).first().click();
+    await expect(page.locator('[role="dialog"][aria-modal="true"]')).toBeVisible();
+    await page.waitForTimeout(12_000);
+    expect(await meant(), "the note was counted while the record covered it").toBe(0);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog", { name: /2:48/ })).toBeVisible();
+    await expect.poll(meant, { timeout: 20_000, message: "the note, back in sight, was never counted" }).toBe(1);
+  });
+
   test("a note on the right leaves the look-alike chips in sight and in reach", async ({ page }) => {
     // 2:49 sits on the left leaf, so its note lands on the right — the same
     // side the look-alike chips live on. They used to peek out from under it.
@@ -372,6 +406,33 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
       expect(overlaps, "a look-alike chip is under the note").toBe(false);
     }
   });
+
+  for (const [where, width, height, on] of [
+    ["a wide laptop", 1663, 865, "desk"],
+    ["an iPad on its side", 1366, 1024, "page"],
+    ["an upright iPad", 1024, 1366, "page"],
+  ] as const) {
+    test(`with the card picked, a note and the look-alikes are both in reach on ${where}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.addInitScript((key) => localStorage.setItem(key, "card"), LOOKALIKE_PLACE_KEY);
+      await page.goto("/#/hafs-kfqc/2:40");
+      await expect(page.getByRole("dialog", { name: /2:40/ })).toBeVisible({ timeout: 20_000 });
+      await sheet(page).evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+
+      // The card where there is room for it, the buttons where there is not:
+      // never neither, and never a card half under the note.
+      const card = page.locator("[data-verse-card]:visible");
+      const chips = page.getByRole("group").getByRole("button", { name: /Similar verses/ });
+      await expect(card.or(chips).first()).toBeVisible();
+      if (on === "desk") await expect(card).toHaveAttribute("data-verse-card", "desk");
+      if ((await card.count()) === 0) return;
+      await settle(card);
+      const c = (await card.boundingBox())!;
+      const n = (await sheet(page).boundingBox())!;
+      const meets = c.x < n.x + n.width && c.x + c.width > n.x && c.y < n.y + n.height && c.y + c.height > n.y;
+      expect(meets, "the card and the note overlap").toBe(false);
+    });
+  }
 
   test("a verse the commentary cites is a link that goes there", async ({ page }) => {
     // 6:153's note says "See also 5:15–16" in its running prose. That citation
@@ -1884,6 +1945,43 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
     await context.close();
   });
 
+  test("zoomed in with a note over the left-hand page, each verse tapped on the right-hand page stays clear of it", async ({
+    browser,
+  }) => {
+    // The book slides only as far as the chosen verse's own lines need. Worked
+    // out for the first verse and kept for the next, it left the ends of a
+    // longer verse's lines under the note (found by the review, 2026-12-31).
+    const context = await browser.newContext({ viewport: { width: 1366, height: 1024 }, hasTouch: true });
+    await context.addInitScript(() => localStorage.setItem("hifth.coach.v1", "1"));
+    const page = await context.newPage();
+    await page.goto("/#/hafs-kfqc/86:1");
+    await expect(sheet(page)).toBeVisible({ timeout: 20_000 });
+    await settle(sheet(page));
+    const zoom = page.getByRole("group", { name: "Zoom" });
+    for (let i = 0; i < 2; i++) await zoom.getByRole("button", { name: "Zoom in" }).click();
+    await expect(zoom).toContainText("150%");
+    // 86:1 is the 5,932nd verse. From a short one to one that runs whole lines, and back.
+    for (const n of [5933, 5934, 5935, 5936, 5937, 5938]) {
+      const at = verse(page, 591, n);
+      const box = (await at.boundingBox())!;
+      if (box.y < 80 || box.y + box.height > 1000) continue;
+      await at.click();
+      await expect(sheet(page)).toBeVisible();
+      await settle(sheet(page));
+      await expect
+        .poll(
+          async () => {
+            const card = (await sheet(page).boundingBox())!;
+            const lines = await litLineBoxes(page);
+            return lines.length ? `${lines.filter((b) => overlaps(b, card)).length} under the note` : "no lit lines";
+          },
+          { message: `verse ${n}: every line is clear of the note` },
+        )
+        .toBe("0 under the note");
+    }
+    await context.close();
+  });
+
   test("a Mac window with a note up, made too small for the open book and back, keeps the note and its verse in sight", async ({
     browser,
   }) => {
@@ -3174,8 +3272,13 @@ test.describe("Hifth · the pitch commentary on a phone", () => {
     await expect(tray).toBeVisible();
     await tray.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
     const rail = page.getByRole("group").filter({ has: page.locator("button[data-direction]") });
+    // The look-alikes load after the page, so a quick reader opens the tray first.
+    await expect(rail.getByRole("button")).toHaveCount(2);
+    // The tray grows to hold them, and they ride its top edge as it does.
+    await expect
+      .poll(async () => (await rail.getByRole("button").first().boundingBox())!.y - (await tray.boundingBox())!.y)
+      .toBeLessThan(16);
     const chips = await rail.getByRole("button").all();
-    expect(chips.length).toBe(2);
     const title = (await tray.locator("[class*=sheetTitle]").boundingBox())!;
     for (const chip of chips) {
       const box = (await chip.boundingBox())!;
@@ -3598,7 +3701,9 @@ test.describe("Hifth · the pitch commentary on an iPad held upright", () => {
     // pixels taller than the room left above the note, so its last line, with
     // the verse's number, sat under the note. The page now zooms out just
     // enough for the verse to fit, and the zoom readout says the level it is
-    // drawn at, not the one the link asked for.
+    // drawn at, not the one the link asked for. In a window a little shorter
+    // than the screen: on the whole screen the verse now fits by itself.
+    await page.setViewportSize({ width: 1024, height: 1300 });
     await page.goto("/#/hafs-kfqc/p1");
     await page.goto("/#/hafs-kfqc/2:255");
     await expect(sheet(page)).toBeVisible({ timeout: 20_000 });
@@ -3614,12 +3719,14 @@ test.describe("Hifth · the pitch commentary on an iPad held upright", () => {
     const readout = Number((await page.getByRole("group", { name: "Zoom" }).innerText()).match(/(\d+)%/)![1]);
     expect(readout, "the readout says the smaller level").toBeLessThan(155);
     expect(readout).toBeGreaterThanOrEqual(124);
+    expect((await sheet(page).boundingBox())!.height, "the note keeps its height").toBeGreaterThan(1300 * 0.38 - 4);
   });
 
   test("set to open the note shorter, the same verse shows whole with the page kept at its zoom", async ({ page }) => {
     // The other way of making room, kept as a setting: the note opens a
     // little shorter and the page keeps the level the link asked for. Reached
     // in one move: the page's zoom never changes once it has arrived.
+    await page.setViewportSize({ width: 1024, height: 1300 });
     await page.goto("/#/hafs-kfqc/p1");
     await page.getByRole("button", { name: /About Hifth/ }).click();
     const shorter = page.locator('[data-long-verse="shorter"]');
@@ -3649,10 +3756,12 @@ test.describe("Hifth · the pitch commentary on an iPad held upright", () => {
     expect(boxes.length).toBeGreaterThan(4);
     for (const b of boxes) expect(b.y + b.height, "a line of the verse is under the note").toBeLessThanOrEqual(box.y);
     expect(boxes[0]!.y, "the verse's first line is on the screen").toBeGreaterThanOrEqual(0);
-    const readout = Number((await page.getByRole("group", { name: "Zoom" }).innerText()).match(/(\d+)%/)![1]);
-    expect(readout, "the page keeps the level the link asked for").toBeGreaterThanOrEqual(150);
-    expect(box.height, "the note opened shorter than usual").toBeLessThan(1366 * 0.38 - 4);
-    expect(box.height, "but by no more than a fifth").toBeGreaterThanOrEqual(1366 * 0.38 * 0.8 - 1);
+    // The level the link asked for: full lines, just inside both edges. Not a
+    // percentage, which falls as the page at rest grows.
+    const widest = Math.max(...boxes.map((b) => b.width));
+    expect(widest, "the page keeps the level the link asked for").toBeGreaterThan(1024 * 0.92);
+    expect(box.height, "the note opened shorter than usual").toBeLessThan(1300 * 0.38 - 4);
+    expect(box.height, "but by no more than a fifth").toBeGreaterThanOrEqual(1300 * 0.38 * 0.8 - 1);
     const zooms = await page.evaluate(() => (window as unknown as { __zooms: number[] }).__zooms);
     expect(Math.max(...zooms), "the page never went past where it ends").toBeLessThanOrEqual(zooms.at(-1)! + 0.01);
   });
@@ -4439,8 +4548,15 @@ test.describe("Hifth · a verse's number opens a menu of what to read on it", ()
     // what, and the later one was the very triangle that means listen (owner,
     // 2026-10-04). The arrows follow the book, where later pages lie to the
     // left (owner, 2026-10-12, knowledge-graph-commentary item 8).
-    await expect(icon(/^Similar verses in earlier surahs/)).toHaveText("≈→");
-    await expect(icon(/^Similar verses in later surahs/)).toHaveText("≈←");
+    // The sign is drawn, two rings by default (owner, 2026-12-29), so only the
+    // arrow is text.
+    for (const [name, arrow] of [
+      [/^Similar verses in earlier surahs/, "→"],
+      [/^Similar verses in later surahs/, "←"],
+    ] as const) {
+      await expect(icon(name).locator('svg[data-sign="rings"]')).toHaveCount(1);
+      await expect(icon(name)).toHaveText(arrow);
+    }
   });
 
   test("picking similar verses opens that list, not the note", async ({ page }) => {

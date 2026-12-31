@@ -195,6 +195,16 @@ else
 	VITE_NO_RECITATION=1 $(if $(NO_TAJWEED),VITE_NO_TAJWEED=1) $(if $(ROOTS),VITE_ROOTS=1) $(WEB) exec vite build --outDir dist-native --emptyOutDir
 endif
 	@$(MAKE) --no-print-directory app-web-copy FLAVOUR=$(FLAVOUR) NO_TAJWEED=$(NO_TAJWEED) ROOTS=$(ROOTS)
+	@# What was copied holds this build's features and no trace of the others.
+	@# A mix no reader gets (ROOTS=1, or the public build with the colours) has no
+	@# row in the table, so only the copy step's own checks look at it.
+ifeq ($(ROOTS),)
+ifeq ($(FLAVOUR),pitch)
+	@node scripts/build-features.mjs check $(WEB_BUNDLE) --build pitch
+else ifneq ($(NO_TAJWEED),)
+	@node scripts/build-features.mjs check $(WEB_BUNDLE) --build store
+endif
+endif
 
 .PHONY: app-web-copy
 # The copy alone, so a test can drive it without a web build. A folder the copy

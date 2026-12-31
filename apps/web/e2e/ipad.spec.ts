@@ -498,8 +498,10 @@ for (const [lang, group, close] of [
           expect(!meets(r, d) || inside(r, d), `a bar button at ${JSON.stringify(r)} cut by the drawer at ${JSON.stringify(d)}`).toBe(true);
         }
         // Each look-alike button is on top where it stands: a tap there reaches it.
-        const chips = await page.getByRole("group", { name: group }).locator("button[data-direction]").all();
-        expect(chips.length).toBeGreaterThan(0);
+        // They wait for the page to stand still before they take their place.
+        const rail = page.getByRole("group", { name: group }).locator("button[data-direction]");
+        await expect(rail.first()).toBeVisible();
+        const chips = await rail.all();
         for (const chip of chips) {
           const reached = await chip.evaluate((b) => {
             const r = b.getBoundingClientRect();

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { keptChoice } from "./kept-choice";
 
 /**
  * Where a page turn lands on a page taller than the screen, and where the
@@ -23,21 +23,8 @@ export const TURN_LANDINGS: readonly TurnLanding[] = ["top", "same"];
 /** Versioned: a way that later changes what it does gets a new key. */
 export const TURN_LANDING_KEY = "hifth.turn-landing.v1";
 
-function isTurnLanding(value: unknown): value is TurnLanding {
-  return value === "top" || value === "same";
-}
-
 /** The way this device chose, or the top of the page when it never chose. */
-export function savedTurnLanding(): TurnLanding {
-  try {
-    const stored = localStorage.getItem(TURN_LANDING_KEY);
-    return isTurnLanding(stored) ? stored : "top";
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return "top";
-  }
-}
+export const [savedTurnLanding, rememberTurnLanding, useTurnLanding] = keptChoice<TurnLanding>(TURN_LANDING_KEY, TURN_LANDINGS, "top");
 
 /**
  * Where the incoming page's top edge should sit for this turn: "top" or
@@ -57,27 +44,4 @@ export function turnLandsAt(
   if (choice !== "top" || from === to || opened === null) return null;
   if (Math.abs(z - opened) > 0.005) return null;
   return to > from ? "top" : "foot";
-}
-
-const heard = new Set<(choice: TurnLanding) => void>();
-
-export function rememberTurnLanding(choice: TurnLanding): void {
-  try {
-    localStorage.setItem(TURN_LANDING_KEY, choice);
-  } catch {
-    /* nothing to do — see savedTurnLanding */
-  }
-  for (const tell of heard) tell(choice);
-}
-
-/** The reader's choice, kept current as they change it in settings. */
-export function useTurnLanding(): TurnLanding {
-  const [choice, setChoice] = useState<TurnLanding>(savedTurnLanding);
-  useEffect(() => {
-    heard.add(setChoice);
-    return () => {
-      heard.delete(setChoice);
-    };
-  }, []);
-  return choice;
 }

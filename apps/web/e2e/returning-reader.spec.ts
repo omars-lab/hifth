@@ -208,6 +208,7 @@ const inEnglish = (context: BrowserContext) => context.addInitScript(() => windo
 async function keepThisJuz(page: Page): Promise<void> {
   await page.getByRole("button", { name: /what you have opened/ }).click();
   const sheet = page.getByRole("dialog", { name: "What you have opened" });
+  await sheet.getByRole("radio", { name: "Map", exact: true }).click();
   await sheet.getByRole("radio", { name: "Juz" }).click();
   await sheet.getByRole("button", { name: "Keep juz 3 here" }).click();
   await expect(sheet.locator("[data-health]")).toHaveAttribute("data-health", "whole", { timeout: 90_000 });

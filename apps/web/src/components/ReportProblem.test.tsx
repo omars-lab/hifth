@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/preact";
-import { stringsFor } from "../i18n";
+import { loadInfoWords } from "../info-words";
 import { clearFaults, noteFault } from "../fault-log";
 import { SUPPORT_ADDRESS } from "../problem-report";
 import { ReportProblem } from "./ReportProblem";
@@ -12,7 +12,7 @@ import { ReportProblem } from "./ReportProblem";
  * the reader's own mail app, where they still have to press send.
  */
 
-const AR = stringsFor("ar");
+const AR = await loadInfoWords("ar");
 
 function reportBox(): HTMLTextAreaElement {
   return screen.getByRole("textbox", { name: AR.reportTextLabel }) as HTMLTextAreaElement;

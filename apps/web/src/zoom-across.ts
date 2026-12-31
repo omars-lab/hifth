@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { keptChoice } from "./kept-choice";
 
 /**
  * Where across the page the zoom buttons grow it from, and where the reader's
@@ -32,44 +32,8 @@ export const ZOOM_ACROSSES: readonly ZoomAcross[] = ["starts", "fold"];
 /** Versioned: a way that later changes what it does gets a new key. */
 export const ZOOM_ACROSS_KEY = "hifth.zoom.across.v1";
 
-function isZoomAcross(value: unknown): value is ZoomAcross {
-  return value === "starts" || value === "fold";
-}
-
 /** The way this device chose, or the line starts when it never chose. */
-export function savedZoomAcross(): ZoomAcross {
-  try {
-    const stored = localStorage.getItem(ZOOM_ACROSS_KEY);
-    return isZoomAcross(stored) ? stored : "starts";
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return "starts";
-  }
-}
-
-const heard = new Set<(choice: ZoomAcross) => void>();
-
-export function rememberZoomAcross(choice: ZoomAcross): void {
-  try {
-    localStorage.setItem(ZOOM_ACROSS_KEY, choice);
-  } catch {
-    /* nothing to do — see savedZoomAcross */
-  }
-  for (const tell of heard) tell(choice);
-}
-
-/** The reader's choice, kept current as they change it in settings. */
-export function useZoomAcross(): ZoomAcross {
-  const [choice, setChoice] = useState<ZoomAcross>(savedZoomAcross);
-  useEffect(() => {
-    heard.add(setChoice);
-    return () => {
-      heard.delete(setChoice);
-    };
-  }, []);
-  return choice;
-}
+export const [savedZoomAcross, rememberZoomAcross, useZoomAcross] = keptChoice<ZoomAcross>(ZOOM_ACROSS_KEY, ZOOM_ACROSSES, "starts");
 
 /**
  * The point across a page on its own that a press grows it from: its right
@@ -86,6 +50,24 @@ export function growFromX(choice: ZoomAcross, box: { left: number; right: number
  * would stand with the book unslid, `limit` the right of the room the book has.
  * Only as far as it runs past, and nothing set to grow from the fold.
  */
-export function bookShift(choice: ZoomAcross, outer: number, limit: number): number {
-  return choice === "starts" ? Math.max(0, outer - limit) : 0;
+export function bookShift(choice: ZoomAcross, outer: number, limit: number, beside?: BesideCard): number {
+  if (choice !== "starts") return 0;
+  const whole = Math.max(0, outer - limit);
+  if (!beside) return whole;
+  // Only the lines have to clear both the card and the screen's edge; the
+  // page's blank margin may run off it. Where they can't do both, the line
+  // starts win, as they do with no card.
+  const clear = Math.max(0, beside.lines.left - beside.card);
+  return clear < whole && beside.lines.right - clear <= beside.screen ? clear : whole;
+}
+
+/**
+ * A card standing over the open book's left-hand page: its right edge, where
+ * the right-hand page's lines start and end with the book unslid, and the
+ * screen's right edge.
+ */
+export interface BesideCard {
+  card: number;
+  lines: { left: number; right: number };
+  screen: number;
 }

@@ -1,5 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { letterByHand, letterUnread, readUprightFaults, surahsToPrepare } from "./lettering.mjs";
+import { isListing, letterByHand, letterUnread, readUprightFaults, surahsToPrepare } from "./lettering.mjs";
 
 // Made-up notes: the shape of the commentary, none of its words.
 const verses = () => ({
@@ -93,6 +94,24 @@ describe("readUprightFaults", () => {
 
   it("finds nothing wrong in a list whose verses all have notes and no rows", () => {
     expect(readUprightFaults(["9:2"], { used: new Set([0]), built: [9], italics: [{ verse: "9:3" }] })).toEqual({ stale: [], slanted: [] });
+  });
+});
+
+describe("isListing", () => {
+  it("is true for every flag that lists, so none of them also writes the notes", () => {
+    for (const flag of ["--seams", "--splits", "--ends", "--orphans", "--suspects", "--indents", "--refiles"])
+      expect(isListing(["23", flag]), flag).toBe(true);
+  });
+
+  it("is false for a plain build, and for --all on its own", () => {
+    expect(isListing(["23"])).toBe(false);
+    expect(isListing(["--all"])).toBe(false);
+  });
+
+  it("is what stops every write in the build, not a list of its own", () => {
+    const build = readFileSync(new URL("./extract.mjs", import.meta.url), "utf8");
+    expect(build).toMatch(/if \(LISTING\) return \{ surah, listed: true \};\s+const outPath/);
+    expect(build).toMatch(/surahsToPrepare\(surahs, LISTING\)/);
   });
 });
 

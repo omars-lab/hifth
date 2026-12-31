@@ -282,6 +282,32 @@ describe("slipsIn", () => {
   });
 });
 
+describe("what kind of work a day held", () => {
+  const meaning = (over = {}) => look({ kind: "meaning", ...over });
+  const review = (over = {}) => look({ kind: "review", ...over });
+
+  it("counts a page gone through with the mistake pen, or with a mistake on it, as reviewed, once", () => {
+    const [day] = daysOf([review({ page: 7 }), review({ page: 7 }), review({ page: 9 }), look({ page: 12, slip: true }), look({ page: 20 })], EDITION);
+    expect(day?.reviewed).toEqual([7, 9, 12]);
+  });
+
+  it("counts the verses whose meaning was opened, each once", () => {
+    const [day] = daysOf([look(), meaning(), meaning(), meaning({ key: key(2, 49) })], EDITION);
+    expect(day?.meaning).toBe(2);
+  });
+
+  it("keeps both out of what was opened: they say how a verse was worked on, not that it was opened again", () => {
+    const [day] = daysOf([look(), meaning(), review({ page: 9 })], EDITION);
+    expect([day?.looks, day?.verses, day?.pages]).toEqual([1, 1, [7]]);
+    expect(comparableEvents([look(), meaning(), review()], "hizb", EDITION)).toHaveLength(1);
+  });
+
+  it("leaves a reviewed page of another print out", () => {
+    const [day] = daysOf([look(), review({ key: "quran/another-print/2:48", page: 9 })], EDITION);
+    expect(day?.reviewed).toEqual([]);
+  });
+});
+
 describe("daysOf", () => {
   const at = (iso: string) => Date.parse(iso);
 

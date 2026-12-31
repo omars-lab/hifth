@@ -50,6 +50,16 @@ export function letterUnread(verses, { read, pictureWords = [], lean = null }) {
   slantMarkedTerms(verses, read);
 }
 
+/** The flags that list something on the terminal; a run with any of them writes no surah file. */
+const LISTINGS = ["--seams", "--splits", "--ends", "--orphans", "--suspects", "--indents", "--refiles"];
+
+/**
+ * Whether these arguments ask for a listing. One answer for both what is
+ * prepared and what is written: `--ends` once prepared only the surahs asked
+ * for, as a listing does, and then wrote them, slanted with too little learned.
+ */
+export const isListing = (argv) => LISTINGS.some((flag) => argv.includes(flag));
+
 /**
  * Which surahs the build works through when `asked` for some. All of them, since
  * every surah's hand-read notes teach the slant of the rest; but only the ones

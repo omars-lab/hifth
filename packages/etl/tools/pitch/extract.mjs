@@ -53,7 +53,7 @@ import { dropMarginRefs } from "./strays.mjs";
 import { readKey } from "./key.mjs";
 import { noteRange, settleTranslation } from "./translation.mjs";
 import { finishNote } from "./finish.mjs";
-import { letterByHand, letterUnread, readUprightFaults, surahsToPrepare } from "./lettering.mjs";
+import { isListing, letterByHand, letterUnread, readUprightFaults, surahsToPrepare } from "./lettering.mjs";
 import { readingsOf, wordsToRead } from "./picture-slant.mjs";
 import { refileSurah } from "./refile.mjs";
 import { opensOnStray, suspects } from "./suspects.mjs";
@@ -301,6 +301,8 @@ const OPENING = readSurah(1)?.entries.find((e) => parseRef(e.key)?.join(":") ===
 // read off the printed page (see breaks.mjs).
 const MARKS = JSON.parse(readFileSync(resolve(HERE, "print-breaks.json"), "utf8")).marks;
 const usedMarks = new Set();
+// Any of the flags below lists to the terminal, and then nothing is written.
+const LISTING = isListing(process.argv);
 const LIST_SEAMS = process.argv.includes("--seams");
 
 // Sentences a column or page break split into two paragraphs (see splits.mjs):
@@ -499,7 +501,7 @@ function writeSurah(surah, src, verses) {
         console.log(`${where} ${kind} …${text.slice(Math.max(0, at - 30), at + 30)}…`);
     return { surah, listed: true };
   }
-  if (LIST_SEAMS || LIST_SPLITS || LIST_ORPHANS || LIST_INDENTS || LIST_REFILES) return { surah, listed: true };
+  if (LISTING) return { surah, listed: true };
   const outPath = resolve(OUT_DIR, `${surah}.json`);
   writeFileSync(outPath, JSON.stringify(out, null, 2));
   const edgeCount = Object.values(shard).reduce((n, adj) => n + adj.edges.length, 0);
@@ -520,8 +522,7 @@ let totalVerses = 0;
 let totalCommentary = 0;
 let totalEdges = 0;
 // Each word's usual lean is learned from all the notes read by hand, wherever they stand.
-const listing = LIST_SEAMS || LIST_SPLITS || LIST_ENDS || LIST_ORPHANS || LIST_INDENTS || LIST_REFILES;
-const prepared = surahsToPrepare(surahs, listing).map(prepareSurah);
+const prepared = surahsToPrepare(surahs, LISTING).map(prepareSurah);
 const lean = learnLean(prepared.flatMap((p) => p.readings));
 for (const { finish } of prepared.filter((p) => surahs.includes(p.surah))) {
   const r = finish(lean);
@@ -629,7 +630,7 @@ if (LIST_INDENTS) {
   console.error(`${starts.length} set-in lines: ${JSON.stringify(count)}`);
   console.error(`found again ${refound} of the ${breaks} breaks print-breaks.json lists`);
 }
-if (LIST_SEAMS || LIST_SPLITS || LIST_ENDS || LIST_ORPHANS || LIST_SUSPECTS || LIST_INDENTS || LIST_REFILES) process.exit(0);
+if (LISTING) process.exit(0);
 
 if (existsSync(KEY_SRC)) {
   const raw = JSON.parse(readFileSync(KEY_SRC, "utf8"));

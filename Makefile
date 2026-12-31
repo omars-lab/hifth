@@ -343,6 +343,10 @@ golden-update: core ## Accept new golden baselines for THIS platform — review 
 	@echo "  and open the changed PNGs before committing: this is the gate agreeing"
 	@echo "  with you, not the other way round."
 
+.PHONY: builds-page
+builds-page: ## Rewrite the page that says which build carries which feature, from the switches themselves
+	node scripts/build-features.mjs page
+
 .PHONY: budget-update
 budget-update: core ## Accept a new JS bundle baseline — review the diff first
 	$(WEB) build
@@ -554,6 +558,7 @@ pre-push-checks: e2e-port-free commit-labels secrets-history checks-fast ## The 
 	$(PNPM) gate:pages
 	$(WEB) build
 	$(PNPM) gate:budget
+	$(PNPM) gate:builds
 	$(PNPM) gate:bundle-notext
 	@# All four browser projects, iPhone included: it runs on WebKit, which
 	@# needs a one-time `pnpm -C apps/web exec playwright install webkit`, and
@@ -564,7 +569,9 @@ pre-push-checks: e2e-port-free commit-labels secrets-history checks-fast ## The 
 	@# its one retry still goes green, so scripts/second-tries.mjs names each one
 	@# after the run (pass or fail) and keeps a count, and the push still ends
 	@# with the browser run's own result (launch item ㉕).
-	$(WEB) exec playwright test --project=desktop --project=android --project=iphone --project=ipad --project=golden --project=ipad-golden --project=desktop-firefox --project=desktop-firefox-runs; s=$$?; node scripts/second-tries.mjs; exit $$s
+	@# They run on the Mac Studio, on the site as built above (scripts/browser-tests.mjs), and refuse,
+	@# saying so, when it can't be reached. HIFTH_E2E=here runs them on this Mac.
+	node scripts/browser-tests.mjs --project=desktop --project=android --project=iphone --project=ipad --project=golden --project=ipad-golden --project=desktop-firefox --project=desktop-firefox-runs; s=$$?; node scripts/second-tries.mjs; exit $$s
 	@# The pitch suite, where most faults a walk of the demo finds keep their
 	@# test (about a minute). It needs the gitignored notes, so on a machine
 	@# without them it is skipped with a line saying so, not failed.
@@ -600,6 +607,7 @@ site: build ## Build the public site and check it the way the deploy does (the d
 	@# text, so the three run here as well as in the hooks. The fourth refuses
 	@# a bundle carrying the outside library's letters or the developer overlay.
 	$(PNPM) gate:budget
+	$(PNPM) gate:builds
 	$(PNPM) gate:bundle-notext
 	$(PNPM) gate:notext
 	$(PNPM) gate:scripture

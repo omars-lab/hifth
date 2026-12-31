@@ -280,7 +280,7 @@ test.describe("Hifth · lifting a page by its corner", () => {
           const b = f.getBoundingClientRect();
           if (b.width > 0) w.__live.push([b.x, b.y, b.width, b.height].map(Math.round).join(","));
         }
-        const c = document.querySelector('[data-testid="edge-peel"][data-landed] [data-testid="edge-peel-back-corner"] > *');
+        const c = document.querySelector('[data-testid="edge-peel"][data-landed] [data-testid="edge-peel-back-corner"] button:not(li button)');
         if (c) {
           const b = c.getBoundingClientRect();
           const shown = getComputedStyle(c).visibility !== "hidden";
@@ -298,11 +298,11 @@ test.describe("Hifth · lifting a page by its corner", () => {
     for (let i = 1; i <= 5; i += 1) await page.mouse.move(rail.x + 6 + i * 60, y);
 
     // Held: the page beneath carries its corner exactly where the left corner stands.
-    const under = peel(page).locator('[data-testid="edge-peel-under-corner"] > *');
+    const under = peel(page).locator('[data-testid="edge-peel-under-corner"] button:not(li button)');
     await expect(under).toHaveCount(1);
     expect(await box(under), "the page beneath has no corner where the live one stands").toEqual(leftCorner);
     // The leaf coming over carries the corner of the page on its back.
-    await expect(peel(page).locator('[data-testid="edge-peel-flap-corner"] > *')).toHaveCount(1);
+    await expect(peel(page).locator('[data-testid="edge-peel-flap-corner"] button:not(li button)')).toHaveCount(1);
 
     await page.mouse.up();
     await expect(page.locator(NUM)).toHaveText(pageNumber(9));
@@ -367,16 +367,27 @@ test.describe("Hifth · lifting a page by its corner", () => {
     await page.mouse.down();
     for (let i = 1; i <= 5; i += 1) await page.mouse.move(rail.x + 6 + i * 60, y);
     // Beneath the leaf: page 10, which holds the bookmark, folded down.
-    const under = peel(page).locator('[data-testid="edge-peel-under-corner"] > *');
+    const under = peel(page).locator('[data-testid="edge-peel-under-corner"] button:not(li button)');
     await expect(under).toHaveAttribute("data-folded", "");
     const underSize = await box(under.locator("> span").first());
+    // And its ribbon hangs there, where the live one will: the turn's pictures
+    // left the ribbons off, so one appeared only once the page had landed.
+    const ribbon = peel(page).locator('[data-testid="edge-peel-under-corner"] li');
+    await expect(ribbon).toHaveCount(1);
+    const place = async (loc: Locator) => {
+      const b = (await loc.boundingBox())!;
+      return [b.x, b.y, b.width, b.height].map(Math.round);
+    };
+    const hung = await place(ribbon);
+    await expect(peel(page).locator('[data-testid="edge-peel-flap-corner"] li')).toHaveCount(0);
     // On the leaf's back: page 9, with none, folded as plain pages are.
-    const back = peel(page).locator('[data-testid="edge-peel-flap-corner"] > *');
+    const back = peel(page).locator('[data-testid="edge-peel-flap-corner"] button:not(li button)');
     await expect(back).not.toHaveAttribute("data-folded", "");
     expect(await box(back.locator("> span").first()), "page 9's corner is not the plain depth").toEqual(plain);
     await page.mouse.up();
     await expect(page.locator(NUM)).toHaveText(pageNumber(9));
     await expect(peel(page)).toHaveCount(0);
+    expect(hung, "page 10's ribbon on the turn hung somewhere else").toEqual(await place(page.locator("li:has(> [data-bookmark]):visible")));
     // Page 10's own corner, once it is the live page, is the one its copy showed.
     const folded = page.locator("[data-bookmark-fold][data-folded]:visible");
     await expect(folded).toHaveCount(1);
@@ -431,12 +442,7 @@ test.describe("Hifth · lifting a page by its corner", () => {
       w.__stop = true;
       return w.__live;
     });
-    // Zoomed, the page itself still stands off its place across for a few frames
-    // after the turn, and its corner rides with it (backlog row
-    // zoomed-arrow-turn-page-stands-off); so there only the height and size are held.
-    const held = (b: string) => (zoomed ? b.split(",").slice(1).join(",") : b);
-    const restHeld = new Set([...rest].map(held));
-    expect([...new Set(live.map(held))].filter((b) => !restHeld.has(b)), `a live corner stood somewhere else for a frame; at rest: ${[...rest].join(" ")}`).toEqual([]);
+    expect([...new Set(live)].filter((b) => !rest.has(b)), `a live corner stood somewhere else for a frame; at rest: ${[...rest].join(" ")}`).toEqual([]);
   });
   }
 
@@ -452,7 +458,7 @@ test.describe("Hifth · lifting a page by its corner", () => {
       const w = window as unknown as { __faint: string[]; __stop?: boolean };
       w.__faint = [];
       const tick = () => {
-        for (const c of document.querySelectorAll('[data-testid="edge-peel"] [data-testid$="-corner"] > *')) w.__faint.push(getComputedStyle(c).opacity);
+        for (const c of document.querySelectorAll('[data-testid="edge-peel"] [data-testid$="-corner"] button:not(li button)')) w.__faint.push(getComputedStyle(c).opacity);
         if (!w.__stop) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
@@ -570,6 +576,47 @@ test.describe("Hifth · lifting a page by its corner", () => {
     await page.mouse.up();
     await expect(page.locator(NUM)).toHaveText(pageNumber(9));
   });
+
+  // A magnified book turns without the lifted leaf, and so does one whose reader
+  // has turned motion down. Magnified, page 9 used to fade in where page 8 had
+  // stood, beside the old page 7, and only then move to its own side.
+  for (const how of ["zoomed in", "with motion turned down"]) {
+    test(`${how}, an arrow turn never shows a mismatched pair`, async ({ page }) => {
+      if (how !== "zoomed in") await page.emulateMedia({ reducedMotion: "reduce" });
+      await openAt8(page);
+      await expect(pageSvg(page, 7)).toBeVisible();
+      if (how === "zoomed in") {
+        const zoom = page.getByRole("group", { name: /^(التكبير|Zoom)$/ });
+        await zoom.getByRole("button", { name: /^(تكبير|Zoom in)$/ }).click();
+        await expect(zoom).toContainText(/125|١٢٥/);
+      }
+      await page.evaluate(() => {
+        const w = window as unknown as { __pairs: Set<string>; __stop?: boolean };
+        w.__pairs = new Set();
+        const tick = () => {
+          const drawn = [...document.querySelectorAll('[data-testid="page-book"] svg[aria-labelledby^="page-label-"]')]
+            .filter((e) => e.getBoundingClientRect().width > 0 && e.querySelector("path"))
+            .map((e) => Number(e.getAttribute("aria-labelledby")!.slice("page-label-".length)))
+            .sort((a, b) => a - b);
+          w.__pairs.add(drawn.join(","));
+          if (!w.__stop) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+      await page.keyboard.press("ArrowLeft");
+      await expect(page.locator(NUM)).toHaveText(pageNumber(9));
+      await expect(pageSvg(page, 10)).toBeVisible();
+      await page.waitForTimeout(400);
+      const pairs = await page.evaluate(() => {
+        const w = window as unknown as { __pairs: Set<string>; __stop?: boolean };
+        w.__stop = true;
+        return [...w.__pairs];
+      });
+      // One page of an opening may be drawn a moment before the other; two
+      // pages of different openings may never stand side by side.
+      expect(pairs.filter((p) => p.includes(",") && p !== "7,8" && p !== "9,10"), pairs.join(" | ")).toEqual([]);
+    });
+  }
 
   // Owner, 2026-09-28 (Firefox): "transition into new pages is weird with
   // arrows". The arrow turn swapped the right page first, cross-faded it, and

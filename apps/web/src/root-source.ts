@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { keptChoice } from "./kept-choice";
 import { PITCH } from "./pitch/pitch";
 
 /**
@@ -38,34 +38,4 @@ export function rootFolder(source: RootSource): string {
 }
 
 /** The choice this device made, or today's files when it never chose. */
-export function savedRootSource(): RootSource {
-  try {
-    return localStorage.getItem(ROOT_SOURCE_KEY) === "draft" ? "draft" : "today";
-  } catch {
-    // Safari private mode throws on localStorage: the default.
-    return "today";
-  }
-}
-
-const heard = new Set<(choice: RootSource) => void>();
-
-export function rememberRootSource(choice: RootSource): void {
-  try {
-    localStorage.setItem(ROOT_SOURCE_KEY, choice);
-  } catch {
-    /* nothing to do — see savedRootSource */
-  }
-  for (const tell of heard) tell(choice);
-}
-
-/** The reader's choice, kept current as they change it in settings. */
-export function useRootSource(): RootSource {
-  const [choice, setChoice] = useState<RootSource>(savedRootSource);
-  useEffect(() => {
-    heard.add(setChoice);
-    return () => {
-      heard.delete(setChoice);
-    };
-  }, []);
-  return choice;
-}
+export const [savedRootSource, rememberRootSource, useRootSource] = keptChoice<RootSource>(ROOT_SOURCE_KEY, ROOT_SOURCES, "today");

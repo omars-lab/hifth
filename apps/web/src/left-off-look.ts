@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { keptChoice } from "./kept-choice";
 
 /**
  * How the red "where you left off" ribbon is told apart from the bookmarks a
@@ -27,44 +27,8 @@ export const LEFT_OFF_LOOK_KEY = "hifth.left-off-look.v1";
 
 const DEFAULT: LeftOffLook = "label";
 
-function isLeftOffLook(value: unknown): value is LeftOffLook {
-  return value === "label" || value === "mark" || value === "tabs" || value === "ribbons";
-}
-
 /** The way this device chose, or the label when it never chose. */
-export function savedLeftOffLook(): LeftOffLook {
-  try {
-    const stored = localStorage.getItem(LEFT_OFF_LOOK_KEY);
-    return isLeftOffLook(stored) ? stored : DEFAULT;
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return DEFAULT;
-  }
-}
-
-const heard = new Set<(choice: LeftOffLook) => void>();
-
-export function rememberLeftOffLook(choice: LeftOffLook): void {
-  try {
-    localStorage.setItem(LEFT_OFF_LOOK_KEY, choice);
-  } catch {
-    /* nothing to do — see savedLeftOffLook */
-  }
-  for (const tell of heard) tell(choice);
-}
-
-/** The reader's choice, kept current as they change it in settings. */
-export function useLeftOffLook(): LeftOffLook {
-  const [choice, setChoice] = useState<LeftOffLook>(savedLeftOffLook);
-  useEffect(() => {
-    heard.add(setChoice);
-    return () => {
-      heard.delete(setChoice);
-    };
-  }, []);
-  return choice;
-}
+export const [savedLeftOffLook, rememberLeftOffLook, useLeftOffLook] = keptChoice<LeftOffLook>(LEFT_OFF_LOOK_KEY, LEFT_OFF_LOOKS, DEFAULT);
 
 /**
  * How far the "Left off" label slides along the red ribbon to stay on the

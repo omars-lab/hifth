@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { ArrowShowing } from "@hifth/core";
-import { useT } from "../i18n";
+import { useInfoT, useInfoWordsReady, type InfoWords } from "../info-words";
 import { PenGuide } from "./PenGuide";
 import { LOCALES } from "../lang";
 import { LOCALE_IDS } from "../messages/locales.gen";
@@ -38,6 +38,7 @@ import { LOOKALIKE_COMPARES, rememberLookalikeCompare, useLookalikeCompare } fro
 import { PASSAGE_ROWS, rememberPassageRows, usePassageRows } from "../passage-rows";
 import { PASSAGE_HOPS, rememberPassageHop, usePassageHop } from "../passage-hop";
 import { LOOKALIKE_ARROWS, rememberLookalikeArrows, useLookalikeArrows } from "../lookalike-arrows";
+import { LOOKALIKE_PLACES, rememberLookalikePlace, useLookalikePlace } from "../lookalike-place";
 import { LOOKALIKE_SIGNS, rememberLookalikeSign, useLookalikeSign } from "../lookalike-sign";
 import { TURN_LANDINGS, rememberTurnLanding, useTurnLanding } from "../turn-landing";
 import { OPEN_SIZES, rememberOpenSize, useOpenSize } from "../open-size";
@@ -409,7 +410,7 @@ const CREDITS: readonly Credit[] = [
  * A11y: EditionPicker's contract — modal dialog, focus in, Tab trapped, Escape
  * closes, focus restored to the wordmark.
  */
-const SCOPE_LOOK_NAME: Record<ScopeLook, (t: ReturnType<typeof useT>["t"]) => string> = {
+const SCOPE_LOOK_NAME: Record<ScopeLook, (t: InfoWords) => string> = {
   side: (t) => t.scopeLookSide,
   lines: (t) => t.scopeLookLines,
   tall: (t) => t.scopeLookTall,
@@ -418,57 +419,63 @@ const SCOPE_LOOK_NAME: Record<ScopeLook, (t: ReturnType<typeof useT>["t"]) => st
   trail: (t) => t.scopeLookTrail,
 };
 
-const MARK_TOOLS_NAME: Record<MarkTools, (t: ReturnType<typeof useT>["t"]) => string> = {
+const MARK_TOOLS_NAME: Record<MarkTools, (t: InfoWords) => string> = {
   three: (t) => t.markToolsThree,
   one: (t) => t.markToolsOne,
 };
 
-const ERASER_PLACE_NAME: Record<EraserPlace, (t: ReturnType<typeof useT>["t"]) => string> = {
+const ERASER_PLACE_NAME: Record<EraserPlace, (t: InfoWords) => string> = {
   tools: (t) => t.eraserPlaceTools,
   undo: (t) => t.eraserPlaceUndo,
 };
 
-const MISTAKE_TAP_NAME: Record<MistakeTap, (t: ReturnType<typeof useT>["t"]) => string> = {
+const MISTAKE_TAP_NAME: Record<MistakeTap, (t: InfoWords) => string> = {
   ask: (t) => t.mistakeTapAsk,
   quiet: (t) => t.mistakeTapQuiet,
 };
 
-const CALENDAR_LOOK_NAME: Record<CalendarLook, (t: ReturnType<typeof useT>["t"]) => string> = {
+const CALENDAR_LOOK_NAME: Record<CalendarLook, (t: InfoWords) => string> = {
+  three: (t) => t.calendarLookThree,
   shades: (t) => t.calendarLookShades,
   rings: (t) => t.calendarLookRings,
   cards: (t) => t.calendarLookCards,
   dots: (t) => t.calendarLookDots,
 };
-const SHARE_LOOK_NAME: Record<ShareLook, (t: ReturnType<typeof useT>["t"]) => string> = {
+const SHARE_LOOK_NAME: Record<ShareLook, (t: InfoWords) => string> = {
   preview: (t) => t.shareLookPreview,
   tiles: (t) => t.shareLookTiles,
   plain: (t) => t.shareLookPlain,
 };
 
-const MISTAKE_ASK_NAME: Record<MistakeAsk, (t: ReturnType<typeof useT>["t"]) => string> = {
+const MISTAKE_ASK_NAME: Record<MistakeAsk, (t: InfoWords) => string> = {
   steps: (t) => t.mistakeAskSteps,
   tabs: (t) => t.mistakeAskTabs,
   list: (t) => t.mistakeAskList,
 };
 
-const PEN_HOME_NAME: Record<PenHome, (t: ReturnType<typeof useT>["t"]) => string> = {
+const PEN_HOME_NAME: Record<PenHome, (t: InfoWords) => string> = {
   strip: (t) => t.penHomeStrip,
   float: (t) => t.penHomeFloat,
   bottom: (t) => t.penHomeBottom,
   side: (t) => t.penHomeSide,
 };
 
-const PEN_SIDE_NAME: Record<PenSide, (t: ReturnType<typeof useT>["t"]) => string> = {
+const PEN_SIDE_NAME: Record<PenSide, (t: InfoWords) => string> = {
   right: (t) => t.penSideRight,
   left: (t) => t.penSideLeft,
 };
 
-const RAIL_HOME_NAME: Record<RailHome, (t: ReturnType<typeof useT>["t"]) => string> = {
+const RAIL_HOME_NAME: Record<RailHome, (t: InfoWords) => string> = {
   bar: (t) => t.railHomeBar,
   tools: (t) => t.railHomeTools,
 };
 
-export function Colophon({
+/** The panel, once its words are here (info-words.ts). Nothing is fetched before it is opened. */
+export function Colophon(props: ColophonProps): JSX.Element | null {
+  return useInfoWordsReady(props.open) ? <InfoSheet {...props} /> : null;
+}
+
+function InfoSheet({
   open,
   onClose,
   fisheye,
@@ -545,7 +552,7 @@ export function Colophon({
   onOpenEditions,
   spread = false,
 }: ColophonProps): JSX.Element | null {
-  const { t, dir, lang, setLang } = useT();
+  const { t, dir, lang, setLang } = useInfoT();
   const cardEdge = useCardEdge();
   const openingText = useOpeningText();
   const relatedList = useRelatedList();
@@ -558,6 +565,7 @@ export function Colophon({
   const passageHop = usePassageHop();
   const lookalikeArrows = useLookalikeArrows();
   const lookalikeSign = useLookalikeSign();
+  const lookalikePlace = useLookalikePlace();
   const turnLanding = useTurnLanding();
   const openSize = useOpenSize();
   const uprightAgain = useUprightAgain();
@@ -969,6 +977,10 @@ export function Colophon({
         {/* The look-alike button's sign (lookalike-rows.md, question ⑳): the owner
             asked for a sign made for it, 2026-12-28; today's stays until the pick. */}
         <Choice id="lookalike-sign" title={t.lookalikeSignTitle} note={t.lookalikeSignNote} value={lookalikeSign} options={LOOKALIKE_SIGNS} label={(sign) => ({ today: t.lookalikeSignToday, lines: t.lookalikeSignLines, rings: t.lookalikeSignRings, pages: t.lookalikeSignPages })[sign]} data="lookalike-sign" onPick={rememberLookalikeSign} />
+
+        {/* Where the look-alikes show first (lookalike-rows.md, question ㉑): both
+            built after the owner found the buttons easy to miss, 2026-12-28. */}
+        <Choice id="lookalike-place" title={t.lookalikePlaceTitle} note={t.lookalikePlaceNote} value={lookalikePlace} options={LOOKALIKE_PLACES} label={(place) => place === "card" ? t.lookalikePlaceCard : t.lookalikePlaceButtons} data="lookalike-place" onPick={rememberLookalikePlace} />
 
         {/* Where a turn lands when the page opened bigger than the screen
             (docs/PLAN.md, item 97): the owner picked the top, 2026-10-13; the old way stays. */}

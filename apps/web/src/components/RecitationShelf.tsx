@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useT } from "../i18n";
+import { useInfoT } from "../info-words";
 import {
   checkKept,
   forgetSurah,
@@ -47,7 +47,7 @@ export function RecitationShelf(): JSX.Element | null {
 }
 
 function KeptRecitations(): JSX.Element {
-  const { t } = useT();
+  const { t } = useInfoT();
   const changes = useKeptChanges();
   // `undefined` while the files are being looked at: "still looking" is not
   // "nothing kept".

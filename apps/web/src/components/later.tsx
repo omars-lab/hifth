@@ -100,6 +100,8 @@ export const ReportProblem = later(() => tools().then((m) => m.ReportProblem));
 export const Jumper = later(() => tools().then((m) => m.Jumper));
 /* The verse's "more" menu draws nothing until a press and hold opens it. */
 export const VerseMenu = later(() => tools().then((m) => m.VerseMenu));
+/* The verse's menu as a card beside it, look-alikes first: a setting (lookalike-place.ts). */
+export const VerseCard = later(() => tools().then((m) => m.VerseCard));
 /* What the share sheet holds: the Share button loads with the page, its choices once it opens. */
 export const ShareBody = later(() => tools().then((m) => m.ShareBody));
 export const ShareInDrawer = later(() => tools().then((m) => m.ShareInDrawer));

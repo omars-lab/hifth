@@ -71,8 +71,9 @@ one of them. *Pitch* means the private build (`make pitch`); everything else is 
 - [ ] Turn a page by each edge, and with the arrow keys, watching both top outer corners of the
   book, once zoomed in too, and once onto a page that holds a bookmark: each folded corner stays put
   through the whole turn and on the frame it lands, never gone for a moment, and a bookmarked page's
-  corner is folded deep as it comes in. Zoomed, also watch the incoming page's place across (open:
-  zoomed-arrow-turn-page-stands-off). · desktop · Found 2026-12-29 (owner: "both sides blink"). ·
+  corner is folded deep, with its ribbon hanging from it, as it comes in. Zoomed, also watch the
+  incoming page: it is in its place from its first frame, beside the page that belongs next to it
+  (`zoomed-arrow-turn-page-stands-off`, `turn-pictures-leave-off-ribbons`, fixed 2026-12-31). · desktop · Found 2026-12-29 (owner: "both sides blink"). ·
   test: edge-peel spec, "both bookmark corners stay through a turn", "a bookmarked page coming in",
   "turned by the arrow keys, forward and back"
 - [ ] On an iPad held upright (one page showing), lift the top outer corner with a finger and carry
@@ -209,6 +210,10 @@ one of them. *Pitch* means the private build (`make pitch`); everything else is 
   `scripts/heard-keep-walk.js` (walked 2026-10-15, both ways up: kept) · issue:
   `keep-surah-once-heard-through` · test: e2e/recitation-keep.spec.ts, recitation-keep.test.ts,
   audio.test.ts
+- [ ] Open a verse's note, press the page number at once and look at the calendar for a quarter of a
+  minute. Close it: today's meaning ring has not grown. Only time with the note in sight counts,
+  and the mistake pen's minute of review waits under a panel the same way (use-work.test.tsx,
+  e2e/pitch.spec.ts "time with a list over the note").
 - [ ] A walk script that holds a surah's name picks one a finger could touch: upright, the
   neighbouring page stays mounted beside the screen under another layer, and its name's box
   alone looks in sight (found 2026-10-15, the gap and heard-keep walks pressed it and opened no
@@ -445,6 +450,15 @@ one of them. *Pitch* means the private build (`make pitch`); everything else is 
   build · checked 2026-10-11 in Chromium and WebKit, clean, zoomed in too; 2026-10-15 in the iPad
   app turned by its UI test (`scripts/hand-turn-walk.js`): the 13-inch in English and Arabic clean
   at 100% and 150%; the real iPad's turn is parked (manual testing 13)
+- [ ] Open a note for a verse near the foot of the right-hand page with the iPad on its side, and press
+  + twice, to 150%: the ends of the verse's lines stay clear of the note, not a finger's width under
+  it. Open and close the note at that size: the book slides to suit at once. Then tap other verses
+  on that page, short and long: each stays clear too. · ipad-side, private
+  build · found 2026-12-31 when hiding the count of pages made the page a little larger · test:
+  `e2e/pitch.spec.ts` ("a note opened on its side stays open"), `src/zoom-across.test.ts`
+- [ ] On a phone, close a verse's note and press Share straight away: when the look-alike buttons come
+  up they ride the tray's top edge, never on its title. · phone, both languages, private build · found
+  2026-12-31 (the tray's growth went unseen) · test: `e2e/pitch.spec.ts` ("on the share tray in Arabic")
 - [ ] On an iPad mini on its side, open a verse's page, turn it upright, then back on its side: the
   page comes back at the size it opened at, its top line in sight, not whole and smaller. · ipad
   (1133×744), the iPad app on the mini, private build · issue:
@@ -839,6 +853,12 @@ the mini upright and the 13-inch on its side, in Arabic): nothing wrong.
   In the apps, `scripts/record-days-walk.js` makes up three days and takes them out again.
   · phone, desktop, Firefox, iPad both ways · test: record-days spec · issue:
   `calendar-of-each-days-work`
+- [ ] With no choice made, the record opens on Month, drawn as rings: each ring stays inside its own
+  day, a full ring has no seam at the top, the key says which day its numbers are for, and "Active
+  since…" is under it. Change a target: the rings follow and stay so after a reload. The pitch build
+  has three rings, the public one two. · phone, desktop, Firefox, iPad · test: record-days spec
+  ("the sheet opens on the month…") · found 2026-12-31: only the map said since when, and the
+  Arabic for "of two pages" took the wrong ending · issue: `calendar-looks-plain`
 - [ ] The same in Arabic: the week starts on Saturday at the right, the numbers are Arabic-Indic,
   the arrow for the earlier month is on the right and points right, and a day with no verse the
   book can place shows no "0 pages" line. · phone, iPad · test: record-days spec ("in Arabic the
@@ -847,6 +867,12 @@ the mini upright and the 13-inch on its side, in Arabic): nothing wrong.
 - [ ] With any sheet or card open, look along its bottom edge: no line of text shows half its
   letters under it. · desktop, laptop, Firefox · test: desktop spec ("never half a line") ·
   issue: `record-sheet-slices-bar-line`
+- **What a button or a link promises is on the first screen it opens.** Press "Show what is kept" on the
+  "no longer on this device" notice, and open the link to the kept juzs: the record opens on its map at
+  juz scope, with the kept juzs under it, even when the month was the last view picked. Then switch
+  Map, Month, Days with a list open under them: it stays open. · found 2026-12-31: the record had
+  begun to open on the month, where the kept juzs are not shown · all · test: RevisionMap.test.tsx
+  ("opened for the kept juzs"), offline spec ("a sweep is said out loud"), confusions spec ("stay put")
 - [ ] In Firefox, drag a highlight across a full page of lines: each line's wash covers its
   first word and its last, just as in Chrome. · desktop and laptop with `BROWSER=firefox` ·
   test: highlight spec (runs in Firefox) · issue: `firefox-highlight-short-of-first-word`
@@ -870,6 +896,10 @@ the mini upright and the 13-inch on its side, in Arabic): nothing wrong.
   turning the page twice, not three times, and still says so after the app is closed and opened
   again; in Arabic the counts are in the words' own letters, not stretched, and today's bar ends
   the strip on the left. · phone, desktop, iPad app · test: usage spec
+- [ ] Follow a note from the list of notes, then delete a note: the "Note deleted" line stands between
+  the follow bar and the slider and covers neither, with the count of pages shown and hidden (the
+  info panel). · any · Found 2026-12-31 when hiding the count made the slider's row shorter ·
+  test: scoped-notes spec, "the undo line covers neither the follow bar nor the slider"
 - [ ] Mark a mistake, drop a note and type in it, then press Undo beside the tools until it greys
   out: each press takes back one thing (the note and its words go together), Redo puts them back,
   and Ctrl+Z (⌘Z on a Mac) while typing in a note changes only the words. Set the pens down the
@@ -1316,3 +1346,8 @@ would break. Pictures of this build may be committed; it carries no held text.
 - **No icon draws as a colour emoji, and the page slider's handle has no square behind it.** In any picture of the iPad or iPhone app, look at each small icon: a shaded, coloured one beside line-drawn ones is an emoji iOS chose. Switch on the row of page icons and the one-button settings (both in the info panel) to see their gears. Look at the page slider's round handle enlarged: no pale square or shadow behind it. · found 2026-12-23: the row's settings icon was an emoji gear, and the slider's own see-through handle cast a shadow (both fixed) · test: `apps/web/src/glyphs-as-text.test.ts` asks Unicode's own list of emoji-capable characters; `apps/web/src/components/PageRow.test.tsx`; `apps/web/src/components/PageSlider.styles.test.ts` holds the rule, not the pixels · issue: `gear-drawn-as-emoji`, `ipad-slider-handle-pale-square`
 - **A sideways simulator test that says "asked for sideways, got an upright picture".** The simulator has stopped turning: it reports sideways and stays upright (seen again 2026-12-23, after an hour of window looks). Restart it (`xcrun simctl shutdown "<name>"`, then `boot`), and run the test again. `make app-walk SIDEWAYS=1` and `make app-shared-screen SIDEWAYS=1` restart it themselves; `make app-test ONLY=…` does not.
 - **The look-alike button appears where it stays.** On an upright iPad (834 wide), tap a verse with look-alikes (2:47) and watch the first second. Right: the button appears once, in the verse bar, and does not move. Wrong: it flashes at the top of the page first (found 2026-12-30) · issue: `lookalike-button-jumps-upright`
+- **The card by the verse never stands on its verse or half under a note.** With "A card by the verse"
+  picked, choose a verse at the head, the middle and the foot of a page, with a note open and without:
+  the card is whole, clear of the verse's lines, and on a wide screen off the page. Close it: the
+  buttons come back. · found 2026-12-31: the note slid over the card's lower half on an upright iPad ·
+  computer, iPad · test: verse-card spec

@@ -2724,11 +2724,13 @@
         "file": "docs/design/store-upload-licence-choice.md",
         "item": "①"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "question",
       "owner": "agent",
-      "note": "Owner, 2026-12-29: feature switches so a left-out feature is not in the build at all; different builds with different features. Mostly built already (each feature is a build-time switch the bundler drops), but no one page says which build carries what, and only some left-out features are checked absent.",
-      "next": "One page listing the website, the pitch build and the store build with each feature's state, written from the build switches themselves so it cannot drift; and one check per build that every left-out feature's code and data are absent from its output."
+      "note": "Fixed 2026-12-31: docs/design/builds-and-features.md, written from the table in scripts/build-features.mjs; the same table checks each finished build for left-out code and data, and for missing features. Owner, 2026-12-29: feature switches so a left-out feature is not in the build at all; different builds with different features. Mostly built already (each feature is a build-time switch the bundler drops), but no one page says which build carries what, and only some left-out features are checked absent.",
+      "closedBy": "scripts/build-features.test.mjs",
+      "useCase": "send-apple-only-the-build-we-checked",
+      "feature": "native-shell"
     },
     {
       "id": "pitch-notes-next-batch-by-hand",
@@ -6436,7 +6438,7 @@
       "severity": "question",
       "owner": "agent",
       "pitch": true,
-      "note": "Owner's page comment of 2026-12-28: the rail of buttons a click on a verse shows is easy to pass over, and the look-alikes are one button there. Asks for another place for the verse's menu, with the look-alikes as one part of it. Next: rough builds of the main places (a card by the verse led by the look-alikes; the look-alikes opening by themselves under the page; the menu in the tool bar), tried by hand on the laptop and the iPad."
+      "note": "Owner's page comment of 2026-12-28: the buttons a click on a verse shows are easy to pass over. Built 2026-12-31: a card by the verse, its look-alikes first and its tools under them, as a setting beside today's buttons; opening them inside the drawer was already a setting. On a screen with no room beside the page the card is only the verses' names, and with no room around the verse the buttons come back. Tests: verse-card spec (Chrome and Firefox) and lookalike-place unit test. Waits on the owner: which of the three is the default (waiting-list row for lookalike-rows.md, question 21). Seen on the way: with the look-alikes inside the drawer and a note open, nothing shows them until the note is closed."
     },
     {
       "id": "bookmark-corner-takes-a-page-turn",
@@ -6558,9 +6560,10 @@
         "file": "docs/decisions/bookmark-fold.md",
         "item": "⑨"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "defect",
       "owner": "agent",
+      "closedBy": "apps/web/e2e/edge-peel.spec.ts",
       "pitch": true,
       "launch": true,
       "useCase": "turn-the-page",
@@ -6573,9 +6576,10 @@
         "file": "docs/decisions/bookmark-fold.md",
         "item": "⑩"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "defect",
       "owner": "agent",
+      "closedBy": "apps/web/e2e/edge-peel.spec.ts",
       "pitch": true,
       "launch": true,
       "useCase": "mark-a-page-to-come-back-to",
@@ -6879,13 +6883,13 @@
         "file": "docs/design/revision-record.md",
         "item": "⑤"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "question",
-      "owner": "user",
+      "owner": "agent",
       "useCase": "see-what-i-have-not-opened-lately",
       "feature": "revision-record",
-      "next": "Owner picked Month as the view the record panel opens on, 2026-12-29 (waiting-list row D14); Map and Days stay as tabs. Ride with the rings build (calendar-looks-plain).",
-      "note": "Owner, 2026-11-10: a calendar with numbers for each day (mistakes added, pages they fall on, pages and verses opened). Each look and mistake already keeps its day and the hizb boundaries are in our data, so the new part is the by-day layout and the mistake counts, beside today's picture. Built two ways, a month grid and a list of days; the owner picks and the other stays as a setting. What to build and how to test it: .claude/plans/open-work-2026-11.md, item 4. 2026-11-11: built both ways. The record sheet has Map, Month and Days along its top, remembered on the device; a day shows verses, pages and juz opened, mistakes by kind and the pages they fall on, and each mistake opens its verse. Tests: revision.test.ts (daysOf), revision-store.test.ts, e2e record-days.spec.ts; in the apps, the walk-app script record-days-walk.js. Waiting on the owner: use Month and Days and say which the sheet should favour, or that both should stay beside the map as they are. My suggestion is to leave all three as they are, since the map answers what has been neglected and the month answers what was done on a day. Not built: hizb per day. 2026-12-22: on the waiting list as D14."
+      "closedBy": "apps/web/e2e/record-days.spec.ts",
+      "note": "Owner, 2026-11-10: a calendar with numbers for each day (mistakes added, pages they fall on, pages and verses opened). Each look and mistake already keeps its day and the hizb boundaries are in our data, so the new part is the by-day layout and the mistake counts, beside today's picture. Built two ways, a month grid and a list of days; the owner picks and the other stays as a setting. What to build and how to test it: .claude/plans/open-work-2026-11.md, item 4. 2026-11-11: built both ways. The record sheet has Map, Month and Days along its top, remembered on the device; a day shows verses, pages and juz opened, mistakes by kind and the pages they fall on, and each mistake opens its verse. Tests: revision.test.ts (daysOf), revision-store.test.ts, e2e record-days.spec.ts; in the apps, the walk-app script record-days-walk.js. Waiting on the owner: use Month and Days and say which the sheet should favour, or that both should stay beside the map as they are. My suggestion is to leave all three as they are, since the map answers what has been neglected and the month answers what was done on a day. Not built: hizb per day. 2026-12-22: on the waiting list as D14. Built 2026-12-31: the sheet opens on Month until the reader picks another (the owner's pick, 2026-12-29); Map and Days stay as tabs, and the month now says since when the record runs."
     },
     {
       "id": "label-commits-with-what-they-are-for",
@@ -6945,6 +6949,17 @@
       "severity": "defect",
       "owner": "agent",
       "note": "2026-12-29: looking at main again after the wait for a quiet laptop, and waiting until GitHub reports on the pushed commit before trusting its answer, got pull request 768 merged. Both live only in a one-off shell command; a tested script beside the push would keep them."
+    },
+    {
+      "id": "resizeobserver-used-without-a-check",
+      "source": {
+        "file": "docs/design/build-and-test.md",
+        "item": "⑩"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "note": "Left by the review of the bookmark label's fix, 2026-12-30. Do it with the next change that touches one of the five."
     },
     {
       "id": "edge-grab-firefox-test-fails-on-its-own",
@@ -7657,12 +7672,12 @@
         "file": "docs/design/revision-record.md",
         "item": "⑥"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "question",
       "owner": "agent",
       "feature": "revision-record",
-      "next": "Owner picked rings on 2026-12-29, as nested activity rings like Apple's: one ring each for reading, review and reading with the meaning, each filling toward a daily target (waiting-list row D13). The record holds looks and mistakes only, so first record which kind of work each look was (review: a mistake marked or a review pen used; meaning: a verse's commentary or translation opened), then a rough build of the three rings, with targets the reader can change, to try in the hand; pros and cons written after.",
-      "note": "Owner, 2026-11-12 (page comment t_476e84): the month and day views should look more appealing. Look at how good habit and streak calendars draw a day's status, build two or three versions into the record sheet, the owner picks, the others stay as a setting. Built 2026-11-12 as three looks in the info panel (shades, the default; rings; cards), drawn in docs/design/calendar-look.md. A fourth look, dots, added 2026-11-13 from the owner's picture of the Mac's menu-bar calendar: one to three dots for how much was opened, a tick at two pages, a red ring for a day with mistakes, and a key under the month. Waiting on the owner's pick. 2026-12-22: the pick is in the decision index as calendar-day-look (open), its page is docs/design/calendar-look.html, and it is on the waiting list as D13."
+      "closedBy": "apps/web/e2e/record-days.spec.ts",
+      "note": "Owner, 2026-11-12 (page comment t_476e84): the month and day views should look more appealing. Look at how good habit and streak calendars draw a day's status, build two or three versions into the record sheet, the owner picks, the others stay as a setting. Built 2026-11-12 as three looks in the info panel (shades, the default; rings; cards), drawn in docs/design/calendar-look.md. A fourth look, dots, added 2026-11-13 from the owner's picture of the Mac's menu-bar calendar: one to three dots for how much was opened, a tick at two pages, a red ring for a day with mistakes, and a key under the month. Waiting on the owner's pick. 2026-12-22: the pick is in the decision index as calendar-day-look (open), its page is docs/design/calendar-look.html, and it is on the waiting list as D13. The owner picked nested rings on 2026-12-29. Built 2026-12-31: the record now keeps which pages were gone through with the Mistake pen and which verses had their commentary open, and the month draws three rings a day (reading, review, meaning; two in a build with no commentary), each toward a target the reader can change. The four earlier looks stay as a setting. What trying it showed is on docs/design/calendar-look.md."
     },
     {
       "id": "notify-function-on-d1",
@@ -7779,10 +7794,10 @@
         "file": "docs/design/app-layout.md",
         "item": "⑫"
       },
-      "status": "suspected",
+      "status": "answered",
       "severity": "defect",
       "owner": "agent",
-      "note": "2026-12-29, load 50 to 80 from other sessions: the commit check's design-note test (each visible table heading sits over its own column, firefox) found one table's headings out of line after 40 s, and passed alone. Three full push runs on 2026-12-02 each failed on different Firefox laptop checks (a verse tap with the bars away; the record month view; the crease on page 2; the word drawer closing) while other projects held the laptop load at 70 to 110 on 18 cores, on a branch with no app change. Alone, the verse tap passed 69 of 69; the word drawer still failed 2 of 6 under load, with the verse chosen and the word parts never opening, so that one may be a real race. Explained the same day by the sign-in session: under load Firefox's test click arrives more than 350 ms after the press, so the app reads it as a hold and opens the hold menu (the page was busy only about 100 ms); the test's fix is row word-stack-test-tap-read-as-hold, on its own branch. The other three stay suspected. Next: rerun the Firefox laptop project on a quiet laptop; if it passes, make the slow steps load-aware or keep pushes to quiet hours; if the word drawer still fails, fix it with its test. 2026-12-04, a cousin fixed: the commit checks' sittings-server test always used port 4187, so with two worktrees checking at once the second test talked to the first one's server and two of its tests failed. It now takes a free port and refuses any server that is not serving its own folder (packages/etl/scripts/serve-sittings.test.mjs). 2026-12-11: seen again on the loop-pass-11 push: the pitch Firefox test \"what is picked from the menu lies over the facing page: Similar verses in later surahs\" passed only on its second try, the list never opening after the menu item's click (1 of the last 20 runs). 2026-12-13: the same family on Android: both \"the open root stays open while the others are still arriving\" tests found no root open on the loop-pass-13 push, while a Docker backup drill ran beside the checks (one passed on retry, one failed twice). Alone, and 16 at once, they pass, and so does the old version, so the cause is not proven. The test waited a fixed 300 ms after the last file landed; it now waits up to 10 s for the root to open, then checks it never changed."
+      "note": "Yes, 2026-12-31: on the nearly idle Mac Studio every Firefox laptop test ran five times with no second tries, 1,975 passed and none failed. The push now runs all the browser tests there (scripts/browser-tests.mjs). Before that: 2026-12-29, load 50 to 80 from other sessions: the commit check's design-note test (each visible table heading sits over its own column, firefox) found one table's headings out of line after 40 s, and passed alone. Three full push runs on 2026-12-02 each failed on different Firefox laptop checks (a verse tap with the bars away; the record month view; the crease on page 2; the word drawer closing) while other projects held the laptop load at 70 to 110 on 18 cores, on a branch with no app change. Alone, the verse tap passed 69 of 69; the word drawer still failed 2 of 6 under load, with the verse chosen and the word parts never opening, so that one may be a real race. Explained the same day by the sign-in session: under load Firefox's test click arrives more than 350 ms after the press, so the app reads it as a hold and opens the hold menu (the page was busy only about 100 ms); the test's fix is row word-stack-test-tap-read-as-hold, on its own branch. The other three stay suspected. Next: rerun the Firefox laptop project on a quiet laptop; if it passes, make the slow steps load-aware or keep pushes to quiet hours; if the word drawer still fails, fix it with its test. 2026-12-04, a cousin fixed: the commit checks' sittings-server test always used port 4187, so with two worktrees checking at once the second test talked to the first one's server and two of its tests failed. It now takes a free port and refuses any server that is not serving its own folder (packages/etl/scripts/serve-sittings.test.mjs). 2026-12-11: seen again on the loop-pass-11 push: the pitch Firefox test \"what is picked from the menu lies over the facing page: Similar verses in later surahs\" passed only on its second try, the list never opening after the menu item's click (1 of the last 20 runs). 2026-12-13: the same family on Android: both \"the open root stays open while the others are still arriving\" tests found no root open on the loop-pass-13 push, while a Docker backup drill ran beside the checks (one passed on retry, one failed twice). Alone, and 16 at once, they pass, and so does the old version, so the cause is not proven. The test waited a fixed 300 ms after the last file landed; it now waits up to 10 s for the root to open, then checks it never changed."
     },
     {
       "id": "supabase-move",
@@ -8712,10 +8727,11 @@
         "file": "docs/design/app-layout.md",
         "item": "①"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "question",
       "owner": "agent",
-      "note": "Owner, 2026-11-16 (page comment t_13550d): all 604 pages are always there, so why print the count. Plan: draw the line only when pages are missing, and keep it as what a screen reader hears for the slider. Test first: no line with every page present, the line with one page missing. Names no goal (read 2026-12-21 against each goal page's own test): the new layout is built behind a switch that is off and the app keeps today's layout, so no upload, review or demo waits on it. It is free to build."
+      "note": "Owner, 2026-11-16 (page comment t_13550d): all 604 pages are always there, so why print the count. Plan: draw the line only when pages are missing, and keep it as what a screen reader hears for the slider. Test first: no line with every page present, the line with one page missing. Names no goal (read 2026-12-21 against each goal page's own test): the new layout is built behind a switch that is off and the app keeps today's layout, so no upload, review or demo waits on it. It is free to build.",
+      "closedBy": "apps/web/src/page-count.test.ts"
     },
     {
       "id": "layout-bottom-bar-moving-and-viewing",
@@ -10446,6 +10462,36 @@
       "useCase": "hold-a-recitation-untouched",
       "feature": "edge-data-etl",
       "note": "Tilawa coach goal. Comment in Figma on the pages Coach · phone and Coach · iPad; six questions are on yellow notes."
+    },
+    {
+      "id": "info-panel-words-load-at-start",
+      "source": {
+        "file": "docs/performance.md",
+        "item": "㉗"
+      },
+      "status": "fixed",
+      "closedBy": "apps/web/src/info-words.test.tsx",
+      "severity": "risk",
+      "owner": "agent",
+      "useCase": "refuse-a-bundle-that-would-not-load-on-a-phone",
+      "feature": "performance",
+      "launch": true,
+      "note": "Measured 2026-12-31 while trimming the record panel's words: the info panel's 267 messages are 8.9 KB of the 161.0 KB first download (limit 162), though the panel itself loads when first opened.",
+      "next": "Fixed 2026-12-31: the first download is 151.1 KB, from about 161."
+    },
+    {
+      "id": "review-smalls-of-dec-31",
+      "source": {
+        "file": "docs/performance.md",
+        "item": "㉘"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "feature": "revision-record",
+      "launch": true,
+      "note": "Small points from the reviews of 2026-12-31, to ride with the next change near them. (1) At 80% size, a left-hand page's corner may jump for a few frames as a turn lands (PageStage.tsx, the resting place taken as 0 when the page is narrower than its half; not seen, only read). (2) If the record panel's words fail to load, the page-number button does nothing until the app is reloaded. (3) On a phone with a home bar, the undo line may still lie about 3 points over the follow bar (UndoBar.module.css; worked out, not measured). Five more from the same day's second review. (4) The info panel has point 2's fault too: if its words fail to load, pressing the name again does nothing (info-words.ts). (5) Switching language there turns the panel's direction round a moment before its words change. (6) Time spent in the crop sheet still counts as reading, since it does not say it covers the page (CropSheet.tsx). (7) The check of a build's features does not notice when a feature the build should carry is missing its data (build-features.mjs). (8) That page's list does not know the references also switch on by a file being there (vite.config.ts); no such file today. Two from the review of the medallion pages (branch printed-medallion). (9) The letter files have no saved fingerprint per page, so an edited or missing one is only caught by the slow rebuild check; the mark files have one (build-letters.mjs, gate-pages.mjs). (10) The comment in quran-svg.pin.json still says the copy matches three hand-made pages byte for byte and that text moved up to 2 units; it no longer matches them, and the largest move was 4.8. (11) The kept juzs' link: with storage blocked, a picked view falls back to the month on reopening, though a comment in RevisionMap.tsx promises otherwise; and the same link pressed again while the sheet is open on the month changes nothing. (12) The verse number's medallion: rebuild-mark-rows.mjs and build-hand-mark-moves.mjs read the page pin but don't check the page files against it. (13) The card by the verse (off unless picked): Play may start a moment slower from the card on the desk, since the sound is only fetched early for the drawer; one Escape with the short list up closes a drawer panel and the card together; the card and the drawer have the same spoken name; if the card's file fails to load, the buttons stay hidden; a phone on its side can get the card.",
+      "next": "Each with its test first: a turn at 80%, a failed fetch of the words tried again on the next press, and the undo line measured on an iPhone with a home bar."
     }
   ]
 }

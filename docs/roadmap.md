@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-31. Running the command again writes over it.*
 
-291 open tasks: 36 now, 169 next, 86 later. 132 name a use case, 13 name only a part of the product, 146 are tied to nothing yet.
+286 open tasks: 32 now, 168 next, 86 later. 129 name a use case, 13 name only a part of the product, 144 are tied to nothing yet.
 
-159 of 291 open tasks name nobody they are for.
+157 of 286 open tasks name nobody they are for.
 
 ## Now
 
@@ -51,13 +51,6 @@ When I touch a verse, put everything I can do with it in one drawer under the pa
 Move to the next page the way a mushaf moves — right to left — and be told honestly when there is no next page.
 
 - **turning-leaf-shows-the-next-page**: Since the review: the page uncovered beneath the leaf, which showed no heading mid-turn, prints its own heading and number too (underHead…
-- **zoomed-arrow-turn-page-stands-off**: Found 2026-12-29 while testing the corner blink fix: on a computer, zoomed in to 125%, after an arrow-key turn back, the page that comes in on the left is…
-
-### mark-a-page-to-come-back-to
-
-Let me mark this page the way I would mark a mus'haf, with a ribbon I can pull out and push back, and find it there tomorrow.
-
-- **turn-pictures-leave-off-ribbons**: Found 2026-12-29 in a mid-turn picture for the corner blink fix: the pictures a turn lays over the book carry each page's corner but not its bookmark ribbons…
 
 ### keep-what-i-saw-on-the-ipad-walk
 
@@ -70,12 +63,6 @@ When something is off while I walk the app on my iPad, take a screenshot and hav
 After sending the app on my iPad a link from the laptop, find out from the laptop what the app then showed, as a capture named by the link and a file saying…
 
 - **feature-links-hub**: Owner's ask of 2026-11-12: links that open and test each feature of the app on the real iPad, and a page on the development hub that shows each feature with a…
-
-### see-what-i-have-not-opened-lately
-
-Keep a private record of what I have actually opened, see it — which pages, hizb or juz have gone weeks without me — and press the one that has waited longest…
-
-- **calendar-of-each-days-work**: Owner, 2026-11-10: a calendar with numbers for each day (mistakes added, pages they fall on, pages and verses opened).
 
 ### find-ayahs-sharing-a-root
 
@@ -118,12 +105,11 @@ When I read in full screen, keep my tools where I can reach them, so I can mark 
 
 What the reader has opened, by day and by page, hizb or juz — the log, and the pictures drawn from it: a map, a month and a list of days.
 
-- **calendar-looks-plain**: Owner, 2026-11-12 (page comment t_476e84): the month and day views should look more appealing.
+- **review-smalls-of-dec-31**: Small points from the reviews of 2026-12-31, to ride with the next change near them.
 
-### Tied to nothing yet (4)
+### Tied to nothing yet (3)
 
-- **builds-name-their-features**: Owner, 2026-12-29: feature switches so a left-out feature is not in the build at all; different builds with different features.
-- **verse-menu-where-lookalikes-are-seen**: Owner's page comment of 2026-12-28: the rail of buttons a click on a verse shows is easy to pass over, and the look-alikes are one button there.
+- **verse-menu-where-lookalikes-are-seen**: Owner's page comment of 2026-12-28: the buttons a click on a verse shows are easy to pass over.
 - **app-reaches-laptop-over-tailscale**: For walking the iPad together: the page inside the app comes from a private address, and it may need extra settings before it may call the laptop's comment…
 - **walk-the-ipad-together**: Owner's ask of 2026-11-12: while he holds the iPad, Claude opens pages and marks spots for him to look at, and he leaves comments with a button.
 
@@ -384,7 +370,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 
 - **layout-where-losing-options-go**: Most of the 47 groups of settings are options that lost a choice and were kept as a switch, by the owner's rule.
 
-### Tied to nothing yet (79)
+### Tied to nothing yet (78)
 
 - **does-a-real-fore-edge-stack-vary**: Curiosity, not a blocker — SS4.6 fixes it constant here regardless.
 - **check-perf-verdict-on-device**
@@ -447,17 +433,16 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **word-stack-test-tap-read-as-hold**: Found as a flaky Firefox check (2026-12-02, 2 to 7 in 50 with no second tries): the test's second tap on the lit verse sometimes opened the press-and-hold menu…
 - **generated-pages-clash-on-every-merge**: 2026-12-29: pull request 768 needed four merges of main in a row, about 35 minutes of push checks each; every clash was only the backlog, issue list and…
 - **push-rechecks-main-and-waits-for-github**: 2026-12-29: looking at main again after the wait for a quiet laptop, and waiting until GitHub reports on the pushed commit before trusting its answer, got pull…
+- **resizeobserver-used-without-a-check**: Left by the review of the bookmark label's fix, 2026-12-30. Do it with the next change that touches one of the five.
 - **cloudflare-settings-only-in-one-folder**: Found 2026-11-13: the Cloudflare settings file and its key were made in the walk worktree, so the main folder only has the encrypted copy.
 - **comment-bar-covers-bottom-row-on-phone-width**: On the dev server at phone width the comment tool's bar lies over the bottom of the app, so a bottom row of icons cannot be pressed until the bar is hidden.
 - **backlog-rows-name-a-goal**: make issues NOGOAL=1 lists the open rows that name no goal (141 on 2026-12-02).
 - **older-plans-folded-into-goals**: The older plans in .claude/plans (the launch plan, the sign-in build, the hifth.app site, November's open-work list, the commit labels, the calendar) may hold…
 - **mistake-kinds-beyond-the-word**: Owner, 2026-11-12 (page comment t_2413cf): the Mistake pen should ask the kind of mistake first (harakah, makharij, a tajweed rule left out such as idgham, a…
-- **firefox-checks-fail-under-load**: 2026-12-29, load 50 to 80 from other sessions: the commit check's design-note test (each visible table heading sits over its own column, firefox) found one…
 - **supabase-move**: The outside-library store is moving to a new Supabase account.
 - **launch-recitation-permission**: Waits on the owner sending email 3.
 - **launch-backups**: A backup on a schedule kept off the database's own host, a message when one fails, and one restore into a scratch database with its rows counted.
 - **launch-support-mail-arrives**: "Report a problem" writes to hello@hifth.app.
-- **layout-pages-line-only-when-missing**: Owner, 2026-11-16 (page comment t_13550d): all 604 pages are always there, so why print the count.
 - **layout-pens-in-the-top-bar**: Follows the bottom-bar row: once the top bar is emptied, the pens fit in it and the page gains a row of height on a computer and an iPad.
 - **layout-messages-not-a-help-row**: Owner, 2026-11-16 (page comment t_21e97a): is the row above the page bar adding value, and could its lines be notices like a Mac's.
 - **layout-tour-with-a-link-per-step**: Owner, 2026-11-16 (page comment t_a03692): a guided tour of the menus and pens that can be turned off, each step reachable by one of the app's links.

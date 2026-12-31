@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { keptChoice } from "./kept-choice";
 
 /**
  * How the note across the page's foot leaves when it closes, and where the
@@ -27,44 +27,8 @@ export const NOTE_LEAVES: readonly NoteLeave[] = ["slide", "at-once"];
 /** Versioned: a way that later changes what it does gets a new key. */
 export const NOTE_LEAVE_KEY = "hifth.note.leave.v1";
 
-function isNoteLeave(value: unknown): value is NoteLeave {
-  return value === "slide" || value === "at-once";
-}
-
 /** The way this device chose, or sliding away when it never chose. */
-export function savedNoteLeave(): NoteLeave {
-  try {
-    const stored = localStorage.getItem(NOTE_LEAVE_KEY);
-    return isNoteLeave(stored) ? stored : "slide";
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return "slide";
-  }
-}
-
-const heard = new Set<(choice: NoteLeave) => void>();
-
-export function rememberNoteLeave(choice: NoteLeave): void {
-  try {
-    localStorage.setItem(NOTE_LEAVE_KEY, choice);
-  } catch {
-    /* nothing to do — see savedNoteLeave */
-  }
-  for (const tell of heard) tell(choice);
-}
-
-/** The reader's choice, kept current as they change it in settings. */
-export function useNoteLeave(): NoteLeave {
-  const [choice, setChoice] = useState<NoteLeave>(savedNoteLeave);
-  useEffect(() => {
-    heard.add(setChoice);
-    return () => {
-      heard.delete(setChoice);
-    };
-  }, []);
-  return choice;
-}
+export const [savedNoteLeave, rememberNoteLeave, useNoteLeave] = keptChoice<NoteLeave>(NOTE_LEAVE_KEY, NOTE_LEAVES, "slide");
 
 /**
  * Whether a note lies across the screen's foot, wall to wall, so the page comes

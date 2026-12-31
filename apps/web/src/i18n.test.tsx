@@ -3,14 +3,16 @@ import { afterEach, describe, expect, it } from "vitest";
 import { DIACRITICS } from "@hifth/core";
 import { Colophon } from "./components/Colophon";
 import { LangProvider, stringsFor, useT } from "./i18n";
+import { loadInfoWords } from "./info-words";
 import { LANG_STORAGE_KEY, LOCALES, detectLang, dirOf } from "./lang";
 import { LOCALE_IDS } from "./messages/locales.gen";
+import { loadRecordWords } from "./record-words";
 import { SCOPE_LOOKS } from "./scope-look";
 import arCatalog from "./messages/ar.json";
 
-/** Arabic and English by name. Both are loaded by the unit tests' setup file. */
-const AR = stringsFor("ar");
-const EN = stringsFor("en");
+/** Arabic and English by name: the start-up words and, over them, the info panel's own. */
+const AR = await loadInfoWords("ar");
+const EN = await loadInfoWords("en");
 
 /** Any Arabic letter — the range that must not appear in an English string. */
 const ARABIC = /[؀-ۿ]/;
@@ -71,8 +73,10 @@ describe("the bundles", () => {
     // Each language's plain sentences must be its own catalog's, word for word.
     const { default: enMessages } = await import("./messages/en.gen");
     const { default: arMessages } = await import("./messages/ar.gen");
+    const { default: enInfo } = await import("./messages/info/info.en.gen");
+    const { default: arInfo } = await import("./messages/info/info.ar.gen");
     let checked = 0;
-    for (const [bundle, messages] of [[EN, enMessages], [AR, arMessages]] as const) {
+    for (const [bundle, messages] of [[EN, { ...enMessages, ...enInfo }], [AR, { ...arMessages, ...arInfo }]] as const) {
       for (const [k, v] of Object.entries(messages)) {
         const got = (bundle as unknown as Record<string, unknown>)[k];
         if (typeof v !== "string" || typeof got !== "string") continue;
@@ -83,12 +87,12 @@ describe("the bundles", () => {
     expect(checked).toBeGreaterThan(400);
   });
 
-  it("carries the same keys in every language", () => {
+  it("carries the same keys in every language", async () => {
     // TypeScript already enforces this at build time; asserting it at runtime
     // catches the one case the type cannot see — a bundle built by spreading
     // another, where a key exists but was never given its own value.
     for (const id of LOCALE_IDS) {
-      expect(Object.keys(stringsFor(id)).sort()).toEqual(Object.keys(AR).sort());
+      expect(Object.keys(await loadInfoWords(id)).sort()).toEqual(Object.keys(AR).sort());
     }
   });
 
@@ -129,7 +133,7 @@ describe("the bundles", () => {
     expect(EN.chipAria("Similar", 3)).toBe("Similar · 3");
   });
 
-  it("spells the page number in each language's own digits, like the printed page", () => {
+  it("spells the page number in each language's own digits, like the printed page", async () => {
     // The printed mus'haf's own foot reads ٧, and so does every other number in
     // the Arabic chrome; a bar that said «صفحة 7» over a page that says ٧ read
     // as two books. The jumper takes either kind of digit, so nothing is lost.
@@ -149,7 +153,7 @@ describe("the bundles", () => {
         s.hoppedTo("x", 7),
         s.backTo("x", 7),
         s.mapOpen(7),
-        s.mapWentTo("x", 7),
+        (await loadRecordWords(id)).mapWentTo("x", 7),
         s.facingAbsent(7),
         s.arrivedJuz(2, 7),
         s.bmMoved("x", 7),

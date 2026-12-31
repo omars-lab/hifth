@@ -2,11 +2,13 @@
  * How the record's month draws each day (the owner, 2026-11-12, on the front
  * page: the calendar should be more appealing to look at). Today every day you
  * opened anything is the same flat colour, so a day of two verses and a day of
- * forty-five look alike. Four ways to show how much, built to be chosen by hand;
+ * forty-five look alike. Five ways to show how much, built to be chosen by hand;
  * the one the owner picks becomes the default and the others stay as this setting.
  *
- *   shades  the more you opened, the deeper the day's colour (the default until
- *           a pick: how much is the first thing it says);
+ *   three   three rings, one inside the other, for reading, review and meaning,
+ *           each filling toward a daily target (the owner's pick, 2026-12-29, and
+ *           the default; day-rings.ts);
+ *   shades  the more you opened, the deeper the day's colour;
  *   rings   a ring around each date fills as you open more, like an activity ring;
  *   cards   today's tiles, tidied: the date in the corner and a bar along the
  *           bottom for how much;
@@ -18,15 +20,15 @@
  * Its own module, free of React and CSS, so the e2e tier imports the key.
  */
 
-export type CalendarLook = "shades" | "rings" | "cards" | "dots";
+export type CalendarLook = "three" | "shades" | "rings" | "cards" | "dots";
 
 /** In settings order. */
-export const CALENDAR_LOOKS: readonly CalendarLook[] = ["shades", "rings", "cards", "dots"];
+export const CALENDAR_LOOKS: readonly CalendarLook[] = ["three", "shades", "rings", "cards", "dots"];
 
 /** Versioned: a choice that later changes what it does gets a new key. */
 export const CALENDAR_LOOK_KEY = "hifth.record.calendarLook.v1";
 
-export const DEFAULT_CALENDAR_LOOK: CalendarLook = "shades";
+export const DEFAULT_CALENDAR_LOOK: CalendarLook = "three";
 
 /**
  * How much a day held, as one of four steps, from the verses opened on it.
