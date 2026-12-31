@@ -418,7 +418,9 @@ The first version of this plan set this aside. The research on other apps revers
 - **A tap on a verse brings the bars back and also does what it does today** (opens the verses like it). Whether the first tap should only bring the bars back is for a hand to say.
 - **Still to try on a real iPad and phone:** it is parked on the by-hand list.
 
-### ⑫ Do the Firefox laptop checks fail only because the laptop is overloaded? · **suspected**
+### ⑫ Do the Firefox laptop checks fail only because the laptop is overloaded? · **answered**
+
+**Yes (2026-12-31).** On the Mac Studio, which was nearly idle, every Firefox laptop test ran five times over with no second tries: 1,975 passed and none failed. The push now runs all the browser tests there, on the site built on the laptop (`scripts/browser-tests.mjs`): 5 minutes instead of about 25. What was seen on the busy laptop follows.
 
 **What it changes for a hafiz:** if one of these is a real fault, a tap would now and then do the wrong thing: bring the bars back without the verse's tools, or choose the verse when the reader asked for the word's parts. If it is only the overloaded laptop, nothing changes for a reader, but every push stalls.
 
@@ -428,8 +430,6 @@ On 2026-12-02 three full runs of the push checks each failed on different Firefo
 - The month view of the record, the crease on page 2, the word's drawer closing: failed in the full run.
 - The word's drawer closing then failed 2 of 6 even alone, still under load: the tap chose the verse, its menu showed, and the word's parts never opened.
 - **That one is explained** (measured by the sign-in session, 2026-12-02): under load, Firefox's test click arrives more than 350 ms after the press, so the app reads it as a hold and opens the verse's hold menu. The page itself was busy for only about 100 ms of it. The fix to the test is on its own branch (`word-stack-test-tap-read-as-hold`); the other three stay suspected.
-
-*What would answer it:* run the Firefox laptop checks with the laptop quiet. If they pass, give the slow steps more time when the load is high, or keep the push checks for quiet hours. If the word's-drawer one still fails, it is a real race between the word setting and the tap, and it gets fixed with its test.
 
 ### ⑬ Three browser checks each passed only on a second try, once in the last 20 pushes · **suspected**
 

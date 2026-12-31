@@ -51,7 +51,11 @@ export async function fakePlayer(
     proto.play = function (this: HTMLMediaElement) {
       w.__player = this;
       still.set(this, false);
-      setTimeout(() => this.dispatchEvent(new Event("playing")), 0);
+      // Not for a file the test has failed since: a real player never says that
+      // one plays, and a late "playing" here hid the failure (15 of 40 runs on a fast machine).
+      setTimeout(() => {
+        if (!failed.has(this)) this.dispatchEvent(new Event("playing"));
+      }, 0);
       return Promise.resolve();
     };
     proto.pause = function (this: HTMLMediaElement) {
