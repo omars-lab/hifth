@@ -41,8 +41,8 @@
  * throw away the only signal that a wipe happened.
  */
 
-import type { DayStamp, MistakeWhat, RevisionEvent } from "@hifth/core";
-import { MISTAKE_WHATS, dayOf, daysBetween, parseAyahKey } from "@hifth/core";
+import type { DayStamp, MistakeWhat, RevisionEvent, WorkKind } from "@hifth/core";
+import { MISTAKE_WHATS, WORK_KINDS, dayOf, daysBetween, parseAyahKey } from "@hifth/core";
 
 const DB_NAME = "hifth.revision.v1";
 const DB_VERSION = 1;
@@ -70,6 +70,8 @@ export interface Look {
   readonly slip?: boolean;
   /** What went wrong, when the reader said so as they marked it (see `RevisionEvent.what`). */
   readonly what?: MistakeWhat;
+  /** This says how a verse or page was worked on, not that it was opened (see `RevisionEvent.kind`). */
+  readonly kind?: WorkKind;
 }
 
 export interface RevisionRecord {
@@ -197,6 +199,7 @@ export async function recordLook(look: Look, now: number = Date.now()): Promise<
       tz: -new Date(now).getTimezoneOffset(),
       ...(look.slip ? { slip: true as const } : {}),
       ...(look.slip && look.what ? { what: look.what } : {}),
+      ...(look.kind ? { kind: look.kind } : {}),
     };
     const day = dayOf(event);
     const tx = db.transaction([DAYS, META], "readwrite");
@@ -325,12 +328,13 @@ const isVerse = (x: unknown): x is string => typeof x === "string" && parseAyahK
 function carriedLook(x: unknown): RevisionEvent | null {
   const e = x as Record<string, unknown> | null;
   if (!e || typeof e !== "object") return null;
-  const { key, endKey, page, at, tz, slip, what } = e;
+  const { key, endKey, page, at, tz, slip, what, kind } = e;
   if (!isVerse(key) || (endKey !== undefined && !isVerse(endKey))) return null;
   if (!Number.isInteger(page) || (page as number) < 1 || !Number.isFinite(at)) return null;
   if (!Number.isInteger(tz) || Math.abs(tz as number) > 14 * 60) return null;
   if ((slip !== undefined && slip !== true) || (what !== undefined && (!slip || !MISTAKE_WHATS.includes(what as MistakeWhat))))
     return null;
+  if (kind !== undefined && (slip || !WORK_KINDS.includes(kind as WorkKind))) return null;
   return {
     key,
     ...(endKey ? { endKey } : {}),
@@ -339,10 +343,11 @@ function carriedLook(x: unknown): RevisionEvent | null {
     tz: tz as number,
     ...(slip ? { slip: true as const } : {}),
     ...(what ? { what: what as MistakeWhat } : {}),
+    ...(kind ? { kind: kind as WorkKind } : {}),
   };
 }
 
-const sameLook = (e: RevisionEvent) => `${e.at}|${e.key}|${e.endKey ?? ""}`;
+const sameLook = (e: RevisionEvent) => `${e.at}|${e.key}|${e.endKey ?? ""}|${e.kind ?? ""}`;
 
 /**
  * Take a record carried from the old address, sent only because the reader ticked

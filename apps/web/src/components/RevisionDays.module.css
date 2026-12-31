@@ -338,3 +338,114 @@ button.mistake {
   align-items: center;
   gap: 4px;
 }
+
+/*
+ * Three rings (the owner's pick, 2026-12-29): reading, review and meaning, one
+ * inside the other round the date. Red stays the mistakes' own colour, so no ring
+ * is red. Each colour is at least 3 to 1 against the paper.
+ */
+.month[data-look="three"] .square,
+.month[data-look="three"] .square[data-state="worked"] {
+  position: relative;
+  aspect-ratio: 1;
+  min-block-size: 0;
+  max-inline-size: 64px;
+  justify-self: center;
+  inline-size: 100%;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  font-size: var(--text-xs, 11px);
+}
+.month[data-look="three"] .square[data-state="worked"] {
+  font-weight: 600;
+}
+.month[data-look="three"] .square[data-state="outside"] {
+  border-style: none;
+}
+.month[data-look="three"] .square[data-today] {
+  border-color: transparent;
+  box-shadow: 0 0 0 1.5px var(--ink-soft);
+}
+.month[data-look="three"] .square[aria-pressed="true"] {
+  border-color: transparent;
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.month[data-look="three"] .count {
+  position: absolute;
+  inset-block-start: -3px;
+  inset-inline-end: -3px;
+  box-shadow: 0 0 0 2px var(--paper);
+}
+.rings {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+[data-ring="reading"] { --ring: var(--accent); }
+[data-ring="review"] { --ring: #b06a12; }
+[data-ring="meaning"] { --ring: #7b4b94; }
+.track,
+.arc {
+  fill: none;
+  stroke: var(--ring);
+  stroke-width: 3;
+}
+.track {
+  opacity: 0.18;
+}
+.ringKey {
+  margin-block-start: var(--space-3);
+}
+.ringDay {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink);
+}
+.ringKey ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ringKey li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 28px;
+  font-size: var(--text-sm);
+  color: var(--ink);
+}
+.swatch {
+  flex: none;
+  box-sizing: border-box;
+  inline-size: 12px;
+  block-size: 12px;
+  border: 3px solid var(--ring);
+  border-radius: 50%;
+}
+.ringDone {
+  color: var(--ink-soft);
+}
+.steps {
+  display: inline-flex;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+.setTargets {
+  min-block-size: var(--touch-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent-strong);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: start;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.setTargets:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

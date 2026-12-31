@@ -84,6 +84,8 @@ interface RevisionMapProps {
   today?: string;
   /** Open a verse and close the sheet: a mistake pressed in a by-day view. */
   onGoToVerse?: ((key: string) => void) | undefined;
+  /** Whether this build has a verse's meaning to open, for the calendar's third ring. */
+  withMeaning?: boolean | undefined;
   /**
    * The reader's bookmarks section, drawn under the map at every scope. Passed
    * in rather than built here because the bookmarks belong to the app — the
@@ -299,13 +301,14 @@ export function holdings(
 type RecordView = "map" | "month" | "days";
 const VIEWS: readonly RecordView[] = ["map", "month", "days"];
 const VIEW_KEY = "hifth.record.view.v1";
+// The month until the reader picks another (the owner, 2026-12-29).
 
 function readView(): RecordView {
   try {
     const saved = localStorage.getItem(VIEW_KEY) as RecordView | null;
-    return saved && VIEWS.includes(saved) ? saved : "map";
+    return saved && VIEWS.includes(saved) ? saved : "month";
   } catch {
-    return "map";
+    return "month";
   }
 }
 
@@ -320,6 +323,7 @@ export function RevisionMap({
   openAt,
   today,
   onGoToVerse,
+  withMeaning,
   children,
 }: RevisionMapProps): JSX.Element | null {
   const { t, dir } = useT();
@@ -698,6 +702,7 @@ export function RevisionMap({
               since={record.since ?? null}
               today={asOf}
               edition={edition}
+              withMeaning={withMeaning}
               onGoToVerse={onGoToVerse}
             />
           )

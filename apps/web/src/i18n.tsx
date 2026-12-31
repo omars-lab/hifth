@@ -634,6 +634,20 @@ export interface Strings {
   monthEarlier: string;
   monthLater: string;
   dayPick: string;
+  /** The calendar's three rings, their targets, and "12 of 30 verses". */
+  ringReading: string;
+  ringReview: string;
+  ringMeaning: string;
+  ringVerses(done: number, target: number): string;
+  ringPages(done: number, target: number): string;
+  ringTargets: string;
+  ringTargetsDone: string;
+  ringLess(ring: string): string;
+  ringMore(ring: string): string;
+  /** What each ring counts, one sentence each. */
+  ringReadingNote: string;
+  ringReviewNote: string;
+  ringMeaningNote: string;
   /** A cell's accessible name, one per state. */
   mapCellAbsent(label: string): string;
   mapCellNever(label: string): string;
@@ -910,6 +924,7 @@ export interface Strings {
   mistakeAskList: string;
   mistakeAskNote: string;
   calendarLookTitle: string;
+  calendarLookThree: string;
   calendarLookShades: string;
   calendarLookRings: string;
   calendarLookCards: string;
@@ -1591,6 +1606,10 @@ export function buildStrings(lang: Lang, m: Catalog): Strings {
     monthLong: (year, month) => longMonth(year, month, lang),
     ...weekOf(lang),
     pagesN: (count) => m.distancePages({ n: count, nText: n(count) }),
+    ringVerses: (done, target) => m.ringVerses({ n: target, nText: n(target), doneText: n(done) }),
+    ringPages: (done, target) => m.ringPages({ n: target, nText: n(target), doneText: n(done) }),
+    ringLess: (ring) => m.ringLess({ ring }),
+    ringMore: (ring) => m.ringMore({ ring }),
     dayOutside: (day) => m.dayOutside({ dayText: longDay(day, lang) }),
     dayNothing: (day) => m.dayNothing({ dayText: longDay(day, lang) }),
     dayOpened: (day) => m.dayOpened({ dayText: longDay(day, lang) }),

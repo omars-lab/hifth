@@ -6879,13 +6879,13 @@
         "file": "docs/design/revision-record.md",
         "item": "⑤"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "question",
-      "owner": "user",
+      "owner": "agent",
       "useCase": "see-what-i-have-not-opened-lately",
       "feature": "revision-record",
-      "next": "Owner picked Month as the view the record panel opens on, 2026-12-29 (waiting-list row D14); Map and Days stay as tabs. Ride with the rings build (calendar-looks-plain).",
-      "note": "Owner, 2026-11-10: a calendar with numbers for each day (mistakes added, pages they fall on, pages and verses opened). Each look and mistake already keeps its day and the hizb boundaries are in our data, so the new part is the by-day layout and the mistake counts, beside today's picture. Built two ways, a month grid and a list of days; the owner picks and the other stays as a setting. What to build and how to test it: .claude/plans/open-work-2026-11.md, item 4. 2026-11-11: built both ways. The record sheet has Map, Month and Days along its top, remembered on the device; a day shows verses, pages and juz opened, mistakes by kind and the pages they fall on, and each mistake opens its verse. Tests: revision.test.ts (daysOf), revision-store.test.ts, e2e record-days.spec.ts; in the apps, the walk-app script record-days-walk.js. Waiting on the owner: use Month and Days and say which the sheet should favour, or that both should stay beside the map as they are. My suggestion is to leave all three as they are, since the map answers what has been neglected and the month answers what was done on a day. Not built: hizb per day. 2026-12-22: on the waiting list as D14."
+      "closedBy": "apps/web/e2e/record-days.spec.ts",
+      "note": "Owner, 2026-11-10: a calendar with numbers for each day (mistakes added, pages they fall on, pages and verses opened). Each look and mistake already keeps its day and the hizb boundaries are in our data, so the new part is the by-day layout and the mistake counts, beside today's picture. Built two ways, a month grid and a list of days; the owner picks and the other stays as a setting. What to build and how to test it: .claude/plans/open-work-2026-11.md, item 4. 2026-11-11: built both ways. The record sheet has Map, Month and Days along its top, remembered on the device; a day shows verses, pages and juz opened, mistakes by kind and the pages they fall on, and each mistake opens its verse. Tests: revision.test.ts (daysOf), revision-store.test.ts, e2e record-days.spec.ts; in the apps, the walk-app script record-days-walk.js. Waiting on the owner: use Month and Days and say which the sheet should favour, or that both should stay beside the map as they are. My suggestion is to leave all three as they are, since the map answers what has been neglected and the month answers what was done on a day. Not built: hizb per day. 2026-12-22: on the waiting list as D14. Built 2026-12-31: the sheet opens on Month until the reader picks another (the owner's pick, 2026-12-29); Map and Days stay as tabs, and the month now says since when the record runs."
     },
     {
       "id": "label-commits-with-what-they-are-for",
@@ -7657,12 +7657,12 @@
         "file": "docs/design/revision-record.md",
         "item": "⑥"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "question",
       "owner": "agent",
       "feature": "revision-record",
-      "next": "Owner picked rings on 2026-12-29, as nested activity rings like Apple's: one ring each for reading, review and reading with the meaning, each filling toward a daily target (waiting-list row D13). The record holds looks and mistakes only, so first record which kind of work each look was (review: a mistake marked or a review pen used; meaning: a verse's commentary or translation opened), then a rough build of the three rings, with targets the reader can change, to try in the hand; pros and cons written after.",
-      "note": "Owner, 2026-11-12 (page comment t_476e84): the month and day views should look more appealing. Look at how good habit and streak calendars draw a day's status, build two or three versions into the record sheet, the owner picks, the others stay as a setting. Built 2026-11-12 as three looks in the info panel (shades, the default; rings; cards), drawn in docs/design/calendar-look.md. A fourth look, dots, added 2026-11-13 from the owner's picture of the Mac's menu-bar calendar: one to three dots for how much was opened, a tick at two pages, a red ring for a day with mistakes, and a key under the month. Waiting on the owner's pick. 2026-12-22: the pick is in the decision index as calendar-day-look (open), its page is docs/design/calendar-look.html, and it is on the waiting list as D13."
+      "closedBy": "apps/web/e2e/record-days.spec.ts",
+      "note": "Owner, 2026-11-12 (page comment t_476e84): the month and day views should look more appealing. Look at how good habit and streak calendars draw a day's status, build two or three versions into the record sheet, the owner picks, the others stay as a setting. Built 2026-11-12 as three looks in the info panel (shades, the default; rings; cards), drawn in docs/design/calendar-look.md. A fourth look, dots, added 2026-11-13 from the owner's picture of the Mac's menu-bar calendar: one to three dots for how much was opened, a tick at two pages, a red ring for a day with mistakes, and a key under the month. Waiting on the owner's pick. 2026-12-22: the pick is in the decision index as calendar-day-look (open), its page is docs/design/calendar-look.html, and it is on the waiting list as D13. The owner picked nested rings on 2026-12-29. Built 2026-12-31: the record now keeps which pages were gone through with the Mistake pen and which verses had their commentary open, and the month draws three rings a day (reading, review, meaning; two in a build with no commentary), each toward a target the reader can change. The four earlier looks stay as a setting. What trying it showed is on docs/design/calendar-look.md."
     },
     {
       "id": "notify-function-on-d1",

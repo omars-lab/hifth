@@ -82,6 +82,7 @@ export interface Catalog {
   readonly calendarLookNote: string;
   readonly calendarLookRings: string;
   readonly calendarLookShades: string;
+  readonly calendarLookThree: string;
   readonly calendarLookTitle: string;
   readonly cardEdgeClear: string;
   readonly cardEdgeCovers: string;
@@ -639,6 +640,18 @@ export interface Catalog {
   readonly ribbonLengthNote: string;
   readonly ribbonLengthShort: string;
   readonly ribbonLengthTitle: string;
+  readonly ringLess: (d: { readonly ring: string | number }) => string;
+  readonly ringMeaning: string;
+  readonly ringMeaningNote: string;
+  readonly ringMore: (d: { readonly ring: string | number }) => string;
+  readonly ringPages: (d: { readonly doneText: string | number; readonly nText: string | number; readonly n: number }) => string;
+  readonly ringReading: string;
+  readonly ringReadingNote: string;
+  readonly ringReview: string;
+  readonly ringReviewNote: string;
+  readonly ringTargets: string;
+  readonly ringTargetsDone: string;
+  readonly ringVerses: (d: { readonly doneText: string | number; readonly nText: string | number; readonly n: number }) => string;
   readonly rootsAria: (d: { readonly countText: string | number }) => string;
   readonly rootsCredit: string;
   readonly rootsEmpty: string;

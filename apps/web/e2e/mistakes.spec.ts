@@ -120,6 +120,7 @@ test.describe("Hifth · the mistake tool", () => {
     const cellFor7 = async () => {
       await page.getByRole("button", { name: /what you have opened$/ }).click();
       const sheet = page.getByRole("dialog", { name: "What you have opened" });
+      await sheet.getByRole("radio", { name: "Map", exact: true }).click();
       await sheet.getByRole("radio", { name: "Page", exact: true }).click();
       return { sheet, cell: sheet.getByRole("list", { name: "Map of the mus'haf" }).locator('[data-id="7"]') };
     };

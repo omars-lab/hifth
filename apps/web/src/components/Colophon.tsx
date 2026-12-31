@@ -434,6 +434,7 @@ const MISTAKE_TAP_NAME: Record<MistakeTap, (t: ReturnType<typeof useT>["t"]) => 
 };
 
 const CALENDAR_LOOK_NAME: Record<CalendarLook, (t: ReturnType<typeof useT>["t"]) => string> = {
+  three: (t) => t.calendarLookThree,
   shades: (t) => t.calendarLookShades,
   rings: (t) => t.calendarLookRings,
   cards: (t) => t.calendarLookCards,

@@ -830,6 +830,12 @@ the mini upright and the 13-inch on its side, in Arabic): nothing wrong.
   In the apps, `scripts/record-days-walk.js` makes up three days and takes them out again.
   · phone, desktop, Firefox, iPad both ways · test: record-days spec · issue:
   `calendar-of-each-days-work`
+- [ ] With no choice made, the record opens on Month, drawn as rings: each ring stays inside its own
+  day, a full ring has no seam at the top, the key says which day its numbers are for, and "Active
+  since…" is under it. Change a target: the rings follow and stay so after a reload. The pitch build
+  has three rings, the public one two. · phone, desktop, Firefox, iPad · test: record-days spec
+  ("the sheet opens on the month…") · found 2026-12-31: only the map said since when, and the
+  Arabic for "of two pages" took the wrong ending · issue: `calendar-looks-plain`
 - [ ] The same in Arabic: the week starts on Saturday at the right, the numbers are Arabic-Indic,
   the arrow for the earlier month is on the right and points right, and a day with no verse the
   book can place shows no "0 pages" line. · phone, iPad · test: record-days spec ("in Arabic the

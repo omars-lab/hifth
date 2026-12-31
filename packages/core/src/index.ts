@@ -549,6 +549,8 @@ export {
   type DayStamp,
   MISTAKE_WHATS,
   type MistakeWhat,
+  WORK_KINDS,
+  type WorkKind,
   type RevisionEvent,
   type RevisionScope,
 } from "./revision.js";

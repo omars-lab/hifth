@@ -31,6 +31,8 @@ async function openMap(page: Page) {
   await page.getByRole("button", { name: /ما فتحتَه من المصحف/ }).tap();
   const sheet = page.getByRole("dialog", { name: "ما فتحتَه من المصحف" });
   await expect(sheet).toBeVisible();
+  // The sheet opens on the month; the map is one press away.
+  await sheet.getByRole("radio", { name: "الخريطة" }).click();
   return sheet;
 }
 
@@ -71,6 +73,7 @@ test.describe("Hifth · the revision map", () => {
       await page.getByRole("button", { name: /what you have opened$/ }).click();
       const sheet = page.getByRole("dialog", { name: "What you have opened" });
       await expect(sheet).toBeVisible();
+      await sheet.getByRole("radio", { name: "Map", exact: true }).click();
       for (const scope of ["Page", "Hizb", "Juz"]) {
         await sheet.getByRole("radio", { name: scope, exact: true }).click();
         await expect(sheet.getByRole("radio", { name: scope, exact: true })).toHaveAttribute("aria-checked", "true");

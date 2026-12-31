@@ -126,6 +126,7 @@ import { applyFieldToDocument, fieldFromHash } from "./field";
 import { readRecord, recordLook, startRecord, takeRecord } from "./revision-store";
 import { countUse } from "./usage-store";
 import { useCountChange, useCountUse } from "./use-count";
+import { MEANING_MS, REVIEW_MS, useWork } from "./use-work";
 import { USE_PENS } from "./usage";
 import { useT, type Strings } from "./i18n";
 import { JumpPicker, type JumpChoice } from "./components/JumpPicker";
@@ -4790,6 +4791,17 @@ export function App(): JSX.Element {
   useCountUse(editionOpen ? "edition" : null);
   useCountUse(colophonOpen ? "info-panel" : null);
 
+  // The calendar's review and meaning rings (docs/design/calendar-look.md): a
+  // page stayed on with the mistake pen in hand, a verse with its meaning open.
+  // An open book holds two pages, so the second is due after twice the stay.
+  const reviewing = (p: number | null | undefined): string | null =>
+    (p && tool === "mistake" && manifest?.pages.find((m) => m.page === p)?.polygons[0]?.key) || null;
+  const beside = bookOpen ? spreadOf(page, totalPages) : null;
+  const facingPage = beside ? (beside.right === page ? beside.left : beside.right) : null;
+  useWork("review", reviewing(page), page, REVIEW_MS);
+  useWork("review", reviewing(facingPage), facingPage ?? 0, 2 * REVIEW_MS);
+  useWork("meaning", COMMENTARY && commentaryOpen && hasCommentary ? selectedKey : null, page, MEANING_MS);
+
   // What each tool shows inside the verse's drawer, as a tab.
   const drawerTool = (tab: DrawerTab): ReactNode =>
     tab === "listen" && selectedKey ? (
@@ -5635,6 +5647,7 @@ export function App(): JSX.Element {
             page={page}
             onGoToPage={goToPage}
             openAt={revisionAt}
+            withMeaning={COMMENTARY}
           onGoToVerse={goToJumpFrom}
           >
             <BookmarkShelf

@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import { daysOf, editionOf, type DayCount, type DayStamp, type RevisionEvent } from "@hifth/core";
 import { useT } from "../i18n";
 import { dayLevel, dayMarks, savedCalendarLook } from "../calendar-look";
+import { ringsOf, savedRingTargets } from "../day-rings";
+import { DayRings, RingKey } from "./DayRings";
 import styles from "./RevisionDays.module.css";
 
 /*
@@ -26,13 +28,15 @@ export interface RevisionDaysProps {
   /** Today by the reader's clock. */
   today: DayStamp;
   edition: string;
+  /** Whether this build has a verse's meaning to open; without it the calendar has no ring for it. */
+  withMeaning?: boolean | undefined;
   /** Open a verse and close the sheet. */
   onGoToVerse?: ((key: string) => void) | undefined;
 }
 
 const two = (n: number): string => String(n).padStart(2, "0");
 
-export function RevisionDays({ layout, events, since, today, edition, onGoToVerse }: RevisionDaysProps): JSX.Element {
+export function RevisionDays({ layout, events, since, today, edition, withMeaning = false, onGoToVerse }: RevisionDaysProps): JSX.Element {
   const { t } = useT();
   const days = useMemo(() => daysOf(events, edition), [events, edition]);
   const byDay = useMemo(() => new Map(days.map((d) => [d.day, d])), [days]);
@@ -44,6 +48,7 @@ export function RevisionDays({ layout, events, since, today, edition, onGoToVers
   // How the month draws a day (the info panel's "How the calendar looks"); read
   // when the sheet opens, which is the only time the month is on screen.
   const [look] = useState(savedCalendarLook);
+  const [targets, setTargets] = useState(savedRingTargets);
 
   const headline = (d: DayCount): string =>
     d.mistakes.length > 0 ? t.mapCellSlips(t.dayLong(d.day), d.mistakes.length) : t.dayOpened(d.day);
@@ -69,6 +74,16 @@ export function RevisionDays({ layout, events, since, today, edition, onGoToVers
             t.noteVerses(d.verses),
             d.pages.length > 0 && t.pagesN(d.pages.length),
             ...d.juz.map((j) => t.juzN(j)),
+          ]
+            .filter(Boolean)
+            .join(t.sep)}
+        </p>
+      )}
+      {(d.reviewed.length > 0 || d.meaning > 0) && (
+        <p className={styles.line}>
+          {[
+            d.reviewed.length > 0 && `${t.ringReview} ${t.pagesN(d.reviewed.length)}`,
+            d.meaning > 0 && `${t.ringMeaning} ${t.noteVerses(d.meaning)}`,
           ]
             .filter(Boolean)
             .join(t.sep)}
@@ -192,6 +207,7 @@ export function RevisionDays({ layout, events, since, today, edition, onGoToVers
               disabled={outside}
               onClick={() => setPicked(stamp)}
             >
+              {look === "three" && !outside && <DayRings rings={ringsOf(d, targets, withMeaning)} />}
               <span>{t.num(i + 1)}</span>
               {look === "dots" ? (
                 <Marks verses={d?.verses ?? 0} mistakes={count} />
@@ -204,6 +220,14 @@ export function RevisionDays({ layout, events, since, today, edition, onGoToVers
           );
         })}
       </div>
+      {look === "three" && (
+        <RingKey
+          day={t.dayLong(picked ?? today)}
+          rings={ringsOf(byDay.get(picked ?? today), targets, withMeaning)}
+          targets={targets}
+          onTargets={setTargets}
+        />
+      )}
       {look === "dots" && (
         <p className={styles.key} aria-hidden="true">
           <span>
@@ -229,6 +253,8 @@ export function RevisionDays({ layout, events, since, today, edition, onGoToVers
           <p className={styles.line}>{t.dayNothing(picked)}</p>
         )}
       </div>
+      {/* An emptied record looks like a new one unless it says since when. */}
+      {since && <p className={styles.line}>{t.mapSince(since)}</p>}
     </>
   );
 }

@@ -77,6 +77,10 @@ Four facts shape the order:
 
 Built so far, with dates where they were written down:
 
+- **2026-12-31:** the record opens on the month, drawn as three rings a day for reading, review and
+  meaning, each toward a target the reader can change (`calendar-looks-plain`,
+  `calendar-of-each-days-work`, the owner's picks of 2026-12-29). The store build draws two: it has
+  no commentary to open.
 - **2026-12-29:** both bookmark corners no longer blink on a page turn
   (`turn-hides-bookmark-corners`, seen by the owner that day): the turn's pictures carry a copy of
   the corner, and a page that has just arrived takes its corner's height from the facing page.

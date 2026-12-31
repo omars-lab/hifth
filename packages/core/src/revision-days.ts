@@ -25,6 +25,10 @@ export interface DayCount {
   readonly kinds: Readonly<Record<"word" | MistakeWhat, number>>;
   /** The pages, in the print on the stage, those mistakes fall on, ascending. */
   readonly mistakePages: readonly number[];
+  /** The pages, in the print on the stage, gone through with the mistake pen or marked with a mistake, ascending. */
+  readonly reviewed: readonly number[];
+  /** Different verses whose translation or commentary was opened. */
+  readonly meaning: number;
 }
 
 const ascending = (set: ReadonlySet<number>): number[] => [...set].sort((a, b) => a - b);
@@ -47,17 +51,26 @@ export function daysOf(events: readonly RevisionEvent[], edition: EditionId): Da
     juz: Set<number>;
     mistakes: RevisionEvent[];
     mistakePages: Set<number>;
+    reviewed: Set<number>;
+    meaning: Set<string>;
   }
   const byDay = new Map<DayStamp, Tally>();
   for (const event of events) {
     const day = dayOf(event);
     let t = byDay.get(day);
     if (!t) {
-      t = { looks: 0, verses: new Set(), pages: new Set(), juz: new Set(), mistakes: [], mistakePages: new Set() };
+      t = { looks: 0, verses: new Set(), pages: new Set(), juz: new Set(), mistakes: [], mistakePages: new Set(), reviewed: new Set(), meaning: new Set() };
       byDay.set(day, t);
     }
-    t.looks++;
     const here = editionOf(event) === edition ? scopesOf(event, "page") : [];
+    if (event.slip || event.kind === "review") for (const p of here) t.reviewed.add(p);
+    if (event.kind) {
+      // How it was worked on; the look that opened it is an event of its own.
+      const at = event.kind === "meaning" ? parseAyahKey(event.key) : null;
+      if (at) t.meaning.add(`${at.surah}:${at.ayah}`);
+      continue;
+    }
+    t.looks++;
     for (const p of here) t.pages.add(p);
     for (const j of scopesOf(event, "juz")) t.juz.add(j);
     const from = parseAyahKey(event.key);
@@ -84,6 +97,6 @@ export function daysOf(events: readonly RevisionEvent[], edition: EditionId): Da
       const kinds = { word: 0, sign: 0, letter: 0, rule: 0, verse: 0 };
       // A kind this build does not know (a record from a newer one) counts as the word.
       for (const m of mistakes) kinds[m.what && m.what in kinds ? m.what : "word"]++;
-      return { day, looks: t.looks, verses: t.verses.size, pages: ascending(t.pages), juz: ascending(t.juz), mistakes, kinds, mistakePages: ascending(t.mistakePages) };
+      return { day, looks: t.looks, verses: t.verses.size, pages: ascending(t.pages), juz: ascending(t.juz), mistakes, kinds, mistakePages: ascending(t.mistakePages), reviewed: ascending(t.reviewed), meaning: t.meaning.size };
     });
 }

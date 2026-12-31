@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-31. Running the command again writes over it.*
 
-293 open tasks: 36 now, 170 next, 87 later. 134 name a use case, 13 name only a part of the product, 146 are tied to nothing yet.
+291 open tasks: 34 now, 170 next, 87 later. 133 name a use case, 12 name only a part of the product, 146 are tied to nothing yet.
 
-159 of 293 open tasks name nobody they are for.
+158 of 291 open tasks name nobody they are for.
 
 ## Now
 
@@ -71,12 +71,6 @@ After sending the app on my iPad a link from the laptop, find out from the lapto
 
 - **feature-links-hub**: Owner's ask of 2026-11-12: links that open and test each feature of the app on the real iPad, and a page on the development hub that shows each feature with a…
 
-### see-what-i-have-not-opened-lately
-
-Keep a private record of what I have actually opened, see it — which pages, hizb or juz have gone weeks without me — and press the one that has waited longest…
-
-- **calendar-of-each-days-work**: Owner, 2026-11-10: a calendar with numbers for each day (mistakes added, pages they fall on, pages and verses opened).
-
 ### find-ayahs-sharing-a-root
 
 Show me every ayah built on the same Arabic root — the other way ayahs rhyme.
@@ -113,12 +107,6 @@ Send this exact view to someone else, and have them see what I see.
 When I read in full screen, keep my tools where I can reach them, so I can mark a mistake without leaving it.
 
 - **mistake-tool-icon**: Owner asked 2026-12-28 for the mistake marker to have an icon of its own.
-
-### Part of the product: revision-record
-
-What the reader has opened, by day and by page, hizb or juz — the log, and the pictures drawn from it: a map, a month and a list of days.
-
-- **calendar-looks-plain**: Owner, 2026-11-12 (page comment t_476e84): the month and day views should look more appealing.
 
 ### Tied to nothing yet (4)
 
