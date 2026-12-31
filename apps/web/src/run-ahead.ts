@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { keptChoice } from "./kept-choice";
 
 /**
  * How a run of verses makes its next verse ready while one sounds, and where
@@ -26,41 +26,5 @@ export const RUN_AHEADS: readonly RunAhead[] = ["hold", "ask", "off"];
 /** Versioned: a way that later changes what it does gets a new key. */
 export const RUN_AHEAD_KEY = "hifth.run.ahead.v1";
 
-function isRunAhead(value: unknown): value is RunAhead {
-  return value === "hold" || value === "ask" || value === "off";
-}
-
 /** The way this device chose, or holding the next verse when it never chose. */
-export function savedRunAhead(): RunAhead {
-  try {
-    const stored = localStorage.getItem(RUN_AHEAD_KEY);
-    return isRunAhead(stored) ? stored : "hold";
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return "hold";
-  }
-}
-
-const heard = new Set<(choice: RunAhead) => void>();
-
-export function rememberRunAhead(choice: RunAhead): void {
-  try {
-    localStorage.setItem(RUN_AHEAD_KEY, choice);
-  } catch {
-    /* nothing to do — see savedRunAhead */
-  }
-  for (const tell of heard) tell(choice);
-}
-
-/** The reader's choice, kept current as they change it in settings. */
-export function useRunAhead(): RunAhead {
-  const [choice, setChoice] = useState<RunAhead>(savedRunAhead);
-  useEffect(() => {
-    heard.add(setChoice);
-    return () => {
-      heard.delete(setChoice);
-    };
-  }, []);
-  return choice;
-}
+export const [savedRunAhead, rememberRunAhead, useRunAhead] = keptChoice<RunAhead>(RUN_AHEAD_KEY, RUN_AHEADS, "hold");

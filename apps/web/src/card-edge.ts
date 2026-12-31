@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { keptChoice } from "./kept-choice";
 
 /**
  * What a card laid over the facing page does at that page's outer edge, and
@@ -27,41 +27,5 @@ export const CARD_EDGES: readonly CardEdge[] = ["turns", "clear", "covers"];
 /** Versioned: a way that later changes what it does gets a new key. */
 export const CARD_EDGE_KEY = "hifth.cards.edge.v1";
 
-function isCardEdge(value: unknown): value is CardEdge {
-  return value === "covers" || value === "clear" || value === "turns";
-}
-
 /** The way this device chose, or grabbing through when it never chose. */
-export function savedCardEdge(): CardEdge {
-  try {
-    const stored = localStorage.getItem(CARD_EDGE_KEY);
-    return isCardEdge(stored) ? stored : "turns";
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return "turns";
-  }
-}
-
-const heard = new Set<(choice: CardEdge) => void>();
-
-export function rememberCardEdge(choice: CardEdge): void {
-  try {
-    localStorage.setItem(CARD_EDGE_KEY, choice);
-  } catch {
-    /* nothing to do — see savedCardEdge */
-  }
-  for (const tell of heard) tell(choice);
-}
-
-/** The reader's choice, kept current as they change it in settings. */
-export function useCardEdge(): CardEdge {
-  const [choice, setChoice] = useState<CardEdge>(savedCardEdge);
-  useEffect(() => {
-    heard.add(setChoice);
-    return () => {
-      heard.delete(setChoice);
-    };
-  }, []);
-  return choice;
-}
+export const [savedCardEdge, rememberCardEdge, useCardEdge] = keptChoice<CardEdge>(CARD_EDGE_KEY, CARD_EDGES, "turns");

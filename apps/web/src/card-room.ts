@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { keptChoice } from "./kept-choice";
 
 /**
  * How one page makes room for a card standing beside it — the roots list, a
@@ -24,41 +24,5 @@ export const CARD_ROOMS: readonly CardRoom[] = ["aside", "smaller"];
 /** Versioned: a way that later changes what it does gets a new key. */
 export const CARD_ROOM_KEY = "hifth.card-room.v1";
 
-function isCardRoom(value: unknown): value is CardRoom {
-  return value === "aside" || value === "smaller";
-}
-
 /** The way this device chose, or the slide aside when it never chose. */
-export function savedCardRoom(): CardRoom {
-  try {
-    const stored = localStorage.getItem(CARD_ROOM_KEY);
-    return isCardRoom(stored) ? stored : "aside";
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return "aside";
-  }
-}
-
-const heard = new Set<(choice: CardRoom) => void>();
-
-export function rememberCardRoom(choice: CardRoom): void {
-  try {
-    localStorage.setItem(CARD_ROOM_KEY, choice);
-  } catch {
-    /* nothing to do — see savedCardRoom */
-  }
-  for (const tell of heard) tell(choice);
-}
-
-/** The reader's choice, kept current as they change it in settings. */
-export function useCardRoom(): CardRoom {
-  const [choice, setChoice] = useState<CardRoom>(savedCardRoom);
-  useEffect(() => {
-    heard.add(setChoice);
-    return () => {
-      heard.delete(setChoice);
-    };
-  }, []);
-  return choice;
-}
+export const [savedCardRoom, rememberCardRoom, useCardRoom] = keptChoice<CardRoom>(CARD_ROOM_KEY, CARD_ROOMS, "aside");

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { keptChoice } from "./kept-choice";
 
 /**
  * Where the zoom buttons grow the page from, and where the reader's choice is
@@ -30,44 +30,8 @@ export interface VerseSpan {
   bottom: number;
 }
 
-function isZoomAnchor(value: unknown): value is ZoomAnchor {
-  return value === "verse" || value === "middle";
-}
-
 /** The way this device chose, or the chosen verse when it never chose. */
-export function savedZoomAnchor(): ZoomAnchor {
-  try {
-    const stored = localStorage.getItem(ZOOM_ANCHOR_KEY);
-    return isZoomAnchor(stored) ? stored : "verse";
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return "verse";
-  }
-}
-
-const heard = new Set<(choice: ZoomAnchor) => void>();
-
-export function rememberZoomAnchor(choice: ZoomAnchor): void {
-  try {
-    localStorage.setItem(ZOOM_ANCHOR_KEY, choice);
-  } catch {
-    /* nothing to do — see savedZoomAnchor */
-  }
-  for (const tell of heard) tell(choice);
-}
-
-/** The reader's choice, kept current as they change it in settings. */
-export function useZoomAnchor(): ZoomAnchor {
-  const [choice, setChoice] = useState<ZoomAnchor>(savedZoomAnchor);
-  useEffect(() => {
-    heard.add(setChoice);
-    return () => {
-      heard.delete(setChoice);
-    };
-  }, []);
-  return choice;
-}
+export const [savedZoomAnchor, rememberZoomAnchor, useZoomAnchor] = keptChoice<ZoomAnchor>(ZOOM_ANCHOR_KEY, ZOOM_ANCHORS, "verse");
 
 /** The verse a press grows from: the chosen one, unless the reader set the middle. */
 export function verseToGrowFrom(choice: ZoomAnchor, verse: VerseSpan | null): VerseSpan | null {

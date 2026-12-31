@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { keptChoice } from "./kept-choice";
 
 /**
  * What the page does when the reader turns away from a run of verses while it
@@ -25,41 +25,5 @@ export const RUN_FOLLOWS: readonly RunFollow[] = ["stay", "back"];
 /** Versioned: a way that later changes what it does gets a new key. */
 export const RUN_FOLLOW_KEY = "hifth.run.follow.v1";
 
-function isRunFollow(value: unknown): value is RunFollow {
-  return value === "stay" || value === "back";
-}
-
 /** The way this device chose, or staying where the reader turned when it never chose. */
-export function savedRunFollow(): RunFollow {
-  try {
-    const stored = localStorage.getItem(RUN_FOLLOW_KEY);
-    return isRunFollow(stored) ? stored : "stay";
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return "stay";
-  }
-}
-
-const heard = new Set<(choice: RunFollow) => void>();
-
-export function rememberRunFollow(choice: RunFollow): void {
-  try {
-    localStorage.setItem(RUN_FOLLOW_KEY, choice);
-  } catch {
-    /* nothing to do — see savedRunFollow */
-  }
-  for (const tell of heard) tell(choice);
-}
-
-/** The reader's choice, kept current as they change it in settings. */
-export function useRunFollow(): RunFollow {
-  const [choice, setChoice] = useState<RunFollow>(savedRunFollow);
-  useEffect(() => {
-    heard.add(setChoice);
-    return () => {
-      heard.delete(setChoice);
-    };
-  }, []);
-  return choice;
-}
+export const [savedRunFollow, rememberRunFollow, useRunFollow] = keptChoice<RunFollow>(RUN_FOLLOW_KEY, RUN_FOLLOWS, "stay");
