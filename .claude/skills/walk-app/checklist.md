@@ -858,6 +858,12 @@ the mini upright and the 13-inch on its side, in Arabic): nothing wrong.
 - [ ] With any sheet or card open, look along its bottom edge: no line of text shows half its
   letters under it. · desktop, laptop, Firefox · test: desktop spec ("never half a line") ·
   issue: `record-sheet-slices-bar-line`
+- **What a button or a link promises is on the first screen it opens.** Press "Show what is kept" on the
+  "no longer on this device" notice, and open the link to the kept juzs: the record opens on its map at
+  juz scope, with the kept juzs under it, even when the month was the last view picked. Then switch
+  Map, Month, Days with a list open under them: it stays open. · found 2026-12-31: the record had
+  begun to open on the month, where the kept juzs are not shown · all · test: RevisionMap.test.tsx
+  ("opened for the kept juzs"), offline spec ("a sweep is said out loud"), confusions spec ("stay put")
 - [ ] In Firefox, drag a highlight across a full page of lines: each line's wash covers its
   first word and its last, just as in Chrome. · desktop and laptop with `BROWSER=firefox` ·
   test: highlight spec (runs in Firefox) · issue: `firefox-highlight-short-of-first-word`
