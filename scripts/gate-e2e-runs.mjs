@@ -45,7 +45,14 @@ function ask(env) {
   });
   if (r.status !== 0 || !r.stdout.trim().startsWith("{")) {
     console.error("gate:e2e-runs could not run: the test runner did not list its tests.");
-    console.error((r.stderr || r.stdout || String(r.error ?? "")).trim().split("\n").slice(-5).join("\n"));
+    // The runner puts a spec's own error at the top of its answer, not at the end.
+    let said = [];
+    try {
+      said = JSON.parse(r.stdout).errors.map((e) => e.message);
+    } catch {
+      /* not an answer: its last lines are all there is */
+    }
+    console.error(said.length ? said.join("\n") : (r.stderr || r.stdout || String(r.error ?? "")).trim().split("\n").slice(-5).join("\n"));
     process.exit(2);
   }
   return JSON.parse(r.stdout);

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useT } from "../i18n";
+import { useRecordT } from "../record-words";
 import { RING_KINDS, rememberRingTargets, steppedTarget, type Ring, type RingKind, type RingTargets } from "../day-rings";
 import styles from "./RevisionDays.module.css";
 
@@ -45,7 +45,7 @@ export function RingKey({
   targets: RingTargets;
   onTargets: (next: RingTargets) => void;
 }): JSX.Element {
-  const { t } = useT();
+  const { t } = useRecordT();
   const [setting, setSetting] = useState(false);
   const name: Record<RingKind, string> = { reading: t.ringReading, review: t.ringReview, meaning: t.ringMeaning };
   const note: Record<RingKind, string> = { reading: t.ringReadingNote, review: t.ringReviewNote, meaning: t.ringMeaningNote };

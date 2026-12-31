@@ -997,6 +997,19 @@ need the app to send something home, and it sends nothing on purpose; that line 
 dropped rather than left looking pending. What remains is the phone check of the
 recovery path, item 9 on the by-hand checklist (`.claude/skills/manual-testing/checklist.md`).
 
+### ㉗ The info panel's words load before the first page, and nobody has opened it yet · **open**
+
+The info panel (settings, sources, sharing marks) already loads the first time it is opened. Its
+words do not: 267 messages, 8.9 KB of the 161.0 KB first download (measured 2026-12-31). As a set of
+their own, like the account section's and the record panel's, they would free about 8 KB and may win
+back a start-up step.
+
+**The catch:** the language switch lives in that panel, so changing language must fetch the panel's
+other language before it redraws, or the panel goes blank under the reader's finger.
+
+**Fix:** a branch of its own: the words to `messages/`, a reader beside `record-words.ts`, the name
+added to the size check's list, then the start-up timing run again.
+
 ---
 
 ## Considered and deliberately not doing

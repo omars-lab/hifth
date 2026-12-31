@@ -12,7 +12,7 @@ import {
   type RevisionEvent,
   type RevisionScope,
 } from "@hifth/core";
-import { useT } from "../i18n";
+import { useRecordT, useRecordWordsReady } from "../record-words";
 import { readRecord, revisionStoreSupported, type RevisionRecord } from "../revision-store";
 import { PackShelf } from "./PackShelf";
 import { RevisionDays } from "./RevisionDays";
@@ -312,7 +312,12 @@ function readView(): RecordView {
   }
 }
 
-export function RevisionMap({
+/** The panel, once its words are here (record-words.ts). Nothing is fetched before it is opened. */
+export function RevisionMap(props: RevisionMapProps): JSX.Element | null {
+  return useRecordWordsReady(props.open) ? <RecordSheet {...props} /> : null;
+}
+
+function RecordSheet({
   open,
   onClose,
   pages,
@@ -326,7 +331,7 @@ export function RevisionMap({
   withMeaning,
   children,
 }: RevisionMapProps): JSX.Element | null {
-  const { t, dir } = useT();
+  const { t, dir } = useRecordT();
   const sheetRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLUListElement>(null);
   const restoreRef = useRef<HTMLElement | null>(null);

@@ -6558,9 +6558,10 @@
         "file": "docs/decisions/bookmark-fold.md",
         "item": "⑨"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "defect",
       "owner": "agent",
+      "closedBy": "apps/web/e2e/edge-peel.spec.ts",
       "pitch": true,
       "launch": true,
       "useCase": "turn-the-page",
@@ -6573,9 +6574,10 @@
         "file": "docs/decisions/bookmark-fold.md",
         "item": "⑩"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "defect",
       "owner": "agent",
+      "closedBy": "apps/web/e2e/edge-peel.spec.ts",
       "pitch": true,
       "launch": true,
       "useCase": "mark-a-page-to-come-back-to",
@@ -10446,6 +10448,21 @@
       "useCase": "hold-a-recitation-untouched",
       "feature": "edge-data-etl",
       "note": "Tilawa coach goal. Comment in Figma on the pages Coach · phone and Coach · iPad; six questions are on yellow notes."
+    },
+    {
+      "id": "info-panel-words-load-at-start",
+      "source": {
+        "file": "docs/performance.md",
+        "item": "㉗"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "useCase": "refuse-a-bundle-that-would-not-load-on-a-phone",
+      "feature": "performance",
+      "launch": true,
+      "note": "Measured 2026-12-31 while trimming the record panel's words: the info panel's 267 messages are 8.9 KB of the 161.0 KB first download (limit 162), though the panel itself loads when first opened.",
+      "next": "Give them a pack of their own, as record-words.ts does; the language switch lives in this panel, so it must fetch the other language before redrawing."
     }
   ]
 }

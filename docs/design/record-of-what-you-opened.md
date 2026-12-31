@@ -100,7 +100,7 @@ Each look holds the verse, the page it was read on, the time to the millisecond,
 | **Deleting it** | **Not possible from the app** (open question ①). Clearing the browser's data for the site removes it. What deleting the iPad, iPhone or Mac app does to it was not checked | A search of the app's code for every caller, and for any general wipe |
 
 > [!note]- The one way out, and what happens after it
-> Hifth moved from an older web address to hifth.app. At the old address only, in a browser only, a card offers to carry the reader's marks across. The card has a second, unticked box: "Also send what I have opened: which ayahs, when, and where I marked a mistake. It goes to hifth.app in this browser, and nowhere else." Only with that box ticked is the record read and handed to the new tab. It is a message between two tabs in the same browser, not an upload. A browser test holds this end to end.
+> Hifth moved from an older web address to hifth.app. At the old address only, in a browser only, a card offers to carry the reader's marks across. The card has a second, unticked box: "Also send what I have opened: which ayahs, when, where I marked a mistake, and what I reviewed or read the meaning of. It goes to hifth.app in this browser, and nowhere else." Only with that box ticked is the record read and handed to the new tab. It is a message between two tabs in the same browser, not an upload. A browser test holds this end to end.
 >
 > The new address checks every look, drops what does not fit the shape or is older than 400 days, and skips what it already has. The old address keeps its own copy, and keeps the date it sent. Nothing at either address lets the reader see that it went, or forget either copy (open question ①).
 >

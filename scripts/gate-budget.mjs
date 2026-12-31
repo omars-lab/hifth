@@ -232,18 +232,22 @@ const startupFiles = walk(DIST)
   .filter((n) => /^assets\/(index|en\.gen)-[A-Za-z0-9_-]{8}\.(js|css)$/.test(n));
 const startupGz = startupFiles.reduce((sum, n) => sum + gzipSync(readFileSync(join(DIST, n))).length, 0);
 if (startupFiles.length) console.log(`  start-up download: ${kb(startupGz)} KB gz of ${kb(STARTUP_GZ)} (main script, English words, style sheet)`);
-// The account section's words load with the section (sign-in ⑳, i18n.md):
-// only the store apps show it. Pulled back into start-up they would weigh about
-// a kilobyte, under the drift the baseline absorbs, so look for them by name.
-// The marker is a key of that pack; keys survive minifying.
-const ACCOUNT_MARKER = "accountLeaves";
-const accountAtStart = startupFiles.filter((n) => readFileSync(join(DIST, n), "utf8").includes(ACCOUNT_MARKER));
-if (accountAtStart.length) {
+// Some panels' words load with the panel, not at start-up (sign-in ⑳, i18n.md).
+// Pulled back into start-up a set would weigh about a kilobyte, under the drift
+// the baseline absorbs, so look for each by name. The marker is a key of that
+// pack; keys survive minifying.
+const LATER_WORDS = [
+  { what: "account section's", marker: "accountLeaves", folder: "account", reader: "account-words.ts" },
+  { what: "record panel's", marker: "mapCaveat", folder: "record", reader: "record-words.ts" },
+];
+for (const { what, marker, folder, reader } of LATER_WORDS) {
+  const atStart = startupFiles.filter((n) => readFileSync(join(DIST, n), "utf8").includes(marker));
+  if (!atStart.length) continue;
   console.error(
-    "gate:budget — FAIL: the account section's words are in the start-up download.\n" +
-      accountAtStart.map((n) => `  ${n}: "${ACCOUNT_MARKER}"`).join("\n") +
-      "\n  They belong in their own pack (apps/web/src/messages/account/), read through" +
-      "\n  account-words.ts, so a reader who never sees the section never downloads them.",
+    `gate:budget — FAIL: the ${what} words are in the start-up download.\n` +
+      atStart.map((n) => `  ${n}: "${marker}"`).join("\n") +
+      `\n  They belong in their own pack (apps/web/src/messages/${folder}/), read through` +
+      `\n  ${reader}, so a reader who never opens it never downloads them.`,
   );
   process.exit(1);
 }

@@ -491,7 +491,7 @@ keys forward and back, and the same zoomed in; a bookmarked page coming in shows
 beneath the leaf. Before the fix they failed for each reason. The bookmark ribbons are the next
 section.
 
-### ⑨ Zoomed in, why does the page that comes in stand off its place for a moment? · **open**
+### ⑨ Zoomed in, why does the page that comes in stand off its place for a moment? · **fixed**
 
 *Found 2026-12-29 by the test for ⑧:* zoomed in, after an arrow turn, the page that comes in stands
 about 80 points off its place across for some 40 milliseconds (three frames), then moves to it; its
@@ -500,7 +500,14 @@ corner moves with it. It is older than the fix for ⑧ (the app on main does the
 **What it changes for a hafiz:** a reader who reads zoomed in sees the new page jump sideways a
 little as each turn ends. Backlog row zoomed-arrow-turn-page-stands-off.
 
-### ⑩ Why does a bookmark's ribbon vanish while its page turns? · **open**
+**The cause, and the fix (2026-12-31).** A magnified book turns without the lifted leaf, so it used
+the older fade. The fade drew page 9 where page 8 had stood, beside the old page 7, and moved it to
+its own side a quarter of a second later. Now a magnified book lands on the new opening at once, at
+the reader's size, the way a turn by hand does. A corner whose page has not arrived yet also stands
+where the magnified page will be. Browser tests in Chrome and Firefox follow every frame: no page of
+one opening stands beside a page of another, and no corner moves. Both failed before the fix.
+
+### ⑩ Why does a bookmark's ribbon vanish while its page turns? · **fixed**
 
 *Found 2026-12-29 in a picture taken mid-turn for ⑧:* the turn's pictures carry each page's corner
 now, but not its ribbons. A page that holds a bookmark shows its deep corner beneath the leaf with no
@@ -509,4 +516,8 @@ its ribbon the same way.
 
 **What it changes for a hafiz:** a reader turning onto the page they marked sees their ribbon pop in a
 moment late, and the page they leave drops its ribbon early. Backlog row turn-pictures-leave-off-ribbons.
+
+**The fix (2026-12-31).** The turn's pictures now copy the page's whole bookmark layer, not only its
+corner, and hang that page's own ribbons on it. A browser test turns onto a bookmarked page and
+checks its ribbon hangs mid-turn exactly where the live one does after. It failed before the fix.
 

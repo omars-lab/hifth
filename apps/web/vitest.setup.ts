@@ -3,6 +3,7 @@ import "@testing-library/jest-dom/vitest";
 import { configure } from "@testing-library/preact";
 import { loadStrings } from "./src/i18n";
 import { installInputTiming } from "./src/input-timing";
+import { loadRecordWords } from "./src/record-words";
 import { LOCALE_IDS } from "./src/messages/locales.gen";
 
 /**
@@ -12,6 +13,8 @@ import { LOCALE_IDS } from "./src/messages/locales.gen";
  * default outside any provider. So they are loaded here once, for every file.
  */
 await Promise.all(LOCALE_IDS.map((id) => loadStrings(id)));
+// And the record panel's own pack, which its component waits for.
+await Promise.all(LOCALE_IDS.map((id) => loadRecordWords(id)));
 
 // The same timing the app runs on: a tap or a key finishes its work before the next.
 installInputTiming(window);

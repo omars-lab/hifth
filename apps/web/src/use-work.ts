@@ -1,8 +1,8 @@
 /**
  * Notes, in the reader's own record, a page or verse they stayed with: a page
  * with the mistake pen in hand, or a verse with its meaning open. Staying is what
- * tells work from passing by, so it is written only after `ms` on the same verse
- * and page, with the app in sight, and once for that stay.
+ * tells work from passing by, so it is written only after `ms` in sight on the
+ * same verse and page, and once for that stay.
  */
 import { useEffect } from "react";
 import type { WorkKind } from "@hifth/core";
@@ -16,9 +16,13 @@ export const MEANING_MS = 10_000;
 export function useWork(kind: WorkKind, key: string | null | undefined, page: number, ms: number): void {
   useEffect(() => {
     if (!key) return;
-    const id = setTimeout(() => {
-      if (document.visibilityState === "visible") void recordLook({ key, page, kind });
-    }, ms);
-    return () => clearTimeout(id);
+    // Only time in sight counts, a second at a time: hidden, the count waits.
+    let left = ms;
+    const id = setInterval(() => {
+      if (document.visibilityState !== "visible" || (left -= 1000) > 0) return;
+      clearInterval(id);
+      void recordLook({ key, page, kind });
+    }, 1000);
+    return () => clearInterval(id);
   }, [kind, key, page, ms]);
 }

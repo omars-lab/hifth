@@ -5,7 +5,7 @@
  *
  *   reading   verses opened
  *   review    pages gone through with the mistake pen in hand, or with a mistake marked
- *   meaning   verses whose translation or commentary was kept open
+ *   meaning   verses whose commentary was kept open
  *
  * Its own module so it loads with the record and not when the app starts. The
  * targets are a setting on this device and leave it by no road.

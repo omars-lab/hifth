@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { daysOf, editionOf, type DayCount, type DayStamp, type RevisionEvent } from "@hifth/core";
-import { useT } from "../i18n";
+import { useRecordT } from "../record-words";
 import { dayLevel, dayMarks, savedCalendarLook } from "../calendar-look";
 import { ringsOf, savedRingTargets } from "../day-rings";
 import { DayRings, RingKey } from "./DayRings";
@@ -37,7 +37,7 @@ export interface RevisionDaysProps {
 const two = (n: number): string => String(n).padStart(2, "0");
 
 export function RevisionDays({ layout, events, since, today, edition, withMeaning = false, onGoToVerse }: RevisionDaysProps): JSX.Element {
-  const { t } = useT();
+  const { t } = useRecordT();
   const days = useMemo(() => daysOf(events, edition), [events, edition]);
   const byDay = useMemo(() => new Map(days.map((d) => [d.day, d])), [days]);
   // The record's first day: where it says it began, or its oldest look if that is earlier.

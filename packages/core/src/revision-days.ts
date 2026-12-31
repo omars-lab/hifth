@@ -27,7 +27,7 @@ export interface DayCount {
   readonly mistakePages: readonly number[];
   /** The pages, in the print on the stage, gone through with the mistake pen or marked with a mistake, ascending. */
   readonly reviewed: readonly number[];
-  /** Different verses whose translation or commentary was opened. */
+  /** Different verses whose commentary stayed open. */
   readonly meaning: number;
 }
 

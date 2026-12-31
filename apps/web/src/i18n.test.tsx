@@ -5,6 +5,7 @@ import { Colophon } from "./components/Colophon";
 import { LangProvider, stringsFor, useT } from "./i18n";
 import { LANG_STORAGE_KEY, LOCALES, detectLang, dirOf } from "./lang";
 import { LOCALE_IDS } from "./messages/locales.gen";
+import { loadRecordWords } from "./record-words";
 import { SCOPE_LOOKS } from "./scope-look";
 import arCatalog from "./messages/ar.json";
 
@@ -129,7 +130,7 @@ describe("the bundles", () => {
     expect(EN.chipAria("Similar", 3)).toBe("Similar · 3");
   });
 
-  it("spells the page number in each language's own digits, like the printed page", () => {
+  it("spells the page number in each language's own digits, like the printed page", async () => {
     // The printed mus'haf's own foot reads ٧, and so does every other number in
     // the Arabic chrome; a bar that said «صفحة 7» over a page that says ٧ read
     // as two books. The jumper takes either kind of digit, so nothing is lost.
@@ -149,7 +150,7 @@ describe("the bundles", () => {
         s.hoppedTo("x", 7),
         s.backTo("x", 7),
         s.mapOpen(7),
-        s.mapWentTo("x", 7),
+        (await loadRecordWords(id)).mapWentTo("x", 7),
         s.facingAbsent(7),
         s.arrivedJuz(2, 7),
         s.bmMoved("x", 7),

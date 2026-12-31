@@ -50,7 +50,10 @@ const LABELS = [
 ] as const;
 type Words = Record<(typeof LABELS)[number], string>;
 function words(id: "en" | "ar"): Words {
-  const all = JSON.parse(readFileSync(new URL(`../src/messages/${id}.json`, import.meta.url), "utf8")) as Record<string, string>;
+  // The record panel's words are a set of their own, loaded with the panel.
+  const all: Record<string, string> = {};
+  for (const file of [`${id}.json`, `record/${id}.json`])
+    Object.assign(all, JSON.parse(readFileSync(new URL(`../src/messages/${file}`, import.meta.url), "utf8")));
   return Object.fromEntries(
     LABELS.map((k) => {
       const v = all[k];

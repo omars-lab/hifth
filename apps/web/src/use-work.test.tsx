@@ -30,10 +30,23 @@ describe("noting a page or verse the reader stayed with", () => {
     expect(recordLook).not.toHaveBeenCalled();
   });
 
-  it("writes nothing while the app is out of sight", () => {
-    vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+  it("counts only the time the app is in sight, and goes on when it comes back", () => {
+    let seen: DocumentVisibilityState = "visible";
+    vi.spyOn(document, "visibilityState", "get").mockImplementation(() => seen);
+    const show = (next: DocumentVisibilityState) => { seen = next; document.dispatchEvent(new Event("visibilitychange")); };
     stay("a");
+    vi.advanceTimersByTime(700);
+    show("hidden");
     vi.advanceTimersByTime(5000);
+    expect(recordLook, "time out of sight was counted").not.toHaveBeenCalled();
+    show("visible");
+    vi.advanceTimersByTime(299);
     expect(recordLook).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(recordLook).toHaveBeenCalledTimes(1);
+    show("hidden");
+    show("visible");
+    vi.advanceTimersByTime(5000);
+    expect(recordLook, "one stay was written twice").toHaveBeenCalledTimes(1);
   });
 });

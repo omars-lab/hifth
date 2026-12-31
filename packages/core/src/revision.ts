@@ -114,7 +114,7 @@ export interface RevisionEvent {
 
 /**
  * Work that is more than a look: "review", a page gone through with the mistake
- * pen in hand; "meaning", a verse whose translation or commentary was opened.
+ * pen in hand; "meaning", a verse whose commentary stayed open.
  */
 export type WorkKind = "review" | "meaning";
 

@@ -4800,7 +4800,10 @@ export function App(): JSX.Element {
   const facingPage = beside ? (beside.right === page ? beside.left : beside.right) : null;
   useWork("review", reviewing(page), page, REVIEW_MS);
   useWork("review", reviewing(facingPage), facingPage ?? 0, 2 * REVIEW_MS);
-  useWork("meaning", COMMENTARY && commentaryOpen && hasCommentary ? selectedKey : null, page, MEANING_MS);
+  // What takes the note's place in the drawer while it waits beneath.
+  const noteWaits = openChip || rootsOpen || discussedOpen || answersOpen || verseMenuAt || (verseMenu && !sheetSide);
+  const noteShown = COMMENTARY && commentaryOpen && hasCommentary && !noteWaits && !introSheet;
+  useWork("meaning", noteShown ? selectedKey : null, page, MEANING_MS);
 
   // What each tool shows inside the verse's drawer, as a tab.
   const drawerTool = (tab: DrawerTab): ReactNode =>
@@ -5418,7 +5421,7 @@ export function App(): JSX.Element {
                 // under the note on a spread. A long press's menu waits the
                 // same way where the note is a card over the page's foot.
                 entry={
-                  openChip || rootsOpen || discussedOpen || answersOpen || verseMenuAt || (verseMenu && !sheetSide)
+                  noteWaits
                     ? null
                     : (introSheet ?? (commentaryOpen ? commentaryEntry : null))
                 }
