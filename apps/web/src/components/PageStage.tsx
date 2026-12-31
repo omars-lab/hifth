@@ -1798,17 +1798,19 @@ export const PageStage = forwardRef<PageStageHandle, PageStageProps>(function Pa
       // was (owner, 2026-12-29: a corner that blinked as the turn ended). At
       // rest both pages of the open book stand at the same height, size and
       // zoom, so it borrows the facing page's until its own is known. Not its
-      // place across: zoomed in, the two pages stand apart, and the page's own
-      // is already known (a borrowed one stood 95 points off, 2026-12-29).
+      // place across: zoomed in, the two pages stand apart (a borrowed one stood
+      // 95 points off, 2026-12-29). A page wider than its half is held at the
+      // fold (`applyTransform`), so a left-hand page starts that much further out.
       const facing = [...(stageRef.current?.closest("[data-book]")?.querySelectorAll<HTMLElement>("[data-free-side]") ?? [])].find(
         (f) => f !== frame && f.style.getPropertyValue("--leaf-y"),
       );
       if (!facing) return;
-      frame.style.setProperty("--leaf-x", `${layer.offsetLeft + view.current.x}px`);
       for (const name of ["--leaf-y", "--leaf-z", "--leaf-w", "--leaf-h"]) {
-        const value = facing.style.getPropertyValue(name);
-        if (value) frame.style.setProperty(name, value);
+        frame.style.setProperty(name, facing.style.getPropertyValue(name));
       }
+      const room = layer.offsetWidth - parseFloat(facing.style.getPropertyValue("--leaf-w"));
+      const x = foldEdgeOf(currentPageRef.current, totalRef.current) === "right" ? Math.min(0, room) : view.current.x;
+      frame.style.setProperty("--leaf-x", `${layer.offsetLeft + x}px`);
       return;
     }
     const { x, y, z } = view.current;

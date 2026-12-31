@@ -431,7 +431,7 @@ function peelPagesOf(
   total: number,
   available: readonly number[],
   headOf?: (page: number) => PeelPages["backHead"],
-  foldedOf?: (page: number) => boolean,
+  marksOf?: (page: number) => readonly string[],
 ): { left: PeelPages | null; right: PeelPages | null } {
   const { right } = spreadOf(page, total);
   if (right === null) return { left: null, right: null };
@@ -442,8 +442,8 @@ function peelPagesOf(
           back: pageUrl(edition, back),
           backHead: headOf?.(back),
           underHead: headOf?.(under),
-          underFolded: foldedOf?.(under) ?? false,
-          backFolded: foldedOf?.(back) ?? false,
+          underMarks: marksOf?.(under),
+          backMarks: marksOf?.(back),
         }
       : null;
   return { left: pair(right + 3, right + 2), right: pair(right - 2, right - 1) };
@@ -5136,7 +5136,7 @@ export function App(): JSX.Element {
                               juz: opens ? t.juzN(juzOf(opens.surah, opens.ayah)) : "",
                               page: t.num(p),
                             };
-                          }, (p) => bookmarksOnPage(bookmarks, p).length > 0)
+                          }, (p) => bookmarksOnPage(bookmarks, p).map((b) => b.name))
                         : undefined
                     }
                     turnStyle={turnStyle}

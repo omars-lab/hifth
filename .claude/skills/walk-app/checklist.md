@@ -71,8 +71,9 @@ one of them. *Pitch* means the private build (`make pitch`); everything else is 
 - [ ] Turn a page by each edge, and with the arrow keys, watching both top outer corners of the
   book, once zoomed in too, and once onto a page that holds a bookmark: each folded corner stays put
   through the whole turn and on the frame it lands, never gone for a moment, and a bookmarked page's
-  corner is folded deep as it comes in. Zoomed, also watch the incoming page's place across (open:
-  zoomed-arrow-turn-page-stands-off). · desktop · Found 2026-12-29 (owner: "both sides blink"). ·
+  corner is folded deep, with its ribbon hanging from it, as it comes in. Zoomed, also watch the
+  incoming page: it is in its place from its first frame, beside the page that belongs next to it
+  (`zoomed-arrow-turn-page-stands-off`, `turn-pictures-leave-off-ribbons`, fixed 2026-12-31). · desktop · Found 2026-12-29 (owner: "both sides blink"). ·
   test: edge-peel spec, "both bookmark corners stay through a turn", "a bookmarked page coming in",
   "turned by the arrow keys, forward and back"
 - [ ] On an iPad held upright (one page showing), lift the top outer corner with a finger and carry
