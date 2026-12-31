@@ -635,7 +635,7 @@ and the page stays where it was beside the note rather than gliding to where a f
 would put it; the verse is clear of the card either way, and a page that keeps still when one card
 gives way to another is the calmer of the two, so it is left as it is.
 
-### ⑳ Should the look-alike button have a sign of its own, instead of "≈" with a small arrow? · **open**
+### ⑳ Should the look-alike button have a sign of its own, instead of "≈" with a small arrow? · **fixed**
 
 **Asked by the owner, in a comment left on the app's page (2026-12-28):** the button beside a
 selected verse that opens its look-alike verses draws "≈" (looks like) followed by a small arrow
@@ -674,6 +674,11 @@ setting. The look-alike sections in the verse's drawer and the share sheet still
 follow once a sign is picked. Waiting-list row: the owner's pick. In the decision index as
 lookalike-button-sign; this page, built ([lookalike-rows.html](lookalike-rows.html)), is on the site at
 <https://design.hifth.app/docs/design/lookalike-rows.html>.
+
+*Picked by the owner, 2026-12-29 (waiting-list row D37), and made the default 2026-12-30:* two rings.
+The look-alike button, the drawer's look-alike sections and the share sheet's look-alike choice all
+wear it; ≈, two lines and two pages stay in the info panel's setting. Held by the sign's unit tests
+(the default, the drawer heading) and the look-alike button and share sheet browser tests.
 
 ### ㉑ Where else could a verse's menu show, so the look-alikes are not missed? · **open**
 

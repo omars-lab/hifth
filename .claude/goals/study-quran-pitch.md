@@ -103,6 +103,9 @@ would actually see.
   Plan: `docs/design/own-root-table.md` (`roots-panel-back-on`).
 - **Write the demo script:** done as a draft, [pitch-script.md](../skills/walk-app/pitch-script.md)
   (2026-11-09). The owner corrects it: the passages, the order, what "right" means.
+- **2026-12-30, the owner's picks made the defaults:** the look-alike button wears two rings,
+  on the drawer's sections and the share sheet too (`lookalike-button-own-sign`), and the page
+  count under the slider shows only when pages are missing (`page-count-line-when-missing`).
 - **Tag the backlog items on that path:** done, `"pitch": true` on 7 rows; `make issues PITCH=1`
   lists them. A fault found on a walk gets the tag too.
 
@@ -119,10 +122,13 @@ would actually see.
 The open backlog rows for this goal are the ones tagged `"pitch": true` (`make issues PITCH=1`).
 The steps below are the ones no single row holds.
 
-Asked on 2026-12-28 (owner's page comments), both open with the rough builds that would answer
-them: a sign of its own for the look-alike button (`lookalike-button-own-sign`), and another
-place for a verse's menu, so the look-alikes are not passed over
-(`verse-menu-where-lookalikes-are-seen`).
+Asked on 2026-12-28 (owner's page comments): another place for a verse's menu, so the
+look-alikes are not passed over (`verse-menu-where-lookalikes-are-seen`), open with the rough
+build that would answer it.
+
+Read another batch of the notes by hand before the pitch (owner, 2026-12-29: about 7 slanted
+words in 100 upright in the unread notes is not good enough for the room;
+`pitch-notes-next-batch-by-hand`).
 
 ### What comes next, in order
 

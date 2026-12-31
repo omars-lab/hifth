@@ -152,7 +152,7 @@ special case into a sixty-page one.
 
 ## Open questions, and what would answer each
 
-### ① Should the line counting the pages always show? (added 2026-12-28) · **open**
+### ① Should the line counting the pages always show? (added 2026-12-28) · **fixed**
 
 **Asked by the owner (page comment, 2026-12-28)** of the line under the slider, «604 of 604 pages
 available»: "should this kind of information be in a dev mode hover menu?"
@@ -172,7 +172,8 @@ cases with the description kept; a unit test of when it shows. What would answer
 pick of the default, after trying both.
 
 *Picked by the owner, 2026-12-29 (waiting-list row D34):* only when pages are missing becomes the
-default; always stays the setting. Open until the default is switched in the app.
+default; always stays the setting. Switched 2026-12-30: the page gains the line's room on a whole
+book. Held by the page-count unit test of the default and the page bar browser tests.
 
 ## So what was decided?
 

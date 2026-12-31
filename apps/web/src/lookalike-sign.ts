@@ -5,12 +5,14 @@ import { useEffect, useState } from "react";
  *
  * The owner found "≈" then a small arrow an odd pair and asked for a sign made
  * for it (page comment of 2026-12-28; docs/design/lookalike-rows.md, question ⑳).
- * Three drawn signs sit beside today's until the owner picks; the others stay
- * a setting then. The way (this surah, earlier, later) stays the smaller part.
+ * Three drawn signs were built beside today's; the owner picked two rings on
+ * 2026-12-29 (waiting-list row D37), since the other two already mean "list" and
+ * "copy" in most apps. The rest stay a setting. The way (this surah, earlier,
+ * later) stays the smaller part.
  *
- *   today  "≈", as before (the default until the pick)
+ *   today  "≈", as before
  *   lines  two lines of verse alike, each ending in its verse's sign
- *   rings  two rings that overlap, as the two verses' words do
+ *   rings  two rings that overlap, as the two verses' words do (the default)
  *   pages  a page with another behind it: this verse, again, elsewhere
  */
 export type LookalikeSign = "today" | "lines" | "rings" | "pages";
@@ -21,14 +23,17 @@ export const LOOKALIKE_SIGNS: readonly LookalikeSign[] = ["today", "lines", "rin
 /** Versioned: a sign that later changes what it means gets a new key. */
 export const LOOKALIKE_SIGN_KEY = "hifth.lookalike-sign.v1";
 
-/** The sign this device chose, or today's when it never chose. */
+/** What a device that never chose gets. */
+export const DEFAULT_LOOKALIKE_SIGN: LookalikeSign = "rings";
+
+/** The sign this device chose, or two rings when it never chose. */
 export function savedLookalikeSign(): LookalikeSign {
   try {
     const stored = localStorage.getItem(LOOKALIKE_SIGN_KEY) as LookalikeSign;
-    return LOOKALIKE_SIGNS.includes(stored) ? stored : "today";
+    return LOOKALIKE_SIGNS.includes(stored) ? stored : DEFAULT_LOOKALIKE_SIGN;
   } catch {
     // Safari private mode throws on localStorage; a device we cannot remember gets the default.
-    return "today";
+    return DEFAULT_LOOKALIKE_SIGN;
   }
 }
 

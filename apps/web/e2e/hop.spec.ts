@@ -16,9 +16,11 @@ test.describe("Hifth · the hop", () => {
     await page.locator("#verse-55").tap();
     const chip = page.getByRole("group", { name: "روابط الآية" }).getByRole("button", { name: /متشابهات في السورة/ });
     await expect(chip).toBeVisible();
-    const sign = chip.locator("[data-sign]");
+    // Two rings by default since the owner's pick of 2026-12-29 (waiting-list row D37).
+    const sign = chip.locator('svg[data-sign="rings"]');
     const mark = chip.locator("[data-mark]");
-    await expect(sign).toHaveText("≈");
+    await expect(sign).toBeVisible();
+    await expect(chip).not.toContainText("≈");
     await expect(mark).toHaveText("↻");
     const s = (await sign.boundingBox())!;
     const m = (await mark.boundingBox())!;

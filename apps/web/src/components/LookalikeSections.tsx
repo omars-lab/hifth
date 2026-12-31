@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { RailGlyph } from "./RailGlyph";
 import type { Edge, RailChip, RailDirection } from "@hifth/core";
 import { useT } from "../i18n";
 import { HopRows } from "./HopRows";
@@ -33,7 +34,7 @@ export function LookalikeSections({ chips, fromKey, canHop, onHop, onClose }: Lo
     <div className={styles.inline} role="region" aria-label={t.lookalikesAria(total)} dir={dir}>
       <header className={styles.head}>
         <span className={styles.glyph} aria-hidden="true">
-          ≈
+          <RailGlyph glyph="≈" />
         </span>
         <h2 className={styles.title}>{t.lookalikesTitle}</h2>
         <button type="button" className={styles.close} onClick={onClose} aria-label={t.close}>
