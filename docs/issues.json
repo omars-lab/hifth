@@ -6438,7 +6438,7 @@
       "severity": "question",
       "owner": "agent",
       "pitch": true,
-      "note": "Owner's page comment of 2026-12-28: the rail of buttons a click on a verse shows is easy to pass over, and the look-alikes are one button there. Asks for another place for the verse's menu, with the look-alikes as one part of it. Next: rough builds of the main places (a card by the verse led by the look-alikes; the look-alikes opening by themselves under the page; the menu in the tool bar), tried by hand on the laptop and the iPad. Ride along with it, from the review of 2026-12-31: the arrow setting's note in the info panel still names the ≈ signs, though readers now see rings; the page bar's test says the page count is always visible and cannot tell shown from hidden (pagebar.spec.ts); the two closed rows for the sign and the page count still say their saved pictures wait on the owner, who said yes on 2026-12-30."
+      "note": "Owner's page comment of 2026-12-28: the buttons a click on a verse shows are easy to pass over. Built 2026-12-31: a card by the verse, its look-alikes first and its tools under them, as a setting beside today's buttons; opening them inside the drawer was already a setting. On a screen with no room beside the page the card is only the verses' names, and with no room around the verse the buttons come back. Tests: verse-card spec (Chrome and Firefox) and lookalike-place unit test. Waits on the owner: which of the three is the default (waiting-list row for lookalike-rows.md, question 21). Seen on the way: with the look-alikes inside the drawer and a note open, nothing shows them until the note is closed."
     },
     {
       "id": "bookmark-corner-takes-a-page-turn",

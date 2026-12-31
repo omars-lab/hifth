@@ -2829,6 +2829,33 @@
       "decided": "rings",
       "by": "omar",
       "date": "2026-12-29"
+    },
+    {
+      "id": "lookalike-menu-place",
+      "question": "When you choose a verse, where should the verses that look like it show: small buttons at the page's corner, a card beside the verse, or a list inside the drawer at the foot?",
+      "status": "open",
+      "options": [
+        {
+          "id": "card",
+          "label": "A card beside the verse, its look-alikes first and its tools under them"
+        },
+        {
+          "id": "drawer",
+          "label": "A list inside the verse's drawer at the foot of the screen"
+        },
+        {
+          "id": "buttons",
+          "label": "Keep today's small buttons at the page's corner"
+        }
+      ],
+      "artifact": "https://design.hifth.app/docs/design/lookalike-rows.html",
+      "page": "docs/design/lookalike-rows.html",
+      "builtBy": "scripts/build-design-note.mjs",
+      "screen": {
+        "device": "phone",
+        "zone": "verse"
+      },
+      "doc": "docs/design/lookalike-rows.md"
     }
   ]
 }

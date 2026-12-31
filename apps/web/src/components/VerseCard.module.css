@@ -1,0 +1,88 @@
+/* VerseCard: a verse's look-alikes and tools, beside the verse. */
+.card {
+  position: fixed;
+  z-index: calc(var(--z-chrome) + 5);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  inline-size: 20rem;
+  max-block-size: min(24rem, 45vh);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-lg);
+  background: var(--paper-raised);
+  box-shadow: var(--shadow-2);
+  font-family: var(--font-chrome);
+}
+
+/* On the page, only the verses' names and their arrows: each line it hides is
+   one the reader may be reciting. A name still opens out to show why. */
+.card[data-verse-card="page"] {
+  inline-size: 16rem;
+}
+
+.card[data-verse-card="page"] .rows button:not([aria-expanded="true"]) > span:not(:first-child) {
+  display: none;
+}
+
+.card[data-verse-card="page"] .rows button > span:first-child {
+  font-size: var(--text-sm);
+}
+
+.card[data-verse-card="page"] .rows li {
+  padding-block: var(--space-1);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.glyph {
+  color: var(--accent-strong);
+  font-size: var(--text-lg);
+}
+
+.title {
+  flex: 1;
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.verse {
+  display: block;
+  color: var(--ink-soft);
+  font-size: var(--text-xs);
+  font-weight: 400;
+}
+
+.close {
+  min-inline-size: var(--touch-min);
+  min-block-size: var(--touch-min);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--ink-soft);
+  font-size: var(--text-md);
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--paper-sunk);
+}
+
+.rows {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-block: 1px solid var(--hairline);
+}
+
+.tools {
+  flex-shrink: 0;
+  padding-block-start: var(--space-1);
+}

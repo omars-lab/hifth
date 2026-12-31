@@ -247,6 +247,10 @@ interface InfoStrings {
   lookalikeSignRings: string;
   lookalikeSignPages: string;
   lookalikeSignNote: string;
+  lookalikePlaceTitle: string;
+  lookalikePlaceButtons: string;
+  lookalikePlaceCard: string;
+  lookalikePlaceNote: string;
   turnLandingTitle: string;
   turnLandingTop: string;
   turnLandingSame: string;

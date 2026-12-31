@@ -392,6 +392,10 @@
       "android",
       "iphone"
     ],
+    "tap-square.spec.ts": [
+      "android",
+      "iphone"
+    ],
     "text-grow.spec.ts": [
       "android",
       "iphone"
@@ -405,10 +409,6 @@
     "tool-help.spec.ts": [
       "desktop",
       "desktop-firefox"
-    ],
-    "tap-square.spec.ts": [
-      "android",
-      "iphone"
     ],
     "touch-full-screen.spec.ts": [
       "android",
@@ -429,6 +429,10 @@
     "usage.spec.ts": [
       "android",
       "iphone"
+    ],
+    "verse-card.spec.ts": [
+      "desktop",
+      "desktop-firefox"
     ],
     "verse-gestures.spec.ts": [
       "android",

@@ -690,10 +690,33 @@ menu, with the look-alikes as one part of it.
 **What it changes for a hafiz:** a reader who never notices the button never finds the verses
 that are confused with this one, which is what the app is for.
 
-**What would answer it:** rough builds of the main places, tried by hand on the laptop and the
-iPad: the menu as a card by the verse with the look-alikes leading it; the look-alikes opening
-by themselves under the page when a verse is picked; the menu in the tool bar. The first-pick
-becomes the default and the others stay settings.
+**Built 2026-12-31: all three can be tried in the info panel.** The top row is a laptop, the
+bottom row an iPad on its side.
+
+![The same verse three ways: buttons at the page's corner, a card by the verse, and a list inside the drawer at the foot](lookalike-rows/menu-places.png)
+
+| | 1. Buttons (today) | **2. Card by the verse** (recommended) | 3. Inside the drawer |
+| --- | --- | --- | --- |
+| **For a hafiz** | You must notice a small button, far from the verse, then press it | You see the confusing verses beside the verse, at once | You see them at once, lower down |
+| **What it covers** | Nothing | Nothing on a wide screen; about four lines of one side of the page on an iPad | About half the page, and the page moves up |
+| **With a Study Quran note open** | The button stays | The card stays | Nothing shows until the note is closed |
+| **If you pick it** | Nothing changes | It becomes the default on computers and iPads; a phone keeps the buttons | It becomes the default everywhere |
+
+**To try it:** open the info panel (the ⓘ). For the card, "Where a verse's look-alikes show". For
+the drawer, "Where a verse's tools open". Closing the card brings the buttons back.
+
+**Why the card:** it answers the comment most directly, and it is the only one of the two new
+ways that works beside an open note.
+
+**What the builds taught:** the first card held everything and hid ten lines of the page on an
+iPad, so there it is now only the verses' names, and the tools stay in the drawer. When a note
+leaves no room around the verse, the buttons take over.
+
+**Not built:** the verse's menu inside the tool bar. The buttons can already move there, but it is
+as far from the verse as the place that was missed. **Not looked at:** how other mus'haf apps
+place this menu.
+
+**If nobody decides:** the buttons stay, and the card waits in the info panel.
 
 ### ㉒ On an upright iPad, why does the look-alike button jump from the top of the page to the verse bar? · **fixed**
 
