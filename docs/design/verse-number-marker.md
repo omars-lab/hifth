@@ -140,12 +140,20 @@ When the app compares look-alike verses, it washes the shared words pale green a
 ## What does the finished swap look like?
 
 Before on the left, after on the right, from the app's own test pictures (the pink blocks hide
-parts those tests don't check). The words also moved back to where the print has them, by less
-than the eye sees at this size.
+parts those tests don't check). Some lines of words also moved back to where the print has
+them, by under a hundredth of the page's width (the table below).
 
 ![An iPad opening before and after the swap](verse-number-marker/before-after-ipad.jpg)
 
 ![A phone on the last page before and after the swap](verse-number-marker/before-after-phone.jpg)
+
+**Did the words move?** Yes, back to where the print has them. The old copy had pushed some lines out of place. Measured on 31 December against the print's own pages (a page is 345 units wide):
+
+| Page | Old copy, largest distance from the print | New copy, largest distance |
+| --- | --- | --- |
+| 7 | 2.1 | 0.25 |
+| 597 | 1.8 | 0.35 |
+| 604 | 2.5 | 0.35 |
 
 ## What is this not settling?
 
