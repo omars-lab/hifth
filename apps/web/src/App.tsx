@@ -4591,10 +4591,11 @@ export function App(): JSX.Element {
   const besideSide = sheetSide === "left" ? "right" : sheetSide === "right" ? "left" : soloAside;
   const liveSide = page === spreadOf(page, totalPages).right ? "right" : "left";
   const roomBeside = pageMode === "one" ? (slackRoom?.[besideSide ?? liveSide] ?? true) : deskRoom;
-  // Below the laptop layout the chips' place hangs on that room, so they wait
-  // for the first measure rather than appear in one place and leap to another.
-  // At a desk the room is assumed, as before.
-  const railWaits = !desktop && pageMode === "one" && slackRoom === null;
+  // Beside one page the chips' place hangs on that room, so they wait for the
+  // first measure rather than appear in one place and leap to another. That
+  // holds in the laptop layout too: the largest iPads held upright are in it,
+  // and there the chips slid past the screen's edge before they leapt.
+  const railWaits = pageMode === "one" && slackRoom === null;
   // A list or the note in the corner beside one page, on a window wide enough
   // to stand it there; held upright, it lies across the page's foot instead,
   // and covers that (⑩). The share card opens over either, in the same corner

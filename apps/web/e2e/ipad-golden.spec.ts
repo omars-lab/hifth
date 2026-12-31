@@ -50,12 +50,10 @@ test.describe("Hifth · the iPad screen", () => {
       const svg = page.locator(`svg[aria-labelledby="page-label-${shot.leaf}"]:visible`);
       await expect(svg).toBeVisible({ timeout: 20_000 });
       await expect(page.locator("#hifth-overlay .hl-sel.hl-ink")).not.toHaveCount(0);
-      // 2:47 has look-alikes, and their button arrives a beat after the page:
-      // upright, it first stands in the page's top strip for about 200 ms,
-      // then moves into the verse bar (a fault of its own, backlog row
-      // lookalike-button-jumps-upright). The picture caught whichever moment
-      // the laptop's load gave it (2026-12-30), so it waits until the button
-      // has stood still for half a second.
+      // 2:47 has look-alikes, and their button arrives a beat after the page,
+      // once the page stands still. The picture used to catch whichever moment
+      // the laptop's load gave it (2026-12-30), so it waits until the button is
+      // there and has stood still for half a second.
       const button = page.locator("button[data-direction] [data-sign]").first();
       await expect(button).toBeVisible({ timeout: 20_000 });
       await expect

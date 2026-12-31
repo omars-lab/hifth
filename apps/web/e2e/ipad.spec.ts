@@ -1108,7 +1108,11 @@ test.describe("Hifth · the look-alike button on an upright iPad", () => {
   // the verse bar. The room beside the page was taken to be there until the
   // page first measured it. Watched from the first frame, the button must
   // appear in one place and stay there.
-  test("on an upright iPad the look-alike button appears where it stays", async ({ page }) => {
+  // The largest iPad upright is wide enough for the laptop layout, where it
+  // slid past the screen's edge first, so both sizes are watched.
+  for (const [width, height] of [[834, 1194], [1024, 1366]] as const)
+  test(`on an upright iPad ${width} wide the look-alike button appears where it stays`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
     await page.addInitScript(() => {
       const seen: string[] = [];
       (window as unknown as { __placesSeen: string[] }).__placesSeen = seen;

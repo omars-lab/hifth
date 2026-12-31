@@ -712,5 +712,8 @@ fails if it moves. Backlog row lookalike-button-jumps-upright.
 and the room beside it was measured on the first frame, when there was still room: so the button was
 placed beside the page, then moved when the room was gone. Now the first answer waits until the page has
 stood still for 150 ms; later answers (a pinch) apply at once. Held by the iPad browser test that
-watches the button's place from the first frame.
+watches the button's place from the first frame. The review then found the largest iPads
+held upright (1024 and wider) still did it, and slid the button past the screen's edge first: they use
+the laptop layout, which did not wait. Now it waits wherever one page is open, and the test watches
+both sizes.
 
