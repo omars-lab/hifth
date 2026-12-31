@@ -7830,7 +7830,7 @@
       "severity": "risk",
       "owner": "agent",
       "launch": true,
-      "note": "Fixed 2026-12-02. The database's own access tests (each key and each tool login reaches only what its job needs; 53 checks) ran only by hand, and that day's first run failed: the local copy had never been given the two newest database changes, so the logins they check did not exist there. Now the push runs them whenever the branch changes anything under supabase/, after bringing the local copy up to date, and refuses with the command to run when the local copy is not up. The database tool prints the live project's id on every run; the check blanks it. make notify-db-test runs the same by hand.",
+      "note": "Fixed 2026-12-02. The database's own access tests (each key and each tool login reaches only what its job needs; 53 checks) ran only by hand, and that day's first run failed: the local copy had never been given the two newest database changes, so the logins they check did not exist there. Now the push runs them whenever the branch changes anything under supabase/, after bringing the local copy up to date, and refuses with the command to run when the local copy is not up. The database tool prints the live project's id on every run; the check blanks it. make notify-db-test runs the same by hand. Since 2026-12-30 the tests run on the Mac Studio, in a new database that is removed after, so nothing has to run on the laptop: a local copy had been left running there for weeks. HIFTH_DB_TESTS=here runs them on the laptop's own copy.",
       "useCase": "sign-in-so-my-marks-follow-me"
     },
     {

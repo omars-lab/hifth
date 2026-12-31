@@ -502,7 +502,7 @@ pre-commit: secrets-staged env-check-staged checks-fast ## Everything checked be
 	  $(PNPM) gate:assets && $(PNPM) gate:pages; \
 	fi
 	@# Who can reach what in the database, when the commit touches supabase/:
-	@# its own tests, then the public door tried from outside. Needs the local copy.
+	@# its own tests, then the public door tried from outside, on the Mac Studio.
 	@SUPABASE_WORKDIR=$(SUPABASE_WORKDIR) node scripts/db-tests-before-push.mjs --staged
 
 .PHONY: pre-push
@@ -542,7 +542,7 @@ e2e-port-free: ## Is anything already on the ports the browser tests serve the a
 .PHONY: pre-push-checks
 pre-push-checks: e2e-port-free commit-labels secrets-history checks-fast ## The checks a push that sends code must pass
 	@# The database's access tests, only when the branch changes supabase/;
-	@# they need the local copy up and refuse, saying so, when it is not.
+	@# they run on the Mac Studio and refuse, saying so, when it can't be reached.
 	$(MAKE) -s db-tests-before-push
 	@# The iPad, iPhone and Mac app's own tests, only when the branch changes
 	@# native/ (about twelve seconds once built). Until 2026-12-22 nothing ran
@@ -1157,12 +1157,13 @@ hifth-app-turnstile: ## Does hifth.app's spam-check widget exist? Prints its pub
 	@python3 .claude/skills/deploy-site/scripts/turnstile-widget.py $(ARGS)
 
 # The list's database part (supabase/migrations/*notify_list.sql), checked against a local
-# copy as the public key sees it. Needs `supabase start` first. Other servers on this laptop
+# copy as the public key sees it. They run on the Mac Studio, in a new database that is removed
+# after. HIFTH_DB_TESTS=here runs them on this Mac: `supabase start` first. Other servers on this laptop
 # can hold Supabase's usual ports; run a copy elsewhere and name its folder with
 # SUPABASE_WORKDIR (the deploy-site skill says how).
 SUPABASE_WORKDIR ?= .
 .PHONY: notify-db-test
-notify-db-test: ## Check who can reach what in the database, on the local Supabase copy (supabase start first): its own tests, then the public door from outside
+notify-db-test: ## Check who can reach what in the database, in a test database on the Mac Studio (HIFTH_DB_TESTS=here: on this Mac's copy): its own tests, then the public door from outside
 	@SUPABASE_WORKDIR=$(SUPABASE_WORKDIR) node scripts/db-tests-before-push.mjs --always
 
 .PHONY: db-tests-before-push
