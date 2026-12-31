@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-31. Running the command again writes over it.*
 
-289 open tasks: 32 now, 170 next, 87 later. 131 name a use case, 13 name only a part of the product, 145 are tied to nothing yet.
+288 open tasks: 32 now, 169 next, 87 later. 131 name a use case, 13 name only a part of the product, 144 are tied to nothing yet.
 
-158 of 289 open tasks name nobody they are for.
+157 of 288 open tasks name nobody they are for.
 
 ## Now
 
@@ -371,7 +371,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 
 - **layout-where-losing-options-go**: Most of the 47 groups of settings are options that lost a choice and were kept as a switch, by the owner's rule.
 
-### Tied to nothing yet (79)
+### Tied to nothing yet (78)
 
 - **does-a-real-fore-edge-stack-vary**: Curiosity, not a blocker — SS4.6 fixes it constant here regardless.
 - **check-perf-verdict-on-device**
@@ -434,17 +434,16 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **word-stack-test-tap-read-as-hold**: Found as a flaky Firefox check (2026-12-02, 2 to 7 in 50 with no second tries): the test's second tap on the lit verse sometimes opened the press-and-hold menu…
 - **generated-pages-clash-on-every-merge**: 2026-12-29: pull request 768 needed four merges of main in a row, about 35 minutes of push checks each; every clash was only the backlog, issue list and…
 - **push-rechecks-main-and-waits-for-github**: 2026-12-29: looking at main again after the wait for a quiet laptop, and waiting until GitHub reports on the pushed commit before trusting its answer, got pull…
+- **resizeobserver-used-without-a-check**: Left by the review of the bookmark label's fix, 2026-12-30. Do it with the next change that touches one of the five.
 - **cloudflare-settings-only-in-one-folder**: Found 2026-11-13: the Cloudflare settings file and its key were made in the walk worktree, so the main folder only has the encrypted copy.
 - **comment-bar-covers-bottom-row-on-phone-width**: On the dev server at phone width the comment tool's bar lies over the bottom of the app, so a bottom row of icons cannot be pressed until the bar is hidden.
 - **backlog-rows-name-a-goal**: make issues NOGOAL=1 lists the open rows that name no goal (141 on 2026-12-02).
 - **older-plans-folded-into-goals**: The older plans in .claude/plans (the launch plan, the sign-in build, the hifth.app site, November's open-work list, the commit labels, the calendar) may hold…
 - **mistake-kinds-beyond-the-word**: Owner, 2026-11-12 (page comment t_2413cf): the Mistake pen should ask the kind of mistake first (harakah, makharij, a tajweed rule left out such as idgham, a…
-- **firefox-checks-fail-under-load**: 2026-12-29, load 50 to 80 from other sessions: the commit check's design-note test (each visible table heading sits over its own column, firefox) found one…
 - **supabase-move**: The outside-library store is moving to a new Supabase account.
 - **launch-recitation-permission**: Waits on the owner sending email 3.
 - **launch-backups**: A backup on a schedule kept off the database's own host, a message when one fails, and one restore into a scratch database with its rows counted.
 - **launch-support-mail-arrives**: "Report a problem" writes to hello@hifth.app.
-- **layout-pages-line-only-when-missing**: Owner, 2026-11-16 (page comment t_13550d): all 604 pages are always there, so why print the count.
 - **layout-pens-in-the-top-bar**: Follows the bottom-bar row: once the top bar is emptied, the pens fit in it and the page gains a row of height on a computer and an iPad.
 - **layout-messages-not-a-help-row**: Owner, 2026-11-16 (page comment t_21e97a): is the row above the page bar adding value, and could its lines be notices like a Mac's.
 - **layout-tour-with-a-link-per-step**: Owner, 2026-11-16 (page comment t_a03692): a guided tour of the menus and pens that can be turned off, each step reachable by one of the app's links.

@@ -135,3 +135,15 @@ pull request, so the next session starts without them.
 **What would answer it:** a script beside the push (in the testing skill) that does both and is
 tested on a made-up repo.
 
+### ⑩ Should every use of ResizeObserver check that it exists? · **open**
+
+**Seen 2026-12-30:** a unit test crashed on a busy laptop because the bookmark label used
+`ResizeObserver`, which the unit tests' stand-in browser does not have. That one now checks first.
+Five others still do not: `EdgeGrabRails.tsx`, `useSideRoom.ts`, `over-leaf.ts` (one of its two),
+`ShareSheet.tsx` and `WordParts.tsx`. No unit test reaches them today; one that pretends to be a
+wide screen would.
+
+**What it changes for a hafiz:** nothing; every browser the app supports has it.
+
+**What would answer it:** one shared helper that checks, used in all of them, with the next change
+that touches one.

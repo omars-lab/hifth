@@ -6951,6 +6951,17 @@
       "note": "2026-12-29: looking at main again after the wait for a quiet laptop, and waiting until GitHub reports on the pushed commit before trusting its answer, got pull request 768 merged. Both live only in a one-off shell command; a tested script beside the push would keep them."
     },
     {
+      "id": "resizeobserver-used-without-a-check",
+      "source": {
+        "file": "docs/design/build-and-test.md",
+        "item": "⑩"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "note": "Left by the review of the bookmark label's fix, 2026-12-30. Do it with the next change that touches one of the five."
+    },
+    {
       "id": "edge-grab-firefox-test-fails-on-its-own",
       "source": {
         "file": "docs/design/build-and-test.md",
@@ -7783,10 +7794,10 @@
         "file": "docs/design/app-layout.md",
         "item": "⑫"
       },
-      "status": "suspected",
+      "status": "answered",
       "severity": "defect",
       "owner": "agent",
-      "note": "2026-12-29, load 50 to 80 from other sessions: the commit check's design-note test (each visible table heading sits over its own column, firefox) found one table's headings out of line after 40 s, and passed alone. Three full push runs on 2026-12-02 each failed on different Firefox laptop checks (a verse tap with the bars away; the record month view; the crease on page 2; the word drawer closing) while other projects held the laptop load at 70 to 110 on 18 cores, on a branch with no app change. Alone, the verse tap passed 69 of 69; the word drawer still failed 2 of 6 under load, with the verse chosen and the word parts never opening, so that one may be a real race. Explained the same day by the sign-in session: under load Firefox's test click arrives more than 350 ms after the press, so the app reads it as a hold and opens the hold menu (the page was busy only about 100 ms); the test's fix is row word-stack-test-tap-read-as-hold, on its own branch. The other three stay suspected. Next: rerun the Firefox laptop project on a quiet laptop; if it passes, make the slow steps load-aware or keep pushes to quiet hours; if the word drawer still fails, fix it with its test. 2026-12-04, a cousin fixed: the commit checks' sittings-server test always used port 4187, so with two worktrees checking at once the second test talked to the first one's server and two of its tests failed. It now takes a free port and refuses any server that is not serving its own folder (packages/etl/scripts/serve-sittings.test.mjs). 2026-12-11: seen again on the loop-pass-11 push: the pitch Firefox test \"what is picked from the menu lies over the facing page: Similar verses in later surahs\" passed only on its second try, the list never opening after the menu item's click (1 of the last 20 runs). 2026-12-13: the same family on Android: both \"the open root stays open while the others are still arriving\" tests found no root open on the loop-pass-13 push, while a Docker backup drill ran beside the checks (one passed on retry, one failed twice). Alone, and 16 at once, they pass, and so does the old version, so the cause is not proven. The test waited a fixed 300 ms after the last file landed; it now waits up to 10 s for the root to open, then checks it never changed."
+      "note": "Yes, 2026-12-31: on the nearly idle Mac Studio every Firefox laptop test ran five times with no second tries, 1,975 passed and none failed. The push now runs all the browser tests there (scripts/browser-tests.mjs). Before that: 2026-12-29, load 50 to 80 from other sessions: the commit check's design-note test (each visible table heading sits over its own column, firefox) found one table's headings out of line after 40 s, and passed alone. Three full push runs on 2026-12-02 each failed on different Firefox laptop checks (a verse tap with the bars away; the record month view; the crease on page 2; the word drawer closing) while other projects held the laptop load at 70 to 110 on 18 cores, on a branch with no app change. Alone, the verse tap passed 69 of 69; the word drawer still failed 2 of 6 under load, with the verse chosen and the word parts never opening, so that one may be a real race. Explained the same day by the sign-in session: under load Firefox's test click arrives more than 350 ms after the press, so the app reads it as a hold and opens the hold menu (the page was busy only about 100 ms); the test's fix is row word-stack-test-tap-read-as-hold, on its own branch. The other three stay suspected. Next: rerun the Firefox laptop project on a quiet laptop; if it passes, make the slow steps load-aware or keep pushes to quiet hours; if the word drawer still fails, fix it with its test. 2026-12-04, a cousin fixed: the commit checks' sittings-server test always used port 4187, so with two worktrees checking at once the second test talked to the first one's server and two of its tests failed. It now takes a free port and refuses any server that is not serving its own folder (packages/etl/scripts/serve-sittings.test.mjs). 2026-12-11: seen again on the loop-pass-11 push: the pitch Firefox test \"what is picked from the menu lies over the facing page: Similar verses in later surahs\" passed only on its second try, the list never opening after the menu item's click (1 of the last 20 runs). 2026-12-13: the same family on Android: both \"the open root stays open while the others are still arriving\" tests found no root open on the loop-pass-13 push, while a Docker backup drill ran beside the checks (one passed on retry, one failed twice). Alone, and 16 at once, they pass, and so does the old version, so the cause is not proven. The test waited a fixed 300 ms after the last file landed; it now waits up to 10 s for the root to open, then checks it never changed."
     },
     {
       "id": "supabase-move",
@@ -8716,10 +8727,11 @@
         "file": "docs/design/app-layout.md",
         "item": "①"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "question",
       "owner": "agent",
-      "note": "Owner, 2026-11-16 (page comment t_13550d): all 604 pages are always there, so why print the count. Plan: draw the line only when pages are missing, and keep it as what a screen reader hears for the slider. Test first: no line with every page present, the line with one page missing. Names no goal (read 2026-12-21 against each goal page's own test): the new layout is built behind a switch that is off and the app keeps today's layout, so no upload, review or demo waits on it. It is free to build."
+      "note": "Owner, 2026-11-16 (page comment t_13550d): all 604 pages are always there, so why print the count. Plan: draw the line only when pages are missing, and keep it as what a screen reader hears for the slider. Test first: no line with every page present, the line with one page missing. Names no goal (read 2026-12-21 against each goal page's own test): the new layout is built behind a switch that is off and the app keeps today's layout, so no upload, review or demo waits on it. It is free to build.",
+      "closedBy": "apps/web/src/page-count.test.ts"
     },
     {
       "id": "layout-bottom-bar-moving-and-viewing",

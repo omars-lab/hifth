@@ -586,6 +586,12 @@ export const RAIL_CLEARANCE = 8;
 const LIFT_SLACK = 12;
 /** How far the wash on a lit verse reaches above the verse's own box. */
 const WASH_REACH = 8;
+
+/** The right edge of the card standing over the open book's left-hand page, or null. */
+function leftCardEdge(): number | null {
+  const edges = [...document.querySelectorAll<HTMLElement>('[data-panel][data-side="left"]')].map((c) => c.offsetLeft + c.offsetWidth);
+  return edges.length ? Math.max(...edges) : null;
+}
 /**
  * The least a page kept in the window's middle beside a card is drawn at, as a
  * share of the reader's own size; below it the page slides aside (card-room.ts).
@@ -1714,7 +1720,7 @@ export const PageStage = forwardRef<PageStageHandle, PageStageProps>(function Pa
    */
   const fitRef = useRef<StageFit | null>(null);
   /** The open book's measures for its slide (`measureFit` writes, `applyTransform` reads). */
-  const bookRestRef = useRef<{ left: number; paper: number; room: number } | null>(null);
+  const bookRestRef = useRef<{ left: number; paper: number; room: number; card: number | null; verse: { left: number; right: number } | null } | null>(null);
 
   /**
    * Measure the stage box and the current page's laid-out box.
@@ -1774,6 +1780,8 @@ export const PageStage = forwardRef<PageStageHandle, PageStageProps>(function Pa
       ? {
           left: box.left + Number(book.dataset.shift ?? 0),
           paper: (svgBox.right - hostBox.left) / (view.current.z || 1),
+          card: leftCardEdge(),
+          verse: litAcross(cur.host, hostBox.left, view.current.z || 1),
           room: book.parentElement?.getBoundingClientRect().right ?? window.innerWidth,
         }
       : null;
@@ -1859,9 +1867,22 @@ export const PageStage = forwardRef<PageStageHandle, PageStageProps>(function Pa
     const rest = bookRestRef.current;
     if (book && edge !== "right") {
       const was = Number(book.dataset.shift ?? 0);
+      const z = view.current.z;
+      const at = (x: number) => (rest?.left ?? 0) + view.current.x + x * z;
       const shift =
         edge === "left" && rest
-          ? bookShift(savedZoomAcross(), rest.left + view.current.x + rest.paper * view.current.z, rest.room)
+          ? bookShift(
+              savedZoomAcross(),
+              at(rest.paper),
+              rest.room,
+              rest.card === null || !rest.verse
+                ? undefined
+                : {
+                    card: rest.card,
+                    lines: { left: at(rest.verse.left), right: at(rest.verse.right) },
+                    screen: window.innerWidth,
+                  },
+            )
           : 0;
       if (Math.abs(shift - was) > 0.25) {
         book.style.transform = shift > 0 ? `translateX(${-shift}px)` : "";
@@ -2610,15 +2631,15 @@ export const PageStage = forwardRef<PageStageHandle, PageStageProps>(function Pa
       const head =
         railBottomRef.current === null ? 0 : Math.max(0, railBottomRef.current - layerTop + RAIL_CLEARANCE);
       const at = bboxToScreen(bbox, start, ctx);
-      // On a phone held on its side the note stands below the page's own box,
-      // over the page bar, so it covers none of that box; but the stage's
+      // On a phone held on its side the note stands at the foot of the page's
+      // own box, mostly over the page bar, and covers little or none of it; the stage's
       // margin above the page and the strip down to the note's top are seen
       // too, and a long verse needs them (item 44). Its first line may go up
       // into the margin, short of the wash's own reach above the verse.
       const stage = stageRef.current?.getBoundingClientRect();
       const coverTop = coverTopRef.current;
       const low =
-        isShortScreen(window.innerHeight) && stage && coverTop !== null && !boundRef.current && !(fit.coverBottom ?? 0)
+        isShortScreen(window.innerHeight) && stage && coverTop !== null && !boundRef.current
           ? { stage, coverTop }
           : null;
       const top = low && head === 0 ? -Math.max(0, layerTop - low.stage.top - WASH_REACH) : head;
@@ -3842,6 +3863,17 @@ export const PageStage = forwardRef<PageStageHandle, PageStageProps>(function Pa
     }
     emitSelectionRect();
   }, [selectedKey, status, emitSelectionRect, clearWords, remarkWords]);
+
+  // A card opening or closing over the facing page while zoomed in, or another
+  // verse chosen under one: the book slides to suit it at once, not at the next
+  // press. After the step above, since it is measured from the lit lines.
+  const slidFor = useRef<string | null>(null);
+  useEffect(() => {
+    const now = `${leftCardEdge()} ${selectedKey} ${status}`;
+    if (slidFor.current === now) return;
+    slidFor.current = now;
+    if (view.current.z > 1 && measureFit()) applyTransform();
+  });
 
   // App let go of the words (Escape on either page of two, or a new
   // selection): every page this component holds drops their ink, not only the
@@ -5187,6 +5219,20 @@ function printRunningHeads(
   set("surah", opens ? t.surahName(opens.surah) : "");
   set("juz", opens ? t.juzN(juzOf(opens.surah, opens.ayah)) : "");
   set("page", t.num(page));
+}
+
+/**
+ * Where the chosen verse's lit lines start and end across the page, from the
+ * host's left at full size. Read from the wash: the verse's saved box is as
+ * wide as the page, and says nothing of where its lines end.
+ */
+function litAcross(host: HTMLElement, hostLeft: number, z: number): { left: number; right: number } | null {
+  const lit = [...host.querySelectorAll("#hifth-overlay .hl-sel")].map((e) => e.getBoundingClientRect()).filter((b) => b.width > 0);
+  if (!lit.length) return null;
+  return {
+    left: (Math.min(...lit.map((b) => b.left)) - hostLeft) / z,
+    right: (Math.max(...lit.map((b) => b.right)) - hostLeft) / z,
+  };
 }
 
 /**

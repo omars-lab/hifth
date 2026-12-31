@@ -450,6 +450,15 @@ one of them. *Pitch* means the private build (`make pitch`); everything else is 
   build · checked 2026-10-11 in Chromium and WebKit, clean, zoomed in too; 2026-10-15 in the iPad
   app turned by its UI test (`scripts/hand-turn-walk.js`): the 13-inch in English and Arabic clean
   at 100% and 150%; the real iPad's turn is parked (manual testing 13)
+- [ ] Open a note for a verse near the foot of the right-hand page with the iPad on its side, and press
+  + twice, to 150%: the ends of the verse's lines stay clear of the note, not a finger's width under
+  it. Open and close the note at that size: the book slides to suit at once. Then tap other verses
+  on that page, short and long: each stays clear too. · ipad-side, private
+  build · found 2026-12-31 when hiding the count of pages made the page a little larger · test:
+  `e2e/pitch.spec.ts` ("a note opened on its side stays open"), `src/zoom-across.test.ts`
+- [ ] On a phone, close a verse's note and press Share straight away: when the look-alike buttons come
+  up they ride the tray's top edge, never on its title. · phone, both languages, private build · found
+  2026-12-31 (the tray's growth went unseen) · test: `e2e/pitch.spec.ts` ("on the share tray in Arabic")
 - [ ] On an iPad mini on its side, open a verse's page, turn it upright, then back on its side: the
   page comes back at the size it opened at, its top line in sight, not whole and smaller. · ipad
   (1133×744), the iPad app on the mini, private build · issue:
@@ -872,6 +881,10 @@ the mini upright and the 13-inch on its side, in Arabic): nothing wrong.
   turning the page twice, not three times, and still says so after the app is closed and opened
   again; in Arabic the counts are in the words' own letters, not stretched, and today's bar ends
   the strip on the left. · phone, desktop, iPad app · test: usage spec
+- [ ] Follow a note from the list of notes, then delete a note: the "Note deleted" line stands between
+  the follow bar and the slider and covers neither, with the count of pages shown and hidden (the
+  info panel). · any · Found 2026-12-31 when hiding the count made the slider's row shorter ·
+  test: scoped-notes spec, "the undo line covers neither the follow bar nor the slider"
 - [ ] Mark a mistake, drop a note and type in it, then press Undo beside the tools until it greys
   out: each press takes back one thing (the note and its words go together), Redo puts them back,
   and Ctrl+Z (⌘Z on a Mac) while typing in a note changes only the words. Set the pens down the

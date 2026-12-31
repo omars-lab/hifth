@@ -86,6 +86,24 @@ export function growFromX(choice: ZoomAcross, box: { left: number; right: number
  * would stand with the book unslid, `limit` the right of the room the book has.
  * Only as far as it runs past, and nothing set to grow from the fold.
  */
-export function bookShift(choice: ZoomAcross, outer: number, limit: number): number {
-  return choice === "starts" ? Math.max(0, outer - limit) : 0;
+export function bookShift(choice: ZoomAcross, outer: number, limit: number, beside?: BesideCard): number {
+  if (choice !== "starts") return 0;
+  const whole = Math.max(0, outer - limit);
+  if (!beside) return whole;
+  // Only the lines have to clear both the card and the screen's edge; the
+  // page's blank margin may run off it. Where they can't do both, the line
+  // starts win, as they do with no card.
+  const clear = Math.max(0, beside.lines.left - beside.card);
+  return clear < whole && beside.lines.right - clear <= beside.screen ? clear : whole;
+}
+
+/**
+ * A card standing over the open book's left-hand page: its right edge, where
+ * the right-hand page's lines start and end with the book unslid, and the
+ * screen's right edge.
+ */
+export interface BesideCard {
+  card: number;
+  lines: { left: number; right: number };
+  screen: number;
 }
