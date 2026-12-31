@@ -366,8 +366,11 @@ one of them. *Pitch* means the private build (`make pitch`); everything else is 
 - [ ] Read a note to the end: it ends above the page bar, and reads like the printed book. · any ·
   checked 2026-12-23 for the look-alike verses the demo lists and the best-known verses, read by
   hand against the page pictures (`pitch-commentary-differs-from-print`, closed). In a note nobody
-  has read by hand, about 7 slanted words in 100 still show upright on average, and some runs have an edge a
+  has read by hand, about 2 slanted words in 100 still show upright on average, and some runs have an edge a
   word off: a fault found there is a new row
+- [ ] Open a note's drawer: the verse is there once, as the verse, and not again as a note of its
+  own. · any, pitch · found 2026-12-31 at 85:12 · test: `e2e/pitch.spec.ts` ("a verse is not shown
+  again as its own note")
 - [ ] Open a note well beyond two taps of the demo (2:37 is one) and set it beside its page picture:
   each Arabic word the book writes with a line or dot under a letter, and no capital, is slanted,
   and a name with a capital stays upright. · desktop, and the iPad app after `make app-web` · test:

@@ -267,3 +267,10 @@ slant and 817 lost it; a blind look at 89 of those against the print found 78 ri
   surahs 20, 35 and 72 on them; surah 35's note gained a whole quoted passage). A fourth was tried
   and left out: it repeats a phrase from another surah and took the slant off it there.
 
+**Second batch done, 2026-12-31:** the rest of the last juz, 381 notes in 27 surahs. Every note from
+surah 78 to surah 114 is now read against the print. The build, already judging each word by its
+own lean, had left 116 of their 4,896 slanted words upright (about 2 in 100) and slanted 32 the
+print leaves upright; all now match the print. The reading also found two faults in the words
+themselves: 85:12 showed its verse a second time as a note, because one copy had a straight
+apostrophe and the other a curled one, and one Arabic term in 100:1 had lost its marks. Both are
+mended, and no other note's words changed. 4,604 notes are still unread.

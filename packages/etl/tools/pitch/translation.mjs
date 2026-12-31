@@ -10,7 +10,8 @@
  *
  * - A letter the capture set in the wrong case ("His Leave" where the print has
  *   "His leave"). The verse read again matches the capture but for the case, so
- *   the capture is the verse, not a note in its place.
+ *   the capture is the verse, not a note in its place. The same goes for quote
+ *   marks the capture kept straight and the reader typed curled.
  *
  * Given what was captured and what was read again, returns the verse and any
  * note the capture had filed under it. With nothing read again, the capture
@@ -18,7 +19,8 @@
  */
 export function settleTranslation(captured, fixed) {
   if (!fixed) return { translation: captured, note: "" };
-  const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+  const plain = (s) => s.replace(/[’‘]/g, "'").replace(/[“”]/g, '"').toLowerCase();
+  const same = (a, b) => plain(a) === plain(b);
   const cut = captured.trimEnd();
   if (same(fixed.slice(0, cut.length), cut)) return { translation: fixed, note: "" };
   const note = same(captured.slice(0, fixed.length), fixed) ? captured.slice(fixed.length) : captured;
