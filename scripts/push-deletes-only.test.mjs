@@ -58,5 +58,5 @@ test("the push check asks the script first and falls back to every check", () =>
   const ROOT = fileURLToPath(new URL("..", import.meta.url));
   const plan = spawnSync("make", ["-n", "-C", ROOT, "pre-push"], { input: "", encoding: "utf8" }).stdout;
   assert.match(plan, /push-already-checked\.mjs/);
-  assert.match(plan, /playwright test/);
+  assert.match(plan, /browser-tests\.mjs --project=desktop/);
 });

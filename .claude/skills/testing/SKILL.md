@@ -137,6 +137,19 @@ pnpm -C apps/web exec playwright test --project=desktop
 pnpm -C apps/web exec playwright test desktop.spec.ts --project=desktop -g "holds the slider"
 ```
 
+**The push runs the whole browser suite on the Mac Studio**, on the site as built here: about 5
+minutes, where the laptop took 25 or more and failed tests that pass alone. Any `playwright test`
+option works by hand too. Build first, and `git add` a new test file: only files git knows are sent.
+The results come back to the usual folders, so `make report` works.
+
+```
+make -s build && node scripts/browser-tests.mjs --project=desktop-firefox -g "<name>" --repeat-each 40 --retries 0
+```
+
+`HIFTH_E2E=here` in front runs them on this Mac, for when the Studio can't be reached. One run at a
+time there; a second waits and says so. The Studio needs Node 22 and ffmpeg; the script fetches the
+packages and the browsers itself.
+
 **Name the setups a spec runs on.** Some specs run on the phone setups only (a hold marks
 words only on a touch screen, so `word.spec.ts` skips the computer ones); "passes everywhere"
 then means "passes on iphone and android", and the report says so.

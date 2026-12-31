@@ -564,7 +564,9 @@ pre-push-checks: e2e-port-free commit-labels secrets-history checks-fast ## The 
 	@# its one retry still goes green, so scripts/second-tries.mjs names each one
 	@# after the run (pass or fail) and keeps a count, and the push still ends
 	@# with the browser run's own result (launch item ㉕).
-	$(WEB) exec playwright test --project=desktop --project=android --project=iphone --project=ipad --project=golden --project=ipad-golden --project=desktop-firefox --project=desktop-firefox-runs; s=$$?; node scripts/second-tries.mjs; exit $$s
+	@# They run on the Mac Studio, on the site as built above (scripts/browser-tests.mjs), and refuse,
+	@# saying so, when it can't be reached. HIFTH_E2E=here runs them on this Mac.
+	node scripts/browser-tests.mjs --project=desktop --project=android --project=iphone --project=ipad --project=golden --project=ipad-golden --project=desktop-firefox --project=desktop-firefox-runs; s=$$?; node scripts/second-tries.mjs; exit $$s
 	@# The pitch suite, where most faults a walk of the demo finds keep their
 	@# test (about a minute). It needs the gitignored notes, so on a machine
 	@# without them it is skipped with a line saying so, not failed.
