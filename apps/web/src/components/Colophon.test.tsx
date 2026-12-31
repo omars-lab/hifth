@@ -385,15 +385,16 @@ describe("which way the look-alike arrows point, in settings", () => {
 });
 
 describe("the look-alike button's sign, in settings", () => {
-  it("offers today's sign and the three drawn ones, today's checked, and keeps the one picked", () => {
+  // Two rings checked when nobody chose: the owner's pick of 2026-12-29 (D37).
+  it("offers today's sign and the three drawn ones, two rings checked, and keeps the one picked", () => {
     localStorage.removeItem(LOOKALIKE_SIGN_KEY);
     const { container } = render(<Colophon open onClose={() => {}} fisheye onToggleFisheye={() => {}} />);
     const sign = (c: string) => container.querySelector(`[data-lookalike-sign="${c}"]`)!;
-    expect(sign("today")).toHaveAttribute("aria-checked", "true");
-    for (const c of ["lines", "rings", "pages"]) expect(sign(c)).toHaveAttribute("aria-checked", "false");
-    fireEvent.click(sign("rings"));
     expect(sign("rings")).toHaveAttribute("aria-checked", "true");
-    expect(localStorage.getItem(LOOKALIKE_SIGN_KEY)).toBe("rings");
+    for (const c of ["today", "lines", "pages"]) expect(sign(c)).toHaveAttribute("aria-checked", "false");
+    fireEvent.click(sign("today"));
+    expect(sign("today")).toHaveAttribute("aria-checked", "true");
+    expect(localStorage.getItem(LOOKALIKE_SIGN_KEY)).toBe("today");
     localStorage.removeItem(LOOKALIKE_SIGN_KEY);
   });
 });

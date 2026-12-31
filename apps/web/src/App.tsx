@@ -448,6 +448,9 @@ function peelPagesOf(
   return { left: pair(right + 3, right + 2), right: pair(right - 2, right - 1) };
 }
 
+/** How long the page's room must stay unchanged before the chips first take their place. */
+const SLACK_SETTLE_MS = 150;
+
 export function App(): JSX.Element {
   const [manifest, setManifest] = useState<AssetManifest | null>(null);
   // Adjacency shards, fetched on demand and cached for the session (Loop 4a:
@@ -1820,8 +1823,12 @@ export function App(): JSX.Element {
   // only a change in whether the chips fit there re-renders anything.
   // Each side on its own: kept in the window's middle beside a card, the page
   // leaves room on the side away from it and little on the card's (⑪).
-  const [slackRoom, setSlackRoom] = useState({ left: true, right: true });
+  // Unknown (null) until the stage first measures the page: taken to be there,
+  // an upright iPad drew the chips in the page's top strip for its first 200 ms
+  // and then moved them into the verse bar (lookalike-button-jumps-upright).
+  const [slackRoom, setSlackRoom] = useState<{ left: boolean; right: boolean } | null>(null);
   const slackRoomRef = useRef<{ left: boolean; right: boolean } | null>(null);
+  const slackFirstRef = useRef<number | null>(null);
   const reportSlack = useCallback((slack: { left: number; right: number }, cover: { left: number; right: number }) => {
     const book = bookRef.current?.style;
     book?.setProperty("--page-slack-left", `${slack.left}px`);
@@ -1831,9 +1838,26 @@ export function App(): JSX.Element {
     book?.setProperty("--slack-cover-right", `${cover.right}px`);
     const holds = { left: deskHoldsRail(slack.left), right: deskHoldsRail(slack.right) };
     const was = slackRoomRef.current;
-    if (was && was.left === holds.left && was.right === holds.right) return;
+    // The first answer waits until the page stands still: an upright iPad opens
+    // its page whole and magnifies it to the window's width over some 300 ms, so
+    // the room measured on the first frame is gone by the last, and the chips
+    // drawn by it leapt from the page's top strip to the verse bar. Later
+    // answers (a pinch, every frame) apply at once, as before.
+    if (!was) {
+      if (slackFirstRef.current !== null) clearTimeout(slackFirstRef.current);
+      slackFirstRef.current = window.setTimeout(() => {
+        slackFirstRef.current = null;
+        slackRoomRef.current = holds;
+        setSlackRoom(holds);
+      }, SLACK_SETTLE_MS);
+      return;
+    }
+    if (was.left === holds.left && was.right === holds.right) return;
     slackRoomRef.current = holds;
     setSlackRoom(holds);
+  }, []);
+  useEffect(() => () => {
+    if (slackFirstRef.current !== null) clearTimeout(slackFirstRef.current);
   }, []);
   // Full screen: every bar hidden, the page alone (the same note, all options).
   const [full, setFull] = useState(false);
@@ -4512,7 +4536,7 @@ export function App(): JSX.Element {
   /* The look-alike chips. One rail, placed by whoever renders it: the stage's
      corner on a phone, the desk beside the live page above the breakpoint. */
   // With the verse's tools in its drawer, the look-alikes are listed there, so no chips.
-  const hopRail = (beside?: "left" | "right", home?: "bar" | "tools") => toolsInDrawer ? null : (
+  const hopRail = (beside?: "left" | "right", home?: "bar" | "tools") => toolsInDrawer || railWaits ? null : (
     <HopRail
       chips={railChips}
       openDirection={openDirection}
@@ -4566,7 +4590,12 @@ export function App(): JSX.Element {
   // By the chosen verse's page, the side its note does not cover.
   const besideSide = sheetSide === "left" ? "right" : sheetSide === "right" ? "left" : soloAside;
   const liveSide = page === spreadOf(page, totalPages).right ? "right" : "left";
-  const roomBeside = pageMode === "one" ? slackRoom[besideSide ?? liveSide] : deskRoom;
+  const roomBeside = pageMode === "one" ? (slackRoom?.[besideSide ?? liveSide] ?? true) : deskRoom;
+  // Beside one page the chips' place hangs on that room, so they wait for the
+  // first measure rather than appear in one place and leap to another. That
+  // holds in the laptop layout too: the largest iPads held upright are in it,
+  // and there the chips slid past the screen's edge before they leapt.
+  const railWaits = pageMode === "one" && slackRoom === null;
   // A list or the note in the corner beside one page, on a window wide enough
   // to stand it there; held upright, it lies across the page's foot instead,
   // and covers that (⑩). The share card opens over either, in the same corner

@@ -78,7 +78,8 @@ would actually see.
   The reading also showed why whole quoted passages stayed upright in the short surahs: a note
   printed across two page pictures was read against one. The build now reads both; notes in 7
   surahs gained slant and none lost any (a second browser test counts three of them).
-  Private build only. In the 5,157 notes nobody has read, about 7 slanted words in 100 still
+  Private build only. In the 4,604 notes nobody has read, about 2 slanted words in 100 (7 until 2026-12-31, by
+  tests on the notes read by hand) still
   show upright on average; the agent accepted that for the pitch (waiting-list row A1), and the
   owner can widen the set.
 - **2026-12-21:** the iPhone walk of the pitch build is whole (`iphone-walk-pitch`): a page turned
@@ -103,6 +104,9 @@ would actually see.
   Plan: `docs/design/own-root-table.md` (`roots-panel-back-on`).
 - **Write the demo script:** done as a draft, [pitch-script.md](../skills/walk-app/pitch-script.md)
   (2026-11-09). The owner corrects it: the passages, the order, what "right" means.
+- **2026-12-30, the owner's picks made the defaults:** the look-alike button wears two rings,
+  on the drawer's sections and the share sheet too (`lookalike-button-own-sign`), and the page
+  count under the slider shows only when pages are missing (`page-count-line-when-missing`).
 - **Tag the backlog items on that path:** done, `"pitch": true` on 7 rows; `make issues PITCH=1`
   lists them. A fault found on a walk gets the tag too.
 
@@ -119,10 +123,15 @@ would actually see.
 The open backlog rows for this goal are the ones tagged `"pitch": true` (`make issues PITCH=1`).
 The steps below are the ones no single row holds.
 
-Asked on 2026-12-28 (owner's page comments), both open with the rough builds that would answer
-them: a sign of its own for the look-alike button (`lookalike-button-own-sign`), and another
-place for a verse's menu, so the look-alikes are not passed over
-(`verse-menu-where-lookalikes-are-seen`).
+Asked on 2026-12-28 (owner's page comments): another place for a verse's menu, so the
+look-alikes are not passed over (`verse-menu-where-lookalikes-are-seen`), open with the rough
+build that would answer it.
+
+Read another batch of the notes by hand before the pitch (owner, 2026-12-29: about 7 slanted
+words in 100 upright in the unread notes is not good enough for the room;
+`pitch-notes-next-batch-by-hand`). Ya Sin, Ar-Rahman, Al-Waqi'ah and Al-Mulk are read in full
+(172 notes, 2026-12-31), and so is the rest of the last juz (381 notes, same day). Next, if the owner
+wants more: the notes the look-alike lists reach in three taps.
 
 ### What comes next, in order
 

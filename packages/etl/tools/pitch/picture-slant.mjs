@@ -6,20 +6,17 @@
  * about 10. Each note is found among the words of its surah's pictures by runs
  * of at least three words in the same order (the picture also holds the verse
  * and the other notes, so a shorter likeness is not trusted), and each of its
- * words takes the lean of the word it was found as. A word leaning between 6
- * and 20 degrees is slanted; so is a word between two slanted ones on the
- * same printed line that is short (three letters or fewer, too little ink to
- * measure well) or leans at least 3 degrees. Neighbouring slanted words make
- * one run, a comma, stop or parenthesis at its edge left outside and a
- * question mark, exclamation, closing quote or bracket it ends on taken in, as
- * the book sets them.
+ * words takes the lean of the word it was found as. Which leans are slanted is
+ * learned from the notes read by hand, word by word (word-lean.mjs).
+ * Neighbouring slanted words make one run, a comma, stop or parenthesis at its
+ * edge left outside and a question mark, exclamation, closing quote or bracket
+ * it ends on taken in, as the book sets them.
  *
- * Measured on the 1,542 notes read by hand by 2026-12-23, with the
- * transliteration marks laid on after it: it slants 93 in 100 of the words the
- * book slants, and 99 in 100 of the words it slants are slanted in the book
- * (docs/issues/italics-from-page-pictures.md).
+ * Measured on the 1,742 notes read by hand by 2026-12-31, each surah judged by
+ * what the others taught (picture-slant-score.mjs; docs/issues/italics-from-page-pictures.md).
  */
 import { SLANT_END, SLANT_START } from "./italics.mjs";
+import { slantedWords } from "./word-lean.mjs";
 
 /** A word as the matcher compares it: no marks, no case, letters and digits only. */
 export const normWord = (w) =>
@@ -80,10 +77,15 @@ function tokensOf(note) {
   return out;
 }
 
-function slantNote(note, stream, index) {
-  const tokens = tokensOf(note);
-  const at = align(tokens, stream, index);
-  if (at.every((j) => j < 0)) return note;
+/** A note's words as word-lean.mjs takes them: each with its lean, null where no picture shows it. */
+const leansOf = (note, tokens, at, stream) =>
+  tokens.map((t, i) => ({ text: note.slice(t.start, t.end), slant: at[i] >= 0 ? stream[at[i]].slant : null }));
+
+/**
+ * Which of a note's words lean, by one line drawn at 6 degrees for every word.
+ * Only for a build with too few notes read by hand to learn from.
+ */
+function leaningWords(tokens, at, stream) {
   const word = (i) => (i >= 0 && i < tokens.length && at[i] >= 0 ? stream[at[i]] : null);
   const slanted = tokens.map((_, i) => Boolean(word(i) && leans(word(i).slant)));
   const sameLine = (a, b) => a && b && a.pic === b.pic && a.line === b.line;
@@ -91,12 +93,18 @@ function slantNote(note, stream, index) {
   // run when it is short (too little ink to measure well) or leans a little:
   // the print does not end a run for one word. Two such words in a row do end
   // it (measured: they bring in more upright words than slanted ones).
-  const carried = slanted.map((s, i) => {
+  return slanted.map((s, i) => {
     if (s || !slanted[i - 1] || !slanted[i + 1]) return s;
     const [before, after, self] = [word(i - 1), word(i + 1), word(i)];
     const faint = self && self.slant >= SLIGHT && self.slant <= 20;
     return (tokens[i].key.length <= SHORT || faint) && sameLine(before, after) && (!self || sameLine(self, before));
   });
+}
+
+function slantNote(note, stream, index, lean) {
+  const tokens = tokensOf(note);
+  const at = align(tokens, stream, index);
+  const carried = lean ? slantedWords(lean, leansOf(note, tokens, at, stream)) : leaningWords(tokens, at, stream);
   const runs = [];
   carried.forEach((s, i) => {
     if (!s) return;
@@ -256,16 +264,40 @@ export function placedShare(notes, words) {
 /**
  * Slant, in place, the notes of one surah not in `read` (the notes read by
  * hand), from `words`: every word read off the surah's pictures, in reading
- * order, each `{ text, slant, line, pic }`. A note already holding a slanted run
- * is left as it is.
+ * order, each `{ text, slant, line, pic }`. `lean` is what word-lean.mjs
+ * learned from the notes read by hand, null when there are too few. A note
+ * already holding a slanted run is left as it is.
  */
-export function slantFromPictures(verses, words, read) {
+export function slantFromPictures(verses, words, read, lean = null) {
   const { stream, index } = streamOf(words);
   const done = new Map();
   for (const entry of Object.values(verses))
     entry.commentary = entry.commentary.map((note) => {
       if (read.has(note) || note.includes(SLANT_START)) return note;
-      if (!done.has(note)) done.set(note, slantNote(note, stream, index));
+      if (!done.has(note)) done.set(note, slantNote(note, stream, index, lean));
       return done.get(note);
     });
+}
+
+/**
+ * The words of notes slanted by hand, for word-lean.mjs to learn from: each
+ * note a list of `{ text, slant, slanted }`, with the lean its picture shows.
+ */
+export function readingsOf(notes, words) {
+  const { stream, index } = streamOf(words);
+  return notes.map((note) => {
+    let plain = "";
+    let on = false;
+    const slanted = [];
+    for (const ch of note) {
+      if (ch === SLANT_START) on = true;
+      else if (ch === SLANT_END) on = false;
+      else {
+        for (let k = 0; k < ch.length; k++) slanted.push(on);
+        plain += ch;
+      }
+    }
+    const tokens = tokensOf(plain);
+    return leansOf(plain, tokens, align(tokens, stream, index), stream).map((w, i) => ({ ...w, slanted: slanted[tokens[i].start] }));
+  });
 }

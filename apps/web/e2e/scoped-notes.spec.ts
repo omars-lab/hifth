@@ -1,3 +1,4 @@
+import { PAGE_COUNT_KEY } from "../src/page-count";
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { readFileSync, writeFileSync } from "node:fs";
 import { ayahTarget } from "./ayah";
@@ -596,6 +597,30 @@ test.describe("Hifth · changing what a note is about", () => {
 });
 
 test.describe("Hifth · the list of notes, and following one", () => {
+  // The slider's row is shorter without its count of pages, and the undo line stood on
+  // the follow bar's foot the day the count was hidden by default (2026-12-31).
+  for (const count of ["missing", "always"] as const) {
+    test(`the undo line covers neither the follow bar nor the slider, page count ${count}`, async ({ page }) => {
+      await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [PAGE_COUNT_KEY, count] as const);
+      await page.goto("/#/hafs-kfqc/p7");
+      await expect(pageSvg(page, 7)).toBeVisible();
+      await seedHeld(page);
+      await page.reload();
+      await expect(pageSvg(page, 7)).toBeVisible();
+      await page.getByRole("button", { name: /what you have opened/ }).click();
+      await page.getByRole("dialog", { name: "What you have opened" }).getByRole("button", { name: /Juz 1 weak spots/ }).click();
+      const bar = page.getByRole("group", { name: "Following a note" });
+      await expect(bar).toBeVisible();
+      await page.locator('[data-note-id="np7"]').click();
+      await box(page).getByRole("button", { name: "Delete note" }).click();
+      const undoLine = page.locator("[data-undo-bar]");
+      await expect(undoLine).toBeVisible();
+      const line = await undoLine.boundingBox();
+      expect(apart(await bar.boundingBox(), line), "the bar of the note being followed").toBe(true);
+      expect(apart(await page.getByRole("slider").boundingBox(), line), "the slider").toBe(true);
+    });
+  }
+
   test("the page map lists your notes, the last used first, and one can be followed verse by verse", async ({
     page,
   }) => {

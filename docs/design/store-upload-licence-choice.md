@@ -149,3 +149,21 @@ Taken 2026-12-21 at phone width, from the web copy and from a store copy built t
 ## So what is being decided?
 
 Whether the App Store release waits for two written permissions (A), goes out now without the "same root" panel and the tajweed colours and adds each back later (B), or waits four weeks for the replies and then goes out with whatever has a yes (C).
+
+## Open questions, and what would answer each
+
+### ① Can one page say which build carries which feature, and can each build prove a left-out feature is gone? · **open**
+
+*Asked by the owner, 2026-12-29:* "we should have feature flags to make sure … they aren't present in
+the app build itself … different builds with different features".
+
+**What exists:** each left-out feature is a switch read when the app is built, so its code drops out
+of the bundle, not only out of sight: the website, the private pitch build and the store build each
+set their own. The store release turns off the recitation and the tajweed colours itself, the copy step
+stops if the tajweed data came along, and the "same root" panel is off unless a build asks for it.
+
+**What is missing:** one page listing every build and which features it carries, and one check per
+build that every left-out feature's code and data are really absent from what it ships (today only the
+recitation's address, the tajweed data and the held commentary are checked). Backlog row
+builds-name-their-features.
+

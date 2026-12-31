@@ -635,7 +635,7 @@ and the page stays where it was beside the note rather than gliding to where a f
 would put it; the verse is clear of the card either way, and a page that keeps still when one card
 gives way to another is the calmer of the two, so it is left as it is.
 
-### ⑳ Should the look-alike button have a sign of its own, instead of "≈" with a small arrow? · **open**
+### ⑳ Should the look-alike button have a sign of its own, instead of "≈" with a small arrow? · **fixed**
 
 **Asked by the owner, in a comment left on the app's page (2026-12-28):** the button beside a
 selected verse that opens its look-alike verses draws "≈" (looks like) followed by a small arrow
@@ -675,6 +675,11 @@ follow once a sign is picked. Waiting-list row: the owner's pick. In the decisio
 lookalike-button-sign; this page, built ([lookalike-rows.html](lookalike-rows.html)), is on the site at
 <https://design.hifth.app/docs/design/lookalike-rows.html>.
 
+*Picked by the owner, 2026-12-29 (waiting-list row D37), and made the default 2026-12-30:* two rings.
+The look-alike button, the drawer's look-alike sections and the share sheet's look-alike choice all
+wear it; ≈, two lines and two pages stay in the info panel's setting. Held by the sign's unit tests
+(the default, the drawer heading) and the look-alike button and share sheet browser tests.
+
 ### ㉑ Where else could a verse's menu show, so the look-alikes are not missed? · **open**
 
 **Asked by the owner, in a comment left on the app's page (2026-12-28):** today a click on a verse
@@ -689,3 +694,26 @@ that are confused with this one, which is what the app is for.
 iPad: the menu as a card by the verse with the look-alikes leading it; the look-alikes opening
 by themselves under the page when a verse is picked; the menu in the tool bar. The first-pick
 becomes the default and the others stay settings.
+
+### ㉒ On an upright iPad, why does the look-alike button jump from the top of the page to the verse bar? · **fixed**
+
+*Found 2026-12-30, while re-taking the reference pictures:* tap a verse with look-alikes on an upright
+iPad (834 wide, 2:47). For about 200 ms the button stands in the page's top strip, then it moves into
+the verse bar at the foot of the screen (measured: 81, then 1094 points from the top).
+
+**What it changes for a hafiz:** a button that appears in one place and leaps to another reads as a
+glitch, and a reader who reaches for it in the first moment misses it.
+
+**What would answer it:** find which step draws the top-strip button before the verse bar opens, and
+draw it only where it will stay; a browser test that watches the button's place from the tap and
+fails if it moves. Backlog row lookalike-button-jumps-upright.
+
+*Fixed 2026-12-30:* the page opens whole and magnifies itself to the window's width over some 300 ms,
+and the room beside it was measured on the first frame, when there was still room: so the button was
+placed beside the page, then moved when the room was gone. Now the first answer waits until the page has
+stood still for 150 ms; later answers (a pinch) apply at once. Held by the iPad browser test that
+watches the button's place from the first frame. The review then found the largest iPads
+held upright (1024 and wider) still did it, and slid the button past the screen's edge first: they use
+the laptop layout, which did not wait. Now it waits wherever one page is open, and the test watches
+both sizes.
+

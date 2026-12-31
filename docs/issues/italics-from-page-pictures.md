@@ -25,8 +25,9 @@ in the room might open any verse.
 - **What changed for a reader:** notes nobody read that show any slant went from 1,967 to 5,087
   of 5,716. Their slanted runs went from 4,197 to 20,836, and runs of two or more words, which
   the marks rule almost never finds, from 319 to 12,851.
-- **What is left:** about 6 slanted words in 100 still show upright, and about one run in three
-  has an edge a word off or is broken in two.
+- **Improved on 2026-12-31:** each word is now judged against its own usual lean. About 2 slanted
+  words in 100 still show upright (it was 6), and about one run in six has an edge a word off or is
+  broken in two ([the section on it](#each-word-against-its-own-usual-lean-2026-12-31)).
 
 ## How the slant is read
 
@@ -49,6 +50,9 @@ words of 5,652 of the 5,716 notes. It finds none in 35, which are mostly a few w
 stay as they were.
 
 ## Which words are slanted
+
+*The first two points were the rule until 2026-12-31. They now serve only a build with too few
+hand-read notes to learn from; [what replaced them](#each-word-against-its-own-usual-lean-2026-12-31).*
 
 - A word leaning between 6 and 20 degrees is slanted. Steeper is a misreading of the ink.
 - A word between two slanted ones on the same printed line is slanted too, when it is short
@@ -224,6 +228,40 @@ In those four surahs the last picture the notes name shows a page already pictur
 
 Code: `wordsToRead` and `placedShare` in `picture-slant.mjs`, with tests on made-up words.
 
+## Each word against its own usual lean, 2026-12-31
+
+**What was wrong:** letters with diagonal strokes throw the measure off, by much the same amount
+each time. "We" measures about -19 degrees upright and -5 slanted; "you" about -6 and 4. One line
+at 6 degrees for every word left them upright either way, and cut a quotation in two at each.
+
+**What the build does now** (`word-lean.mjs`): the notes read by hand say what each word measures,
+set upright and set slanted. A word is judged against its own two leans, or, if no read note
+holds it, against what its letters suggest. Its neighbours count too, since a run seldom starts or
+ends. A verse number or "v." is never slanted: of 10,403 in the read notes, none is. Nothing is
+saved: every build learns again, so each note read by hand improves the ones nobody read.
+
+| the same 1,742 hand-read notes, 32,004 slanted words | one line at 6 degrees | each word's own lean |
+|---|---|---|
+| slanted words left upright | 2,044 | 630 |
+| upright words wrongly slanted | 393 | 218 |
+
+The right-hand column is scored on notes the rule was not taught on: the surahs are cut into six
+parts, and each part is judged by what the other five taught. `picture-slant-score.mjs` now always
+scores this way. The rule's few fixed numbers were chosen on those same parts, so expect the
+notes nobody read to do a little worse.
+
+- **In the notes nobody read:** 4,021 words gain their slant and 817 lose it, in 2,298 notes. No
+  note's wording changed, and no note read by hand changed.
+- **Checked by eye, blind, twice.** Changed words were drawn unlabelled, gains and losses mixed, and
+  read off the print before looking at what the rule said. The first 120 shaped the rule: "was" and
+  "were" measure over a wide range, so a word read often now uses its own spread; and a rare word
+  standing alone lost its slant, so a word never seen upright that leans 6 degrees or more now counts
+  as slanted. A fresh sample of the finished rule: right on 78 of 89 (38 of 45 gains, 40 of 44 losses).
+- **What is left:** over a third of the misses are words no picture gives a reading for. Most of the
+  rest stand inside a slanted passage but measure like upright type.
+- **Tried and dropped:** measuring the spread above and below a word's usual lean apart. It
+  removed 22 errors in about 800, not worth a second rule.
+
 ## What was tried before this
 
 - A list of the words the hand-read notes always slant (24 words, each seen at least three
@@ -239,6 +277,7 @@ Code: `wordsToRead` and `placedShare` in `picture-slant.mjs`, with tests on made
 - the picture reader: `packages/etl/tools/pitch/page-words.swift`, driven by `page-words.mjs`;
 - the matching and slanting: `packages/etl/tools/pitch/picture-slant.mjs`, with its tests on
   made-up words in `picture-slant.test.mjs`;
+- each word's usual lean: `packages/etl/tools/pitch/word-lean.mjs` and its test;
 - the scoring against the read notes: `packages/etl/tools/pitch/picture-slant-score.mjs`;
 - the order of the steps: `lettering.mjs` (hand rows, then the pictures, then the marks);
 - the pitch test "a note nobody read by hand slants the phrases its printed page slants"

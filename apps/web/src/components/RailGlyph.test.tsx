@@ -9,12 +9,16 @@ import { LOOKALIKE_SIGNS, LOOKALIKE_SIGN_KEY, rememberLookalikeSign, savedLookal
 describe("the look-alike button's sign, as the reader set it", () => {
   afterEach(() => localStorage.clear());
 
-  it("keeps today's ≈ when nobody chose, and remembers a choice", () => {
-    expect(savedLookalikeSign()).toBe("today");
+  // The owner picked two rings on 2026-12-29 (waiting-list row D37): the other
+  // drawn signs already mean "list" and "copy" in most apps.
+  it("draws two rings when nobody chose, and remembers a choice", () => {
+    expect(savedLookalikeSign()).toBe("rings");
     rememberLookalikeSign("lines");
     expect(localStorage.getItem(LOOKALIKE_SIGN_KEY)).toBe("lines");
     expect(savedLookalikeSign()).toBe("lines");
     localStorage.setItem(LOOKALIKE_SIGN_KEY, "nonsense");
+    expect(savedLookalikeSign()).toBe("rings");
+    rememberLookalikeSign("today");
     expect(savedLookalikeSign()).toBe("today");
   });
 
@@ -22,7 +26,15 @@ describe("the look-alike button's sign, as the reader set it", () => {
     expect(LOOKALIKE_SIGNS).toEqual(["today", "lines", "rings", "pages"]);
   });
 
-  it("draws ≈ as text by default, with the way kept after it", () => {
+  it("draws two rings by default, with the way kept after it", () => {
+    const { container } = render(<RailGlyph glyph="≈↻" />);
+    expect(container.querySelector('svg[data-sign="rings"]')).not.toBeNull();
+    expect(container.textContent).not.toContain("≈");
+    expect(container.querySelector("[data-mark]")?.textContent).toBe("↻");
+  });
+
+  it("draws ≈ as text when the reader chose it, with the way kept after it", () => {
+    rememberLookalikeSign("today");
     const { container } = render(<RailGlyph glyph="≈↻" />);
     expect(container.querySelector("[data-sign]")?.textContent).toBe("≈");
     expect(container.querySelector("svg")).toBeNull();

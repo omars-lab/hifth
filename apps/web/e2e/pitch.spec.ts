@@ -1884,6 +1884,43 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
     await context.close();
   });
 
+  test("zoomed in with a note over the left-hand page, each verse tapped on the right-hand page stays clear of it", async ({
+    browser,
+  }) => {
+    // The book slides only as far as the chosen verse's own lines need. Worked
+    // out for the first verse and kept for the next, it left the ends of a
+    // longer verse's lines under the note (found by the review, 2026-12-31).
+    const context = await browser.newContext({ viewport: { width: 1366, height: 1024 }, hasTouch: true });
+    await context.addInitScript(() => localStorage.setItem("hifth.coach.v1", "1"));
+    const page = await context.newPage();
+    await page.goto("/#/hafs-kfqc/86:1");
+    await expect(sheet(page)).toBeVisible({ timeout: 20_000 });
+    await settle(sheet(page));
+    const zoom = page.getByRole("group", { name: "Zoom" });
+    for (let i = 0; i < 2; i++) await zoom.getByRole("button", { name: "Zoom in" }).click();
+    await expect(zoom).toContainText("150%");
+    // 86:1 is the 5,932nd verse. From a short one to one that runs whole lines, and back.
+    for (const n of [5933, 5934, 5935, 5936, 5937, 5938]) {
+      const at = verse(page, 591, n);
+      const box = (await at.boundingBox())!;
+      if (box.y < 80 || box.y + box.height > 1000) continue;
+      await at.click();
+      await expect(sheet(page)).toBeVisible();
+      await settle(sheet(page));
+      await expect
+        .poll(
+          async () => {
+            const card = (await sheet(page).boundingBox())!;
+            const lines = await litLineBoxes(page);
+            return lines.length ? `${lines.filter((b) => overlaps(b, card)).length} under the note` : "no lit lines";
+          },
+          { message: `verse ${n}: every line is clear of the note` },
+        )
+        .toBe("0 under the note");
+    }
+    await context.close();
+  });
+
   test("a Mac window with a note up, made too small for the open book and back, keeps the note and its verse in sight", async ({
     browser,
   }) => {
@@ -2290,12 +2327,54 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
     await expectSlantedRuns(page, [["109:6", 8], ["110:3", 11], ["108:3", 7], ["2:2", 19]]);
   });
 
+  test("the surahs recited most often take their slant from the hand reading", async ({ page }) => {
+    // The rest of surahs 36, 55, 56 and 67, read against the full-size page
+    // pictures on 2026-12-31 (docs/design/commentary-lettering.md, item 9).
+    // Before the reading these notes showed 3, 3, 4 and 5 slanted runs.
+    await expectSlantedRuns(page, [["56:78", 5], ["56:31", 5], ["67:12", 5], ["67:29", 6]]);
+  });
+
+  test("the last juz takes its slant from the hand reading", async ({ page }) => {
+    // Every note of surahs 78 to 114 is read against the full-size page
+    // pictures (2026-12-31, docs/design/commentary-lettering.md, item 9).
+    // Before the reading these notes showed 3, 23, 1 and 0 slanted runs.
+    await expectSlantedRuns(page, [["83:18", 6], ["101:6", 25], ["83:15", 2], ["100:1", 1]]);
+  });
+
+  test("a verse is not shown again as its own note", async ({ page }) => {
+    // 85:12's translation was read again by hand with a curled apostrophe where
+    // the capture has a straight one, so the build took the captured verse for a
+    // note filed in its place, and the drawer showed the verse twice
+    // (translation.mjs). Compared as a yes or no, so no text is ever printed.
+    await page.goto("/#/hafs-kfqc/85:12?open=commentary");
+    const note = sheet(page).getByRole("region", { name: "Commentary" });
+    await expect(note).toBeVisible({ timeout: 20_000 });
+    await expect.poll(async () => ((await note.textContent()) ?? "").length, { timeout: 20_000 }).toBeGreaterThan(80);
+    const repeated = await note.evaluate(async (shown) => {
+      const surah = await (await fetch("assets/private/study-quran/85.json")).json();
+      const plain = (s: string) => s.replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim();
+      return plain(shown.textContent ?? "").includes(plain(surah.verses["85:12"].translation));
+    });
+    expect(repeated).toBe(false);
+  });
+
+  test("a note nobody read by hand slants words that measure nearly upright, as the print does", async ({ page }) => {
+    // Some letters throw the picture's measure of a word's slant off by the
+    // same amount each time, so one line drawn for every word left "they" or
+    // "who" upright inside a quotation: these notes showed 1, 1 and 2 slanted
+    // runs. Each word is now judged against its own usual lean, learned from
+    // the notes read by hand (word-lean.mjs). The counts are the slanted
+    // passages the printed pages show, looked up on 2026-12-31.
+    await expectSlantedRuns(page, [["23:48", 3], ["23:109", 3], ["59:20", 4]]);
+  });
+
   test("a short surah's note printed across two page pictures takes its slant from both", async ({ page }) => {
     // In surahs 103 to 111 the capture names one picture for a note that runs
     // on to the next, so the words on the second were never found and its
     // quoted passages stayed upright: 0, 0 and 1 slanted runs in these three
-    // until 2026-12-23 (picture-slant.mjs, wordsToRead). Nobody has read these
-    // three by hand, so the slant is the pictures' own.
+    // until 2026-12-23 (picture-slant.mjs, wordsToRead). All three were read by
+    // hand on 2026-12-31, so their slant is now the hand reading's; the rule
+    // itself is held by picture-slant.test.mjs.
     await expectSlantedRuns(page, [["106:3", 2], ["107:6", 3], ["104:8", 3]]);
   });
 
@@ -2303,7 +2382,8 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
     // Part of this note stands on a picture filed under the surah before, and
     // that picture also shows a page already read, so the build left it out
     // whole: 2 slanted runs until 2026-12-23, 7 once the picture gives its new
-    // words (picture-slant.mjs, wordsToRead). Nobody has read it by hand.
+    // words (picture-slant.mjs, wordsToRead). Read by hand on 2026-12-31, so
+    // picture-slant.test.mjs is what holds the rule now.
     await expectSlantedRuns(page, [["87:1", 7]]);
   });
 
@@ -3131,8 +3211,13 @@ test.describe("Hifth · the pitch commentary on a phone", () => {
     await expect(tray).toBeVisible();
     await tray.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
     const rail = page.getByRole("group").filter({ has: page.locator("button[data-direction]") });
+    // The look-alikes load after the page, so a quick reader opens the tray first.
+    await expect(rail.getByRole("button")).toHaveCount(2);
+    // The tray grows to hold them, and they ride its top edge as it does.
+    await expect
+      .poll(async () => (await rail.getByRole("button").first().boundingBox())!.y - (await tray.boundingBox())!.y)
+      .toBeLessThan(16);
     const chips = await rail.getByRole("button").all();
-    expect(chips.length).toBe(2);
     const title = (await tray.locator("[class*=sheetTitle]").boundingBox())!;
     for (const chip of chips) {
       const box = (await chip.boundingBox())!;
@@ -3555,7 +3640,9 @@ test.describe("Hifth · the pitch commentary on an iPad held upright", () => {
     // pixels taller than the room left above the note, so its last line, with
     // the verse's number, sat under the note. The page now zooms out just
     // enough for the verse to fit, and the zoom readout says the level it is
-    // drawn at, not the one the link asked for.
+    // drawn at, not the one the link asked for. In a window a little shorter
+    // than the screen: on the whole screen the verse now fits by itself.
+    await page.setViewportSize({ width: 1024, height: 1300 });
     await page.goto("/#/hafs-kfqc/p1");
     await page.goto("/#/hafs-kfqc/2:255");
     await expect(sheet(page)).toBeVisible({ timeout: 20_000 });
@@ -3571,12 +3658,14 @@ test.describe("Hifth · the pitch commentary on an iPad held upright", () => {
     const readout = Number((await page.getByRole("group", { name: "Zoom" }).innerText()).match(/(\d+)%/)![1]);
     expect(readout, "the readout says the smaller level").toBeLessThan(155);
     expect(readout).toBeGreaterThanOrEqual(124);
+    expect((await sheet(page).boundingBox())!.height, "the note keeps its height").toBeGreaterThan(1300 * 0.38 - 4);
   });
 
   test("set to open the note shorter, the same verse shows whole with the page kept at its zoom", async ({ page }) => {
     // The other way of making room, kept as a setting: the note opens a
     // little shorter and the page keeps the level the link asked for. Reached
     // in one move: the page's zoom never changes once it has arrived.
+    await page.setViewportSize({ width: 1024, height: 1300 });
     await page.goto("/#/hafs-kfqc/p1");
     await page.getByRole("button", { name: /About Hifth/ }).click();
     const shorter = page.locator('[data-long-verse="shorter"]');
@@ -3606,10 +3695,12 @@ test.describe("Hifth · the pitch commentary on an iPad held upright", () => {
     expect(boxes.length).toBeGreaterThan(4);
     for (const b of boxes) expect(b.y + b.height, "a line of the verse is under the note").toBeLessThanOrEqual(box.y);
     expect(boxes[0]!.y, "the verse's first line is on the screen").toBeGreaterThanOrEqual(0);
-    const readout = Number((await page.getByRole("group", { name: "Zoom" }).innerText()).match(/(\d+)%/)![1]);
-    expect(readout, "the page keeps the level the link asked for").toBeGreaterThanOrEqual(150);
-    expect(box.height, "the note opened shorter than usual").toBeLessThan(1366 * 0.38 - 4);
-    expect(box.height, "but by no more than a fifth").toBeGreaterThanOrEqual(1366 * 0.38 * 0.8 - 1);
+    // The level the link asked for: full lines, just inside both edges. Not a
+    // percentage, which falls as the page at rest grows.
+    const widest = Math.max(...boxes.map((b) => b.width));
+    expect(widest, "the page keeps the level the link asked for").toBeGreaterThan(1024 * 0.92);
+    expect(box.height, "the note opened shorter than usual").toBeLessThan(1300 * 0.38 - 4);
+    expect(box.height, "but by no more than a fifth").toBeGreaterThanOrEqual(1300 * 0.38 * 0.8 - 1);
     const zooms = await page.evaluate(() => (window as unknown as { __zooms: number[] }).__zooms);
     expect(Math.max(...zooms), "the page never went past where it ends").toBeLessThanOrEqual(zooms.at(-1)! + 0.01);
   });
@@ -4396,8 +4487,15 @@ test.describe("Hifth · a verse's number opens a menu of what to read on it", ()
     // what, and the later one was the very triangle that means listen (owner,
     // 2026-10-04). The arrows follow the book, where later pages lie to the
     // left (owner, 2026-10-12, knowledge-graph-commentary item 8).
-    await expect(icon(/^Similar verses in earlier surahs/)).toHaveText("≈→");
-    await expect(icon(/^Similar verses in later surahs/)).toHaveText("≈←");
+    // The sign is drawn, two rings by default (owner, 2026-12-29), so only the
+    // arrow is text.
+    for (const [name, arrow] of [
+      [/^Similar verses in earlier surahs/, "→"],
+      [/^Similar verses in later surahs/, "←"],
+    ] as const) {
+      await expect(icon(name).locator('svg[data-sign="rings"]')).toHaveCount(1);
+      await expect(icon(name)).toHaveText(arrow);
+    }
   });
 
   test("picking similar verses opens that list, not the note", async ({ page }) => {

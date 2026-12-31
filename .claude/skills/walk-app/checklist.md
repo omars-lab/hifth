@@ -366,8 +366,11 @@ one of them. *Pitch* means the private build (`make pitch`); everything else is 
 - [ ] Read a note to the end: it ends above the page bar, and reads like the printed book. · any ·
   checked 2026-12-23 for the look-alike verses the demo lists and the best-known verses, read by
   hand against the page pictures (`pitch-commentary-differs-from-print`, closed). In a note nobody
-  has read by hand, about 7 slanted words in 100 still show upright on average, and some runs have an edge a
+  has read by hand, about 2 slanted words in 100 still show upright on average, and some runs have an edge a
   word off: a fault found there is a new row
+- [ ] Open a note's drawer: the verse is there once, as the verse, and not again as a note of its
+  own. · any, pitch · found 2026-12-31 at 85:12 · test: `e2e/pitch.spec.ts` ("a verse is not shown
+  again as its own note")
 - [ ] Open a note well beyond two taps of the demo (2:37 is one) and set it beside its page picture:
   each Arabic word the book writes with a line or dot under a letter, and no capital, is slanted,
   and a name with a capital stays upright. · desktop, and the iPad app after `make app-web` · test:
@@ -442,6 +445,15 @@ one of them. *Pitch* means the private build (`make pitch`); everything else is 
   build · checked 2026-10-11 in Chromium and WebKit, clean, zoomed in too; 2026-10-15 in the iPad
   app turned by its UI test (`scripts/hand-turn-walk.js`): the 13-inch in English and Arabic clean
   at 100% and 150%; the real iPad's turn is parked (manual testing 13)
+- [ ] Open a note for a verse near the foot of the right-hand page with the iPad on its side, and press
+  + twice, to 150%: the ends of the verse's lines stay clear of the note, not a finger's width under
+  it. Open and close the note at that size: the book slides to suit at once. Then tap other verses
+  on that page, short and long: each stays clear too. · ipad-side, private
+  build · found 2026-12-31 when hiding the count of pages made the page a little larger · test:
+  `e2e/pitch.spec.ts` ("a note opened on its side stays open"), `src/zoom-across.test.ts`
+- [ ] On a phone, close a verse's note and press Share straight away: when the look-alike buttons come
+  up they ride the tray's top edge, never on its title. · phone, both languages, private build · found
+  2026-12-31 (the tray's growth went unseen) · test: `e2e/pitch.spec.ts` ("on the share tray in Arabic")
 - [ ] On an iPad mini on its side, open a verse's page, turn it upright, then back on its side: the
   page comes back at the size it opened at, its top line in sight, not whole and smaller. · ipad
   (1133×744), the iPad app on the mini, private build · issue:
@@ -858,6 +870,10 @@ the mini upright and the 13-inch on its side, in Arabic): nothing wrong.
   turning the page twice, not three times, and still says so after the app is closed and opened
   again; in Arabic the counts are in the words' own letters, not stretched, and today's bar ends
   the strip on the left. · phone, desktop, iPad app · test: usage spec
+- [ ] Follow a note from the list of notes, then delete a note: the "Note deleted" line stands between
+  the follow bar and the slider and covers neither, with the count of pages shown and hidden (the
+  info panel). · any · Found 2026-12-31 when hiding the count made the slider's row shorter ·
+  test: scoped-notes spec, "the undo line covers neither the follow bar nor the slider"
 - [ ] Mark a mistake, drop a note and type in it, then press Undo beside the tools until it greys
   out: each press takes back one thing (the note and its words go together), Redo puts them back,
   and Ctrl+Z (⌘Z on a Mac) while typing in a note changes only the words. Set the pens down the
@@ -1303,3 +1319,4 @@ would break. Pictures of this build may be committed; it carries no held text.
 - **The apps' saved pictures still match.** `make app-web FLAVOUR=public`, then `make app-golden` (it opens the Mac app for a moment and presses no key). Right: five ✓ lines, three of the iPad, one of the iPhone, one of the Mac. A ✗ with a count means the app's look changed: open the picture it names under `native/shots/diff/`, put the saved and today's pictures side by side, and trace each difference to a change before anyone re-takes them (re-taking is the owner's yes). Nothing runs this by itself: on 2026-12-23 the four older pictures were eleven weeks out of date. · every walk of the apps, and before a store build · issue: `app-saved-pictures-out-of-date`
 - **No icon draws as a colour emoji, and the page slider's handle has no square behind it.** In any picture of the iPad or iPhone app, look at each small icon: a shaded, coloured one beside line-drawn ones is an emoji iOS chose. Switch on the row of page icons and the one-button settings (both in the info panel) to see their gears. Look at the page slider's round handle enlarged: no pale square or shadow behind it. · found 2026-12-23: the row's settings icon was an emoji gear, and the slider's own see-through handle cast a shadow (both fixed) · test: `apps/web/src/glyphs-as-text.test.ts` asks Unicode's own list of emoji-capable characters; `apps/web/src/components/PageRow.test.tsx`; `apps/web/src/components/PageSlider.styles.test.ts` holds the rule, not the pixels · issue: `gear-drawn-as-emoji`, `ipad-slider-handle-pale-square`
 - **A sideways simulator test that says "asked for sideways, got an upright picture".** The simulator has stopped turning: it reports sideways and stays upright (seen again 2026-12-23, after an hour of window looks). Restart it (`xcrun simctl shutdown "<name>"`, then `boot`), and run the test again. `make app-walk SIDEWAYS=1` and `make app-shared-screen SIDEWAYS=1` restart it themselves; `make app-test ONLY=…` does not.
+- **The look-alike button appears where it stays.** On an upright iPad (834 wide), tap a verse with look-alikes (2:47) and watch the first second. Right: the button appears once, in the verse bar, and does not move. Wrong: it flashes at the top of the page first (found 2026-12-30) · issue: `lookalike-button-jumps-upright`

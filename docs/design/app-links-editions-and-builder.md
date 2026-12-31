@@ -298,7 +298,7 @@ brightness, and the shot comparison only counted a pixel as changed past a colou
 of 0.25; at 0.05 every unchanged shot still passes and only these four fail, so that is
 the tolerance now, and the four baselines are re-taken with the passage in them.
 
-### ④ The share menu looks too plain · **open**
+### ④ The share menu looks too plain · **answered**
 
 **Asked by the owner, 2026-11-12** (a comment on the front page's picture of the share menu):
 "the share menu component needs to be revisited … too plain".
@@ -314,6 +314,9 @@ link and the app link.
 **What would answer it:** two or three better-looking versions built into the real sheet
 (for example, a preview card of the verse being sent, and choices drawn as pictures rather
 than words), tried at phone size, the owner picks, and the others stay as a setting.
+
+*Answered by the owner, 2026-12-29 (waiting-list row D21):* the preview card stays the default; tiles
+and plain stay as settings in the info panel. The three looks are drawn on the share-look page.
 
 ## What this is not settling
 

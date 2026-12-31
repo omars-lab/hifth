@@ -1,10 +1,10 @@
 # What is still open
 
-*This is a draft, written by `intent roadmap` on 2026-12-29. Running the command again writes over it.*
+*This is a draft, written by `intent roadmap` on 2026-12-31. Running the command again writes over it.*
 
-288 open tasks: 32 now, 170 next, 86 later. 130 name a use case, 13 name only a part of the product, 145 are tied to nothing yet.
+293 open tasks: 36 now, 170 next, 87 later. 134 name a use case, 13 name only a part of the product, 146 are tied to nothing yet.
 
-158 of 288 open tasks name nobody they are for.
+159 of 293 open tasks name nobody they are for.
 
 ## Now
 
@@ -15,12 +15,15 @@ Open it in a masjid basement, on a plane, a week after I last used it, and have 
 - **check-offline-survival**
 - **ipad-crop-save-and-two-parts-untested**: Split on 2026-12-23 from ipad-share-and-save-untested, when its two tests closed.
 - **english-face-differs-by-ipados**: Seen 2026-12-23 in the simulator: in English, the app's name and the words under the page slider are drawn in a sans-serif face on iPadOS 18.5 and a serif face…
+- **team-number-in-tracked-files**: Found 2026-12-22.
+- **older-app-records-are-stale**: Found 2026-12-22 by reading the older records about the apps against the code.
 
 ### read-the-commentary-beside-my-verse
 
 When a verse puzzles me, show me what a commentary I trust says about it, right beside the verse, and tell me whose words they are.
 
 - **pitch-first-passage-ready**: The next most important thing for the pitch (2026-11-09): none of the six chosen passages is demo-ready yet.
+- **pitch-notes-next-batch-by-hand**: Owner, 2026-12-29 (waiting-list row A1): about 7 slanted words in 100 showing upright in the notes nobody has read is not good enough for the room; read more…
 - **pitch-tests-second-try-when-busy**: 2026-12-28, push of turning-page-picture with the 15-minute load average near 105 (other programs, a backup among them): in pitch-firefox, a page.reload in the…
 - **iphone-walk-pitch**: Walk the pitch build in the iPhone simulator app, upright and on its side, as a reader would; every fault found gets a test and a walk-checklist line.
 - **shelf-of-books**: Owner, 2026-12-28: The Study Quran and each shaykh's commentary as add-ons. The demo shelf is in; real purchases stay with paid-features-build.
@@ -43,17 +46,10 @@ When I touch a verse, put everything I can do with it in one drawer under the pa
 - **contribute-site**: Owner, 2026-12-28: contributing and running it happen at contribute.hifth.app, not in the app.
 - **contributor-trust**: Owner, 2026-12-28: a vouching network modelled on how hadith scholars trace a report; every contribution linked to its contributor; contributors review each…
 
-### hop-to-something-that-resembles-it
-
-Show me the ayahs I keep confusing this one with — the reason I opened this app.
-
-- **lookalike-button-own-sign**: Owner's page comment of 2026-12-28 on the look-alike button beside a selected verse: the sign, looks-like then a small arrow for which way, is an odd…
-
 ### turn-the-page
 
 Move to the next page the way a mushaf moves — right to left — and be told honestly when there is no next page.
 
-- **page-count-line-when-missing**: Page comment t_5e3d25, 2026-12-28: should the 604 of 604 line be in a developer menu?
 - **turning-leaf-shows-the-next-page**: Since the review: the page uncovered beneath the leaf, which showed no heading mid-turn, prints its own heading and number too (underHead…
 - **zoomed-arrow-turn-page-stands-off**: Found 2026-12-29 while testing the corner blink fix: on a computer, zoomed in to 125%, after an arrow-key turn back, the page that comes in on the left is…
 
@@ -74,6 +70,12 @@ When something is off while I walk the app on my iPad, take a screenshot and hav
 After sending the app on my iPad a link from the laptop, find out from the laptop what the app then showed, as a capture named by the link and a file saying…
 
 - **feature-links-hub**: Owner's ask of 2026-11-12: links that open and test each feature of the app on the real iPad, and a page on the development hub that shows each feature with a…
+
+### see-what-i-have-not-opened-lately
+
+Keep a private record of what I have actually opened, see it — which pages, hizb or juz have gone weeks without me — and press the one that has waited longest…
+
+- **calendar-of-each-days-work**: Owner, 2026-11-10: a calendar with numbers for each day (mistakes added, pages they fall on, pages and verses opened).
 
 ### find-ayahs-sharing-a-root
 
@@ -112,8 +114,15 @@ When I read in full screen, keep my tools where I can reach them, so I can mark 
 
 - **mistake-tool-icon**: Owner asked 2026-12-28 for the mistake marker to have an icon of its own.
 
-### Tied to nothing yet (3)
+### Part of the product: revision-record
 
+What the reader has opened, by day and by page, hizb or juz — the log, and the pictures drawn from it: a map, a month and a list of days.
+
+- **calendar-looks-plain**: Owner, 2026-11-12 (page comment t_476e84): the month and day views should look more appealing.
+
+### Tied to nothing yet (4)
+
+- **builds-name-their-features**: Owner, 2026-12-29: feature switches so a left-out feature is not in the build at all; different builds with different features.
 - **verse-menu-where-lookalikes-are-seen**: Owner's page comment of 2026-12-28: the rail of buttons a click on a verse shows is easy to pass over, and the look-alikes are one button there.
 - **app-reaches-laptop-over-tailscale**: For walking the iPad together: the page inside the app comes from a private address, and it may need extra settings before it may call the laptop's comment…
 - **walk-the-ipad-together**: Owner's ask of 2026-11-12: while he holds the iPad, Claude opens pages and marks spots for him to look at, and he leaves comments with a button.
@@ -125,7 +134,6 @@ When I read in full screen, keep my tools where I can reach them, so I can mark 
 Keep a private record of what I have actually opened, see it — which pages, hizb or juz have gone weeks without me — and press the one that has waited longest…
 
 - **icloud-sync-revision-record**: Should the record of what you have opened follow you to your other Apple device through your own iCloud?
-- **calendar-of-each-days-work**: Owner, 2026-11-10: a calendar with numbers for each day (mistakes added, pages they fall on, pages and verses opened).
 - **design-page-revision-record**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 - **record-has-no-forget-button**: Found 2026-12-22 while writing the design page for the record of what was opened.
 - **record-has-no-save-file**: Found 2026-12-22 while writing the design page for the record of what was opened.
@@ -252,14 +260,6 @@ Fail the commit that renames a symbol out from under a document, on the commit t
 - **design-pages-to-hifth-app**: Move the design pages from the old address to hifth.app; every decision link and the decision check's site address change with them.
 - **design-front-door-phones**: The owner asked (2026-12-10) for a small phone before each design on https://design.hifth.app/docs/, the kind a design file draws beside a mobile screen, with…
 
-### send-someone-what-i-am-looking-at
-
-Send this exact view to someone else, and have them see what I see.
-
-- **share-menu-too-plain**: Owner, 2026-11-12 (page comment t_bffcd4): the share menu looks too plain.
-- **design-page-links**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
-- **tajweed-link-key-read-and-ignored**: Found 2026-12-22; run in a browser on that day's build: a link carrying the tajweed key opens the verse with the colours off, and the key leaves the address.
-
 ### know-where-this-text-came-from
 
 Tell me whose mushaf this is and under what terms, without making me hunt for it.
@@ -330,14 +330,29 @@ Regenerate the mutashabihat shards and know the output is the same as anyone els
 Open it in a masjid basement, on a plane, a week after I last used it, and have it just work.
 
 - **design-page-apps**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
-- **team-number-in-tracked-files**: Found 2026-12-22.
-- **older-app-records-are-stale**: Found 2026-12-22 by reading the older records about the apps against the code.
+
+### send-someone-what-i-am-looking-at
+
+Send this exact view to someone else, and have them see what I see.
+
+- **design-page-links**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
+- **tajweed-link-key-read-and-ignored**: Found 2026-12-22; run in a browser on that day's build: a link carrying the tajweed key opens the verse with the colours off, and the key leaves the address.
 
 ### select-a-whole-passage
 
 Drag across several ayahs, because the thing I half-remember spans more than one.
 
 - **highlight-shape-strength-menu**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
+
+### hold-a-recitation-untouched
+
+Keep a published recitation for the tilawa coach exactly as it was published, with where it came from and what licence it states, and be told if a held copy…
+
+- **tilawa-example-heard**: Tilawa coach goal. Listen once: surah 58 in the private folder, 0:08 to 0:41. Is it al-Minshawi, is it Nahawand, and are the start and end of 58:6 right?
+- **tilawa-hold-counts**: Tilawa coach goal. The table is written and checked against four books. A qualified reader signs it and settles five points.
+- **tilawa-ordinary-long-vowels**: Tilawa coach goal. The finder is built and checked against the tajweed data over the whole print. A reader still has to look at the list for 58:6.
+- **tilawa-recording-rights**: Tilawa coach goal. Holds up anyone but the owner using the coach, not the private build.
+- **tilawa-coach-screens**: Tilawa coach goal. Comment in Figma on the pages Coach · phone and Coach · iPad; six questions are on yellow notes.
 
 ### Part of the product: native-shell
 
@@ -363,12 +378,6 @@ Typing hifth.app shows what Hifth is for, opens the app, and lets a reader leave
 What judges a change, and the rule that every gate is reproducible locally.
 
 - **ci-when-others-join**: Owner, 2026-11-17: a plan for turning GitHub's checks and publishing back on once other developers join.
-
-### Part of the product: revision-record
-
-What the reader has opened, by day and by page, hizb or juz — the log, and the pictures drawn from it: a map, a month and a list of days.
-
-- **calendar-looks-plain**: Owner, 2026-11-12 (page comment t_476e84): the month and day views should look more appealing.
 
 ### Part of the product: settings
 
@@ -439,12 +448,12 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **word-stack-test-tap-read-as-hold**: Found as a flaky Firefox check (2026-12-02, 2 to 7 in 50 with no second tries): the test's second tap on the lit verse sometimes opened the press-and-hold menu…
 - **generated-pages-clash-on-every-merge**: 2026-12-29: pull request 768 needed four merges of main in a row, about 35 minutes of push checks each; every clash was only the backlog, issue list and…
 - **push-rechecks-main-and-waits-for-github**: 2026-12-29: looking at main again after the wait for a quiet laptop, and waiting until GitHub reports on the pushed commit before trusting its answer, got pull…
+- **resizeobserver-used-without-a-check**: Left by the review of the bookmark label's fix, 2026-12-30. Do it with the next change that touches one of the five.
 - **cloudflare-settings-only-in-one-folder**: Found 2026-11-13: the Cloudflare settings file and its key were made in the walk worktree, so the main folder only has the encrypted copy.
 - **comment-bar-covers-bottom-row-on-phone-width**: On the dev server at phone width the comment tool's bar lies over the bottom of the app, so a bottom row of icons cannot be pressed until the bar is hidden.
 - **backlog-rows-name-a-goal**: make issues NOGOAL=1 lists the open rows that name no goal (141 on 2026-12-02).
 - **older-plans-folded-into-goals**: The older plans in .claude/plans (the launch plan, the sign-in build, the hifth.app site, November's open-work list, the commit labels, the calendar) may hold…
 - **mistake-kinds-beyond-the-word**: Owner, 2026-11-12 (page comment t_2413cf): the Mistake pen should ask the kind of mistake first (harakah, makharij, a tajweed rule left out such as idgham, a…
-- **firefox-checks-fail-under-load**: 2026-12-29, load 50 to 80 from other sessions: the commit check's design-note test (each visible table heading sits over its own column, firefox) found one…
 - **supabase-move**: The outside-library store is moving to a new Supabase account.
 - **launch-recitation-permission**: Waits on the owner sending email 3.
 - **launch-backups**: A backup on a schedule kept off the database's own host, a message when one fails, and one restore into a scratch database with its rows counted.
@@ -521,6 +530,12 @@ Open it in a masjid basement, on a plane, a week after I last used it, and have 
 
 - **app-saved-pictures-out-of-date**: Found 2026-12-23, when the apps' pictures were taken again to add the Mac's.
 - **ipad-window-ipados-27-not-looked-at**: Split on 2026-12-23 from ipad-window-other-versions-not-looked-at, when its looks on iPadOS 17.4, 18.5 and 26.5 closed.
+
+### hold-a-recitation-untouched
+
+Keep a published recitation for the tilawa coach exactly as it was published, with where it came from and what licence it states, and be told if a held copy…
+
+- **tilawa-microphone-and-holds**: Tilawa coach goal. Two tests before any screen is built; the coach stops here if both fail.
 
 ### Part of the product: native-shell
 

@@ -63,6 +63,13 @@ Each look on a phone, one at a time (laid out this way on 2026-12-22, so the pic
 >
 > Before: [phone](calendar-look/phone-before.png), [computer](calendar-look/wide-before.png).
 
+## What did the owner pick?
+
+**Rings (2026-12-29), but nested, like Apple's activity rings:** "one layer for reading, another for
+review and another for deep reading with meaning". Each ring fills toward a daily target. Not built
+yet: today's rings show one measure, and the record does not yet say which kind of work a look was.
+Next, a rough build to try in the hand (backlog row calendar-looks-plain).
+
 ## What did building it show?
 
 - **The picked day lost its outline on the deepest shade.** The outline was the same teal as the day. It is now a paper gap with an ink ring, so it shows on any shade.

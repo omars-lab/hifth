@@ -133,6 +133,12 @@ test.describe("Hifth · the share sheet builds a link", () => {
     const preview = sheet.locator("[data-share-preview]");
     await expect(preview).toContainText("Al-Baqarah · 2:48");
     await expect(preview).toContainText("The ayah as it is");
+    // The look-alike choice wears the button's sign, two rings by default (D37).
+    await sheet.getByRole("radio", { name: "Its look-alikes" }).check();
+    await expect(preview).toContainText("Its look-alikes");
+    await expect(preview.locator('svg[data-sign="rings"]')).toBeVisible();
+    await expect(preview).not.toContainText("≈");
+    await sheet.getByRole("radio", { name: "The ayah as it is" }).check();
     if (ROOTS) {
       await sheet.getByRole("radio", { name: "Its roots" }).check();
       await expect(preview).toContainText("Its roots");
@@ -157,6 +163,7 @@ test.describe("Hifth · the share sheet builds a link", () => {
     await expect(sheet.locator("[data-share-look]")).toHaveAttribute("data-share-look", "tiles");
     await expect(sheet.locator("[data-share-preview]")).toHaveCount(0);
     await expect(sheet.getByText("Opens in any browser")).toBeVisible();
+    await expect(sheet.locator('[role="radiogroup"] svg[data-sign="rings"]')).toHaveCount(1);
     // The links still do what they did: the look only changes how they are drawn.
     await sheet.getByRole("radio", { name: "The ayah as it is" }).check();
     await sheet.getByRole("button", { name: "Copy the app link" }).click();

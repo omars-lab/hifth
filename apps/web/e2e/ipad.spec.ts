@@ -498,8 +498,10 @@ for (const [lang, group, close] of [
           expect(!meets(r, d) || inside(r, d), `a bar button at ${JSON.stringify(r)} cut by the drawer at ${JSON.stringify(d)}`).toBe(true);
         }
         // Each look-alike button is on top where it stands: a tap there reaches it.
-        const chips = await page.getByRole("group", { name: group }).locator("button[data-direction]").all();
-        expect(chips.length).toBeGreaterThan(0);
+        // They wait for the page to stand still before they take their place.
+        const rail = page.getByRole("group", { name: group }).locator("button[data-direction]");
+        await expect(rail.first()).toBeVisible();
+        const chips = await rail.all();
         for (const chip of chips) {
           const reached = await chip.evaluate((b) => {
             const r = b.getBoundingClientRect();
@@ -1099,5 +1101,39 @@ test.describe("Hifth · zooming in on an iPad keeps the starts of the lines in s
     await openBook(page, { "hifth.zoom.across.v1": "fold" });
     await zoomTo(page, "٢٠٠٪");
     expect(await rightEdge(page, 7), "the right-hand page's outer edge, past the screen").toBeGreaterThan(LANDSCAPE.width + 20);
+  });
+});
+
+test.describe("Hifth · the look-alike button on an upright iPad", () => {
+  // Found 2026-12-30 (row lookalike-button-jumps-upright): on an upright iPad
+  // the button stood in the page's top strip for about 200 ms, then moved into
+  // the verse bar. The room beside the page was taken to be there until the
+  // page first measured it. Watched from the first frame, the button must
+  // appear in one place and stay there.
+  // The largest iPad upright is wide enough for the laptop layout, where it
+  // slid past the screen's edge first, so both sizes are watched.
+  for (const [width, height] of [[834, 1194], [1024, 1366]] as const)
+  test(`on an upright iPad ${width} wide the look-alike button appears where it stays`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.addInitScript(() => {
+      const seen: string[] = [];
+      (window as unknown as { __placesSeen: string[] }).__placesSeen = seen;
+      const look = () => {
+        const b = document.querySelector("button[data-direction]");
+        if (b) {
+          const r = b.getBoundingClientRect();
+          const at = `${Math.round(r.x)},${Math.round(r.y)}`;
+          if (seen[seen.length - 1] !== at) seen.push(at);
+        }
+        requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
+    await page.goto("/#/hafs-kfqc/2:47");
+    await expect(page.locator("button[data-direction]").first()).toBeVisible();
+    await page.waitForTimeout(1500);
+    const seen = await page.evaluate(() => (window as unknown as { __placesSeen: string[] }).__placesSeen);
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen, `places the button stood: ${seen.join(" then ")}`).toHaveLength(1);
   });
 });

@@ -1,5 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { letterSurah, readUprightFaults } from "./lettering.mjs";
+import { isListing, letterByHand, letterUnread, readUprightFaults, surahsToPrepare } from "./lettering.mjs";
 
 // Made-up notes: the shape of the commentary, none of its words.
 const verses = () => ({
@@ -7,7 +8,14 @@ const verses = () => ({
   "9:2": { translation: "It passed.", commentary: ["2 The traveller rested."] },
 });
 
-describe("letterSurah", () => {
+/** Both halves, as the build runs them for one surah with nothing learned from the others. */
+function letterSurah(surah, v, { pictureWords, lean, ...hand }) {
+  const used = letterByHand(surah, v, hand);
+  letterUnread(v, { read: used.read, pictureWords, lean });
+  return used;
+}
+
+describe("letterByHand, then letterUnread", () => {
   it("sets the book's quotes before the misreads, so a misread row is written as a reader sees the text", () => {
     const v = verses();
     const used = letterSurah(9, v, { misreads: [{ verse: "9:1", was: "“of the townl", is: "“of the town”" }], italics: [] });
@@ -86,5 +94,33 @@ describe("readUprightFaults", () => {
 
   it("finds nothing wrong in a list whose verses all have notes and no rows", () => {
     expect(readUprightFaults(["9:2"], { used: new Set([0]), built: [9], italics: [{ verse: "9:3" }] })).toEqual({ stale: [], slanted: [] });
+  });
+});
+
+describe("isListing", () => {
+  it("is true for every flag that lists, so none of them also writes the notes", () => {
+    for (const flag of ["--seams", "--splits", "--ends", "--orphans", "--suspects", "--indents", "--refiles"])
+      expect(isListing(["23", flag]), flag).toBe(true);
+  });
+
+  it("is false for a plain build, and for --all on its own", () => {
+    expect(isListing(["23"])).toBe(false);
+    expect(isListing(["--all"])).toBe(false);
+  });
+
+  it("is what stops every write in the build, not a list of its own", () => {
+    const build = readFileSync(new URL("./extract.mjs", import.meta.url), "utf8");
+    expect(build).toMatch(/if \(LISTING\) return \{ surah, listed: true \};\s+const outPath/);
+    expect(build).toMatch(/surahsToPrepare\(surahs, LISTING\)/);
+  });
+});
+
+describe("surahsToPrepare", () => {
+  it("prepares every surah for a build of one, since every surah's hand-read notes teach the slant", () => {
+    expect(surahsToPrepare([112], false)).toHaveLength(114);
+  });
+
+  it("prepares only the surahs asked for when it lists faults, so no other surah's are printed", () => {
+    expect(surahsToPrepare([112, 9], true)).toEqual([112, 9]);
   });
 });

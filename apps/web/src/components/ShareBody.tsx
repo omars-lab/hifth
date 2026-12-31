@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { RailGlyph } from "./RailGlyph";
 import { ayahLabelAt, digits } from "../format";
 import { useT } from "../i18n";
 import { ROOTS } from "../roots-in-build";
@@ -18,6 +19,8 @@ import styles from "./ShareSheet.module.css";
 
 /** A sign for each thing a link can open, drawn on the tiles. */
 const SIGN: Record<SharePanel, string> = { "": "¶", lookalikes: "≈", roots: "√", commentary: "❝" };
+/** A choice's sign; the look-alikes wear the look-alike button's own (lookalike-sign.ts). */
+const signOf = (id: SharePanel) => (id === "lookalikes" ? <RailGlyph glyph={SIGN[id]} /> : SIGN[id]);
 
 /**
  * What the sheet holds below its title: what the link should open, the two
@@ -79,7 +82,7 @@ export function ShareBody({
           <span className={styles.previewTitle}>{title}</span>
           {shape === "c" && !isRange && (
             <span className={styles.previewOpens}>
-              <span aria-hidden="true">{SIGN[opens.id]}</span> {opens.label}
+              <span aria-hidden="true">{signOf(opens.id)}</span> {opens.label}
             </span>
           )}
           <span className={styles.previewUrl}>
@@ -103,7 +106,7 @@ export function ShareBody({
               />
               {tiles && (
                 <span className={styles.sign} aria-hidden="true">
-                  {SIGN[p.id]}
+                  {signOf(p.id)}
                 </span>
               )}
               <span>{p.label}</span>
