@@ -2703,6 +2703,33 @@
       "closedBy": "apps/web/e2e/pitch.spec.ts"
     },
     {
+      "id": "lookalike-button-jumps-upright",
+      "pitch": true,
+      "source": {
+        "file": "docs/design/lookalike-rows.md",
+        "item": "㉒"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "useCase": "hop-to-something-that-resembles-it",
+      "note": "Found 2026-12-30 while re-taking the reference pictures: on an upright iPad (834 wide), tapping 2:47 shows the look-alike button in the page's top strip for about 200 ms, then it moves into the verse bar (y 81, then 1094).",
+      "next": "Test first: a browser test that watches the button's place from the tap and fails if it moves. Then find which step draws the top-strip button before the verse bar opens, and draw it only where it stays."
+    },
+    {
+      "id": "builds-name-their-features",
+      "launch": true,
+      "source": {
+        "file": "docs/design/store-upload-licence-choice.md",
+        "item": "①"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "note": "Owner, 2026-12-29: feature switches so a left-out feature is not in the build at all; different builds with different features. Mostly built already (each feature is a build-time switch the bundler drops), but no one page says which build carries what, and only some left-out features are checked absent.",
+      "next": "One page listing the website, the pitch build and the store build with each feature's state, written from the build switches themselves so it cannot drift; and one check per build that every left-out feature's code and data are absent from its output."
+    },
+    {
       "id": "pitch-notes-next-batch-by-hand",
       "pitch": true,
       "source": {

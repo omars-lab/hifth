@@ -694,3 +694,17 @@ that are confused with this one, which is what the app is for.
 iPad: the menu as a card by the verse with the look-alikes leading it; the look-alikes opening
 by themselves under the page when a verse is picked; the menu in the tool bar. The first-pick
 becomes the default and the others stay settings.
+
+### ㉒ On an upright iPad, why does the look-alike button jump from the top of the page to the verse bar? · **open**
+
+*Found 2026-12-30, while re-taking the reference pictures:* tap a verse with look-alikes on an upright
+iPad (834 wide, 2:47). For about 200 ms the button stands in the page's top strip, then it moves into
+the verse bar at the foot of the screen (measured: 81, then 1094 points from the top).
+
+**What it changes for a hafiz:** a button that appears in one place and leaps to another reads as a
+glitch, and a reader who reaches for it in the first moment misses it.
+
+**What would answer it:** find which step draws the top-strip button before the verse bar opens, and
+draw it only where it will stay; a browser test that watches the button's place from the tap and
+fails if it moves. Backlog row lookalike-button-jumps-upright.
+

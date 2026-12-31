@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-30. Running the command again writes over it.*
 
-292 open tasks: 35 now, 170 next, 87 later. 134 name a use case, 13 name only a part of the product, 145 are tied to nothing yet.
+294 open tasks: 37 now, 170 next, 87 later. 135 name a use case, 13 name only a part of the product, 146 are tied to nothing yet.
 
-158 of 292 open tasks name nobody they are for.
+159 of 294 open tasks name nobody they are for.
 
 ## Now
 
@@ -27,6 +27,12 @@ When a verse puzzles me, show me what a commentary I trust says about it, right 
 - **pitch-tests-second-try-when-busy**: 2026-12-28, push of turning-page-picture with the 15-minute load average near 105 (other programs, a backup among them): in pitch-firefox, a page.reload in the…
 - **iphone-walk-pitch**: Walk the pitch build in the iPhone simulator app, upright and on its side, as a reader would; every fault found gets a test and a walk-checklist line.
 - **shelf-of-books**: Owner, 2026-12-28: The Study Quran and each shaykh's commentary as add-ons. The demo shelf is in; real purchases stay with paid-features-build.
+
+### hop-to-something-that-resembles-it
+
+Show me the ayahs I keep confusing this one with — the reason I opened this app.
+
+- **lookalike-button-jumps-upright**: Found 2026-12-30 while re-taking the reference pictures: on an upright iPad (834 wide), tapping 2:47 shows the look-alike button in the page's top strip for…
 
 ### sign-in-so-my-marks-follow-me
 
@@ -120,8 +126,9 @@ What the reader has opened, by day and by page, hizb or juz — the log, and the
 
 - **calendar-looks-plain**: Owner, 2026-11-12 (page comment t_476e84): the month and day views should look more appealing.
 
-### Tied to nothing yet (3)
+### Tied to nothing yet (4)
 
+- **builds-name-their-features**: Owner, 2026-12-29: feature switches so a left-out feature is not in the build at all; different builds with different features.
 - **verse-menu-where-lookalikes-are-seen**: Owner's page comment of 2026-12-28: the rail of buttons a click on a verse shows is easy to pass over, and the look-alikes are one button there.
 - **app-reaches-laptop-over-tailscale**: For walking the iPad together: the page inside the app comes from a private address, and it may need extra settings before it may call the laptop's comment…
 - **walk-the-ipad-together**: Owner's ask of 2026-11-12: while he holds the iPad, Claude opens pages and marks spots for him to look at, and he leaves comments with a button.

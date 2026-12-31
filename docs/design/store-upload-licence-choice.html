@@ -225,6 +225,18 @@ tr:has(td:first-child strong:only-child) td { background: var(--hafiz); }
 </ul>
 <h2>So what is being decided?</h2>
 <p>Whether the App Store release waits for two written permissions (A), goes out now without the &quot;same root&quot; panel and the tajweed colours and adds each back later (B), or waits four weeks for the replies and then goes out with whatever has a yes (C).</p>
+<h2>Open questions, and what would answer each</h2>
+<h3>① Can one page say which build carries which feature, and can each build prove a left-out feature is gone? · <strong>open</strong></h3>
+<p><em>Asked by the owner, 2026-12-29:</em> &quot;we should have feature flags to make sure … they aren&#39;t present in
+the app build itself … different builds with different features&quot;.</p>
+<p><strong>What exists:</strong> each left-out feature is a switch read when the app is built, so its code drops out
+of the bundle, not only out of sight: the website, the private pitch build and the store build each
+set their own. The store release turns off the recitation and the tajweed colours itself, the copy step
+stops if the tajweed data came along, and the &quot;same root&quot; panel is off unless a build asks for it.</p>
+<p><strong>What is missing:</strong> one page listing every build and which features it carries, and one check per
+build that every left-out feature&#39;s code and data are really absent from what it ships (today only the
+recitation&#39;s address, the tajweed data and the held commentary are checked). Backlog row
+builds-name-their-features.</p>
 
 </main>
 </body>

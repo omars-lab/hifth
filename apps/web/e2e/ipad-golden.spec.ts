@@ -51,11 +51,21 @@ test.describe("Hifth · the iPad screen", () => {
       await expect(svg).toBeVisible({ timeout: 20_000 });
       await expect(page.locator("#hifth-overlay .hl-sel.hl-ink")).not.toHaveCount(0);
       // 2:47 has look-alikes, and their button arrives a beat after the page:
-      // upright, it first stands in the page's top strip, then moves into the
-      // verse bar when that opens. The picture caught whichever moment the
-      // laptop's load gave it (2026-12-30, a busy laptop), so it waits for the
-      // settled one: the button in place with its drawn sign.
-      await expect(page.locator("button[data-direction] [data-sign]").first()).toBeVisible({ timeout: 20_000 });
+      // upright, it first stands in the page's top strip for about 200 ms,
+      // then moves into the verse bar (a fault of its own, backlog row
+      // lookalike-button-jumps-upright). The picture caught whichever moment
+      // the laptop's load gave it (2026-12-30), so it waits until the button
+      // has stood still for half a second.
+      const button = page.locator("button[data-direction] [data-sign]").first();
+      await expect(button).toBeVisible({ timeout: 20_000 });
+      await expect
+        .poll(async () => {
+          const before = await button.boundingBox();
+          await page.waitForTimeout(500);
+          const after = await button.boundingBox();
+          return before !== null && after !== null && before.x === after.x && before.y === after.y;
+        }, { timeout: 20_000 })
+        .toBe(true);
       await page.addStyleTag({ content: '[role="dialog"] { visibility: hidden !important; }' });
       await expect(page).toHaveScreenshot(`${shot.name}.png`, {
         mask: [page.locator("header"), page.locator("footer"), page.locator("nav:has(input[type='range'])")],
