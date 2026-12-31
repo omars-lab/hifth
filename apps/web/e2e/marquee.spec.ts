@@ -109,6 +109,7 @@ test.describe("Hifth · drag-to-highlight", () => {
 
     const after = await host.boundingBox();
     const layer = await page.locator("[aria-busy]").boundingBox();
+    const leaf = await host.locator("..").boundingBox();
 
     // Which axis may move is `holdAxis`'s question and not this file's, and the
     // answer is not the same on every phone. Horizontally the leaf is
@@ -126,7 +127,10 @@ test.describe("Hifth · drag-to-highlight", () => {
     // was always supposed to be (docs/design/page-turning.md §7 ①); the same
     // split, asserted properly on both sides, is in e2e/stage-fit.spec.ts.
     expect(after!.x, "an axis the leaf fits must not roam").toBeCloseTo(before!.x, 0);
-    if (before!.height - layer!.height > 1) {
+    // The leaf is measured, not the picture inside it: the leaf carries the sura
+    // and juz line above the picture, so on a Pixel 7 the picture fits its room
+    // while the leaf is taller than it, and the pan is right (2026-12-31).
+    if (leaf!.height - layer!.height > 1) {
       expect(before!.y - after!.y, "an axis the leaf overflows must pan").toBeGreaterThan(0);
     } else {
       expect(after!.y, "an axis the leaf fits must not roam").toBeCloseTo(before!.y, 0);

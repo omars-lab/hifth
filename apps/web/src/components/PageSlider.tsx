@@ -997,6 +997,7 @@ export function PageSlider({
       <span
         id="hifth-page-inventory"
         className={countShown ? styles.inventory : styles.inventoryUnseen}
+        data-count-shown={countShown || undefined}
         dir="auto"
         {...away}
       >

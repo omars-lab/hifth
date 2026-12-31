@@ -861,6 +861,10 @@ the mini upright and the 13-inch on its side, in Arabic): nothing wrong.
   turning the page twice, not three times, and still says so after the app is closed and opened
   again; in Arabic the counts are in the words' own letters, not stretched, and today's bar ends
   the strip on the left. · phone, desktop, iPad app · test: usage spec
+- [ ] Follow a note from the list of notes, then delete a note: the "Note deleted" line stands between
+  the follow bar and the slider and covers neither, with the count of pages shown and hidden (the
+  info panel). · any · Found 2026-12-31 when hiding the count made the slider's row shorter ·
+  test: scoped-notes spec, "the undo line covers neither the follow bar nor the slider"
 - [ ] Mark a mistake, drop a note and type in it, then press Undo beside the tools until it greys
   out: each press takes back one thing (the note and its words go together), Redo puts them back,
   and Ctrl+Z (⌘Z on a Mac) while typing in a note changes only the words. Set the pens down the
