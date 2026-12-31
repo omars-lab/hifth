@@ -37,3 +37,10 @@ it("on the page it stands under the verse, then over it, never on it", () => {
   expect(placeCard("page", { ...verse, top: 700, bottom: 760 }, page, "right", card, view)?.top).toBe(428);
   expect(placeCard("page", { ...verse, top: 150, bottom: 700 }, page, "right", card, view)).toBeNull();
 });
+
+it("does not count a place off the window as room, for a verse scrolled out of it", () => {
+  const above = { ...verse, top: -300, bottom: -240 };
+  const below = { ...verse, top: 1100, bottom: 1160 };
+  expect(placeCard("page", above, page, "right", card, view)).toBeNull();
+  expect(placeCard("page", below, page, "right", card, view)).toBeNull();
+});

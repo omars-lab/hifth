@@ -25,7 +25,7 @@ interface VerseCardProps {
   onRoom: (room: "desk" | "page" | null) => void;
   /** Where a note or list over the page's foot starts, or null: the card ends above it. */
   floor: number | null;
-  /** The verse's tools, the same buttons its drawer holds. */
+  /** The verse's tools, the same buttons its drawer holds; null when a setting needs the drawer to keep them. */
   children: ReactNode;
 }
 
@@ -161,7 +161,7 @@ export function VerseCard({ label, fromKey, chips, side, canHop, onHop, onClose,
       <div className={styles.rows}>
         <HopRows edges={edges} fromKey={fromKey} canHop={canHop} onHop={onHop} />
       </div>
-      {on === "desk" && <div className={`${tools.tools} ${styles.tools}`}>{children}</div>}
+      {on === "desk" && children && <div className={`${tools.tools} ${styles.tools}`}>{children}</div>}
     </section>
   );
 }

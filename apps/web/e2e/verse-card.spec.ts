@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
+import { DRAWER_TOOLS_KEY } from "../src/drawer-tools";
 import { LOOKALIKE_PLACE_KEY } from "../src/lookalike-place";
+import { WORD_TAP_KEY } from "../src/word-tap";
 
 /*
  * A verse's look-alikes on a card beside it (docs/design/lookalike-rows.md, ㉑).
@@ -83,4 +85,26 @@ test("a verse with no look-alikes keeps its drawer, and the buttons stay the way
   await page.locator('[data-lookalike-place="card"]').click();
   await page.keyboard.press("Escape");
   await expect(card(page)).toBeVisible();
+});
+
+for (const way of ["drawer", "tabs"]) {
+  test(`with the verse's tools set to open in the drawer (${way}), Share still opens and the look-alikes show once`, async ({ page }) => {
+    await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [DRAWER_TOOLS_KEY, way]);
+    await open(page, { width: 1663, height: 865 }, "2:40");
+    await expect(card(page)).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("button", { name: /Hop to .*2:47/ })).toHaveCount(1);
+    await page.getByRole("button", { name: "Share this ayah as a link" }).click();
+    await expect(page.getByRole("button", { name: "Copy the app link" })).toBeVisible();
+    await expect(card(page)).toBeVisible();
+  });
+}
+
+test("with a second tap set to open the word, it opens the word and keeps the verse", async ({ page }) => {
+  await page.addInitScript((key) => localStorage.setItem(key, "word"), WORD_TAP_KEY);
+  await open(page, { width: 1663, height: 865 }, "2:40");
+  await expect(card(page)).toBeVisible({ timeout: 20_000 });
+  const line = (await page.locator("#hifth-overlay .hl-sel").first().boundingBox())!;
+  await page.mouse.click(line.x + line.width / 2, line.y + line.height / 2);
+  await expect(page.getByRole("dialog", { name: /^The parts of a word in / })).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("#hifth-overlay .hl-sel").first()).toBeAttached();
 });

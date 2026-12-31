@@ -1,5 +1,6 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { LONG_VERSE_KEY } from "../src/long-verse";
+import { LOOKALIKE_PLACE_KEY } from "../src/lookalike-place";
 import { NOTE_SIDEWAYS_KEY } from "../src/phone-note";
 import { ZOOM_ANCHOR_KEY } from "../src/zoom-anchor";
 import { ayahTarget } from "./ayah";
@@ -405,6 +406,33 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
       expect(overlaps, "a look-alike chip is under the note").toBe(false);
     }
   });
+
+  for (const [where, width, height, on] of [
+    ["a wide laptop", 1663, 865, "desk"],
+    ["an iPad on its side", 1366, 1024, "page"],
+    ["an upright iPad", 1024, 1366, "page"],
+  ] as const) {
+    test(`with the card picked, a note and the look-alikes are both in reach on ${where}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.addInitScript((key) => localStorage.setItem(key, "card"), LOOKALIKE_PLACE_KEY);
+      await page.goto("/#/hafs-kfqc/2:40");
+      await expect(page.getByRole("dialog", { name: /2:40/ })).toBeVisible({ timeout: 20_000 });
+      await sheet(page).evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+
+      // The card where there is room for it, the buttons where there is not:
+      // never neither, and never a card half under the note.
+      const card = page.locator("[data-verse-card]:visible");
+      const chips = page.getByRole("group").getByRole("button", { name: /Similar verses/ });
+      await expect(card.or(chips).first()).toBeVisible();
+      if (on === "desk") await expect(card).toHaveAttribute("data-verse-card", "desk");
+      if ((await card.count()) === 0) return;
+      await settle(card);
+      const c = (await card.boundingBox())!;
+      const n = (await sheet(page).boundingBox())!;
+      const meets = c.x < n.x + n.width && c.x + c.width > n.x && c.y < n.y + n.height && c.y + c.height > n.y;
+      expect(meets, "the card and the note overlap").toBe(false);
+    });
+  }
 
   test("a verse the commentary cites is a link that goes there", async ({ page }) => {
     // 6:153's note says "See also 5:15–16" in its running prose. That citation

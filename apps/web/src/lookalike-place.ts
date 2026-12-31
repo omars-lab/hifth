@@ -42,7 +42,8 @@ export function deskHolds(page: Box, side: "left" | "right", width: number, view
 /**
  * Where the card stands: on the desk, level with the verse; or on the page,
  * under the verse or over it, clear of its lines. Null when neither side of the
- * verse has room, so the card never stands on the verse it is about.
+ * verse has room in the window (a verse scrolled out of it has none), so the
+ * card never stands on the verse it is about, nor out of sight.
  */
 export function placeCard(
   on: "desk" | "page",
@@ -60,9 +61,8 @@ export function placeCard(
   }
   const outer = side === "right" ? page.right - card.width - GAP : page.left + GAP;
   const left = Math.max(EDGE, Math.min(outer, view.width - EDGE - card.width));
-  const below = verse.bottom + GAP;
-  if (below + card.height <= view.bottom - EDGE) return { left, top: below };
-  const above = verse.top - GAP - card.height;
-  if (above >= view.top + EDGE) return { left, top: above };
-  return null;
+  const top = [verse.bottom + GAP, verse.top - GAP - card.height].find(
+    (y) => y >= view.top + EDGE && y + card.height <= view.bottom - EDGE,
+  );
+  return top === undefined ? null : { left, top };
 }

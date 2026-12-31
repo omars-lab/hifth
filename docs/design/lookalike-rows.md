@@ -710,7 +710,9 @@ ways that works beside an open note.
 
 **What the builds taught:** the first card held everything and hid ten lines of the page on an
 iPad, so there it is now only the verses' names, and the tools stay in the drawer. When a note
-leaves no room around the verse, the buttons take over.
+leaves no room around the verse, the buttons take over. When another setting needs the
+drawer (tools that open inside it, or a second tap that opens the word), the card holds the
+look-alikes alone and the drawer keeps the tools.
 
 **Not built:** the verse's menu inside the tool bar. The buttons can already move there, but it is
 as far from the verse as the place that was missed. **Not looked at:** how other mus'haf apps

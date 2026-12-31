@@ -1562,12 +1562,21 @@ export function App(): JSX.Element {
   // the curated edges are pinned above the corpus families, marked as
   // hand-verified. One glyph, one place, one count. (See `RootLensTrigger`.)
   const railChips = useMemo(() => chips.filter((c) => c.direction !== "root"), [chips]);
+  // The verse's menu as a card beside it, its look-alikes first (a setting,
+  // lookalike-place.ts), and where the card last found room.
+  const cardPicked = useLookalikePlace() === "card" && !phone;
+  const [cardRoom, setCardRoom] = useState<"desk" | "page" | null>("desk");
+  const [wordTap, setWordTap] = useState<WordTap>(() => savedWordTap());
+  // Two settings need the drawer: tools that open inside it, and a second tap
+  // that stacks a word on it. With either on, the card is the look-alikes alone.
+  const cardHasTools = !toolsInDrawer && wordTap !== "word";
   // The drawer shows the look-alikes when it holds the verse's tools and no
   // other tool is open in it, once the verse's surah has loaded (so a section
   // never says "None" only because its list has not arrived yet).
   // As tabs, they stay open beside the others.
   const looksInDrawer =
     toolsInDrawer &&
+    !(cardPicked && cardRoom !== null) &&
     !discussedOpen &&
     !answersOpen &&
     !looksFolded &&
@@ -1764,7 +1773,6 @@ export function App(): JSX.Element {
   // What a second tap on the lit verse does: put it out (today), or open the
   // word under the finger above the verse's drawer (selection-drawer ①, a
   // setting since 2026-11-09). handleVerse reads it before the drawer is known.
-  const [wordTap, setWordTap] = useState<WordTap>(() => savedWordTap());
   const chooseWordTap = useCallback((choice: WordTap) => {
     rememberWordTap(choice);
     setWordTap(choice);
@@ -4644,7 +4652,6 @@ export function App(): JSX.Element {
   // is quick from the device, and stops waiting after a short while, so a list
   // that never comes back cannot keep the tools away. A drawer already up
   // stays up: moving to another verse changes its size anyway.
-  const cardPicked = useLookalikePlace() === "card" && !phone;
   const lookSurah = (toolsInDrawer || cardPicked) && selectedKey ? (parseAyahKey(selectedKey)?.surah ?? 0) : 0;
   const lookSettled = lookSurah !== 0 && settledShards.has(lookSurah);
   const [looksWaitOver, setLooksWaitOver] = useState<number | null>(null);
@@ -4666,16 +4673,14 @@ export function App(): JSX.Element {
     !introSheet &&
     openDirection === null &&
     verseMenuAt === null;
-  // The verse's menu as a card beside it, its look-alikes first (a setting,
-  // lookalike-place.ts). It stands by the verse, so unlike the drawer it stays
+  // The card stands by the verse, so unlike the drawer it stays
   // while a note is open on the facing page. With no desk beside the page it is
   // a slim list and the drawer keeps the tools. A verse with no look-alikes, or
   // with no room around it, keeps the buttons and the drawer.
-  const [cardRoom, setCardRoom] = useState<"desk" | "page" | null>("desk");
   const cardOpen = cardPicked && toolsFree && !rootsOpen && !verseMenu && selectedKey !== null && railChips.length > 0;
   const cardUp = cardOpen && cardRoom !== null;
   const drawerUp =
-    toolsFree && !(cardUp && cardRoom === "desk") && drawerKey !== null && (!rootsOpen || toolsInDrawer) && !commentaryOpen;
+    toolsFree && !(cardUp && cardRoom === "desk" && cardHasTools) && drawerKey !== null && (!rootsOpen || toolsInDrawer) && !commentaryOpen;
   // Only under the plain pointer: the highlighter keeps its own second tap.
   const openWordsOf = wordTap === "word" && drawerUp && tool === "select" ? selectedKey : null;
   openWordsOfRef.current = openWordsOf;
@@ -6017,7 +6022,7 @@ export function App(): JSX.Element {
             onRoom={setCardRoom}
             floor={highestTop(coverTop, shareTop, listTop, noteStandTop)}
           >
-            {verseToolButtons}
+            {cardHasTools ? verseToolButtons : null}
           </VerseCard>
         </Later>
       )}
