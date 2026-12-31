@@ -94,6 +94,15 @@ beforeEach(async () => {
   await forgetRecord();
 });
 
+describe("opened for the kept juzs", () => {
+  it("shows the map at juz scope, where they are listed, whatever view was last picked, and leaves that pick alone", async () => {
+    localStorage.setItem("hifth.record.view.v1", "month");
+    render(<RevisionMap open onClose={() => {}} pages={[]} edition="hafs-kfqc" totalPages={604} page={7} onGoToPage={() => {}} today="2026-03-18" openAt="juz" />);
+    expect((await screen.findByRole("radio", { name: "جزء" })).getAttribute("aria-checked")).toBe("true");
+    expect(localStorage.getItem("hifth.record.view.v1")).toBe("month");
+  });
+});
+
 describe("the month's rings", () => {
   const NOW = new Date(2026, 2, 18, 12).getTime();
   const show = async (withMeaning: boolean) => {
