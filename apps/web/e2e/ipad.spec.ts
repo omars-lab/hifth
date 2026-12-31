@@ -1,5 +1,6 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { COACH_STORAGE_KEY } from "../src/coach";
+import { TOOL_HELP_KEY } from "../src/tool-help";
 import { ayahTarget } from "./ayah";
 import { fakePlayer } from "./player";
 import { ROOTS, ROOTS_OFF } from "./roots-in-build";
@@ -200,6 +201,7 @@ test.describe("Hifth · on an iPad", () => {
     // Since 2026-10-11 the tools wait behind the Mark up button there
     // (notes-style-toolbar ①), so it is opened first.
     await page.setViewportSize(LANDSCAPE);
+    await page.addInitScript((key) => localStorage.setItem(key, "line"), TOOL_HELP_KEY);
     await page.goto("/#/hafs-kfqc/p8");
     await shown(page, 7);
     await page.getByRole("button", { name: "الأقلام" }).tap();

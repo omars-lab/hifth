@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-31. Running the command again writes over it.*
 
-288 open tasks: 32 now, 169 next, 87 later. 131 name a use case, 13 name only a part of the product, 144 are tied to nothing yet.
+288 open tasks: 32 now, 169 next, 87 later. 132 name a use case, 13 name only a part of the product, 143 are tied to nothing yet.
 
-157 of 288 open tasks name nobody they are for.
+156 of 288 open tasks name nobody they are for.
 
 ## Now
 
@@ -268,6 +268,12 @@ Get from where I am to somewhere far away in the book by dragging, and know befo
 - **pagebar-fisheye-marker-flees**: Found 2026-11-18 while fixing a Back-button test that failed in Firefox.
 - **go-to-takes-no-page-number**: Found 2026-12-22 while writing the design page for the page and getting around.
 
+### learn-the-gestures-once
+
+Let me open straight onto the page, and show me what I can do here when I ask.
+
+- **layout-messages-not-a-help-row**: Owner, 2026-11-16 (page comment t_21e97a): is the row above the page bar adding value, and could its lines be notices like a Mac's.
+
 ### turn-the-page
 
 Move to the next page the way a mushaf moves — right to left — and be told honestly when there is no next page.
@@ -371,7 +377,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 
 - **layout-where-losing-options-go**: Most of the 47 groups of settings are options that lost a choice and were kept as a switch, by the owner's rule.
 
-### Tied to nothing yet (78)
+### Tied to nothing yet (77)
 
 - **does-a-real-fore-edge-stack-vary**: Curiosity, not a blocker — SS4.6 fixes it constant here regardless.
 - **check-perf-verdict-on-device**
@@ -445,7 +451,6 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **launch-backups**: A backup on a schedule kept off the database's own host, a message when one fails, and one restore into a scratch database with its rows counted.
 - **launch-support-mail-arrives**: "Report a problem" writes to hello@hifth.app.
 - **layout-pens-in-the-top-bar**: Follows the bottom-bar row: once the top bar is emptied, the pens fit in it and the page gains a row of height on a computer and an iPad.
-- **layout-messages-not-a-help-row**: Owner, 2026-11-16 (page comment t_21e97a): is the row above the page bar adding value, and could its lines be notices like a Mac's.
 - **layout-tour-with-a-link-per-step**: Owner, 2026-11-16 (page comment t_a03692): a guided tour of the menus and pens that can be turned off, each step reachable by one of the app's links.
 - **layout-tour-starts-by-itself**: On 2026-09-25 the owner chose that tips wait until asked for.
 - **layout-messages-in-app-or-device**: "Notices like a Mac's" can mean a card the app draws, or the device's own notifications, which need permission and suit reminders more than "Bookmark kept".

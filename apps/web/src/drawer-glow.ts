@@ -1,3 +1,5 @@
+import { keptChoice } from "./kept-choice";
+
 /**
  * What the lit verse does while the pointer rests on its drawer (decision
  * selection-drawer, open question ②). The owner asked, on the drawer's page:
@@ -14,7 +16,7 @@
  * The page's root carries the choice (`data-drawer-glow`) and, while a pointer
  * rests on the drawer, `data-drawer-hover`; the colours are in highlight.css.
  *
- * Its own module, free of React and CSS, so the e2e tier imports the key rather
+ * Its own module, free of CSS, so the e2e tier imports the key rather
  * than retyping it — the discipline `drawer-tools.ts` keeps.
  */
 
@@ -28,29 +30,8 @@ export const DRAWER_GLOW_KEY = "hifth.drawer.glow.v1";
 
 const DEFAULT: DrawerGlow = "brighten";
 
-function isDrawerGlow(value: unknown): value is DrawerGlow {
-  return value === "brighten" || value === "ring" || value === "none";
-}
-
 /** The option this device chose, or the default when it never chose. */
-export function savedDrawerGlow(): DrawerGlow {
-  try {
-    const stored = localStorage.getItem(DRAWER_GLOW_KEY);
-    return isDrawerGlow(stored) ? stored : DEFAULT;
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return DEFAULT;
-  }
-}
-
-export function rememberDrawerGlow(choice: DrawerGlow): void {
-  try {
-    localStorage.setItem(DRAWER_GLOW_KEY, choice);
-  } catch {
-    /* nothing to do — see savedDrawerGlow */
-  }
-}
+export const [savedDrawerGlow, rememberDrawerGlow] = keptChoice<DrawerGlow>(DRAWER_GLOW_KEY, DRAWER_GLOWS, DEFAULT);
 
 /** A pointer that can rest without pressing: anything but a finger. */
 export function canRest(pointerType: string): boolean {

@@ -789,9 +789,9 @@ function InfoSheet({
         )}
 
         {/* The help for the page tools (ayah-drawer ①): each tool's label
-            always, and the line beside the bar until the owner drops it. */}
+            always, and a notice the first time or a line that stays. */}
         {toolHelp && onToolHelp && (
-          <Choice id="tool-help" title={t.toolHelpTitle} note={t.toolHelpNote} value={toolHelp} options={TOOL_HELPS} label={(choice) => choice === "line" ? t.toolHelpLine : t.toolHelpHover} data="tool-help" onPick={onToolHelp} />
+          <Choice id="tool-help" title={t.toolHelpTitle} note={t.toolHelpNote} value={toolHelp} options={TOOL_HELPS} label={(choice) => choice === "once" ? t.toolHelpOnce : choice === "line" ? t.toolHelpLine : t.toolHelpHover} data="tool-help" onPick={onToolHelp} />
         )}
         {/* Where the reading settings sit (ayah-drawer ①): each in the bar, or
             all in one drawer behind a button, until the owner has tried both. */}

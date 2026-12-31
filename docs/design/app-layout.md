@@ -314,6 +314,8 @@ The 47 groups sort into about nine subjects: Reading, Verses and look-alikes, Pe
 
 ### ⑤ Should the help row go, with the app speaking through short messages instead? · **open**
 
+**Built 2026-12-31, for everyone:** the lines of help are gone (your comment of 2026-12-28: "do we need this whole row?"). The first time each tool is picked, a small notice over the top bar says what it does, stays five seconds and never comes back. On a laptop the strip under the page goes too, until a look-alike jump gives it a trail to hold: the desk runs down to the slider. Its room stays, because the rough build showed what it was for: with that room given to the page, the drawer of a chosen verse covered the page's last line. Before, choosing a verse made the page smaller; now the page stays still. A phone and an iPad keep the row, since it holds their buttons. The old lines are a setting, "Help for the page tools". The pitch build keeps its one line, which tells a visitor that a verse opens its note. **Still open:** the messages with Undo, and the full list of what the app prints.
+
 **What it changes for a hafiz:** a row of height back on a computer, and a clear sign that something worked (a bookmark kept, a note saved, a link copied) with a way to undo it.
 
 The row stays only for the trail, and only while there is a trail. On a phone the pen switch and Full screen stay where they are. The line "Click a verse…" is said once, by the tour or by a first-use tip, and not printed forever.

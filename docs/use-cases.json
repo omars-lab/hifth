@@ -677,12 +677,20 @@
         {
           "file": "apps/web/src/components/CoachMarks.tsx",
           "symbol": "CoachMarks"
+        },
+        {
+          "file": "apps/web/src/tool-tips.ts",
+          "symbol": "tipTold"
         }
       ],
       "proof": [
         {
           "file": "apps/web/e2e/wayfinding.spec.ts",
           "test": "the tips wait in settings, teach three verbs, then leave"
+        },
+        {
+          "file": "apps/web/e2e/tool-tips.spec.ts",
+          "test": "each tool says what it does the first time, over the top bar, and leaves by itself"
         }
       ]
     },

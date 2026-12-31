@@ -1,3 +1,5 @@
+import { keptChoice } from "./kept-choice";
+
 /**
  * Whether Note, Harakat and Word sit on the bar as three buttons or as one
  * (docs/design/notes-style-toolbar.md, ②), and where the reader's choice is
@@ -15,7 +17,7 @@
  *
  * Their keys (N, K, W) pick each one directly in both.
  *
- * Its own module, free of React and CSS, so the e2e tier imports the key
+ * Its own module, free of CSS, so the e2e tier imports the key
  * rather than retyping it — the discipline `pen-home.ts` keeps.
  */
 
@@ -35,23 +37,7 @@ export function isMarkAim(tool: string): tool is MarkAim {
   return (MARK_AIMS as readonly string[]).includes(tool);
 }
 
-export function savedMarkTools(): MarkTools {
-  try {
-    return localStorage.getItem(MARK_TOOLS_KEY) === "three" ? "three" : "one";
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return "one";
-  }
-}
-
-export function rememberMarkTools(choice: MarkTools): void {
-  try {
-    localStorage.setItem(MARK_TOOLS_KEY, choice);
-  } catch {
-    /* nothing to do — see savedMarkTools */
-  }
-}
+export const [savedMarkTools, rememberMarkTools] = keptChoice<MarkTools>(MARK_TOOLS_KEY, MARK_TOOLS, "one");
 
 /**
  * The bar's tools for a shape: unchanged for three buttons; for one, Note,

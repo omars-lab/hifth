@@ -423,14 +423,16 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
       // never neither, and never a card half under the note.
       const card = page.locator("[data-verse-card]:visible");
       const chips = page.getByRole("group").getByRole("button", { name: /Similar verses/ });
-      await expect(card.or(chips).first()).toBeVisible();
       if (on === "desk") await expect(card).toHaveAttribute("data-verse-card", "desk");
-      if ((await card.count()) === 0) return;
-      await settle(card);
-      const c = (await card.boundingBox())!;
-      const n = (await sheet(page).boundingBox())!;
-      const meets = c.x < n.x + n.width && c.x + c.width > n.x && c.y < n.y + n.height && c.y + c.height > n.y;
-      expect(meets, "the card and the note overlap").toBe(false);
+      // Judged as one look, and again until it holds: while the note slides in,
+      // the card may show first and then give way to the buttons.
+      await expect(async () => {
+        await expect(card.or(chips).first()).toBeVisible({ timeout: 500 });
+        const [c, n] = [await card.boundingBox({ timeout: 300 }).catch(() => null), (await sheet(page).boundingBox())!];
+        if (!c) return expect(await card.count(), "a card that is there can be measured").toBe(0);
+        const meets = c.x < n.x + n.width && c.x + c.width > n.x && c.y < n.y + n.height && c.y + c.height > n.y;
+        expect(meets, "the card and the note overlap").toBe(false);
+      }).toPass({ timeout: 10_000 });
     });
   }
 

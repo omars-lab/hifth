@@ -127,6 +127,7 @@ interface InfoStrings {
   touchFullToolsRow: string;
   touchFullToolsNote: string;
   toolHelpTitle: string;
+  toolHelpOnce: string;
   toolHelpLine: string;
   toolHelpHover: string;
   toolHelpNote: string;

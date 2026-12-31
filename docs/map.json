@@ -2675,7 +2675,12 @@
         {
           "file": "apps/web/src/tool-help.ts",
           "symbol": "savedToolHelp",
-          "note": "Whether each tool's help shows as a line beside the bar or as a label on the button."
+          "note": "Whether each tool's help shows as a notice the first time, as a line beside the bar, or only as a label on the button."
+        },
+        {
+          "file": "apps/web/src/tool-tips.ts",
+          "symbol": "tipTold",
+          "note": "Which tools have already said their help once on this device."
         }
       ],
       "extend": [
@@ -2686,7 +2691,7 @@
       ],
       "gates": [
         "vitest pencil.test.ts pen-home.test.ts",
-        "playwright pencil.spec.ts pen-homes.spec.ts tool-help.spec.ts"
+        "playwright pencil.spec.ts pen-homes.spec.ts tool-help.spec.ts tool-tips.spec.ts"
       ],
       "seeAlso": [
         "page-notes",

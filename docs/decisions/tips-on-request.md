@@ -40,3 +40,8 @@ place above the page, now shows first and steps aside while the tips are open.
 - What the tips say. The three cards are unchanged.
 - Whether a first-time reader should get a small hint pointing at settings. Nobody has asked
   for one.
+
+**Narrowed on 2026-12-28.** The owner asked, on the line under the page, for a small notice the
+first time each tool is used. That is built (2026-12-31, `docs/design/app-layout.md`, ⑤): one
+sentence over the top bar about the tool in hand, which leaves by itself and covers no verse.
+The three cards decided here still wait until asked.

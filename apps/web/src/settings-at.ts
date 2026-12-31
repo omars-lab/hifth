@@ -1,3 +1,5 @@
+import { keptChoice } from "./kept-choice";
+
 /**
  * Where the reading settings live (docs/design/ayah-drawer.md ①): one or two
  * pages, the size, tajweed and the language.
@@ -12,7 +14,7 @@
  *           with the same controls, and pressing it again, or Escape, puts it
  *           away.
  *
- * Its own module, free of React and CSS, so the e2e tier imports the key.
+ * Its own module, free of CSS, so the e2e tier imports the key.
  */
 
 export type SettingsAt = "bar" | "drawer";
@@ -24,19 +26,4 @@ export const SETTINGS_ATS: readonly SettingsAt[] = ["bar", "drawer"];
 export const SETTINGS_AT_KEY = "hifth.settings.at.v1";
 
 /** The option this device chose, or the bar when it never chose. */
-export function savedSettingsAt(): SettingsAt {
-  try {
-    return localStorage.getItem(SETTINGS_AT_KEY) === "drawer" ? "drawer" : "bar";
-  } catch {
-    // Safari private mode throws on localStorage: the default.
-    return "bar";
-  }
-}
-
-export function rememberSettingsAt(choice: SettingsAt): void {
-  try {
-    localStorage.setItem(SETTINGS_AT_KEY, choice);
-  } catch {
-    /* nothing to do — see savedSettingsAt */
-  }
-}
+export const [savedSettingsAt, rememberSettingsAt] = keptChoice<SettingsAt>(SETTINGS_AT_KEY, SETTINGS_ATS, "bar");

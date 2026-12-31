@@ -152,7 +152,7 @@ import {
   type VerseSpot,
   type WordRect,
 } from "./components/PageStage";
-import { PageToolbar, TOOL_KEYS, TOOLS, toolHint, toolName } from "./components/PageToolbar";
+import { PageToolbar, TOOL_KEYS, TOOLS, ToolIcon, toolHint, toolName } from "./components/PageToolbar";
 import { useSideRoom } from "./components/useSideRoom";
 import { PhoneToolbarA, PhoneToolbarB, PhoneToolbarC, phoneBarFromUrl } from "./components/PhoneToolbar";
 import { rememberArrowShowing, savedArrowShowing } from "./jump-arrows";
@@ -310,6 +310,7 @@ import { DRAWER_TABS, frontTab, pressTab, rememberDrawerTools, savedDrawerTools,
 import { rememberBeatenOffer, savedBeatenOffer, type BeatenOffer } from "./beaten-offer";
 import { canRest, rememberDrawerGlow, savedDrawerGlow, type DrawerGlow } from "./drawer-glow";
 import { rememberToolHelp, savedToolHelp, type ToolHelp } from "./tool-help";
+import { TIP_MS, TIP_READ_MS, forgetTips, markTipTold, tipTold } from "./tool-tips";
 import { rememberSettingsAt, savedSettingsAt, type SettingsAt } from "./settings-at";
 import { DRAFT_ROOTS_POSSIBLE, useRootSource, type RootSource } from "./root-source";
 import { rememberDrawerMarks, savedDrawerMarks, type DrawerMarks } from "./drawer-marks";
@@ -653,6 +654,7 @@ export function App(): JSX.Element {
   const [toolHelp, setToolHelp] = useState<ToolHelp>(() => savedToolHelp());
   const chooseToolHelp = useCallback((choice: ToolHelp) => {
     rememberToolHelp(choice);
+    if (choice === "once") forgetTips();
     setToolHelp(choice);
   }, []);
   // Where the reading settings sit: each in the bar, or behind one button in a
@@ -4785,6 +4787,58 @@ export function App(): JSX.Element {
       : drawerUp
         ? "tools"
         : "bar";
+  // The row under the page holds the trail, and on some screens buttons too.
+  // With the tools' help said once there is nothing in it on a laptop until a
+  // hop starts a trail, so it is drawn as desk: no strip and no words. Its room
+  // stays, or the chosen verse's drawer would cover the page's last line. On two
+  // pages the chosen verse is not repeated in it either, since that made the row
+  // taller and the page smaller on every first click; while a note is followed
+  // no drawer names the verse, so there the row still does. A row that has been needed
+  // for the look-alike buttons at a window's size stays: taking it back could
+  // make room beside the page for them, and the two would swap for ever.
+  const [footNeeded, setFootNeeded] = useState(false);
+  useEffect(() => {
+    if (desktop && !roomBeside) setFootNeeded(true);
+  }, [desktop, roomBeside]);
+  useEffect(() => {
+    const again = () => setFootNeeded(false);
+    window.addEventListener("resize", again);
+    return () => window.removeEventListener("resize", again);
+  }, []);
+  const footIdle =
+    toolHelp === "once" && !PITCH && desktop && homeNow !== "bottom" && trail.length === 0 &&
+    (!selectedKey || (pageMode !== "one" && roomBeside && !footNeeded && !following));
+  // A tool's help, said once (tool-tips.ts): the first time it is picked, over
+  // the top bar and never over the page. Where the open tray already prints the
+  // help, or the pitch's own line says what a tap does, it is not said twice.
+  const [tip, setTip] = useState<string | null>(null);
+  // A tool locked on says once, for all of them, how it is put down.
+  const tipFor =
+    toolHelp === "once" &&
+    resolver !== null &&
+    !coachUp &&
+    !full &&
+    (tool === "select" ? !PITCH : desktop ? homeNow !== "bottom" : phoneBar !== "c") &&
+    toolHint(t, tool, touchScreen) !== t.toolOn(toolName(t, tool))
+      ? locked ? "locked" : tool
+      : null;
+  const tipWords = locked
+    ? (touchScreen ? t.toolLockedHintTouch : t.toolLockedHint)(toolName(t, tool))
+    : `${toolName(t, tool)}${t.sep}${toolHint(t, tool, touchScreen)}`;
+  const tipWordsRef = useRef(tipWords);
+  tipWordsRef.current = tipWords;
+  useEffect(() => {
+    if (tipFor === null || tipTold(tipFor)) return;
+    setTip(tipFor);
+    if (tipFor !== "select") announce(tipWordsRef.current);
+    const read = window.setTimeout(() => markTipTold(tipFor), TIP_READ_MS);
+    const over = window.setTimeout(() => setTip(null), TIP_MS);
+    return () => {
+      window.clearTimeout(read);
+      window.clearTimeout(over);
+      setTip(null);
+    };
+  }, [tipFor, announce, t]);
   // At a desk the bar is the buttons' home, but on a large iPad upright the
   // drawer can cover the whole bar (plan item 94); while it does they ride its
   // head, as on the iPad mini, rather than vanish under it.
@@ -5168,6 +5222,13 @@ export function App(): JSX.Element {
         </div>
       )}
 
+      {tip && (
+        <p className={styles.toolTip} dir={dir} data-tool-tip={tip}>
+          <ToolIcon tool={tool} />
+          <span>{tipWords}</span>
+        </p>
+      )}
+
       {/* The three verbs, once, in the layout rather than over the page — the
           first tap it teaches has to land while the strip is still up. */}
       <CoachMarks
@@ -5193,7 +5254,7 @@ export function App(): JSX.Element {
           tools={barTools}
           aim={markAim}
           end={railAt === "tools" ? hopRail(undefined, "tools") : undefined}
-          helpLine={toolHelp === "line"}
+          helpLine={toolHelp === "line" || (toolHelp === "hover" && touchScreen)}
         />
       )}
       {resolver && pencilPens && (
@@ -5864,18 +5925,20 @@ export function App(): JSX.Element {
       {/* "Hifth has moved": a row of its own above the trail, like the note
           bar, so it covers neither the page bar nor the trail. */}
       <MovedSheet file={bookmarkFileText} onSave={saveBookmarkFile} readPlace={readSeam} readRecord={readRecord} />
-      <footer className={styles.trail} aria-label={t.trail} dir="rtl" data-keep-clear="" data-full-keep={touchFullNow === "row" || undefined}>
+      <footer className={styles.trail} aria-label={t.trail} dir="rtl" data-idle={footIdle ? "" : undefined} data-keep-clear="" data-full-keep={touchFullNow === "row" || undefined}>
         {resolver && desktop && homeNow === "bottom" && <Later><PenHomeBottom tool={tool} locked={locked} onTool={chooseTool} pen={pen} onPen={choosePen} tools={barTools} aim={markAim} side={penSide} /></Later>}
         {resolver && !desktop && phoneBar === "b" && <PhoneToolbarB tool={tool} locked={locked} onTool={chooseTool} />}
         {resolver && !desktop && phoneBar === "c" && <PhoneToolbarC tool={tool} locked={locked} onTool={chooseTool} pen={pen} onPen={choosePen} tools={barTools} aim={markAim} />}
         {railAt === "bar" && !railOnDrawer && hopRail(undefined, "bar")}
-        <TrailBeads
+        {!footIdle && <TrailBeads
           trail={trail}
           currentKey={selectedKey}
           onBeadBack={handleBeadBack}
           onClearCurrent={handleClearCurrent}
           hint={
-            tool === "read" || (!desktop && phoneBar !== "c" && tool !== "select")
+            toolHelp === "once" && !PITCH
+              ? ""
+              : tool === "read" || (!desktop && phoneBar !== "c" && tool !== "select")
               ? toolHint(t, tool, touchScreen)
               : // The pitch build's tap opens a Study Quran note, and this line
                 // is all a first visit is told (the tips open only from
@@ -5893,7 +5956,7 @@ export function App(): JSX.Element {
                   ? undefined
                   : t.clickHint
           }
-        />
+        />}
         {verseGestures !== "a" && !desktop && (!onBar || full) && (
           // With the bottom line kept in full screen, its own button is the way back.
           // Under the new layout, Full screen is entered from the page bar and this

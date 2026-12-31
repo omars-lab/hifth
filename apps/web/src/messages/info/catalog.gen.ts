@@ -287,6 +287,7 @@ export interface Catalog {
   readonly toolHelpHover: string;
   readonly toolHelpLine: string;
   readonly toolHelpNote: string;
+  readonly toolHelpOnce: string;
   readonly toolHelpTitle: string;
   readonly toolLater: (d: { readonly name: string | number }) => string;
   readonly toolSetAll: string;
