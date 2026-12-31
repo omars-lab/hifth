@@ -19,8 +19,8 @@ import { test, expect, type Page } from "@playwright/test";
 const marker = (id: "ar" | "en"): string => {
   const catalog = JSON.parse(
     readFileSync(new URL(`../src/messages/${id}.json`, import.meta.url), "utf8"),
-  ) as { aboutCaveat: string };
-  return catalog.aboutCaveat;
+  ) as { "notices.capped.body": string };
+  return catalog["notices.capped.body"];
 };
 const MARKER = { ar: marker("ar"), en: marker("en") };
 

@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-31. Running the command again writes over it.*
 
-290 open tasks: 33 now, 170 next, 87 later. 132 name a use case, 13 name only a part of the product, 145 are tied to nothing yet.
+289 open tasks: 32 now, 170 next, 87 later. 131 name a use case, 13 name only a part of the product, 145 are tied to nothing yet.
 
-158 of 290 open tasks name nobody they are for.
+158 of 289 open tasks name nobody they are for.
 
 ## Now
 
@@ -100,12 +100,6 @@ Send this exact view to someone else, and have them see what I see.
 When I read in full screen, keep my tools where I can reach them, so I can mark a mistake without leaving it.
 
 - **mistake-tool-icon**: Owner asked 2026-12-28 for the mistake marker to have an icon of its own.
-
-### refuse-a-bundle-that-would-not-load-on-a-phone
-
-Fail a commit that pushes the JS past what a mid-tier phone on a slow connection can afford.
-
-- **info-panel-words-load-at-start**: Measured 2026-12-31 while trimming the record panel's words: the info panel's 267 messages are 8.9 KB of the 161.0 KB first download (limit 162), though the…
 
 ### Part of the product: revision-record
 

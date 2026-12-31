@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { useT } from "../i18n";
+import { useInfoT, type InfoWords } from "../info-words";
 import { TOUCH_QUERY, useMediaQuery } from "../useMediaQuery";
 import { isMarkAim, toolsFor, type MarkAim, type MarkTools } from "../mark-tools";
 import { PENS, savedPen, savedWordPen, type Pen } from "../pen";
@@ -9,7 +9,7 @@ import { TOOLS, ToolIcon, toolHint, toolName } from "./PageToolbar";
 import { PenHomeHere } from "./PenHomes";
 import styles from "./PenGuide.module.css";
 
-type Words = ReturnType<typeof useT>["t"];
+type Words = InfoWords;
 
 /** When a hafiz would reach for a tool: the half of its line the bars have no room for. */
 function toolWhen(t: Words, x: PageTool): string {
@@ -58,7 +58,7 @@ const WORD_PENS_ID = "pen-guide-word-pens";
  * added here, where there is room.
  */
 export function PenGuide({ layout, marks, onBack }: { layout: TipPens; marks: MarkTools; onBack: () => void }): JSX.Element {
-  const { t } = useT();
+  const { t } = useInfoT();
   const touch = useMediaQuery(TOUCH_QUERY);
   const [tool, setTool] = useState<PageTool>("select");
   const [locked, setLocked] = useState(false);

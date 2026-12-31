@@ -10457,14 +10457,15 @@
         "file": "docs/performance.md",
         "item": "㉗"
       },
-      "status": "open",
+      "status": "fixed",
+      "closedBy": "apps/web/src/info-words.test.tsx",
       "severity": "risk",
       "owner": "agent",
       "useCase": "refuse-a-bundle-that-would-not-load-on-a-phone",
       "feature": "performance",
       "launch": true,
       "note": "Measured 2026-12-31 while trimming the record panel's words: the info panel's 267 messages are 8.9 KB of the 161.0 KB first download (limit 162), though the panel itself loads when first opened.",
-      "next": "Give them a pack of their own, as record-words.ts does; the language switch lives in this panel, so it must fetch the other language before redrawing."
+      "next": "Fixed 2026-12-31: the first download is 151.1 KB, from about 161."
     },
     {
       "id": "review-smalls-of-dec-31",

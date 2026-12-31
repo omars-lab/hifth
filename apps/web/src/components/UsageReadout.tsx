@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useT, type Strings } from "../i18n";
+import { useInfoT, type InfoWords } from "../info-words";
 import { rollUpUse, type UseFeature, type UseRow } from "../usage";
 import { forgetUse, readUse, type UseRecord } from "../usage-store";
 import styles from "./UsageReadout.module.css";
@@ -11,7 +11,7 @@ import styles from "./UsageReadout.module.css";
  * counting its own reading.
  */
 
-function nameOf(t: Strings, feature: UseFeature): string {
+function nameOf(t: InfoWords, feature: UseFeature): string {
   switch (feature) {
     case "turn-page": return t.useTurnPage;
     case "lookalikes": return t.useLookalikes;
@@ -54,7 +54,7 @@ function Strip({ row, label }: { row: UseRow; label: string }): JSX.Element {
 }
 
 export function UsageReadout(): JSX.Element {
-  const { t } = useT();
+  const { t } = useInfoT();
   const [record, setRecord] = useState<UseRecord | null>(null);
 
   useEffect(() => {

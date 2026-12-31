@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { ArrowShowing } from "@hifth/core";
-import { useT } from "../i18n";
+import { useInfoT, useInfoWordsReady, type InfoWords } from "../info-words";
 import { PenGuide } from "./PenGuide";
 import { LOCALES } from "../lang";
 import { LOCALE_IDS } from "../messages/locales.gen";
@@ -409,7 +409,7 @@ const CREDITS: readonly Credit[] = [
  * A11y: EditionPicker's contract — modal dialog, focus in, Tab trapped, Escape
  * closes, focus restored to the wordmark.
  */
-const SCOPE_LOOK_NAME: Record<ScopeLook, (t: ReturnType<typeof useT>["t"]) => string> = {
+const SCOPE_LOOK_NAME: Record<ScopeLook, (t: InfoWords) => string> = {
   side: (t) => t.scopeLookSide,
   lines: (t) => t.scopeLookLines,
   tall: (t) => t.scopeLookTall,
@@ -418,58 +418,63 @@ const SCOPE_LOOK_NAME: Record<ScopeLook, (t: ReturnType<typeof useT>["t"]) => st
   trail: (t) => t.scopeLookTrail,
 };
 
-const MARK_TOOLS_NAME: Record<MarkTools, (t: ReturnType<typeof useT>["t"]) => string> = {
+const MARK_TOOLS_NAME: Record<MarkTools, (t: InfoWords) => string> = {
   three: (t) => t.markToolsThree,
   one: (t) => t.markToolsOne,
 };
 
-const ERASER_PLACE_NAME: Record<EraserPlace, (t: ReturnType<typeof useT>["t"]) => string> = {
+const ERASER_PLACE_NAME: Record<EraserPlace, (t: InfoWords) => string> = {
   tools: (t) => t.eraserPlaceTools,
   undo: (t) => t.eraserPlaceUndo,
 };
 
-const MISTAKE_TAP_NAME: Record<MistakeTap, (t: ReturnType<typeof useT>["t"]) => string> = {
+const MISTAKE_TAP_NAME: Record<MistakeTap, (t: InfoWords) => string> = {
   ask: (t) => t.mistakeTapAsk,
   quiet: (t) => t.mistakeTapQuiet,
 };
 
-const CALENDAR_LOOK_NAME: Record<CalendarLook, (t: ReturnType<typeof useT>["t"]) => string> = {
+const CALENDAR_LOOK_NAME: Record<CalendarLook, (t: InfoWords) => string> = {
   three: (t) => t.calendarLookThree,
   shades: (t) => t.calendarLookShades,
   rings: (t) => t.calendarLookRings,
   cards: (t) => t.calendarLookCards,
   dots: (t) => t.calendarLookDots,
 };
-const SHARE_LOOK_NAME: Record<ShareLook, (t: ReturnType<typeof useT>["t"]) => string> = {
+const SHARE_LOOK_NAME: Record<ShareLook, (t: InfoWords) => string> = {
   preview: (t) => t.shareLookPreview,
   tiles: (t) => t.shareLookTiles,
   plain: (t) => t.shareLookPlain,
 };
 
-const MISTAKE_ASK_NAME: Record<MistakeAsk, (t: ReturnType<typeof useT>["t"]) => string> = {
+const MISTAKE_ASK_NAME: Record<MistakeAsk, (t: InfoWords) => string> = {
   steps: (t) => t.mistakeAskSteps,
   tabs: (t) => t.mistakeAskTabs,
   list: (t) => t.mistakeAskList,
 };
 
-const PEN_HOME_NAME: Record<PenHome, (t: ReturnType<typeof useT>["t"]) => string> = {
+const PEN_HOME_NAME: Record<PenHome, (t: InfoWords) => string> = {
   strip: (t) => t.penHomeStrip,
   float: (t) => t.penHomeFloat,
   bottom: (t) => t.penHomeBottom,
   side: (t) => t.penHomeSide,
 };
 
-const PEN_SIDE_NAME: Record<PenSide, (t: ReturnType<typeof useT>["t"]) => string> = {
+const PEN_SIDE_NAME: Record<PenSide, (t: InfoWords) => string> = {
   right: (t) => t.penSideRight,
   left: (t) => t.penSideLeft,
 };
 
-const RAIL_HOME_NAME: Record<RailHome, (t: ReturnType<typeof useT>["t"]) => string> = {
+const RAIL_HOME_NAME: Record<RailHome, (t: InfoWords) => string> = {
   bar: (t) => t.railHomeBar,
   tools: (t) => t.railHomeTools,
 };
 
-export function Colophon({
+/** The panel, once its words are here (info-words.ts). Nothing is fetched before it is opened. */
+export function Colophon(props: ColophonProps): JSX.Element | null {
+  return useInfoWordsReady(props.open) ? <InfoSheet {...props} /> : null;
+}
+
+function InfoSheet({
   open,
   onClose,
   fisheye,
@@ -546,7 +551,7 @@ export function Colophon({
   onOpenEditions,
   spread = false,
 }: ColophonProps): JSX.Element | null {
-  const { t, dir, lang, setLang } = useT();
+  const { t, dir, lang, setLang } = useInfoT();
   const cardEdge = useCardEdge();
   const openingText = useOpeningText();
   const relatedList = useRelatedList();

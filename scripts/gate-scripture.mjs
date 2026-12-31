@@ -100,6 +100,8 @@ const SPECIMENS = {
     "the account section's own Arabic interface strings, a pack loaded with the section (sign-in ⑳)",
   "apps/web/src/messages/record/record.ar.gen.ts":
     "the record panel's own Arabic interface strings, a pack loaded with the panel (revision-record ⑤)",
+  "apps/web/src/messages/info/info.ar.gen.ts":
+    "the info panel's own Arabic interface strings, a pack loaded with the panel (performance ㉗)",
   "apps/web/src/messages/teachers/teachers.ar.gen.ts":
     "My teachers' own Arabic interface strings, a pack loaded with the section (books-and-references ⑤)",
   "apps/web/src/components/RootLens.test.tsx": "one root, vowelled, as a lens fixture",

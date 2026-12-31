@@ -15,6 +15,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { appWords } from "../../../../scripts/lib/app-words.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name) => {
@@ -143,7 +144,7 @@ export function check(page) {
 
   // The review notes name the report button by the words the app shows.
   if (fields["review-notes"]) {
-    const button = JSON.parse(read("apps/web/src/messages/en.json") || "{}").reportOpen;
+    const button = appWords("en", root).reportOpen;
     if (!button || !fields["review-notes"].includes(button)) problems.push("review-notes: does not name the report button by the app's own words");
   }
 

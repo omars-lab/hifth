@@ -13,6 +13,7 @@ first candidates are not rediscovered from scratch.
 | English **and** Arabic interface text | ~10 KB | load only the reader's language | the language switch must fetch the other one, and offline must still have both | **done** 2026-09-29, #148: start-up script −11 KB; each reader downloads 3.9–5.1 KB less |
 | shared logic (`packages/core`) | ~15 KB | little: it is what the first page needs | none | — |
 | gesture library | ~9 KB | none worth the risk | none | — |
+| the info panel's words, and each word set's key names | ~10 KB of the first download, ~2 KB of the whole app | the panel's 343 words load with it; each set keeps its key names in one file both languages share | the language switch lives in the panel, so it stays in the old language until the new words arrive | **done** 2026-12-31: first download about 161 → 151.1 KB, whole app 230.3 → 228.3 KB |
 | the "same root" panel, off since 2026-12-15 (`roots-in-build.ts`) | ~2.5 KB | its own file, fetched only by a build that has it; the roots index not built when off | turning it back on puts it in a file of its own, which compresses a little worse than inside the shared one | **done** 2026-12-15: total 220.9 → 218.5 KB, start-up download 158.8 → 158.0 KB, the shared tools file −1.1 KB |
 
 **What slowed start-up, found 2026-11-11.** Not work at start-up: size. Start-up time goes up

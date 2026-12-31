@@ -239,6 +239,7 @@ if (startupFiles.length) console.log(`  start-up download: ${kb(startupGz)} KB g
 const LATER_WORDS = [
   { what: "account section's", marker: "accountLeaves", folder: "account", reader: "account-words.ts" },
   { what: "record panel's", marker: "mapCaveat", folder: "record", reader: "record-words.ts" },
+  { what: "info panel's", marker: "langSectionNote", folder: "info", reader: "info-words.ts" },
 ];
 for (const { what, marker, folder, reader } of LATER_WORDS) {
   const atStart = startupFiles.filter((n) => readFileSync(join(DIST, n), "utf8").includes(marker));
