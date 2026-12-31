@@ -104,7 +104,7 @@ import { marksOf } from "./lib/marks.mjs";
 import { RES, RULE, automaticPlacement, r1 } from "./lib/mark-placement.mjs";
 import { GUARD } from "./lib/piece-union.mjs";
 import { correctionFor } from "./lib/registration-grain.mjs";
-import { REBUILD_COMMAND, ROWS_FILE } from "./lib/mark-rows.mjs";
+import { REBUILD_COMMAND, ROWS_FILE, rowsFitPages, stampFile } from "./lib/mark-rows.mjs";
 import { pagesCopy } from "./lib/pages-copy.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -138,6 +138,11 @@ if (!existsSync(ROWS)) {
 }
 const rowsText = readFileSync(ROWS, "utf8");
 const rowsFp = fingerprint(rowsText);
+const copy = pagesCopy(JSON.parse(readFileSync(join(REPO, "packages", "etl", "data", "pages", "quran-svg.pin.json"), "utf8")));
+const stamp = existsSync(stampFile(ROWS)) ? JSON.parse(readFileSync(stampFile(ROWS), "utf8")) : null;
+if (!rowsFitPages({ got: rowsFp, stamp, pin: JSON.parse(readFileSync(PIN_OUT, "utf8")), copy })) {
+  die(`the rows at ${ROWS_FILE} were not measured on today's pages (copy ${copy}), so the marks would sit off the ink. Measure them again (about half an hour) with:\n  ${REBUILD_COMMAND}`);
+}
 const rows = JSON.parse(rowsText);
 const byPage = new Map();
 for (const r of rows) {
@@ -265,7 +270,7 @@ if (!only) {
       "stays between " + GUARD.shrink.toFixed(3) + "x and " + GUARD.grow + "x the shipped box (the guard settled in " +
       "mark-registration ㉞); otherwise it inherits the printed line's tilt. Hand placements win over all of them.",
     rule: { iou: RULE.iou, radius: RULE.radius, reachGuard: { grow: GUARD.grow, shrink: Number(GUARD.shrink.toFixed(3)) }, fallback: "line-tilt" },
-    pagesCopy: pagesCopy(JSON.parse(readFileSync(join(REPO, "packages", "etl", "data", "pages", "quran-svg.pin.json"), "utf8"))),
+    pagesCopy: copy,
     rows: {
       file: ROWS_FILE,
       fingerprint: rowsFp,

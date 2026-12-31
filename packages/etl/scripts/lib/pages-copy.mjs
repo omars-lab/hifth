@@ -8,6 +8,7 @@
  * pages it was measured on, and gate:pages refuses one that names another copy.
  */
 import { createHash } from "node:crypto";
+import { HAND_MOVES_FILE } from "./hand-moves.mjs";
 
 export const LETTERS_PIN_FILE = "packages/etl/data/pages/letters.pin.json";
 export const MARKS_PIN_FILE = "packages/etl/data/pages/mark-boxes.pin.json";
@@ -18,6 +19,7 @@ export const pagesCopy = (pagePin) =>
 
 /** What was measured from the ink, and what to run when the pages have changed since. */
 export const MEASURED = [
+  { what: "the moves of the hand-placed marks", pin: HAND_MOVES_FILE, run: "node packages/etl/scripts/build-hand-mark-moves.mjs --old <commit of the older pages> (before the mark places)" },
   { what: "the mark places", pin: MARKS_PIN_FILE, run: "node packages/etl/scripts/build-hand-mark-moves.mjs --old <commit of the older pages>, then make mark-rows, then pnpm --filter @hifth/etl build:mark-placements" },
   { what: "the letter lines", pin: LETTERS_PIN_FILE, run: "node packages/etl/scripts/build-letters.mjs (after the mark places)" },
 ];

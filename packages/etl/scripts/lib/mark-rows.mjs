@@ -17,6 +17,9 @@ import { fingerprint } from "./answered.mjs";
 /** Where the rows live, from the repository's root. Git ignores it. */
 export const ROWS_FILE = "packages/etl/out/mark-rows.line-tilt.json";
 
+/** Beside the rows: which copy of the pages they were measured on, and their fingerprint. */
+export const stampFile = (rowsFile) => `${rowsFile}.stamp.json`;
+
 /** What a person runs to remake them. */
 export const REBUILD_COMMAND = "make mark-rows";
 
@@ -41,14 +44,29 @@ export function joinRows(texts) {
 }
 
 /**
- * Is this remake the pinned one?
+ * Were these rows measured on today's pages? Either they are the pinned rows and
+ * the pages are still the pinned copy, or their own stamp names both. Rows left
+ * from an older copy of the pages are neither, and mark places built from them
+ * sit off the ink while every check passes (found in review, 2026-12-31).
+ */
+export function rowsFitPages({ got, stamp, pin, copy }) {
+  if (pin.pagesCopy === copy && pin.rows.fingerprint === got) return true;
+  return stamp !== null && stamp.pagesCopy === copy && stamp.fingerprint === got;
+}
+
+/**
+ * Is this remake the one to use?
+ *
+ * On the pages the pin was written for, it must be the pinned one. When the
+ * pages were copied again since (`pagesChanged`), the ink has moved and other
+ * rows are what is wanted, so any finished run is taken.
  *
  * The measuring step exits 1 when the boxes as shipped sit off their ink
  * ("threshold breached"). That is its report on the state the mark places then
  * correct, and its own source says it is not a gate. So exit 1 is not a failed
  * run: the fingerprint decides. Any other non-zero exit, or no rows, is.
  */
-export function judgeRows({ probeExit, rowsText, pinned }) {
+export function judgeRows({ probeExit, rowsText, pinned, pagesChanged = false }) {
   if (probeExit !== 0 && probeExit !== 1) {
     return { ok: false, why: `the measuring step did not finish (exit ${probeExit === null ? "none: it was stopped" : probeExit}). Read its output above, fix the cause, and run ${REBUILD_COMMAND} again.` };
   }
@@ -56,7 +74,7 @@ export function judgeRows({ probeExit, rowsText, pinned }) {
     return { ok: false, why: `the measuring step wrote no rows at ${ROWS_FILE}. Run ${REBUILD_COMMAND} again and read its first error.` };
   }
   const got = fingerprint(rowsText);
-  if (got !== pinned) {
+  if (got !== pinned && !pagesChanged) {
     return {
       ok: false,
       fingerprint: got,

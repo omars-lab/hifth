@@ -1,5 +1,6 @@
 {
  "$comment": "How far the ink under each hand-placed mark moved when the pages were copied again (launch item 47). Written by build-hand-mark-moves.mjs; read by build-mark-placements.mjs and gate:mark-placements through lib/hand-moves.mjs.",
+ "pagesCopy": "24e0dd7e545f",
  "olderPages": "db449e65d6e2db46243252206e10beb4ea8803e2",
  "pagesSince": "2026-12-31",
  "moves": {

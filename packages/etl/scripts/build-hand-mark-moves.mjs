@@ -5,7 +5,9 @@
  * Run once after `vendor-pages.mjs --repin` changes where letters are drawn. It
  * reads the older pages out of git and today's from the working tree, pairs every
  * drawn shape, and writes the move of the ink under each hand placement to
- * packages/etl/data/pages/hand-mark-moves.json. The rulings are never edited.
+ * packages/etl/data/pages/hand-mark-moves.json, added to the move it already had
+ * from earlier copies. The older pages must therefore be the ones the table was
+ * last written for; it refuses any others. The rulings are never edited.
  *
  *   node packages/etl/scripts/build-hand-mark-moves.mjs --old <commit the older pages are in> [--since YYYY-MM-DD]
  */
@@ -13,8 +15,9 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { HAND_MOVES_FILE, handMoveKey } from "./lib/hand-moves.mjs";
+import { HAND_MOVES_FILE, handMoveKey, moveAfterCopy } from "./lib/hand-moves.mjs";
 import { letterOutline, moveUnder, shapeMoves, starts } from "./lib/outline-moves.mjs";
+import { pagesCopy } from "./lib/pages-copy.mjs";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const PAGES = "apps/web/public/assets/pages/hafs-kfqc";
@@ -27,6 +30,19 @@ if (!old) {
 }
 const commit = execFileSync("git", ["-C", REPO, "rev-parse", "--verify", `${old}^{commit}`], { encoding: "utf8" }).trim();
 const since = arg("--since") ?? new Date().toISOString().slice(0, 10);
+
+const PAGES_PIN = "packages/etl/data/pages/quran-svg.pin.json";
+const before = JSON.parse(readFileSync(join(REPO, HAND_MOVES_FILE), "utf8"));
+const copy = pagesCopy(JSON.parse(readFileSync(join(REPO, PAGES_PIN), "utf8")));
+const olderCopy = pagesCopy(JSON.parse(execFileSync("git", ["-C", REPO, "show", `${commit}:${PAGES_PIN}`], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 })));
+if (before.pagesCopy === copy) {
+  console.log(`hand-mark-moves — the moves already lead to today's pages (copy ${copy}); nothing to do.`);
+  process.exit(0);
+}
+if (before.pagesCopy !== olderCopy) {
+  console.error(`FAIL hand-mark-moves: the moves lead to copy ${before.pagesCopy} of the pages, but ${old} holds copy ${olderCopy}. Pass the commit that holds copy ${before.pagesCopy}, or the earlier moves would be lost.`);
+  process.exit(1);
+}
 
 const cache = new Map();
 const movesOn = (page) => {
@@ -45,7 +61,7 @@ for (const from of readdirSync(RULINGS).filter((f) => /\.settled\.json$/.test(f)
   if (ruling.settledAt && ruling.settledAt >= since) continue;
   for (const row of ruling.settledMarks ?? []) {
     if (!(row.fault && Array.isArray(row.settled))) continue;
-    const move = moveUnder(movesOn(row.page), row.settled).map((v) => Math.round(v * 100) / 100 + 0);
+    const move = moveAfterCopy(before, { from, settledAt: ruling.settledAt }, row, (rect) => moveUnder(movesOn(row.page), rect));
     moves[handMoveKey(from, row.id)] = move;
     sizes.push(Math.hypot(...move));
   }
@@ -55,6 +71,7 @@ const table = {
   $comment:
     "How far the ink under each hand-placed mark moved when the pages were copied again (launch item 47). " +
     "Written by build-hand-mark-moves.mjs; read by build-mark-placements.mjs and gate:mark-placements through lib/hand-moves.mjs.",
+  pagesCopy: copy,
   olderPages: commit,
   pagesSince: since,
   moves,
