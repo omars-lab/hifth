@@ -1,3 +1,5 @@
+import { keptChoice } from "./kept-choice";
+
 /**
  * Where the eraser sits on a computer's tool bar, and where the reader's
  * choice is kept.
@@ -11,7 +13,7 @@
  * A phone keeps it beside Undo either way: its bar has no room for an
  * eleventh tool. E puts it on and down in both.
  *
- * Its own module, free of React and CSS, so the e2e tier can import the key.
+ * Its own module, free of CSS, so the e2e tier can import the key.
  */
 
 export type EraserPlace = "tools" | "undo";
@@ -22,20 +24,4 @@ export const ERASER_PLACES: readonly EraserPlace[] = ["tools", "undo"];
 /** Versioned: a place that later changes what it does gets a new key. */
 export const ERASER_PLACE_KEY = "hifth.tools.eraser.v1";
 
-export function savedEraserPlace(): EraserPlace {
-  try {
-    return localStorage.getItem(ERASER_PLACE_KEY) === "undo" ? "undo" : "tools";
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return "tools";
-  }
-}
-
-export function rememberEraserPlace(choice: EraserPlace): void {
-  try {
-    localStorage.setItem(ERASER_PLACE_KEY, choice);
-  } catch {
-    /* nothing to do — see savedEraserPlace */
-  }
-}
+export const [savedEraserPlace, rememberEraserPlace] = keptChoice<EraserPlace>(ERASER_PLACE_KEY, ERASER_PLACES, "tools");

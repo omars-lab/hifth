@@ -1,3 +1,5 @@
+import { keptChoice } from "./kept-choice";
+
 /**
  * "The new layout" (the layout plan's item ②, docs/design/app-layout.md): one
  * switch that moves moving-through-the-book and how-the-page-is-shown onto the
@@ -10,7 +12,7 @@
  *          turns are drawn as keyboard keys and name their key, so the pictures
  *          of keys leave the top bar. The slider itself does not change.
  *
- * Its own module, free of React and CSS, so the e2e tier imports the key rather
+ * Its own module, free of CSS, so the e2e tier imports the key rather
  * than retyping it: the discipline `jump-arrows.ts` keeps.
  */
 
@@ -23,20 +25,4 @@ export const NEW_LAYOUTS: readonly NewLayout[] = ["today", "bar"];
 export const NEW_LAYOUT_KEY = "hifth.layout.v1";
 
 /** What this device chose, or today's layout when it never chose. */
-export function savedNewLayout(): NewLayout {
-  try {
-    return localStorage.getItem(NEW_LAYOUT_KEY) === "bar" ? "bar" : "today";
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return "today";
-  }
-}
-
-export function rememberNewLayout(choice: NewLayout): void {
-  try {
-    localStorage.setItem(NEW_LAYOUT_KEY, choice);
-  } catch {
-    /* nothing to do: see savedNewLayout */
-  }
-}
+export const [savedNewLayout, rememberNewLayout] = keptChoice<NewLayout>(NEW_LAYOUT_KEY, NEW_LAYOUTS, "today");

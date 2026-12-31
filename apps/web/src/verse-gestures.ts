@@ -1,3 +1,5 @@
+import { keptChoice } from "./kept-choice";
+
 /**
  * What a tap and a hold on a verse do, and where the reader's choice is kept.
  *
@@ -17,7 +19,7 @@
  * On a computer a click always opens the menu (a mouse has no natural hold),
  * and F switches full screen in every option.
  *
- * Its own module, free of React and CSS, so the e2e tier imports the key rather
+ * Its own module, free of CSS, so the e2e tier imports the key rather
  * than retyping it — the discipline `turn-style.ts` keeps.
  */
 
@@ -29,26 +31,5 @@ export const VERSE_GESTURES: readonly VerseGestures[] = ["a", "b", "c"];
 /** Versioned: an option that later changes what it does gets a new key. */
 export const VERSE_GESTURES_KEY = "hifth.verse.gestures.v1";
 
-function isVerseGestures(value: unknown): value is VerseGestures {
-  return value === "a" || value === "b" || value === "c";
-}
-
 /** The option this device chose, or C when it never chose. */
-export function savedVerseGestures(): VerseGestures {
-  try {
-    const stored = localStorage.getItem(VERSE_GESTURES_KEY);
-    return isVerseGestures(stored) ? stored : "c";
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return "c";
-  }
-}
-
-export function rememberVerseGestures(choice: VerseGestures): void {
-  try {
-    localStorage.setItem(VERSE_GESTURES_KEY, choice);
-  } catch {
-    /* nothing to do — see savedVerseGestures */
-  }
-}
+export const [savedVerseGestures, rememberVerseGestures] = keptChoice<VerseGestures>(VERSE_GESTURES_KEY, VERSE_GESTURES, "c");

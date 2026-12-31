@@ -1,3 +1,5 @@
+import { keptChoice } from "./kept-choice";
+
 /**
  * Pages of the app, switched by a row of icons along the bottom
  * (docs/design/app-pages.md ①).
@@ -11,7 +13,7 @@
  *   row  a row of page icons under everything else. The mushaf stays as it was
  *        left while another page is showing.
  *
- * Its own module, free of React and CSS, so the e2e tier imports the key.
+ * Its own module, free of CSS, so the e2e tier imports the key.
  */
 
 export type AppPages = "off" | "row";
@@ -23,22 +25,7 @@ export const APP_PAGES: readonly AppPages[] = ["off", "row"];
 export const APP_PAGES_KEY = "hifth.app.pages.v1";
 
 /** The option this device chose, or off when it never chose. */
-export function savedAppPages(): AppPages {
-  try {
-    return localStorage.getItem(APP_PAGES_KEY) === "row" ? "row" : "off";
-  } catch {
-    // Safari private mode throws on localStorage: the default.
-    return "off";
-  }
-}
-
-export function rememberAppPages(choice: AppPages): void {
-  try {
-    localStorage.setItem(APP_PAGES_KEY, choice);
-  } catch {
-    /* nothing to do — see savedAppPages */
-  }
-}
+export const [savedAppPages, rememberAppPages] = keptChoice<AppPages>(APP_PAGES_KEY, APP_PAGES, "off");
 
 /** A page of the app. The developer page exists only on the laptop's dev server. */
 export type AppPage = "mushaf" | "settings" | "developer";

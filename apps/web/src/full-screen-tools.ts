@@ -1,3 +1,5 @@
+import { keptChoice } from "./kept-choice";
+
 /**
  * Where the page tools go in full screen (decision verse-tap-and-hold ①, and
  * the notes-style toolbar's ⑤). The owner, on the app's page (2026-11-07):
@@ -14,7 +16,7 @@
  *
  * Whichever side the pens stand on (pen-side.ts) is the side they keep.
  *
- * Its own module, free of React and CSS, so the e2e tier imports the key rather
+ * Its own module, free of CSS, so the e2e tier imports the key rather
  * than retyping it — the discipline `drawer-tools.ts` keeps.
  */
 
@@ -28,29 +30,8 @@ export const FULL_SCREEN_TOOLS_KEY = "hifth.full-screen.tools.v1";
 
 const DEFAULT: FullScreenTools = "side";
 
-function isFullScreenTools(value: unknown): value is FullScreenTools {
-  return value === "side" || value === "edge" || value === "dock" || value === "none";
-}
-
 /** The option this device chose, or the default when it never chose. */
-export function savedFullScreenTools(): FullScreenTools {
-  try {
-    const stored = localStorage.getItem(FULL_SCREEN_TOOLS_KEY);
-    return isFullScreenTools(stored) ? stored : DEFAULT;
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return DEFAULT;
-  }
-}
-
-export function rememberFullScreenTools(choice: FullScreenTools): void {
-  try {
-    localStorage.setItem(FULL_SCREEN_TOOLS_KEY, choice);
-  } catch {
-    /* nothing to do — see savedFullScreenTools */
-  }
-}
+export const [savedFullScreenTools, rememberFullScreenTools] = keptChoice<FullScreenTools>(FULL_SCREEN_TOOLS_KEY, FULL_SCREEN_TOOLS, DEFAULT);
 
 /**
  * Where the pointer last was, in the window. A browser tells a page where the

@@ -1,3 +1,5 @@
+import { keptChoice } from "./kept-choice";
+
 /**
  * How the share menu looks (the owner, 2026-11-12, on the front page: the
  * share menu is too plain). The same choices and the same two links in every
@@ -10,7 +12,7 @@
  *            line saying where the link opens;
  *   plain    the menu as it was: rounded buttons in rows.
  *
- * Its own module, free of React and CSS, so the e2e tier imports the key.
+ * Its own module, free of CSS, so the e2e tier imports the key.
  */
 
 export type ShareLook = "preview" | "tiles" | "plain";
@@ -23,23 +25,7 @@ export const SHARE_LOOK_KEY = "hifth.share.look.v1";
 
 export const DEFAULT_SHARE_LOOK: ShareLook = "preview";
 
-export function savedShareLook(): ShareLook {
-  try {
-    const v = localStorage.getItem(SHARE_LOOK_KEY);
-    return (SHARE_LOOKS as readonly string[]).includes(v ?? "") ? (v as ShareLook) : DEFAULT_SHARE_LOOK;
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember gets the default.
-    return DEFAULT_SHARE_LOOK;
-  }
-}
-
-export function rememberShareLook(choice: ShareLook): void {
-  try {
-    localStorage.setItem(SHARE_LOOK_KEY, choice);
-  } catch {
-    /* nothing to do — see savedShareLook */
-  }
-}
+export const [savedShareLook, rememberShareLook] = keptChoice<ShareLook>(SHARE_LOOK_KEY, SHARE_LOOKS, DEFAULT_SHARE_LOOK);
 
 /**
  * The address as a message would show it under a link's title: no scheme, and

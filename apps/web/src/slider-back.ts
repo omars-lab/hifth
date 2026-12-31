@@ -1,3 +1,5 @@
+import { keptChoice } from "./kept-choice";
+
 /**
  * A Back button beside the page slider (the layout plan's item ②): after a
  * jump, it returns to the page the reader left. A rough build behind a switch,
@@ -9,7 +11,7 @@
  * open at two pages). A hop from a verse to a look-alike is left to the trail
  * of beads, which already returns to the verse itself.
  *
- * Its own module, free of React and CSS, so the e2e tier imports the key rather
+ * Its own module, free of CSS, so the e2e tier imports the key rather
  * than retyping it: the discipline `jump-arrows.ts` keeps.
  */
 
@@ -24,29 +26,8 @@ export const SLIDER_BACK_KEY = "hifth.slider.back.v1";
 /** The furthest a page turn moves: two pages, with the book open at two. */
 const TURN_REACH = 2;
 
-function isSliderBack(value: unknown): value is SliderBack {
-  return value === "off" || value === "on";
-}
-
 /** What this device chose, or off when it never chose. */
-export function savedSliderBack(): SliderBack {
-  try {
-    const stored = localStorage.getItem(SLIDER_BACK_KEY);
-    return isSliderBack(stored) ? stored : "off";
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return "off";
-  }
-}
-
-export function rememberSliderBack(choice: SliderBack): void {
-  try {
-    localStorage.setItem(SLIDER_BACK_KEY, choice);
-  } catch {
-    /* nothing to do: see savedSliderBack */
-  }
-}
+export const [savedSliderBack, rememberSliderBack] = keptChoice<SliderBack>(SLIDER_BACK_KEY, SLIDER_BACKS, "off");
 
 /**
  * The page Back returns to after the reader moves from one page to another, or

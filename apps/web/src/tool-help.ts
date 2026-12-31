@@ -1,3 +1,5 @@
+import { keptChoice } from "./kept-choice";
+
 /**
  * Where a page tool's help is shown (docs/design/ayah-drawer.md ①).
  *
@@ -12,7 +14,7 @@
  *   hover  the label only. Where nothing can hover (a tablet) the line stays,
  *          since a finger has no way to bring the label up.
  *
- * Its own module, free of React and CSS, so the e2e tier imports the key.
+ * Its own module, free of CSS, so the e2e tier imports the key.
  */
 
 export type ToolHelp = "line" | "hover";
@@ -24,19 +26,4 @@ export const TOOL_HELPS: readonly ToolHelp[] = ["line", "hover"];
 export const TOOL_HELP_KEY = "hifth.tool.help.v1";
 
 /** The option this device chose, or the line when it never chose. */
-export function savedToolHelp(): ToolHelp {
-  try {
-    return localStorage.getItem(TOOL_HELP_KEY) === "hover" ? "hover" : "line";
-  } catch {
-    // Safari private mode throws on localStorage: the default.
-    return "line";
-  }
-}
-
-export function rememberToolHelp(choice: ToolHelp): void {
-  try {
-    localStorage.setItem(TOOL_HELP_KEY, choice);
-  } catch {
-    /* nothing to do — see savedToolHelp */
-  }
-}
+export const [savedToolHelp, rememberToolHelp] = keptChoice<ToolHelp>(TOOL_HELP_KEY, TOOL_HELPS, "line");

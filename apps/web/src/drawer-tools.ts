@@ -1,3 +1,5 @@
+import { keptChoice } from "./kept-choice";
+
 /**
  * Where a verse's tools open: in a sheet of their own, or inside the verse's
  * drawer, under the row of tools (decision selection-drawer, open question ③).
@@ -12,7 +14,7 @@
  *   drawer  Same roots opens as a section inside the drawer, under the tools,
  *           and the drawer stays. The page moves the verse up clear of it.
  *
- * Its own module, free of React and CSS, so the e2e tier imports the key rather
+ * Its own module, free of CSS, so the e2e tier imports the key rather
  * than retyping it — the discipline `verse-gestures.ts` keeps.
  */
 
@@ -24,29 +26,8 @@ export const DRAWER_TOOLS: readonly DrawerTools[] = ["sheet", "drawer", "tabs"];
 /** Versioned: an option that later changes what it does gets a new key. */
 export const DRAWER_TOOLS_KEY = "hifth.drawer.tools.v1";
 
-function isDrawerTools(value: unknown): value is DrawerTools {
-  return value === "sheet" || value === "drawer" || value === "tabs";
-}
-
 /** The option this device chose, or the sheet when it never chose. */
-export function savedDrawerTools(): DrawerTools {
-  try {
-    const stored = localStorage.getItem(DRAWER_TOOLS_KEY);
-    return isDrawerTools(stored) ? stored : "sheet";
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return "sheet";
-  }
-}
-
-export function rememberDrawerTools(choice: DrawerTools): void {
-  try {
-    localStorage.setItem(DRAWER_TOOLS_KEY, choice);
-  } catch {
-    /* nothing to do — see savedDrawerTools */
-  }
-}
+export const [savedDrawerTools, rememberDrawerTools] = keptChoice<DrawerTools>(DRAWER_TOOLS_KEY, DRAWER_TOOLS, "sheet");
 
 /** A tool that opens inside the drawer, and so can be a tab. */
 export type DrawerTab = "looks" | "listen" | "roots" | "share";

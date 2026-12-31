@@ -1,3 +1,5 @@
+import { keptChoice } from "./kept-choice";
+
 /**
  * Where the page tools go in full screen on a phone or an upright iPad
  * (decision verse-tap-and-hold ①; backlog full-screen-keeps-tools). A laptop
@@ -17,7 +19,7 @@
  * only through the design page's own address (`?phonebar=a|b`), never by a
  * reader's setting; there "button" simply puts the tools away, as "none" does.
  *
- * Its own module, free of React and CSS, so the e2e tier imports the key rather
+ * Its own module, free of CSS, so the e2e tier imports the key rather
  * than retyping it — the discipline `drawer-tools.ts` keeps.
  */
 
@@ -31,26 +33,5 @@ export const TOUCH_FULL_TOOLS_KEY = "hifth.full-screen.touch-tools.v1";
 
 const DEFAULT: TouchFullTools = "button";
 
-function isTouchFullTools(value: unknown): value is TouchFullTools {
-  return value === "button" || value === "row" || value === "none";
-}
-
 /** The option this device chose, or the default when it never chose. */
-export function savedTouchFullTools(): TouchFullTools {
-  try {
-    const stored = localStorage.getItem(TOUCH_FULL_TOOLS_KEY);
-    return isTouchFullTools(stored) ? stored : DEFAULT;
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return DEFAULT;
-  }
-}
-
-export function rememberTouchFullTools(choice: TouchFullTools): void {
-  try {
-    localStorage.setItem(TOUCH_FULL_TOOLS_KEY, choice);
-  } catch {
-    /* nothing to do — see savedTouchFullTools */
-  }
-}
+export const [savedTouchFullTools, rememberTouchFullTools] = keptChoice<TouchFullTools>(TOUCH_FULL_TOOLS_KEY, TOUCH_FULL_TOOLS, DEFAULT);

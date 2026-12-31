@@ -8790,6 +8790,7 @@
       "status": "open",
       "severity": "question",
       "owner": "agent",
+      "useCase": "learn-the-gestures-once",
       "note": "Owner, 2026-11-16 (page comment t_21e97a): is the row above the page bar adding value, and could its lines be notices like a Mac's. Plan: the row shows only while there is a way back after a jump; on a phone the pen switch and Full screen stay; what the app has to say becomes a short message that leaves by itself. First step is a list of every line the app prints, each marked as a message, a first-use tip, or dropped. Names no goal (read 2026-12-21 against each goal page's own test): the new layout is built behind a switch that is off and the app keeps today's layout, so no upload, review or demo waits on it. It is free to build, and leans on the owner's pick in layout-messages-in-app-or-device."
     },
     {

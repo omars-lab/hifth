@@ -1,3 +1,5 @@
+import { keptChoice } from "./kept-choice";
+
 /**
  * How a drawer shows what it sits on (docs/design/ayah-drawer.md ①).
  *
@@ -10,7 +12,7 @@
  *   tag   each drawer carries a small tag naming its level (Settings, Verse,
  *         Word), and the word's drawer is edged in the accent colour.
  *
- * Its own module, free of React and CSS, so the e2e tier imports the key.
+ * Its own module, free of CSS, so the e2e tier imports the key.
  */
 
 export type DrawerMarks = "path" | "tag";
@@ -22,19 +24,4 @@ export const DRAWER_MARKS: readonly DrawerMarks[] = ["path", "tag"];
 export const DRAWER_MARKS_KEY = "hifth.drawer.marks.v1";
 
 /** The option this device chose, or the path when it never chose. */
-export function savedDrawerMarks(): DrawerMarks {
-  try {
-    return localStorage.getItem(DRAWER_MARKS_KEY) === "tag" ? "tag" : "path";
-  } catch {
-    // Safari private mode throws on localStorage: the default.
-    return "path";
-  }
-}
-
-export function rememberDrawerMarks(choice: DrawerMarks): void {
-  try {
-    localStorage.setItem(DRAWER_MARKS_KEY, choice);
-  } catch {
-    /* nothing to do — see savedDrawerMarks */
-  }
-}
+export const [savedDrawerMarks, rememberDrawerMarks] = keptChoice<DrawerMarks>(DRAWER_MARKS_KEY, DRAWER_MARKS, "path");
