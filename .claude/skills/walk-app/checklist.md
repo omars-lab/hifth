@@ -447,7 +447,8 @@ one of them. *Pitch* means the private build (`make pitch`); everything else is 
   at 100% and 150%; the real iPad's turn is parked (manual testing 13)
 - [ ] Open a note for a verse near the foot of the right-hand page with the iPad on its side, and press
   + twice, to 150%: the ends of the verse's lines stay clear of the note, not a finger's width under
-  it. Open and close the note at that size: the book slides to suit at once. · ipad-side, private
+  it. Open and close the note at that size: the book slides to suit at once. Then tap other verses
+  on that page, short and long: each stays clear too. · ipad-side, private
   build · found 2026-12-31 when hiding the count of pages made the page a little larger · test:
   `e2e/pitch.spec.ts` ("a note opened on its side stays open"), `src/zoom-across.test.ts`
 - [ ] On a phone, close a verse's note and press Share straight away: when the look-alike buttons come

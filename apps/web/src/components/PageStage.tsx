@@ -1913,15 +1913,6 @@ export const PageStage = forwardRef<PageStageHandle, PageStageProps>(function Pa
   useEffect(() => {
     applyTransform();
   }, [zoomAcross, applyTransform]);
-  // A card opening or closing over the facing page while zoomed in: the book
-  // slides to suit it at once, not at the next press.
-  const cardSeen = useRef<number | null>(null);
-  useEffect(() => {
-    const card = leftCardEdge();
-    if (cardSeen.current === card) return;
-    cardSeen.current = card;
-    if (view.current.z > 1 && measureFit()) applyTransform();
-  });
 
   // The stage's margin sits on the page's free side, so it moves across when a
   // turn lands on a page of the other side, and the layer with it. A turn can
@@ -3871,6 +3862,17 @@ export const PageStage = forwardRef<PageStageHandle, PageStageProps>(function Pa
     emitSelectionRect();
   }, [selectedKey, status, emitSelectionRect, clearWords, remarkWords]);
 
+  // A card opening or closing over the facing page while zoomed in, or another
+  // verse chosen under one: the book slides to suit it at once, not at the next
+  // press. After the step above, since it is measured from the lit lines.
+  const slidFor = useRef<string | null>(null);
+  useEffect(() => {
+    const now = `${leftCardEdge()} ${selectedKey} ${status}`;
+    if (slidFor.current === now) return;
+    slidFor.current = now;
+    if (view.current.z > 1 && measureFit()) applyTransform();
+  });
+
   // App let go of the words (Escape on either page of two, or a new
   // selection): every page this component holds drops their ink, not only the
   // one whose Escape handler happened to hear the key first.
@@ -5218,14 +5220,6 @@ function printRunningHeads(
 }
 
 /**
- * Where the drawing sits inside its leaf, in the leaf's own unscaled pixels —
- * the leaf's border, the fore-edge padding on its free side and the running
- * head above the text all push it in from the corner. Read from layout, never
- * from a bounding box, so a magnified or mid-turn leaf reads the same as one at
- * rest (`offsetTop` and the computed padding ignore transforms; an SVG element
- * has no `offsetTop` of its own, so the band above it is measured instead).
- */
-/**
  * Where the chosen verse's lit lines start and end across the page, from the
  * host's left at full size. Read from the wash: the verse's saved box is as
  * wide as the page, and says nothing of where its lines end.
@@ -5239,6 +5233,14 @@ function litAcross(host: HTMLElement, hostLeft: number, z: number): { left: numb
   };
 }
 
+/**
+ * Where the drawing sits inside its leaf, in the leaf's own unscaled pixels —
+ * the leaf's border, the fore-edge padding on its free side and the running
+ * head above the text all push it in from the corner. Read from layout, never
+ * from a bounding box, so a magnified or mid-turn leaf reads the same as one at
+ * rest (`offsetTop` and the computed padding ignore transforms; an SVG element
+ * has no `offsetTop` of its own, so the band above it is measured instead).
+ */
 function textBoxOf(host: HTMLElement, svg: SVGSVGElement): { x: number; y: number; width: number } {
   const cs = getComputedStyle(host);
   const padLeft = parseFloat(cs.paddingLeft) || 0;

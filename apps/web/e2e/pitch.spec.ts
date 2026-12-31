@@ -1884,6 +1884,43 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
     await context.close();
   });
 
+  test("zoomed in with a note over the left-hand page, each verse tapped on the right-hand page stays clear of it", async ({
+    browser,
+  }) => {
+    // The book slides only as far as the chosen verse's own lines need. Worked
+    // out for the first verse and kept for the next, it left the ends of a
+    // longer verse's lines under the note (found by the review, 2026-12-31).
+    const context = await browser.newContext({ viewport: { width: 1366, height: 1024 }, hasTouch: true });
+    await context.addInitScript(() => localStorage.setItem("hifth.coach.v1", "1"));
+    const page = await context.newPage();
+    await page.goto("/#/hafs-kfqc/86:1");
+    await expect(sheet(page)).toBeVisible({ timeout: 20_000 });
+    await settle(sheet(page));
+    const zoom = page.getByRole("group", { name: "Zoom" });
+    for (let i = 0; i < 2; i++) await zoom.getByRole("button", { name: "Zoom in" }).click();
+    await expect(zoom).toContainText("150%");
+    // 86:1 is the 5,932nd verse. From a short one to one that runs whole lines, and back.
+    for (const n of [5933, 5934, 5935, 5936, 5937, 5938]) {
+      const at = verse(page, 591, n);
+      const box = (await at.boundingBox())!;
+      if (box.y < 80 || box.y + box.height > 1000) continue;
+      await at.click();
+      await expect(sheet(page)).toBeVisible();
+      await settle(sheet(page));
+      await expect
+        .poll(
+          async () => {
+            const card = (await sheet(page).boundingBox())!;
+            const lines = await litLineBoxes(page);
+            return lines.length ? `${lines.filter((b) => overlaps(b, card)).length} under the note` : "no lit lines";
+          },
+          { message: `verse ${n}: every line is clear of the note` },
+        )
+        .toBe("0 under the note");
+    }
+    await context.close();
+  });
+
   test("a Mac window with a note up, made too small for the open book and back, keeps the note and its verse in sight", async ({
     browser,
   }) => {
