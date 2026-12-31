@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2026-12-31. Running the command again writes over it.*
 
-289 open tasks: 32 now, 170 next, 87 later. 132 name a use case, 12 name only a part of the product, 145 are tied to nothing yet.
+290 open tasks: 33 now, 170 next, 87 later. 132 name a use case, 13 name only a part of the product, 145 are tied to nothing yet.
 
-157 of 289 open tasks name nobody they are for.
+158 of 290 open tasks name nobody they are for.
 
 ## Now
 
@@ -106,6 +106,12 @@ When I read in full screen, keep my tools where I can reach them, so I can mark 
 Fail a commit that pushes the JS past what a mid-tier phone on a slow connection can afford.
 
 - **info-panel-words-load-at-start**: Measured 2026-12-31 while trimming the record panel's words: the info panel's 267 messages are 8.9 KB of the 161.0 KB first download (limit 162), though the…
+
+### Part of the product: revision-record
+
+What the reader has opened, by day and by page, hizb or juz — the log, and the pictures drawn from it: a map, a month and a list of days.
+
+- **review-smalls-of-dec-31**: Three small points from the review of 2026-12-31, to ride with the next change near them.
 
 ### Tied to nothing yet (3)
 

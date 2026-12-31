@@ -30,6 +30,18 @@ describe("noting a page or verse the reader stayed with", () => {
     expect(recordLook).not.toHaveBeenCalled();
   });
 
+  it("waits while a panel covers the page, and not for the note's own drawer", () => {
+    const panel = document.body.appendChild(document.createElement("div"));
+    panel.setAttribute("aria-modal", "true");
+    stay("a");
+    vi.advanceTimersByTime(5000);
+    expect(recordLook, "time under a panel was counted").not.toHaveBeenCalled();
+    panel.setAttribute("data-panel", "commentary"); // the note's drawer on a phone, modal too
+    vi.advanceTimersByTime(1000);
+    expect(recordLook).toHaveBeenCalledTimes(1);
+    panel.remove();
+  });
+
   it("counts only the time the app is in sight, and goes on when it comes back", () => {
     let seen: DocumentVisibilityState = "visible";
     vi.spyOn(document, "visibilityState", "get").mockImplementation(() => seen);

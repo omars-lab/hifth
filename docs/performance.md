@@ -1010,6 +1010,13 @@ other language before it redraws, or the panel goes blank under the reader's fin
 **Fix:** a branch of its own: the words to `messages/`, a reader beside `record-words.ts`, the name
 added to the size check's list, then the start-up timing run again.
 
+### ㉘ Three small points a review left about page turns and panels · **open**
+
+A corner that may jump for a few frames when a page at 80% size lands; a page-number button that does
+nothing until the app is reloaded if the record's words fail to load; and an undo line that may lie
+about 3 points over the bar above it on a phone with a home bar. The first and last were worked out
+from the code, not seen. They ride with the next change near them.
+
 ---
 
 ## Considered and deliberately not doing

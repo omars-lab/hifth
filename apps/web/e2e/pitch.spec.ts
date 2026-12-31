@@ -374,6 +374,12 @@ test.describe("Hifth · the pitch build's Study Quran commentary", () => {
     await page.waitForTimeout(12_000);
     expect(await meant(), "the note was counted while a list covered it").toBe(0);
     await page.keyboard.press("Escape");
+    // The record panel covers the page and the note with it.
+    await page.getByRole("button", { name: /^Page \d+/ }).first().click();
+    await expect(page.locator('[role="dialog"][aria-modal="true"]')).toBeVisible();
+    await page.waitForTimeout(12_000);
+    expect(await meant(), "the note was counted while the record covered it").toBe(0);
+    await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog", { name: /2:48/ })).toBeVisible();
     await expect.poll(meant, { timeout: 20_000, message: "the note, back in sight, was never counted" }).toBe(1);
   });

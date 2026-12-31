@@ -210,6 +210,10 @@ one of them. *Pitch* means the private build (`make pitch`); everything else is 
   `scripts/heard-keep-walk.js` (walked 2026-10-15, both ways up: kept) · issue:
   `keep-surah-once-heard-through` · test: e2e/recitation-keep.spec.ts, recitation-keep.test.ts,
   audio.test.ts
+- [ ] Open a verse's note, press the page number at once and look at the calendar for a quarter of a
+  minute. Close it: today's meaning ring has not grown. Only time with the note in sight counts,
+  and the mistake pen's minute of review waits under a panel the same way (use-work.test.tsx,
+  e2e/pitch.spec.ts "time with a list over the note").
 - [ ] A walk script that holds a surah's name picks one a finger could touch: upright, the
   neighbouring page stays mounted beside the screen under another layer, and its name's box
   alone looks in sight (found 2026-10-15, the gap and heard-keep walks pressed it and opened no

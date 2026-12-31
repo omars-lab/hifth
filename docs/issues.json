@@ -10465,6 +10465,20 @@
       "launch": true,
       "note": "Measured 2026-12-31 while trimming the record panel's words: the info panel's 267 messages are 8.9 KB of the 161.0 KB first download (limit 162), though the panel itself loads when first opened.",
       "next": "Give them a pack of their own, as record-words.ts does; the language switch lives in this panel, so it must fetch the other language before redrawing."
+    },
+    {
+      "id": "review-smalls-of-dec-31",
+      "source": {
+        "file": "docs/performance.md",
+        "item": "㉘"
+      },
+      "status": "open",
+      "severity": "defect",
+      "owner": "agent",
+      "feature": "revision-record",
+      "launch": true,
+      "note": "Three small points from the review of 2026-12-31, to ride with the next change near them. (1) At 80% size, a left-hand page's corner may jump for a few frames as a turn lands (PageStage.tsx, the resting place taken as 0 when the page is narrower than its half; not seen, only read). (2) If the record panel's words fail to load, the page-number button does nothing until the app is reloaded. (3) On a phone with a home bar, the undo line may still lie about 3 points over the follow bar (UndoBar.module.css; worked out, not measured).",
+      "next": "Each with its test first: a turn at 80%, a failed fetch of the words tried again on the next press, and the undo line measured on an iPhone with a home bar."
     }
   ]
 }
