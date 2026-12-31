@@ -93,6 +93,10 @@ export interface Catalog {
   readonly lookalikeCompareNote: string;
   readonly lookalikeComparePlain: string;
   readonly lookalikeCompareTitle: string;
+  readonly lookalikePlaceButtons: string;
+  readonly lookalikePlaceCard: string;
+  readonly lookalikePlaceNote: string;
+  readonly lookalikePlaceTitle: string;
   readonly lookalikePreviewCount: string;
   readonly lookalikePreviewNone: string;
   readonly lookalikePreviewNote: string;

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { keptChoice } from "./kept-choice";
 
 /**
  * When a surah's recitation is kept on the device, and where the reader's
@@ -20,41 +20,5 @@ export const KEEP_WHENS: readonly KeepWhen[] = ["asked", "heard"];
 /** Versioned: a way that later changes what it does gets a new key. */
 export const KEEP_WHEN_KEY = "hifth.recitation.keep-when.v1";
 
-function isKeepWhen(value: unknown): value is KeepWhen {
-  return value === "asked" || value === "heard";
-}
-
 /** The way this device chose, or only when asked when it never chose. */
-export function savedKeepWhen(): KeepWhen {
-  try {
-    const stored = localStorage.getItem(KEEP_WHEN_KEY);
-    return isKeepWhen(stored) ? stored : "asked";
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return "asked";
-  }
-}
-
-const heard = new Set<(choice: KeepWhen) => void>();
-
-export function rememberKeepWhen(choice: KeepWhen): void {
-  try {
-    localStorage.setItem(KEEP_WHEN_KEY, choice);
-  } catch {
-    /* nothing to do — see savedKeepWhen */
-  }
-  for (const tell of heard) tell(choice);
-}
-
-/** The reader's choice, kept current as they change it in settings. */
-export function useKeepWhen(): KeepWhen {
-  const [choice, setChoice] = useState<KeepWhen>(savedKeepWhen);
-  useEffect(() => {
-    heard.add(setChoice);
-    return () => {
-      heard.delete(setChoice);
-    };
-  }, []);
-  return choice;
-}
+export const [savedKeepWhen, rememberKeepWhen, useKeepWhen] = keptChoice<KeepWhen>(KEEP_WHEN_KEY, KEEP_WHENS, "asked");

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { keptChoice } from "./kept-choice";
 
 /**
  * How big a page opens when a link or a hop lands on a verse, with one page
@@ -23,46 +23,10 @@ export const OPEN_SIZES: readonly OpenSize[] = ["closer", "whole"];
 /** Versioned: a size that later changes what it does gets a new key. */
 export const OPEN_SIZE_KEY = "hifth.open-size.v1";
 
-function isOpenSize(value: unknown): value is OpenSize {
-  return value === "closer" || value === "whole";
-}
-
 /** The size this device chose, or a little closer when it never chose. */
-export function savedOpenSize(): OpenSize {
-  try {
-    const stored = localStorage.getItem(OPEN_SIZE_KEY);
-    return isOpenSize(stored) ? stored : "closer";
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return "closer";
-  }
-}
+export const [savedOpenSize, rememberOpenSize, useOpenSize] = keptChoice<OpenSize>(OPEN_SIZE_KEY, OPEN_SIZES, "closer");
 
 /** The size to ask a hop for, or undefined to let it frame the verse as it does. */
 export function openZoom(choice: OpenSize): number | undefined {
   return choice === "whole" ? 1 : undefined;
-}
-
-const heard = new Set<(choice: OpenSize) => void>();
-
-export function rememberOpenSize(choice: OpenSize): void {
-  try {
-    localStorage.setItem(OPEN_SIZE_KEY, choice);
-  } catch {
-    /* nothing to do — see savedOpenSize */
-  }
-  for (const tell of heard) tell(choice);
-}
-
-/** The reader's choice, kept current as they change it in settings. */
-export function useOpenSize(): OpenSize {
-  const [choice, setChoice] = useState<OpenSize>(savedOpenSize);
-  useEffect(() => {
-    heard.add(setChoice);
-    return () => {
-      heard.delete(setChoice);
-    };
-  }, []);
-  return choice;
 }

@@ -109,7 +109,7 @@ What the reader has opened, by day and by page, hizb or juz — the log, and the
 
 ### Tied to nothing yet (3)
 
-- **verse-menu-where-lookalikes-are-seen**: Owner's page comment of 2026-12-28: the rail of buttons a click on a verse shows is easy to pass over, and the look-alikes are one button there.
+- **verse-menu-where-lookalikes-are-seen**: Owner's page comment of 2026-12-28: the buttons a click on a verse shows are easy to pass over.
 - **app-reaches-laptop-over-tailscale**: For walking the iPad together: the page inside the app comes from a private address, and it may need extra settings before it may call the laptop's comment…
 - **walk-the-ipad-together**: Owner's ask of 2026-11-12: while he holds the iPad, Claude opens pages and marks spots for him to look at, and he leaves comments with a button.
 

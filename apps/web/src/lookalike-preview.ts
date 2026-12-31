@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { keptChoice } from "./kept-choice";
 import type { Edge } from "@hifth/core";
 
 /**
@@ -23,44 +23,8 @@ export const LOOKALIKE_PREVIEW_KEY = "hifth.lookalike-preview.v1";
 
 const DEFAULT: LookalikePreview = "picture";
 
-function isLookalikePreview(value: unknown): value is LookalikePreview {
-  return value === "picture" || value === "count" || value === "none";
-}
-
 /** The way this device chose, or the picture when it never chose. */
-export function savedLookalikePreview(): LookalikePreview {
-  try {
-    const stored = localStorage.getItem(LOOKALIKE_PREVIEW_KEY);
-    return isLookalikePreview(stored) ? stored : DEFAULT;
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return DEFAULT;
-  }
-}
-
-const heard = new Set<(choice: LookalikePreview) => void>();
-
-export function rememberLookalikePreview(choice: LookalikePreview): void {
-  try {
-    localStorage.setItem(LOOKALIKE_PREVIEW_KEY, choice);
-  } catch {
-    /* nothing to do — see savedLookalikePreview */
-  }
-  for (const tell of heard) tell(choice);
-}
-
-/** The reader's choice, kept current as they change it in settings. */
-export function useLookalikePreview(): LookalikePreview {
-  const [choice, setChoice] = useState<LookalikePreview>(savedLookalikePreview);
-  useEffect(() => {
-    heard.add(setChoice);
-    return () => {
-      heard.delete(setChoice);
-    };
-  }, []);
-  return choice;
-}
+export const [savedLookalikePreview, rememberLookalikePreview, useLookalikePreview] = keptChoice<LookalikePreview>(LOOKALIKE_PREVIEW_KEY, LOOKALIKE_PREVIEWS, DEFAULT);
 
 /** The other verse's shared words, as the print numbers them. */
 export interface SharedRun {

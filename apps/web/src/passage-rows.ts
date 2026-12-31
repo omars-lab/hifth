@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { keptChoice } from "./kept-choice";
 import type { PassageRows } from "@hifth/core";
 
 /**
@@ -22,41 +22,5 @@ export const PASSAGE_ROWS: readonly PassageRows[] = ["group", "both", "drop"];
 /** Versioned: a way that later changes what it does gets a new key. */
 export const PASSAGE_ROWS_KEY = "hifth.passage-rows.v1";
 
-function isPassageRows(value: unknown): value is PassageRows {
-  return value === "both" || value === "group" || value === "drop";
-}
-
 /** The way this device chose, or the verse under its passage when it never chose. */
-export function savedPassageRows(): PassageRows {
-  try {
-    const stored = localStorage.getItem(PASSAGE_ROWS_KEY);
-    return isPassageRows(stored) ? stored : "group";
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return "group";
-  }
-}
-
-const heard = new Set<(choice: PassageRows) => void>();
-
-export function rememberPassageRows(choice: PassageRows): void {
-  try {
-    localStorage.setItem(PASSAGE_ROWS_KEY, choice);
-  } catch {
-    /* nothing to do — see savedPassageRows */
-  }
-  for (const tell of heard) tell(choice);
-}
-
-/** The reader's choice, kept current as they change it in settings. */
-export function usePassageRows(): PassageRows {
-  const [choice, setChoice] = useState<PassageRows>(savedPassageRows);
-  useEffect(() => {
-    heard.add(setChoice);
-    return () => {
-      heard.delete(setChoice);
-    };
-  }, []);
-  return choice;
-}
+export const [savedPassageRows, rememberPassageRows, usePassageRows] = keptChoice<PassageRows>(PASSAGE_ROWS_KEY, PASSAGE_ROWS, "group");

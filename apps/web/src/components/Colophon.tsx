@@ -38,6 +38,7 @@ import { LOOKALIKE_COMPARES, rememberLookalikeCompare, useLookalikeCompare } fro
 import { PASSAGE_ROWS, rememberPassageRows, usePassageRows } from "../passage-rows";
 import { PASSAGE_HOPS, rememberPassageHop, usePassageHop } from "../passage-hop";
 import { LOOKALIKE_ARROWS, rememberLookalikeArrows, useLookalikeArrows } from "../lookalike-arrows";
+import { LOOKALIKE_PLACES, rememberLookalikePlace, useLookalikePlace } from "../lookalike-place";
 import { LOOKALIKE_SIGNS, rememberLookalikeSign, useLookalikeSign } from "../lookalike-sign";
 import { TURN_LANDINGS, rememberTurnLanding, useTurnLanding } from "../turn-landing";
 import { OPEN_SIZES, rememberOpenSize, useOpenSize } from "../open-size";
@@ -564,6 +565,7 @@ function InfoSheet({
   const passageHop = usePassageHop();
   const lookalikeArrows = useLookalikeArrows();
   const lookalikeSign = useLookalikeSign();
+  const lookalikePlace = useLookalikePlace();
   const turnLanding = useTurnLanding();
   const openSize = useOpenSize();
   const uprightAgain = useUprightAgain();
@@ -975,6 +977,10 @@ function InfoSheet({
         {/* The look-alike button's sign (lookalike-rows.md, question ⑳): the owner
             asked for a sign made for it, 2026-12-28; today's stays until the pick. */}
         <Choice id="lookalike-sign" title={t.lookalikeSignTitle} note={t.lookalikeSignNote} value={lookalikeSign} options={LOOKALIKE_SIGNS} label={(sign) => ({ today: t.lookalikeSignToday, lines: t.lookalikeSignLines, rings: t.lookalikeSignRings, pages: t.lookalikeSignPages })[sign]} data="lookalike-sign" onPick={rememberLookalikeSign} />
+
+        {/* Where the look-alikes show first (lookalike-rows.md, question ㉑): both
+            built after the owner found the buttons easy to miss, 2026-12-28. */}
+        <Choice id="lookalike-place" title={t.lookalikePlaceTitle} note={t.lookalikePlaceNote} value={lookalikePlace} options={LOOKALIKE_PLACES} label={(place) => place === "card" ? t.lookalikePlaceCard : t.lookalikePlaceButtons} data="lookalike-place" onPick={rememberLookalikePlace} />
 
         {/* Where a turn lands when the page opened bigger than the screen
             (docs/PLAN.md, item 97): the owner picked the top, 2026-10-13; the old way stays. */}

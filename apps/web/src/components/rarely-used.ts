@@ -25,5 +25,6 @@ export { MovedCard } from "./MovedCard";
 export { ReportProblem } from "./ReportProblem";
 export { Jumper } from "./Jumper";
 export { VerseMenu } from "./VerseMenu";
+export { VerseCard } from "./VerseCard";
 export { ShareBody, ShareInDrawer } from "./ShareBody";
 export { TajweedLegend } from "./TajweedLegend";

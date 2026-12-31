@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { keptChoice } from "./kept-choice";
 
 /**
  * Where across the page the zoom buttons grow it from, and where the reader's
@@ -32,44 +32,8 @@ export const ZOOM_ACROSSES: readonly ZoomAcross[] = ["starts", "fold"];
 /** Versioned: a way that later changes what it does gets a new key. */
 export const ZOOM_ACROSS_KEY = "hifth.zoom.across.v1";
 
-function isZoomAcross(value: unknown): value is ZoomAcross {
-  return value === "starts" || value === "fold";
-}
-
 /** The way this device chose, or the line starts when it never chose. */
-export function savedZoomAcross(): ZoomAcross {
-  try {
-    const stored = localStorage.getItem(ZOOM_ACROSS_KEY);
-    return isZoomAcross(stored) ? stored : "starts";
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return "starts";
-  }
-}
-
-const heard = new Set<(choice: ZoomAcross) => void>();
-
-export function rememberZoomAcross(choice: ZoomAcross): void {
-  try {
-    localStorage.setItem(ZOOM_ACROSS_KEY, choice);
-  } catch {
-    /* nothing to do — see savedZoomAcross */
-  }
-  for (const tell of heard) tell(choice);
-}
-
-/** The reader's choice, kept current as they change it in settings. */
-export function useZoomAcross(): ZoomAcross {
-  const [choice, setChoice] = useState<ZoomAcross>(savedZoomAcross);
-  useEffect(() => {
-    heard.add(setChoice);
-    return () => {
-      heard.delete(setChoice);
-    };
-  }, []);
-  return choice;
-}
+export const [savedZoomAcross, rememberZoomAcross, useZoomAcross] = keptChoice<ZoomAcross>(ZOOM_ACROSS_KEY, ZOOM_ACROSSES, "starts");
 
 /**
  * The point across a page on its own that a press grows it from: its right
