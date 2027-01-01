@@ -222,6 +222,19 @@ async function lookCount(page: Page): Promise<number> {
   );
 }
 
+/**
+ * A read for `expect.poll` in a tab that may be reloading: laying carried
+ * settings reloads it once, and a read caught by that is asked again. Any other
+ * error still fails the test. (A push failed on this, 2027-01-01.)
+ */
+function throughReload<T>(read: () => Promise<T>): () => Promise<T | "reloading"> {
+  return () =>
+    read().catch((e: unknown) => {
+      if (/Execution context was destroyed/.test(String(e))) return "reloading" as const;
+      throw e;
+    });
+}
+
 /** Waits until the tab has reloaded once, which laying carried settings does. */
 async function reloaded(tab: Page) {
   await expect
@@ -286,13 +299,13 @@ test("the old address carries bookmarks, notes and jumps to the new one, keeping
     notes: ["n-new", "n-old"],
     jumps: ["j-new", "j-old"],
   };
-  await expect.poll(() => savedIds(arrived)).toEqual(all);
+  await expect.poll(throughReload(() => savedIds(arrived))).toEqual(all);
 
   // A reload of the new page keeps all of it and does not take the file again,
   // and the old page, reopened, offers hifth.app rather than a second carry.
   await arrived.reload();
   await expect(arrived.getByText(/came across from the old address/)).toHaveCount(0);
-  await expect.poll(() => savedIds(arrived)).toEqual(all);
+  await expect.poll(throughReload(() => savedIds(arrived))).toEqual(all);
   await page.reload();
   await expect(page.getByTestId("moved-sheet").getByRole("link", { name: "Open hifth.app" })).toBeVisible();
 });
@@ -313,7 +326,7 @@ test("the new address opens where the reader left off at the old one", async ({ 
   const arrived = await opened;
 
   await expect(arrived).toHaveURL(/#\/hafs-kfqc\/p250$/);
-  await expect.poll(async () => (await savedSeam(arrived))?.page).toBe(250);
+  await expect.poll(throughReload(async () => (await savedSeam(arrived))?.page)).toBe(250);
 });
 
 // Found 2026-11-12 (hifth-app-site ⑧): the carry left the reader's settings
@@ -349,9 +362,9 @@ test("the reader's settings come across too, and the reload they need loses noth
   // This card's own record of the carry stays at the old address.
   expect(await arrived.evaluate(() => localStorage.getItem("hifth.moved.carried.v1"))).toBeNull();
   await expect(arrived).toHaveURL(/#\/hafs-kfqc\/p250$/);
-  await expect.poll(async () => (await savedSeam(arrived))?.page).toBe(250);
+  await expect.poll(throughReload(async () => (await savedSeam(arrived))?.page)).toBe(250);
   await expect
-    .poll(() => savedIds(arrived))
+    .poll(throughReload(() => savedIds(arrived)))
     .toEqual({ bookmarks: ["b-old-1", "b-old-2"], notes: ["n-old"], jumps: ["j-old"] });
 });
 
@@ -403,8 +416,8 @@ test("what the reader has opened goes only when they tick the box for it, and ca
   await sheet.getByRole("button", { name: "Carry them to hifth.app" }).click();
   const first = await opened;
   await expect(sheet.getByRole("status")).toHaveText("1 item carried to hifth.app");
-  await expect.poll(() => savedIds(first)).toMatchObject({ bookmarks: ["b-old"] });
-  expect(await lookCount(first)).toBe(0);
+  await expect.poll(throughReload(() => savedIds(first))).toMatchObject({ bookmarks: ["b-old"] });
+  await expect.poll(throughReload(() => lookCount(first))).toBe(0);
 
   // The box is still there; ticked, the card offers to send just that.
   await box.check();
@@ -412,7 +425,7 @@ test("what the reader has opened goes only when they tick the box for it, and ca
   await sheet.getByRole("button", { name: "Send what I have opened" }).click();
   const second = await opened;
   await expect(sheet.getByRole("status")).toContainText("What you have opened went too.");
-  await expect.poll(() => lookCount(second)).toBe(3);
+  await expect.poll(throughReload(() => lookCount(second))).toBe(3);
   await expect(box).toHaveCount(0);
   await expect(sheet.getByRole("link", { name: "Open hifth.app" })).toBeVisible();
 
@@ -424,7 +437,7 @@ test("what the reader has opened goes only when they tick the box for it, and ca
   await page.getByTestId("moved-sheet").getByRole("button", { name: "Send what I have opened" }).click();
   const third = await opened;
   await expect(page.getByTestId("moved-sheet").getByRole("status")).toContainText("What you have opened went too.");
-  await expect.poll(() => lookCount(third)).toBe(3);
+  await expect.poll(throughReload(() => lookCount(third))).toBe(3);
 });
 
 test("a place the new address already has, newer than the old one's, is kept", async ({ page, context, baseURL }) => {
@@ -445,7 +458,7 @@ test("a place the new address already has, newer than the old one's, is kept", a
   const arrived = await opened;
 
   await expect(arrived).toHaveURL(/#\/hafs-kfqc\/p300$/);
-  await expect.poll(() => savedSeam(arrived)).toEqual({ page: 300, at: later });
+  await expect.poll(throughReload(() => savedSeam(arrived))).toEqual({ page: 300, at: later });
 });
 
 // A slow phone: the old page answers only after the new tab has sat on its first
@@ -483,7 +496,7 @@ test("a slow carry still opens where the reader left off", async ({ page, contex
   const arrived = await opened;
 
   await expect(arrived).toHaveURL(/#\/hafs-kfqc\/p250$/, { timeout: 15_000 });
-  await expect.poll(async () => (await savedSeam(arrived))?.page).toBe(250);
+  await expect.poll(throughReload(async () => (await savedSeam(arrived))?.page)).toBe(250);
 });
 
 // The helpers above write straight to the app's store. Reaching it before the app
