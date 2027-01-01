@@ -1,10 +1,10 @@
 # What is still open
 
-*This is a draft, written by `intent roadmap` on 2026-12-31. Running the command again writes over it.*
+*This is a draft, written by `intent roadmap` on 2027-01-01. Running the command again writes over it.*
 
-288 open tasks: 32 now, 169 next, 87 later. 133 name a use case, 12 name only a part of the product, 143 are tied to nothing yet.
+287 open tasks: 31 now, 169 next, 87 later. 132 name a use case, 12 name only a part of the product, 143 are tied to nothing yet.
 
-155 of 288 open tasks name nobody they are for.
+155 of 287 open tasks name nobody they are for.
 
 ## Now
 
@@ -15,7 +15,6 @@ Open it in a masjid basement, on a plane, a week after I last used it, and have 
 - **check-offline-survival**
 - **ipad-crop-save-and-two-parts-untested**: Split on 2026-12-23 from ipad-share-and-save-untested, when its two tests closed.
 - **english-face-differs-by-ipados**: Seen 2026-12-23 in the simulator: in English, the app's name and the words under the page slider are drawn in a sans-serif face on iPadOS 18.5 and a serif face…
-- **team-number-in-tracked-files**: Found 2026-12-22.
 - **older-app-records-are-stale**: Found 2026-12-22 by reading the older records about the apps against the code.
 
 ### read-the-commentary-beside-my-verse

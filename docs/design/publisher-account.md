@@ -1,8 +1,7 @@
 # How do we get Hifth shown as published by Bytes of Purpose?
 
 *Started 2026-11-08, the day the owner bought the paid Apple Developer membership. Apple shows
-it as "Omar Eid - 76NHKA839A": a membership for a person, not a company (76NHKA839A is the team
-ID). The owner wants Hifth to appear under Bytes of Purpose, the name the site and the app's ID
+it as "Omar Eid" followed by the team ID: a membership for a person, not a company. The owner wants Hifth to appear under Bytes of Purpose, the name the site and the app's ID
 already use. The same membership also holds the older Prayer Buddy app and its watch app. The
 start page for testers and paid extras: [design.md](../design.md). The plan this page changes:
 [testflight-plan.md](testflight-plan.md).*
@@ -12,7 +11,7 @@ start page for testers and paid extras: [design.md](../design.md). The plan this
 **Decided (owner, 2026-11-08): Hifth is published under "Omar Eid", the membership we already
 have (option A).** Bytes of Purpose is not a registered company yet, and only a registered
 company can be the name Apple shows. Prayer Buddy stays as it is. So the TestFlight plan goes
-ahead on team 76NHKA839A with nothing held back, and testers will see "Hifth, by Omar Eid".
+ahead on that team with nothing held back, and testers will see "Hifth, by Omar Eid".
 
 **What this rules out:** the name shown under Hifth is fixed when its App Store Connect record is
 made, so if Bytes of Purpose is registered later, Hifth may keep showing "Omar Eid". Apple can
@@ -196,7 +195,7 @@ Omar Eid".
 
 ### ③ Hold the App Store Connect record, the first upload and the iCloud box until ① and ② are answered · **answered**
 
-No hold. With ① answered, all three are done in the personal membership, team 76NHKA839A, as
+No hold. With ① answered, all three are done in the personal membership, as
 the TestFlight plan already says.
 
 ### ④ Is Prayer Buddy in the App Store, and should it stay under your name? · **answered**
@@ -213,4 +212,4 @@ that address, and 99 US dollars a year.
 
 ### ⑥ Move the TestFlight plan to the company membership's team ID · **answered**
 
-Not needed: the TestFlight plan stays on team 76NHKA839A.
+Not needed: the TestFlight plan stays on the personal team.

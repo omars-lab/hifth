@@ -3316,7 +3316,7 @@
       "status": "answered",
       "severity": "question",
       "owner": "user",
-      "note": "Active since 2026-11-08 (one year); team ID 76NHKA839A, an individual account in the owner's name. Publishing under Bytes of Purpose is its own question."
+      "note": "Active since 2026-11-08 (one year), an individual account in the owner's name. Publishing under Bytes of Purpose is its own question."
     },
     {
       "id": "testflight-register-app",
@@ -3607,7 +3607,7 @@
       "status": "answered",
       "severity": "question",
       "owner": "agent",
-      "note": "No hold: the App Store Connect record, first upload and iCloud box are all made under team 76NHKA839A."
+      "note": "No hold: the App Store Connect record, first upload and iCloud box are all made under the personal team."
     },
     {
       "id": "publisher-account-prayer-buddy",
@@ -3640,7 +3640,7 @@
       "status": "answered",
       "severity": "question",
       "owner": "agent",
-      "note": "Not needed: the TestFlight plan stays on team 76NHKA839A."
+      "note": "Not needed: the TestFlight plan stays on the personal team."
     },
     {
       "id": "paid-features-which",
@@ -9929,13 +9929,13 @@
         "file": "docs/design/the-apps.md",
         "item": "⑦"
       },
-      "status": "open",
+      "status": "fixed",
+      "closedBy": "scripts/team-number-stays-out.test.mjs",
       "severity": "question",
       "owner": "user",
       "useCase": "revise-with-no-network",
       "feature": "native-shell",
-      "next": "Owner, 2026-12-29 (waiting-list row D20): move it. The ten checked-in files read the team number by name from the saved settings (as the hifth.app link file already does through the signing setup); a check refuses a tracked file that carries it. Its past copies stay in the history and it stays public inside every signed app and in the link file Apple reads; that is expected, as it is not a password.",
-      "note": "Found 2026-12-22. The App Store launch note says the Apple team's number is never written into the repo. Ten checked-in files hold it, among them the skill that is meant to hold every such number. The number is not a password (it is printed inside every signed app), but the owner's rule is that account and team numbers are read from saved settings and never written in a skill. Which is right is the owner's call: leave it and correct the launch note's sentence, or move it to saved settings and take it out of the files (the history would still hold it). Names no goal: it stops no upload, walk or page. It waits unless the owner asks."
+      "note": "Found 2026-12-22. The App Store launch note says the Apple team's number is never written into the repo. Ten checked-in files hold it, among them the skill that is meant to hold every such number. The number is not a password (it is printed inside every signed app), but the owner's rule is that account and team numbers are read from saved settings and never written in a skill. Which is right is the owner's call: leave it and correct the launch note's sentence, or move it to saved settings and take it out of the files (the history would still hold it). Names no goal: it stops no upload, walk or page. It waits unless the owner asks. Fixed 2027-01-01, the owner's choice of 2026-12-29: taken out of every checked-in file. Builds already read it from the signing certificate, so only notes changed."
     },
     {
       "id": "older-app-records-are-stale",

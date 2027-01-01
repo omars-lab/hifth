@@ -167,7 +167,7 @@ Finished:
 - **iphone-record-covers-iphone**: Done 2026-11-09: the record covers iOS (iPhone and iPad) and macOS.
 - **sharing-store**: Choose where shared copies live: Cloudflare's free database (suggested; no pausing stated, keeps shares apart from the held copy) or a new Supabase project at… *(a guess: check it against its commits)*
 - **publisher-account-is-company**: Not yet (owner, 2026-11-08), so Hifth is published under 'Omar Eid' (option A).
-- **testflight-membership-active**: Active since 2026-11-08 (one year); team ID 76NHKA839A, an individual account in the owner's name. Publishing under Bytes of Purpose is its own question.
+- **testflight-membership-active**: Active since 2026-11-08 (one year), an individual account in the owner's name. Publishing under Bytes of Purpose is its own question.
 - **publisher-account-name-matters**: Nothing to wait for without a registered company; testers see 'Hifth, by Omar Eid'.
 - **verse-tools-spoken-names**: Found walking the demo at a desk (2026-10-15): the verse's tools show a word under each sign, and Listen, the roots button and (in Arabic) the note button were… *(a guess: check it against its commits)*
 - **note-harakat-word-one-pen**: Owner chose 2026-10-12 to build the one button as a setting and keep three buttons as the default.

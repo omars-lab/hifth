@@ -145,7 +145,8 @@ Each step above as a piece of work, so the backlog tracks it.
 
 ### ① Is the Apple membership active, and what is the team ID? · **answered**
 
-Yes. The membership is active (2026-11-08) and the team ID is `76NHKA839A`. It is an
+Yes. The membership is active (2026-11-08); builds read the team ID from the laptop's
+signing setup. It is an
 individual account in the owner's own name; publishing under Bytes of Purpose instead is a
 separate question, and testing does not wait for it.
 
