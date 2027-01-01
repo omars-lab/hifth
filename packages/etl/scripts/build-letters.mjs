@@ -24,6 +24,8 @@
  *   node packages/etl/scripts/build-letters.mjs                 every page
  *   node packages/etl/scripts/build-letters.mjs --pages 1-50    some pages
  *   node packages/etl/scripts/build-letters.mjs --jobs 8        how many at once
+ *   node packages/etl/scripts/build-letters.mjs --hung neck --out <dir>
+ *                                                               a meem under a kaf parted from it (on trial)
  *   node packages/etl/scripts/build-letters.mjs --spelling corpus --out <dir>
  *                                                               the old way, into a scratch folder
  *
@@ -50,12 +52,15 @@ const arg = (name, fallback) => {
 // Where each word's letters come from: the print's own text, or (the old way) the corpus.
 const SPELLING = arg("--spelling", "print");
 if (!["print", "corpus"].includes(SPELLING)) throw new Error(`--spelling is print or corpus, not "${SPELLING}"`);
+// How a final meem that hangs under a kaf is parted: "line" (what ships) or "neck" (on trial).
+const HUNG = arg("--hung", "line");
+if (!["line", "neck"].includes(HUNG)) throw new Error(`--hung is line or neck, not "${HUNG}"`);
 const OUT = arg("--out", join(WORDS_DIR, "..", "letters", EDITION));
 
 /** Cut one page and write its shard; returns the counts for the summary line. */
 function buildPage(page) {
   const words = JSON.parse(readFileSync(join(WORDS_DIR, EDITION, `${page}.json`), "utf8")).words;
-  const { results } = cutPage(page, { res: RES, spelling: SPELLING });
+  const { results } = cutPage(page, { res: RES, spelling: SPELLING, hung: HUNG });
   const out = {};
   const count = { words: results.length, cut: 0, uncut: 0 };
   for (const r of results) {
@@ -90,7 +95,7 @@ if (process.argv.includes("--one")) {
       const step = () => {
         if (next >= pages.length) return resolve();
         const page = pages[next++];
-        const child = fork(self, ["--one", String(page), "--spelling", SPELLING, "--out", OUT], { stdio: ["ignore", "inherit", "inherit", "ipc"] });
+        const child = fork(self, ["--one", String(page), "--spelling", SPELLING, "--hung", HUNG, "--out", OUT], { stdio: ["ignore", "inherit", "inherit", "ipc"] });
         child.on("message", (m) => {
           for (const k of Object.keys(total)) total[k] += m[k];
           console.log(`ev=page page=${m.page} words=${m.words} cut=${m.cut} uncut=${m.uncut}`);
@@ -101,7 +106,7 @@ if (process.argv.includes("--one")) {
     });
   await Promise.all(Array.from({ length: Math.min(jobs, pages.length) }, run));
   // The whole print, built the way that ships: say which pages it was cut from.
-  if (pages.length === 604 && !process.argv.includes("--out") && SPELLING === "print") {
+  if (pages.length === 604 && !process.argv.includes("--out") && SPELLING === "print" && HUNG === "line") {
     const REPO = join(fileURLToPath(import.meta.url), "..", "..", "..", "..");
     const pagePin = JSON.parse(readFileSync(join(REPO, "packages", "etl", "data", "pages", "quran-svg.pin.json"), "utf8"));
     const pin = { $comment: "Which copy of the pages the letter lines were cut from. Written by build-letters.mjs, read by gate:pages.", pagesCopy: pagesCopy(pagePin), cut: total.cut, words: total.words };

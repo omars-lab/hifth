@@ -196,9 +196,27 @@ When a dot is tucked under a neighbour's stroke (a pair of dots under a kaf's ri
 - On the 32 pages it turns 11 words that were left whole into cut words, and 3 the other way. They were not looked at. The likely reason is the check above that counts dots as ink: a letter with too little ink gets its dots back and passes.
 - The rule for the shipped files is: pages old beside new, every moved word looked at, and the owner shown first, because the word tool draws from these files.
 
+## Should the mend for a meem under a kaf go on by itself? (2027-01-01, waits on the owner)
+
+```mermaid
+flowchart LR
+  m["The mend: a meem that hangs<br/>under a kaf gets its own region"] --> y["Looked at: 35 words on 5 pages,<br/>the meem is parted in all 35"]
+  y --> o["A few words lose<br/>something elsewhere"]
+  o --> q{"The owner looks<br/>at old beside new"}
+  q -- yes --> b["Rebuild all 604 letter files"]
+  q -- "not yet" --> w["Wait for the tooth question,<br/>which has no known answer"]
+```
+
+- **Measured again on the pages as they are now** (the verse medallions moved the letter lines after December). Today's rules give the shipped files byte for byte on pages 7 and 8, so old beside new is a fair comparison there.
+- **On pages 7, 8, 89, 125 and 165** the mend changes 30 words, cuts 5 more that were left whole, and leaves no cut word whole.
+- **Where another letter gets worse,** among 12 of the 35 looked at large: in 2:47 word 7 the first letter is split in two, and in 4:73 word 3 the letter before the kaf joins the kaf's region. The other 23 were looked at small, for the meem only.
+- **How many over the whole print** is an estimate: about 1,200, from the 65 words on 32 pages counted in December.
+- **The dots rule stays off,** for the reasons in "Why the spelling rule is not switched on".
+
 ## How to run it
 
 - `node packages/etl/scripts/probe-letter-cuts.mjs --page 7 --out <scratch> --dots spelling`, with or without `--line text`. The report's `dots` gives each word's gaps.
+- `node packages/etl/scripts/build-letters.mjs --pages 7-8 --hung neck --out <scratch>` writes the letter files with the mend, to compare with the shipped ones.
 - `--hung neck` draws the mend for a meem that hangs from a kaf. The report's `hung` lists the words it changed, and `hungLeft` the ones where it found a neck and left it.
 - The rules are `dots: "spelling"`, `line: "text"` and `hung: "neck"` in `cutPage` (`packages/etl/scripts/lib/letter-cuts.mjs`).
 
