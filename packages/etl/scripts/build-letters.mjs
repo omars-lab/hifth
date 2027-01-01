@@ -38,6 +38,7 @@ import { cpus } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cutPage, dividers, encodeLines } from "./lib/letter-cuts.mjs";
+import { LETTERS_PIN_FILE, pagesCopy } from "./lib/pages-copy.mjs";
 import { EDITION, WORDS_DIR } from "./lib/segmentation.mjs";
 
 const RES = 12;
@@ -99,5 +100,12 @@ if (process.argv.includes("--one")) {
       step();
     });
   await Promise.all(Array.from({ length: Math.min(jobs, pages.length) }, run));
+  // The whole print, built the way that ships: say which pages it was cut from.
+  if (pages.length === 604 && !process.argv.includes("--out") && SPELLING === "print") {
+    const REPO = join(fileURLToPath(import.meta.url), "..", "..", "..", "..");
+    const pagePin = JSON.parse(readFileSync(join(REPO, "packages", "etl", "data", "pages", "quran-svg.pin.json"), "utf8"));
+    const pin = { $comment: "Which copy of the pages the letter lines were cut from. Written by build-letters.mjs, read by gate:pages.", pagesCopy: pagesCopy(pagePin), cut: total.cut, words: total.words };
+    writeFileSync(join(REPO, LETTERS_PIN_FILE), `${JSON.stringify(pin, null, 2)}\n`);
+  }
   console.log(`build-letters — ${pages.length} pages, ${total.cut} of ${total.words} words cut (${((100 * total.cut) / total.words).toFixed(1)}%), ${total.uncut} left whole → ${OUT}`);
 }

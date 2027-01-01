@@ -467,9 +467,9 @@ Someone memorising the Qur'an, holding a phone, usually mid-revision. Every gest
 | happens in | [`apps/web/src/packs.ts:189`](../apps/web/src/packs.ts#L189) — `pinPack` |
 | happens in | [`apps/web/src/packs.ts:357`](../apps/web/src/packs.ts#L357) — `checkPack` |
 | happens in | [`apps/web/src/components/PackShelf.tsx:81`](../apps/web/src/components/PackShelf.tsx#L81) — `PackShelf` |
-| proven by | [`apps/web/e2e/offline.spec.ts:512`](../apps/web/e2e/offline.spec.ts#L512) — “opens a page the reader has never visited, with the network gone” |
-| proven by | [`apps/web/e2e/offline.spec.ts:567`](../apps/web/e2e/offline.spec.ts#L567) — “a sweep is said out loud, and the juz can be put back” |
-| proven by | [`apps/web/e2e/offline.spec.ts:615`](../apps/web/e2e/offline.spec.ts#L615) — “a pack the sweep only half took is not left looking kept” |
+| proven by | [`apps/web/e2e/offline.spec.ts:514`](../apps/web/e2e/offline.spec.ts#L514) — “opens a page the reader has never visited, with the network gone” |
+| proven by | [`apps/web/e2e/offline.spec.ts:569`](../apps/web/e2e/offline.spec.ts#L569) — “a sweep is said out loud, and the juz can be put back” |
+| proven by | [`apps/web/e2e/offline.spec.ts:617`](../apps/web/e2e/offline.spec.ts#L617) — “a pack the sweep only half took is not left looking kept” |
 | proven by | [`apps/web/src/components/PackShelf.test.tsx:126`](../apps/web/src/components/PackShelf.test.tsx#L126) — “a swept pack is named as incomplete, not left looking kept” |
 
 > **Not proven:** The promise is about a phone a week from now, and the tests take the storage themselves, at once, on demand. A real sweep chooses its own moment and may not take everything — docs/validation/ledger.json → offline-survival-8-day is the check that watches one happen, and it is the reason `torn` is a state rather than a rounding error.
@@ -489,9 +489,9 @@ Someone memorising the Qur'an, holding a phone, usually mid-revision. Every gest
 | proven by | [`apps/web/src/revision-store.test.ts:130`](../apps/web/src/revision-store.test.ts#L130) — “knows its own age before a single look is recorded” |
 | proven by | [`apps/web/src/App.test.tsx:288`](../apps/web/src/App.test.tsx#L288) — “does not record the second tap that dismisses a selection” |
 | proven by | [`apps/web/src/App.test.tsx:303`](../apps/web/src/App.test.tsx#L303) — “credits the source of a hop, never the ayah the app moved them to” |
-| proven by | [`apps/web/src/components/RevisionMap.test.tsx:154`](../apps/web/src/components/RevisionMap.test.tsx#L154) — “draws absent as a different kind of thing from cold, not a paler one” |
-| proven by | [`apps/web/src/components/RevisionMap.test.tsx:335`](../apps/web/src/components/RevisionMap.test.tsx#L335) — “opens the division when its cell is pressed, and gets out of the way” |
-| proven by | [`apps/web/src/components/RevisionMap.test.tsx:363`](../apps/web/src/components/RevisionMap.test.tsx#L363) — “offers no control on a cell with no paper behind it” |
+| proven by | [`apps/web/src/components/RevisionMap.test.tsx:163`](../apps/web/src/components/RevisionMap.test.tsx#L163) — “draws absent as a different kind of thing from cold, not a paler one” |
+| proven by | [`apps/web/src/components/RevisionMap.test.tsx:344`](../apps/web/src/components/RevisionMap.test.tsx#L344) — “opens the division when its cell is pressed, and gets out of the way” |
+| proven by | [`apps/web/src/components/RevisionMap.test.tsx:372`](../apps/web/src/components/RevisionMap.test.tsx#L372) — “offers no control on a cell with no paper behind it” |
 | proven by | [`apps/web/e2e/revision.spec.ts:107`](../apps/web/e2e/revision.spec.ts#L107) — “a tap on an ayah is still on the map after a reload” |
 | proven by | [`apps/web/e2e/revision.spec.ts:139`](../apps/web/e2e/revision.spec.ts#L139) — “pressing a hizb on the map opens it” |
 | proven by | [`apps/web/e2e/revision.spec.ts:195`](../apps/web/e2e/revision.spec.ts#L195) — “a wiped record reads as a young record, not as an empty one” |
@@ -807,7 +807,7 @@ Whoever is changing the app next, including this project's own future self. Arri
 | happens in | [`Makefile:581`](../Makefile#L581) — `commit-labels:` |
 | happens in | [`.intent/config.json:5`](../.intent/config.json#L5) — `kinds` |
 | proven by | [`scripts/gate-gates.test.mjs:143`](../scripts/gate-gates.test.mjs#L143) — “gate:gates passes a third hook that hands what git gave it to its own target” |
-| proven by | [`scripts/gate-issues.test.mjs:174`](../scripts/gate-issues.test.mjs#L174) — “gate:issues passes a row naming a use case and a feature that exist” |
+| proven by | [`scripts/gate-issues.test.mjs:151`](../scripts/gate-issues.test.mjs#L151) — “gate:issues passes a row naming a use case and a feature that exist” |
 
 ### See every promise this app makes, whose promise it is, and which test would fail if I broke it.
 
@@ -915,9 +915,9 @@ Whoever is changing the app next, including this project's own future self. Arri
 
 | | |
 |---|---|
-| happens in | [`.claude/skills/deploy-site/scripts/design-site.mjs:119`](../.claude/skills/deploy-site/scripts/design-site.mjs#L119) — `designSiteBehind` |
-| happens in | [`.claude/skills/deploy-site/scripts/design-site.mjs:108`](../.claude/skills/deploy-site/scripts/design-site.mjs#L108) — `stampText` |
-| proven by | [`.claude/skills/deploy-site/scripts/design-site.test.mjs:167`](../.claude/skills/deploy-site/scripts/design-site.test.mjs#L167) — “the behind check names the count and the command when pages changed since the last upload” |
+| happens in | [`.claude/skills/deploy-site/scripts/design-site.mjs:123`](../.claude/skills/deploy-site/scripts/design-site.mjs#L123) — `designSiteBehind` |
+| happens in | [`.claude/skills/deploy-site/scripts/design-site.mjs:112`](../.claude/skills/deploy-site/scripts/design-site.mjs#L112) — `stampText` |
+| proven by | [`.claude/skills/deploy-site/scripts/design-site.test.mjs:168`](../.claude/skills/deploy-site/scripts/design-site.test.mjs#L168) — “the behind check names the count and the command when pages changed since the last upload” |
 
 > **Not proven:** The upload is still run by hand from the laptop; the check only says it is owed. Building on each merge waits on the owner (hifth-app-builds-itself).
 

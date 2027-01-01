@@ -714,7 +714,7 @@ one whose pixels it cannot read. Tried on the 6.9 inch iPhone and looked at: the
 Wi-Fi and battery sit above the Hifth bar. The first try showed a charging bolt on the battery,
 so the battery is now set as full and unplugged, the way Apple's own pictures show it.
 
-### ㊺ Where did the verse-number rings on our pages come from? · **open**
+### ㊺ Where did the verse-number rings on our pages come from? · **fixed**
 
 Found by the third pass on the terms (⑤). The Complex's free-use terms cover its digital
 mus'haf. Its fonts carry a stricter licence: no changes without written approval. Our record of
@@ -779,6 +779,11 @@ iPad size. Two things it found: the medallion's green is close to the green the 
 words when it compares look-alike verses, and the number is fainter on the medallion under the
 highlight. The pick is waiting-list row D30.
 
+*Fixed, 2026-12-31:* the owner picked the medallion on 2026-12-29, and it is on all 604 pages: 6,236
+placed, one per verse number, and the 12 doubled rings of the first two pages dropped. No new
+permission is needed. The medallion comes from the same free drawing files as the page text, under
+the same terms we already credit. So every shape on our pages now has a source we can name.
+
 ### ㊻ Should the website keep playing the recitation? · **open**
 
 Quran.com's terms (⑥) cover the website as much as the store app: personal use only. The store
@@ -788,7 +793,7 @@ the store upload.
 
 *What would answer it:* the owner's choice, recorded here and in the source file.
 
-### ㊼ Our copy step moves some words off where the Complex drew them · **open**
+### ㊼ Our copy step moves some words off where the Complex drew them · **fixed**
 
 Found by the check behind ㊺. When we copy the pages in, we shrink each file by rounding its
 shapes to one decimal place and rewriting its curves. On most pages the result is a hairline.
@@ -810,6 +815,33 @@ one decimal place it was about 43,000 and 45,000. Three places gains nothing mor
 size: page 7 grows from 40 KB to 66 KB as sent over the network, so all pages together grow by
 about 1.6 to 2 times. Whether that size is worth it is the owner's call. It rides with the ring
 swap (㊺), since both copy every page again.
+
+*Fixed, 2026-12-31, for much less size:* the rounding was not the cause. One step of the shrinking
+turned slightly bent curves into straight lines, and the small errors added up along the one long
+outline that holds a page's letters. With that step off, and one decimal place kept, letters go
+back by up to 4.8 units (a page is 345 wide), and on the three pages measured letter by letter they
+now stand within 0.3 of the drawing. Laid over the Complex's drawings:
+
+| page | ink off its place, before | after |
+|---|---|---|
+| 1 | 23% | 0.1% |
+| 2 | 29% | 0.8% |
+| 7 | 28% | 0.5% |
+| 176 | 38% | 0.4% |
+| 177 | 26% | 0.3% |
+| 300 | 43% | 0.4% |
+| 604 | 56% | 0.8% |
+
+All pages together go from 92 to 115 MB on disk, and each page sends about 14% more. The check on
+the pages' total size still passes (30.4 of 32 MB). A test on a made-up outline keeps the letters in
+place.
+
+Everything measured from the ink had to follow it. The place of every small mark and the lines
+between letters were measured again on the new pages, and the 892 marks a person had placed by hand
+moved by exactly what the ink under each one moved (3.5 units at most; the hand placements
+themselves are kept as they were made). No check had noticed the marks were off: each compared them
+with its own record. Now marks and letter lines name the copy of the pages they were measured on, and
+the page check refuses any other.
 
 ### ㊽ A link to a verse the app cannot find does nothing at all · **fixed**
 

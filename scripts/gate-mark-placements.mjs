@@ -63,6 +63,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { HAND_MOVES_FILE, handRect } from "../packages/etl/scripts/lib/hand-moves.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 // HIFTH_GATE_ROOT points the check at a made-up tree, so a test can feed it one
@@ -213,6 +214,8 @@ if (!existsSync(RULINGS_DIR)) {
   fail("no rulings directory — the hand placements cannot be reconciled");
 } else {
   const rulingFiles = readdirSync(RULINGS_DIR).filter((f) => /\.settled\.json$/.test(f)).sort();
+  // Where each ruling's rectangle belongs on today's pages: the builder's own rule.
+  const handMoves = existsSync(join(REPO, HAND_MOVES_FILE)) ? JSON.parse(readFileSync(join(REPO, HAND_MOVES_FILE), "utf8")) : { moves: {}, pagesSince: "9999" };
   const winners = new Map(); // base-key -> { at, page, name, rect }
   const placedPerFile = new Map();
   for (const f of rulingFiles) {
@@ -223,8 +226,11 @@ if (!existsSync(RULINGS_DIR)) {
       if (!(m.fault && Array.isArray(m.settled))) continue;
       placed += 1;
       const base = rectKey(m.page, m.name, m.box || []);
+      let rect;
+      try { rect = handRect(handMoves, { from: f, settledAt: at }, m); }
+      catch (e) { fail(e.message); continue; }
       const prev = winners.get(base);
-      if (!prev || at >= prev.at) winners.set(base, { at, page: m.page, name: m.name, rect: m.settled });
+      if (!prev || at >= prev.at) winners.set(base, { at, page: m.page, name: m.name, rect });
     }
     placedPerFile.set(f, placed);
   }

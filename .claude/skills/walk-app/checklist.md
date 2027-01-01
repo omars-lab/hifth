@@ -729,6 +729,15 @@ one of them. *Pitch* means the private build (`make pitch`); everything else is 
 - [ ] A link that asks for a verse's look-alikes (`?open=lookalikes`, try 2:48) opens the list, not
   the note, even on a slow load. · desktop, the iPad app · issue: `pitch-link-lookalikes-opens-note`
   · test: the pitch test "opens the look-alike list even when the note's file arrives first"
+- [ ] Every verse number sits in a pale green medallion, once each, pages 1 and 2 included, and it
+  still reads under a highlight and beside look-alike words. · any · issue:
+  `launch-artwork-font-or-drawings` · test: `verse-rings.test.mjs`
+- [ ] Letters sit evenly on the line and dots sit over their own letters, looked at zoomed right in
+  on the last lines of a page, where an error that adds up would show most. · any · issue:
+  `page-copy-moves-words` · test: `page-svgo.test.mjs`
+- [ ] The tajweed colours and a word's single letters sit on their own ink, on a last line too
+  (pages 588 and 604 moved most). · any · issue: `page-copy-moves-words` · test:
+  `gate-pages.test.mjs` ("measured on another copy of the pages")
 - [ ] Opened from a link, the look-alike list (and the passage menu) shows no focus ring round its
   close button, since nothing was pressed; opened by a press on a chip, the first control takes it.
   · phone on its side, desktop · test: `HopPopover.test.tsx` ("opened by a link")

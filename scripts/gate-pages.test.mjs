@@ -16,6 +16,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { makeFixture, dropFixture, runGate } from "./gate-fixture.mjs";
+import { HAND_MOVES_FILE } from "../packages/etl/scripts/lib/hand-moves.mjs";
+import { MEASURED, LETTERS_PIN_FILE, MARKS_PIN_FILE, pagesCopy } from "../packages/etl/scripts/lib/pages-copy.mjs";
 
 const PIN = "packages/etl/data/pages/quran-svg.pin.json";
 const PAGES = "apps/web/public/assets/pages/hafs-kfqc";
@@ -44,7 +46,7 @@ const spread = `<svg viewBox="0 0 400 600"><g id="content">${glyph(5, 5)}</g></s
 const clean = { 1: spread, 3: full, 4: opening };
 
 /** Build the pages and a pin for them, run the check, clean up. */
-function run(pages = clean, { rows = (r) => r, extra = {}, pin } = {}) {
+function run(pages = clean, { rows = (r) => r, extra = {}, pin, measured = {} } = {}) {
   const files = { ...extra };
   const pinRows = [];
   for (const [n, svg] of Object.entries(pages)) {
@@ -52,7 +54,9 @@ function run(pages = clean, { rows = (r) => r, extra = {}, pin } = {}) {
     pinRows.push({ page: Number(n), vendored: sha256(svg ?? "a page that was never committed") });
   }
   if (pin !== null) {
-    files[PIN] = JSON.stringify(pin ?? { repo: "made-up/pages", commit: "fedcba9876543210", svgo: { version: "0.0.0" }, pages: rows(pinRows) });
+    const made = pin ?? { repo: "made-up/pages", commit: "fedcba9876543210", svgo: { version: "0.0.0" }, pages: rows(pinRows) };
+    files[PIN] = JSON.stringify(made);
+    for (const { pin: file } of MEASURED) files[file] = JSON.stringify({ pagesCopy: pagesCopy(made), ...measured[file] });
   }
   const root = makeFixture(files);
   try {
@@ -68,6 +72,14 @@ test("gate:pages passes pages that match the pin, with every glyph inside a tapp
   assert.match(r.out, /3\/3 page SVGs match made-up\/pages@fedcba98 via svgo 0\.0\.0/);
   assert.match(r.out, /every glyph on 2 of them falls inside a tappable ayah/);
   assert.match(r.out, /4 ayah polygons in 28 straight-line subpaths, of which 0 are general polygons on 0 pages/);
+});
+
+test("gate:pages refuses mark places or letter lines measured on another copy of the pages", () => {
+  const r = run(clean, { measured: { [HAND_MOVES_FILE]: { pagesCopy: "ba9876543210" }, [MARKS_PIN_FILE]: { pagesCopy: "0123456789ab" }, [LETTERS_PIN_FILE]: { pagesCopy: undefined } } });
+  assert.equal(r.status, 1, r.out);
+  assert.match(r.out, /the moves of the hand-placed marks were measured on another copy of the pages \(ba9876543210, .*build-hand-mark-moves/);
+  assert.match(r.out, /the mark places were measured on another copy of the pages \(0123456789ab, .*make mark-rows/);
+  assert.match(r.out, /the letter lines were measured on another copy of the pages \(none named, .*build-letters/);
 });
 
 test("gate:pages refuses a page edited after it was vendored", () => {

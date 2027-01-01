@@ -1,0 +1,3576 @@
+{
+ "$comment": "How far the ink under each hand-placed mark moved when the pages were copied again (launch item 47). Written by build-hand-mark-moves.mjs; read by build-mark-placements.mjs and gate:mark-placements through lib/hand-moves.mjs.",
+ "pagesCopy": "24e0dd7e545f",
+ "olderPages": "db449e65d6e2db46243252206e10beb4ea8803e2",
+ "pagesSince": "2026-12-31",
+ "moves": {
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|13:35": [
+   0.3,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|16:266": [
+   0.2,
+   -1.4
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|18:25": [
+   0,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|19:377": [
+   0.4,
+   -0.4
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|20:130": [
+   0.2,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|20:132": [
+   0.2,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|32:173": [
+   1.1,
+   -0.5
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|32:175": [
+   0.9,
+   -0.4
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|32:176": [
+   0.5,
+   -0.3
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|32:180": [
+   0.6,
+   -0.3
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|32:184": [
+   1.1,
+   -0.7
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|32:185": [
+   0.6,
+   -0.3
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|32:187": [
+   0.6,
+   -0.4
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|32:188": [
+   0.5,
+   -0.3
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|32:189": [
+   0.4,
+   -0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|36:36": [
+   0,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|36:45": [
+   0.1,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|36:48": [
+   0,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|36:521": [
+   1.9,
+   -0.8
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|40:91": [
+   0,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|40:101": [
+   0,
+   0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|50:30": [
+   0,
+   0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|52:12": [
+   0.4,
+   -0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|52:14": [
+   0.2,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|52:19": [
+   0.1,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|52:21": [
+   0.1,
+   0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|52:25": [
+   0.1,
+   0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|52:26": [
+   0.1,
+   0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|52:28": [
+   0.1,
+   0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|52:32": [
+   0.1,
+   0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|52:36": [
+   0,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|52:41": [
+   0.4,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|52:48": [
+   0.2,
+   0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|52:49": [
+   0.2,
+   0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|56:114": [
+   0.6,
+   -1.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|56:115": [
+   0.6,
+   -1.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|56:124": [
+   0.1,
+   -0.6
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|56:127": [
+   0.1,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|60:14": [
+   0.5,
+   0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|60:15": [
+   0.5,
+   0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|60:24": [
+   0.2,
+   0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|60:36": [
+   0.2,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|60:37": [
+   0.2,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|60:40": [
+   0.9,
+   0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|60:42": [
+   0.9,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|60:57": [
+   0.2,
+   0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|60:60": [
+   0.2,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|60:63": [
+   0.2,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|60:68": [
+   1.7,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|60:79": [
+   1,
+   0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|60:82": [
+   0,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|60:84": [
+   0.7,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|60:110": [
+   0.7,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|64:376": [
+   0.7,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|64:378": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|68:251": [
+   0.7,
+   -0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|70:272": [
+   2,
+   -1.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|70:300": [
+   1.9,
+   -0.8
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|78:419": [
+   1.1,
+   -0.6
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|78:420": [
+   1,
+   -0.6
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|82:331": [
+   0,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|88:0": [
+   0.3,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|88:2": [
+   0.3,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|88:4": [
+   0.3,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|88:5": [
+   0.3,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|88:9": [
+   0.2,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|88:13": [
+   0.2,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|88:19": [
+   0,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|88:20": [
+   0,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|88:22": [
+   0,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|88:24": [
+   0.1,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|88:25": [
+   0.1,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|88:296": [
+   0.3,
+   -0.3
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|88:297": [
+   0.1,
+   -0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|88:298": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|88:303": [
+   0,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|88:311": [
+   0.7,
+   -0.5
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|88:322": [
+   0.2,
+   -0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|88:326": [
+   0.1,
+   -0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|92:91": [
+   0,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|94:196": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|98:222": [
+   0.9,
+   -0.5
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|99:22": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|100:5": [
+   0,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|100:20": [
+   0.5,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|100:35": [
+   0.1,
+   -0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|100:46": [
+   0.2,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|100:48": [
+   0,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|100:51": [
+   0,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|100:55": [
+   0,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|100:56": [
+   0,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|100:60": [
+   0.5,
+   -0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|100:62": [
+   0.5,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|100:65": [
+   0.4,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|100:74": [
+   0,
+   -0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|100:85": [
+   0.1,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|100:393": [
+   0,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|102:48": [
+   0.2,
+   0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|102:52": [
+   0,
+   -0.5
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|102:55": [
+   0,
+   -0.4
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|102:56": [
+   0,
+   -0.4
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|102:67": [
+   0,
+   -0.3
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|107:260": [
+   0.8,
+   -0.9
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|110:70": [
+   0.2,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|110:275": [
+   0.4,
+   -0.3
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|113:29": [
+   0,
+   0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|113:36": [
+   0,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|113:200": [
+   0,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|113:229": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|116:262": [
+   0.1,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|116:263": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|116:288": [
+   2.8,
+   -1.4
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|120:342": [
+   0,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|124:145": [
+   0,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|130:90": [
+   0.1,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|130:148": [
+   -0.2,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|130:153": [
+   0.4,
+   0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|132:86": [
+   0.2,
+   -0.3
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|134:387": [
+   -0.1,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|137:73": [
+   0,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|137:88": [
+   0.1,
+   -0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|137:91": [
+   0.3,
+   -0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|138:242": [
+   1,
+   -0.4
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|138:251": [
+   2.3,
+   -0.7
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|142:336": [
+   0,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|152:490": [
+   0.3,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|154:261": [
+   0.1,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|154:278": [
+   0,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|158:58": [
+   -0.1,
+   -0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|158:60": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|158:67": [
+   0.1,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|158:78": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|168:160": [
+   0,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|176:15": [
+   0.2,
+   -0.3
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|192:278": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|192:298": [
+   0.3,
+   -0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|206:24": [
+   0,
+   0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|206:280": [
+   1.9,
+   -0.8
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|206:296": [
+   0.6,
+   -0.3
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|214:122": [
+   0,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|219:179": [
+   0.1,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|220:48": [
+   0.4,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|220:410": [
+   0.9,
+   -1.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|226:195": [
+   -0.1,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|230:249": [
+   2,
+   -0.6
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|232:0": [
+   0,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|233:332": [
+   0,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|242:429": [
+   0.2,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|244:128": [
+   0.2,
+   -0.3
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|244:133": [
+   0.1,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|244:153": [
+   0.3,
+   -0.4
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|244:155": [
+   0,
+   0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|250:35": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|256:267": [
+   0.2,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|260:212": [
+   0,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|260:221": [
+   0.1,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|260:230": [
+   0.1,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|260:231": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|260:237": [
+   0.1,
+   0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|260:244": [
+   0.3,
+   -0.4
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|260:247": [
+   0.3,
+   -0.4
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|260:257": [
+   1.3,
+   -2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|263:76": [
+   0.4,
+   -0.7
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|273:229": [
+   -0.1,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|273:239": [
+   0.4,
+   -0.5
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|273:250": [
+   0.2,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|284:413": [
+   0.5,
+   -0.8
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|285:453": [
+   0.4,
+   -0.4
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|288:188": [
+   0.3,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|294:138": [
+   0.1,
+   -0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|298:91": [
+   0,
+   0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|298:422": [
+   0.1,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|302:128": [
+   0.9,
+   -0.5
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|304:143": [
+   0,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|308:90": [
+   0.6,
+   -0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|314:249": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|328:72": [
+   0,
+   0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|338:354": [
+   0.3,
+   -0.7
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|343:116": [
+   0,
+   -0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|343:420": [
+   0.2,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|344:270": [
+   0.3,
+   0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|346:275": [
+   0.9,
+   -1.3
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|355:48": [
+   -0.1,
+   0.3
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|364:242": [
+   0,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|370:5": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|375:18": [
+   0.1,
+   0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|376:117": [
+   0.1,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|376:118": [
+   0.2,
+   -0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|380:442": [
+   0.4,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|388:7": [
+   0.3,
+   -0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|390:39": [
+   0.1,
+   0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|396:97": [
+   0,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|400:235": [
+   0.1,
+   -0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|400:241": [
+   2.5,
+   -0.7
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|408:365": [
+   0.6,
+   -0.5
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|408:385": [
+   0,
+   0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|410:227": [
+   1.3,
+   0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|410:236": [
+   1.1,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|414:217": [
+   0.2,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|414:249": [
+   1.4,
+   -0.4
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|416:298": [
+   0.3,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|418:243": [
+   1.4,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|418:258": [
+   0.4,
+   -0.4
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|423:299": [
+   0,
+   -0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|424:82": [
+   0.1,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|424:99": [
+   0.1,
+   0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|428:109": [
+   0.8,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|428:111": [
+   0.8,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|430:92": [
+   0.2,
+   0.3
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|437:117": [
+   0.4,
+   -0.5
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|438:168": [
+   0.2,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|438:179": [
+   0.3,
+   -0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|440:66": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|440:72": [
+   0,
+   -0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|440:75": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|440:81": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|441:470": [
+   0.2,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|456:22": [
+   0.3,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|456:32": [
+   0.2,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|461:417": [
+   0.6,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|462:386": [
+   0.6,
+   -0.6
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|466:408": [
+   0.3,
+   -0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|466:412": [
+   0.6,
+   -0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|466:413": [
+   1.9,
+   -0.8
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|466:415": [
+   0.3,
+   -0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|466:432": [
+   0,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|470:69": [
+   0,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|472:400": [
+   0,
+   -0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|474:272": [
+   0,
+   -0.4
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|480:293": [
+   1,
+   -0.5
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|490:157": [
+   0.2,
+   -0.3
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|490:171": [
+   0.8,
+   -0.5
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|490:180": [
+   0.4,
+   -0.4
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|490:219": [
+   0.2,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|490:223": [
+   0.2,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|492:188": [
+   0.3,
+   -0.3
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|492:199": [
+   0.4,
+   -0.4
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|492:200": [
+   0.4,
+   -0.4
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|496:192": [
+   2.3,
+   -0.4
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|496:200": [
+   0.2,
+   0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|496:203": [
+   0.2,
+   0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|502:78": [
+   0,
+   0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|506:117": [
+   0.1,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|507:545": [
+   1.7,
+   -0.6
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|514:251": [
+   0.9,
+   -0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|514:254": [
+   0.4,
+   0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|530:321": [
+   0.7,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|534:180": [
+   0,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|538:259": [
+   0.3,
+   -0.2
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|554:328": [
+   0,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|567:259": [
+   0.1,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|567:266": [
+   1.3,
+   -1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|568:410": [
+   0,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|572:98": [
+   0.4,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|572:106": [
+   0.2,
+   -0.3
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|572:107": [
+   0.4,
+   -0.3
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|576:20": [
+   0.1,
+   0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|578:125": [
+   0.6,
+   -0.3
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|578:141": [
+   0.3,
+   -0.9
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|578:256": [
+   0,
+   0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|580:20": [
+   0.1,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|581:18": [
+   0.1,
+   -0.4
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|582:249": [
+   0.9,
+   -0.4
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|582:310": [
+   0.2,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|582:322": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|588:57": [
+   -0.1,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|588:132": [
+   0,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|588:148": [
+   0.4,
+   -0.3
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|588:185": [
+   0.2,
+   -0.5
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|588:195": [
+   0.1,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|593:139": [
+   0,
+   0
+  ],
+  "2026-08-14-placement-what-kind-of-wrong-fallback.seed23.settled.json|604:50": [
+   1.2,
+   -0.9
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|30:407": [
+   0,
+   0
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|40:107": [
+   0,
+   0.1
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|46:342": [
+   1.1,
+   -0.4
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|96:164": [
+   1.4,
+   -0.7
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|113:132": [
+   -0.1,
+   -0.2
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|113:217": [
+   0.2,
+   -0.3
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|113:230": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|116:318": [
+   0,
+   -0.6
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|130:147": [
+   0.7,
+   -0.1
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|137:111": [
+   0.4,
+   0
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|141:148": [
+   0.6,
+   -0.3
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|150:287": [
+   0.2,
+   -0.1
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|152:483": [
+   0.4,
+   -0.1
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|158:74": [
+   0.1,
+   0
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|162:167": [
+   0.7,
+   -0.2
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|168:169": [
+   0.1,
+   0
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|172:232": [
+   0,
+   -0.1
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|176:14": [
+   0.2,
+   -0.3
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|192:301": [
+   1.2,
+   0
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|198:364": [
+   1.3,
+   -0.7
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|202:119": [
+   0.6,
+   0.4
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|206:174": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|206:180": [
+   0,
+   -0.1
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|216:208": [
+   0.3,
+   -0.4
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|226:205": [
+   0.1,
+   0.1
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|232:19": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|250:199": [
+   -0.1,
+   -0.1
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|250:292": [
+   0.7,
+   -0.4
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|254:97": [
+   0,
+   0
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|266:462": [
+   0.6,
+   -0.4
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|288:206": [
+   0.5,
+   -0.2
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|299:43": [
+   0,
+   0
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|314:257": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|315:147": [
+   0,
+   -0.1
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|320:268": [
+   1.8,
+   -1.1
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|332:31": [
+   -0.1,
+   0.2
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|334:5": [
+   -0.1,
+   -0.1
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|338:357": [
+   0.1,
+   0
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|344:292": [
+   0.3,
+   0
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|370:421": [
+   0.2,
+   -0.1
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|375:7": [
+   0,
+   0.1
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|384:90": [
+   0.1,
+   0
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|388:213": [
+   0,
+   -1
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|389:422": [
+   -0.1,
+   -0.1
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|401:310": [
+   0.8,
+   -0.6
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|416:301": [
+   0.3,
+   -0.1
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|420:337": [
+   0.4,
+   -0.6
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|422:97": [
+   0.1,
+   -0.2
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|424:92": [
+   -0.2,
+   0
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|432:134": [
+   0.3,
+   0
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|440:69": [
+   0,
+   -0.2
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|450:378": [
+   0.6,
+   -0.4
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|456:145": [
+   0.7,
+   -0.6
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|456:150": [
+   0.7,
+   -0.5
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|456:152": [
+   0.7,
+   -0.4
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|456:156": [
+   0.4,
+   -0.3
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|466:435": [
+   1,
+   -1.8
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|474:276": [
+   0.1,
+   0
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|474:434": [
+   1.1,
+   -0.2
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|490:227": [
+   0.2,
+   0
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|492:226": [
+   0.4,
+   -0.1
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|496:198": [
+   1.8,
+   -0.3
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|512:1": [
+   0.3,
+   -0.2
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|515:104": [
+   0.4,
+   0
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|518:212": [
+   2,
+   -0.6
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|518:213": [
+   2,
+   -0.7
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|518:216": [
+   0.6,
+   -0.6
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|530:334": [
+   0.5,
+   -0.1
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|530:336": [
+   0.4,
+   -0.1
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|534:186": [
+   0,
+   0
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|536:191": [
+   0,
+   -0.1
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|554:326": [
+   0,
+   0
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|560:383": [
+   0,
+   0
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|572:114": [
+   1,
+   -0.4
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|576:23": [
+   0.1,
+   0.1
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|578:158": [
+   0,
+   -0.1
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|580:203": [
+   0.1,
+   0.1
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|588:54": [
+   -0.1,
+   0
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|596:260": [
+   1.7,
+   -2.2
+  ],
+  "2026-08-17-placement-edge-still-placed.seed23.settled.json|596:263": [
+   1.5,
+   -2
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|4:281": [
+   0.5,
+   -0.2
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|30:465": [
+   0.5,
+   -0.6
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|54:420": [
+   0,
+   -0.1
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|64:377": [
+   0.7,
+   -0.2
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|70:508": [
+   0.9,
+   -1
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|76:150": [
+   0,
+   -0.2
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|76:154": [
+   0,
+   -0.2
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|77:391": [
+   0.1,
+   -0.3
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|86:342": [
+   0.3,
+   -0.1
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|86:392": [
+   0.8,
+   -0.5
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|112:256": [
+   1.1,
+   -0.4
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|115:470": [
+   0.6,
+   -0.2
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|132:74": [
+   0.2,
+   0
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|138:226": [
+   0.2,
+   -0.1
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|143:10": [
+   0,
+   0
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|154:252": [
+   0.7,
+   -0.6
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|157:231": [
+   0.6,
+   -0.5
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|158:44": [
+   0.1,
+   -0.2
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|168:82": [
+   0,
+   0
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|174:88": [
+   0.1,
+   0
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|182:442": [
+   0.1,
+   0
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|208:40": [
+   1.1,
+   -0.9
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|216:209": [
+   0.2,
+   0
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|217:248": [
+   0.1,
+   -0.4
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|218:492": [
+   0.4,
+   0
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|222:546": [
+   0.2,
+   -0.2
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|226:326": [
+   0.3,
+   0
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|228:149": [
+   0,
+   -0.2
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|244:132": [
+   0.1,
+   0
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|255:174": [
+   0.9,
+   -0.2
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|260:248": [
+   0.3,
+   -0.4
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|260:262": [
+   0.1,
+   0
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|264:204": [
+   0.2,
+   -0.1
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|272:238": [
+   0,
+   0
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|274:59": [
+   0.2,
+   -0.1
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|274:119": [
+   0.2,
+   0
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|285:24": [
+   0,
+   -0.1
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|286:284": [
+   0.3,
+   -0.1
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|291:266": [
+   0.7,
+   -0.8
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|302:367": [
+   0.4,
+   -0.4
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|333:319": [
+   1.7,
+   -0.5
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|363:234": [
+   0.6,
+   0.6
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|372:74": [
+   0,
+   -0.1
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|374:17": [
+   0,
+   0
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|384:87": [
+   0.1,
+   0
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|388:335": [
+   0.5,
+   -0.2
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|389:229": [
+   0.2,
+   -0.2
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|390:376": [
+   0.5,
+   -0.4
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|406:105": [
+   0.3,
+   -0.1
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|414:247": [
+   0,
+   0
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|424:364": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|426:186": [
+   0.2,
+   -0.2
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|433:460": [
+   1,
+   -1
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|436:365": [
+   0,
+   0
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|445:296": [
+   0,
+   -0.1
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|452:96": [
+   0.2,
+   -0.2
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|456:445": [
+   0,
+   0
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|465:238": [
+   -0.1,
+   -0.3
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|466:58": [
+   0,
+   0
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|474:414": [
+   0,
+   0
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|483:372": [
+   0.2,
+   0
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|486:491": [
+   0.8,
+   -0.5
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|490:210": [
+   0.3,
+   -0.2
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|491:522": [
+   0.1,
+   -0.2
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|492:216": [
+   0,
+   0
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|494:422": [
+   0.2,
+   -0.4
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|499:134": [
+   0.6,
+   -0.4
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|504:48": [
+   0.1,
+   0.1
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|508:599": [
+   0.7,
+   -0.4
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|512:418": [
+   1,
+   -0.6
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|518:316": [
+   0,
+   0
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|518:350": [
+   1,
+   -0.4
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|523:402": [
+   0.1,
+   -0.2
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|526:318": [
+   1.1,
+   -0.4
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|530:341": [
+   0.4,
+   0
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|533:255": [
+   0.4,
+   -0.1
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|535:193": [
+   0,
+   0
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|535:206": [
+   0.7,
+   -0.2
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|544:220": [
+   0.1,
+   -0.2
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|556:5": [
+   1,
+   -0.5
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|562:72": [
+   0.2,
+   0.2
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|572:91": [
+   0.5,
+   -0.1
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|578:260": [
+   -0.1,
+   -0.2
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|579:283": [
+   0.6,
+   -0.5
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|582:206": [
+   0.3,
+   -0.6
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|584:304": [
+   1,
+   -0.6
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|588:51": [
+   0,
+   -0.1
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|588:56": [
+   -0.1,
+   0
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|592:196": [
+   0.3,
+   -0.2
+  ],
+  "2026-08-17-placement-weak-size-part1.seed23.settled.json|596:223": [
+   1.8,
+   -2.2
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|13:8": [
+   0.3,
+   -0.2
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|24:118": [
+   0,
+   -0.3
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|56:349": [
+   0.4,
+   -0.4
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|60:55": [
+   0.2,
+   0.1
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|60:81": [
+   -0.1,
+   -0.1
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|86:23": [
+   0.6,
+   0
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|97:421": [
+   0.3,
+   -0.2
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|107:515": [
+   1.1,
+   -0.1
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|132:87": [
+   0.3,
+   -0.7
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|141:165": [
+   -0.1,
+   0.1
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|149:368": [
+   -0.1,
+   -0.1
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|158:63": [
+   0.1,
+   0
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|168:241": [
+   0,
+   0
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|175:209": [
+   0,
+   0.2
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|205:251": [
+   0.6,
+   -0.3
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|207:401": [
+   0.4,
+   -0.2
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|213:536": [
+   0,
+   -0.1
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|216:156": [
+   1.4,
+   -0.4
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|217:587": [
+   -0.1,
+   0
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|218:379": [
+   0.3,
+   -0.8
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|223:533": [
+   0.4,
+   0
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|227:37": [
+   0,
+   -0.2
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|228:408": [
+   0.1,
+   0
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|257:226": [
+   0,
+   0
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|273:241": [
+   0.4,
+   -0.5
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|296:39": [
+   0,
+   0
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|312:266": [
+   0.5,
+   -0.6
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|321:109": [
+   -0.1,
+   -0.1
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|330:394": [
+   0.2,
+   -0.4
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|345:100": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|345:271": [
+   0,
+   0
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|350:555": [
+   0.3,
+   -0.3
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|359:32": [
+   0.3,
+   -0.2
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|364:156": [
+   -0.1,
+   -0.1
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|364:447": [
+   0.7,
+   -0.3
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|369:274": [
+   0,
+   0
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|375:57": [
+   0.1,
+   0.2
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|391:235": [
+   1.3,
+   -0.7
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|403:349": [
+   0.1,
+   0
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|425:133": [
+   0.2,
+   0.1
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|426:218": [
+   1,
+   -0.5
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|427:54": [
+   0,
+   -0.2
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|431:295": [
+   0,
+   0.1
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|448:211": [
+   0.4,
+   0.2
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|450:176": [
+   0.8,
+   -1.1
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|455:469": [
+   0,
+   0
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|459:574": [
+   0.2,
+   -0.6
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|463:130": [
+   0.1,
+   -0.2
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|478:95": [
+   0,
+   0
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|487:59": [
+   0.3,
+   -0.2
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|490:513": [
+   0.4,
+   -0.2
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|505:41": [
+   0.1,
+   -0.2
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|506:386": [
+   0.8,
+   -0.4
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|511:308": [
+   0,
+   0
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|517:159": [
+   0.1,
+   -0.3
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|526:59": [
+   0.1,
+   -0.3
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|538:211": [
+   0.9,
+   -0.5
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|539:205": [
+   0.1,
+   0
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|581:152": [
+   0.3,
+   0
+  ],
+  "2026-08-17-placement-what-kind-of-wrong-placed.seed23.settled.json|582:425": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|21:466": [
+   0,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|25:529": [
+   0.5,
+   -0.1
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|46:237": [
+   0.2,
+   -0.1
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|60:99": [
+   1.2,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|76:148": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|94:470": [
+   0.1,
+   -0.4
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|95:189": [
+   0.6,
+   -0.1
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|104:27": [
+   0.3,
+   -0.2
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|110:273": [
+   0,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|125:472": [
+   0,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|132:85": [
+   0.3,
+   -0.4
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|138:398": [
+   0.6,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|153:353": [
+   1.1,
+   -0.6
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|160:69": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|162:188": [
+   0.6,
+   -0.5
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|216:377": [
+   0.5,
+   -0.3
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|220:73": [
+   0,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|222:56": [
+   0,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|228:392": [
+   0.3,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|239:443": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|242:161": [
+   0,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|247:272": [
+   0.4,
+   -0.2
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|252:230": [
+   0.4,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|252:249": [
+   0,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|256:347": [
+   0.3,
+   0.1
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|264:5": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|264:421": [
+   0.4,
+   -0.1
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|266:286": [
+   0.5,
+   -1
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|272:455": [
+   0.3,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|274:112": [
+   0.6,
+   -0.5
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|281:95": [
+   0.8,
+   -0.1
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|296:283": [
+   0.4,
+   -0.6
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|298:65": [
+   0.2,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|301:205": [
+   0.6,
+   -0.4
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|308:130": [
+   0.6,
+   -0.6
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|318:358": [
+   0,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|334:143": [
+   0.2,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|343:278": [
+   1.1,
+   0.1
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|346:243": [
+   0.4,
+   -0.1
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|347:329": [
+   0.2,
+   -0.3
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|350:311": [
+   0.1,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|356:33": [
+   0,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|357:232": [
+   1.4,
+   -0.6
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|360:140": [
+   0,
+   -0.2
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|374:9": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|376:143": [
+   0.1,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|380:192": [
+   0.6,
+   -0.7
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|384:193": [
+   0.7,
+   -0.4
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|385:34": [
+   0,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|396:425": [
+   0.1,
+   -0.2
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|400:295": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|410:229": [
+   1,
+   -0.7
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|411:251": [
+   0.8,
+   -0.6
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|424:81": [
+   0.2,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|429:277": [
+   0.3,
+   -0.3
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|430:32": [
+   0,
+   -0.1
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|432:292": [
+   0.9,
+   -0.8
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|438:236": [
+   0.7,
+   -0.8
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|440:240": [
+   0.3,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|441:456": [
+   0,
+   0.1
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|442:229": [
+   0.5,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|442:246": [
+   0,
+   -0.2
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|454:431": [
+   0.3,
+   -1.2
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|456:331": [
+   0,
+   -0.1
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|457:46": [
+   0.1,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|464:279": [
+   1.4,
+   -0.6
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|470:58": [
+   0.1,
+   0.1
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|489:81": [
+   0.3,
+   -0.1
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|508:165": [
+   0,
+   0.1
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|522:244": [
+   0,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|526:317": [
+   1.5,
+   -0.9
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|530:346": [
+   0.3,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|535:386": [
+   0.3,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|554:240": [
+   0.8,
+   -0.7
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|562:223": [
+   0.5,
+   -0.6
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|564:155": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|566:519": [
+   0,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|568:379": [
+   0.4,
+   0.1
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|570:284": [
+   0,
+   -0.1
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|574:399": [
+   0,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|576:3": [
+   0.1,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|578:139": [
+   0.2,
+   -0.1
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|585:192": [
+   0.7,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|586:152": [
+   0.7,
+   -0.6
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|588:47": [
+   0,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|588:133": [
+   0.4,
+   -0.6
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|588:179": [
+   0.1,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|589:272": [
+   0.2,
+   -0.5
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|598:221": [
+   1.6,
+   -1.3
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|598:322": [
+   0.5,
+   0
+  ],
+  "2026-08-20-placement-weak-size-part3.seed23.settled.json|599:201": [
+   1.7,
+   -1.2
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.75_0.85.seed23.settled.json|2:89": [
+   0,
+   -0.1
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.75_0.85.seed23.settled.json|10:5": [
+   -0.1,
+   -0.5
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.75_0.85.seed23.settled.json|22:529": [
+   0.2,
+   -0.2
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.75_0.85.seed23.settled.json|33:496": [
+   0,
+   0
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.75_0.85.seed23.settled.json|49:532": [
+   0,
+   0
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.75_0.85.seed23.settled.json|102:475": [
+   3.2,
+   -1.3
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.75_0.85.seed23.settled.json|103:122": [
+   0.1,
+   0
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.75_0.85.seed23.settled.json|111:81": [
+   0.1,
+   0
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.75_0.85.seed23.settled.json|113:31": [
+   0,
+   0.1
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.75_0.85.seed23.settled.json|123:391": [
+   0.2,
+   0
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.75_0.85.seed23.settled.json|128:85": [
+   0.1,
+   0
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.75_0.85.seed23.settled.json|153:279": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.75_0.85.seed23.settled.json|154:105": [
+   0,
+   -0.1
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.75_0.85.seed23.settled.json|205:199": [
+   0.6,
+   -0.6
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.75_0.85.seed23.settled.json|205:326": [
+   0.6,
+   -0.1
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.75_0.85.seed23.settled.json|228:61": [
+   0,
+   -0.1
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.75_0.85.seed23.settled.json|231:186": [
+   0.1,
+   0
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.75_0.85.seed23.settled.json|250:408": [
+   0.6,
+   -0.6
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.75_0.85.seed23.settled.json|251:236": [
+   0.2,
+   -0.3
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.75_0.85.seed23.settled.json|286:267": [
+   0.7,
+   -0.3
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.75_0.85.seed23.settled.json|321:59": [
+   -0.1,
+   0
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.75_0.85.seed23.settled.json|373:371": [
+   1.2,
+   -0.1
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.75_0.85.seed23.settled.json|378:389": [
+   -0.1,
+   -0.1
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.75_0.85.seed23.settled.json|405:341": [
+   0.4,
+   -0.6
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.75_0.85.seed23.settled.json|416:342": [
+   0.3,
+   0
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.75_0.85.seed23.settled.json|419:303": [
+   0.2,
+   -0.4
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.75_0.85.seed23.settled.json|499:404": [
+   0.1,
+   0
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.75_0.85.seed23.settled.json|504:547": [
+   0.3,
+   -0.4
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.75_0.85.seed23.settled.json|508:230": [
+   0.8,
+   -0.4
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.75_0.85.seed23.settled.json|531:446": [
+   0,
+   0
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.85_0.95.seed23.settled.json|12:71": [
+   0,
+   0
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.85_0.95.seed23.settled.json|22:70": [
+   0,
+   0.1
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.85_0.95.seed23.settled.json|25:525": [
+   0.4,
+   -0.5
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.85_0.95.seed23.settled.json|58:385": [
+   1.3,
+   -1.5
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.85_0.95.seed23.settled.json|91:371": [
+   0,
+   0.1
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.85_0.95.seed23.settled.json|117:645": [
+   0.7,
+   -0.7
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.85_0.95.seed23.settled.json|146:297": [
+   1.5,
+   -0.5
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.85_0.95.seed23.settled.json|239:556": [
+   -0.1,
+   -0.3
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.85_0.95.seed23.settled.json|251:538": [
+   0.5,
+   -0.5
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.85_0.95.seed23.settled.json|277:407": [
+   0,
+   0
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.85_0.95.seed23.settled.json|310:183": [
+   0.8,
+   -0.1
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.85_0.95.seed23.settled.json|326:30": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.85_0.95.seed23.settled.json|347:102": [
+   0,
+   0
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.85_0.95.seed23.settled.json|350:244": [
+   0.1,
+   0.3
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.85_0.95.seed23.settled.json|366:77": [
+   0.5,
+   0.1
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.85_0.95.seed23.settled.json|401:119": [
+   0.3,
+   -0.1
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.85_0.95.seed23.settled.json|402:26": [
+   -0.1,
+   0
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.85_0.95.seed23.settled.json|415:35": [
+   0.3,
+   0.1
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.85_0.95.seed23.settled.json|440:354": [
+   0,
+   0
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.85_0.95.seed23.settled.json|458:141": [
+   0.2,
+   0
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.85_0.95.seed23.settled.json|460:20": [
+   0,
+   0
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.85_0.95.seed23.settled.json|470:203": [
+   -0.1,
+   -0.3
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.85_0.95.seed23.settled.json|491:555": [
+   0.2,
+   -0.2
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.85_0.95.seed23.settled.json|538:603": [
+   0.6,
+   -0.7
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.85_0.95.seed23.settled.json|552:393": [
+   0.9,
+   -0.3
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.85_0.95.seed23.settled.json|552:438": [
+   0.1,
+   0.2
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.85_0.95.seed23.settled.json|567:234": [
+   0.6,
+   -0.6
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.85_0.95.seed23.settled.json|577:363": [
+   0.6,
+   0.1
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.85_0.95.seed23.settled.json|580:128": [
+   0.1,
+   -0.1
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.85_0.95.seed23.settled.json|590:145": [
+   0.3,
+   0.2
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.95_1.01.seed23.settled.json|10:192": [
+   0.5,
+   -0.6
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.95_1.01.seed23.settled.json|23:149": [
+   0.2,
+   -0.2
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.95_1.01.seed23.settled.json|40:125": [
+   0,
+   0.1
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.95_1.01.seed23.settled.json|58:442": [
+   0,
+   0
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.95_1.01.seed23.settled.json|81:379": [
+   0.1,
+   0
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.95_1.01.seed23.settled.json|88:176": [
+   0,
+   0
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.95_1.01.seed23.settled.json|171:122": [
+   0.6,
+   -0.4
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.95_1.01.seed23.settled.json|171:326": [
+   0.2,
+   0.1
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.95_1.01.seed23.settled.json|172:319": [
+   1.1,
+   -0.7
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.95_1.01.seed23.settled.json|173:454": [
+   0.2,
+   -0.1
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.95_1.01.seed23.settled.json|184:460": [
+   0.4,
+   -0.2
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.95_1.01.seed23.settled.json|187:344": [
+   0.3,
+   -0.1
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.95_1.01.seed23.settled.json|198:372": [
+   1.2,
+   -0.6
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.95_1.01.seed23.settled.json|203:511": [
+   -0.2,
+   0
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.95_1.01.seed23.settled.json|239:114": [
+   -0.1,
+   -0.2
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.95_1.01.seed23.settled.json|242:346": [
+   0.8,
+   -0.8
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.95_1.01.seed23.settled.json|243:181": [
+   -0.1,
+   -0.1
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.95_1.01.seed23.settled.json|313:190": [
+   0.6,
+   -0.5
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.95_1.01.seed23.settled.json|313:361": [
+   0.5,
+   -0.8
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.95_1.01.seed23.settled.json|352:601": [
+   0.1,
+   0
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.95_1.01.seed23.settled.json|354:320": [
+   0.7,
+   -0.6
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.95_1.01.seed23.settled.json|359:255": [
+   0.4,
+   -0.1
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.95_1.01.seed23.settled.json|388:381": [
+   0.7,
+   -0.7
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.95_1.01.seed23.settled.json|389:218": [
+   0.2,
+   0
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.95_1.01.seed23.settled.json|432:66": [
+   0,
+   0.1
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.95_1.01.seed23.settled.json|500:479": [
+   1.3,
+   -0.8
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.95_1.01.seed23.settled.json|517:608": [
+   -0.1,
+   0
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.95_1.01.seed23.settled.json|538:133": [
+   0.2,
+   -0.4
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.95_1.01.seed23.settled.json|580:275": [
+   1.9,
+   -1.1
+  ],
+  "2026-08-20-placement-what-kind-of-wrong-placed.b0.95_1.01.seed23.settled.json|594:335": [
+   1.1,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|1:2": [
+   0.5,
+   0.2
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|6:69": [
+   0,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|24:413": [
+   0.4,
+   -1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|24:415": [
+   0.3,
+   -0.7
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|28:0": [
+   0,
+   -0.2
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|28:1": [
+   0,
+   -0.2
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|28:5": [
+   0,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|28:7": [
+   0,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|28:135": [
+   0,
+   0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|30:403": [
+   0.1,
+   -0.6
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|30:404": [
+   0.1,
+   -0.5
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|30:405": [
+   0,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|30:408": [
+   -0.1,
+   -0.2
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|30:503": [
+   0.3,
+   0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|30:504": [
+   0.4,
+   0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|30:568": [
+   0,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|30:574": [
+   0,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|36:46": [
+   0.1,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|54:402": [
+   -0.1,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|64:84": [
+   0.2,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|64:380": [
+   0.1,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|68:477": [
+   0.2,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|70:299": [
+   1.9,
+   -0.8
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|78:438": [
+   0.5,
+   -0.5
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|86:28": [
+   0.6,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|90:325": [
+   1.1,
+   -1.3
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|98:58": [
+   0,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|102:94": [
+   0.3,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|110:66": [
+   0.1,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|110:277": [
+   0.1,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|113:23": [
+   0.1,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|113:68": [
+   0,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|113:131": [
+   -0.1,
+   -0.2
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|113:134": [
+   0,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|113:336": [
+   0,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|113:510": [
+   0.8,
+   -0.9
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|120:338": [
+   0.3,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|120:340": [
+   0.3,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|120:344": [
+   0,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|124:92": [
+   0.2,
+   0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|124:99": [
+   0.1,
+   0.2
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|125:487": [
+   0,
+   -0.3
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|125:493": [
+   -0.1,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|130:145": [
+   -0.1,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|134:17": [
+   0.1,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|134:401": [
+   0,
+   0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|137:112": [
+   0.4,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|152:5": [
+   0.4,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|152:496": [
+   0.1,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|162:169": [
+   1.4,
+   -1.2
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|168:164": [
+   0.1,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|183:390": [
+   0.6,
+   -0.8
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|192:304": [
+   1.1,
+   -0.2
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|198:360": [
+   1.5,
+   -0.8
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|198:371": [
+   1.2,
+   -0.6
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|198:374": [
+   0.7,
+   -0.5
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|198:378": [
+   0,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|206:297": [
+   0.6,
+   -0.3
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|206:300": [
+   0.6,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|206:302": [
+   0.6,
+   -0.2
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|208:28": [
+   0.7,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|212:60": [
+   0.2,
+   0.2
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|212:67": [
+   0,
+   0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|212:70": [
+   0,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|214:124": [
+   0.5,
+   0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|216:207": [
+   0.3,
+   -0.4
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|220:60": [
+   0,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|220:62": [
+   0,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|228:274": [
+   1.1,
+   -0.6
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|230:2": [
+   0.1,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|230:358": [
+   0,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|230:364": [
+   0.3,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|232:16": [
+   0,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|242:403": [
+   0,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|242:407": [
+   0,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|244:171": [
+   0.3,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|250:201": [
+   0.3,
+   0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|250:205": [
+   0.1,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|250:283": [
+   1,
+   -0.8
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|250:293": [
+   0.7,
+   -0.3
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|250:295": [
+   0.7,
+   -0.3
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|250:297": [
+   0.7,
+   -0.2
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|254:95": [
+   0,
+   -0.2
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|266:460": [
+   0.6,
+   -0.4
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|267:178": [
+   0.2,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|273:259": [
+   0.3,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|284:405": [
+   1,
+   -1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|302:124": [
+   0.2,
+   -0.6
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|308:99": [
+   0.4,
+   -0.3
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|308:100": [
+   0.4,
+   -0.3
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|308:103": [
+   0.3,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|310:283": [
+   2,
+   -0.7
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|314:252": [
+   0.1,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|314:256": [
+   0.1,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|314:261": [
+   0.6,
+   -1.3
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|319:231": [
+   0.7,
+   -0.4
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|320:257": [
+   0,
+   0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|320:258": [
+   1.5,
+   -0.7
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|320:259": [
+   0,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|320:260": [
+   0,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|320:266": [
+   1.9,
+   -1.2
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|320:269": [
+   1.9,
+   -1.2
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|328:69": [
+   0,
+   0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|328:73": [
+   0,
+   0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|328:74": [
+   0,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|328:75": [
+   0,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|328:77": [
+   0.1,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|334:1": [
+   -0.1,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|334:11": [
+   -0.1,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|338:352": [
+   0,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|338:356": [
+   -0.2,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|340:426": [
+   0.7,
+   -0.3
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|346:266": [
+   0.5,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|348:408": [
+   0.8,
+   -0.8
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|366:100": [
+   0.4,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|366:101": [
+   0.2,
+   0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|370:326": [
+   0,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|370:328": [
+   0.7,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|370:333": [
+   0.6,
+   0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|375:15": [
+   0.1,
+   0.2
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|375:16": [
+   0.1,
+   0.2
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|376:403": [
+   0.7,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|380:476": [
+   1,
+   -0.7
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|384:92": [
+   0.1,
+   -0.2
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|384:194": [
+   0.1,
+   -0.4
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|384:199": [
+   0.2,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|384:200": [
+   0.2,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|388:25": [
+   0,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|388:220": [
+   0.7,
+   0.4
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|400:264": [
+   1.8,
+   -0.4
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|401:308": [
+   0.6,
+   -0.6
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|408:397": [
+   0.6,
+   -0.5
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|410:238": [
+   0.7,
+   -0.5
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|414:215": [
+   0.2,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|414:393": [
+   0.2,
+   -0.3
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|416:299": [
+   0.1,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|422:102": [
+   0,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|424:97": [
+   0.5,
+   -0.2
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|424:98": [
+   0.1,
+   0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|424:100": [
+   0.1,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|424:102": [
+   0.3,
+   0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|430:443": [
+   0,
+   -0.5
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|432:128": [
+   0.5,
+   0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|432:130": [
+   0.4,
+   0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|432:132": [
+   0.5,
+   0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|432:302": [
+   0.7,
+   -0.4
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|434:177": [
+   0.1,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|434:178": [
+   0.1,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|438:185": [
+   0,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|440:74": [
+   0.1,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|440:83": [
+   0.3,
+   0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|452:293": [
+   0.1,
+   -0.2
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|452:294": [
+   0.1,
+   -0.2
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|456:143": [
+   1,
+   -0.6
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|462:423": [
+   0.8,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|465:180": [
+   0.7,
+   -1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|466:290": [
+   0.3,
+   -0.3
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|466:437": [
+   1,
+   -1.6
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|472:424": [
+   0.4,
+   0.3
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|472:426": [
+   0.8,
+   -0.2
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|474:426": [
+   1.1,
+   0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|474:433": [
+   1.1,
+   -0.2
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|476:39": [
+   0.2,
+   0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|476:43": [
+   0.1,
+   0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|478:311": [
+   1.6,
+   -0.2
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|480:287": [
+   1,
+   -0.7
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|480:290": [
+   1.3,
+   -0.6
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|482:314": [
+   0.9,
+   -0.5
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|483:376": [
+   0,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|490:221": [
+   0.2,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|492:214": [
+   0,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|492:219": [
+   1,
+   -0.7
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|492:220": [
+   0.7,
+   -0.5
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|512:148": [
+   0.3,
+   -0.4
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|512:149": [
+   0.3,
+   -0.4
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|515:102": [
+   0.1,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|515:106": [
+   0.1,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|518:217": [
+   0.6,
+   -0.6
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|524:150": [
+   0.5,
+   -0.8
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|530:333": [
+   0.1,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|530:338": [
+   0.4,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|530:339": [
+   0.3,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|534:181": [
+   0,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|534:189": [
+   3.1,
+   -1.4
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|534:194": [
+   3.1,
+   -1.4
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|536:188": [
+   0,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|536:189": [
+   0,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|538:101": [
+   0.1,
+   -0.2
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|538:114": [
+   0.1,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|544:230": [
+   0.2,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|554:336": [
+   1.3,
+   -0.9
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|560:168": [
+   1.7,
+   -0.9
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|560:372": [
+   0.2,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|560:373": [
+   0.1,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|560:389": [
+   -0.1,
+   0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|567:162": [
+   0.1,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|572:108": [
+   0.2,
+   -0.3
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|572:188": [
+   0,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|578:161": [
+   0,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|578:167": [
+   0,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|578:259": [
+   -0.1,
+   -0.2
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|580:206": [
+   -0.2,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|582:333": [
+   0,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|582:336": [
+   0,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|584:313": [
+   0.1,
+   0
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|588:49": [
+   0,
+   -0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|588:52": [
+   0,
+   0.1
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|588:287": [
+   2.5,
+   -0.6
+  ],
+  "2026-09-03-placement-hard-core-fallback.seed23.settled.json|600:248": [
+   0.9,
+   -0.2
+  ]
+ }
+}

@@ -65,6 +65,7 @@ import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { optimize } from "svgo";
+import { svgoConfig } from "./lib/page-svgo.mjs";
 import { swapRings } from "./lib/verse-rings.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -484,23 +485,6 @@ async function fetchMissing(pin) {
 /* ------------------------------------------------------------- optimizing */
 
 /**
- * The svgo config, read from the pin so the recipe and the hashes it produced
- * travel together. Three preset-default plugins are disabled: collapseGroups
- * (flattens the outer transform matrix the stage's coordinate model assumes),
- * removeUnknownsAndDefaults (strips the `number`/`surah`/`ayah` attributes the
- * resolver reads), and cleanupIds (renames `verse-*`, which is the anchor).
- */
-function svgoConfig(pin) {
-  const overrides = {};
-  for (const name of pin.svgo.disabled) overrides[name] = false;
-  return {
-    multipass: pin.svgo.multipass,
-    floatPrecision: pin.svgo.floatPrecision,
-    plugins: [{ name: "preset-default", params: { overrides } }],
-  };
-}
-
-/**
  * Apply the two known `id` repairs to one page's optimized markup. Returns the
  * repaired string and how many polygons it touched, so the caller can assert
  * the corpus-wide total.
@@ -693,7 +677,8 @@ async function main() {
   );
 
   // 3. The self-test: reproduce Loop 0's three pages before overwriting them.
-  for (const page of LOOP0_PAGES) {
+  //    Not when re-pinning: that is when the recipe changes on purpose.
+  for (const page of wantRepin ? [] : LOOP0_PAGES) {
     const committed = join(PAGES_DIR, `${page}.svg`);
     if (!existsSync(committed)) {
       console.warn(`  note: page ${page} not committed yet — skipping the Loop 0 self-test`);
@@ -710,7 +695,11 @@ async function main() {
       );
     }
   }
-  console.log(`Loop 0 self-test: pages ${LOOP0_PAGES.join(", ")} reproduce byte-for-byte`);
+  console.log(
+    wantRepin
+      ? "self-test skipped: --repin writes a new recipe's pages"
+      : `self-test: pages ${LOOP0_PAGES.join(", ")} reproduce byte-for-byte`,
+  );
 
   // 4. Write.
   mkdirSync(PAGES_DIR, { recursive: true });
@@ -753,6 +742,13 @@ async function main() {
     `\nwrote ${out.length} pages, ${(bytes / 1024 / 1024).toFixed(1)} MB → ${PAGES_DIR}`,
   );
   console.log("next: pnpm --filter @hifth/etl extract:pages   (derives the anchors)");
+  if (process.argv.includes("--repin")) {
+    console.log("then, because marks and letter lines are measured from the ink (gate:pages refuses until they match):");
+    console.log("  node packages/etl/scripts/build-hand-mark-moves.mjs --old <commit of the older pages>");
+    console.log("  make mark-rows   (about half an hour)");
+    console.log("  pnpm --filter @hifth/etl build:mark-placements");
+    console.log("  node packages/etl/scripts/build-letters.mjs");
+  }
 }
 
 main().catch((err) => die(err.stack ?? err.message));

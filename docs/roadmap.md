@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2027-01-01. Running the command again writes over it.*
 
-287 open tasks: 31 now, 169 next, 87 later. 132 name a use case, 12 name only a part of the product, 143 are tied to nothing yet.
+285 open tasks: 32 now, 167 next, 86 later. 131 name a use case, 12 name only a part of the product, 142 are tied to nothing yet.
 
-155 of 287 open tasks name nobody they are for.
+154 of 285 open tasks name nobody they are for.
 
 ## Now
 
@@ -16,6 +16,7 @@ Open it in a masjid basement, on a plane, a week after I last used it, and have 
 - **ipad-crop-save-and-two-parts-untested**: Split on 2026-12-23 from ipad-share-and-save-untested, when its two tests closed.
 - **english-face-differs-by-ipados**: Seen 2026-12-23 in the simulator: in English, the app's name and the words under the page slider are drawn in a sans-serif face on iPadOS 18.5 and a serif face…
 - **older-app-records-are-stale**: Found 2026-12-22 by reading the older records about the apps against the code.
+- **firefox-reload-waits-on-offline-worker**: A first visit to the website in Firefox, reloaded within about a second, now and then waits on the offline worker that is still installing: 1 of 32 past 12…
 
 ### read-the-commentary-beside-my-verse
 
@@ -23,7 +24,7 @@ When a verse puzzles me, show me what a commentary I trust says about it, right 
 
 - **pitch-first-passage-ready**: The next most important thing for the pitch (2026-11-09): none of the six chosen passages is demo-ready yet.
 - **pitch-notes-next-batch-by-hand**: Owner, 2026-12-29 (waiting-list row A1): about 7 slanted words in 100 showing upright in the notes nobody has read is not good enough for the room; read more…
-- **pitch-tests-second-try-when-busy**: 2026-12-28, push of turning-page-picture with the 15-minute load average near 105 (other programs, a backup among them): in pitch-firefox, a page.reload in the…
+- **pitch-tests-second-try-when-busy**: 2027-01-01: the page.reload that never reached load happened again in pitch-firefox (the same two tests, load near 90).
 - **iphone-walk-pitch**: Walk the pitch build in the iPhone simulator app, upright and on its side, as a reader would; every fault found gets a test and a walk-checklist line.
 - **shelf-of-books**: Owner, 2026-12-28: The Study Quran and each shaykh's commentary as add-ons. The demo shelf is in; real purchases stay with paid-features-build.
 
@@ -249,7 +250,6 @@ Fail the commit that renames a symbol out from under a document, on the commit t
 
 Tell me whose mushaf this is and under what terms, without making me hunt for it.
 
-- **page-copy-moves-words**: Found 2026-11-17 by the check behind ㊺.
 - **launch-website-recitation**: Quran.com's terms (personal use only) reach the website too.
 - **contributor-terms-and-pay**: Needed before the first scholar is invited. Suggested: an open licence with credit.
 
@@ -376,7 +376,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 
 - **layout-where-losing-options-go**: Most of the 47 groups of settings are options that lost a choice and were kept as a switch, by the owner's rule.
 
-### Tied to nothing yet (77)
+### Tied to nothing yet (76)
 
 - **does-a-real-fore-edge-stack-vary**: Curiosity, not a blocker — SS4.6 fixes it constant here regardless.
 - **check-perf-verdict-on-device**
@@ -437,9 +437,8 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **sharing-teacher-view**: Both ways are built on the laptop (2026-12-28): the teacher sees a student's mistakes on the printed page or as a list, and picks with a button that is…
 - **highlight-letters-black-firefox-second-try**: highlight.spec.ts, every mark blends with the page so the letters under it stay black, desktop-firefox: failed then passed on retry in the push of…
 - **word-stack-test-tap-read-as-hold**: Found as a flaky Firefox check (2026-12-02, 2 to 7 in 50 with no second tries): the test's second tap on the lit verse sometimes opened the press-and-hold menu…
-- **generated-pages-clash-on-every-merge**: 2026-12-29: pull request 768 needed four merges of main in a row, about 35 minutes of push checks each; every clash was only the backlog, issue list and…
-- **push-rechecks-main-and-waits-for-github**: 2026-12-29: looking at main again after the wait for a quiet laptop, and waiting until GitHub reports on the pushed commit before trusting its answer, got pull…
-- **resizeobserver-used-without-a-check**: Left by the review of the bookmark label's fix, 2026-12-30. Do it with the next change that touches one of the five.
+- **backlog-not-on-github**: Built without asking on 2027-01-01, easy to undo. Nothing waits on this.
+- **drawn-pages-review-leftovers**: Left by the review of the drawn pages' change, 2027-01-01. Do them with the next change that touches these files.
 - **cloudflare-settings-only-in-one-folder**: Found 2026-11-13: the Cloudflare settings file and its key were made in the walk worktree, so the main folder only has the encrypted copy.
 - **comment-bar-covers-bottom-row-on-phone-width**: On the dev server at phone width the comment tool's bar lies over the bottom of the app, so a bottom row of icons cannot be pressed until the bar is hidden.
 - **backlog-rows-name-a-goal**: make issues NOGOAL=1 lists the open rows that name no goal (141 on 2026-12-02).
@@ -473,12 +472,6 @@ Show me every ayah built on the same Arabic root — the other way ayahs rhyme.
 
 - **roots-panel-back-on**: Switch the "same root" panel back on, once our own root table is checked and swapped in (owner, 2026-12-15).
 - **own-root-table**: Owner, 2026-12-09: build our own root for every word of the Qur'an from openly licensed sources, so the "same root" panel can stay in every build once the GPL…
-
-### know-where-this-text-came-from
-
-Tell me whose mushaf this is and under what terms, without making me hunt for it.
-
-- **launch-artwork-font-or-drawings**: Found 2026-11-17 by the checker on the terms research.
 
 ### send-apple-only-the-build-we-checked
 

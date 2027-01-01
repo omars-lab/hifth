@@ -166,7 +166,12 @@ export default defineConfig({
           name: "pitch-firefox",
           testMatch: /pitch\.spec\.ts/,
           grepInvert: /phone|iPad/i,
-          use: { browserName: "firefox", viewport: { width: 1440, height: 900 } },
+          // No offline worker here: in Firefox a reload while it is installing now
+          // and then waits on it, past a test's minute on a busy laptop (two
+          // pushes, 2026-12-28 and 2027-01-01). These tests are about the notes,
+          // and the Chromium project runs the same ones with the worker on. What
+          // a reader meets is backlog row firefox-reload-waits-on-offline-worker.
+          use: { browserName: "firefox", viewport: { width: 1440, height: 900 }, serviceWorkers: "block" },
         },
         {
           // The pitch demo, one test per step of the walk-app skill's

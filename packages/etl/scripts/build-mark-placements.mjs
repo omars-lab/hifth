@@ -81,7 +81,7 @@
  * 74 MB whole-book displacement rows (`mark-rows.line-tilt.json`, gitignored,
  * fingerprint recorded in the pin). It writes ~14 MB of committed geometry. A
  * fresh clone rebuilds the rows with `make mark-rows` first (the whole book,
- * about 80 minutes; `lib/mark-rows.mjs` holds the command and the check); the
+ * about half an hour; `lib/mark-rows.mjs` holds the command and the check); the
  * gate (`gate:mark-placements`) verifies the committed shards offline, against
  * the pin and the committed rulings, and never needs either large input.
  *
@@ -98,12 +98,14 @@ import { gzipSync } from "node:zlib";
 
 import { fingerprint } from "./lib/answered.mjs";
 import { readPageInk } from "./lib/ink.mjs";
+import { HAND_MOVES_FILE, handRect } from "./lib/hand-moves.mjs";
 import { authoredIdOf, authoredPlacements } from "./lib/mark-authored.mjs";
 import { marksOf } from "./lib/marks.mjs";
 import { RES, RULE, automaticPlacement, r1 } from "./lib/mark-placement.mjs";
 import { GUARD } from "./lib/piece-union.mjs";
 import { correctionFor } from "./lib/registration-grain.mjs";
-import { REBUILD_COMMAND, ROWS_FILE } from "./lib/mark-rows.mjs";
+import { REBUILD_COMMAND, ROWS_FILE, rowsFitPages, stampFile } from "./lib/mark-rows.mjs";
+import { pagesCopy } from "./lib/pages-copy.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, "..", "..", "..");
@@ -132,10 +134,15 @@ const die = (msg) => {
 
 // ── the measured displacements ────────────────────────────────────────────
 if (!existsSync(ROWS)) {
-  die(`no displacement rows at ${ROWS_FILE}. Rebuild them for the whole book (about 80 minutes) with:\n  ${REBUILD_COMMAND}`);
+  die(`no displacement rows at ${ROWS_FILE}. Rebuild them for the whole book (about half an hour) with:\n  ${REBUILD_COMMAND}`);
 }
 const rowsText = readFileSync(ROWS, "utf8");
 const rowsFp = fingerprint(rowsText);
+const copy = pagesCopy(JSON.parse(readFileSync(join(REPO, "packages", "etl", "data", "pages", "quran-svg.pin.json"), "utf8")));
+const stamp = existsSync(stampFile(ROWS)) ? JSON.parse(readFileSync(stampFile(ROWS), "utf8")) : null;
+if (!rowsFitPages({ got: rowsFp, stamp, pin: JSON.parse(readFileSync(PIN_OUT, "utf8")), copy })) {
+  die(`the rows at ${ROWS_FILE} were not measured on today's pages (copy ${copy}), so the marks would sit off the ink. Measure them again (about half an hour) with:\n  ${REBUILD_COMMAND}`);
+}
 const rows = JSON.parse(rowsText);
 const byPage = new Map();
 for (const r of rows) {
@@ -168,7 +175,8 @@ const rulings = rulingFiles.map((f) => {
   const j = JSON.parse(readFileSync(join(RULINGS, f), "utf8"));
   return { from: f, settledAt: j.settledAt || "", settledMarks: j.settledMarks || [] };
 });
-const { placements, unresolved } = authoredPlacements(rulings, marksForPage);
+const handMoves = JSON.parse(readFileSync(join(REPO, HAND_MOVES_FILE), "utf8"));
+const { placements, unresolved } = authoredPlacements(rulings, marksForPage, (ruling, row) => handRect(handMoves, ruling, row));
 if (unresolved.length) {
   console.error(`\nFAIL build:mark-placements — ${unresolved.length} hand placement(s) cannot be resolved to a live mark:\n`);
   for (const u of unresolved) console.error(`  ${u.from}  ${u.id}  ${u.name}  (page ${u.page})`);
@@ -262,6 +270,7 @@ if (!only) {
       "stays between " + GUARD.shrink.toFixed(3) + "x and " + GUARD.grow + "x the shipped box (the guard settled in " +
       "mark-registration ㉞); otherwise it inherits the printed line's tilt. Hand placements win over all of them.",
     rule: { iou: RULE.iou, radius: RULE.radius, reachGuard: { grow: GUARD.grow, shrink: Number(GUARD.shrink.toFixed(3)) }, fallback: "line-tilt" },
+    pagesCopy: copy,
     rows: {
       file: ROWS_FILE,
       fingerprint: rowsFp,

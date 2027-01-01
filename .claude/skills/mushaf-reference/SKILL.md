@@ -217,12 +217,14 @@ The page's height in the drawing files is 547.086 points; the marker frame's y r
 
 ### Switching the ring
 
-The copy step reads `rings.mode` in the pin: `upstream` (today, every page as pinned),
-`complex` (the medallion, read from `packages/etl/data/pages/verse-ring-complex.json`, which is
-the template's `d` and `fill` and is committed only once the owner picks it) or `plain`. On every
+The copy step reads `rings.mode` in the pin: `upstream` (quran-svg's rings, until 2026-12-31),
+`complex` (today: the medallion, read from `packages/etl/data/pages/verse-ring-complex.json`, which is
+the template's `d` and `fill`) or `plain`. On every
 run it asserts 6248 rings found; with a swap on, also 12 doubled ones dropped and 6236 placed,
 and it stops if a ring is not on its own verse number. Switching rewrites all 604 pages, so it
-goes with `vendor:pages --repin`, the pages gate, and the owner's yes on the golden pictures.
+goes with `vendor:pages --repin`, then the four measuring steps it prints (marks and letter lines are
+measured from the ink, so they follow every new copy), the pages gate, and the owner's yes on the
+golden pictures.
 Checked 2026-11-18 through the real copy path at one decimal place: 5.4% to 6.0% of our green
 misses the drawing's on pages 1, 2, 7, 176, 177, 300 and 604, the same as the renderer floor.
 
