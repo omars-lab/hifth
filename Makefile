@@ -1033,7 +1033,7 @@ hifth-app-publish: ## Check, keep the live release's app files, upload to hifth.
 	@dotenvx run --quiet -- $(RELEASE) publish $(ARGS)
 
 DESIGN_SITE := node .claude/skills/deploy-site/scripts/design-site.mjs
-.PHONY: design-site-setup design-site-publish design-site-verify design-site-behind
+.PHONY: design-site-setup design-site-publish design-site-scan design-site-verify design-site-behind
 design-site-setup: ## The design pages' own site (design.hifth.app): say what is in place; ARGS=--make adds what is missing (project, address, record), never replacing a record
 	@dotenvx run --quiet -- $(DESIGN_SITE) setup $(ARGS)
 
@@ -1046,6 +1046,9 @@ site-check: ## Put together what a site's upload would send and build its server
 
 design-site-publish: ## Upload the design pages from a clean copy of origin/main (COMMIT=<sha> to try a committed change first) to design.hifth.app with the saved keys, then check every page answers
 	@dotenvx run --quiet -- $(DESIGN_SITE) publish $(if $(COMMIT),--commit $(COMMIT))
+
+design-site-scan: ## Look through the design pages for keys, private ids and addresses, sending nothing (COMMIT=<sha> for a committed change); the publish runs it first
+	@$(DESIGN_SITE) scan $(if $(COMMIT),--commit $(COMMIT))
 
 design-site-verify: ## Check every design page answers on design.hifth.app
 	@$(DESIGN_SITE) verify
