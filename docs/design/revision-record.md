@@ -249,7 +249,7 @@ depend on how many times something was opened, only on when it last was.
 
 Every design doc in this repo ends under this heading, and every item is an
 `### ⓝ … · **status**` row so `pnpm gate:issues` can read it. The vocabulary is defined once
-in [`docs/issues.json`](../issues.json).
+in the backlog file, `docs/issues.json`.
 
 ### ① Warmth thresholds · **blocked**
 

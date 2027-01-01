@@ -11,7 +11,10 @@
  *   publish [--commit SHA]
  *                    clean copy of origin/main's tip (or a committed SHA, to check a change
  *                    live before it merges) → the pages plus the app files they link to
- *                    (stage-docs --standalone) → upload → the live check
+ *                    (stage-docs --standalone) → the look for keys and private ids
+ *                    (scan-pages.mjs; anything found stops it) → upload → the live check
+ *   scan [--commit SHA]
+ *                    that look alone, sending nothing
  *   verify           every page answers on the live site
  *
  * Run through make (design-site-setup, design-site-publish, design-site-verify), which loads the
@@ -25,6 +28,7 @@ import { dirname, join, posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { setUpAddress } from "./hifth-site.mjs";
 import { cleanCopy } from "./release-hifth-app.mjs";
+import { scanPages } from "./scan-pages.mjs";
 
 export const DESIGN_HOST = "design.hifth.app";
 export const DESIGN_PROJECT = process.env.HIFTH_DESIGN_PAGES_PROJECT || "hifth-design";
@@ -175,6 +179,7 @@ async function publish(given) {
     return false;
   }
   const { out, commit } = assemble(given);
+  if (!scanPages(out)) return false;
   log("design_site_upload_start", `project=${DESIGN_PROJECT}`);
   const r = spawnSync("wrangler", ["pages", "deploy", out, "--project-name", DESIGN_PROJECT, "--branch", "main", "--commit-hash", commit, "--commit-dirty=false"], { cwd: tmpdir(), stdio: "inherit" });
   log("design_site_upload_done", `status=${r.status}`);
@@ -191,6 +196,7 @@ async function main(argv) {
   if (cmd === "setup") return setupDesignSite({ make: rest.includes("--make") });
   const at = rest.indexOf("--commit");
   if (cmd === "publish") return publish(at === -1 ? undefined : rest[at + 1]);
+  if (cmd === "scan") return scanPages(assemble(at === -1 ? undefined : rest[at + 1]).out);
   if (cmd === "verify") {
     const { out } = assemble();
     return verifyDesignSite({ pages: sitePages(out) });
@@ -203,7 +209,7 @@ async function main(argv) {
     if (!rest.includes("--session-start") && behind === 0) console.log("✓ design.hifth.app is built from main's latest page change");
     return rest.includes("--session-start") || behind === 0;
   }
-  console.log("usage: design-site.mjs setup [--make] | publish | verify | behind [--session-start]");
+  console.log("usage: design-site.mjs setup [--make] | publish | scan | verify | behind [--session-start]");
   return false;
 }
 

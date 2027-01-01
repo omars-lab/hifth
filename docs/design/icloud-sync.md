@@ -1,6 +1,6 @@
 # What should follow a reader between their iPad and Mac, through their own iCloud?
 
-*Started 2026-11-08, the day the paid Apple Developer membership was bought (team 76NHKA839A).
+*Started 2026-11-08, the day the paid Apple Developer membership was bought.
 The owner asked: "how can we better integrate with CloudKit?" CloudKit is Apple's database inside
 each person's iCloud account. This page builds on a choice already made, and does not re-make it:
 the usage counts will keep the iPad and Mac in step through the owner's private iCloud database,
