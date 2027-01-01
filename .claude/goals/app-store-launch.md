@@ -449,12 +449,12 @@ loop page (`.claude/loop/goals.md`, "Yours: one batch").
     row T8, named here 2026-12-21). It is the one check that can say a listed pair is true. Its
     own record asks for it before a release called 1.0; whether it holds the store release is
     your call. `make validate` lists the steps; a wrong pair found becomes a fix and a test.
+18. **The owner's look at a fix for the word tool** (2027-01-01, waiting-list row D42, backlog row `letter-cut-two-letters-one-region`): a meem hanging under a kaf gets its own piece; about one word in six gets a new fault elsewhere.
 
 # Measuring Success
 
 ### What does done look like?
 
-- **The owner's look at a fix for the word tool** (2027-01-01, waiting-list row D42, backlog row `letter-cut-two-letters-one-region`): a meem hanging under a kaf gets its own piece; about one word in six gets a new fault elsewhere.
 - **Launch-ready:** every launch row in the backlog is closed except the upload itself, and the
   upload waits only on the two written permissions.
 - **Able to run it:** every other measure below is at its target, so a problem a reader
