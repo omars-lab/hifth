@@ -264,6 +264,12 @@ async function open(page: Page, hash: string, pageNo: number): Promise<Locator> 
   // page 9 at this size), so these shots photographed a different part of the
   // page. Measured, not guessed; the baselines were right and are unchanged.
   await page.addStyleTag({ content: "[data-bookmark-overlay] { display: none !important; }" });
+  // The look-alike button is the app's, not the page's, and is covered by
+  // share-a11y.spec. Since 2026-12-30 it waits for the page to stand still before
+  // it appears, so a shot could land on either side of it; on page 7 it is 0.48%
+  // of the picture, just under the 0.5% these shots allow. Hidden, so no shot
+  // depends on when it was taken.
+  await page.addStyleTag({ content: '[role="group"]:has(> button[data-direction]) { display: none !important; }' });
   await settle(svg);
   // A shot named `breadcrumb` must not be able to photograph a frame without
   // one. The crumb is not painted with the page: `PageStage` draws it in an
