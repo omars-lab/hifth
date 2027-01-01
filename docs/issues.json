@@ -2790,7 +2790,7 @@
       "status": "suspected",
       "severity": "defect",
       "owner": "agent",
-      "note": "2026-12-28, push of turning-page-picture with the 15-minute load average near 105 (other programs, a backup among them): in pitch-firefox, a page.reload in the note-paragraphs test never reached load in 60 s on both tries, and two note tests needed a second try; all three passed alone, twice each. Four pitch browser tests each failed their first try once on 2026-12-23 and passed on the second (the pitch test file's tests of: the first screen's hint and the Mark up button on an iPad on its side; a note read to its end on an iPad mini on its side; the look-alike buttons on the note card on an iPad mini on its side; a tap on an initial in a bracket on a phone). Worked the same day with every core busy and no second tries. Two failed on demand and both are mended in the test: the initials test asked the page about a spot that was off the screen when the bracket ended on the screen's last line (13 of 40 runs, then 72 of 72 after the fix); the iPad mini test read once, straight after the card settled, how much of the verse lay under it (7 of 80 runs, then 160 of 160 once the read is looked for; what still moves in that moment was not looked at). Still open: the Mark up button test and the look-alike buttons test passed 160 runs each, and holding the note short or its data late passed too; each has needed a second try once in 243 saved runs. The iPad mini test's recorded failure (the card never grew after one scroll) did not show in about 150 runs that reached it. Cause not checked for these three. Final run of the four: 280 of 280.",
+      "note": "2027-01-01: the page.reload that never reached load happened again in pitch-firefox (the same two tests, load near 90). Cause found: the reload meets the offline worker while it installs. That project now runs without the worker; what a reader meets is row firefox-reload-waits-on-offline-worker. 2026-12-28, push of turning-page-picture with the 15-minute load average near 105 (other programs, a backup among them): in pitch-firefox, a page.reload in the note-paragraphs test never reached load in 60 s on both tries, and two note tests needed a second try; all three passed alone, twice each. Four pitch browser tests each failed their first try once on 2026-12-23 and passed on the second (the pitch test file's tests of: the first screen's hint and the Mark up button on an iPad on its side; a note read to its end on an iPad mini on its side; the look-alike buttons on the note card on an iPad mini on its side; a tap on an initial in a bracket on a phone). Worked the same day with every core busy and no second tries. Two failed on demand and both are mended in the test: the initials test asked the page about a spot that was off the screen when the bracket ended on the screen's last line (13 of 40 runs, then 72 of 72 after the fix); the iPad mini test read once, straight after the card settled, how much of the verse lay under it (7 of 80 runs, then 160 of 160 once the read is looked for; what still moves in that moment was not looked at). Still open: the Mark up button test and the look-alike buttons test passed 160 runs each, and holding the note short or its data late passed too; each has needed a second try once in 243 saved runs. The iPad mini test's recorded failure (the card never grew after one scroll) did not show in about 150 runs that reached it. Cause not checked for these three. Final run of the four: 280 of 280.",
       "next": "When the Mark up button test, the look-alike buttons test or the note-never-grew step of the iPad mini test next needs a second try, read what the push prints for it, then mend the test or the app. The history now keeps the first line of what a first try saw, and the report the first two tests mark for it (where things stand, in numbers and states). More repeat runs will not find them."
     },
     {
@@ -10503,6 +10503,20 @@
       "launch": true,
       "note": "Measured 2026-12-31 while trimming the record panel's words: the info panel's 267 messages are 8.9 KB of the 161.0 KB first download (limit 162), though the panel itself loads when first opened.",
       "next": "Fixed 2026-12-31: the first download is 151.1 KB, from about 161."
+    },
+    {
+      "id": "firefox-reload-waits-on-offline-worker",
+      "source": {
+        "file": "docs/performance.md",
+        "item": "㉙"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "note": "A first visit to the website in Firefox, reloaded within about a second, now and then waits on the offline worker that is still installing: 1 of 32 past 12 seconds and 1 of 50 at 9 seconds on a busy laptop, 0 of 16 with the worker off, 0 of 32 in Chrome.",
+      "next": "Measure on a quiet laptop first. If it still shows, try starting the offline worker some seconds after the first page is drawn, with a browser test that reloads at once in Firefox, and check that a visited page still opens offline.",
+      "useCase": "revise-with-no-network",
+      "site": true
     },
     {
       "id": "review-smalls-of-dec-31",

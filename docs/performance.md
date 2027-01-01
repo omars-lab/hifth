@@ -1023,6 +1023,15 @@ about 3 points over the bar above it on a phone with a home bar. The first and l
 from the code, not seen. Five more came from a second review the
 same day, listed on the backlog row. They ride with the next change near them.
 
+### ㉙ In Firefox, a reload in the first second of a first visit can wait on the offline worker · **open**
+
+The website saves itself for offline use as a first visit opens. In Firefox, a reload while that
+is going on now and then waits for it. Measured 2027-01-01 on this laptop, busy (load 60 to 90),
+with the built public site: 1 of 32 reloads took longer than 12 seconds, and in a second round 1
+of 50 took 9 seconds and then came back. With the worker off, 0 of 16; in Chrome, 0 of 32. Two
+pushes stopped on it, in the private tests, which now run Firefox without the worker. Not
+measured: an idle laptop, a phone, or Firefox outside the test tool. The apps have no such worker.
+
 ---
 
 ## Considered and deliberately not doing
