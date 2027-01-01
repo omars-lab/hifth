@@ -374,6 +374,7 @@ rules. This table adds only the answers the loop kept asking for.
 |---|---|
 | Merge its own pull request in this repo when its checks pass (`gh pr merge --merge`), then start the next branch off fresh main in the same worktree | 2026-09: the owner's standing merge approval for hifth |
 | Upload the design pages after a merge that touches `docs/` (`make design-site-publish` from main) | 2026-12-09: the "Every design is public" rule in `CLAUDE.md` |
+| Before that upload, scan the pages to be sent: no keys, no private ids or addresses, no open security hole, nothing from the private build. Clean: upload. Not clean: fix it first, or ask | 2027-01-01, the owner: "standing auth to upload design pages so long they dont contain any keys, security vulns, etc" |
 | Rebuild the app in the simulator and walk it; run every reading-only live check (`make live-check`, `make hifth-app-list-door`, `make hifth-app-backup-status`) | 2026-10-07 (walks) and 2026-12-05 (checks): both only read |
 | Move a low-urgency task to the backlog and delete it from the lists | 2026-12-15: the owner's words, quoted in "Keeping the task list on the goal" |
 | Add a row to the waiting list, and record an answer the owner gave in the chat | 2026-12-10: "Keep the RAID log current" in `CLAUDE.md` |
