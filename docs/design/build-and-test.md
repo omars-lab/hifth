@@ -153,3 +153,15 @@ but only the start of each one's text.
 **What would answer it:** you saying yes, or that you read the full pages on GitHub. To undo it,
 take the three names out of `.gitignore` and the check out of `scripts/gate-tasks.mjs`, and check
 the pages in again; the clashes come back with them.
+
+### ⑫ What did the review of the drawn pages leave? · **open**
+
+Four small things, seen 2027-01-01, for the next change to these files. The `issues` skill's
+`git rm` line fails when an old branch changed only some of the three pages (add
+`--ignore-unmatch`). Nothing refuses a stale `docs/roadmap.md`, which GitHub readers are now sent
+to. A pull that rebases does not run the rebuild, so the pages wait for the next commit or session.
+And `.claude/plans/intent-tracking.md` still links to the backlog page.
+
+**What it changes for a hafiz:** nothing.
+
+**What would answer it:** the four fixes.

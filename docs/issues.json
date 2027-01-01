@@ -6975,6 +6975,17 @@
       "note": "Built without asking on 2027-01-01, easy to undo. Nothing waits on this."
     },
     {
+      "id": "drawn-pages-review-leftovers",
+      "source": {
+        "file": "docs/design/build-and-test.md",
+        "item": "⑫"
+      },
+      "status": "open",
+      "severity": "risk",
+      "owner": "agent",
+      "note": "Left by the review of the drawn pages' change, 2027-01-01. Do them with the next change that touches these files."
+    },
+    {
       "id": "edge-grab-firefox-test-fails-on-its-own",
       "source": {
         "file": "docs/design/build-and-test.md",
