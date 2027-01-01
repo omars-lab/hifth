@@ -6,7 +6,7 @@ message, added by a hook" on 10 November 2026.*
 ## A few words, defined once
 
 - **Commit**: one saved change to the code, with a short message saying what changed.
-- **Task**: one row in [the backlog](../backlog.md), with a name that does not change.
+- **Task**: one row in the backlog ([the list](../roadmap.md)), with a name that does not change.
 - **Use case**: one thing a reader wants from the app, in their own words
   ([the list](../use-cases.md)).
 - **Feature**: one part of the app ([the map](../map.md)).

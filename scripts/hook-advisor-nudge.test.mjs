@@ -14,8 +14,10 @@ test("the first stop of a session is sent back to ask what matters most next", (
   assert.match(r, /advisor/);
   // It works in a session that has no advisor to call.
   assert.match(r, /if you have/i);
-  // And the answer lands in the one place open work is kept.
-  assert.match(r, /docs\/backlog\.md/);
+  // And the answer lands in the records. The backlog page is drawn from them on each machine and
+  // git does not see it, so an answer typed there is erased at the next redraw.
+  assert.match(r, /Put the answer on the page that owns the item, with its row in docs\/issues\.json/);
+  assert.match(r, /never type into docs\/backlog\.md/);
 });
 
 // Omar, 2026-11-11: "why do we keep on going back to the walk? our session focus is the hifth

@@ -68,7 +68,7 @@ one is real but narrower than the QAC problem: the skin is one edition among sev
 could in principle be omitted from a store build. The QAC-derived data cannot — see ③.
 
 **KFGQPC** (`assets/pages/**`, `packages/etl/data/**`) is neither GPL nor CC; it is "each
-source's own terms", and [board item #55](../issues.md) — confirming those terms with a
+source's own terms", and board item #55 — confirming those terms with a
 human at qurancomplex.gov.sa — is still open. A store submission is precisely the context
 in which "we have not read the terms" stops being deferrable.
 

@@ -32,14 +32,14 @@ export function useSideRoom(on: boolean): boolean | null {
         setFits(sideFits(main.clientWidth, book, SIDE_RAIL));
       });
     };
-    const sizes = new ResizeObserver(measure);
-    sizes.observe(main);
+    const sizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    sizes?.observe(main);
     const pages = new MutationObserver(measure);
     pages.observe(main, { childList: true, subtree: true });
     measure();
     return () => {
       cancelAnimationFrame(frame);
-      sizes.disconnect();
+      sizes?.disconnect();
       pages.disconnect();
     };
   }, [on]);

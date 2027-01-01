@@ -9,6 +9,12 @@ deleted and forgotten.
 Nothing here is hand-restated from those sources beyond a one-line summary — read the linked
 commit or design-doc item for the actual reasoning.
 
+## 2027-01-01: what slows down building and checking
+
+- **2027-01-01, `generated-pages-clash-on-every-merge`:** the backlog, the issue list and the note of what waits on the owner are built on each machine and no longer checked in, so they cannot clash (`docs/issues/generated-pages-clash-on-every-merge.md`).
+- **2027-01-01, `push-rechecks-main-and-waits-for-github`:** closed without a script: the long wait it guarded is gone, and `gh pr merge --match-head-commit` does the rest (testing skill).
+- **2027-01-01, `resizeobserver-used-without-a-check`:** all five uses check first, held by `scripts/size-watch-checked.test.mjs`.
+
 ## 2026-12-21: the hifth-loop session, goal hifth-app (loop passes 12 to 18)
 
 - **2026-12-21, `store-build-licensed-data-inventory` (launch):** listed what in a store build comes from the licensed word-root data: only the root lists, which the store copy leaves out. One switch stops every reader of that file; all shipped folders rebuild byte for byte with it on; `make etl-check` (every push) and `make etl-check-slow` (before a release) hold it; the sources check refuses a new folder no locked rebuild covers. Commit 035ee0b7 on `loop-pass-18`.

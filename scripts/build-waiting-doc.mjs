@@ -6,8 +6,8 @@
  *
  * The note itself is drawn by waiting.mjs's renderWaiting, which takes every
  * input as an argument so a test can feed it a made-up backlog; this file only
- * gathers the inputs and writes the result. gate-tasks.mjs refuses a note whose
- * stamp no longer matches what it was built from.
+ * gathers the inputs and writes the result. The note is built on each machine
+ * and never checked in (build-local-pages.mjs says why).
  *
  * Usage:  node scripts/build-waiting-doc.mjs      (runs with `make tasks-doc`)
  */
@@ -15,7 +15,7 @@ import { writeFileSync } from "node:fs";
 import { readIssues, linker } from "./issues.mjs";
 import { readLedger } from "./validation-ledger.mjs";
 import { payload } from "./tasks.mjs";
-import { WAITING_PATH, readRecommendations, readShots, renderWaiting, waitingHash } from "./waiting.mjs";
+import { WAITING_PATH, readRecommendations, readShots, renderWaiting } from "./waiting.mjs";
 
 const p = payload();
 const shots = readShots();
@@ -25,7 +25,7 @@ const byId = new Map(readIssues().map((i) => [i.id, i]));
 
 writeFileSync(
   WAITING_PATH,
-  renderWaiting({ p, shots, recs, link: (i) => link(byId.get(i.id) ?? i), hash: waitingHash(p, shots, recs) }),
+  renderWaiting({ p, shots, recs, link: (i) => link(byId.get(i.id) ?? i) }),
 );
 const pictures = Object.values(shots).reduce((n, s) => n + s.shots.length, 0);
 console.log(

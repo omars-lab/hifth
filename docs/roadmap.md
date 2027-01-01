@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2027-01-01. Running the command again writes over it.*
 
-287 open tasks: 31 now, 169 next, 87 later. 132 name a use case, 12 name only a part of the product, 143 are tied to nothing yet.
+286 open tasks: 31 now, 168 next, 87 later. 132 name a use case, 12 name only a part of the product, 142 are tied to nothing yet.
 
-155 of 287 open tasks name nobody they are for.
+154 of 286 open tasks name nobody they are for.
 
 ## Now
 
@@ -376,7 +376,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 
 - **layout-where-losing-options-go**: Most of the 47 groups of settings are options that lost a choice and were kept as a switch, by the owner's rule.
 
-### Tied to nothing yet (77)
+### Tied to nothing yet (76)
 
 - **does-a-real-fore-edge-stack-vary**: Curiosity, not a blocker — SS4.6 fixes it constant here regardless.
 - **check-perf-verdict-on-device**
@@ -437,9 +437,8 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **sharing-teacher-view**: Both ways are built on the laptop (2026-12-28): the teacher sees a student's mistakes on the printed page or as a list, and picks with a button that is…
 - **highlight-letters-black-firefox-second-try**: highlight.spec.ts, every mark blends with the page so the letters under it stay black, desktop-firefox: failed then passed on retry in the push of…
 - **word-stack-test-tap-read-as-hold**: Found as a flaky Firefox check (2026-12-02, 2 to 7 in 50 with no second tries): the test's second tap on the lit verse sometimes opened the press-and-hold menu…
-- **generated-pages-clash-on-every-merge**: 2026-12-29: pull request 768 needed four merges of main in a row, about 35 minutes of push checks each; every clash was only the backlog, issue list and…
-- **push-rechecks-main-and-waits-for-github**: 2026-12-29: looking at main again after the wait for a quiet laptop, and waiting until GitHub reports on the pushed commit before trusting its answer, got pull…
-- **resizeobserver-used-without-a-check**: Left by the review of the bookmark label's fix, 2026-12-30. Do it with the next change that touches one of the five.
+- **backlog-not-on-github**: Built without asking on 2027-01-01, easy to undo. Nothing waits on this.
+- **drawn-pages-review-leftovers**: Left by the review of the drawn pages' change, 2027-01-01. Do them with the next change that touches these files.
 - **cloudflare-settings-only-in-one-folder**: Found 2026-11-13: the Cloudflare settings file and its key were made in the walk worktree, so the main folder only has the encrypted copy.
 - **comment-bar-covers-bottom-row-on-phone-width**: On the dev server at phone width the comment tool's bar lies over the bottom of the app, so a bottom row of icons cannot be pressed until the bar is hidden.
 - **backlog-rows-name-a-goal**: make issues NOGOAL=1 lists the open rows that name no goal (141 on 2026-12-02).

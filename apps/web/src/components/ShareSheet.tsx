@@ -203,10 +203,10 @@ export function ShareSheet({
     // it, and its top moves up with it: say so, or the chips sit a row low.
     // The row is padding, so the whole box is watched: a plain watch sees only
     // the contents, and missed it when the chips came down late.
-    const seen = new ResizeObserver(report);
-    seen.observe(sheet, { box: "border-box" });
+    const seen = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(report);
+    seen?.observe(sheet, { box: "border-box" });
     return () => {
-      seen.disconnect();
+      seen?.disconnect();
       window.removeEventListener("resize", report);
     };
   }, [open, onCover, onTop]);
