@@ -36,7 +36,7 @@ test.describe("Hifth · the note tool", () => {
 
     await page.keyboard.press("KeyN");
     await expect(toolBtn(page, "Note")).toHaveAttribute("aria-checked", "true");
-    await expect(bar(page)).toContainText("Click a word to pin a note");
+    await expect(page.locator("[data-tool-tip]")).toContainText("Click a word to pin a note");
     const cursor = await page
       .locator('[data-tool="note"][data-page="7"]')
       .evaluate((el) => getComputedStyle(el).cursor);
@@ -197,7 +197,7 @@ test.describe("Hifth · the note tool", () => {
     await toolBtn(page, "Note").dblclick();
     await expect(toolBtn(page, "Note")).toHaveAttribute("aria-checked", "true");
     await expect(toolBtn(page, "Note")).toHaveAttribute("data-locked", "true");
-    await expect(bar(page)).toContainText("Note stays on: click it again to put it down");
+    await expect(page.locator("[data-tool-tip]")).toContainText("Note stays on: click it again to put it down");
 
     let at = await ayahTarget(page, "#verse-46");
     await page.mouse.click(at.x, at.y);

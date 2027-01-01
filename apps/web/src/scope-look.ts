@@ -1,3 +1,5 @@
+import { keptChoice } from "./kept-choice";
+
 /**
  * How the note box draws the parts a note can be about, from one harakah to
  * the whole Qur'an, and where the reader's choice is remembered.
@@ -15,7 +17,7 @@
  *   steps  one row of bars, each taller than the one before it.
  *   trail  one line of letters, the current part spelled out.
  *
- * Its own module, free of React and CSS, so the e2e tier imports the key rather
+ * Its own module, free of CSS, so the e2e tier imports the key rather
  * than retyping it, as turn-style.ts does.
  */
 
@@ -27,26 +29,5 @@ export const SCOPE_LOOKS: readonly ScopeLook[] = ["side", "lines", "tall", "slim
 /** Versioned: a look that later changes what it does gets a new key. */
 export const SCOPE_LOOK_KEY = "hifth.note.scope-look.v1";
 
-function isScopeLook(value: unknown): value is ScopeLook {
-  return SCOPE_LOOKS.includes(value as ScopeLook);
-}
-
 /** The look this device chose, or the lines on their side when it never chose. */
-export function savedScopeLook(): ScopeLook {
-  try {
-    const stored = localStorage.getItem(SCOPE_LOOK_KEY);
-    return isScopeLook(stored) ? stored : "side";
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return "side";
-  }
-}
-
-export function rememberScopeLook(look: ScopeLook): void {
-  try {
-    localStorage.setItem(SCOPE_LOOK_KEY, look);
-  } catch {
-    /* nothing to do — see savedScopeLook */
-  }
-}
+export const [savedScopeLook, rememberScopeLook] = keptChoice<ScopeLook>(SCOPE_LOOK_KEY, SCOPE_LOOKS, "side");

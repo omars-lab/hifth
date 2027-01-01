@@ -41,6 +41,12 @@ packages/etl/out/
 # on the way out the door.
 docs/design/*.artifact.html
 
+# Drawn from the backlog records, built on each machine, never checked in: every
+# pull request clashed on them (scripts/build-local-pages.mjs). make local-pages
+/docs/backlog.md
+/docs/issues.md
+/docs/waiting-on-you.md
+
 # Parallel-agent worktrees: checkouts of *other* branches living inside this one.
 # Committing them would put another branch's tree into this branch's history, and
 # linting them makes this branch fail on code it does not contain (see

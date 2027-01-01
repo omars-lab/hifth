@@ -1,3 +1,5 @@
+import { keptChoice } from "./kept-choice";
+
 /**
  * Where the look-alike buttons go when there is no desk beside the page, and
  * where the reader's choice is kept (docs/design/lookalike-rows.md, ⑧).
@@ -17,7 +19,7 @@
  * the verse's drawer is the tool row: while it is up the buttons stand at the
  * end of its head, and once it is put away they go to the bottom row.
  *
- * Its own module, free of React and CSS, as `pen-home.ts` is.
+ * Its own module, free of CSS, as `pen-home.ts` is.
  */
 
 export type RailHome = "bar" | "tools";
@@ -49,26 +51,5 @@ export function pageSlack(boxWidth: number, pageWidth: number, zoom: number): nu
   return Math.max(0, (boxWidth - pageWidth * zoom) / 2);
 }
 
-function isRailHome(value: unknown): value is RailHome {
-  return value === "bar" || value === "tools";
-}
-
 /** The home this device chose, or the bottom row when it never chose. */
-export function savedRailHome(): RailHome {
-  try {
-    const stored = localStorage.getItem(RAIL_HOME_KEY);
-    return isRailHome(stored) ? stored : "bar";
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return "bar";
-  }
-}
-
-export function rememberRailHome(choice: RailHome): void {
-  try {
-    localStorage.setItem(RAIL_HOME_KEY, choice);
-  } catch {
-    /* nothing to do — see savedRailHome */
-  }
-}
+export const [savedRailHome, rememberRailHome] = keptChoice<RailHome>(RAIL_HOME_KEY, RAIL_HOMES, "bar");

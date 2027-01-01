@@ -1,3 +1,5 @@
+import { keptChoice } from "./kept-choice";
+
 /**
  * What a second tap on a verse that is already lit does (decision
  * selection-drawer, open question ①).
@@ -11,7 +13,7 @@
  *   word  a second tap opens the word under the finger into its letters and
  *         signs, in a drawer stacked above the verse's drawer, which stays.
  *
- * Its own module, free of React and CSS, so the e2e tier imports the key rather
+ * Its own module, free of CSS, so the e2e tier imports the key rather
  * than retyping it — the discipline `drawer-tools.ts` keeps.
  */
 
@@ -23,25 +25,5 @@ export const WORD_TAPS: readonly WordTap[] = ["off", "word"];
 /** Versioned: an option that later changes what it does gets a new key. */
 export const WORD_TAP_KEY = "hifth.word.tap.v1";
 
-function isWordTap(value: unknown): value is WordTap {
-  return value === "off" || value === "word";
-}
-
 /** The option this device chose, or today's way when it never chose. */
-export function savedWordTap(): WordTap {
-  try {
-    const stored = localStorage.getItem(WORD_TAP_KEY);
-    return isWordTap(stored) ? stored : "off";
-  } catch {
-    // Safari private mode throws on localStorage.
-    return "off";
-  }
-}
-
-export function rememberWordTap(choice: WordTap): void {
-  try {
-    localStorage.setItem(WORD_TAP_KEY, choice);
-  } catch {
-    /* nothing to do — see savedWordTap */
-  }
-}
+export const [savedWordTap, rememberWordTap] = keptChoice<WordTap>(WORD_TAP_KEY, WORD_TAPS, "off");

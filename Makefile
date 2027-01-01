@@ -499,7 +499,7 @@ etl-check-slow: core ## Rebuild the folders etl-check skips (word boxes, mark pl
 	@echo "  ✓ word boxes, mark places and letter lines rebuild the same with the licensed word data locked"
 
 .PHONY: pre-commit
-pre-commit: secrets-staged env-check-staged checks-fast ## Everything checked before each commit — the pre-commit hook runs exactly this
+pre-commit: secrets-staged env-check-staged checks-fast local-pages ## Everything checked before each commit — the pre-commit hook runs exactly this
 	@# The two asset gates weigh all 604 pages (~9 s together), so a commit
 	@# pays for them only when it touches the assets. pre-push runs them always.
 	@if git diff --cached --name-only | grep -q '^apps/web/public/assets/'; then \
@@ -841,6 +841,12 @@ tasks-doc: ## Re-render docs/backlog.md, every open item in full, and docs/waiti
 	@node scripts/build-tasks-doc.mjs
 	@node scripts/build-waiting-doc.mjs
 
+.PHONY: local-pages post-merge
+local-pages: ## Build the pages that are never checked in: docs/backlog.md, docs/issues.md and docs/waiting-on-you.md
+	@node scripts/build-local-pages.mjs
+
+post-merge: local-pages ## Everything done after a pull or a merge — the post-merge hook runs exactly this
+
 .PHONY: board
 board: ## Copy the backlog onto the GitHub project board (github.com/users/omars-lab/projects/2), one way
 	@node .claude/skills/issues/scripts/sync-project-board.mjs
@@ -889,7 +895,7 @@ app-links-ui: app-links-doc ## Browse the app's URL contract in Swagger UI (serv
 	@node scripts/build-app-url-scheme.mjs --serve
 
 .PHONY: render-docs
-render-docs: use-cases-doc issues-doc tasks-doc decisions-doc etl-scripts-doc app-links-doc ## Re-render every generated register page (the pre-commit hook refuses a stale one)
+render-docs: use-cases-doc issues-doc tasks-doc decisions-doc etl-scripts-doc app-links-doc ## Re-render every generated register page (the pre-commit hook refuses a stale checked-in one)
 
 .PHONY: validate
 validate: ## Outstanding manual checks — or one check's full runbook:  make validate CHECK=<id>
@@ -1033,7 +1039,7 @@ hifth-app-publish: ## Check, keep the live release's app files, upload to hifth.
 	@dotenvx run --quiet -- $(RELEASE) publish $(ARGS)
 
 DESIGN_SITE := node .claude/skills/deploy-site/scripts/design-site.mjs
-.PHONY: design-site-setup design-site-publish design-site-verify design-site-behind
+.PHONY: design-site-setup design-site-publish design-site-scan design-site-verify design-site-behind
 design-site-setup: ## The design pages' own site (design.hifth.app): say what is in place; ARGS=--make adds what is missing (project, address, record), never replacing a record
 	@dotenvx run --quiet -- $(DESIGN_SITE) setup $(ARGS)
 
@@ -1046,6 +1052,9 @@ site-check: ## Put together what a site's upload would send and build its server
 
 design-site-publish: ## Upload the design pages from a clean copy of origin/main (COMMIT=<sha> to try a committed change first) to design.hifth.app with the saved keys, then check every page answers
 	@dotenvx run --quiet -- $(DESIGN_SITE) publish $(if $(COMMIT),--commit $(COMMIT))
+
+design-site-scan: ## Look through the design pages for keys, private ids and addresses, sending nothing (COMMIT=<sha> for a committed change); the publish runs it first
+	@$(DESIGN_SITE) scan $(if $(COMMIT),--commit $(COMMIT))
 
 design-site-verify: ## Check every design page answers on design.hifth.app
 	@$(DESIGN_SITE) verify

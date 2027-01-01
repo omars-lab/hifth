@@ -1,3 +1,5 @@
+import { keptChoice } from "./kept-choice";
+
 /**
  * The highlighter's pens, and where the reader's pick is remembered.
  *
@@ -11,7 +13,7 @@
  *
  * The colours themselves live in tokens.css (`--pen-*`), each held to the
  * reading floor where it crosses the amber verse by pen.test.ts. This module
- * only names them and remembers the pick, free of React, so the tests import
+ * only names them and remembers the pick, free of CSS, so the tests import
  * the key rather than retyping it — the discipline turn-style.ts keeps.
  */
 
@@ -23,29 +25,8 @@ export const PENS: readonly Pen[] = ["green", "blue", "yellow", "pink"];
 /** Versioned: a pen that later changes what it means gets a new key. */
 export const PEN_KEY = "hifth.highlighter.pen.v1";
 
-function isPen(value: unknown): value is Pen {
-  return PENS.includes(value as Pen);
-}
-
 /** The pen this device picked, or green when it never picked one. */
-export function savedPen(): Pen {
-  try {
-    const stored = localStorage.getItem(PEN_KEY);
-    return isPen(stored) ? stored : "green";
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return "green";
-  }
-}
-
-export function rememberPen(pen: Pen): void {
-  try {
-    localStorage.setItem(PEN_KEY, pen);
-  } catch {
-    /* nothing to do — see savedPen */
-  }
-}
+export const [savedPen, rememberPen] = keptChoice<Pen>(PEN_KEY, PENS, "green");
 
 /** Puts the pen on the page: the stylesheet maps it to the passage's ink. */
 export function applyPen(pen: Pen): void {
@@ -56,22 +37,7 @@ export function applyPen(pen: Pen): void {
 export const WORD_PEN_KEY = "hifth.highlighter.wordPen.v1";
 
 /** The pen this device picked for the words you hold, or blue. */
-export function savedWordPen(): Pen {
-  try {
-    const stored = localStorage.getItem(WORD_PEN_KEY);
-    return isPen(stored) ? stored : "blue";
-  } catch {
-    return "blue";
-  }
-}
-
-export function rememberWordPen(pen: Pen): void {
-  try {
-    localStorage.setItem(WORD_PEN_KEY, pen);
-  } catch {
-    /* nothing to do — see savedPen */
-  }
-}
+export const [savedWordPen, rememberWordPen] = keptChoice<Pen>(WORD_PEN_KEY, PENS, "blue");
 
 /** Puts it on the page: the stylesheet maps it to the held words' ink. */
 export function applyWordPen(pen: Pen): void {

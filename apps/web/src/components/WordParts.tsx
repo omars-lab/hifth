@@ -269,8 +269,8 @@ export function WordParts({
           onCoverRef.current?.(below.top - Math.min(h, below.top));
         };
         place();
-        const watch = new ResizeObserver(place);
-        watch.observe(drawerBelow);
+        const watch = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(place);
+        watch?.observe(drawerBelow);
         window.addEventListener("resize", place);
         let live = true;
         void Promise.all(drawerBelow.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => undefined))).then(
@@ -278,7 +278,7 @@ export function WordParts({
         );
         stopFollowing = () => {
           live = false;
-          watch.disconnect();
+          watch?.disconnect();
           window.removeEventListener("resize", place);
         };
         return;

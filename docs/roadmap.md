@@ -1,10 +1,10 @@
 # What is still open
 
-*This is a draft, written by `intent roadmap` on 2026-12-31. Running the command again writes over it.*
+*This is a draft, written by `intent roadmap` on 2027-01-01. Running the command again writes over it.*
 
-286 open tasks: 32 now, 168 next, 86 later. 129 name a use case, 13 name only a part of the product, 144 are tied to nothing yet.
+284 open tasks: 31 now, 167 next, 86 later. 130 name a use case, 12 name only a part of the product, 142 are tied to nothing yet.
 
-157 of 286 open tasks name nobody they are for.
+154 of 284 open tasks name nobody they are for.
 
 ## Now
 
@@ -15,7 +15,6 @@ Open it in a masjid basement, on a plane, a week after I last used it, and have 
 - **check-offline-survival**
 - **ipad-crop-save-and-two-parts-untested**: Split on 2026-12-23 from ipad-share-and-save-untested, when its two tests closed.
 - **english-face-differs-by-ipados**: Seen 2026-12-23 in the simulator: in English, the app's name and the words under the page slider are drawn in a sans-serif face on iPadOS 18.5 and a serif face…
-- **team-number-in-tracked-files**: Found 2026-12-22.
 - **older-app-records-are-stale**: Found 2026-12-22 by reading the older records about the apps against the code.
 
 ### read-the-commentary-beside-my-verse
@@ -101,9 +100,9 @@ When I read in full screen, keep my tools where I can reach them, so I can mark 
 
 - **mistake-tool-icon**: Owner asked 2026-12-28 for the mistake marker to have an icon of its own.
 
-### Part of the product: revision-record
+### learn-the-gestures-once
 
-What the reader has opened, by day and by page, hizb or juz — the log, and the pictures drawn from it: a map, a month and a list of days.
+Let me open straight onto the page, and show me what I can do here when I ask.
 
 - **review-smalls-of-dec-31**: Small points from the reviews of 2026-12-31, to ride with the next change near them.
 
@@ -267,6 +266,12 @@ Get from where I am to somewhere far away in the book by dragging, and know befo
 - **pagebar-fisheye-marker-flees**: Found 2026-11-18 while fixing a Back-button test that failed in Firefox.
 - **go-to-takes-no-page-number**: Found 2026-12-22 while writing the design page for the page and getting around.
 
+### learn-the-gestures-once
+
+Let me open straight onto the page, and show me what I can do here when I ask.
+
+- **layout-messages-not-a-help-row**: Owner, 2026-11-16 (page comment t_21e97a): is the row above the page bar adding value, and could its lines be notices like a Mac's.
+
 ### turn-the-page
 
 Move to the next page the way a mushaf moves — right to left — and be told honestly when there is no next page.
@@ -370,7 +375,7 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 
 - **layout-where-losing-options-go**: Most of the 47 groups of settings are options that lost a choice and were kept as a switch, by the owner's rule.
 
-### Tied to nothing yet (78)
+### Tied to nothing yet (76)
 
 - **does-a-real-fore-edge-stack-vary**: Curiosity, not a blocker — SS4.6 fixes it constant here regardless.
 - **check-perf-verdict-on-device**
@@ -431,9 +436,8 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **sharing-teacher-view**: Both ways are built on the laptop (2026-12-28): the teacher sees a student's mistakes on the printed page or as a list, and picks with a button that is…
 - **highlight-letters-black-firefox-second-try**: highlight.spec.ts, every mark blends with the page so the letters under it stay black, desktop-firefox: failed then passed on retry in the push of…
 - **word-stack-test-tap-read-as-hold**: Found as a flaky Firefox check (2026-12-02, 2 to 7 in 50 with no second tries): the test's second tap on the lit verse sometimes opened the press-and-hold menu…
-- **generated-pages-clash-on-every-merge**: 2026-12-29: pull request 768 needed four merges of main in a row, about 35 minutes of push checks each; every clash was only the backlog, issue list and…
-- **push-rechecks-main-and-waits-for-github**: 2026-12-29: looking at main again after the wait for a quiet laptop, and waiting until GitHub reports on the pushed commit before trusting its answer, got pull…
-- **resizeobserver-used-without-a-check**: Left by the review of the bookmark label's fix, 2026-12-30. Do it with the next change that touches one of the five.
+- **backlog-not-on-github**: Built without asking on 2027-01-01, easy to undo. Nothing waits on this.
+- **drawn-pages-review-leftovers**: Left by the review of the drawn pages' change, 2027-01-01. Do them with the next change that touches these files.
 - **cloudflare-settings-only-in-one-folder**: Found 2026-11-13: the Cloudflare settings file and its key were made in the walk worktree, so the main folder only has the encrypted copy.
 - **comment-bar-covers-bottom-row-on-phone-width**: On the dev server at phone width the comment tool's bar lies over the bottom of the app, so a bottom row of icons cannot be pressed until the bar is hidden.
 - **backlog-rows-name-a-goal**: make issues NOGOAL=1 lists the open rows that name no goal (141 on 2026-12-02).
@@ -444,7 +448,6 @@ The reader's own choices: the reading settings in the top bar (or behind one but
 - **launch-backups**: A backup on a schedule kept off the database's own host, a message when one fails, and one restore into a scratch database with its rows counted.
 - **launch-support-mail-arrives**: "Report a problem" writes to hello@hifth.app.
 - **layout-pens-in-the-top-bar**: Follows the bottom-bar row: once the top bar is emptied, the pens fit in it and the page gains a row of height on a computer and an iPad.
-- **layout-messages-not-a-help-row**: Owner, 2026-11-16 (page comment t_21e97a): is the row above the page bar adding value, and could its lines be notices like a Mac's.
 - **layout-tour-with-a-link-per-step**: Owner, 2026-11-16 (page comment t_a03692): a guided tour of the menus and pens that can be turned off, each step reachable by one of the app's links.
 - **layout-tour-starts-by-itself**: On 2026-09-25 the owner chose that tips wait until asked for.
 - **layout-messages-in-app-or-device**: "Notices like a Mac's" can mean a card the app draws, or the device's own notifications, which need permission and suit reminders more than "Bookmark kept".

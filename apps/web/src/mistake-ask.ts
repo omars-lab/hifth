@@ -1,3 +1,5 @@
+import { keptChoice } from "./kept-choice";
+
 /**
  * How the Mistake pen's question is laid out, now that it asks the kind of
  * mistake as well as where (the owner, 2026-11-12, on the front page: a slip
@@ -12,7 +14,7 @@
  *          letters and rules added under it (the default until a pick, since
  *          it keeps every answer one tap away).
  *
- * Its own module, free of React and CSS, so the e2e tier imports the key.
+ * Its own module, free of CSS, so the e2e tier imports the key.
  */
 
 export type MistakeAsk = "steps" | "tabs" | "list";
@@ -25,20 +27,4 @@ export const MISTAKE_ASK_KEY = "hifth.tools.mistakeAsk.v1";
 
 export const DEFAULT_MISTAKE_ASK: MistakeAsk = "list";
 
-export function savedMistakeAsk(): MistakeAsk {
-  try {
-    const v = localStorage.getItem(MISTAKE_ASK_KEY);
-    return (MISTAKE_ASKS as readonly string[]).includes(v ?? "") ? (v as MistakeAsk) : DEFAULT_MISTAKE_ASK;
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember gets the default.
-    return DEFAULT_MISTAKE_ASK;
-  }
-}
-
-export function rememberMistakeAsk(choice: MistakeAsk): void {
-  try {
-    localStorage.setItem(MISTAKE_ASK_KEY, choice);
-  } catch {
-    /* nothing to do — see savedMistakeAsk */
-  }
-}
+export const [savedMistakeAsk, rememberMistakeAsk] = keptChoice<MistakeAsk>(MISTAKE_ASK_KEY, MISTAKE_ASKS, DEFAULT_MISTAKE_ASK);

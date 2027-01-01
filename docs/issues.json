@@ -72,7 +72,7 @@
     "             regression. A path, and the gate checks it resolves.",
     "",
     "make issues        the open items, grouped, worst first",
-    "make issues-doc    regenerate docs/issues.md (a gate checks it is not stale)",
+    "make local-pages   rebuild docs/issues.md, docs/backlog.md and docs/waiting-on-you.md (never checked in)",
     "pnpm gate:issues   the invariants",
     "the `issues` skill drives triage: pick, open, close"
   ],
@@ -3316,7 +3316,7 @@
       "status": "answered",
       "severity": "question",
       "owner": "user",
-      "note": "Active since 2026-11-08 (one year); team ID 76NHKA839A, an individual account in the owner's name. Publishing under Bytes of Purpose is its own question."
+      "note": "Active since 2026-11-08 (one year), an individual account in the owner's name. Publishing under Bytes of Purpose is its own question."
     },
     {
       "id": "testflight-register-app",
@@ -3607,7 +3607,7 @@
       "status": "answered",
       "severity": "question",
       "owner": "agent",
-      "note": "No hold: the App Store Connect record, first upload and iCloud box are all made under team 76NHKA839A."
+      "note": "No hold: the App Store Connect record, first upload and iCloud box are all made under the personal team."
     },
     {
       "id": "publisher-account-prayer-buddy",
@@ -3640,7 +3640,7 @@
       "status": "answered",
       "severity": "question",
       "owner": "agent",
-      "note": "Not needed: the TestFlight plan stays on team 76NHKA839A."
+      "note": "Not needed: the TestFlight plan stays on the personal team."
     },
     {
       "id": "paid-features-which",
@@ -6495,7 +6495,7 @@
       "severity": "defect",
       "owner": "agent",
       "launch": true,
-      "note": "2026-12-29, later: passed 18 runs in a row: 9 pushes, 6 alone at loads 20 to 47, and 3 alone, one of them at load 74, so load alone does not explain it. The test now puts the laptop's load in the name of its after-pull picture and in its failure messages, so the next failure says what the load was. Earlier, 2026-12-29: failed 1 of 2 full runs and 1 of 3 alone with the carry fix in (which cannot reach a straight pull); the picture shows nothing happened, and the recording shows the press reached the corner (WebKit's grey tap square). Cause not checked. GestureTests testPullingTheCornerDownUprightDropsABookmark failed once (corner stayed unfolded) in four full runs of GestureTests on 2026-12-28, passed alone twice; it runs after the sideways pull. launch() had asserted upright. Cause not checked: read the failing xcresult's attachment and whether the card opened.",
+      "note": "2026-12-29, later: passed 18 runs in a row: 9 pushes, 6 alone at loads 20 to 47, and 3 alone, one of them at load 74, so load alone does not explain it. 2026-12-31: failed once in a push at load 27.7 (no card opened), then passed twice alone at load 46; the failing run's pictures were lost, since a run alone writes over them, so copy native/shots/ipad-smoke.xcresult aside before running it again. The test now puts the laptop's load in the name of its after-pull picture and in its failure messages, so the next failure says what the load was. Earlier, 2026-12-29: failed 1 of 2 full runs and 1 of 3 alone with the carry fix in (which cannot reach a straight pull); the picture shows nothing happened, and the recording shows the press reached the corner (WebKit's grey tap square). Cause not checked. GestureTests testPullingTheCornerDownUprightDropsABookmark failed once (corner stayed unfolded) in four full runs of GestureTests on 2026-12-28, passed alone twice; it runs after the sideways pull. launch() had asserted upright. Cause not checked: read the failing xcresult's attachment and whether the card opened.",
       "useCase": "mark-a-page-to-come-back-to",
       "feature": "bookmarks"
     },
@@ -6934,10 +6934,11 @@
         "file": "docs/design/build-and-test.md",
         "item": "⑧"
       },
-      "status": "open",
+      "status": "answered",
       "severity": "defect",
       "owner": "agent",
-      "note": "2026-12-29: pull request 768 needed four merges of main in a row, about 35 minutes of push checks each; every clash was only the backlog, issue list and waiting list pages, which are built from the records. A merge driver that rebuilds them, or not checking them in, would end it; both change every session's habits, so test both first."
+      "note": "Answered 2027-01-01: the three pages drawn from the records are built on each machine and no longer checked in. Of 201 merges replayed, 49 clashed, 29 of them on these pages alone. Write-up: docs/issues/generated-pages-clash-on-every-merge.md.",
+      "closedBy": "scripts/gate-tasks.test.mjs"
     },
     {
       "id": "push-rechecks-main-and-waits-for-github",
@@ -6945,10 +6946,10 @@
         "file": "docs/design/build-and-test.md",
         "item": "⑨"
       },
-      "status": "open",
+      "status": "answered",
       "severity": "defect",
       "owner": "agent",
-      "note": "2026-12-29: looking at main again after the wait for a quiet laptop, and waiting until GitHub reports on the pushed commit before trusting its answer, got pull request 768 merged. Both live only in a one-off shell command; a tested script beside the push would keep them."
+      "note": "Answered 2027-01-01: the wait it guarded is gone (8 minutes of push checks, no clash from the drawn pages), and gh pr merge --match-head-commit does the other half. Written in the testing skill."
     },
     {
       "id": "resizeobserver-used-without-a-check",
@@ -6956,10 +6957,33 @@
         "file": "docs/design/build-and-test.md",
         "item": "⑩"
       },
+      "status": "fixed",
+      "severity": "risk",
+      "owner": "agent",
+      "note": "Fixed 2027-01-01: all five uses check first, and a test names any that does not.",
+      "closedBy": "scripts/size-watch-checked.test.mjs"
+    },
+    {
+      "id": "backlog-not-on-github",
+      "source": {
+        "file": "docs/design/build-and-test.md",
+        "item": "⑪"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "note": "Built without asking on 2027-01-01, easy to undo. Nothing waits on this."
+    },
+    {
+      "id": "drawn-pages-review-leftovers",
+      "source": {
+        "file": "docs/design/build-and-test.md",
+        "item": "⑫"
+      },
       "status": "open",
       "severity": "risk",
       "owner": "agent",
-      "note": "Left by the review of the bookmark label's fix, 2026-12-30. Do it with the next change that touches one of the five."
+      "note": "Left by the review of the drawn pages' change, 2027-01-01. Do them with the next change that touches these files."
     },
     {
       "id": "edge-grab-firefox-test-fails-on-its-own",
@@ -8790,7 +8814,8 @@
       "status": "open",
       "severity": "question",
       "owner": "agent",
-      "note": "Owner, 2026-11-16 (page comment t_21e97a): is the row above the page bar adding value, and could its lines be notices like a Mac's. Plan: the row shows only while there is a way back after a jump; on a phone the pen switch and Full screen stay; what the app has to say becomes a short message that leaves by itself. First step is a list of every line the app prints, each marked as a message, a first-use tip, or dropped. Names no goal (read 2026-12-21 against each goal page's own test): the new layout is built behind a switch that is off and the app keeps today's layout, so no upload, review or demo waits on it. It is free to build, and leans on the owner's pick in layout-messages-in-app-or-device."
+      "useCase": "learn-the-gestures-once",
+      "note": "Owner, 2026-11-16 (page comment t_21e97a): is the row above the page bar adding value, and could its lines be notices like a Mac's. Plan: the row shows only while there is a way back after a jump; on a phone the pen switch and Full screen stay; what the app has to say becomes a short message that leaves by itself. First step is a list of every line the app prints, each marked as a message, a first-use tip, or dropped. Names no goal (read 2026-12-21 against each goal page's own test): the new layout is built behind a switch that is off and the app keeps today's layout, so no upload, review or demo waits on it. It is free to build, and leans on the owner's pick in layout-messages-in-app-or-device. Part built 2026-12-31 for everyone (page comment t_90f48d): each tool says its help once in a notice (tool-tips.ts), and on a laptop the strip is drawn as desk until there is a trail (its room stays, or the drawer covers the page's last line); the lines are a setting. Left: messages with Undo, and the list of every line the app prints."
     },
     {
       "id": "layout-tour-with-a-link-per-step",
@@ -9928,13 +9953,13 @@
         "file": "docs/design/the-apps.md",
         "item": "⑦"
       },
-      "status": "open",
+      "status": "fixed",
+      "closedBy": "scripts/team-number-stays-out.test.mjs",
       "severity": "question",
       "owner": "user",
       "useCase": "revise-with-no-network",
       "feature": "native-shell",
-      "next": "Owner, 2026-12-29 (waiting-list row D20): move it. The ten checked-in files read the team number by name from the saved settings (as the hifth.app link file already does through the signing setup); a check refuses a tracked file that carries it. Its past copies stay in the history and it stays public inside every signed app and in the link file Apple reads; that is expected, as it is not a password.",
-      "note": "Found 2026-12-22. The App Store launch note says the Apple team's number is never written into the repo. Ten checked-in files hold it, among them the skill that is meant to hold every such number. The number is not a password (it is printed inside every signed app), but the owner's rule is that account and team numbers are read from saved settings and never written in a skill. Which is right is the owner's call: leave it and correct the launch note's sentence, or move it to saved settings and take it out of the files (the history would still hold it). Names no goal: it stops no upload, walk or page. It waits unless the owner asks."
+      "note": "Found 2026-12-22. The App Store launch note says the Apple team's number is never written into the repo. Ten checked-in files hold it, among them the skill that is meant to hold every such number. The number is not a password (it is printed inside every signed app), but the owner's rule is that account and team numbers are read from saved settings and never written in a skill. Which is right is the owner's call: leave it and correct the launch note's sentence, or move it to saved settings and take it out of the files (the history would still hold it). Names no goal: it stops no upload, walk or page. It waits unless the owner asks. Fixed 2027-01-01, the owner's choice of 2026-12-29: taken out of every checked-in file. Builds already read it from the signing certificate, so only notes changed."
     },
     {
       "id": "older-app-records-are-stale",
@@ -10488,10 +10513,11 @@
       "status": "open",
       "severity": "defect",
       "owner": "agent",
+      "useCase": "learn-the-gestures-once",
       "feature": "revision-record",
       "launch": true,
-      "note": "Small points from the reviews of 2026-12-31, to ride with the next change near them. (1) At 80% size, a left-hand page's corner may jump for a few frames as a turn lands (PageStage.tsx, the resting place taken as 0 when the page is narrower than its half; not seen, only read). (2) If the record panel's words fail to load, the page-number button does nothing until the app is reloaded. (3) On a phone with a home bar, the undo line may still lie about 3 points over the follow bar (UndoBar.module.css; worked out, not measured). Five more from the same day's second review. (4) The info panel has point 2's fault too: if its words fail to load, pressing the name again does nothing (info-words.ts). (5) Switching language there turns the panel's direction round a moment before its words change. (6) Time spent in the crop sheet still counts as reading, since it does not say it covers the page (CropSheet.tsx). (7) The check of a build's features does not notice when a feature the build should carry is missing its data (build-features.mjs). (8) That page's list does not know the references also switch on by a file being there (vite.config.ts); no such file today. Two from the review of the medallion pages (branch printed-medallion). (9) The letter files have no saved fingerprint per page, so an edited or missing one is only caught by the slow rebuild check; the mark files have one (build-letters.mjs, gate-pages.mjs). (10) The comment in quran-svg.pin.json still says the copy matches three hand-made pages byte for byte and that text moved up to 2 units; it no longer matches them, and the largest move was 4.8. (11) The kept juzs' link: with storage blocked, a picked view falls back to the month on reopening, though a comment in RevisionMap.tsx promises otherwise; and the same link pressed again while the sheet is open on the month changes nothing. (12) The verse number's medallion: rebuild-mark-rows.mjs and build-hand-mark-moves.mjs read the page pin but don't check the page files against it. (13) The card by the verse (off unless picked): Play may start a moment slower from the card on the desk, since the sound is only fetched early for the drawer; one Escape with the short list up closes a drawer panel and the card together; the card and the drawer have the same spoken name; if the card's file fails to load, the buttons stay hidden; a phone on its side can get the card.",
-      "next": "Each with its test first: a turn at 80%, a failed fetch of the words tried again on the next press, and the undo line measured on an iPhone with a home bar."
+      "note": "Small points from the reviews of 2026-12-31, to ride with the next change near them. (1) At 80% size, a left-hand page's corner may jump for a few frames as a turn lands (PageStage.tsx, the resting place taken as 0 when the page is narrower than its half; not seen, only read). (2) If the record panel's words fail to load, the page-number button does nothing until the app is reloaded. (3) On a phone with a home bar, the undo line may still lie about 3 points over the follow bar (UndoBar.module.css; worked out, not measured). Five more from the same day's second review. (4) The info panel has point 2's fault too: if its words fail to load, pressing the name again does nothing (info-words.ts). Points 2 and 4, tried 2026-12-31 and taken out: asking for the file again does not help, since Chrome, Firefox and WebKit each remember a failed script file and never ask for it twice (one request seen, whatever the app did). Every tool loaded later has the fault, and only the same file under a changed address would come. It can only happen on a first visit, before the offline copy holds the files; the store apps carry theirs. (5) Switching language there turns the panel's direction round a moment before its words change. (6) Time spent in the crop sheet still counts as reading, since it does not say it covers the page (CropSheet.tsx). (7) The check of a build's features does not notice when a feature the build should carry is missing its data (build-features.mjs). (8) That page's list does not know the references also switch on by a file being there (vite.config.ts); no such file today. Two from the review of the medallion pages (branch printed-medallion). (9) The letter files have no saved fingerprint per page, so an edited or missing one is only caught by the slow rebuild check; the mark files have one (build-letters.mjs, gate-pages.mjs). (10) The comment in quran-svg.pin.json still says the copy matches three hand-made pages byte for byte and that text moved up to 2 units; it no longer matches them, and the largest move was 4.8. (11) The kept juzs' link: with storage blocked, a picked view falls back to the month on reopening, though a comment in RevisionMap.tsx promises otherwise; and the same link pressed again while the sheet is open on the month changes nothing. (12) The verse number's medallion: rebuild-mark-rows.mjs and build-hand-mark-moves.mjs read the page pin but don't check the page files against it. (13) The card by the verse (off unless picked): Play may start a moment slower from the card on the desk, since the sound is only fetched early for the drawer; one Escape with the short list up closes a drawer panel and the card together; the card and the drawer have the same spoken name; if the card's file fails to load, the buttons stay hidden; a phone on its side can get the card; with the tools as tabs, the look-alikes tab is missing while the roots tab is open and the card is on, since the app asks whether there is room and not whether the card is up. (14) The tools' notice (tool-tips.ts): with two pages open, a verse whose drawer was put away is named nowhere and takes two clicks to clear; the Select notice is never spoken, so a screen reader hears no first help on a phone; picking the same setting again shows every tool's notice but the one in hand; and four checks are weaker than they read (desktop.spec Read mode without the line set, sign-tools.spec matching the hover label, tool-tips.spec reading the drawer while it may still rise, and the notice's place checked on a laptop only). The first-use notice was looked at on 2026-12-31 in Firefox (laptop and phone width) and on a first launch of the iPad app: it stands over the top bar and leaves by itself. (15) The first download is 151 KB since the info panel's words load on opening, down from 161; how much sooner that makes the app usable on the modelled slow phone has not been timed, and needs a quiet laptop.",
+      "next": "Each with its test first: a turn at 80%, the Select notice spoken once, and the undo line measured on an iPhone with a home bar."
     }
   ]
 }

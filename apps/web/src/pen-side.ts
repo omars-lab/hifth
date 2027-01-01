@@ -1,3 +1,5 @@
+import { keptChoice } from "./kept-choice";
+
 /**
  * Which side of the screen the pens stand on, on an iPad held sideways or a
  * computer, and where the reader's choice is kept (docs/PLAN.md, 95).
@@ -8,7 +10,7 @@
  * both on the left and mirrored, is a setting, so a hafiz reading in Arabic can
  * try the screen fully mirrored.
  *
- * Its own module, free of React and CSS, as `pen-home.ts` is.
+ * Its own module, free of CSS, as `pen-home.ts` is.
  */
 
 export type PenSide = "right" | "left";
@@ -19,19 +21,4 @@ export const PEN_SIDES: readonly PenSide[] = ["right", "left"];
 /** Versioned: a side that later changes what it does gets a new key. */
 export const PEN_SIDE_KEY = "hifth.pens.side.v1";
 
-export function savedPenSide(): PenSide {
-  try {
-    return localStorage.getItem(PEN_SIDE_KEY) === "left" ? "left" : "right";
-  } catch {
-    // Safari private mode throws on localStorage; the default it is.
-    return "right";
-  }
-}
-
-export function rememberPenSide(side: PenSide): void {
-  try {
-    localStorage.setItem(PEN_SIDE_KEY, side);
-  } catch {
-    /* nothing to do — see savedPenSide */
-  }
-}
+export const [savedPenSide, rememberPenSide] = keptChoice<PenSide>(PEN_SIDE_KEY, PEN_SIDES, "right");

@@ -38,7 +38,8 @@ what it decides, the mounting and prefetch bounds Loop 4b will need, the asset w
 currently gates. Nothing there has a loop or a gate; the moment an item acquires one it moves
 into this section and the row there is deleted rather than mirrored, so no item is ever
 described in both files. (Both, and every other open item, are copied in full into
-[`backlog.md`](backlog.md) when it is rebuilt; that page is read, never edited.)
+`docs/backlog.md`, which `make local-pages` builds on your own copy; that page is read, never
+edited.)
 
 | Loop | Status | Exit criterion (short) | Record |
 |---|---|---|---|
@@ -69,7 +70,7 @@ with a guard, and the *class* of defect behind it gets a tool, so the next one o
 caught before a reader meets it. The thread is done when the open list below is empty or
 every remaining item is waiting on a decision the owner has been asked for. Its state lives
 in three places: this section (the record), the session task list (the working copy) and
-`docs/backlog.md` (the rendered page, which the gate keeps current; it was `docs/tasks.md`
+`docs/backlog.md` (the rendered page, built on each machine; it was `docs/tasks.md`
 until 2026-09-29).
 
 **Done, each with its guard** (all 2026-09-01):

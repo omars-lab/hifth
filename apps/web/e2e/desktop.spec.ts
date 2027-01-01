@@ -3,6 +3,7 @@ import { ROOTS, ROOTS_OFF } from "./roots-in-build";
 import { boxOf, stillBoxOf } from "./box";
 import { CARD_ROOM_KEY } from "../src/card-room";
 import { LANG_STORAGE_KEY } from "../src/lang";
+import { TOOL_HELP_KEY } from "../src/tool-help";
 import { watchFolds, foldsSeen } from "./fold";
 import { contextWithout } from "./inventory";
 import { ayahTarget } from "./ayah";
@@ -439,15 +440,15 @@ test.describe("Hifth · the desktop spread", () => {
     // the reader is looking at, not the ayah they left three leaves ago.
     await page.goto("/#/hafs-kfqc/2:48");
     await expect(pageSvg(page, 7)).toBeVisible({ timeout: 20_000 });
-    // The place is held: the current-ayah bead is up and the URL is the ayah.
-    await expect(page.getByRole("button", { name: /الآية الحالية البقرة، ٢:٤٨/ })).toBeVisible();
+    // The place is held: the verse's drawer is up and the URL is the ayah.
+    await expect(page.getByRole("region", { name: /البقرة، ٢:٤٨/ })).toBeVisible();
     await expect.poll(() => new URL(page.url()).hash).toBe("#/hafs-kfqc/2:48");
 
     await page.keyboard.press("ArrowLeft");
     await expect(page.locator(NUM)).toHaveText(pageNumber(9));
 
-    // The leaf landed, so the place let go: no bead, and the address is the page.
-    await expect(page.getByRole("button", { name: /الآية الحالية/ })).toHaveCount(0);
+    // The leaf landed, so the place let go: no drawer, and the address is the page.
+    await expect(page.getByRole("region", { name: /البقرة، ٢:٤٨/ })).toHaveCount(0);
     await expect.poll(() => new URL(page.url()).hash).toBe("#/hafs-kfqc/p9");
   });
 
@@ -508,6 +509,8 @@ test.describe("Hifth · the desktop spread", () => {
     // It said "Tap an ayah" to a visitor at a desk with a mouse. The pitch's own
     // line had learnt to say click; the public one had not.
     // This file runs in Arabic, the suite's language; English is asked for after.
+    // The line is a setting since 2026-12-31: each tool says its help once instead.
+    await page.addInitScript((key) => localStorage.setItem(key, "line"), TOOL_HELP_KEY);
     await page.goto("/#/hafs-kfqc/p8");
     await expect(pageSvg(page, 8)).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", "ar");
@@ -2149,11 +2152,11 @@ test.describe("Hifth · the page tools bar", () => {
     await expect(toolBtn(page, "Select")).toHaveAttribute("aria-checked", "true");
     // Select and Highlight say what they do, like every other tool; they used
     // to say only "Select tool" and "Highlight tool" (2026-11-11).
-    await expect(bar(page)).toContainText("Click a verse to open the verses like it, or drag across a passage");
+    await expect(page.locator("[data-tool-tip]")).toContainText("Click a verse to open the verses like it, or drag across a passage");
 
     await page.keyboard.press("KeyH");
     await expect(toolBtn(page, "Highlight")).toHaveAttribute("aria-checked", "true");
-    await expect(bar(page)).toContainText("Drag across a passage to colour it");
+    await expect(page.locator("[data-tool-tip]")).toContainText("Drag across a passage to colour it");
     // The pointer says it too, on the page itself.
     const cursor = await page
       .locator('[data-tool="highlight"][data-page="8"]')
@@ -2215,6 +2218,9 @@ test.describe("Hifth · the page tools bar", () => {
     // Its bead's spoken name said "tap to clear" to a mouse.
     await page.goto("/#/hafs-kfqc/p7");
     await expect(pageSvg(page, 7)).toBeVisible();
+    // Shown where one page is up, or once a hop has started a trail: with two
+    // pages open the drawer names the verse, and the row stays empty.
+    await page.getByRole("radio", { name: "One page", exact: true }).click();
     const at = await ayahTarget(page, "#verse-46");
     await page.mouse.click(at.x, at.y);
     await expect(page.getByRole("button", { name: /^Current ayah .*, click to clear$/ })).toBeVisible();
@@ -2242,8 +2248,8 @@ test.describe("Hifth · the page tools bar", () => {
     await page.keyboard.press("KeyR");
     await expect(toolBtn(page, "Read")).toHaveAttribute("aria-checked", "true");
     // With a mouse it speaks of clicks; the footer says the same.
-    await expect(bar(page)).toContainText("Clicks do nothing");
-    await expect(bar(page)).not.toContainText("Taps do nothing");
+    await expect(page.locator("[data-tool-tip]")).toContainText("Clicks do nothing");
+    await expect(page.locator("[data-tool-tip]")).not.toContainText("Taps do nothing");
     // The line under the page must not still invite a tap, or (with a mouse,
     // as here) a click.
     await expect(page.getByText("Tap an ayah on the page to select it")).toHaveCount(0);
@@ -2336,7 +2342,7 @@ test.describe("Hifth · the page tools bar", () => {
     await page.goto("/#/hafs-kfqc/p7");
     await expect(pageSvg(page, 7)).toBeVisible();
     await page.keyboard.press("KeyB");
-    await expect(bar(page)).toContainText("Click a page to drop a bookmark");
+    await expect(page.locator("[data-tool-tip]")).toContainText("Click a page to drop a bookmark");
     await tapAyahAt(page, "#verse-46");
 
     const drawer = page.getByRole("dialog", { name: "Bookmark" });

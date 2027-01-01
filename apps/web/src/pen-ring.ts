@@ -1,3 +1,5 @@
+import { keptChoice } from "./kept-choice";
+
 /**
  * How the pens that open at the Apple Pencil's tip are laid out, and where the
  * reader's choice is kept (docs/design/pencil-gestures.md, ④).
@@ -10,7 +12,7 @@
  *          Word behind the one button) adds them as an outer ring (the default);
  *   row    the tools in a row beside the tip, as first built.
  *
- * Its own module, free of React and CSS, so the e2e tier imports the key
+ * Its own module, free of CSS, so the e2e tier imports the key
  * rather than retyping it — the discipline `pen-home.ts` keeps.
  */
 import { besideTip } from "./pencil";
@@ -23,23 +25,7 @@ export const TIP_PENS: readonly TipPens[] = ["rings", "row"];
 /** Versioned: a layout that later changes what it does gets a new key. */
 export const TIP_PENS_KEY = "hifth.pens.tip.v1";
 
-export function savedTipPens(): TipPens {
-  try {
-    return localStorage.getItem(TIP_PENS_KEY) === "row" ? "row" : "rings";
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return "rings";
-  }
-}
-
-export function rememberTipPens(choice: TipPens): void {
-  try {
-    localStorage.setItem(TIP_PENS_KEY, choice);
-  } catch {
-    /* nothing to do — see savedTipPens */
-  }
-}
+export const [savedTipPens, rememberTipPens] = keptChoice<TipPens>(TIP_PENS_KEY, TIP_PENS, "rings");
 
 /** How far a button's middle is from the rings' middle: the tools, then their choices. */
 export const RING_INNER = 84;

@@ -69,11 +69,9 @@ const out = renderWaiting({
   shots,
   recs: { pen: "A. It reads at a glance." },
   link: (i) => [i.id.toUpperCase(), `issues.md#${i.id}`],
-  hash: "abc123",
 });
 
-test("renderWaiting stamps the note and counts only the owner's items", () => {
-  assert.match(out, /%% waiting-hash: abc123 %%/);
+test("renderWaiting counts only the owner's items", () => {
   assert.match(out, /\*\*2 choices\*\*.*\*\*1 checks\*\*.*\*\*1 questions\*\*.*\*\*1 items\*\*/);
   assert.doesNotMatch(out, /Q3/);
 });

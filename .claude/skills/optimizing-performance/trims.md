@@ -16,6 +16,10 @@ first candidates are not rediscovered from scratch.
 | the info panel's words, and each word set's key names | ~10 KB of the first download, ~2 KB of the whole app | the panel's 343 words load with it; each set keeps its key names in one file both languages share | the language switch lives in the panel, so it stays in the old language until the new words arrive | **done** 2026-12-31: first download about 161 → 151.1 KB, whole app 230.3 → 228.3 KB |
 | the "same root" panel, off since 2026-12-15 (`roots-in-build.ts`) | ~2.5 KB | its own file, fetched only by a build that has it; the roots index not built when off | turning it back on puts it in a file of its own, which compresses a little worse than inside the shared one | **done** 2026-12-15: total 220.9 → 218.5 KB, start-up download 158.8 → 158.0 KB, the shared tools file −1.1 KB |
 
+**Trimmed 2026-12-31: whole app 230.1 → 228.5 KB, start-up 151.1 → 150.4 KB.** Some 54 settings
+each had their own copy of the lines that read, save and follow a choice. They now share one
+(`kept-choice.ts`). A new setting adds one line, not twenty. Nothing a reader sees changed.
+
 **What slowed start-up, found 2026-11-11.** Not work at start-up: size. Start-up time goes up
 one step of about 150 ms at a time as the start-up download grows (main script, English words,
 style sheet). The step from about 2140 ms to about 2290 is near 160 KB; the app is at 171 KB;

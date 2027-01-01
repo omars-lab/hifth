@@ -21,7 +21,6 @@
  * already made as if they were open questions.
  */
 import { readFileSync, existsSync } from "node:fs";
-import { createHash } from "node:crypto";
 import { join, posix } from "node:path";
 import { ROOT } from "./code-pointers.mjs";
 
@@ -291,34 +290,4 @@ export function registerOf(issue) {
   const s = issue.source;
   if (s.ledger) return "docs/validation/ledger.json";
   return s.file;
-}
-
-/**
- * The slice the committed doc renders, and therefore the slice whose change
- * makes docs/issues.md stale. Not the whole file: editing `$comment` should not
- * fail a build over a generated page that never shows it.
- */
-export function docPayload(issues) {
-  return issues.map((i) => ({
-    id: i.id,
-    source: i.source,
-    status: i.status ?? null,
-    severity: i.severity,
-    owner: i.owner,
-    blockedBy: i.blockedBy ?? [],
-    closedBy: i.closedBy ?? null,
-    note: i.note ?? null,
-  }));
-}
-
-/** Stable short hash of the rendered slice; stamped into issues.md. */
-export function issuesHash(issues) {
-  return createHash("sha256").update(JSON.stringify(docPayload(issues))).digest("hex").slice(0, 12);
-}
-
-/** The hash issues.md was built from, or null if there is no doc (or no stamp). */
-export function docHash() {
-  if (!existsSync(DOC_PATH)) return null;
-  const m = readFileSync(DOC_PATH, "utf8").match(/<!-- issues-hash: ([0-9a-f]+) -->/);
-  return m ? m[1] : null;
 }

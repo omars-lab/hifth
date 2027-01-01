@@ -1,3 +1,5 @@
+import { keptChoice } from "./kept-choice";
+
 /**
  * Whether the bars hide while reading (the layout plan's item ⑪). A rough
  * build behind a switch, off until it has been tried on an iPad and a phone:
@@ -9,7 +11,7 @@
  * They never leave while a pen is in hand, a panel is open, the reader is
  * working in a bar, or full screen is on (which has its own rules).
  *
- * Its own module, free of React and CSS, so the e2e tier imports the key rather
+ * Its own module, free of CSS, so the e2e tier imports the key rather
  * than retyping it: the discipline `jump-arrows.ts` keeps.
  */
 
@@ -27,29 +29,8 @@ export const READING_BARS_KEY = "hifth.reading.bars.v1";
  */
 export const BARS_HIDE_MS = 4000;
 
-function isReadingBars(value: unknown): value is ReadingBars {
-  return value === "stay" || value === "hide";
-}
-
 /** What this device chose, or staying when it never chose. */
-export function savedReadingBars(): ReadingBars {
-  try {
-    const stored = localStorage.getItem(READING_BARS_KEY);
-    return isReadingBars(stored) ? stored : "stay";
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return "stay";
-  }
-}
-
-export function rememberReadingBars(choice: ReadingBars): void {
-  try {
-    localStorage.setItem(READING_BARS_KEY, choice);
-  } catch {
-    /* nothing to do: see savedReadingBars */
-  }
-}
+export const [savedReadingBars, rememberReadingBars] = keptChoice<ReadingBars>(READING_BARS_KEY, READING_BARS, "stay");
 
 export interface ReadingNow {
   readonly way: ReadingBars;

@@ -289,6 +289,7 @@ const KEYS = [
   "toolHelpHover",
   "toolHelpLine",
   "toolHelpNote",
+  "toolHelpOnce",
   "toolHelpTitle",
   "toolLater",
   "toolSetAll",

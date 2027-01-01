@@ -7,6 +7,9 @@ the live database.*
 
 > [!note] Decided 2026-12-01 by the owner: **B**, all five steps. Being built on the branch
 > `row-security`; the owner's own part (step 4) is on the waiting list.
+>
+> **Since 2026-12-03** the laptop's tools each sign in with a login of their own, and each login
+> holds exactly its written rights. The rest of this page describes how things stood before that.
 
 *This note is the record. Its page is [database-row-security.html](database-row-security.html), on
 the site at <https://design.hifth.app/docs/design/database-row-security.html>, and it is

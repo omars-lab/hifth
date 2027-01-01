@@ -301,7 +301,7 @@ export function PageToolbar({ tool, locked, onTool, pen, onPen, tools = TOOLS, a
             over it. */}
         {/* An iPad on its side is wide enough for this bar, and a finger is
             told to tap where a mouse is told to click. */}
-        {(helpLine || touch) && (
+        {helpLine && (
         <span className={styles.name} data-tool-help-line="">
           {locked
             ? touch

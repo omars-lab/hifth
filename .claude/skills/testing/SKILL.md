@@ -321,6 +321,9 @@ for the verse's tools hit the same thing on a busy push: wait 20 seconds, as
 - **The comment server's thread files stop a merge.** It keeps small edits to
   `.page-comments/threads/` that are not yours to commit. Set them aside with
   `git stash push -- .page-comments/threads`, merge, then `git stash pop`; they come back untouched.
+- **Merge the commit you checked, and no other.** Straight after a push GitHub may still answer for
+  the commit before it. `gh pr merge <number> --merge --match-head-commit "$(git rev-parse HEAD)"`
+  refuses anything else.
 - **Run the whole browser suite once on a merge before pushing.** Two tests from one side can meet
   the other side's change for the first time. Print the measured box before reading code.
 - **Run `pnpm gate:budget` after a merge that brings in a lot of main.** Each side can be under

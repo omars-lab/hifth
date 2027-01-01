@@ -235,8 +235,7 @@ ${list
 
 const registers = [
   ["Every decision, and its status", "docs/decisions/README.md"],
-  ["What is still open, worst first", "docs/issues.md"],
-  ["Everything still open, in full", "docs/backlog.md"],
+  ["Everything still open, sorted now, next and later", "docs/roadmap.md"],
   ["The plan of record", "docs/PLAN.md"],
   ["Where each feature lives", "docs/map.json"],
 ];

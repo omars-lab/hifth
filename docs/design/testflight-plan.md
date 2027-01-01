@@ -2,7 +2,7 @@
 
 *Started 2026-11-08, the day the owner bought the paid Apple Developer membership (one year).
 Worked backwards from the end: a hafiz on The Study Quran team opens Hifth on their own iPad the
-next morning. Backlog item: [testflight-after-own-use](../backlog.md#testflight-after-own-use).
+next morning. Backlog item: `testflight-after-own-use` (`make issues ID=testflight-after-own-use`).
 Decision it hangs on: [native-testflight-licence](../decisions/native-testflight-licence.md). The start page for testers and paid extras together: [design.md](../design.md).*
 
 ## The short version
@@ -145,7 +145,8 @@ Each step above as a piece of work, so the backlog tracks it.
 
 ### ① Is the Apple membership active, and what is the team ID? · **answered**
 
-Yes. The membership is active (2026-11-08) and the team ID is `76NHKA839A`. It is an
+Yes. The membership is active (2026-11-08); builds read the team ID from the laptop's
+signing setup. It is an
 individual account in the owner's own name; publishing under Bytes of Purpose instead is a
 separate question, and testing does not wait for it.
 

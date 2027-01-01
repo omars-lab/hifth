@@ -169,10 +169,10 @@ describe("App shell", () => {
   });
 
   it("prompts to select an ayah when nothing is selected", async () => {
-    // jsdom has no touch screen, so the line speaks to a mouse.
-    render(<App />);
+    // jsdom has no touch screen, so the notice speaks to a mouse.
+    const { container } = render(<App />);
     await waitFor(() => {
-      expect(screen.getByText(/انقر آية على الصفحة لتحديدها/)).toBeInTheDocument();
+      expect(container.querySelector("[data-tool-tip='select']")).toHaveTextContent(/انقر/);
     });
   });
 
@@ -291,12 +291,11 @@ describe("the revision record — which taps become a look", () => {
     // of — the ayahs a hafiz is least sure about, scored highest.
     const { container } = render(<App />);
     await tap(container, "verse-1");
+    await waitFor(() => expect(container.querySelector(".hl-sel")).not.toBeNull());
     await tap(container, "verse-1");
 
     // The selection really did clear — otherwise this asserts nothing.
-    await waitFor(() => {
-      expect(screen.getByText(/انقر آية على الصفحة لتحديدها/)).toBeInTheDocument();
-    });
+    await waitFor(() => expect(container.querySelector(".hl-sel")).toBeNull());
     const { events } = await readRecord();
     expect(events).toHaveLength(1);
   });

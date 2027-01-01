@@ -7,7 +7,7 @@ GitHub, and for a backlog item about giving users a board of their own.*
 
 - **The board:** <https://github.com/users/omars-lab/projects/2>, linked to the repository.
   One card for every open item in the backlog and every check only a person can do.
-- **It is a picture, not a second list.** The backlog ([backlog.md](../backlog.md), built from
+- **It is a picture, not a second list.** The backlog (`docs/backlog.md`, built on each machine from
   [issues.json](../issues.json) and the pages each item lives on) stays the one record. A
   script copies it onto the board, one way. Moving a card by hand is undone by the next copy;
   to change an item, change it where it lives.

@@ -1,3 +1,5 @@
+import { keptChoice } from "./kept-choice";
+
 /**
  * How the record's month draws each day (the owner, 2026-11-12, on the front
  * page: the calendar should be more appealing to look at). Today every day you
@@ -17,7 +19,7 @@
  *           desktop calendar): teal dots for how much was opened, a tick for a
  *           day of two pages or more, a red ring when mistakes were marked.
  *
- * Its own module, free of React and CSS, so the e2e tier imports the key.
+ * Its own module, free of CSS, so the e2e tier imports the key.
  */
 
 export type CalendarLook = "three" | "shades" | "rings" | "cards" | "dots";
@@ -50,20 +52,4 @@ export function dayMarks(verses: number, mistakes: number): { dots: 0 | 1 | 2 | 
   return { dots: level === 4 ? 0 : level, full: level === 4, mistakes: mistakes > 0 };
 }
 
-export function savedCalendarLook(): CalendarLook {
-  try {
-    const v = localStorage.getItem(CALENDAR_LOOK_KEY);
-    return (CALENDAR_LOOKS as readonly string[]).includes(v ?? "") ? (v as CalendarLook) : DEFAULT_CALENDAR_LOOK;
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember gets the default.
-    return DEFAULT_CALENDAR_LOOK;
-  }
-}
-
-export function rememberCalendarLook(choice: CalendarLook): void {
-  try {
-    localStorage.setItem(CALENDAR_LOOK_KEY, choice);
-  } catch {
-    /* nothing to do — see savedCalendarLook */
-  }
-}
+export const [savedCalendarLook, rememberCalendarLook] = keptChoice<CalendarLook>(CALENDAR_LOOK_KEY, CALENDAR_LOOKS, DEFAULT_CALENDAR_LOOK);

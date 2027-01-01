@@ -19,8 +19,8 @@ A new design doc that holds open items passes `pnpm gate:issues` only with that 
 `## Open questions, and what would answer each`, and items under it numbered `### ①`, `### ②`
 and on. The smallest note that passes is that heading and one `### ① … · **open**` item.
 
-**`docs/backlog.md` is where a reader starts.** It is rebuilt from all of these
-(`make tasks-doc`) and carries every open item's full text, so it reads on its own after a
+**`docs/backlog.md` is where a reader starts.** It is built from all of these, on each machine
+(`make local-pages`), and carries every open item's full text, so it reads on its own after a
 session is cleared. Never edit it; edit the item where it lives, then rebuild. Anything a
 session learns that is still open — a question, a follow-up, a problem nobody has fixed —
 must reach one of these registers before the session ends, or it is lost.
@@ -34,7 +34,7 @@ it, and the fact that two registers are describing one thing.
 ```
 make issues                  what is open, worst first
 make issues ID=<id>          one item in full
-make issues-doc              re-render docs/issues.md
+make local-pages             rebuild docs/backlog.md, docs/issues.md, docs/waiting-on-you.md
 pnpm gate:issues             the invariants
 ```
 
@@ -208,24 +208,28 @@ check the test.
 
 ## The backlog pages are drawn, never typed into
 
-`docs/backlog.md` and the task pages are drawn from `docs/issues.json` (and the by-hand list
-from `docs/validation/ledger.json`). A note typed straight into a drawn page is gone on the next
-redraw. Edit the register, then `make -s issues-doc tasks-doc`; after a ledger change also
-`make guide-doc`, or the commit's checks refuse the stale guide page. Stage the registers and
-their drawn pages in the same commit, and redraw last, after the final register edit: the check
-compares the staged pages with the registers on disk, and refuses half a change.
+`docs/backlog.md`, `docs/issues.md` and `docs/waiting-on-you.md` are drawn from
+`docs/issues.json` and the pages each item lives on. A note typed straight into one is gone on the
+next redraw: edit the register. **The three are never checked in.** They are rebuilt when a session
+starts, after each pull or merge, and at each commit; `make local-pages` does it by hand.
 
-`make issues` and `make use-cases` only print; they redraw nothing. When the fast checks name a
-stale page, redraw all three at once rather than one per refusal:
-`make -s use-cases-doc issues-doc tasks-doc`.
+Other drawn pages are still checked in, and a commit refuses a stale one. After a ledger change run
+`make guide-doc`; after a use-case change, `make use-cases-doc`. `make issues` and `make use-cases`
+only print; they redraw nothing.
 
-In a new working copy, run `pnpm install` and build core (`pnpm -C packages/core -s build`)
-before the first redraw. Without it the redraw stops with a missing-module error that does not
-say core is the cause.
+In a new working copy, run `pnpm install && make core local-pages` once; until then the pages are
+not there.
 
-A merge clash in a drawn page (`docs/backlog.md`, `docs/issues.md`, `docs/waiting-on-you.md`) is
-worked in the register, not the page: keep both sides' new rows in `docs/issues.json`, then
-redraw. Save a copy of the page first and compare after; only counts and fingerprints should move.
+**A branch started before 2027-01-01 clashes on these three pages once more**, because main no
+longer has them. Take them out, never keep a side:
+
+```
+git rm docs/backlog.md docs/issues.md docs/waiting-on-you.md
+make local-pages
+```
+
+Then commit the merge. `pnpm gate:tasks` refuses a commit that checks one in again. A clash in
+`docs/issues.json` itself is worked by hand, keeping both sides' rows.
 
 ## The board — the backlog on GitHub, at a glance
 

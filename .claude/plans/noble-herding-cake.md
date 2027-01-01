@@ -82,7 +82,7 @@ docs/backlog.md                 the open items this leaves
 
 1. `xcodebuild -downloadPlatform iOS` (several GB; needed for an iPad simulator on Xcode 26.6),
    then create an iPad simulator (`xcrun simctl create "iPad Pro 13" <devicetype> <runtime>`).
-2. Confirm at developer.apple.com whether team `8BCAN49S59` is a paid membership. Free: device
+2. Confirm at developer.apple.com whether the signing team is a paid membership. Free: device
    installs only, 7-day expiry, no TestFlight. Paid: TestFlight possible in phase 4.
 3. Add permission allowlist entries to `.claude/settings.local.json` like chips and
    prayer-buddy do (`make:*`, `xcodebuild:*`, `xcrun simctl:*`, `xcrun devicectl:*`,

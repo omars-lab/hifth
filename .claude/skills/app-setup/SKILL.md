@@ -16,7 +16,7 @@ Who: **you** = the owner, Omar, signed in to the account. **agent** = Claude, fr
 
 | what | value | where it is set |
 |---|---|---|
-| Apple team ID | `76NHKA839A` (individual account, Omar Eid) | `native/project.yml`, `TEAM=` on the make targets |
+| Apple team ID | not written here: run `sh native/scripts/signing-team.sh` in your own terminal (individual account, Omar Eid) | the signing certificate in the keychain; the make targets read it into `TEAM=` by themselves |
 | The app's ID (bundle ID) | `com.bytesofpurpose.hifth` | `native/project.yml` |
 | Its test IDs (not registered; local only) | `com.bytesofpurpose.hifth.tests`, `com.bytesofpurpose.hifth.uitests` | `native/project.yml` |
 | The name shown to testers | "Hifth - The Huffaz Toolkit", published by Omar Eid | App Store Connect record |
@@ -43,7 +43,7 @@ flowchart LR
 
 | step | who | what to do | link | tracked as |
 |---|---|---|---|---|
-| ① Membership and team ID | you | done 2026-11-08: team `76NHKA839A` | <https://developer.apple.com/account#MembershipDetailsCard> | `testflight-membership-active` (answered) |
+| ① Membership and team ID | you | done 2026-11-08 | <https://developer.apple.com/account#MembershipDetailsCard> | `testflight-membership-active` (answered) |
 | ② Register the app ID | you | **Identifiers → +** → *App IDs* → *App*. Description "Hifth", **Explicit** bundle ID `com.bytesofpurpose.hifth`. Tick **iCloud** (with CloudKit), **Associated Domains** and **Siri**; **Push Notifications** and **Sign in with Apple** are optional (the table below says why each is there). Continue, Register. | <https://developer.apple.com/account/resources/identifiers/add/bundleId> | `testflight-register-app` (**next**) |
 | ③ App Store Connect record | you | **Apps → + → New App**. Platforms **iOS and macOS** both ticked (one record for iPhone, iPad and Mac, since the Mac build uses the same ID), name "Hifth - The Huffaz Toolkit" (the name is 30 characters at most and must not be taken by another app), language English, bundle ID `com.bytesofpurpose.hifth` (it appears in the list once ② is done), SKU `hifth`, access Full. No store listing is needed for TestFlight. | <https://appstoreconnect.apple.com/apps> | `testflight-register-app` |
 | ④ iCloud container | agent, or you | **Identifiers → +** → *iCloud Containers*, ID `iCloud.com.bytesofpurpose.hifth`; then on the app ID from ②, *iCloud → Configure* and tick it. Xcode can also make it the first time the agent signs with the team. | <https://developer.apple.com/account/resources/identifiers/list/cloudContainer> | `icloud-sync-try-signed` |
@@ -119,7 +119,7 @@ account signed in, so the first signed build stopped (`testflight-sign-with-paid
 | tool | what it does here | how to check it |
 |---|---|---|
 | Xcode (26.6) | builds, signs, archives | `xcodebuild -version` |
-| Xcode signed in to your Apple account (**you**; it needs your password) | lets the build make and renew certificates and profiles by itself (`-allowProvisioningUpdates`); without it the build fails with "No Accounts" | Xcode → Settings → Accounts shows your name with **"Developer Team"** under it (team `76NHKA839A`). From the terminal, `sh native/scripts/xcode-account.sh` says whether an account is signed in at all. Whether the team is paid is checked on the built app instead: `sh native/scripts/profile-lasts.sh <path to Hifth.app>` reads the signing profile inside it — about 365 days means the paid team signed it, 7 days means a free "Personal Team" did (that install stops opening after a week) — and `make app-device-install` runs both, stopping before the install on a free team. Don't trust Xcode's saved settings for the team kind: on 2026-11-09 they still said Personal Team while the Accounts screen showed the paid Developer Team |
+| Xcode signed in to your Apple account (**you**; it needs your password) | lets the build make and renew certificates and profiles by itself (`-allowProvisioningUpdates`); without it the build fails with "No Accounts" | Xcode → Settings → Accounts shows your name with **"Developer Team"** under it. From the terminal, `sh native/scripts/xcode-account.sh` says whether an account is signed in at all. Whether the team is paid is checked on the built app instead: `sh native/scripts/profile-lasts.sh <path to Hifth.app>` reads the signing profile inside it — about 365 days means the paid team signed it, 7 days means a free "Personal Team" did (that install stops opening after a week) — and `make app-device-install` runs both, stopping before the install on a free team. Don't trust Xcode's saved settings for the team kind: on 2026-11-09 they still said Personal Team while the Accounts screen showed the paid Developer Team |
 | XcodeGen | makes the Xcode project from `native/project.yml` | `xcodegen --version` (`brew install xcodegen` if missing) |
 | `xcodebuild -exportArchive` with the upload key | sends the archive to App Store Connect | needs the key file from ⑤ |
 | `xcrun devicectl` | installs on a plugged-in iPhone or iPad | `xcrun devicectl list devices` |

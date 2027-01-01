@@ -1,3 +1,5 @@
+import { keptChoice } from "./kept-choice";
+
 /**
  * When the list behind a jump mark offers to mark a jump beaten
  * (docs/design/confusion-points.md ⑤; owner, 2026-11-08: "a quiet
@@ -14,7 +16,7 @@
  *   three-months  for a reader who revises a juz less often
  *   never         no offer; Beaten stays a button like the others
  *
- * Its own module, free of React and CSS, so the e2e tier imports the key rather
+ * Its own module, free of CSS, so the e2e tier imports the key rather
  * than retyping it — the discipline `drawer-tools.ts` keeps.
  */
 
@@ -34,29 +36,8 @@ const WAIT: Record<Exclude<BeatenOffer, "never">, number> = {
   "three-months": 91 * DAY,
 };
 
-function isBeatenOffer(value: unknown): value is BeatenOffer {
-  return value === "six-weeks" || value === "three-months" || value === "never";
-}
-
 /** The option this device chose, or six weeks when it never chose. */
-export function savedBeatenOffer(): BeatenOffer {
-  try {
-    const stored = localStorage.getItem(BEATEN_OFFER_KEY);
-    return isBeatenOffer(stored) ? stored : "six-weeks";
-  } catch {
-    // Safari private mode throws on localStorage; a device we cannot remember
-    // gets the default.
-    return "six-weeks";
-  }
-}
-
-export function rememberBeatenOffer(choice: BeatenOffer): void {
-  try {
-    localStorage.setItem(BEATEN_OFFER_KEY, choice);
-  } catch {
-    /* nothing to do — see savedBeatenOffer */
-  }
-}
+export const [savedBeatenOffer, rememberBeatenOffer] = keptChoice<BeatenOffer>(BEATEN_OFFER_KEY, BEATEN_OFFERS, "six-weeks");
 
 /**
  * Whether a row offers Beaten: it says where the jump went, is not beaten
