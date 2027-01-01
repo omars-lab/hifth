@@ -29,9 +29,6 @@
  *     nobody can look up is a shrug with a citation format.
  *   - An item still open whose blocker names a decision that has been made.
  *     The ruling is in docs/decisions.json; the item never heard about it.
- *   - A stale docs/issues.md. Same rule as the validation guide, use-cases.md
- *     and the ETL output: a committed generated artifact is only trustworthy
- *     if a gate proves it was regenerated.
  *
  * Deliberately NOT refused: a `pending` anything. Open work is the normal state
  * of a project and a gate that fails for having some would be turned off in a
@@ -60,8 +57,6 @@ import {
   sectionItems,
   planItems,
   sourceOf,
-  issuesHash,
-  docHash,
   STATUSES,
   SEVERITIES,
   STATUS_ORDER,
@@ -333,19 +328,6 @@ for (const [n, it] of planItems() ?? []) {
 for (const c of checks) {
   if (issues.some((i) => i.source.ledger === c.id)) continue;
   problems.push(`ledger check "${c.id}" is not in docs/issues.json.`);
-}
-
-// Staleness last: a wrong pointer is the more urgent news, and reporting "run
-// make issues-doc" first would send someone to regenerate a page built from a
-// file that does not resolve.
-const want = issuesHash(issues);
-const have = docHash();
-if (have !== want) {
-  problems.push(
-    have === null
-      ? `docs/issues.md is missing or unstamped. Run \`make issues-doc\`.`
-      : `docs/issues.md was built from ${have}, the source is now ${want}. Run \`make issues-doc\`.`,
-  );
 }
 
 if (problems.length > 0) {

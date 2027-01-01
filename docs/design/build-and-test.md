@@ -1,6 +1,6 @@
 # What slows down or trips up building and checking the app?
 
-**Short version:** seven things got in the way while building features in November 2026 (two more added in December). None
+**Short version:** seven things got in the way while building features in November 2026 (more were added in December and January). None
 changes the app a reader sees. Each is small, and each will trip the next session the same
 way until it is fixed once, in the tool or the skill it belongs to.
 
@@ -109,41 +109,47 @@ today, so nothing breaks.
 main folder (`make env-keys-pull`, `make env-bootstrap`, then `make env-check`). Claude never
 handles the key itself.
 
-### ⑧ Why does a pull request clash with main every time another session merges first? · **open**
+### ⑧ Why does a pull request clash with main every time another session merges first? · **answered**
 
-**Seen 2026-12-29:** one pull request needed four merges of main in a row, about 35 minutes of
-push checks each, before it could land. Each time the only clashing files were the three pages
-built from the records: the backlog, the issue list and the waiting list. They are checked in, and
-any two branches that touch the records both change them.
+It no longer does, for the reason it used to (2027-01-01). Three pages drawn from the backlog
+records were checked in: the backlog, the issue list and the note of what waits on the owner. Any
+two branches that touched a record both changed them. Replaying 201 merges since 15 November, 49
+clashed, and in 29 of those these three pages were the only clash.
 
-**What it changes for a hafiz:** nothing directly; a fix that waits a morning to merge reaches them
-a morning later.
+They are no longer checked in. Each machine builds them when a session starts, after each pull and
+at each commit, in a third of a second (`make local-pages`). A check refuses a commit that puts one
+back. What was tried and why this won:
+[the write-up](../issues/generated-pages-clash-on-every-merge.md).
 
-**What would answer it:** git rebuilding those pages itself on a clash (a merge driver that runs
-`make issues-doc backlog tasks-doc`), or not checking them in and building them where they are
-read. Either changes how every session works, so it needs a test of both first.
+What is left: 20 of the 201 merges would still have clashed, nearly always in files people wrote.
 
-### ⑨ Should the push check main again just before it starts, and merge only once GitHub has caught up? · **open**
+### ⑨ Should the push check main again just before it starts, and merge only once GitHub has caught up? · **answered**
 
-**Seen 2026-12-29:** two habits cut the clashes in ⑧: look at main again after waiting for the
-laptop to be quiet, and stop if it moved; after the push, wait until GitHub reports on the new
-commit before trusting "clashes" or "clean". Both live only in a shell command typed for that one
-pull request, so the next session starts without them.
+The first half is no longer needed (2027-01-01). It guarded against main moving while a push waited
+hours for a quiet laptop. The push checks now take about 8 minutes, because the browser tests run
+on the Mac Studio, and another session's merge no longer clashes by itself (⑧).
 
-**What it changes for a hafiz:** nothing directly.
+The second half needs no script. GitHub's own tool refuses to merge anything but the commit it is
+given: `gh pr merge <number> --merge --match-head-commit "$(git rev-parse HEAD)"`. The testing skill
+now says so.
 
-**What would answer it:** a script beside the push (in the testing skill) that does both and is
-tested on a made-up repo.
+### ⑩ Should every use of ResizeObserver check that it exists? · **fixed**
 
-### ⑩ Should every use of ResizeObserver check that it exists? · **open**
+Every one does (2027-01-01). A unit test had crashed on a busy laptop because the bookmark label
+used `ResizeObserver`, which the unit tests' stand-in browser does not have, and five other places
+had the same gap. All five now check first, and a test reads the app's code and names any use that
+does not. Nothing changes for a reader: every browser the app supports has it.
 
-**Seen 2026-12-30:** a unit test crashed on a busy laptop because the bookmark label used
-`ResizeObserver`, which the unit tests' stand-in browser does not have. That one now checks first.
-Five others still do not: `EdgeGrabRails.tsx`, `useSideRoom.ts`, `over-leaf.ts` (one of its two),
-`ShareSheet.tsx` and `WordParts.tsx`. No unit test reaches them today; one that pretends to be a
-wide screen would.
+### ⑪ Is it all right that the backlog can no longer be read in full on GitHub? · **open**
 
-**What it changes for a hafiz:** nothing; every browser the app supports has it.
+**What changed (2027-01-01):** the backlog, the issue list and the note of what waits on you are
+built on each machine and are no longer files on GitHub (⑧). On your Mac nothing changes:
+`docs/waiting-on-you.md` is still there and still opens in Obsidian. On GitHub, the README and the
+design site's front page now lead to [the roadmap page](../roadmap.md), which names every open item
+but only the start of each one's text.
 
-**What would answer it:** one shared helper that checks, used in all of them, with the next change
-that touches one.
+**What it changes for a hafiz:** nothing.
+
+**What would answer it:** you saying yes, or that you read the full pages on GitHub. To undo it,
+take the three names out of `.gitignore` and the check out of `scripts/gate-tasks.mjs`, and check
+the pages in again; the clashes come back with them.

@@ -223,7 +223,7 @@ it possible for the two to disagree — the shard says an ayah has 15 lexical wo
 says 14, and now a reader has to decide which register is authoritative. A delta cannot
 disagree with its base; it can only **fail to apply**, and failing to apply is something a
 gate can detect without knowing anything about Arabic. That is exactly the property
-[#80](../issues.md) did not have: the off-by-one in the mutashabihat corpus was a
+#80 did not have: the off-by-one in the mutashabihat corpus was a
 self-consistent table that nothing could contradict, and it pointed 47.8% of hop edges at
 the wrong ayah for four loops.
 

@@ -50,7 +50,7 @@ if the people who own it agree.
 ## Every step, in order
 
 Each line links to the step in its plan. Whose turn it is and whether it can start are in the
-plan and the [backlog](backlog.md).
+plan and the backlog ([the list](roadmap.md)).
 
 1. Check the membership is active and note the team ID: [TestFlight ①](design/testflight-plan.md#open-questions-and-what-would-answer-each)
 2. Register the app's name and ID with Apple: TestFlight ②

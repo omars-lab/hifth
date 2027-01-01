@@ -72,7 +72,7 @@
     "             regression. A path, and the gate checks it resolves.",
     "",
     "make issues        the open items, grouped, worst first",
-    "make issues-doc    regenerate docs/issues.md (a gate checks it is not stale)",
+    "make local-pages   rebuild docs/issues.md, docs/backlog.md and docs/waiting-on-you.md (never checked in)",
     "pnpm gate:issues   the invariants",
     "the `issues` skill drives triage: pick, open, close"
   ],
@@ -6934,10 +6934,11 @@
         "file": "docs/design/build-and-test.md",
         "item": "⑧"
       },
-      "status": "open",
+      "status": "answered",
       "severity": "defect",
       "owner": "agent",
-      "note": "2026-12-29: pull request 768 needed four merges of main in a row, about 35 minutes of push checks each; every clash was only the backlog, issue list and waiting list pages, which are built from the records. A merge driver that rebuilds them, or not checking them in, would end it; both change every session's habits, so test both first."
+      "note": "Answered 2027-01-01: the three pages drawn from the records are built on each machine and no longer checked in. Of 201 merges replayed, 49 clashed, 29 of them on these pages alone. Write-up: docs/issues/generated-pages-clash-on-every-merge.md.",
+      "closedBy": "scripts/gate-tasks.test.mjs"
     },
     {
       "id": "push-rechecks-main-and-waits-for-github",
@@ -6945,10 +6946,10 @@
         "file": "docs/design/build-and-test.md",
         "item": "⑨"
       },
-      "status": "open",
+      "status": "answered",
       "severity": "defect",
       "owner": "agent",
-      "note": "2026-12-29: looking at main again after the wait for a quiet laptop, and waiting until GitHub reports on the pushed commit before trusting its answer, got pull request 768 merged. Both live only in a one-off shell command; a tested script beside the push would keep them."
+      "note": "Answered 2027-01-01: the wait it guarded is gone (8 minutes of push checks, no clash from the drawn pages), and gh pr merge --match-head-commit does the other half. Written in the testing skill."
     },
     {
       "id": "resizeobserver-used-without-a-check",
@@ -6956,10 +6957,22 @@
         "file": "docs/design/build-and-test.md",
         "item": "⑩"
       },
-      "status": "open",
+      "status": "fixed",
       "severity": "risk",
       "owner": "agent",
-      "note": "Left by the review of the bookmark label's fix, 2026-12-30. Do it with the next change that touches one of the five."
+      "note": "Fixed 2027-01-01: all five uses check first, and a test names any that does not.",
+      "closedBy": "scripts/size-watch-checked.test.mjs"
+    },
+    {
+      "id": "backlog-not-on-github",
+      "source": {
+        "file": "docs/design/build-and-test.md",
+        "item": "⑪"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "user",
+      "note": "Built without asking on 2027-01-01, easy to undo. Nothing waits on this."
     },
     {
       "id": "edge-grab-firefox-test-fails-on-its-own",

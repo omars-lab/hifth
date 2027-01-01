@@ -74,13 +74,13 @@ export function useOverLeaf(open: boolean, side: LeafSide | null): Place | null 
     const measure = () =>
       setPlace(overLeaf(book.getBoundingClientRect(), side, { width: innerWidth, height: innerHeight }, edge));
     measure();
-    const seen = new ResizeObserver(measure);
-    seen.observe(book);
+    const seen = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    seen?.observe(book);
     window.addEventListener("resize", measure);
     // A magnified book is scrolled, which moves it without resizing it.
     window.addEventListener("scroll", measure, true);
     return () => {
-      seen.disconnect();
+      seen?.disconnect();
       window.removeEventListener("resize", measure);
       window.removeEventListener("scroll", measure, true);
     };

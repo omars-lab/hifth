@@ -555,11 +555,11 @@ export function EdgeGrabRails({
       raf = requestAnimationFrame(measure);
     });
     mo.observe(book, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-leaf", "data-live"] });
-    const ro = new ResizeObserver(measure);
-    ro.observe(book);
-    for (const leaf of book.querySelectorAll("[data-leaf]")) ro.observe(leaf);
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    ro?.observe(book);
+    for (const leaf of book.querySelectorAll("[data-leaf]")) ro?.observe(leaf);
     return () => {
-      ro.disconnect();
+      ro?.disconnect();
       mo.disconnect();
       cancelAnimationFrame(raf);
     };
