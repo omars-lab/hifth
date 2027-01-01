@@ -575,8 +575,14 @@ a kept report:    2026-12-20 08:30 crash (exception 1, signal 11), app 0.1.0 (1)
 <li>The simulator look is <code>make app-shared-screen</code>; it runs only when asked. The part of the app that measures the corner exists only on the iPad, so no automatic test runs it (question ⑨).</li>
 </ul>
 <p>Backlog row <code>ipad-split-view-never-tried</code>, closed. What was not looked at is question ⑩.</p>
-<h3>⑦ One record says the Apple team&#39;s number is never written into the repo, and it is · <strong>open</strong></h3>
-<p>The launch note says so. Ten checked-in files hold the number, a skill that is meant to hold such numbers among them. It is the owner&#39;s call which is right: the number is not a password and is printed inside every signed app, but the project&#39;s rule is that numbers like it are read from saved settings. Backlog row <code>team-number-in-tracked-files</code>. It serves no goal, and waits.</p>
+<h3>⑦ One record says the Apple team&#39;s number is never written into the repo, and it is · <strong>fixed</strong></h3>
+<p>The launch note says so, and ten checked-in files held the number (an older plan held another one). It is not a password: it is printed inside every signed app and in the link file Apple reads. On 2026-12-29 the owner chose to take it out all the same, because the repo should carry no account detail. Done on 2027-01-01.</p>
+<ul>
+<li><strong>The builds needed no change.</strong> They already read the number from the laptop&#39;s signing certificate. Only notes held it.</li>
+<li><strong>A test now refuses it</strong>: no checked-in file may hold this laptop&#39;s number, or give any team number in a sentence.</li>
+<li><strong>Older versions in the history still hold it</strong>, and that is expected.</li>
+</ul>
+<p>Backlog row <code>team-number-in-tracked-files</code>, closed.</p>
 <h3>⑧ Older records describe the apps as they stood in the autumn · <strong>open</strong></h3>
 <p>Found by reading them against the code on 2026-12-22. They are listed, not fixed, apart from the four under &quot;Corrected&quot; below.</p>
 <ul>

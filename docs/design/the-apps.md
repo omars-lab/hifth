@@ -315,9 +315,15 @@ iPadOS 26 draws three window buttons (close, minimise, full screen) over the top
 
 Backlog row `ipad-split-view-never-tried`, closed. What was not looked at is question ⑩.
 
-### ⑦ One record says the Apple team's number is never written into the repo, and it is · **open**
+### ⑦ One record says the Apple team's number is never written into the repo, and it is · **fixed**
 
-The launch note says so. Ten checked-in files hold the number, a skill that is meant to hold such numbers among them. It is the owner's call which is right: the number is not a password and is printed inside every signed app, but the project's rule is that numbers like it are read from saved settings. Backlog row `team-number-in-tracked-files`. It serves no goal, and waits.
+The launch note says so, and ten checked-in files held the number (an older plan held another one). It is not a password: it is printed inside every signed app and in the link file Apple reads. On 2026-12-29 the owner chose to take it out all the same, because the repo should carry no account detail. Done on 2027-01-01.
+
+- **The builds needed no change.** They already read the number from the laptop's signing certificate. Only notes held it.
+- **A test now refuses it**: no checked-in file may hold this laptop's number, or give any team number in a sentence.
+- **Older versions in the history still hold it**, and that is expected.
+
+Backlog row `team-number-in-tracked-files`, closed.
 
 ### ⑧ Older records describe the apps as they stood in the autumn · **open**
 

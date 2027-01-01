@@ -50,7 +50,7 @@
 {"commit": "7bb402af47e7a3f965b02a36e312eda3a34a1539", "kind": "task", "name": "verse-tools-spoken-names", "by": "agent", "sure": false, "words": "wait for the verse's tools to finish rising before counting their buttons"}
 {"commit": "114deb8e6fe6ab349883059bdff8fe5b5860ba64", "kind": "task", "name": "publisher-account-name-matters", "by": "agent", "sure": true, "words": "how Hifth could show Bytes of Purpose instead of Omar Eid"}
 {"commit": "114deb8e6fe6ab349883059bdff8fe5b5860ba64", "kind": "task", "name": "publisher-account-is-company", "by": "agent", "sure": false, "words": "whether Bytes of Purpose is a registered company"}
-{"commit": "73ac39097569f3ff0358658caf48943071c55955", "kind": "task", "name": "testflight-membership-active", "by": "agent", "sure": true, "words": "the membership is active, team 76NHKA839A"}
+{"commit": "73ac39097569f3ff0358658caf48943071c55955", "kind": "task", "name": "testflight-membership-active", "by": "agent", "sure": true, "words": "the membership is active"}
 {"commit": "bfa36af97a6e21698ea24ec2a8fcd5ee88bbbff2", "kind": "task", "name": "icloud-sync-road", "by": "agent", "sure": false, "words": "Recommends the usage counts' road for all"}
 {"commit": "7601107ac02b4c66e775ecb49ad010ca4a0ad1f7", "kind": "task", "name": "publisher-account-is-company", "by": "agent", "sure": true, "words": "Bytes of Purpose is not a registered company yet"}
 {"commit": "3da642757d39251227db9e1932339b4ed4928165", "kind": "task", "name": "icloud-sync-road", "by": "agent", "sure": false, "words": "The usage counts already go through the sync loop"}

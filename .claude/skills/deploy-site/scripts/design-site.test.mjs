@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { setupDesignSite, verifyDesignSite, designSiteBehind, stampText, DESIGN_HOST, DESIGN_PROJECT } from "./design-site.mjs";
 
 // The design pages get a Cloudflare site of their own on hifth's account (owner, 2026-12-09).
@@ -207,4 +208,11 @@ test("the behind check watches every file the staging script reads", async () =>
   for (const f of local) assert.ok(SITE_INPUTS.includes(f), `${f} is read by the staging script but not watched`);
   // The pages link app pictures, which the staging script copies from here.
   assert.ok(SITE_INPUTS.includes("apps/web/public/assets"), "the app pictures the pages link to are watched");
+});
+
+test("the upload looks through the pages first, and stops when that look finds something", () => {
+  const source = readFileSync(new URL("./design-site.mjs", import.meta.url), "utf8");
+  const publish = source.slice(source.indexOf("async function publish("), source.indexOf("async function main("));
+  const look = publish.indexOf("if (!scanPages(out)) return false;");
+  assert.ok(look > 0 && look < publish.indexOf('spawnSync("wrangler"'), "scanPages must run, and be able to stop it, before wrangler");
 });

@@ -11,7 +11,7 @@ team was listed.
 
 ## What the evidence showed
 
-The settings still listed team 76NHKA839A as a free Personal Team. But Xcode's own Accounts
+The settings still listed our team as a free Personal Team. But Xcode's own Accounts
 screen showed the same team as the paid "Developer Team", role Admin, with two devices set up
 for testing. Quitting and reopening Xcode did not update the settings. So the check would have
 stopped a good install.
