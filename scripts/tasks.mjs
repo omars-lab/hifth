@@ -6,8 +6,7 @@
  * whole text now because once a working session ends, the repository is the only
  * thing left that remembers what is open, and a page of links cannot be read on
  * its own. The text is still owned by the page it comes from and copied in at
- * build time; the hash below covers it, so an edit at the source leaves this page
- * stale until it is rebuilt, and the gate says so.
+ * build time.
  *
  * The builder and the gate both read this, for the same reason issues.mjs
  * exists: a page that says one thing when it is built and another when it is
@@ -31,7 +30,6 @@
  * title, so the reader had no way to see them at all.
  */
 import { readFileSync } from "node:fs";
-import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { ROOT } from "./code-pointers.mjs";
 import { readIssues, itemText, PLAN_PATH } from "./issues.mjs";
@@ -137,19 +135,4 @@ export function payload() {
     })),
     loops: loops(),
   };
-}
-
-/** Stable short hash of the rendered slice; stamped into backlog.md. */
-export function tasksHash() {
-  return createHash("sha256").update(JSON.stringify(payload())).digest("hex").slice(0, 12);
-}
-
-/** The hash backlog.md was built from, or null if there is no doc (or no stamp). */
-export function docHash() {
-  try {
-    const m = readFileSync(DOC_PATH, "utf8").match(/<!-- tasks-hash: ([0-9a-f]+) -->/);
-    return m ? m[1] : null;
-  } catch {
-    return null;
-  }
 }

@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+# Rebuilds the pages that are built on each machine, after a pull or a merge.
+# The work lives in the Makefile target; this file is only the doorway.
+exec make -s post-merge

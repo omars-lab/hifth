@@ -1,25 +1,23 @@
 #!/usr/bin/env node
 /**
- * CI gate: docs/backlog.md was built from the registers as they stand today.
+ * CI gate: the pages drawn from the backlog records are not checked in, and no
+ * picture is left over from a decision that is settled.
  *
- * Same rule as docs/issues.md, docs/use-cases.md, the decisions README and the
- * validation guide, and it exists for the reason all of those do: a generated
- * page that nothing re-checks is a page that keeps looking authoritative for
- * months after it stopped being true. This one is worse than most if it rots,
- * because it is the page somebody opens to decide what to spend an hour on —
- * a stale row sends them at something already done, and a missing one hides
- * the thing that was actually waiting.
+ * docs/backlog.md, docs/issues.md and docs/waiting-on-you.md are built on each
+ * machine (build-local-pages.mjs). Checked in, they clash on almost every merge.
+ * A branch started before 2027-01-01 still carries them, and keeping "our" side
+ * of its one merge clash would quietly bring them back, so this refuses it.
  *
- * It checks one thing only. Whether each item is real, resolves, and is named
- * in the right register is `gate:issues`, `gate:decisions` and
- * `gate:validation`'s job, and duplicating any of that here would give this
- * repo two gates with an opinion about the same fact.
+ * Whether each item is real, resolves, and is named in the right register is
+ * `gate:issues`, `gate:decisions` and `gate:validation`'s job.
  *
- * `--list` prints the same summary without failing, which is what `make tasks`
- * runs.
+ * `--list` prints the summary without failing, which is what `make tasks` runs.
  */
-import { docHash, tasksHash, payload } from "./tasks.mjs";
-import { docWaitingHash, leftoverShots, readRecommendations, readShots, shotFiles, waitingHash } from "./waiting.mjs";
+import { spawnSync } from "node:child_process";
+import { ROOT } from "./code-pointers.mjs";
+import { LOCAL_PAGES } from "./local-pages.mjs";
+import { payload } from "./tasks.mjs";
+import { leftoverShots, readShots, shotFiles } from "./waiting.mjs";
 
 const p = payload();
 const mine = p.issues.filter((i) => i.owner === "user").length;
@@ -30,29 +28,26 @@ const summary =
 
 if (process.argv.includes("--list")) {
   console.log(summary);
-  console.log("  docs/backlog.md and docs/waiting-on-you.md — re-render with `make tasks-doc`");
+  console.log("  docs/backlog.md and docs/waiting-on-you.md — rebuild with `make local-pages`");
   process.exit(0);
 }
 
-// Two pages are built from the same registers: the backlog, and the note of
-// what is waiting on the owner (which also reads each record's recommendation
-// and the pictures of each options page). Either one falling behind fails.
-const pages = [
-  ["docs/backlog.md", docHash(), tasksHash()],
-  ["docs/waiting-on-you.md", docWaitingHash(), waitingHash(p, readShots(), readRecommendations(p.decisions))],
-];
-const stale = pages.filter(([, have, want]) => have !== want);
+const ls = spawnSync("git", ["-C", ROOT, "ls-files", "--", ...LOCAL_PAGES], { encoding: "utf8" });
+if (ls.status !== 0) {
+  console.error(`gate:tasks — FAIL: git could not list the checked-in files: ${ls.stderr.trim()}`);
+  process.exit(1);
+}
+const checkedIn = [...new Set(ls.stdout.split("\n").filter(Boolean))];
 // A settled decision drops out of the note but its pictures stay in the folder,
 // checked in and served, until the camera runs again. Say so.
 const leftover = leftoverShots(readShots(), p.decisions.map((d) => d.id), shotFiles());
-if (stale.length || leftover.length) {
+if (checkedIn.length || leftover.length) {
   console.error("gate:tasks — FAIL:");
   for (const l of leftover) console.error(`  - docs/waiting-on-you/: ${l}. Run \`make waiting-shots\`.`);
-  for (const [path, have, want] of stale) {
+  if (checkedIn.length) {
     console.error(
-      have === null
-        ? `  - ${path} is missing or unstamped. Run \`make tasks-doc\`.`
-        : `  - ${path} was built from ${have}, the source is now ${want}. Run \`make tasks-doc\`.`,
+      `  - ${checkedIn.join(", ")}: built on each machine, never checked in. ` +
+        `Run \`git rm --cached ${checkedIn.join(" ")}\`, then \`make local-pages\`.`,
     );
   }
   process.exit(1);

@@ -73,10 +73,12 @@ statuses, gates and open follow-ups live there and are deliberately not restated
 
 - **Implementation plan:** [`docs/PLAN.md`](docs/PLAN.md) — built in vertical loops, each ending on a phone
 - **Loop records:** [`docs/decisions/`](docs/decisions/) — what each loop decided, measured, deferred
-- **Backlog:** [`docs/backlog.md`](docs/backlog.md) — every open item and question in full, on
-  one page that reads on its own, ordered by whose turn it is. Start a session here.
-- **Open items, worst first:** [`docs/issues.md`](docs/issues.md) — the same items as a short
-  index, from the pages that own them (the plan's follow-ups, the speed notes in
+- **What is still open:** [`docs/roadmap.md`](docs/roadmap.md) — every open item, sorted now,
+  next and later
+- **Backlog:** `docs/backlog.md` — every open item and question in full, on one page that reads
+  on its own, ordered by whose turn it is. Start a session here. It and the next one are built on
+  your own copy and not checked in: `make local-pages`
+- **Open items, worst first:** `docs/issues.md` — the same items as a short index, from the pages that own them (the plan's follow-ups, the speed notes in
   [`docs/performance.md`](docs/performance.md), each design doc's open questions, the
   manual-check ledger); `make issues` prints it
 - **Manual-check register:** [`docs/validation/ledger.json`](docs/validation/ledger.json) — the

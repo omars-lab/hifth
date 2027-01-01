@@ -4,17 +4,14 @@
  * an entry pointing at a row that is gone, an entry whose status disagrees with
  * the register, a register item nobody indexed (in a design page, the plan, or
  * the by-hand checks list), "fixed" with no test named or a test that is not
- * there, a blocker that matches nothing, an item still waiting on a decision
- * already made, and an index page built from an older index
- * (docs/design/robust-validation.md ⑦).
+ * there, a blocker that matches nothing, and an item still waiting on a decision
+ * already made (docs/design/robust-validation.md ⑦).
  *
  * Run with the other script tests: pnpm test:scripts
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
 import { makeFixture, dropFixture, runGate, fixtureEnv } from "./gate-fixture.mjs";
 
 const DESIGN = "docs/design/page-turning.md";
@@ -63,19 +60,9 @@ const files = (issues, { rows = designRows, plan = ["1. **Read the licence** bef
   [TEST]: "test('fade-in runs', () => {});\n",
 });
 
-/** Run the real renderer so the index page is stamped from what the fixture holds. */
-function stamp(root) {
-  const r = spawnSync(process.execPath, [new URL("./build-issues-doc.mjs", import.meta.url).pathname], {
-    encoding: "utf8",
-    env: { ...fixtureEnv(), HIFTH_GATE_ROOT: root },
-  });
-  assert.equal(r.status, 0, `${r.stdout}${r.stderr}`);
-}
-
 function withTree(tree, fn, { after } = {}) {
   const root = makeFixture(tree);
   try {
-    stamp(root);
     if (after) after(root);
     return fn(root);
   } finally {
@@ -152,16 +139,6 @@ test("gate:issues refuses a blocker that matches nothing", () => {
 
 test("gate:issues refuses an item still waiting on a decision already made", () => {
   refuses(files(patched("late-turn", { blockedBy: ["colours"] })), /late-turn: still open, waiting on the decision "colours", which was decided on 2026-09-01/);
-});
-
-test("gate:issues refuses an index page built from an older index", () => {
-  const edit = (root) => {
-    const path = join(root, "docs/issues.json");
-    const reg = JSON.parse(readFileSync(path, "utf8"));
-    reg.issues[1].severity = "risk";
-    writeFileSync(path, JSON.stringify(reg));
-  };
-  refuses(files(entries()), /docs\/issues\.md was built from [0-9a-f]+, the source is now [0-9a-f]+/, { after: edit });
 });
 
 // A row may say which use case and which feature it is for. Both are optional;

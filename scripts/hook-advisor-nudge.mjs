@@ -52,8 +52,9 @@ export function question({ focus = null, session = null, task = null, goal = nul
   return (
     `Before you stop: ${ask} If the owner named a different focus in the conversation, that wins. ` +
     "Call the advisor if you have it; if you do not, answer it yourself from docs/backlog.md and " +
-    "what this session found. Put the answer in docs/backlog.md (a new item, or move an existing " +
-    "one up), and tell the owner in one plain sentence. If it is now the top item, start on it; " +
+    "what this session found. Put the answer on the page that owns the item, with its row in " +
+    "docs/issues.json (a new item, or mark an existing one next; the issues skill says how; never type " +
+    "into docs/backlog.md, which is redrawn), and tell the owner in one plain sentence. If it is now the top item, start on it; " +
     "do not open a large new piece of work only because this reminder asked. Do not steer the " +
     "session to a different goal, and do not write that its work should wait."
   );

@@ -143,7 +143,7 @@ A launch pass follows `.claude/loop-prompts/operational-readiness.md` for its st
 | What | Command |
 |---|---|
 | The goal pages keep their outline | `make goals` |
-| The backlog pages match the backlog | `make -s issues-doc tasks-doc` |
+| The backlog pages match the backlog (built on each machine, never checked in) | `make local-pages` |
 | Start-up time and download size (before a demo, or when the size check trips) | `make lighthouse`, `pnpm gate:budget` |
 | Every check a push runs, recorded so the push itself is quick | `make pre-push` |
 

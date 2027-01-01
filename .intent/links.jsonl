@@ -174,3 +174,4 @@
 {"commit": "7bf7f962ee6a4ced3bbb8f4d0a6f604118316505", "kind": "task", "name": "contribute-site", "by": "hand", "sure": true, "words": "Walk one reference from a scholar's page to its verse, and name contributors in settings"}
 {"commit": "6a6b78ce9edcd57f83eec01fc0251c2aad060b09", "kind": "task", "name": "contribute-site", "by": "hand", "sure": true, "words": "Records: what the review of the walk left for the next change"}
 {"commit": "a4597666fdf0c8295b7992f4721d29fbb350f23b", "kind": "task", "name": "contribute-site", "by": "hand", "sure": true, "words": "Say what the records commit was for"}
+{"commit": "35f32869f07268716f698c843f9f5a67307f58a1", "kind": "task", "name": "generated-pages-clash-on-every-merge", "by": "hand", "sure": true, "words": "The pages drawn from the backlog are built on each machine, so they no longer clash"}

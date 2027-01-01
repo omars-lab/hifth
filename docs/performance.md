@@ -1,8 +1,8 @@
 # Performance and optimization — the open work
 
 *This page was `backlog.md` until 2026-09-29. The name now belongs to
-[`backlog.md`](backlog.md), the one page that carries every open item in the project in full —
-these included, rebuilt from here on every commit. Edit the items here; read them there.*
+`docs/backlog.md`, the one page that carries every open item in the project in full —
+these included, built from here on each machine. Edit the items here; read them there.*
 
 **What this file is, and what it is not.** [`PLAN.md`](PLAN.md) §Status & tracking remains the
 roadmap of record: loops, their gates, and their open follow-ups live there and nowhere else.
