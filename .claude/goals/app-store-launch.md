@@ -454,6 +454,7 @@ loop page (`.claude/loop/goals.md`, "Yours: one batch").
 
 ### What does done look like?
 
+- **The owner's look at a fix for the word tool** (2027-01-01, waiting-list row D42, backlog row `letter-cut-two-letters-one-region`): a meem hanging under a kaf gets its own piece; about one word in six gets a new fault elsewhere.
 - **Launch-ready:** every launch row in the backlog is closed except the upload itself, and the
   upload waits only on the two written permissions.
 - **Able to run it:** every other measure below is at its target, so a problem a reader

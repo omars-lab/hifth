@@ -209,7 +209,7 @@ flowchart LR
 
 - **Measured again on the pages as they are now** (the verse medallions moved the letter lines after December). Today's rules give the shipped files byte for byte on pages 7 and 8, so old beside new is a fair comparison there.
 - **On pages 7, 8, 89, 125 and 165** the mend changes 30 words, cuts 5 more that were left whole, and leaves no cut word whole.
-- **Where another letter gets worse,** among 12 of the 35 looked at large: in 2:47 word 7 the first letter is split in two, and in 4:73 word 3 the letter before the kaf joins the kaf's region. The other 23 were looked at small, for the meem only.
+- **Where another letter gets worse:** in 2 of the 12 words looked at large, about one in six. Both are new faults, by the cutter's own ink counts: in 2:47 word 7 the first letter goes from one region (3,273 dots of ink) to two (679 and 2,826), and in 4:73 word 3 the letter before the kaf loses its tooth to the kaf's region. December's judging of 36 such words found 3 worse and 8 mixed. The other 23 were looked at small, for the meem only.
 - **How many over the whole print** is an estimate: about 1,200, from the 65 words on 32 pages counted in December.
 - **The dots rule stays off,** for the reasons in "Why the spelling rule is not switched on".
 
