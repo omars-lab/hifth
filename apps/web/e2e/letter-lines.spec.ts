@@ -28,7 +28,7 @@ async function open(page: Page, { answers = {} as Record<string, number[][]>, sl
       if (ask.word === slow) await new Promise((r) => { setTimeout(r, slowBy); });
       const x = at[ask.word]!;
       body = {
-        status: "cut", res: 1, x0: 0, y0: 0, cols: 60, rows: 4, n: 2, hung: 0, px: Buffer.alloc(240, 2).toString("base64"),
+        status: "cut", res: 1, x0: 0, y0: 0, cols: 60, rows: 4, n: 2, hung: 0, px: Buffer.from(Array.from({ length: 240 }, (_, q) => (q % 60 < 30 ? 3 : 2))).toString("base64"),
         lines: ask.hand?.lines ?? [[x]], dots: [], parts: [{ first: 0, from: 0, to: 60, ridges: [] }],
       };
     }
@@ -91,4 +91,16 @@ test("each word has an address of its own, so a comment stays with its word", as
   await expect(page.locator("#name")).toHaveText("1:1, word 3");
   await page.evaluate(() => { location.hash = "#1:1.1"; });
   await expect(page.locator("#name")).toHaveText("1:1, word 1");
+});
+
+test("each coloured letter can be picked by its own shape, and says which letter it is", async ({ page }) => {
+  await open(page);
+  const hit = await page.evaluate(() => {
+    const b = document.getElementById("big")!.getBoundingClientRect();
+    return [0.25, 0.75].map((f) => {
+      const e = document.elementFromPoint(b.left + b.width * f, b.top + b.height / 2)!;
+      return [e.getAttribute("data-comment-id"), e.getAttribute("aria-label")];
+    });
+  });
+  expect(hit).toEqual([["shape-2", "Letter 2"], ["shape-1", "Letter 1"]]);
 });

@@ -26,7 +26,8 @@ section { background: #fff; border: 1px solid var(--line); border-radius: 12px; 
 .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .top strong { font-size: 18px; }
 #stage { position: relative; background: var(--paper); border-radius: 10px; overflow: hidden; touch-action: pan-y; height: 480px; }
-#big { position: absolute; }
+#big, #shapes { position: absolute; }
+#shapes path { fill: transparent; stroke: transparent; stroke-width: 4; pointer-events: all; }
 .mark { position: absolute; font-size: 12px; color: var(--soft); transform: translateX(-50%); text-align: center; white-space: nowrap; line-height: 1.25; }
 .mark b { display: block; font-size: 13px; color: var(--ink); }
 .tick { position: absolute; width: 0; height: 0; border: 5px solid transparent; border-top: 7px solid #b08a2e; transform: translateX(-50%); }
@@ -69,7 +70,7 @@ form { display: flex; gap: 8px; } form input { flex: 1; min-width: 0; border: 1p
       <button id="prev">Previous</button><button id="next">Skip</button>
     </div>
     <div class="three" id="three"></div>
-    <p class="soft" style="margin-top:12px">Drag a line by its handle, or focus it and press the arrow keys. Press a ringed dot to give it to the next letter. A small gold mark shows each ridge the rule sees; the two numbers under a letter are how far it reaches left and right of its ridge.</p>
+    <p class="soft" style="margin-top:12px">Drag a line by its handle, or focus it and press the arrow keys. Press a ringed dot to give it to the next letter. To comment, press C and click a letter, a line or a dot. A small gold mark shows each ridge the rule sees; the two numbers under a letter are how far it reaches left and right of its ridge.</p>
   </section>
   <div class="side">
     <section>
@@ -111,7 +112,7 @@ let readyAt = Infinity, saving = false;
 const ready = () => { $("ok").disabled = saving || !shown || asking || performance.now() < readyAt; };
 function clearStage() {
   shown = null; readyAt = Infinity; ready();
-  $("stage").querySelectorAll(".mark,.tick,.bar,.dot").forEach((x) => x.remove()); $("big").width = 0;
+  $("stage").querySelectorAll(".mark,.tick,.bar,.dot").forEach((x) => x.remove()); $("shapes")?.remove(); $("big").width = 0;
 }
 function onScreen() { readyAt = performance.now() + LOOK; ready(); setTimeout(ready, LOOK + 20); }
 let info, tune, now = 0, rule = "mine", shown = null, hand = null, scale = 1, turn = 0;
@@ -144,12 +145,32 @@ function paint(canvas, d, k) {
   return { a, t, w, h, z, px };
 }
 
+/** Each letter's own ink as a see-through shape over the picture, so a comment can be left on the letter itself. */
+function shapes(d, v) {
+  const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"), runs = {};
+  for (let j = 0; j < v.h; j += 1) for (let i = 0; i < v.w;) {
+    const at = (k) => v.px[(j + v.t) * d.cols + k + v.a], c = at(i), from = i;
+    while (i < v.w && at(i) === c) i += 1;
+    if (c) runs[c] = `${runs[c] ?? ""}M${from} ${j}h${i - from}v1h${from - i}z`;
+  }
+  svg.id = "shapes"; svg.setAttribute("viewBox", `0 0 ${v.w} ${v.h}`);
+  for (const [c, path] of Object.entries(runs)) {
+    const e = document.createElementNS(NS, "path");
+    e.setAttribute("d", path); e.dataset.commentId = c === "1" ? "signs" : `shape-${c - 1}`;
+    e.setAttribute("aria-label", c === "1" ? "Vowel signs" : `Letter ${c - 1}`);
+    svg.append(e);
+  }
+  svg.style.cssText = $("big").style.cssText;
+  $("shapes")?.remove(); $("big").after(svg);
+}
+
 const TOP = 34, FOOT = 92;
 function draw() {
   const d = shown, stage = $("stage"), W = stage.clientWidth, H = stage.clientHeight;
   const v = paint($("big"), d, (w, h) => Math.min((W - 48) / w, (H - TOP - FOOT) / h));
   const left = (W - v.w * v.z) / 2, top = TOP + (H - TOP - FOOT - v.h * v.z) / 2;
   Object.assign($("big").style, { left: `${left}px`, top: `${top}px`, width: `${v.w * v.z}px`, height: `${v.h * v.z}px` });
+  shapes(d, v);
   scale = v.z * d.res;
   const X = (x) => left + (x * d.res - d.x0 - v.a) * v.z, Y = (y) => top + (y * d.res - d.y0 - v.t) * v.z;
   const held = document.activeElement?.dataset?.line;
