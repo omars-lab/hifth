@@ -787,6 +787,11 @@
         },
         {
           "file": "packages/etl/scripts/lib/letter-cuts.mjs",
+          "symbol": "flatKaf",
+          "note": "Off by default (`kafs: true` in `cutPage`; no build asks for it): finds a kaf's two long strokes, one over the other. Where a line runs through them, that joined part is cut again with the kaf kept whole; every other part stays as it was. Waits for the owner's yes, together with the corner cut: `docs/issues/letter-cut-dots-on-the-wrong-letter.md`."
+        },
+        {
+          "file": "packages/etl/scripts/lib/letter-cuts.mjs",
           "symbol": "hangingNeck",
           "note": "How the shipped files are cut since 2027-01-01 (`hung: \"neck\"` in `cutPage`, the default of `build-letters.mjs`): a word that ends in kaf then meem, where the kaf has a rising arm. The meem hangs from the kaf's foot by a thin neck and lies under the kaf's stroke in the same columns, so no cut that runs down the page parts the two (the lines that ship can step sideways, and with the mend they do part them), and a cut by lines alone gives most of the kaf to the meem. `hangingNeck` walks the body's ink from its lowest left pixel, finds the first thin place past the head that leads up to wider ink, and returns the ink before it. `cutPage` takes that ink as the last letter, when it holds at least about half a meem's ink, and cuts the rest as a run one letter shorter; a neck found and not used is counted (`hungLeft`). Only this spelling: as a rule for every word the neck test flags 60 of 244 cut words on two pages. In about one changed word in six another letter gets worse: `docs/issues/letter-cut-dots-on-the-wrong-letter.md`."
         },

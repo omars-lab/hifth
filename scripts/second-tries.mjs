@@ -158,6 +158,10 @@ function main(argv) {
     appendFileSync(history, JSON.stringify({ at: new Date().toISOString(), commit, tests }) + "\n");
   }
 
+  const failed = report.stats?.unexpected ?? 0;
+  if (failed) console.log(`  ${failed} browser test${failed === 1 ? "" : "s"} failed, on the second try too. The names are in the run above.`);
+  else if (report.errors?.length) console.log("  The browser run stopped on an error, shown in the run above.");
+  if (!tests.length && (failed || report.errors?.length)) return;
   if (!tests.length) {
     console.log("  Every browser test passed on its first try.");
     return;

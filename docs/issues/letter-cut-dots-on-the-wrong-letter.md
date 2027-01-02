@@ -326,7 +326,7 @@ flowchart LR
 - **How common:** by spelling, 1,408 joined parts in the print start this way; 1,353 are in words the cutter cuts, and the mend parts the two letters in 1,238 of them. In all 20 random words above, those two letters are wrong today and right after.
 - **Over the whole print, on top of today's cut:** 27 words left whole get their letters, one cut word (44:8 word 5) is left whole, and no word without such a start changes. In the mended words, middle letters with no ridge of their own go from 146 to 54; the ridge rule is for the rest.
 - **The other 114 are left alone.** In the ones looked at, the print draws the two letters side by side, and today's lines serve. One exception, 46:24 word 17, is an older fault: the cutter takes its two joined parts in the wrong order.
-- **A little worse in four words:** 5:45 word 34, 8:46 word 12, 10:109 word 9 and 39:46 word 12. Each has a long flat kaf before a last meem. Today's lines already run through that kaf; now more of it goes to the letter before.
+- **A little worse in four words:** 5:45 word 34, 8:46 word 12, 10:109 word 9 and 39:46 word 12. Each has a long flat kaf before a last meem. Today's lines already run through that kaf; now more of it goes to the letter before. The flat-kaf mend below puts all four right.
 - **The third letter is left with almost no ink in five words:** 2:49 word 3, 6:28 word 6, 33:37 word 18, 40:16 word 6 and 75:3 word 4. In the last four it is wrong today too: it holds the second letter's ink, or a piece of it, and its own ink goes to the letter after it, before and after the mend. In 2:49 the yeh loses part of its tooth, while the kaf further on is put back together. In 44:8 word 5, left whole now, every letter is wrong today.
 - **Three wrong turns, each mended with a test:**
   - It nipped the end off the next letter's head (21:90 word 6, about 41 words). A hook now holds at least 7 square units of ink.
@@ -337,3 +337,26 @@ flowchart LR
 - **How much of the ridge count it explains:** on the 60 counted pages, 27 of the 330 middle letters still without their own ridge come after a jeem, hah or khah in their part. So it does not hold up the ridge rule.
 - **Not looked at:** other letters that may be drawn above a low head, such as a lam or a meem.
 - **To switch it on in the cutter:** `cutPage(page, { spelling: "print", hooks: true, … })`. No build asks for it. It waits for the owner's yes to the picture above.
+
+## Can a long flat kaf be kept in one piece? (2027-01-02: built, off for readers, on in the page's own settings)
+
+```mermaid
+flowchart LR
+  a["A flat kaf is two long strokes,<br/>one over the other"] --> b["The cutter expects a kaf<br/>of ordinary width"]
+  b --> c["Today: a line runs through both strokes,<br/>and a neighbour gets part of the kaf"]
+  c --> d["The mend: find the two strokes,<br/>keep every line out of them, cut again"]
+  c -. "no line runs through it" .-> e["The word stays as it was"]
+```
+
+![20 words picked at random, each today and with this mend and the corner cut, one colour per letter](letter-cut-dots-on-the-wrong-letter/a-line-through-a-flat-kaf.png)
+
+- **How common, over all 604 pages:** 1,035 of 3,492 flat kafs are split when the corner cut works alone. With this mend too, 10 are. Five of the ten are parts with two kafs (below); the other five were looked at, and each is as good as today or better.
+- **What changes:** 1,059 words. Three come out a little worse, and in each the kaf is cut today: 3:152 word 3 is left whole, and the taa of 6:52 word 27 and the lam of 12:14 word 3 keep almost no ink.
+- **By eye:** in all 20 random words above, a neighbour holds part of the kaf today and the kaf is whole after. The 30 words that changed with no split counted were looked at too; none is worse.
+- **It belongs with the corner cut.** On its own it leaves 13:41 word 12 whole; with the corner cut that word is cut right. Together they also mend the four words the corner cut alone makes a little worse.
+- **With the wider ridge rule** the count goes from 1,050 to the same 10, over all 604 pages. The ridge step first moved a line back into the kaf (8:60 word 36); it no longer may.
+- **Wrong turns, each mended with a test:**
+  - The kaf took the lam before it (5:100 word 17). An upright that rises well above the kaf's bend is now a letter of its own.
+  - The line stood right but parted nothing, because the kaf's foot slopes below the writing line (12:104 word 11, 11:53 word 9). The cut now follows that slope.
+- **Not handled:** a joined part with two kafs in it: 2:137 word 18, 2:151 word 10, 2:200 word 3, 14:14 word 2 and 30:56 word 21. They stay as they are today.
+- **To switch it on in the cutter:** `cutPage(page, { spelling: "print", kafs: true, … })`. No build asks for it. It waits for the owner's yes, together with the corner cut.
