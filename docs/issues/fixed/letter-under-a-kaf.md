@@ -32,7 +32,7 @@ The app now looks for that thin neck and parts the two letters there.
 
 ## What did it change?
 
-It changed 1,283 words in all 604 pages, and every one ends in a kaf then a meem. These are the ones on five pages (7, 8, 89, 125 and 165). A word in black is one the app did not split before.
+Of all 604 pages, 413 changed: 1,137 words are split differently, 146 are split for the first time, and 3 that were split wrong are now left whole. Every one ends in a kaf then a meem. These are the ones on five pages (7, 8, 89, 125 and 165). A word in black is one the app did not split before.
 
 ![Words 1 to 12, before and after](letter-under-a-kaf/words-1.png)
 

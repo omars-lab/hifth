@@ -1,10 +1,10 @@
 # Why did some lines sit a little off where the print has them?
 
-**Fixed 2026-12-31.** Our copy of the pages had pushed some lines of words out of place, and had a plain ring around each verse number. Now the words are back where the print has them, and every number sits in the print's own medallion.
+**Fixed 2026-12-31.** Our copy of the pages had pushed some lines of words out of place, and had an ornate black ring, from a source we could not name, around each verse number. Now the words are back where the print has them, and every number sits in the print's own medallion.
 
 | Before | After |
 | --- | --- |
-| ![Before: the last page with plain rings](verse-rings-and-moved-words/before.jpg) | ![After: the same page with the green medallions, and the words back in place](verse-rings-and-moved-words/after.jpg) |
+| ![Before: the last page with ornate black rings](verse-rings-and-moved-words/before.jpg) | ![After: the same page with the green medallions, and the words back in place](verse-rings-and-moved-words/after.jpg) |
 
 ## What went wrong?
 
