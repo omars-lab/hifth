@@ -479,8 +479,8 @@ function corpus() {
  * the word grid's corner in pixels at `res` per unit. A word with `status:
  * "cut"` also carries `n` (its letter count), `letterOf` (each grid pixel's
  * letter, right to left from 0, or −1 for none) and `seams` (for drawing:
- * `{ paths, line, band }` per body). Under `hung: "neck"` (on trial, off by
- * default) it also carries `hung`, the runs whose last letter was taken off at
+ * `{ paths, line, band }` per body). Under `hung: "neck"` (what
+ * build-letters.mjs asks for) it also carries `hung`, the runs whose last letter was taken off at
  * its neck, and `hungLeft`, the runs where a neck was found and left alone.
  * Other statuses are "mismatch" (bodies and
  * runs disagree in number) and "skip" with a `why`.
@@ -644,8 +644,8 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
         // once a hanging last letter has been taken off at its neck.
         let ink = body;
         let hungPx = null;
-        // On trial (`hung: "neck"`): a final meem that hangs from the foot of a
-        // kaf sits under the kaf's own stroke, and today's cut gives its region
+        // `hung: "neck"`, how the shipped files are cut: a final meem that hangs from the foot of a
+        // kaf sits under the kaf's own stroke, and a cut by lines alone gives its region
         // the kaf too. Take the meem off at the neck and cut the rest as usual.
         // Kept to this one ending, the only one checked by eye.
         if (hungRule === "neck" && run.length >= 2 && run.at(-1) === "m" && run.at(-2) === "k") {

@@ -357,6 +357,9 @@ Older notes, kept for what they say about how things work:
 
 ## Addressed
 
+- ~~The owner's look at a fix for the word tool~~: yes, 2027-01-01 (waiting-list row D42, backlog row
+  `letter-cut-two-letters-one-region`, which stays open for its other causes). A meem hanging under a
+  kaf has its own piece in the letter files of all 604 pages.
 - ~~Release now without the "same root" panel and the tajweed colours, or wait for the two
   written permissions?~~ Answered 2026-12-21 by the owner: release now without the two, and add
   each back in an update (`store-upload-licence-choice`, waiting-list row D7). Not a yes to an
@@ -449,7 +452,6 @@ loop page (`.claude/loop/goals.md`, "Yours: one batch").
     row T8, named here 2026-12-21). It is the one check that can say a listed pair is true. Its
     own record asks for it before a release called 1.0; whether it holds the store release is
     your call. `make validate` lists the steps; a wrong pair found becomes a fix and a test.
-18. **The owner's look at a fix for the word tool** (2027-01-01, waiting-list row D42, backlog row `letter-cut-two-letters-one-region`): a meem hanging under a kaf gets its own piece; about one word in six gets a new fault elsewhere.
 
 # Measuring Success
 

@@ -11,6 +11,8 @@ commit or design-doc item for the actual reasoning.
 
 ## 2027-01-01: what slows down building and checking
 
+- **2027-01-01, the last meem under a kaf has a piece of its own, on all 604 pages (`letter-cut-two-letters-one-region`, launch and pitch; the row stays open for its other causes):** the owner's yes (waiting-list row D42). Over the whole print it changed 1,137 words and cut 146 that were left whole; 3 that were cut wrong are now left whole (4:58 word 4, 19:36 word 6, 46:20 word 11), because the cutter's own checks refuse the new cut, and every one ends in a kaf then a meem.
+- **2027-01-01, the design site opens with the faults we fixed, before and after:** the owner's ask; four pages to start, and `older-fixes-have-no-before-and-after` holds the rest.
 - **2027-01-01, `generated-pages-clash-on-every-merge`:** the backlog, the issue list and the note of what waits on the owner are built on each machine and no longer checked in, so they cannot clash (`docs/issues/generated-pages-clash-on-every-merge.md`).
 - **2027-01-01, `push-rechecks-main-and-waits-for-github`:** closed without a script: the long wait it guarded is gone, and `gh pr merge --match-head-commit` does the rest (testing skill).
 - **2027-01-01, `resizeobserver-used-without-a-check`:** all five uses check first, held by `scripts/size-watch-checked.test.mjs`.
