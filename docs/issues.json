@@ -6984,7 +6984,7 @@
       "severity": "question",
       "owner": "agent",
       "note": "The design site's Issues section (owner, 2027-01-01) started with four fixed faults that already had a picture before and after. The rest need an old build run to take the picture before. Do the ones a reader could see first, a few at a time with other work. The deploy-site skill says how to add a page.",
-      "next": "Take the before pictures for the blank turning page, the vanishing bookmark corners, the zoomed page that stood off, and the drawer that jumped."
+      "next": "Pick the next faults a reader could see from docs/issues/. The blank turning page and the vanishing corners are done (2027-01-01). Two are set aside: the zoomed page that stood off for three frames did not show in the build before its fix at 1280 by 800, zoomed to 125%, turned either way; and a build from before the jumping drawer was mended carries the word-root data we do not use."
     },
     {
       "id": "drawn-pages-review-leftovers",

@@ -170,9 +170,11 @@ And `.claude/plans/intent-tracking.md` still links to the backlog page.
 
 The design site's front door shows each fixed fault before and after (owner, 2027-01-01). It started
 with the four whose pictures we already had. The write-ups in `docs/issues/` tell the older ones in
-words only. The ones a reader could see come first: the page that went blank while turning, the
-bookmark corners that vanished during a turn, the zoomed page that stood off its place, and the
-drawer that jumped after rising.
+words only. The ones a reader could see come first. Done 2027-01-01: the page that
+went blank while turning, and the bookmark corners that vanished during a turn. Two are set
+aside. The zoomed page that stood off its place for three frames did not show when we ran the app
+from before its fix. The drawer that jumped needs a build that carries the word-root data we do not
+use.
 
 **What it changes for a hafiz:** nothing in the app. Anyone can see what was wrong and that it is mended.
 
