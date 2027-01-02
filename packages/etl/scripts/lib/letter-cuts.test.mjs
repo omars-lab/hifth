@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { cachedPagePath } from "./candidate-pages.mjs";
-import { busiestRowIn, cutPage, dividers, dotIsAbove, dotsBySpelling, encodeLines, evenAtRidge, hangingNeck, holeColumns, kafReach, lettersLeftBare, lineOf, needsTextLine, ownRidge, ridgesOf } from "./letter-cuts.mjs";
+import { busiestRowIn, cutPage, dividers, dotIsAbove, dotsBySpelling, encodeLines, evenAtRidge, evenSides, hangingNeck, holeColumns, kafReach, lettersLeftBare, lineOf, needsTextLine, ownRidge, ridgesOf } from "./letter-cuts.mjs";
 
 /** A body of ink on a grid, from horizontal runs `[row, firstColumn, lastColumn]`. Made-up shapes, no print. */
 function bodyOf(cols, runs) {
@@ -501,6 +501,27 @@ function ridgesHeld(r) {
 }
 
 // 3:102 word 13: its third letter was a flat stroke, its ridge and both dots the meem's.
+describe("evenSides", () => {
+  // Cuts run right to left over ink from column 0 to 200, ten pixels a unit.
+  const even = (cuts, ridges, letters, by = 1) => evenSides(cuts, ridges, [...letters], 10, 0, 200, by);
+  it("brings a middle letter's longer side in to match its shorter one", () => {
+    expect(even([140, 60], [80], "mnm")).toEqual([100, 60]);
+  });
+  it("gives a letter cut close to its ridge its least side", () => {
+    expect(even([140, 75], [80], "mnm")).toEqual([95, 65]);
+  });
+  it("goes halfway between two ridge letters, and part of the way when asked", () => {
+    expect(even([160, 90, 40], [120, 60], "mnbm")[1]).toBe(90);
+    expect(even([160, 110, 40], [120, 60], "mnbm")[1]).toBe(90);
+    expect(even([140, 60], [80], "mnm", 0.5)).toEqual([120, 60]);
+  });
+  it("leaves the first, the last, other letters, and letters with no ridge or two", () => {
+    for (const [r, l] of [[[80], "mmm"], [[], "mnm"], [[80, 100], "mnm"]]) expect(even([140, 60], r, l)).toEqual([140, 60]);
+    expect(even([100], [150], "nm")).toEqual([100]);
+    expect(even([140, 60], [80], "mnm", 0)).toEqual([140, 60]);
+  });
+});
+
 describe.skipIf(!existsSync(cachedPagePath(63)))("a middle letter's own ridge, on page 63", () => {
   const at = (hung) => cutPage(63, { spelling: "print", hung }).results.find((w) => w.tag === "3:102#13");
   it("goes to the letter, with its dots, under the rule for every ridge", () => {

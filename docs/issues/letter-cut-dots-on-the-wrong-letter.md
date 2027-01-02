@@ -277,3 +277,22 @@ It is the option `hung: "ridges"`. The files that ship are unchanged.
 - **Not even on both sides yet:** the line moves just past the ridge, and the flat stroke on the letter's other side stays with it. The owner asked for even ends, so that is his to see.
 
 ![33 random changed words, each today and mended, one colour per letter](letter-cut-dots-on-the-wrong-letter/every-middle-ridge.png)
+
+**Correction, later on 2027-01-02:** this rule does not mend 27:18 word 12, the word the owner sent. In that word the lines are in the wrong place from the start, and the seen's three teeth come out as three letters. The kaf rule above mends it, and this rule left that part out. So the wider rule does not replace the kaf rule; the two can be put together (below).
+
+## Can the owner place the lines by hand, and can a rule then do the same? (2027-01-02: the page is built)
+
+```mermaid
+flowchart LR
+  a["Drag a word's lines<br/>to where they belong"] --> b["Press: these lines are right"]
+  b --> c["Each rule is scored<br/>against those lines"]
+  c --> d["Search for the settings<br/>that come closest"]
+  d --> e["Score them on words<br/>kept out of the search"]
+```
+
+- **To open it:** `make letter-lines`, then <http://127.0.0.1:7131/>. It runs on this laptop only and changes no shipped file.
+- **It is the real cutter**, not a copy, so a moved line colours the word as the shipped files would.
+- **The settings:** stop a kaf before its neighbour's ridge, even sides round a ridge, ink kept past a ridge, how far a letter looks for its ridge, how tall a bump must be, and how much a letter's usual width counts.
+- **The 37 words:** the owner's word, words known to go wrong, 13 of the 14 the wider rule leaves whole on the 60 pages, and 18 drawn at random from the same pages. They lean towards hard words, so a score on them is not a score for the whole print.
+- **Does the search work?** With 16 words' lines made from settings we knew, it found those exact settings in 17 seconds. That shows the search works, not that the owner's own lines follow any one rule.
+- **What is saved:** positions on the page and letter numbers, in `packages/etl/data/qa/letter-lines.json`. Never a letter or a spelling.

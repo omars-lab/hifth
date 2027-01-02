@@ -1,0 +1,190 @@
+{
+ "$comment": "Words the letter-line page shows, by verse and word number. Never a letter or a spelling. `make letter-lines`.",
+ "words": [
+  {
+   "word": "27:18#12",
+   "page": 378,
+   "why": "The word you sent: the noon and its ridge"
+  },
+  {
+   "word": "2:50#6",
+   "page": 8,
+   "why": "Beside a kaf, and still without its ridge"
+  },
+  {
+   "word": "26:168#3",
+   "page": 374,
+   "why": "Made worse by the kaf-only rule"
+  },
+  {
+   "word": "5:102#5",
+   "page": 124,
+   "why": "Made worse by the kaf-only rule"
+  },
+  {
+   "word": "59:11#21",
+   "page": 547,
+   "why": "Made worse by the wider rule: a flat kaf's arm"
+  },
+  {
+   "word": "3:102#13",
+   "page": 63,
+   "why": "Mended by the wider rule"
+  },
+  {
+   "word": "17:60#17",
+   "page": 288,
+   "why": "A middle letter still has no ridge"
+  },
+  {
+   "word": "69:51#4",
+   "page": 568,
+   "why": "The wider rule moved a line here"
+  },
+  {
+   "word": "12:26#22",
+   "page": 238,
+   "why": "The wider rule leaves this word whole"
+  },
+  {
+   "word": "97:1#2",
+   "page": 598,
+   "why": "A middle letter still has no ridge"
+  },
+  {
+   "word": "18:45#6",
+   "page": 298,
+   "why": "The wider rule moved a line here"
+  },
+  {
+   "word": "98:1#9",
+   "page": 598,
+   "why": "The wider rule leaves this word whole"
+  },
+  {
+   "word": "12:29#13",
+   "page": 238,
+   "why": "A middle letter still has no ridge"
+  },
+  {
+   "word": "16:96#11",
+   "page": 278,
+   "why": "The wider rule moved a line here"
+  },
+  {
+   "word": "37:59#7",
+   "page": 448,
+   "why": "The wider rule leaves this word whole"
+  },
+  {
+   "word": "16:97#11",
+   "page": 278,
+   "why": "A middle letter still has no ridge"
+  },
+  {
+   "word": "16:97#12",
+   "page": 278,
+   "why": "The wider rule moved a line here"
+  },
+  {
+   "word": "47:13#10",
+   "page": 508,
+   "why": "The wider rule leaves this word whole"
+  },
+  {
+   "word": "12:109#24",
+   "page": 248,
+   "why": "A middle letter still has no ridge"
+  },
+  {
+   "word": "12:26#3",
+   "page": 238,
+   "why": "The wider rule moved a line here"
+  },
+  {
+   "word": "47:15#25",
+   "page": 508,
+   "why": "The wider rule leaves this word whole"
+  },
+  {
+   "word": "37:65#4",
+   "page": 448,
+   "why": "A middle letter still has no ridge"
+  },
+  {
+   "word": "47:15#18",
+   "page": 508,
+   "why": "The wider rule moved a line here"
+  },
+  {
+   "word": "18:40#4",
+   "page": 298,
+   "why": "The wider rule leaves this word whole"
+  },
+  {
+   "word": "18:42#3",
+   "page": 298,
+   "why": "A middle letter still has no ridge"
+  },
+  {
+   "word": "96:15#2",
+   "page": 598,
+   "why": "The wider rule moved a line here"
+  },
+  {
+   "word": "69:46#4",
+   "page": 568,
+   "why": "The wider rule leaves this word whole"
+  },
+  {
+   "word": "26:30#5",
+   "page": 368,
+   "why": "A middle letter still has no ridge"
+  },
+  {
+   "word": "18:41#8",
+   "page": 298,
+   "why": "The wider rule moved a line here"
+  },
+  {
+   "word": "16:97#16",
+   "page": 278,
+   "why": "The wider rule leaves this word whole"
+  },
+  {
+   "word": "37:58#3",
+   "page": 448,
+   "why": "A middle letter still has no ridge"
+  },
+  {
+   "word": "18:44#10",
+   "page": 298,
+   "why": "The wider rule moved a line here"
+  },
+  {
+   "word": "12:111#17",
+   "page": 248,
+   "why": "The wider rule leaves this word whole"
+  },
+  {
+   "word": "18:36#7",
+   "page": 298,
+   "why": "The wider rule leaves this word whole"
+  },
+  {
+   "word": "69:49#6",
+   "page": 568,
+   "why": "The wider rule leaves this word whole"
+  },
+  {
+   "word": "12:110#22",
+   "page": 248,
+   "why": "The wider rule leaves this word whole"
+  },
+  {
+   "word": "26:26#6",
+   "page": 368,
+   "why": "The wider rule leaves this word whole"
+  }
+ ]
+}
