@@ -1409,6 +1409,10 @@ backup-note-fixes:  ## Copy the pitch's hand-made note fixes to a private iCloud
 	@cp -p "$(NOTE_FIXES)" "$(NOTE_FIXES_BACKUP)/note-fixes.hand.latest.json"
 	@echo "backed up to $(NOTE_FIXES_BACKUP)"
 
+.PHONY: letter-lines
+letter-lines: ## Drag the lines between a word's letters and see which rule matches them, at http://127.0.0.1:7131/, with page comments (this laptop only)
+	@.page-comments/run serve --port 7131 --behind 'node packages/etl/tools/letter-lines/server.mjs --port {port} --front 7131'
+
 # page-comments:begin
 .PHONY: comments
 comments:  ## Serve the pages with the comment button (development-manager)

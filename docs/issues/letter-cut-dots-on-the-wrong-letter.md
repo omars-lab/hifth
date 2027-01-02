@@ -215,3 +215,125 @@ The owner looked at old beside new and said yes, knowing about one changed word 
 - The rules are `dots: "spelling"`, `line: "text"` and `hung: "neck"` in `cutPage` (`packages/etl/scripts/lib/letter-cuts.mjs`).
 
 See also `letter-cut-tail-taken-for-the-line.md` (the writing line) and `letter-cut-lam-stroke.md`.
+
+## Should a small ridge beside the kaf be its own letter's? (2027-01-02: built, off, held for the wider rule below)
+
+With the meem taken off, the kaf often took its neighbour's small ridge, or that letter's dot. A first mend moved only the dot. The owner saw in 27:18 that the noon's ridge was still the other kaf's colour, and asked for even ends round a ridge in the middle of a word.
+
+```mermaid
+flowchart LR
+  a["A kaf has no ridge and no dot,<br/>so it stops before the first of either"] --> b["The letter beside it is cut<br/>evenly on both sides of its ridge"] --> c["The spelling says<br/>whose each dot is"] --> d{"Does a letter hold<br/>only its dots?"}
+  d -- yes --> e["The word is left whole"]
+  d -- no --> f["The word is split"]
+```
+
+It is in the cutter as an option that is off (`hung: "neck-ridge"`). The files that ship are unchanged. It acts only in words that end in a kaf and a hanging meem.
+
+- **Over the whole print:** 621 words change and 2 more are split (19:36 word 6, 46:20 word 11). One is left whole (35:3 word 13), where today the first letter holds only its dots.
+- **By eye:** 33 of those words, drawn at random from pages not used to make the rule. Today the letter beside the kaf is wrong in 26 of them, by its ridge, its stroke or its dot; mended, it is right in all 33. In the other 7 its ends are evened, or a dot further along moves.
+- **Not mended, further from the kaf:** in 9:47, 11:121, 20:80, 51:31, 58:12, 59:11 and 77:38 a letter still has a neighbour's ink, as today.
+- **Worse than today, further from the kaf:** three of the 33. In 26:168 the ayn's body goes to the letter before it. In 5:102 the ba's dot leaves the qaf's piece, where the ba's ridge still is. In 23:34 the thaa loses the right slope of its ridge.
+- **Seen outside that draw:** 60:3, 26:93, 2:84, 3:31, 7:141 and 30:56 have faults of this kind too.
+- **Tried and left out:** evening out every ridge in the word. It moved dots and split a kaf's arm in letters that were right. Making the two sides equal by widening the short one did the same.
+
+![The word the owner pointed at, the 33 random words and the two newly split, each today and mended, one colour per letter](letter-cut-dots-on-the-wrong-letter/a-ridge-beside-the-kaf.png)
+
+## How often does a letter lose its ridge to its neighbour? (2027-01-02)
+
+```mermaid
+flowchart LR
+  a["A letter with one small ridge<br/>in the middle of a joined word<br/>(b, t, th, n, y)"] --> b{"Is a ridge inside<br/>its own piece?"}
+  b -- "1,401 of 2,410" --> c["Right, as far as this count can say"]
+  b -- "1,009 of 2,410" --> d["Its ridge is in a<br/>neighbour's piece"]
+```
+
+Counted on every tenth page, 60 in all, with the rule above switched on. The shipped files have the same fault: away from a kaf with a hanging meem the two rules give the same 995.
+
+- **Is the count right?** 24 of the letters away from the kaf were drawn at random (below): in nearly all, the letter is a flat stroke and its ridge has the next letter's colour. In 5 of the 995, neither neighbour holds a ridge.
+- **Beside a kaf:** the rule above brings 22 such letters down to 14. In 13 of the 14 the kaf is the long flat one, which the rule does not touch. The last, 2:50 word 6, is a miss.
+- **So the narrow rule is held.** One rule for every ridge, one showing to the owner and one rebuild of the letter files is less work and a better answer than two.
+- **Counting ridges by the spelling alone does not work:** the ridges found matched the ridges spelled in 3 of 2,006 joined runs, because the finder also sees bumps that are no letter's ridge. In three-letter runs the two outer letters foretell the extra bumps in 631 of 709, counted on the same words it was learned from. The rule below needs no count of the whole word.
+- **Why the narrow rule makes three words worse:** in 26:168 and 23:34 it moves the other dividing lines of the word too. In 5:102 no line moves; the spelling moves one dot.
+
+![24 letters drawn at random from those counted, each word with one colour per letter; the swatch is the letter counted](letter-cut-dots-on-the-wrong-letter/a-ridge-with-its-neighbour.png)
+
+## Can every middle letter have its own ridge? (2027-01-02: built, off, not yet run over the whole print)
+
+```mermaid
+flowchart LR
+  a["A middle letter<br/>holds no ridge"] --> b{"Can a neighbour spare one,<br/>within 3 units of the line?"}
+  b -- no --> x["Nothing moves"]
+  b -- yes --> c{"Is it over a closed hole?<br/>(a meem's head, a haa's loop)"}
+  c -- yes --> x
+  c -- no --> d["The line moves just past the ridge,<br/>and the spelling deals the word's dots"]
+```
+
+It is the option `hung: "ridges"`. The files that ship are unchanged.
+
+- **The count:** on the same 60 pages, letters with no ridge of their own fall from 1,017 to 334, and 3 letters lose one they had. The rule was built on these pages and aims at this very number, so the pictures judge it, not the count.
+- **By eye:** 33 changed words drawn at random from 12 pages not used before (below): 32 better, 1 worse. In 59:11 word 21 the yaa takes the tip of a flat kaf's arm.
+- **What each round of pictures taught it:** leave a meem, a haa, a taa, a waw and an ayn one bump of their own; never take a bump over a closed hole; leave a final lam its upright; deal the dots by the spelling.
+- **Left whole now:** 13 of 8,102 words on those pages are split today and would not be. Not looked at one by one yet.
+- **Not even on both sides yet:** the line moves just past the ridge, and the flat stroke on the letter's other side stays with it. The owner asked for even ends, so that is his to see.
+
+![33 random changed words, each today and mended, one colour per letter](letter-cut-dots-on-the-wrong-letter/every-middle-ridge.png)
+
+**Correction, later on 2027-01-02:** this rule does not mend 27:18 word 12, the word the owner sent. In that word the lines are in the wrong place from the start, and the seen's three teeth come out as three letters. The kaf rule above mends it, and this rule left that part out. So the wider rule does not replace the kaf rule; the two can be put together (below).
+
+## Can the owner place the lines by hand, and can a rule then do the same? (2027-01-02: the page is built)
+
+```mermaid
+flowchart LR
+  a["Drag a word's lines<br/>to where they belong"] --> b["Press: these lines are right"]
+  b --> c["Each rule is scored<br/>against those lines"]
+  c --> d["Search for the settings<br/>that come closest"]
+  d --> e["Score them on words<br/>kept out of the search"]
+```
+
+- **To open it:** `make letter-lines`, then <http://127.0.0.1:7131/>. It runs on this laptop only and changes no shipped file.
+- **To comment on a word:** press C on that page and click a part of it. Each word has its own address, so the comment stays with its word.
+- **It is the real cutter**, not a copy, so a moved line colours the word as the shipped files would.
+- **The settings:** stop a kaf before its neighbour's ridge, even sides round a ridge, ink kept past a ridge, how far a letter looks for its ridge, how tall a bump must be, and how much a letter's usual width counts.
+- **The 37 words:** the owner's word, words known to go wrong, 13 of the 14 the wider rule leaves whole on the 60 pages, and 18 drawn at random from the same pages. They lean towards hard words, so a score on them is not a score for the whole print.
+- **Does the search work?** With 16 words' lines made from settings we knew, it found those exact settings in 17 seconds. That shows the search works, not that the owner's own lines follow any one rule.
+- **What is saved:** positions on the page and letter numbers, in `packages/etl/data/qa/letter-lines.json`. Never a letter or a spelling.
+- **What counts as proof:** the page remembers which lines and dots the owner moved and which were only left as the rule drew them. The score shows the moved ones apart, since a line left alone would otherwise count for the rule that drew it.
+- **The page's starting settings, counted** on the same 60 pages (2,410 middle letters that are one small ridge; 1,017 have no ridge of their own today):
+
+| Rule | Letters with no ridge of their own | Letters that lose the one they had | Words cut today and left whole |
+| --- | --- | --- | --- |
+| The wider rule | 334 | 3 | 14 |
+| With the kaf part, as the page starts | 330 | 3 | 14 |
+| And both sides fully even | 290 | 5 | 23 |
+
+Full evenness narrows some letters to almost nothing, so more words are left whole. The count is the rule's own aim, so the owner's lines judge it, not this table. To count again: `node packages/etl/scripts/probe-letter-ridges.mjs --tune kaf=1,even=1`.
+
+## Can a letter drawn above the next one be cut off it? (2027-01-02: built, off for readers, on in the page's own settings)
+
+```mermaid
+flowchart LR
+  a["A letter with one small tooth<br/>starts a joined part"] --> b["A jeem, hah or khah<br/>comes next"]
+  b --> c["The print draws the first<br/>as a hook above the second's head"]
+  c --> d["No line from top to bottom<br/>parts them"]
+  d --> e["Today: both go to one letter, and the letters<br/>after it can each get a neighbour's tooth"]
+  c --> f["The mend: a short cut in the corner<br/>where the two strokes meet"]
+```
+
+![20 words picked at random, each today and with the corner cut, one colour per letter](letter-cut-dots-on-the-wrong-letter/a-hook-above-the-next-letter.png)
+
+- **Found by** the owner's comment on 2:50 word 6, on the letter-line page.
+- **It works alone,** on top of how the shipped files are cut today, so it needn't wait for the ridge rule.
+- **How common:** by spelling, 1,408 joined parts in the print start this way; 1,353 are in words the cutter cuts, and the mend parts the two letters in 1,238 of them. In all 20 random words above, those two letters are wrong today and right after.
+- **Over the whole print, on top of today's cut:** 27 words left whole get their letters, one cut word (44:8 word 5) is left whole, and no word without such a start changes. In the mended words, middle letters with no ridge of their own go from 146 to 54; the ridge rule is for the rest.
+- **The other 114 are left alone.** In the ones looked at, the print draws the two letters side by side, and today's lines serve. One exception, 46:24 word 17, is an older fault: the cutter takes its two joined parts in the wrong order.
+- **A little worse in four words:** 5:45 word 34, 8:46 word 12, 10:109 word 9 and 39:46 word 12. Each has a long flat kaf before a last meem. Today's lines already run through that kaf; now more of it goes to the letter before.
+- **The third letter is left with almost no ink in five words:** 2:49 word 3, 6:28 word 6, 33:37 word 18, 40:16 word 6 and 75:3 word 4. In the last four it is wrong today too: it holds the second letter's ink, or a piece of it, and its own ink goes to the letter after it, before and after the mend. In 2:49 the yeh loses part of its tooth, while the kaf further on is put back together. In 44:8 word 5, left whole now, every letter is wrong today.
+- **Three wrong turns, each mended with a test:**
+  - It nipped the end off the next letter's head (21:90 word 6, about 41 words). A hook now holds at least 7 square units of ink.
+  - It took a round letter further along, or a run of letters, for the hook (2:162 word 4, 4:13 word 15, ten words). A hook now holds at most 25 and stands over the part's start.
+  - The line after the second letter fell inside that letter's own foot, so its head went to the third (2:49 word 3, 106 words). That line now stands at least 2 units past the corner.
+  - The counts called the last two clean; only the pictures showed them. So the count now also asks which letter holds the ink at the corner.
+- **Not the same fault:** where the toothed letter is in the middle of a part (590 more by spelling), the next letter is joined from below. The three such words on the page (16:96 word 11, 16:97 words 11 and 16) are not stacked.
+- **How much of the ridge count it explains:** on the 60 counted pages, 27 of the 330 middle letters still without their own ridge come after a jeem, hah or khah in their part. So it does not hold up the ridge rule.
+- **Not looked at:** other letters that may be drawn above a low head, such as a lam or a meem.
+- **To switch it on in the cutter:** `cutPage(page, { spelling: "print", hooks: true, … })`. No build asks for it. It waits for the owner's yes to the picture above.

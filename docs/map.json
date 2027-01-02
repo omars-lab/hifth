@@ -756,6 +756,26 @@
           "note": "The letter cutter behind decision letter-parts = A, shared by the probe and the build: finds where one letter joins the next in the print's own ink. Each word box is split into connected pieces (signs, dots, a neighbour's tail, and the letter bodies); the word's spelling is split into runs of joined letters, one per body, and each body is cut by a least-cost pass over its columns that prefers thin strokes on the body's own writing line and letter widths near a per-letter prior, then a seam follows the thinnest path through the ink. A word whose bodies and runs disagree in number, or where a letter would keep almost no ink, is left uncut, never guessed. `dividers` turns a cut into the lines between letters and `encodeLines` writes them small. A second rule for a run's writing line is in as an option that is off (`line: \"text\"`: the run joins on the line of text, found by `busiestRowIn` over the page's rows of letter ink); what was seen of it is in docs/issues/letter-cut-tail-taken-for-the-line.md."
         },
         {
+          "file": "packages/etl/scripts/probe-letter-ridges.mjs",
+          "symbol": "without",
+          "note": "Counts the middle one-ridge letters that hold no ridge of their own, and the words left whole, today and under the wider rule with any settings. Prints counts and verse and word numbers only."
+        },
+        {
+          "file": "packages/etl/tools/letter-lines/server.mjs",
+          "symbol": "startFit",
+          "note": "The letter-line page's server, this laptop only (`make letter-lines`, port 7131): reads the listed pages four at a time and keeps them under packages/etl/out, cuts a word with the real cutter on each drag, saves the owner's lines, scores the rules and runs the search. Refuses calls from any other site."
+        },
+        {
+          "file": "packages/etl/tools/letter-lines/page.html",
+          "symbol": "shift",
+          "note": "The page itself: a handle on each dividing line, the rule's settings as sliders, today's rule, the wider rule and the settings side by side, and the score against the owner's lines."
+        },
+        {
+          "file": "packages/etl/tools/letter-lines/lib.mjs",
+          "symbol": "cutWord",
+          "note": "What the page stands on: one word cut by a rule or by hand, the saved answers (positions and letter numbers only), the comparison and the search for the closest settings, scored on words kept out of it."
+        },
+        {
           "file": "packages/etl/scripts/lib/letter-cuts.test.mjs",
           "symbol": "lineOf",
           "note": "Eight tests on made-up shapes, no print: the rule on trial keeps the text's line for a run with a long flat tail (today's rule answers the tail's row), gives a run that sits off the line its own row, and `busiestRowIn` finds the text's line inside a word's box and not the next line's. Twenty-two more, 2026-12-23. Nine on `dotsBySpelling`, on made-up letters and dots: a pair over a join goes to the letter that carries dots, two dotted neighbours share by count, a three-dot letter takes its pair and its single, a bare yeh is passed over, above and below are matched apart, a side that does not fit is left alone, a speck is left alone. Five on `dotIsAbove` (a dot's side from the letter ink over or under it, else from the line of text), three on `needsTextLine`, three on `lettersLeftBare`, one that `cutPage` refuses a dot rule it does not know, and one that cuts the real page 7 with the line rule on trial and fails if the three words with a stacked letter are left whole again (skipped where the print's pages are not in the local cache). Nineteen were seen failing on values, with the code stubbed or switched off; the other three were not seen failing. Nine more, 2026-12-23, for a meem that hangs from a kaf. Six on `hangingNeck`, on drawn boxes: it finds the thin neck and takes the head and tail before it; it finds none for a stroke along the line, where the thin place leads beside and not up, where a thin stroke never widens, far along the ink from the head, or in one blob. One that `cutPage` refuses a rule for a hanging letter that it does not know, one that cuts the real page 7 both ways (five words gain a meem of its own size, and a word with a flat kaf is cut the same), and one on the real page 8 (a neck with too little ink before it is counted and the word is cut as today); the last two are skipped without the local cache. Eight were seen failing: two with the code stubbed, three with one condition taken out, one with all three conditions out, one with the refusal removed, one with the least-ink limit removed. The one-blob test was never seen failing."

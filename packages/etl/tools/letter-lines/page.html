@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where do the letters part?</title>
+<link rel="icon" href="data:,">
+<style>
+:root { color-scheme: light; --ink: #23302c; --soft: #5f6d67; --line: #d9ddd5; --ground: #eef1ec; --paper: #fffdf6; --go: #1d6b57; --warn: #9a3d1c; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.45 ui-sans-serif, system-ui, sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 60px; }
+header { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+h1 { font-size: 22px; margin: 0; letter-spacing: -.01em; }
+h2 { font-size: 16px; margin: 0 0 8px; }
+p { margin: 0; } .soft { color: var(--soft); font-size: 14px; }
+button, input { font: inherit; color: inherit; }
+button { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 8px 14px; min-height: 40px; cursor: pointer; }
+button:hover { border-color: var(--soft); } button:disabled { opacity: .45; cursor: default; }
+button.go { background: var(--go); border-color: var(--go); color: #fff; font-weight: 600; }
+:focus-visible { outline: 3px solid #e0a526; outline-offset: 2px; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+@media (max-width: 900px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+section { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.side { display: grid; gap: 16px; }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.top strong { font-size: 18px; }
+#stage { position: relative; background: var(--paper); border-radius: 10px; overflow: hidden; touch-action: pan-y; height: 480px; }
+#big, #shapes { position: absolute; }
+#shapes path { fill: transparent; stroke: transparent; stroke-width: 4; pointer-events: all; }
+.mark { position: absolute; font-size: 12px; color: var(--soft); transform: translateX(-50%); text-align: center; white-space: nowrap; line-height: 1.25; }
+.mark b { display: block; font-size: 13px; color: var(--ink); }
+.tick { position: absolute; width: 0; height: 0; border: 5px solid transparent; border-top: 7px solid #b08a2e; transform: translateX(-50%); }
+.bar { position: absolute; width: 34px; margin-left: -17px; cursor: ew-resize; touch-action: none; border-radius: 6px; }
+.bar::before { content: ""; position: absolute; left: 16px; top: 0; bottom: 20px; width: 2px; background: rgba(35,48,44,.75); }
+.bar::after { content: ""; position: absolute; left: 7px; bottom: 0; width: 20px; height: 26px; border-radius: 6px; background: var(--ink); box-shadow: inset 0 0 0 6px var(--ink), inset 0 0 0 20px #fff; }
+.bar.moved::before, .bar.moved::after { background-color: var(--go); } .bar.moved::after { box-shadow: inset 0 0 0 6px var(--go), inset 0 0 0 20px #fff; }
+.dot { position: absolute; width: 32px; height: 32px; min-height: 0; margin: -16px 0 0 -16px; padding: 0; border-radius: 50%; border: 2px dashed rgba(35,48,44,.45); background: none; }
+@media (max-width: 600px) { #stage { height: 340px; } }
+#msg { min-height: 22px; margin: 8px 0; color: var(--warn); }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; } .acts .gap { flex: 1; }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+.pick { text-align: left; padding: 8px; border-radius: 10px; } .pick[aria-pressed=true] { border: 2px solid var(--go); padding: 7px; }
+.pick canvas { width: 100%; height: 110px; object-fit: contain; display: block; background: var(--paper); border-radius: 6px; }
+.pick span { display: block; font-weight: 600; font-size: 14px; margin-top: 6px; } .pick small { color: var(--soft); }
+label.set { display: block; margin: 12px 0 0; font-size: 14px; } label.set span { display: flex; justify-content: space-between; gap: 8px; } label.set input { width: 100%; accent-color: var(--go); height: 28px; }
+label.yes { display: flex; gap: 10px; align-items: center; } label.yes span { flex: 1; } label.set.yes input { width: 20px; height: 20px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; } td, th { text-align: right; padding: 6px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; } td:first-child, th:first-child { text-align: left; } th { font-weight: 500; color: var(--soft); border: 0; }
+#words { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; } #words button { padding: 2px 8px; min-height: 30px; font-size: 13px; }
+#words .done { background: #e2efe9; border-color: #a9cbbd; } #words [aria-current=true] { outline: 2px solid var(--ink); }
+form { display: flex; gap: 8px; } form input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Where do the letters part?</h1>
+  <p class="soft" id="count"></p>
+</header>
+<div class="cols">
+  <section aria-label="The word">
+    <div class="top"><div><strong id="name"></strong> <span class="soft" id="why"></span></div><span class="soft" id="state"></span></div>
+    <div id="stage" data-comment-id="word"><canvas id="big"></canvas></div>
+    <p id="msg" role="status"></p>
+    <div class="acts">
+      <button id="ok" class="go">These lines are right</button>
+      <button id="undo">Put the lines back</button>
+      <button id="unsave" hidden>Take my answer back</button>
+      <span class="gap"></span>
+      <button id="prev">Previous</button><button id="next">Skip</button>
+    </div>
+    <div class="three" id="three"></div>
+    <p class="soft" style="margin-top:12px">Drag a line by its handle, or focus it and press the arrow keys. Press a ringed dot to give it to the next letter. To comment, press C and click a letter, a line or a dot. A small gold mark shows each ridge the rule sees; the two numbers under a letter are how far it reaches left and right of its ridge.</p>
+  </section>
+  <div class="side">
+    <section>
+      <h2>My settings</h2>
+      <p class="soft">Turn these and the rule redraws the word.</p>
+      <div id="sets"></div>
+      <div class="acts" style="margin-top:12px"><button id="reset">Back to the start</button></div>
+    </section>
+    <section>
+      <h2>Can a rule do what you did?</h2>
+      <div id="score"></div>
+      <div class="acts" style="margin-top:12px"><button id="fit">Find the closest settings</button></div>
+      <p class="soft" id="fitsays" role="status" style="margin-top:8px"></p>
+    </section>
+    <section>
+      <h2>Words</h2>
+      <form id="add"><input id="text" aria-label="Add a word" placeholder="27:18 word 12"><button>Add</button></form>
+      <div id="words"></div>
+    </section>
+  </div>
+</div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const COLOURS = [[196,62,40],[26,110,170],[40,132,78],[150,70,160],[190,120,10],[20,140,145],[110,90,60]];
+const SETS = {
+  kaf: ["Stop a kaf before its neighbour's ridge", 0, 1, 1, (v) => (v ? "on" : "off")],
+  even: ["How even a letter's two sides are", 0, 1, 0.05, (v) => `${Math.round(v * 100)}%`],
+  side: ["Ink kept past a ridge", 0.5, 4, 0.1, (v) => v.toFixed(1)],
+  reach: ["How far a letter looks for its ridge", 0, 8, 0.25, (v) => v.toFixed(1)],
+  rise: ["How tall a bump must be to be a ridge", 0.2, 2, 0.05, (v) => v.toFixed(2)],
+  widths: ["How much each letter's usual width counts", 0, 4, 0.1, (v) => v.toFixed(1)],
+};
+const RULES = { today: ["Today", "what readers have"], wider: ["Wider rule", "built, switched off"], mine: ["My settings", "the sliders"] };
+// A word can be settled only once its own lines have been on screen for a moment:
+// a second quick press on the button once settled the next word, unseen.
+const LOOK = 700;
+let readyAt = Infinity, saving = false;
+const ready = () => { $("ok").disabled = saving || !shown || asking || performance.now() < readyAt; };
+function clearStage() {
+  shown = null; readyAt = Infinity; ready();
+  $("stage").querySelectorAll(".mark,.tick,.bar,.dot").forEach((x) => x.remove()); $("shapes")?.remove(); $("big").width = 0;
+}
+function onScreen() { readyAt = performance.now() + LOOK; ready(); setTimeout(ready, LOOK + 20); }
+let info, tune, now = 0, rule = "mine", shown = null, hand = null, scale = 1, turn = 0;
+
+async function ask(what, body = {}) {
+  const r = await fetch(`/api/${what}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json();
+  if (!r.ok) throw Object.assign(new Error(j.error), { code: r.status });
+  return j;
+}
+// Each word has an address of its own, so a comment left on one stays with it.
+const address = (w) => `#/${w.replace("#", "/")}`;
+const word = () => info.words[now];
+const say = (t = "") => { $("msg").textContent = t; };
+
+function paint(canvas, d, k) {
+  const px = Uint8Array.from(atob(d.px), (c) => c.charCodeAt(0));
+  let a = d.cols, b = 0, t = d.rows, u = 0;
+  px.forEach((v, q) => { if (v) { const i = q % d.cols, j = (q - i) / d.cols; a = Math.min(a, i); b = Math.max(b, i); t = Math.min(t, j); u = Math.max(u, j); } });
+  const w = b - a + 1, h = u - t + 1, small = new OffscreenCanvas(w, h), c = small.getContext("2d"), im = c.createImageData(w, h);
+  for (let j = 0; j < h; j += 1) for (let i = 0; i < w; i += 1) {
+    const v = px[(j + t) * d.cols + i + a]; if (!v) continue;
+    const [r, g, l] = v === 1 ? [205, 204, 194] : COLOURS[(v - 2) % COLOURS.length];
+    im.data.set([r, g, l, 255], (j * w + i) * 4);
+  }
+  c.putImageData(im, 0, 0);
+  const z = k(w, h), dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(w * z * dpr); canvas.height = Math.round(h * z * dpr);
+  const x = canvas.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(small, 0, 0, canvas.width, canvas.height);
+  return { a, t, w, h, z, px };
+}
+
+/** Each letter's own ink as a see-through shape over the picture, so a comment can be left on the letter itself. */
+function shapes(d, v) {
+  const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"), runs = {};
+  for (let j = 0; j < v.h; j += 1) for (let i = 0; i < v.w;) {
+    const at = (k) => v.px[(j + v.t) * d.cols + k + v.a], c = at(i), from = i;
+    while (i < v.w && at(i) === c) i += 1;
+    if (c) runs[c] = `${runs[c] ?? ""}M${from} ${j}h${i - from}v1h${from - i}z`;
+  }
+  svg.id = "shapes"; svg.setAttribute("viewBox", `0 0 ${v.w} ${v.h}`);
+  for (const [c, path] of Object.entries(runs)) {
+    const e = document.createElementNS(NS, "path");
+    e.setAttribute("d", path); e.dataset.commentId = c === "1" ? "signs" : `shape-${c - 1}`;
+    e.setAttribute("aria-label", c === "1" ? "Vowel signs" : `Letter ${c - 1}`);
+    svg.append(e);
+  }
+  svg.style.cssText = $("big").style.cssText;
+  $("shapes")?.remove(); $("big").after(svg);
+}
+
+const TOP = 34, FOOT = 92;
+function draw() {
+  const d = shown, stage = $("stage"), W = stage.clientWidth, H = stage.clientHeight;
+  const v = paint($("big"), d, (w, h) => Math.min((W - 48) / w, (H - TOP - FOOT) / h));
+  const left = (W - v.w * v.z) / 2, top = TOP + (H - TOP - FOOT - v.h * v.z) / 2;
+  Object.assign($("big").style, { left: `${left}px`, top: `${top}px`, width: `${v.w * v.z}px`, height: `${v.h * v.z}px` });
+  shapes(d, v);
+  scale = v.z * d.res;
+  const X = (x) => left + (x * d.res - d.x0 - v.a) * v.z, Y = (y) => top + (y * d.res - d.y0 - v.t) * v.z;
+  const held = document.activeElement?.dataset?.line;
+  stage.querySelectorAll(".mark,.tick,.bar,.dot").forEach((e) => { if (!e.dragging) e.remove(); });
+  const put = (cls, x, y, tag = "div") => { const e = document.createElement(tag); e.className = cls; e.style.left = `${x}px`; e.style.top = `${y}px`; stage.append(e); return e; };
+  let bar = 0;
+  d.parts.forEach((p, r) => {
+    for (const [x, y] of p.ridges) put("tick", X(x), Y(y) - 14);
+    if (p.hook) { const e = put("mark", X(p.hook[0]) + 14, Y(p.hook[1]) - 10); e.dataset.commentId = `letter-${p.first}`; e.innerHTML = `<b style="color:rgb(${COLOURS[(p.first - 1) % COLOURS.length]})">${p.first}</b>`; }
+    const cuts = d.lines[r], ends = [p.to, ...cuts, p.from];
+    for (let n = 0; n + 1 < ends.length; n += 1) {
+      const [right, l] = [ends[n], ends[n + 1]], own = p.ridges.map(([x]) => x).filter((x) => x >= l && x < right);
+      const e = put("mark", X((right + l) / 2), H - 40 + 0);
+      e.dataset.commentId = `letter-${p.first + n + 1}`;
+      e.innerHTML = `<b style="color:rgb(${COLOURS[(p.first + n) % COLOURS.length]})">${p.first + n + 1}</b>${own.length === 1 && n > 0 && n + 2 < ends.length ? `${(own[0] - l).toFixed(1)} · ${(right - own[0]).toFixed(1)}` : ""}`;
+    }
+    cuts.forEach((x, n) => {
+      const id = `${r}.${n}`, old = [...stage.querySelectorAll(".bar")].find((b) => b.dataset.line === id);
+      const b = old ?? put("bar", 0, 0);
+      b.style.left = `${X(x)}px`; b.style.top = `${top - 8}px`; b.style.height = `${H - top - 48 + (bar % 2 ? -0 : -0)}px`;
+      b.classList.toggle("moved", Boolean(hand?.moved.has(id)));
+      b.dataset.line = id; b.dataset.commentId = `line-${p.first + n + 1}-${p.first + n + 2}`; b.tabIndex = 0; bar += 1;
+      b.setAttribute("role", "slider"); b.setAttribute("aria-label", `Line between letters ${p.first + n + 1} and ${p.first + n + 2}`);
+      b.setAttribute("aria-valuemin", p.from); b.setAttribute("aria-valuemax", p.to); b.setAttribute("aria-valuenow", x);
+      if (!old) hold(b, r, n);
+      if (held === id) b.focus({ preventScroll: true });
+    });
+  });
+  d.dots.forEach(([x, y, l], k) => {
+    const e = put("dot", X(x), Y(y), "button"); e.dataset.commentId = `dot-${k + 1}`;
+    e.setAttribute("aria-label", `Dot, now letter ${l + 1}. Press to give it to the next letter`);
+    e.onclick = () => { mine(); hand.dots[k][2] = (l + 1) % d.n; hand.dotted = true; hand.dotsMoved.add(k); hand.fresh = true; marks(); recut(); };
+  });
+  const note = [];
+  if (d.status !== "cut") note.push("A letter here has almost no ink, so the app would leave this word whole.");
+  if (d.hung) note.push("The meem under the kaf is cut at its neck, so it has no line to drag.");
+  const above = d.parts.filter((p) => p.hook).map((p) => p.first);
+  if (above.length) note.push(`Letter ${above.join(" and ")} sits above the next letter's head. It is cut where the two meet, so it has no line to drag.`);
+  $("msg").style.color = d.status === "cut" ? "var(--soft)" : ""; say(note.join(" "));
+}
+
+/** From here on the lines are the person's own. */
+function mine() { hand ??= { lines: shown.lines.map((l) => [...l]), dots: shown.dots.map((d) => [...d]), moved: new Set(), dotsMoved: new Set(), dotted: false, rule, tune: { ...tune } }; marks(); }
+function shift(r, n, x) {
+  mine();
+  const p = shown.parts[r], l = hand.lines[r], gap = 0.5;
+  l[n] = Math.min((n ? l[n - 1] : p.to) - gap, Math.max((n + 1 < l.length ? l[n + 1] : p.from) + gap, x));
+  hand.moved.add(`${r}.${n}`);
+  hand.fresh = true; marks();
+  shown.lines = hand.lines.map((v) => [...v]);
+  draw(); recut();
+}
+function hold(b, r, n) {
+  b.onpointerdown = (e) => { e.preventDefault(); b.focus({ preventScroll: true }); b.setPointerCapture(e.pointerId); b.dragging = { at: e.clientX, x: shown.lines[r][n] }; };
+  b.onpointermove = (e) => { if (b.dragging) shift(r, n, b.dragging.x + (e.clientX - b.dragging.at) / scale); };
+  b.onpointerup = b.onpointercancel = () => { b.dragging = null; };
+  b.onkeydown = (e) => {
+    const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!by) return;
+    e.preventDefault(); e.stopPropagation(); shift(r, n, shown.lines[r][n] + by * (e.shiftKey ? 0.5 : 0.1));
+  };
+}
+
+// One cut is asked for at a time; the newest lines win.
+let asking = false, again = false;
+async function recut() {
+  if (asking) { again = true; return; }
+  asking = true; ready();
+  const mark = turn;
+  try {
+    do {
+      again = false;
+      const sent = hand && { lines: hand.lines, dots: hand.dotted ? hand.dots : [] };
+      const d = await ask("cut", { word: word().word, rule: hand?.rule ?? rule, tune: hand?.tune ?? tune, hand: sent });
+      if (mark !== turn) break;
+      if (hand) { d.lines = hand.lines.map((v) => [...v]); if (!hand.dotted) hand.dots = d.dots.map((x) => [...x]); }
+      shown = d; draw();
+    } while (again);
+  } catch (e) { $("msg").style.color = ""; say(e.message); }
+  asking = false; ready();
+  if (shown && (again || mark !== turn)) { again = false; recut(); }
+}
+
+async function thumbs() {
+  const mark = turn, w = word().word;
+  for (const k of Object.keys(RULES)) {
+    const d = await ask("cut", { word: w, rule: k, tune }).catch(() => null);
+    if (mark !== turn) return;
+    if (d) { paint(document.querySelector(`#three [data-rule=${k}] canvas`), d, () => 0.8); document.querySelector(`#three [data-rule=${k}] small`).textContent = d.status === "cut" ? RULES[k][1] : "left whole"; }
+  }
+}
+function marks() {
+  document.querySelectorAll(".pick").forEach((b) => b.setAttribute("aria-pressed", String(!hand && b.dataset.rule === rule)));
+  const done = info.words.filter((w) => w.settled).length;
+  $("count").textContent = `${done} of ${info.words.length} words settled`;
+  $("state").textContent = hand ? (word().settled && !hand.fresh ? "Settled: your lines" : "Your lines, not saved yet") : `Lines from: ${RULES[rule][0]}${word().settled ? ". Yours are still saved" : ""}`;
+  $("unsave").hidden = !word().settled;
+  $("words").replaceChildren(...info.words.map((w, k) => { const b = document.createElement("button"); b.textContent = w.word.replace("#", " · "); b.title = w.why; b.className = w.settled ? "done" : ""; b.setAttribute("aria-current", String(k === now)); b.onclick = () => go(k); return b; }));
+}
+async function go(k) {
+  now = (k + info.words.length) % info.words.length; turn += 1; hand = null; clearStage();
+  const mark = turn, w = word();
+  location.replace(address(w.word));
+  $("name").textContent = w.word.replace("#", ", word "); $("why").textContent = `page ${w.page}. ${w.why}`;
+  marks(); say("");
+  try {
+    const a = w.settled ? await ask("answer", { word: w.word }) : null;
+    const d = await ask("cut", { word: w.word, rule: a?.startedFrom ?? rule, tune: a?.tune ?? tune, hand: a && { lines: a.lines, dots: a.dots } });
+    if (mark !== turn) return;
+    shown = d;
+    if (a) { hand = { lines: a.lines, dots: a.dots, moved: new Set(a.moved), dotsMoved: new Set(a.dotsMoved), dotted: true, rule: a.startedFrom, tune: a.tune ?? tune }; d.lines = a.lines.map((l) => [...l]); }
+    draw(); marks(); onScreen(); thumbs();
+  } catch (e) {
+    if (mark !== turn) return;
+    clearStage();
+    $("msg").style.color = ""; say(e.message);
+    if (e.code === 503) setTimeout(() => { if (mark === turn) go(now); }, 1500);
+  }
+}
+async function score() {
+  const s = await ask("score", { tune });
+  if (!s.words) { $("score").innerHTML = `<p class="soft">Settle a word and each rule is scored against your lines.</p>`; return; }
+  $("score").innerHTML = `<table><tr><th>Rule</th><th>You placed</th><th>All lines</th><th>All dots</th><th>Left whole</th></tr>${Object.keys(RULES).map((k) => `<tr><td>${RULES[k][0]}</td><td>${s[k].placedSame} of ${s[k].placed}</td><td>${s[k].linesClose} of ${s[k].lines}</td><td>${s[k].dotsSame} of ${s[k].dots}</td><td>${s[k].leftWhole} of ${s[k].words}</td></tr>`).join("")}</table><p class="soft">How many match yours. “You placed” counts only what you moved yourself: the numbers to trust. The rule a word opened with got those wrong, so it starts low there. In a word left whole, readers get no letters at all, so nothing in it counts as a match.</p>`;
+}
+function setSliders() {
+  for (const k of Object.keys(SETS)) { $(`s-${k}`).value = tune[k]; $(`s-${k}`).checked = tune[k] === 1; $(`v-${k}`).textContent = SETS[k][4](tune[k]); }
+  localStorage.setItem("letter-lines-tune", JSON.stringify(tune));
+}
+let wait;
+function tuned() { setSliders(); if (!hand) { rule = "mine"; marks(); recut(); } clearTimeout(wait); wait = setTimeout(() => { thumbs(); score(); }, 250); }
+
+/** The word an address names: `#/2:50/6`, or the older `#2:50.6`. */
+const wordAt = (hash) => { const m = hash.match(/^#\/?(\d+:\d+)[./](\d+)/); return m ? info.words.findIndex((w) => w.word === `${m[1]}#${m[2]}`) : -1; };
+async function start() {
+  info = await ask("words");
+  tune = { ...info.tune, kaf: 1, ...JSON.parse(localStorage.getItem("letter-lines-tune") ?? "{}") };
+  $("sets").innerHTML = Object.entries(SETS).map(([k, [t, a, b, s]]) => s === 1 ? `<label class="set yes"><input type="checkbox" id="s-${k}"><span>${t}<output id="v-${k}"></output></span></label>` : `<label class="set"><span>${t}<output id="v-${k}"></output></span><input type="range" id="s-${k}" min="${a}" max="${b}" step="${s}"></label>`).join("");
+  for (const k of Object.keys(SETS)) $(`s-${k}`).oninput = (e) => { tune[k] = e.target.type === "checkbox" ? Number(e.target.checked) : Number(e.target.value); tuned(); };
+  $("three").innerHTML = Object.entries(RULES).map(([k, [t, s]]) => `<button class="pick" data-rule="${k}" data-comment-id="rule-${k}"><canvas></canvas><span>${t}</span><small>${s}</small></button>`).join("");
+  document.querySelectorAll(".pick").forEach((b) => { b.onclick = () => { rule = b.dataset.rule; hand = null; marks(); recut(); }; });
+  setSliders();
+  const from = wordAt(location.hash), todo = info.words.findIndex((w) => !w.settled);
+  go(from >= 0 ? from : Math.max(0, todo)); score();
+}
+$("ok").onclick = async () => {
+  ready();
+  if ($("ok").disabled) return;
+  saving = true; ready();
+  const w = word(), lines = hand?.lines ?? shown.lines, dots = hand?.dots ?? shown.dots;
+  try { await ask("save", { word: w.word, rule: hand?.rule ?? rule, tune: hand?.tune ?? tune, lines, dots, moved: [...(hand?.moved ?? [])], dotsMoved: [...(hand?.dotsMoved ?? [])] }); } catch (e) { $("msg").style.color = ""; say(`Not saved: ${e.message}`); return; } finally { saving = false; ready(); }
+  w.settled = true; score();
+  const next = [...info.words.keys()].map((k) => (k + now) % info.words.length).find((k) => !info.words[k].settled);
+  if (next === undefined) { marks(); say("Every word is settled."); } else go(next);
+};
+$("undo").onclick = () => { if (word().settled) { go(now); return; } hand = null; marks(); recut(); };
+$("unsave").onclick = async () => { await ask("unsave", { word: word().word }); word().settled = false; score(); go(now); };
+$("prev").onclick = () => go(now - 1); $("next").onclick = () => go(now + 1);
+$("reset").onclick = () => { tune = { ...info.tune, kaf: 1 }; tuned(); };
+$("add").onsubmit = async (e) => {
+  e.preventDefault();
+  try { const { word: w } = await ask("add", { text: $("text").value }); info = await ask("words"); $("text").value = ""; go(info.words.findIndex((x) => x.word === w)); } catch (x) { $("msg").style.color = ""; say(x.message); }
+};
+$("fit").onclick = async () => {
+  $("fit").disabled = true;
+  let f = await ask("fit", { start: true });
+  while (f.state === "busy") { $("fitsays").textContent = `Trying settings: ${f.tried} so far.`; await new Promise((r) => setTimeout(r, 1000)); f = await ask("fit"); }
+  $("fit").disabled = false;
+  if (f.state === "failed") { $("fitsays").textContent = f.why; return; }
+  tune = f.tune; tuned();
+  $("fitsays").textContent = `Found. On your ${f.words} words, ${f.on.linesClose} of ${f.on.lines} lines match. On words kept out of the search, they match ${f.unseen.placedSame} of the ${f.unseen.placed} lines and dots you placed yourself, and leave ${f.unseen.leftWhole} of ${f.unseen.words} words whole; those are the numbers to trust.`;
+};
+addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.repeat && !e.target.closest("button,input")) $("ok").click(); });
+addEventListener("hashchange", () => { const k = wordAt(location.hash); if (k >= 0 && k !== now) go(k); });
+addEventListener("resize", () => { if (shown) draw(); });
+start();
+</script>
+</body>
+</html>
