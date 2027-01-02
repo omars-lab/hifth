@@ -4,9 +4,15 @@
 
 | Before | After |
 | --- | --- |
-| ![Before: the kaf and the meem under it share one colour](letter-under-a-kaf/before.png) | ![After: the meem has a colour of its own](letter-under-a-kaf/after.png) |
+| ![Before: picking letter 4 lights the kaf and the meem together](letter-under-a-kaf/before.png) | ![After: picking letter 4 lights the meem alone](letter-under-a-kaf/after.png) |
 
-Each colour is the piece you get when you pick one letter. Look at the bottom left of the word.
+This is the word tool in the app. Letter 4 is the last letter of the word, the meem.
+
+The same word, with each piece in its own colour. Look at the bottom left:
+
+| Old pieces | New pieces |
+| --- | --- |
+| ![The kaf and the meem under it share one colour](letter-under-a-kaf/pieces-old.png) | ![The meem has a colour of its own](letter-under-a-kaf/pieces-new.png) |
 
 ## What went wrong?
 
