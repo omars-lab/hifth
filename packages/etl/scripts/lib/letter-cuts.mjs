@@ -103,19 +103,69 @@ export function piecesOf(mask, cols, rows) {
 
 // -------------------------------------------------------------- the cuts --
 
+/** A flat kaf's two strokes: at least this long side by side, with this much white between, in page units. */
+const FLAT_LONG = 8, FLAT_GAP = [0.5, 4.5];
+/** The usual width of a flat kaf without that stretch, on the scale of `WIDTH`: its bend. */
+const FLAT_REST = 0.8;
+/** How far over the top of a flat kaf's bend an upright stands, in page units. */
+const FLAT_UP = 3;
+
+/**
+ * Where a flat kaf runs as two strokes, one over the other, with white between
+ * them for a long way: `{ from, to, low }`, its first and last column and the
+ * middle row of the lower stroke at each of the two, or null. Both strokes are
+ * the kaf's, so no line between letters belongs there. At its left end the kaf's
+ * arm folds back over the two, a third stroke whose slanted end can read as a fourth,
+ * so the lowest two are followed whatever stands above them.
+ */
+export function flatKaf(px, cols, rows, RES) {
+  const ink = new Uint8Array(cols * rows);
+  for (const q of px) ink[q] = 1;
+  const low = new Int32Array(cols), two = new Uint8Array(cols);
+  for (let i = 0; i < cols; i += 1) {
+    let strokes = 0, white = 0, last = -2, start = 0;
+    for (let j = 0; j < rows; j += 1) {
+      if (!ink[j * cols + i]) continue;
+      if (j - last > 1) { strokes += 1; white = j - last - 1; start = j; }
+      last = j;
+    }
+    low[i] = Math.round((start + last) / 2);
+    if (strokes >= 2 && white >= FLAT_GAP[0] * RES && white <= FLAT_GAP[1] * RES) two[i] = 1;
+  }
+  let best = null;
+  for (let i = 0, from = -1; i <= cols; i += 1) {
+    if (i < cols && two[i]) { if (from < 0) from = i; continue; }
+    if (from >= 0 && i - from >= FLAT_LONG * RES && (!best || i - from > best.to - best.from + 1)) best = { from, to: i - 1, low: [low[from], low[i - 1]] };
+    from = -1;
+  }
+  return best;
+}
+
+/**
+ * Whether line `n` at column `x` is wrong for the flat kaf, letter `kaf` of its
+ * run: it gives a neighbour some of the kaf, or the kaf the upright before it.
+ */
+const wrongForKaf = (x, n, kaf, flat) => (n < kaf ? x <= flat.to || (n === kaf - 1 && x > flat.upright) : x >= flat.from);
+
 /**
  * k−1 cut columns across one body, right to left, by dynamic programming over
  * columns: thin ink is cheap to cut, a slice far from its letter's usual width
  * is dear. The leftmost cut is never right of `leftmostFrom`, nor the rightmost
- * one right of `firstFrom`.
+ * one right of `firstFrom`. `flat`, a flat kaf's two strokes (`flatKaf`), stays
+ * whole: the letters before the kaf are cut right of it and the letters after
+ * left of it, and its length counts for no letter's width.
  */
-function cutColumns(prof, tall, onLine, i0, i1, letters, RES, debug, leftmostFrom = Infinity, widths = 1, firstFrom = Infinity) {
+function cutColumns(prof, tall, onLine, i0, i1, letters, RES, debug, leftmostFrom = Infinity, widths = 1, firstFrom = Infinity, flat = null) {
   const k = letters.length;
   if (k === 1) return [];
   const W = i1 - i0 + 1;
-  const w = letters.map((l, n) => (WIDTH[l] ?? 1.2) * (n === k - 1 && TAILED.has(l) ? 1.8 : 1));
+  const w = letters.map((l, n) => (flat && l === "k" ? FLAT_REST : WIDTH[l] ?? 1.2) * (n === k - 1 && TAILED.has(l) ? 1.8 : 1));
   const sum = w.reduce((a, b) => a + b, 0);
-  const want = w.map((x) => (x / sum) * W);
+  const long = flat ? flat.to - flat.from + 1 : 0;
+  const want = w.map((x) => (x / sum) * (W - long));
+  const kaf = letters.indexOf("k");
+  // A column's place once the flat kaf's length is taken out.
+  const at0 = (x) => (!flat || x + i0 < flat.from ? x : Math.max(flat.from - i0, x - long));
   const stroke = Math.max(1, [...prof.slice(i0, i1 + 1)].filter((c) => c > 0).sort((a, b) => a - b)[Math.floor(W * 0.2)] ?? 1);
   // A tall stroke starts its letter at its right: a cut just left of one hands
   // the stroke to the letter before it, so that is dear — unless that letter is
@@ -131,6 +181,7 @@ function cutColumns(prof, tall, onLine, i0, i1, letters, RES, debug, leftmostFro
     if (!onLine[x]) t += 4;
     // The ends of a body taper, and a cut there leaves a letter of nothing.
     if (x - i0 < RES || i1 - x < RES) t += 4;
+    if (flat && wrongForKaf(x, n, kaf, flat)) t += 1e6;
     return t;
   };
   // cost[n][x]: best cost with the n-th cut at column x (letters 0..n to its right).
@@ -142,12 +193,12 @@ function cutColumns(prof, tall, onLine, i0, i1, letters, RES, debug, leftmostFro
   const dev = (n, width) => widths * ((width - want[n]) / Math.max(want[n], 4)) ** 2;
   // Room is kept for the cuts left of it.
   const first = Math.max(firstFrom - i0, k * MIN);
-  for (let x = 0; x < W; x += 1) cost[0][x] = W - 1 - x < MIN || x > first ? INF : thin(i0 + x, 0) * 2 + dev(0, W - 1 - x);
+  for (let x = 0; x < W; x += 1) cost[0][x] = W - 1 - x < MIN || x > first ? INF : thin(i0 + x, 0) * 2 + dev(0, at0(W - 1) - at0(x));
   for (let n = 1; n < k - 1; n += 1) {
     for (let x = 0; x < W; x += 1) {
       let best = INF, arg = -1;
       for (let y = x + MIN; y < W; y += 1) {
-        const c = cost[n - 1][y] + dev(n, y - x);
+        const c = cost[n - 1][y] + dev(n, at0(y) - at0(x));
         if (c < best) { best = c; arg = y; }
       }
       cost[n][x] = best + thin(i0 + x, n) * 2;
@@ -157,7 +208,7 @@ function cutColumns(prof, tall, onLine, i0, i1, letters, RES, debug, leftmostFro
   if (debug) for (let x = 0; x < W; x += 1) console.log(i0 + x, prof[i0 + x], tall[i0 + x], onLine[i0 + x], thin(i0 + x, 0).toFixed(2));
   let best = Infinity, at = -1;
   for (let x = MIN; x < W - MIN && i0 + x <= leftmostFrom; x += 1) {
-    const c = cost[k - 2][x] + dev(k - 1, x);
+    const c = cost[k - 2][x] + dev(k - 1, at0(x));
     if (c < best) { best = c; at = x; }
   }
   const cuts = [];
@@ -762,6 +813,9 @@ export function kafReach(dots, letters, neckCol, ink, RES) {
  * letter's head, where the two meet (`hookAbove`), and cuts the rest as usual.
  * `hooked` counts a word's parts cut so.
  *
+ * `kafs: true` (on trial) keeps a flat kaf's two long strokes whole (`flatKaf`): a
+ * part with a line through them is cut again, and every other part is left as it was.
+ *
  * For the letter-line page (packages/etl/tools/letter-lines), none used by a build:
  * `keep`, an object the caller holds on to, so a page is read once and cut many
  * times; `only`, a Set of tags to cut; `tune`, the rule's numbers (`TUNE`); and
@@ -769,7 +823,7 @@ export function kafReach(dots, letters, neckCol, ink, RES) {
  * line n of run r as a page x; `dots` lists `[x, y, letter]`. A line placed by
  * hand is used as it stands, then bends and colours as any other.
  */
-export function cutPage(page, { res = 12, word = null, perBody = true, spelling = "corpus", line: lineRule = "busiest", dots: dotRule = "nearest", hung: hungRule = "line", hooks = false, keep = {}, only = null, tune = {}, hand = null } = {}) {
+export function cutPage(page, { res = 12, word = null, perBody = true, spelling = "corpus", line: lineRule = "busiest", dots: dotRule = "nearest", hung: hungRule = "line", hooks = false, kafs = false, keep = {}, only = null, tune = {}, hand = null } = {}) {
   const RES = res;
   if (dotRule !== "nearest" && dotRule !== "spelling") throw new Error(`cutPage: no dot rule "${dotRule}"; use "nearest" or "spelling"`);
   if (!HUNG_RULES.includes(hungRule)) throw new Error(`cutPage: no rule "${hungRule}" for a hanging last letter; use ${HUNG_RULES.join(", ")}`);
@@ -1012,12 +1066,46 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
           if (Math.abs(j - line) <= 0.8 * RES) onLine[q % cols] = 1;
         }
         const debug = tag === word;
-        let cuts = evenAtRidge(cutColumns(prof, tall, onLine, ink.i0, ink.i1, run, RES, debug, leftmostFrom, T.widths, firstFrom), ridges, run, RES, ink.i1);
+        const columns = (flat = null) => cutColumns(prof, tall, onLine, ink.i0, ink.i1, run, RES, debug, leftmostFrom, T.widths, firstFrom, flat);
+        let placedAt = columns();
+        // The rows line `n` cuts across, and those that say whose the ink of column `i` is: a band
+        // round the writing line, which beside a flat kaf slopes with the kaf's lower stroke.
+        const band = Math.round(1.5 * RES);
+        let lineRows = () => [line - band, line + band], columnRows = lineRows;
+        // On trial (`kafs`): where a line runs through a flat kaf, the part is cut again with the kaf kept whole.
+        const flat = kafs && run.filter((c) => c === "k").length === 1 ? flatKaf(ink.px, cols, rows, RES) : null;
+        if (flat) {
+          // The first upright right of the kaf, well above its top, is a letter before it.
+          const up = top.findIndex((t, i) => i > flat.to && tall[i] && t < top[flat.to] - FLAT_UP * RES);
+          flat.upright = up < 0 ? Infinity : up;
+        }
+        if (flat && placedAt.some((x, n) => wrongForKaf(x, n, run.indexOf("k"), flat))) {
+          // Its lower stroke slopes, so at its two ends it is the line to go by.
+          for (const q of ink.px) {
+            const i = q % cols, near = i < flat.from ? flat.low[0] : flat.low[1];
+            if ((i < flat.from || i > flat.to) && Math.abs(Math.floor(q / cols) - near) <= 0.8 * RES) onLine[i] = 1;
+          }
+          placedAt = columns(flat);
+          // The line right of the kaf parts its whole bend from the letter before.
+          const kaf = run.indexOf("k");
+          const [left, right] = flat.low.map((low) => [Math.min(line, low) - band, Math.max(line, low) + band]);
+          lineRows = (n) => (n >= kaf ? left : n === kaf - 1 ? [Math.min(right[0], top[flat.to] - RES), right[1]] : right);
+          columnRows = (i) => (i < flat.from ? left : i > flat.to ? right : [line - band, line + band]);
+        }
+        // A move made for a small letter's ridge never takes a line that stood right into a flat kaf.
+        const offKaf = (to, was) => {
+          if (!flat) return to;
+          const wrong = (x, n) => wrongForKaf(x, n, run.indexOf("k"), flat);
+          const out = to.map((x, n) => (wrong(x, n) && !wrong(was[n], n) ? was[n] : x));
+          return out.every((x, n) => !n || x < out[n - 1]) ? out : was;
+        };
+        let cuts = offKaf(evenAtRidge(placedAt, ridges, run, RES, ink.i1), placedAt);
         if (hungRule === "ridges") {
           const found = ridgesOf(ink.px, cols, rows, RES, T.rise);
           const own = evenSides(ownRidge(cuts, found, run, RES, ink.i0, ink.i1, holeColumns(ink.px, cols, rows), T), found, run, RES, ink.i0, ink.i1, T.even, T.side);
-          if (own.some((c, k) => c !== cuts[k])) lineMoved = true;
-          cuts = own;
+          const kept = offKaf(own, cuts);
+          if (kept.some((c, k) => c !== cuts[k])) lineMoved = true;
+          cuts = kept;
         }
         const byHand = placed?.lines?.[r];
         if (byHand?.length) {
@@ -1033,17 +1121,17 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
         // a kaf's long top stroke leaning back over the letter before — goes
         // with the letter it stays joined to. Where a letter stays joined to two
         // (a loop that closes above the line), the plain seams decide.
-        const band = Math.round(1.5 * RES);
         const lamAlif = new Set(run.flatMap((l, i) => (l === "l" && run[i + 1] === "A" ? [i] : [])));
         const wall = new Uint8Array(cols * rows);
-        for (const p of paths) for (let j = Math.max(0, line - band); j <= Math.min(rows - 1, line + band); j += 1) { wall[j * cols + p[j]] = 1; if (p[j] + 1 < cols) wall[j * cols + p[j] + 1] = 1; }
+        for (const [n, p] of paths.entries()) for (let [j, end] = lineRows(n).map((v) => Math.max(0, Math.min(rows - 1, v))); j <= end; j += 1) { wall[j * cols + p[j]] = 1; if (p[j] + 1 < cols) wall[j * cols + p[j] + 1] = 1; }
         const cut = new Uint8Array(cols * rows);
         for (const q of ink.px) if (!wall[q]) cut[q] = 1;
         for (const part of piecesOf(cut, cols, rows).pieces) {
           const votes = new Map();
           for (const q of part.px) {
             const j = Math.floor(q / cols);
-            if (Math.abs(j - line) > band) continue;
+            const [from, to] = columnRows(q % cols);
+            if (j < from || j > to) continue;
             const l = seamAt(q % cols, j);
             votes.set(l, (votes.get(l) ?? 0) + 1);
           }

@@ -26,7 +26,7 @@ const RES = 12;
 /** A line this close to the person's, in page units, counts as the same line. */
 export const CLOSE = 0.75;
 /** The rules the page sets side by side. */
-export const RULES = { today: { hung: "neck" }, wider: { hung: "ridges" }, mine: { hung: "ridges", tuned: true, hooks: true } };
+export const RULES = { today: { hung: "neck" }, wider: { hung: "ridges" }, mine: { hung: "ridges", tuned: true, hooks: true, kafs: true } };
 /** The settings tried when looking for the best fit. */
 export const STEPS = {
   rise: [0.3, 0.45, 0.6, 0.8, 1, 1.3], side: [0.75, 1, 1.5, 2, 2.5, 3], reach: [0, 1, 2, 3, 4, 6],
@@ -84,7 +84,7 @@ export function cutWord({ tag, keep, rule = "wider", tune = {}, hand = null }) {
   const R = RULES[rule];
   if (!R) throw new Error(`no rule "${rule}"; use ${Object.keys(RULES).join(", ")}`);
   const [r] = cutPage(keep.page, {
-    spelling: "print", hung: R.hung, hooks: R.hooks ?? false, tune: R.tuned ? tune : {}, keep,
+    spelling: "print", hung: R.hung, hooks: R.hooks ?? false, kafs: R.kafs ?? false, tune: R.tuned ? tune : {}, keep,
     only: new Set([tag]), hand: hand ? new Map([[tag, hand]]) : null,
   }).results;
   if (!r) throw new Error(`${tag} is not on page ${keep.page}`);

@@ -103,6 +103,22 @@ test("a clean run says so in one line, and is kept so the history counts it", ()
   assert.equal(readFileSync(history, "utf8").trim().split("\n").length, 1);
 });
 
+for (const [what, broken, says] of [
+  ["a test that failed on both tries", (r) => { r.stats.unexpected = 2; }, /2 browser tests failed/],
+  ["a run that stopped on an error of its own", (r) => { r.errors = [{ message: "made-up" }]; }, /The browser run stopped on an error/],
+]) {
+  test(`${what} is never followed by "every browser test passed"`, () => {
+    const dir = mkdtempSync(join(tmpdir(), "second-tries-"));
+    const report = results({ flaky: false });
+    broken(report);
+    writeFileSync(join(dir, "results.json"), JSON.stringify(report));
+    const r = run(["--results", join(dir, "results.json"), "--history", join(dir, "h.jsonl"), "--commit", "abc1234"]);
+    assert.equal(r.status, 0, r.stderr);
+    assert.doesNotMatch(r.stdout, /Every browser test passed/);
+    assert.match(r.stdout, says);
+  });
+}
+
 test("a test that keeps needing a second try says how often, out of the runs kept", () => {
   const dir = mkdtempSync(join(tmpdir(), "second-tries-"));
   const flakyFile = join(dir, "flaky.json");

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { cachedPagePath } from "./candidate-pages.mjs";
-import { busiestRowIn, cutPage, dividers, dotIsAbove, dotsBySpelling, encodeLines, evenAtRidge, evenSides, hangingNeck, holeColumns, hookAbove, kafReach, lettersLeftBare, lineOf, needsTextLine, ownRidge, ridgesOf } from "./letter-cuts.mjs";
+import { busiestRowIn, cutPage, dividers, dotIsAbove, dotsBySpelling, encodeLines, evenAtRidge, evenSides, flatKaf, hangingNeck, holeColumns, hookAbove, kafReach, lettersLeftBare, lineOf, needsTextLine, ownRidge, ridgesOf } from "./letter-cuts.mjs";
 
 /** A body of ink on a grid, from horizontal runs `[row, firstColumn, lastColumn]`. Made-up shapes, no print. */
 function bodyOf(cols, runs) {
@@ -631,5 +631,88 @@ describe.skipIf(!existsSync(cachedPagePath(8)))("a letter drawn above the next o
     const body = r.pieces.filter((p) => p.kind === "body").flatMap((p) => [...p.px]);
     const leftEnd = (l) => Math.min(...body.filter((q) => r.letterOf[q] === l).map((q) => q % r.cols));
     expect(leftEnd(0) - leftEnd(1)).toBeGreaterThan(1.5 * 12);
+  }, 120_000);
+});
+
+describe("flatKaf", () => {
+  const RES = 12, cols = 400, rows = 120;
+  /** Two strokes, 20 rows of white apart, over columns `a` to `b`. */
+  const strokes = (a, b) => [30, 31, 32, 53, 54, 55].map((row) => [row, a, b]);
+
+  it("finds the two long strokes, and the middle row of the lower one at each end", () => {
+    const { px } = bodyOf(cols, [...strokes(100, 250), [54, 20, 99], [40, 251, 260]]);
+    expect(flatKaf(px, cols, rows, RES)).toEqual({ from: 100, to: 250, low: [54, 54] });
+  });
+
+  it("follows them under the arm where it folds back, a third stroke, and a fourth at its slanted end", () => {
+    const { px } = bodyOf(cols, [...strokes(100, 250), [10, 90, 140], [14, 138, 142]]);
+    expect(flatKaf(px, cols, rows, RES)).toMatchObject({ from: 100, to: 250 });
+  });
+
+  it("finds none where two strokes run together for less than eight units", () => {
+    expect(flatKaf(bodyOf(cols, strokes(100, 190)).px, cols, rows, RES)).toBeNull();
+  });
+});
+
+// Found 2027-01-02: on every tenth page, a line ran through about one flat kaf in three.
+const kafPages = [54, 124, 134, 184, 227, 244, 248, 470, 484];
+describe.skipIf(!kafPages.every((p) => existsSync(cachedPagePath(p))))("a flat kaf kept whole", () => {
+  const RES = 12;
+  const cut = (page, tag, o = {}) => cutPage(page, { spelling: "print", hung: "neck", only: new Set([tag]), ...o }).results[0];
+  /** How the ink of the part that holds the kaf is shared out over its two long strokes: letter to share. */
+  const shares = (r) => {
+    const kaf = r.letters.indexOf("k"), own = new Map();
+    const body = r.pieces.find((p) => p.kind === "body" && [...p.px].some((q) => r.letterOf[q] === kaf));
+    const flat = flatKaf(body.px, r.cols, r.rows, RES);
+    const px = [...body.px].filter((q) => q % r.cols >= flat.from && q % r.cols <= flat.to);
+    for (const q of px) own.set(r.letterOf[q], (own.get(r.letterOf[q]) ?? 0) + 1 / px.length);
+    return { kaf: own.get(kaf) ?? 0, kafAt: kaf };
+  };
+  const inkOf = (r, l) => r.pieces.filter((p) => p.kind === "body").flatMap((p) => [...p.px]).filter((q) => r.letterOf[q] === l).length / RES / RES;
+
+  it.each([
+    ["the first letter, before two small ones (12:78 word 8)", 244, "12:78#8"],
+    ["between a lam and a meem (3:31 word 11)", 54, "3:31#11"],
+    ["after an upright, where the arm folds back (6:54 word 19)", 134, "6:54#19"],
+  ])("gives both strokes to the kaf: %s", (_, page, tag) => {
+    expect(shares(cut(page, tag)).kaf).toBeLessThan(0.8);
+    expect(shares(cut(page, tag, { kafs: true })).kaf).toBeGreaterThan(0.97);
+  }, 120_000);
+
+  it("does so under the wider ridge rule too (3:31 word 11)", () => {
+    expect(shares(cut(54, "3:31#11", { hung: "ridges", kafs: true })).kaf).toBeGreaterThan(0.97);
+  }, 120_000);
+
+  // The line stood right until the step that gives each small letter its ridge moved it into the kaf.
+  it("is not cut again by the ridge rule's own moves (8:60 word 36)", () => {
+    const o = { hung: "ridges", tune: { kaf: 1 }, hooks: true };
+    expect(shares(cut(184, "8:60#36", { ...o, kafs: true })).kaf).toBeGreaterThan(0.97);
+  }, 120_000);
+
+  it("leaves the small letter after the kaf its ridge (12:78 word 8)", () => {
+    const r = cut(244, "12:78#8", { kafs: true });
+    for (const l of [1, 2]) expect(inkOf(r, l)).toBeGreaterThan(3);
+  }, 120_000);
+
+  it("does not hand the kaf the lam before it (5:100 word 17)", () => {
+    const r = cut(124, "5:100#17", { kafs: true }), lam = r.letters.lastIndexOf("l");
+    expect(r.letters[lam + 1]).toBe("k");
+    expect(inkOf(r, lam)).toBeGreaterThan(20);
+  }, 120_000);
+
+  // The kaf's foot slopes below the writing line, where the cut did not reach: the line stood right and parted nothing.
+  it.each([["a ra (12:104 word 11)", 248, "12:104#11", 2], ["a last yeh (11:53 word 9)", 227, "11:53#9", 5]])("parts the kaf from %s below the writing line", (_, page, tag, next) => {
+    const r = cut(page, tag, { kafs: true });
+    expect(r.status).toBe("cut");
+    expect(r.letters[next - 1]).toBe("k");
+    expect(inkOf(r, next)).toBeGreaterThan(8);
+  }, 120_000);
+
+  it("gives the kaf the top of its bend, not the lam before it (40:29 word 2)", () => {
+    expect(shares(cut(470, "40:29#2", { kafs: true })).kaf).toBeGreaterThan(0.9);
+  }, 120_000);
+
+  it("leaves a word with no line through its kaf exactly as it was (42:15 word 21)", () => {
+    expect([...cut(484, "42:15#21", { kafs: true }).letterOf]).toEqual([...cut(484, "42:15#21").letterOf]);
   }, 120_000);
 });
