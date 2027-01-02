@@ -1092,12 +1092,20 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
           lineRows = (n) => (n >= kaf ? left : n === kaf - 1 ? [Math.min(right[0], top[flat.to] - RES), right[1]] : right);
           columnRows = (i) => (i < flat.from ? left : i > flat.to ? right : [line - band, line + band]);
         }
-        let cuts = evenAtRidge(placedAt, ridges, run, RES, ink.i1);
+        // A move made for a small letter's ridge never takes a line that stood right into a flat kaf.
+        const offKaf = (to, was) => {
+          if (!flat) return to;
+          const wrong = (x, n) => wrongForKaf(x, n, run.indexOf("k"), flat);
+          const out = to.map((x, n) => (wrong(x, n) && !wrong(was[n], n) ? was[n] : x));
+          return out.every((x, n) => !n || x < out[n - 1]) ? out : was;
+        };
+        let cuts = offKaf(evenAtRidge(placedAt, ridges, run, RES, ink.i1), placedAt);
         if (hungRule === "ridges") {
           const found = ridgesOf(ink.px, cols, rows, RES, T.rise);
           const own = evenSides(ownRidge(cuts, found, run, RES, ink.i0, ink.i1, holeColumns(ink.px, cols, rows), T), found, run, RES, ink.i0, ink.i1, T.even, T.side);
-          if (own.some((c, k) => c !== cuts[k])) lineMoved = true;
-          cuts = own;
+          const kept = offKaf(own, cuts);
+          if (kept.some((c, k) => c !== cuts[k])) lineMoved = true;
+          cuts = kept;
         }
         const byHand = placed?.lines?.[r];
         if (byHand?.length) {

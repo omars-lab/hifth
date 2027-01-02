@@ -655,7 +655,8 @@ describe("flatKaf", () => {
 });
 
 // Found 2027-01-02: on every tenth page, a line ran through about one flat kaf in three.
-describe("a flat kaf kept whole", () => {
+const kafPages = [54, 124, 134, 184, 227, 244, 248, 470, 484];
+describe.skipIf(!kafPages.every((p) => existsSync(cachedPagePath(p))))("a flat kaf kept whole", () => {
   const RES = 12;
   const cut = (page, tag, o = {}) => cutPage(page, { spelling: "print", hung: "neck", only: new Set([tag]), ...o }).results[0];
   /** How the ink of the part that holds the kaf is shared out over its two long strokes: letter to share. */
@@ -680,6 +681,12 @@ describe("a flat kaf kept whole", () => {
 
   it("does so under the wider ridge rule too (3:31 word 11)", () => {
     expect(shares(cut(54, "3:31#11", { hung: "ridges", kafs: true })).kaf).toBeGreaterThan(0.97);
+  }, 120_000);
+
+  // The line stood right until the step that gives each small letter its ridge moved it into the kaf.
+  it("is not cut again by the ridge rule's own moves (8:60 word 36)", () => {
+    const o = { hung: "ridges", tune: { kaf: 1 }, hooks: true };
+    expect(shares(cut(184, "8:60#36", { ...o, kafs: true })).kaf).toBeGreaterThan(0.97);
   }, 120_000);
 
   it("leaves the small letter after the kaf its ridge (12:78 word 8)", () => {
