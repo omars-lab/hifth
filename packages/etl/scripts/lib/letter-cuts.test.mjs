@@ -1,7 +1,7 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { cachedPagePath } from "./candidate-pages.mjs";
-import { busiestRowIn, cutPage, dotIsAbove, dotsBySpelling, hangingNeck, lettersLeftBare, lineOf, needsTextLine } from "./letter-cuts.mjs";
+import { busiestRowIn, cutPage, dividers, dotIsAbove, dotsBySpelling, encodeLines, hangingNeck, lettersLeftBare, lineOf, needsTextLine } from "./letter-cuts.mjs";
 
 /** A body of ink on a grid, from horizontal runs `[row, firstColumn, lastColumn]`. Made-up shapes, no print. */
 function bodyOf(cols, runs) {
@@ -278,8 +278,8 @@ describe.skipIf(!existsSync(cachedPagePath(7)))("the line rule on trial, on page
 });
 
 // The ending kaf then meem, on the same page. With the kaf's arm rising, the
-// meem hangs from the kaf's foot; today's cut gives the meem's region the kaf
-// too. Judged by eye first: five words wrong, one (the long flat kaf) right.
+// meem hangs from the kaf's foot; a cut by lines alone gives the meem's
+// region the kaf too. Judged by eye first: five words wrong, one (the long flat kaf) right.
 describe.skipIf(!existsSync(cachedPagePath(7)))("a meem hanging from a kaf, on page 7", () => {
   const RES = 12;
   /** Square page units of the word's letter ink that each letter holds. */
@@ -304,6 +304,16 @@ describe.skipIf(!existsSync(cachedPagePath(7)))("a meem hanging from a kaf, on p
     const flat = "2:38#7";
     expect(mended.get(flat).hung, flat).toBe(0);
     expect([...mended.get(flat).letterOf]).toEqual([...today.get(flat).letterOf]);
+
+    // The letter file that ships is cut this way (owner, 2027-01-01).
+    const assets = new URL("../../../../apps/web/public/assets/", import.meta.url);
+    const shard = (kind) => JSON.parse(readFileSync(new URL(`${kind}/hafs-kfqc/7.json`, assets), "utf8")).words;
+    const [words, shipped] = [shard("words"), shard("letters")];
+    for (const tag of ["2:40#7", "2:41#7", "2:44#7", "2:47#7", "2:47#10"]) {
+      const r = mended.get(tag);
+      const box = words[r.key].boxes[r.print - words[r.key].from];
+      expect(shipped[r.key][r.print], tag).toEqual(encodeLines(dividers(r, RES).lines, box));
+    }
   }, 240_000);
 });
 

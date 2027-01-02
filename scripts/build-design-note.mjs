@@ -15,6 +15,7 @@
  *
  * Usage: node scripts/build-design-note.mjs --note docs/design/<name>.md --title "<tab title>"
  *        node scripts/build-design-note.mjs --note docs/research/<name>.md --title "<tab title>"
+ *        node scripts/build-design-note.mjs --note docs/issues/fixed/<name>.md --title "<the question>"
  *        node scripts/build-design-note.mjs --all     every page built before, again
  */
 import { spawnSync } from "node:child_process";
@@ -26,12 +27,12 @@ import { parseArgs } from "node:util";
 import { ROOT } from "./code-pointers.mjs";
 
 const { values } = parseArgs({ options: { note: { type: "string" }, title: { type: "string" }, all: { type: "boolean" } } });
-// --all: build every page this script has built before again (design and research), each from
+// --all: build every page this script has built before again (design, research and fixed faults), each from
 // its own note and with the title it already has. For after a change to how pages are drawn.
 if (values.all) {
   // The design notes, and the research notes that have a page (the checked research a
-  // decision page links to).
-  const pages = ["design", "research"].flatMap((folder) =>
+  // decision page links to), and the pages of fixed faults.
+  const pages = ["design", "research", "issues/fixed"].flatMap((folder) =>
     readdirSync(join(ROOT, "docs", folder)).filter((f) => f.endsWith(".html")).sort().map((f) => join("docs", folder, f)),
   );
   let failed = 0;

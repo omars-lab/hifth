@@ -633,8 +633,8 @@ Someone memorising the Qur'an, holding a phone, usually mid-revision. Every gest
 |---|---|
 | happens in | [`apps/web/src/moved.ts:43`](../apps/web/src/moved.ts#L43) — `MOVED_SHEET_ON` |
 | happens in | [`apps/web/src/useCarryIn.ts:40`](../apps/web/src/useCarryIn.ts#L40) — `export function useCarryIn` |
-| proven by | [`apps/web/e2e/carry-marks.spec.ts:247`](../apps/web/e2e/carry-marks.spec.ts#L247) — “the old address carries bookmarks, notes and jumps to the new one, keeping what the new one had” |
-| proven by | [`apps/web/e2e/carry-marks.spec.ts:520`](../apps/web/e2e/carry-marks.spec.ts#L520) — “a page at any other address that opens the new one cannot hand it marks” |
+| proven by | [`apps/web/e2e/carry-marks.spec.ts:260`](../apps/web/e2e/carry-marks.spec.ts#L260) — “the old address carries bookmarks, notes and jumps to the new one, keeping what the new one had” |
+| proven by | [`apps/web/e2e/carry-marks.spec.ts:533`](../apps/web/e2e/carry-marks.spec.ts#L533) — “a page at any other address that opens the new one cannot hand it marks” |
 
 > **Not proven:** Switched off until hifth.app/read is live (docs/issues.json, carry-marks-switched-off); reader settings are not carried (carry-leaves-settings-behind).
 

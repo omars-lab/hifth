@@ -196,10 +196,22 @@ When a dot is tucked under a neighbour's stroke (a pair of dots under a kaf's ri
 - On the 32 pages it turns 11 words that were left whole into cut words, and 3 the other way. They were not looked at. The likely reason is the check above that counts dots as ink: a letter with too little ink gets its dots back and passes.
 - The rule for the shipped files is: pages old beside new, every moved word looked at, and the owner shown first, because the word tool draws from these files.
 
+## Should the mend for a meem under a kaf go on by itself? (2027-01-01: yes, and it is on)
+
+The owner looked at old beside new and said yes, knowing about one changed word in six may get a new fault in another letter. Over the whole print it changed 1,137 words and cut 146 that were left whole; 3 that were cut wrong are now left whole (4:58 word 4, 19:36 word 6, 46:20 word 11), because the cutter's own checks refuse the new cut, and every one ends in a kaf then a meem. The pictures are on [the page of the fix](fixed/letter-under-a-kaf.md). What was known before the yes:
+
+
+- **Measured again on the pages as they are now** (the verse medallions moved the letter lines after December). Today's rules give the shipped files byte for byte on pages 7 and 8, so old beside new is a fair comparison there.
+- **On pages 7, 8, 89, 125 and 165** the mend changes 30 words, cuts 5 more that were left whole, and leaves no cut word whole.
+- **Where another letter gets worse:** in 2 of the 12 words looked at large, about one in six. Both are new faults, by the cutter's own ink counts: in 2:47 word 7 the first letter goes from one region (3,273 dots of ink) to two (679 and 2,826), and in 4:73 word 3 the letter before the kaf loses its tooth to the kaf's region. December's judging of 36 such words found 3 worse and 8 mixed. The other 23 were looked at small, for the meem only.
+- **How many over the whole print** is an estimate: about 1,200, from the 65 words on 32 pages counted in December.
+- **The dots rule stays off,** for the reasons in "Why the spelling rule is not switched on".
+
 ## How to run it
 
 - `node packages/etl/scripts/probe-letter-cuts.mjs --page 7 --out <scratch> --dots spelling`, with or without `--line text`. The report's `dots` gives each word's gaps.
-- `--hung neck` draws the mend for a meem that hangs from a kaf. The report's `hung` lists the words it changed, and `hungLeft` the ones where it found a neck and left it.
+- `node packages/etl/scripts/build-letters.mjs --pages 7-8 --hung line --out <scratch>` writes the letter files the old way, without the mend.
+- The mend for a meem that hangs from a kaf is drawn unless you pass `--hung line`. The report's `hung` lists the words it changed, and `hungLeft` the ones where it found a neck and left it.
 - The rules are `dots: "spelling"`, `line: "text"` and `hung: "neck"` in `cutPage` (`packages/etl/scripts/lib/letter-cuts.mjs`).
 
 See also `letter-cut-tail-taken-for-the-line.md` (the writing line) and `letter-cut-lam-stroke.md`.

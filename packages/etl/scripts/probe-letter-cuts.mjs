@@ -30,9 +30,9 @@
  * it). With --no-picture only the report is written, for a run over many pages.
  * With --line text the cut uses the line rule on trial (lib/letter-cuts.mjs).
  *
- * With --hung neck a final meem that hangs from the foot of a kaf is taken off
- * at the thin neck between the two, and the rest is cut as usual (on trial).
- * The report then lists those words in `hung`, and in `hungLeft` the words
+ * A final meem that hangs from the foot of a kaf is taken off at the thin neck
+ * between the two, and the rest is cut as usual, as in the files that ship;
+ * --hung line draws the old way. The report lists those words in `hung`, and in `hungLeft` the words
  * where a neck was found and left alone.
  *
  * With --dots spelling the dots go to the letters the word's spelling says
@@ -62,7 +62,7 @@ const TAJWEED = arg("--tajweed", null);
 const PICTURE = !process.argv.includes("--no-picture");
 
 // --word-line: every body cuts on the word's one writing line (the old way), for comparison.
-const { vb, shapes, results, unshared } = cutPage(PAGE, { res: RES, word: WORD, perBody: !process.argv.includes("--word-line"), line: arg("--line", "busiest"), dots: arg("--dots", "nearest"), hung: arg("--hung", "line"), spelling: arg("--spelling", "print") });
+const { vb, shapes, results, unshared } = cutPage(PAGE, { res: RES, word: WORD, perBody: !process.argv.includes("--word-line"), line: arg("--line", "busiest"), dots: arg("--dots", "nearest"), hung: arg("--hung", "neck"), spelling: arg("--spelling", "print") });
 
 const CW = Math.ceil(vb[2] * RES), CH = Math.ceil(vb[3] * RES);
 const img = new Uint8Array(CW * CH * 3).fill(255);

@@ -357,6 +357,9 @@ Older notes, kept for what they say about how things work:
 
 ## Addressed
 
+- ~~The owner's look at a fix for the word tool~~: yes, 2027-01-01 (waiting-list row D42, backlog row
+  `letter-cut-two-letters-one-region`, which stays open for its other causes). A meem hanging under a
+  kaf has its own piece in the letter files of all 604 pages.
 - ~~Release now without the "same root" panel and the tajweed colours, or wait for the two
   written permissions?~~ Answered 2026-12-21 by the owner: release now without the two, and add
   each back in an update (`store-upload-licence-choice`, waiting-list row D7). Not a yes to an

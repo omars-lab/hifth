@@ -62,6 +62,20 @@ test("the design site, staged on its own, carries every file its pages link to",
     assert.ok(rows.length >= 40, `${rows.length} decision rows`);
     const bare = rows.filter((r) => !/<svg class="screen"[^>]*role="img" aria-label="[^"]+"/.test(r));
     assert.deepEqual(bare.map((r) => r.slice(0, 120)), [], "a decision row with no drawing of the screen");
+    // The Issues section: every page of a fixed fault is on the front door, newest first, with its
+    // picture before and its picture after (owner, 2027-01-01).
+    const fixed = pages("docs/issues/fixed");
+    assert.ok(fixed.length >= 4, `${fixed.length} pages of fixed faults`);
+    const issues = door.split('<ul class="issues">')[1]?.split("</ul>")[0] ?? "";
+    for (const page of fixed) {
+      const row = issues.split(/<li[ >]/).find((r) => r.includes(`href="${page.slice("docs/".length)}"`));
+      assert.ok(row, `${page} is not in the Issues section`);
+      assert.match(row, /<img [^>]*src="[^"]*\/before\.\w+"[^>]*alt="Before: [^"]+"/, `${page} shows no picture before`);
+      assert.match(row, /<img [^>]*src="[^"]*\/after\.\w+"[^>]*alt="After: [^"]+"/, `${page} shows no picture after`);
+    }
+    const dates = [...issues.matchAll(/Fixed (\d{4}-\d\d-\d\d)/g)].map((m) => m[1]);
+    assert.equal(dates.length, fixed.length, "a fixed fault with no date");
+    assert.deepEqual(dates, [...dates].sort().reverse(), "newest first");
     // Without no-transform Cloudflare rewrites each page to add its visitor-counting script,
     // which hifth's privacy page promises we do not run (seen live on 2026-12-09).
     assert.match(readFileSync(join(out, "_headers"), "utf8"), /^\/\*\n(?: {2}.*\n)* {2}Cache-Control: [^\n]*no-transform/m);

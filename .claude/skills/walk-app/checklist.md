@@ -738,6 +738,9 @@ one of them. *Pitch* means the private build (`make pitch`); everything else is 
 - [ ] The tajweed colours and a word's single letters sit on their own ink, on a last line too
   (pages 588 and 604 moved most). · any · issue: `page-copy-moves-words` · test:
   `gate-pages.test.mjs` ("measured on another copy of the pages")
+- [ ] In the word tool, the last meem under a kaf lights by itself, and so does each letter before it
+  (pages 7 and 89; 2:47's seventh word and 4:73's third are known to have another letter wrong).
+  · any · issue: `letter-cut-two-letters-one-region` · test: `letter-cuts.test.mjs`
 - [ ] Opened from a link, the look-alike list (and the passage menu) shows no focus ring round its
   close button, since nothing was pressed; opened by a press on a chip, the first control takes it.
   · phone on its side, desktop · test: `HopPopover.test.tsx` ("opened by a link")

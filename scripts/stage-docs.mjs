@@ -34,7 +34,9 @@
  *
  * It also writes `dist/docs/index.html`: the front door, generated from the
  * decision register and the staged files. Open decisions first, since they are
- * the only pages anybody can still act on; then every page by folder. Nothing
+ * the only pages anybody can still act on; then every page by folder. Above
+ * both, the Issues section: each page in docs/issues/fixed/, its question, the
+ * day it was fixed and its picture before and after, read from the page. Nothing
  * on it is typed here — questions come from the register, titles from each
  * page's own <title>.
  *
@@ -212,6 +214,32 @@ ${rows
 </ul>`;
 }).join("\n");
 
+/** The pages of fixed faults (docs/issues/fixed/), newest first: what each one's row on the front door shows. */
+const FIXED = `${DOCS}/issues/fixed`;
+const fixedPages = [...staged]
+  .filter((p) => posix.dirname(p) === FIXED)
+  .map((page) => {
+    const html = readFileSync(join(ROOT, page), "utf8");
+    const date = html.match(/Fixed (\d{4}-\d\d-\d\d)/)?.[1];
+    const shot = (when) => html.match(new RegExp(`<img src="([^"]*/${when.toLowerCase()}\\.\\w+)" alt="(${when}: [^"]+)"`));
+    const before = shot("Before");
+    const after = shot("After");
+    if (!date || !before || !after)
+      problems.push(`${page}: a page of a fixed fault needs "Fixed YYYY-MM-DD", a picture named before with the words "Before: …", and one named after with "After: …"`);
+    return { page, date, before, after };
+  })
+  .filter((f) => f.date && f.before && f.after)
+  .sort((a, b) => b.date.localeCompare(a.date) || a.page.localeCompare(b.page));
+const fixedRows = fixedPages
+  .map(({ page, date, before, after }) => {
+    const figure = ([, src, alt], label) =>
+      `<figure><img src="${esc(fromIndex(posix.join(FIXED, src)))}" alt="${alt}" loading="lazy"><figcaption>${label}</figcaption></figure>`;
+    return `  <li><a class="q" href="${esc(fromIndex(page))}">${titles.get(page)}</a>
+    <span class="meta">Fixed ${date}</span>
+    <a class="pair" href="${esc(fromIndex(page))}" tabindex="-1">${figure(before, "Before")}${figure(after, "After")}</a></li>`;
+  })
+  .join("\n");
+
 const folders = new Map();
 for (const page of [...staged].sort()) {
   const folder = posix.dirname(page);
@@ -265,6 +293,10 @@ code { font: .85em ui-monospace, Menlo, monospace; }
 .back { font-size: .9rem; }
 li.framed { display: grid; grid-template-columns: 3.2rem 1fr; gap: .9rem; align-items: center; }
 .frame { display: flex; justify-content: center; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; margin: .5rem 0 .3rem; }
+.pair figure { margin: 0; }
+.pair img { display: block; width: 100%; height: 11rem; object-fit: contain; background: #fff; border: 1px solid var(--rule); border-radius: 6px; box-sizing: border-box; }
+.pair figcaption { font-size: .85rem; color: var(--soft); }
 svg.screen { width: auto; height: auto; max-width: 3.2rem; max-height: 4.2rem; display: block; }
 </style>
 </head>
@@ -273,6 +305,12 @@ svg.screen { width: auto; height: auto; max-width: 3.2rem; max-height: 4.2rem; d
 <p class="back"><a href="${APP_HOME}">← back to the app</a></p>
 <h1>Hifth designs and decisions</h1>
 <p class="lede">Every page this project has drawn to decide something, served publicly so that anybody can open it. A page here is the same file that is checked into the repository at the same path; it is public because it was merged, and for no other reason.</p>
+
+<h2>Issues: what went wrong, and how did we fix it?</h2>
+<p class="lede">Each page shows the fault, its cause and the fix, before and after.</p>
+<ul class="issues">
+${fixedRows}
+</ul>
 
 <h2>What is being decided</h2>
 <p class="lede">Each page draws its options on real pages of the mus'haf, at the size they would be used. The record beside it holds the reasons.</p>
