@@ -70,6 +70,9 @@ describe("what is saved", () => {
     const h = { host: "127.0.0.1:7131", "content-type": "application/json", origin: "http://127.0.0.1:7131" };
     expect(fromHere(h, 7131)).toBe(true);
     for (const bad of [{ origin: "http://other.test" }, { origin: "https://127.0.0.1:7131" }, { host: "other.test:7131" }, { "content-type": "text/plain" }, { origin: "http://127.0.0.1:9" }]) expect(fromHere({ ...h, ...bad }, 7131)).toBe(false);
+    // Behind the comment server: the page is opened on one port and answered on another.
+    expect(fromHere({ ...h, host: "127.0.0.1:5555" }, 5555, 7131)).toBe(true);
+    expect(fromHere({ ...h, origin: "http://other.test" }, 5555, 7131)).toBe(false);
   });
   it("holds no Arabic in the word list or the saved lines", () => {
     for (const f of [WORDS_FILE, ANSWERS_FILE]) if (existsSync(f)) expect(/[\u0600-\u06ff]/.test(readFileSync(f, "utf8"))).toBe(false);

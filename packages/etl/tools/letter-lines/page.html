@@ -59,7 +59,7 @@ form { display: flex; gap: 8px; } form input { flex: 1; min-width: 0; border: 1p
 <div class="cols">
   <section aria-label="The word">
     <div class="top"><div><strong id="name"></strong> <span class="soft" id="why"></span></div><span class="soft" id="state"></span></div>
-    <div id="stage"><canvas id="big"></canvas></div>
+    <div id="stage" data-comment-id="word"><canvas id="big"></canvas></div>
     <p id="msg" role="status"></p>
     <div class="acts">
       <button id="ok" class="go">These lines are right</button>
@@ -122,6 +122,8 @@ async function ask(what, body = {}) {
   if (!r.ok) throw Object.assign(new Error(j.error), { code: r.status });
   return j;
 }
+// Each word has an address of its own, so a comment left on one stays with it.
+const address = (w) => `#/${w.replace("#", "/")}`;
 const word = () => info.words[now];
 const say = (t = "") => { $("msg").textContent = t; };
 
@@ -160,6 +162,7 @@ function draw() {
     for (let n = 0; n + 1 < ends.length; n += 1) {
       const [right, l] = [ends[n], ends[n + 1]], own = p.ridges.map(([x]) => x).filter((x) => x >= l && x < right);
       const e = put("mark", X((right + l) / 2), H - 40 + 0);
+      e.dataset.commentId = `letter-${p.first + n + 1}`;
       e.innerHTML = `<b style="color:rgb(${COLOURS[(p.first + n) % COLOURS.length]})">${p.first + n + 1}</b>${own.length === 1 && n > 0 && n + 2 < ends.length ? `${(own[0] - l).toFixed(1)} · ${(right - own[0]).toFixed(1)}` : ""}`;
     }
     cuts.forEach((x, n) => {
@@ -167,7 +170,7 @@ function draw() {
       const b = old ?? put("bar", 0, 0);
       b.style.left = `${X(x)}px`; b.style.top = `${top - 8}px`; b.style.height = `${H - top - 48 + (bar % 2 ? -0 : -0)}px`;
       b.classList.toggle("moved", Boolean(hand?.moved.has(id)));
-      b.dataset.line = id; b.tabIndex = 0; bar += 1;
+      b.dataset.line = id; b.dataset.commentId = `line-${p.first + n + 1}-${p.first + n + 2}`; b.tabIndex = 0; bar += 1;
       b.setAttribute("role", "slider"); b.setAttribute("aria-label", `Line between letters ${p.first + n + 1} and ${p.first + n + 2}`);
       b.setAttribute("aria-valuemin", p.from); b.setAttribute("aria-valuemax", p.to); b.setAttribute("aria-valuenow", x);
       if (!old) hold(b, r, n);
@@ -175,7 +178,7 @@ function draw() {
     });
   });
   d.dots.forEach(([x, y, l], k) => {
-    const e = put("dot", X(x), Y(y), "button");
+    const e = put("dot", X(x), Y(y), "button"); e.dataset.commentId = `dot-${k + 1}`;
     e.setAttribute("aria-label", `Dot, now letter ${l + 1}. Press to give it to the next letter`);
     e.onclick = () => { mine(); hand.dots[k][2] = (l + 1) % d.n; hand.dotted = true; hand.dotsMoved.add(k); hand.fresh = true; marks(); recut(); };
   });
@@ -245,7 +248,7 @@ function marks() {
 async function go(k) {
   now = (k + info.words.length) % info.words.length; turn += 1; hand = null; clearStage();
   const mark = turn, w = word();
-  location.replace(`#${w.word.replace("#", ".")}`);
+  location.replace(address(w.word));
   $("name").textContent = w.word.replace("#", ", word "); $("why").textContent = `page ${w.page}. ${w.why}`;
   marks(); say("");
   try {
@@ -274,15 +277,17 @@ function setSliders() {
 let wait;
 function tuned() { setSliders(); if (!hand) { rule = "mine"; marks(); recut(); } clearTimeout(wait); wait = setTimeout(() => { thumbs(); score(); }, 250); }
 
+/** The word an address names: `#/2:50/6`, or the older `#2:50.6`. */
+const wordAt = (hash) => { const m = hash.match(/^#\/?(\d+:\d+)[./](\d+)/); return m ? info.words.findIndex((w) => w.word === `${m[1]}#${m[2]}`) : -1; };
 async function start() {
   info = await ask("words");
   tune = { ...info.tune, kaf: 1, ...JSON.parse(localStorage.getItem("letter-lines-tune") ?? "{}") };
   $("sets").innerHTML = Object.entries(SETS).map(([k, [t, a, b, s]]) => s === 1 ? `<label class="set yes"><input type="checkbox" id="s-${k}"><span>${t}<output id="v-${k}"></output></span></label>` : `<label class="set"><span>${t}<output id="v-${k}"></output></span><input type="range" id="s-${k}" min="${a}" max="${b}" step="${s}"></label>`).join("");
   for (const k of Object.keys(SETS)) $(`s-${k}`).oninput = (e) => { tune[k] = e.target.type === "checkbox" ? Number(e.target.checked) : Number(e.target.value); tuned(); };
-  $("three").innerHTML = Object.entries(RULES).map(([k, [t, s]]) => `<button class="pick" data-rule="${k}"><canvas></canvas><span>${t}</span><small>${s}</small></button>`).join("");
+  $("three").innerHTML = Object.entries(RULES).map(([k, [t, s]]) => `<button class="pick" data-rule="${k}" data-comment-id="rule-${k}"><canvas></canvas><span>${t}</span><small>${s}</small></button>`).join("");
   document.querySelectorAll(".pick").forEach((b) => { b.onclick = () => { rule = b.dataset.rule; hand = null; marks(); recut(); }; });
   setSliders();
-  const from = info.words.findIndex((w) => `#${w.word.replace("#", ".")}` === location.hash), todo = info.words.findIndex((w) => !w.settled);
+  const from = wordAt(location.hash), todo = info.words.findIndex((w) => !w.settled);
   go(from >= 0 ? from : Math.max(0, todo)); score();
 }
 $("ok").onclick = async () => {
@@ -313,6 +318,7 @@ $("fit").onclick = async () => {
   $("fitsays").textContent = `Found. On your ${f.words} words, ${f.on.linesClose} of ${f.on.lines} lines match. On words kept out of the search, they match ${f.unseen.placedSame} of the ${f.unseen.placed} lines and dots you placed yourself, and leave ${f.unseen.leftWhole} of ${f.unseen.words} words whole; those are the numbers to trust.`;
 };
 addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.repeat && !e.target.closest("button,input")) $("ok").click(); });
+addEventListener("hashchange", () => { const k = wordAt(location.hash); if (k >= 0 && k !== now) go(k); });
 addEventListener("resize", () => { if (shown) draw(); });
 start();
 </script>

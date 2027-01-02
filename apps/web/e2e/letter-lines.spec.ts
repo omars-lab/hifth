@@ -81,3 +81,14 @@ test("the score says how many words a rule would leave whole", async ({ page }) 
   await page.locator("#fit").click();
   await expect(page.locator("#fitsays")).toContainText("leave 1 of 1 words whole");
 });
+
+test("each word has an address of its own, so a comment stays with its word", async ({ page }) => {
+  await open(page);
+  await page.locator("#words button").nth(1).click();
+  await expect(page).toHaveURL(/#\/1:1\/2$/);
+  await expect(page.locator('[data-comment-id="line-1-2"]')).toHaveCount(1);
+  await page.evaluate(() => { location.hash = "#/1:1/3"; });
+  await expect(page.locator("#name")).toHaveText("1:1, word 3");
+  await page.evaluate(() => { location.hash = "#1:1.1"; });
+  await expect(page.locator("#name")).toHaveText("1:1, word 1");
+});

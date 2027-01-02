@@ -213,7 +213,7 @@ export function halves(tags) {
 }
 
 /** Only the page itself, on this laptop, may call: another site open in the browser may not. */
-export const fromHere = (h, port) => {
-  const ok = [`127.0.0.1:${port}`, `localhost:${port}`];
+export const fromHere = (h, ...ports) => {
+  const ok = ports.flatMap((p) => [`127.0.0.1:${p}`, `localhost:${p}`]);
   return ok.includes(h.host) && h["content-type"] === "application/json" && (!h.origin || ok.some((o) => h.origin === `http://${o}`));
 };

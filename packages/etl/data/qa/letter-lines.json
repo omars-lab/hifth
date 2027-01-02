@@ -1,0 +1,35 @@
+{
+ "$comment": "Where a person says the lines between letters go, placed on the letter-line page (make letter-lines). Positions on the printed page and letter numbers only, counted from the right; never a letter or a spelling.",
+ "words": {
+  "27:18#12": {
+   "page": 378,
+   "lines": [
+    [
+     249.5,
+     237,
+     226.833,
+     223.167
+    ]
+   ],
+   "dots": [
+    [
+     220.646,
+     273.508,
+     3
+    ]
+   ],
+   "moved": [],
+   "dotsMoved": [],
+   "startedFrom": "mine",
+   "tune": {
+    "rise": 0.6,
+    "side": 1.5,
+    "reach": 3,
+    "even": 0,
+    "widths": 1,
+    "kaf": 1
+   },
+   "at": "2027-01-02T14:03:56.702Z"
+  }
+ }
+}

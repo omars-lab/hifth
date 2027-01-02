@@ -291,6 +291,7 @@ flowchart LR
 ```
 
 - **To open it:** `make letter-lines`, then <http://127.0.0.1:7131/>. It runs on this laptop only and changes no shipped file.
+- **To comment on a word:** press C on that page and click a part of it. Each word has its own address, so the comment stays with its word.
 - **It is the real cutter**, not a copy, so a moved line colours the word as the shipped files would.
 - **The settings:** stop a kaf before its neighbour's ridge, even sides round a ridge, ink kept past a ridge, how far a letter looks for its ridge, how tall a bump must be, and how much a letter's usual width counts.
 - **The 37 words:** the owner's word, words known to go wrong, 13 of the 14 the wider rule leaves whole on the 60 pages, and 18 drawn at random from the same pages. They lean towards hard words, so a score on them is not a score for the whole print.

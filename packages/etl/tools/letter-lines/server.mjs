@@ -5,7 +5,8 @@
  * Drag the lines between a word's letters, say when they are right, and see how
  * close each rule comes to them. Nothing here changes the shipped letter files.
  *
- *   node server.mjs [--port 7131]
+ *   node server.mjs [--port 7131] [--front <port>]
+ *     --front: the port people open, when the comment server stands in front (`make letter-lines` does this)
  *   node server.mjs --prepare <page> <word> ...   (the server starts this itself)
  */
 import { spawn } from "node:child_process";
@@ -26,6 +27,8 @@ if (args[0] === "--prepare") {
   process.exit(0);
 }
 const PORT = Number(args[args.indexOf("--port") + 1] || 7131) || 7131;
+
+const FRONT = args.includes("--front") ? Number(args[args.indexOf("--front") + 1]) : PORT;
 
 const readWords = () => JSON.parse(readFileSync(L.WORDS_FILE, "utf8"));
 let list = readWords();
@@ -146,7 +149,7 @@ createServer(async (req, res) => {
   if (req.method === "GET" && req.url.split("?")[0] === "/") return send(200, readFileSync(join(dirname(SELF), "page.html")), "text/html; charset=utf-8");
   const act = ACTIONS[req.url.slice(5)];
   if (req.method !== "POST" || !req.url.startsWith("/api/") || !act) return send(404, { error: "no such address" });
-  if (!L.fromHere(req.headers, PORT)) return send(403, { error: "only the page itself may ask" });
+  if (!L.fromHere(req.headers, PORT, FRONT)) return send(403, { error: "only the page itself may ask" });
   try {
     let text = "";
     for await (const c of req) { text += c; if (text.length > 1e5) return send(413, { error: "too long" }); }
