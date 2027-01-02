@@ -15,4 +15,4 @@ flowchart LR
 
 ## How was it fixed?
 
-The lifted page is now drawn from the same picture as the page it turns to. This is how pages turn unless you pick another style; the plain paper is still one of the styles you can choose.
+The lifted page is now drawn from the same picture as the page it turns to. With the book open to two pages, this is how pages turn unless you pick another style; the plain paper is still one you can choose. Where one page shows, as on a phone, the turning page carries grey lines instead.

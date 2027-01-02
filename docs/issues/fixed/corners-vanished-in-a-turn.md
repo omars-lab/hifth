@@ -1,6 +1,6 @@
 # Why did the corners of the book blink when you turned a page?
 
-**Fixed 2026-12-29.** The two bookmark corners at the top of the open book went missing for about 0.4 seconds in each turn: the left one as the page lifted, the right one as it landed. Now they stay.
+**Fixed 2026-12-29.** The two bookmark corners at the top of the open book went missing during a turn, for about 0.4 seconds in the turn we measured. Now they stay.
 
 | Before | After |
 | --- | --- |
