@@ -10,7 +10,7 @@ const HTML = readFileSync(new URL("../../../packages/etl/tools/letter-lines/page
 const TUNE = { rise: 0.6, side: 1.5, reach: 3, even: 0, widths: 1, kaf: 0 };
 interface Save { word: string; lines: number[][]; moved: string[] }
 
-async function open(page: Page, { answers = {} as Record<string, number[][]>, slow = "", slowBy = 0 } = {}) {
+async function open(page: Page, { answers = {} as Record<string, number[][]>, slow = "", slowBy = 0, from = "mine" } = {}) {
   const saves: Save[] = [];
   const at: Record<string, number> = { "1:1#1": 10, "1:1#2": 20, "1:1#3": 30 };
   await page.route("http://letter-lines.test/**", async (route) => {
@@ -20,10 +20,12 @@ async function open(page: Page, { answers = {} as Record<string, number[][]>, sl
     const score = { words: 1, wordsSame: 0, leftWhole: 1, lines: 2, linesClose: 0, placed: 2, placedSame: 0, dots: 0, dotsSame: 0 };
     let body: unknown = null;
     if (what === "/api/words") body = { tune: TUNE, steps: {}, close: 0.75, words: Object.keys(at).map((word) => ({ word, page: 1, why: "made up", settled: word in answers })) };
-    if (what === "/api/answer") body = { lines: answers[ask.word], dots: [], moved: ["0.0"], dotsMoved: [], startedFrom: "mine", tune: TUNE };
+    if (what === "/api/answer") body = { lines: answers[ask.word], dots: [], moved: ["0.0"], dotsMoved: [], startedFrom: from, tune: TUNE };
     if (what === "/api/score") body = { words: 1, today: score, wider: score, mine: score };
     if (what === "/api/fit") body = { state: "done", tune: TUNE, words: 6, on: score, unseen: score };
     if (what === "/api/save") { saves.push(ask); body = { settled: true }; }
+    // Two rules can give one part different numbers of lines, so lines placed by hand only fit their own rule.
+    if (what === "/api/cut" && ask.hand && ask.rule !== from) return route.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ error: "these lines fit another rule" }) });
     if (what === "/api/cut") {
       if (ask.word === slow) await new Promise((r) => { setTimeout(r, slowBy); });
       const x = at[ask.word]!;
@@ -113,4 +115,17 @@ test("a letter drawn above the next one has its number beside it, and the page s
   });
   await expect(page.locator('#stage [data-comment-id="letter-1"]')).toHaveText("1");
   await expect(page.locator("#msg")).toContainText("Letter 1 sits above the next letter's head");
+});
+
+test("a word settled under one rule opens, and moves, while another rule is picked", async ({ page }) => {
+  const saves = await open(page, { answers: { "1:1#2": [[24]] }, from: "today" });
+  await page.locator("#words button").nth(1).click();
+  const bar = page.locator(".bar");
+  await expect(bar).toHaveAttribute("aria-valuenow", "24");
+  await bar.focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.locator("#ok")).toBeEnabled();
+  await expect(page.locator("#msg")).not.toContainText("another rule");
+  await page.locator("#ok").click();
+  await expect.poll(() => saves.map((v) => (v as Save & { rule: string }).rule)).toEqual(["today"]);
 });

@@ -243,7 +243,7 @@ async function recut() {
     do {
       again = false;
       const sent = hand && { lines: hand.lines, dots: hand.dotted ? hand.dots : [] };
-      const d = await ask("cut", { word: word().word, rule, tune, hand: sent });
+      const d = await ask("cut", { word: word().word, rule: hand?.rule ?? rule, tune: hand?.tune ?? tune, hand: sent });
       if (mark !== turn) break;
       if (hand) { d.lines = hand.lines.map((v) => [...v]); if (!hand.dotted) hand.dots = d.dots.map((x) => [...x]); }
       shown = d; draw();
@@ -277,7 +277,7 @@ async function go(k) {
   marks(); say("");
   try {
     const a = w.settled ? await ask("answer", { word: w.word }) : null;
-    const d = await ask("cut", { word: w.word, rule, tune, hand: a && { lines: a.lines, dots: a.dots } });
+    const d = await ask("cut", { word: w.word, rule: a?.startedFrom ?? rule, tune: a?.tune ?? tune, hand: a && { lines: a.lines, dots: a.dots } });
     if (mark !== turn) return;
     shown = d;
     if (a) { hand = { lines: a.lines, dots: a.dots, moved: new Set(a.moved), dotsMoved: new Set(a.dotsMoved), dotted: true, rule: a.startedFrom, tune: a.tune ?? tune }; d.lines = a.lines.map((l) => [...l]); }
