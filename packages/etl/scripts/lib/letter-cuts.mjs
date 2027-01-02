@@ -662,7 +662,8 @@ export function kafReach(dots, letters, neckCol, ink, RES) {
  * `{ tag, key, print, status, x0, y0, cols, rows, pieces }`, where `x0, y0` is
  * the word grid's corner in pixels at `res` per unit. A word with `status:
  * "cut"` also carries `n` (its letter count), `letterOf` (each grid pixel's
- * letter, right to left from 0, or −1 for none) and `seams` (for drawing:
+ * letter, right to left from 0, or −1 for none), `letters` (its spelling, for
+ * counting; never print or save it) and `seams` (for drawing:
  * `{ paths, line, band }` per body). Under `hung: "neck"` (what
  * build-letters.mjs asks for) it also carries `hung`, the runs whose last letter was taken off at
  * its neck, and `hungLeft`, the runs where a neck was found and left alone.
@@ -1039,7 +1040,7 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
         for (const b of bodies) for (const q of b.px) ink[letterOf[q]] += 1;
       } else for (const l of letterOf) if (l >= 0) ink[l] += 1;
       if (ink.some((c) => c < THIN * RES * RES)) { results.push({ ...base, ...grid, status: "thin", n, letterOf, seams, ink: [...ink].map((c) => +(c / RES / RES).toFixed(1)) }); continue; }
-      results.push({ ...base, ...grid, status: "cut", n, letterOf, seams, ...(hungRule !== "line" ? { hung: hungRuns.size, hungLeft: hungLeft.size } : {}), ...(bySpelling ? { dotsPlaced: dotGaps.length, dotsKept: dots.length - dotGaps.length, dotGaps } : {}) });
+      results.push({ ...base, ...grid, status: "cut", n, letters, letterOf, seams, ...(hungRule !== "line" ? { hung: hungRuns.size, hungLeft: hungLeft.size } : {}), ...(bySpelling ? { dotsPlaced: dotGaps.length, dotsKept: dots.length - dotGaps.length, dotGaps } : {}) });
     }
   }
   return { vb, shapes, results, unshared };

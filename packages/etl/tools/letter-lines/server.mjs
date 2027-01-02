@@ -141,18 +141,12 @@ const ACTIONS = {
   add: ({ text }) => addWord(text),
 };
 
-/** Only this page, on this laptop, may call: another site open in the browser may not. */
-export const fromHere = (h, port) => {
-  const ok = [`127.0.0.1:${port}`, `localhost:${port}`];
-  return ok.includes(h.host) && h["content-type"] === "application/json" && (!h.origin || ok.includes(h.origin.replace("http://", "")));
-};
-
 createServer(async (req, res) => {
   const send = (code, body, type = "application/json") => { res.writeHead(code, { "content-type": type, "cache-control": "no-store" }); res.end(type === "application/json" ? JSON.stringify(body) : body); };
   if (req.method === "GET" && req.url.split("?")[0] === "/") return send(200, readFileSync(join(dirname(SELF), "page.html")), "text/html; charset=utf-8");
   const act = ACTIONS[req.url.slice(5)];
   if (req.method !== "POST" || !req.url.startsWith("/api/") || !act) return send(404, { error: "no such address" });
-  if (!fromHere(req.headers, PORT)) return send(403, { error: "only the page itself may ask" });
+  if (!L.fromHere(req.headers, PORT)) return send(403, { error: "only the page itself may ask" });
   try {
     let text = "";
     for await (const c of req) { text += c; if (text.length > 1e5) return send(413, { error: "too long" }); }

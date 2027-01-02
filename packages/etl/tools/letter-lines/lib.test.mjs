@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { cachedPagePath } from "../../scripts/lib/candidate-pages.mjs";
 import { cutPage, TUNE } from "../../scripts/lib/letter-cuts.mjs";
-import { ANSWERS_FILE, bestTune, cleanAnswer, compare, cost, cutWord, dotsOf, halves, linesOf, STEPS, total, WORDS_FILE } from "./lib.mjs";
+import { ANSWERS_FILE, bestTune, cleanAnswer, compare, cost, cutWord, dotsOf, fromHere, halves, linesOf, STEPS, total, WORDS_FILE } from "./lib.mjs";
 
 /** A cut word of two parts, made up: lines at 20 and 10, one dot of letter 1. */
 const word = ({ cuts = [240, 120], letter = 1, status = "cut" } = {}) => ({
@@ -26,8 +26,17 @@ describe("compare", () => {
     expect(c.misses).toEqual([Infinity, Infinity]);
     expect(cost(c)).toBe(6);
   });
+  it("counts apart what the person placed and what they only left alone", () => {
+    const by = { ...answer, moved: ["0.1"], dotsMoved: [0] };
+    expect(total([compare(by, word())])).toMatchObject({ placed: 2, placedSame: 2 });
+    expect(total([compare(by, word({ cuts: [240, 180] }))])).toMatchObject({ lines: 2, linesClose: 1, placed: 2, placedSame: 1 });
+  });
   it("adds words up", () => {
-    expect(total([compare(answer, word()), compare(answer, word({ cuts: [240, 180], status: "thin" }))])).toEqual({ words: 2, wordsSame: 1, leftWhole: 1, lines: 4, linesClose: 3, dots: 2, dotsSame: 2 });
+    expect(total([compare(answer, word()), compare(answer, word({ cuts: [240, 180], status: "thin" }))])).toEqual({ words: 2, wordsSame: 1, leftWhole: 1, lines: 4, linesClose: 2, placed: 0, placedSame: 0, dots: 2, dotsSame: 1 });
+  });
+  it("counts nothing as right in a word left whole, however close its lines", () => {
+    const c = compare({ ...answer, moved: ["0.0"], dotsMoved: [0] }, word({ status: "thin" }));
+    expect(total([c])).toMatchObject({ leftWhole: 1, linesClose: 0, dotsSame: 0, placed: 2, placedSame: 0 });
   });
 });
 
@@ -49,10 +58,18 @@ describe("bestTune", () => {
 describe("what is saved", () => {
   it("keeps positions and letter numbers only, whatever else is sent", () => {
     const a = cleanAnswer({ page: 3, lines: [[1.23456]], dots: [[1, 2, 0]], rule: "mine", tune: { side: 2, spelled: "x" }, letters: "x", px: "x" }, "now");
-    expect(a).toEqual({ page: 3, lines: [[1.235]], dots: [[1, 2, 0]], startedFrom: "mine", tune: { side: 2 }, at: "now" });
+    expect(a).toEqual({ page: 3, lines: [[1.235]], dots: [[1, 2, 0]], moved: [], dotsMoved: [], startedFrom: "mine", tune: { side: 2 }, at: "now" });
   });
   it("refuses an answer with anything but numbers in it", () => {
-    for (const bad of [{ lines: [["x"]] }, { dots: [[1, 2, "x"]] }, { rule: "other" }, { page: "x" }]) expect(() => cleanAnswer({ page: 3, lines: [[1]], dots: [], rule: "today", ...bad })).toThrow(/an answer needs/);
+    for (const bad of [{ moved: ["0.1"] }, { moved: ["x"] }, { dotsMoved: [0] }, { lines: [["x"]] }, { dots: [[1, 2, "x"]] }, { rule: "other" }, { page: "x" }]) expect(() => cleanAnswer({ page: 3, lines: [[1]], dots: [], rule: "today", ...bad })).toThrow(/an answer needs/);
+  });
+  it("remembers which lines and dots were placed by hand", () => {
+    expect(cleanAnswer({ page: 3, lines: [[1, 2]], dots: [[1, 2, 0]], rule: "today", moved: ["0.1", "0.1"], dotsMoved: [0] })).toMatchObject({ moved: ["0.1"], dotsMoved: [0] });
+  });
+  it("takes calls from the page and from no other site", () => {
+    const h = { host: "127.0.0.1:7131", "content-type": "application/json", origin: "http://127.0.0.1:7131" };
+    expect(fromHere(h, 7131)).toBe(true);
+    for (const bad of [{ origin: "http://other.test" }, { origin: "https://127.0.0.1:7131" }, { host: "other.test:7131" }, { "content-type": "text/plain" }, { origin: "http://127.0.0.1:9" }]) expect(fromHere({ ...h, ...bad }, 7131)).toBe(false);
   });
   it("holds no Arabic in the word list or the saved lines", () => {
     for (const f of [WORDS_FILE, ANSWERS_FILE]) if (existsSync(f)) expect(/[\u0600-\u06ff]/.test(readFileSync(f, "utf8"))).toBe(false);

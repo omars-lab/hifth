@@ -130,14 +130,22 @@ export function readAnswers(file = ANSWERS_FILE) {
   return JSON.parse(readFileSync(file, "utf8"));
 }
 const num = (v) => typeof v === "number" && Number.isFinite(v);
-/** One answer as it is saved: known fields of the right kind, and nothing else. */
-export function cleanAnswer({ page, lines, dots, rule, tune }, when = new Date().toISOString()) {
+/**
+ * One answer as it is saved: `moved` names the lines ("part.line") and `dotsMoved`
+ * the dots a person placed. The rest they only left as the rule drew them, which
+ * is weaker proof, so the score counts the two apart.
+ *
+ * What is saved: known fields of the right kind, and nothing else.
+ */
+export function cleanAnswer({ page, lines, dots, rule, tune, moved = [], dotsMoved = [] }, when = new Date().toISOString()) {
   const good = Number.isInteger(page) && RULES[rule]
     && Array.isArray(lines) && lines.every((l) => Array.isArray(l) && l.every(num))
-    && Array.isArray(dots) && dots.every((d) => Array.isArray(d) && d.length === 3 && d.every(num) && Number.isInteger(d[2]));
-  if (!good) throw new Error("an answer needs page, rule, lines (lists of numbers) and dots ([x, y, letter number])");
+    && Array.isArray(dots) && dots.every((d) => Array.isArray(d) && d.length === 3 && d.every(num) && Number.isInteger(d[2]))
+    && Array.isArray(moved) && moved.every((m) => /^\d+\.\d+$/.test(m) && num(lines[m.split(".")[0]]?.[m.split(".")[1]]))
+    && Array.isArray(dotsMoved) && dotsMoved.every((k) => Number.isInteger(k) && dots[k]);
+  if (!good) throw new Error("an answer needs page, rule, lines (lists of numbers) and dots ([x, y, letter number]), and may name only lines and dots it has as moved");
   const t = Object.fromEntries(Object.keys(TUNE).filter((k) => num(tune?.[k])).map((k) => [k, tune[k]]));
-  return { page, lines: lines.map((l) => l.map(at)), dots: dots.map(([x, y, l]) => [at(x), at(y), l]), startedFrom: rule, ...(rule === "mine" ? { tune: t } : {}), at: when };
+  return { page, lines: lines.map((l) => l.map(at)), dots: dots.map(([x, y, l]) => [at(x), at(y), l]), moved: [...new Set(moved)].sort(), dotsMoved: [...new Set(dotsMoved)].sort((a, b) => a - b), startedFrom: rule, ...(rule === "mine" ? { tune: t } : {}), at: when };
 }
 export function writeAnswers(answers, file = ANSWERS_FILE) {
   writeFileSync(`${file}.part`, `${JSON.stringify(answers, null, 1)}\n`);
@@ -150,16 +158,26 @@ export function writeAnswers(answers, file = ANSWERS_FILE) {
 export function compare(answer, r) {
   const mine = linesOf(r);
   const misses = answer.lines.flatMap((l, k) => l.map((x, n) => (mine[k]?.length === l.length ? Math.abs(mine[k][n] - x) : Infinity)));
+  const byHand = answer.lines.flatMap((l, k) => l.map((_, n) => (answer.moved ?? []).includes(`${k}.${n}`)));
   const theirs = dotsOf(r);
   const dots = answer.dots.map(([x, y, l]) => theirs.some((d) => d[2] === l && Math.hypot(d[0] - x, d[1] - y) < 0.5));
-  return { misses, dots, whole: r.status !== "cut", same: r.status === "cut" && misses.every((m) => m <= CLOSE) && dots.every(Boolean) };
+  return { misses, byHand, dots, dotsByHand: dots.map((_, k) => (answer.dotsMoved ?? []).includes(k)), whole: r.status !== "cut", same: r.status === "cut" && misses.every((m) => m <= CLOSE) && dots.every(Boolean) };
 }
-/** The scores of many words, added up. */
+/** Only the lines and dots a person placed: of those, how many a rule gets right. */
+const placed = (list) => {
+  const right = list.flatMap((c) => [...c.misses.map((m) => !c.whole && m <= CLOSE).filter((_, k) => c.byHand[k]), ...c.dots.map((d) => !c.whole && d).filter((_, k) => c.dotsByHand[k])]);
+  return { placed: right.length, placedSame: right.filter(Boolean).length };
+};
+/**
+ * The scores of many words, added up. A word the app would leave whole matches in
+ * nothing, however close its lines: a reader gets no letters in it.
+ */
 export function total(list) {
-  const misses = list.flatMap((c) => c.misses), dots = list.flatMap((c) => c.dots);
+  const misses = list.flatMap((c) => c.misses.map((m) => (c.whole ? Infinity : m))), dots = list.flatMap((c) => c.dots.map((d) => !c.whole && d));
   return {
     words: list.length, wordsSame: list.filter((c) => c.same).length, leftWhole: list.filter((c) => c.whole).length,
     lines: misses.length, linesClose: misses.filter((m) => m <= CLOSE).length,
+    ...placed(list),
     dots: dots.length, dotsSame: dots.filter(Boolean).length,
   };
 }
@@ -193,3 +211,9 @@ export function halves(tags) {
   const order = [...tags].sort((a, b) => (createHash("md5").update(a).digest("hex") < createHash("md5").update(b).digest("hex") ? -1 : 1));
   return [order.filter((_, i) => i % 2 === 0), order.filter((_, i) => i % 2 === 1)];
 }
+
+/** Only the page itself, on this laptop, may call: another site open in the browser may not. */
+export const fromHere = (h, port) => {
+  const ok = [`127.0.0.1:${port}`, `localhost:${port}`];
+  return ok.includes(h.host) && h["content-type"] === "application/json" && (!h.origin || ok.some((o) => h.origin === `http://${o}`));
+};

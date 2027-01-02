@@ -296,3 +296,13 @@ flowchart LR
 - **The 37 words:** the owner's word, words known to go wrong, 13 of the 14 the wider rule leaves whole on the 60 pages, and 18 drawn at random from the same pages. They lean towards hard words, so a score on them is not a score for the whole print.
 - **Does the search work?** With 16 words' lines made from settings we knew, it found those exact settings in 17 seconds. That shows the search works, not that the owner's own lines follow any one rule.
 - **What is saved:** positions on the page and letter numbers, in `packages/etl/data/qa/letter-lines.json`. Never a letter or a spelling.
+- **What counts as proof:** the page remembers which lines and dots the owner moved and which were only left as the rule drew them. The score shows the moved ones apart, since a line left alone would otherwise count for the rule that drew it.
+- **The page's starting settings, counted** on the same 60 pages (2,410 middle letters that are one small ridge; 1,017 have no ridge of their own today):
+
+| Rule | Letters with no ridge of their own | Letters that lose the one they had | Words cut today and left whole |
+| --- | --- | --- | --- |
+| The wider rule | 334 | 3 | 14 |
+| With the kaf part, as the page starts | 330 | 3 | 14 |
+| And both sides fully even | 290 | 5 | 23 |
+
+Full evenness narrows some letters to almost nothing, so more words are left whole. The count is the rule's own aim, so the owner's lines judge it, not this table. To count again: `node packages/etl/scripts/probe-letter-ridges.mjs --tune kaf=1,even=1`.

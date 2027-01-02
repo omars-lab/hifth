@@ -104,6 +104,16 @@ const SETS = {
   widths: ["How much each letter's usual width counts", 0, 4, 0.1, (v) => v.toFixed(1)],
 };
 const RULES = { today: ["Today", "what readers have"], wider: ["Wider rule", "built, switched off"], mine: ["My settings", "the sliders"] };
+// A word can be settled only once its own lines have been on screen for a moment:
+// a second quick press on the button once settled the next word, unseen.
+const LOOK = 700;
+let readyAt = Infinity, saving = false;
+const ready = () => { $("ok").disabled = saving || !shown || asking || performance.now() < readyAt; };
+function clearStage() {
+  shown = null; readyAt = Infinity; ready();
+  $("stage").querySelectorAll(".mark,.tick,.bar,.dot").forEach((x) => x.remove()); $("big").width = 0;
+}
+function onScreen() { readyAt = performance.now() + LOOK; ready(); setTimeout(ready, LOOK + 20); }
 let info, tune, now = 0, rule = "mine", shown = null, hand = null, scale = 1, turn = 0;
 
 async function ask(what, body = {}) {
@@ -167,7 +177,7 @@ function draw() {
   d.dots.forEach(([x, y, l], k) => {
     const e = put("dot", X(x), Y(y), "button");
     e.setAttribute("aria-label", `Dot, now letter ${l + 1}. Press to give it to the next letter`);
-    e.onclick = () => { mine(); hand.dots[k][2] = (l + 1) % d.n; hand.dotted = true; hand.fresh = true; marks(); recut(); };
+    e.onclick = () => { mine(); hand.dots[k][2] = (l + 1) % d.n; hand.dotted = true; hand.dotsMoved.add(k); hand.fresh = true; marks(); recut(); };
   });
   const note = [];
   if (d.status !== "cut") note.push("A letter here has almost no ink, so the app would leave this word whole.");
@@ -176,13 +186,13 @@ function draw() {
 }
 
 /** From here on the lines are the person's own. */
-function mine() { hand ??= { lines: shown.lines.map((l) => [...l]), dots: shown.dots.map((d) => [...d]), moved: new Set(), dotted: false }; marks(); }
+function mine() { hand ??= { lines: shown.lines.map((l) => [...l]), dots: shown.dots.map((d) => [...d]), moved: new Set(), dotsMoved: new Set(), dotted: false, rule, tune: { ...tune } }; marks(); }
 function shift(r, n, x) {
   mine();
   const p = shown.parts[r], l = hand.lines[r], gap = 0.5;
   l[n] = Math.min((n ? l[n - 1] : p.to) - gap, Math.max((n + 1 < l.length ? l[n + 1] : p.from) + gap, x));
   hand.moved.add(`${r}.${n}`);
-  if (hand.moved.size === 1) marks();
+  hand.fresh = true; marks();
   shown.lines = hand.lines.map((v) => [...v]);
   draw(); recut();
 }
@@ -200,7 +210,7 @@ function hold(b, r, n) {
 let asking = false, again = false;
 async function recut() {
   if (asking) { again = true; return; }
-  asking = true;
+  asking = true; ready();
   const mark = turn;
   try {
     do {
@@ -212,8 +222,8 @@ async function recut() {
       shown = d; draw();
     } while (again);
   } catch (e) { $("msg").style.color = ""; say(e.message); }
-  asking = false;
-  if (again || mark !== turn) { again = false; recut(); }
+  asking = false; ready();
+  if (shown && (again || mark !== turn)) { again = false; recut(); }
 }
 
 async function thumbs() {
@@ -228,12 +238,12 @@ function marks() {
   document.querySelectorAll(".pick").forEach((b) => b.setAttribute("aria-pressed", String(!hand && b.dataset.rule === rule)));
   const done = info.words.filter((w) => w.settled).length;
   $("count").textContent = `${done} of ${info.words.length} words settled`;
-  $("state").textContent = word().settled && !hand?.moved.size && !hand?.fresh ? "Settled: your lines" : hand ? "Your lines, not saved yet" : `Lines from: ${RULES[rule][0]}`;
+  $("state").textContent = hand ? (word().settled && !hand.fresh ? "Settled: your lines" : "Your lines, not saved yet") : `Lines from: ${RULES[rule][0]}${word().settled ? ". Yours are still saved" : ""}`;
   $("unsave").hidden = !word().settled;
   $("words").replaceChildren(...info.words.map((w, k) => { const b = document.createElement("button"); b.textContent = w.word.replace("#", " · "); b.title = w.why; b.className = w.settled ? "done" : ""; b.setAttribute("aria-current", String(k === now)); b.onclick = () => go(k); return b; }));
 }
 async function go(k) {
-  now = (k + info.words.length) % info.words.length; turn += 1; hand = null;
+  now = (k + info.words.length) % info.words.length; turn += 1; hand = null; clearStage();
   const mark = turn, w = word();
   location.replace(`#${w.word.replace("#", ".")}`);
   $("name").textContent = w.word.replace("#", ", word "); $("why").textContent = `page ${w.page}. ${w.why}`;
@@ -243,11 +253,11 @@ async function go(k) {
     const d = await ask("cut", { word: w.word, rule, tune, hand: a && { lines: a.lines, dots: a.dots } });
     if (mark !== turn) return;
     shown = d;
-    if (a) { hand = { lines: a.lines, dots: a.dots, moved: new Set(), dotted: true }; d.lines = a.lines.map((l) => [...l]); }
-    draw(); marks(); thumbs();
+    if (a) { hand = { lines: a.lines, dots: a.dots, moved: new Set(a.moved), dotsMoved: new Set(a.dotsMoved), dotted: true, rule: a.startedFrom, tune: a.tune ?? tune }; d.lines = a.lines.map((l) => [...l]); }
+    draw(); marks(); onScreen(); thumbs();
   } catch (e) {
     if (mark !== turn) return;
-    $("stage").querySelectorAll(".mark,.tick,.bar,.dot").forEach((x) => x.remove()); $("big").width = 0; shown = null;
+    clearStage();
     $("msg").style.color = ""; say(e.message);
     if (e.code === 503) setTimeout(() => { if (mark === turn) go(now); }, 1500);
   }
@@ -255,7 +265,7 @@ async function go(k) {
 async function score() {
   const s = await ask("score", { tune });
   if (!s.words) { $("score").innerHTML = `<p class="soft">Settle a word and each rule is scored against your lines.</p>`; return; }
-  $("score").innerHTML = `<table><tr><th>Rule</th><th>Lines</th><th>Dots</th><th>Words</th></tr>${Object.keys(RULES).map((k) => `<tr><td>${RULES[k][0]}</td><td>${s[k].linesClose} of ${s[k].lines}</td><td>${s[k].dotsSame} of ${s[k].dots}</td><td>${s[k].wordsSame} of ${s[k].words}</td></tr>`).join("")}</table><p class="soft">How many match yours. A line matches within ${info.close} of a unit, about the width of a thin stroke.</p>`;
+  $("score").innerHTML = `<table><tr><th>Rule</th><th>You placed</th><th>All lines</th><th>All dots</th><th>Left whole</th></tr>${Object.keys(RULES).map((k) => `<tr><td>${RULES[k][0]}</td><td>${s[k].placedSame} of ${s[k].placed}</td><td>${s[k].linesClose} of ${s[k].lines}</td><td>${s[k].dotsSame} of ${s[k].dots}</td><td>${s[k].leftWhole} of ${s[k].words}</td></tr>`).join("")}</table><p class="soft">How many match yours. “You placed” counts only what you moved yourself: the numbers to trust. The rule a word opened with got those wrong, so it starts low there. In a word left whole, readers get no letters at all, so nothing in it counts as a match.</p>`;
 }
 function setSliders() {
   for (const k of Object.keys(SETS)) { $(`s-${k}`).value = tune[k]; $(`s-${k}`).checked = tune[k] === 1; $(`v-${k}`).textContent = SETS[k][4](tune[k]); }
@@ -276,14 +286,16 @@ async function start() {
   go(from >= 0 ? from : Math.max(0, todo)); score();
 }
 $("ok").onclick = async () => {
-  if (!shown) return;
+  ready();
+  if ($("ok").disabled) return;
+  saving = true; ready();
   const w = word(), lines = hand?.lines ?? shown.lines, dots = hand?.dots ?? shown.dots;
-  try { await ask("save", { word: w.word, rule, tune, lines, dots }); } catch (e) { $("msg").style.color = ""; say(`Not saved: ${e.message}`); return; }
+  try { await ask("save", { word: w.word, rule: hand?.rule ?? rule, tune: hand?.tune ?? tune, lines, dots, moved: [...(hand?.moved ?? [])], dotsMoved: [...(hand?.dotsMoved ?? [])] }); } catch (e) { $("msg").style.color = ""; say(`Not saved: ${e.message}`); return; } finally { saving = false; ready(); }
   w.settled = true; score();
   const next = [...info.words.keys()].map((k) => (k + now) % info.words.length).find((k) => !info.words[k].settled);
   if (next === undefined) { marks(); say("Every word is settled."); } else go(next);
 };
-$("undo").onclick = () => { hand = null; marks(); recut(); };
+$("undo").onclick = () => { if (word().settled) { go(now); return; } hand = null; marks(); recut(); };
 $("unsave").onclick = async () => { await ask("unsave", { word: word().word }); word().settled = false; score(); go(now); };
 $("prev").onclick = () => go(now - 1); $("next").onclick = () => go(now + 1);
 $("reset").onclick = () => { tune = { ...info.tune, kaf: 1 }; tuned(); };
@@ -298,9 +310,9 @@ $("fit").onclick = async () => {
   $("fit").disabled = false;
   if (f.state === "failed") { $("fitsays").textContent = f.why; return; }
   tune = f.tune; tuned();
-  $("fitsays").textContent = `Found. On your ${f.words} words, ${f.on.linesClose} of ${f.on.lines} lines match. On words kept out of the search, ${f.unseen.linesClose} of ${f.unseen.lines}; that is the number to trust.`;
+  $("fitsays").textContent = `Found. On your ${f.words} words, ${f.on.linesClose} of ${f.on.lines} lines match. On words kept out of the search, they match ${f.unseen.placedSame} of the ${f.unseen.placed} lines and dots you placed yourself, and leave ${f.unseen.leftWhole} of ${f.unseen.words} words whole; those are the numbers to trust.`;
 };
-addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.target.closest("button,input")) $("ok").click(); });
+addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.repeat && !e.target.closest("button,input")) $("ok").click(); });
 addEventListener("resize", () => { if (shown) draw(); });
 start();
 </script>
