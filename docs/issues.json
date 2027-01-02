@@ -6975,6 +6975,18 @@
       "note": "Built without asking on 2027-01-01, easy to undo. Nothing waits on this."
     },
     {
+      "id": "older-fixes-have-no-before-and-after",
+      "source": {
+        "file": "docs/design/build-and-test.md",
+        "item": "⑬"
+      },
+      "status": "open",
+      "severity": "question",
+      "owner": "agent",
+      "note": "The design site's Issues section (owner, 2027-01-01) started with four fixed faults that already had a picture before and after. The rest need an old build run to take the picture before. Do the ones a reader could see first, a few at a time with other work. The deploy-site skill says how to add a page.",
+      "next": "Take the before pictures for the blank turning page, the vanishing bookmark corners, the zoomed page that stood off, and the drawer that jumped."
+    },
+    {
       "id": "drawn-pages-review-leftovers",
       "source": {
         "file": "docs/design/build-and-test.md",

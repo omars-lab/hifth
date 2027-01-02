@@ -165,3 +165,16 @@ And `.claude/plans/intent-tracking.md` still links to the backlog page.
 **What it changes for a hafiz:** nothing.
 
 **What would answer it:** the four fixes.
+
+### ⑬ Which fixed faults have no before and after picture yet? · **open**
+
+The design site's front door shows each fixed fault before and after (owner, 2027-01-01). It started
+with the four whose pictures we already had. The write-ups in `docs/issues/` tell the older ones in
+words only. The ones a reader could see come first: the page that went blank while turning, the
+bookmark corners that vanished during a turn, the zoomed page that stood off its place, and the
+drawer that jumped after rising.
+
+**What it changes for a hafiz:** nothing in the app. Anyone can see what was wrong and that it is mended.
+
+**What would answer it:** a picture from a build before each fix beside one from today, as the
+`deploy-site` skill says.

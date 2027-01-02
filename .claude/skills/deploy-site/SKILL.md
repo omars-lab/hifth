@@ -77,6 +77,19 @@ base, so the next site has it too.
 **Not proven yet (2026-12-28):** the set-up has run against a stand-in for Cloudflare, never the real
 one for these sites. The part it shares with the design pages' site is the code that set that site up.
 
+## How does a fixed fault get a page on the design site?
+
+The front door opens with "Issues: what went wrong, and how did we fix it?" (owner, 2027-01-01). It
+lists every page in `docs/issues/fixed/`, newest first. To add one for a fault a reader could see:
+
+1. Save a picture from before the fix and one from after, as `docs/issues/fixed/<slug>/before.png` and
+   `after.png` (or `.jpg`). Never from the pitch build.
+2. Copy `docs/issues/fixed/list-covered-its-arrow.md` and keep its shape: the title is a question, then
+   "Fixed YYYY-MM-DD", the two pictures, a small drawing of the cause, and the fix in a line or two.
+3. Build it: `node scripts/build-design-note.mjs --note docs/issues/fixed/<slug>.md --title "<the question>"`.
+
+Staging refuses a page with no date or no pair of pictures.
+
 ## What the check refuses
 
 The release reads the exact folder it will upload. A file is refused unless it is on the list

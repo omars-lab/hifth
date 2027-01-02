@@ -2,9 +2,9 @@
 
 *This is a draft, written by `intent roadmap` on 2027-01-01. Running the command again writes over it.*
 
-285 open tasks: 32 now, 167 next, 86 later. 131 name a use case, 12 name only a part of the product, 142 are tied to nothing yet.
+286 open tasks: 33 now, 167 next, 86 later. 131 name a use case, 12 name only a part of the product, 143 are tied to nothing yet.
 
-154 of 285 open tasks name nobody they are for.
+155 of 286 open tasks name nobody they are for.
 
 ## Now
 
@@ -24,7 +24,7 @@ When a verse puzzles me, show me what a commentary I trust says about it, right 
 
 - **pitch-first-passage-ready**: The next most important thing for the pitch (2026-11-09): none of the six chosen passages is demo-ready yet.
 - **pitch-notes-next-batch-by-hand**: Owner, 2026-12-29 (waiting-list row A1): about 7 slanted words in 100 showing upright in the notes nobody has read is not good enough for the room; read more…
-- **pitch-tests-second-try-when-busy**: 2027-01-01: the page.reload that never reached load happened again in pitch-firefox (the same two tests, load near 90).
+- **pitch-tests-second-try-when-busy**: 2027-01-01: the page.reload that never reached load happened again in pitch-firefox (load near 90; in the tests of the last paragraphs filed under a later…
 - **iphone-walk-pitch**: Walk the pitch build in the iPhone simulator app, upright and on its side, as a reader would; every fault found gets a test and a walk-checklist line.
 - **shelf-of-books**: Owner, 2026-12-28: The Study Quran and each shaykh's commentary as add-ons. The demo shelf is in; real purchases stay with paid-features-build.
 
@@ -107,11 +107,12 @@ Let me open straight onto the page, and show me what I can do here when I ask.
 
 - **review-smalls-of-dec-31**: Small points from the reviews of 2026-12-31, to ride with the next change near them.
 
-### Tied to nothing yet (3)
+### Tied to nothing yet (4)
 
 - **verse-menu-where-lookalikes-are-seen**: Owner's page comment of 2026-12-28: the buttons a click on a verse shows are easy to pass over.
 - **app-reaches-laptop-over-tailscale**: For walking the iPad together: the page inside the app comes from a private address, and it may need extra settings before it may call the laptop's comment…
 - **walk-the-ipad-together**: Owner's ask of 2026-11-12: while he holds the iPad, Claude opens pages and marks spots for him to look at, and he leaves comments with a button.
+- **older-fixes-have-no-before-and-after**: The design site's Issues section (owner, 2027-01-01) started with four fixed faults that already had a picture before and after.
 
 ## Next
 
@@ -159,7 +160,7 @@ After three hops, take me back — I came here from somewhere and I want to fini
 
 Let me mark this page the way I would mark a mus'haf, with a ribbon I can pull out and push back, and find it there tomorrow.
 
-- **ipad-upright-pull-test-fails-one-run-in-four**: 2026-12-29, later: passed 18 runs in a row: 9 pushes, 6 alone at loads 20 to 47, and 3 alone, one of them at load 74, so load alone does not explain it.
+- **ipad-upright-pull-test-fails-one-run-in-four**: 2027-01-01, from reading the code, not from a failing run: three paths let a press on the corner end with nothing shown and no trace, which is what the picture…
 - **bookmark-pull-by-hand**: Owner's page comment of 2026-11-07: asked how to pull a bookmark down or push it up, in full screen or not.
 - **design-page-marks**: Names no goal (2026-12-21): it blocks no upload, no walk of the pitch and nothing on the front page.
 
