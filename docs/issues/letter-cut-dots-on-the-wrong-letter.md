@@ -230,8 +230,10 @@ flowchart LR
 It is in the cutter as an option that is off (`hung: "neck-ridge"`). The files that ship are unchanged. It acts only in words that end in a kaf and a hanging meem.
 
 - **Over the whole print:** 621 words change and 2 more are split (19:36 word 6, 46:20 word 11). One is left whole (35:3 word 13), where today the first letter holds only its dots.
-- **By eye:** 33 of those words, drawn at random from pages not used to make the rule. Today the letter beside the kaf is wrong in 26 of them, by its ridge, its stroke or its dot; mended, it is right in all 33. In the other 7 its ends are evened or a dot further along goes home.
-- **Not mended, further from the kaf:** in 77:38, 11:121, 20:80, 51:31 and 58:12 a letter still has a neighbour's ink, as today. In 26:168 the lam beside the kaf is mended, but the ayn's body now goes to the letter before it, which is new. Outside that draw, 60:3, 26:93, 2:84, 3:31, 7:141 and 30:56 have faults of this kind too.
+- **By eye:** 33 of those words, drawn at random from pages not used to make the rule. Today the letter beside the kaf is wrong in 26 of them, by its ridge, its stroke or its dot; mended, it is right in all 33. In the other 7 its ends are evened, or a dot further along moves.
+- **Not mended, further from the kaf:** in 9:47, 11:121, 20:80, 51:31, 58:12, 59:11 and 77:38 a letter still has a neighbour's ink, as today.
+- **Worse than today, further from the kaf:** three of the 33. In 26:168 the ayn's body goes to the letter before it. In 5:102 the ba's dot leaves the qaf's piece, where the ba's ridge still is. In 23:34 the thaa loses the right slope of its ridge.
+- **Seen outside that draw:** 60:3, 26:93, 2:84, 3:31, 7:141 and 30:56 have faults of this kind too.
 - **Tried and left out:** evening out every ridge in the word. It moved dots and split a kaf's arm in letters that were right. Making the two sides equal by widening the short one did the same.
 
 ![The word the owner pointed at, the 33 random words and the two newly split, each today and mended, one colour per letter](letter-cut-dots-on-the-wrong-letter/a-ridge-beside-the-kaf.png)
