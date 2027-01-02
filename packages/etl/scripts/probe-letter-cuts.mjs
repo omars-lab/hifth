@@ -32,7 +32,8 @@
  *
  * A final meem that hangs from the foot of a kaf is taken off at the thin neck
  * between the two, and the rest is cut as usual, as in the files that ship;
- * --hung line draws the old way. The report lists those words in `hung`, and in `hungLeft` the words
+ * --hung line draws the old way, and --hung neck-dots (on trial) also keeps the kaf off its
+ * neighbours' dots. The report lists those words in `hung`, and in `hungLeft` the words
  * where a neck was found and left alone.
  *
  * With --dots spelling the dots go to the letters the word's spelling says

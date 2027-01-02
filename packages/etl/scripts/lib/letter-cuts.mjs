@@ -106,9 +106,9 @@ export function piecesOf(mask, cols, rows) {
 /**
  * k−1 cut columns across one body, right to left, by dynamic programming over
  * columns: thin ink is cheap to cut, a slice far from its letter's usual width
- * is dear.
+ * is dear. The leftmost cut is never right of `leftmostFrom`.
  */
-function cutColumns(prof, tall, onLine, i0, i1, letters, RES, debug) {
+function cutColumns(prof, tall, onLine, i0, i1, letters, RES, debug, leftmostFrom = Infinity) {
   const k = letters.length;
   if (k === 1) return [];
   const W = i1 - i0 + 1;
@@ -153,7 +153,7 @@ function cutColumns(prof, tall, onLine, i0, i1, letters, RES, debug) {
   }
   if (debug) for (let x = 0; x < W; x += 1) console.log(i0 + x, prof[i0 + x], tall[i0 + x], onLine[i0 + x], thin(i0 + x, 0).toFixed(2));
   let best = Infinity, at = -1;
-  for (let x = MIN; x < W - MIN; x += 1) {
+  for (let x = MIN; x < W - MIN && i0 + x <= leftmostFrom; x += 1) {
     const c = cost[k - 2][x] + dev(k - 1, x);
     if (c < best) { best = c; at = x; }
   }
@@ -471,6 +471,28 @@ function corpus() {
   return shared;
 }
 
+/** How a final meem that hangs from a kaf is cut: by lines alone, at its neck, or at its neck with the kaf kept off its neighbours' dots. */
+export const HUNG_RULES = ["line", "neck", "neck-dots"];
+
+/**
+ * How far right a kaf with a meem hanging from it may reach, as a column.
+ *
+ * With the meem taken off, the kaf is the last letter of what is left and is
+ * given the extra width of a letter with a tail. It then often takes the small
+ * tooth of the letter before it, with that letter's dot. A kaf carries no dots,
+ * so every dot of the run stands to the right of its cut.
+ *
+ * `letters` is the run without the meem, `neckCol` the neck's column. A dot left
+ * of the neck is the line above's, over the kaf's arm; one outside the body's ink
+ * is another body's. Infinity means no limit: no dotted letter, no such dot, or
+ * no room left for a kaf.
+ */
+export function kafReach(dots, letters, neckCol, ink, RES) {
+  if (!letters.slice(0, -1).some((l) => DOTS_ABOVE[l] || DOTS_BELOW[l])) return Infinity;
+  const at = Math.min(Infinity, ...dots.map((d) => d.cx).filter((cx) => cx > neckCol && cx <= ink.i1));
+  return at - Math.max(neckCol, ink.i0) < RES ? Infinity : Math.round(at);
+}
+
 /**
  * Cut every word on one page.
  *
@@ -482,13 +504,15 @@ function corpus() {
  * `{ paths, line, band }` per body). Under `hung: "neck"` (what
  * build-letters.mjs asks for) it also carries `hung`, the runs whose last letter was taken off at
  * its neck, and `hungLeft`, the runs where a neck was found and left alone.
+ * `hung: "neck-dots"` (on trial) also keeps the kaf before such a letter clear of the
+ * dots of the letters before it (`kafReach`).
  * Other statuses are "mismatch" (bodies and
  * runs disagree in number) and "skip" with a `why`.
  */
 export function cutPage(page, { res = 12, word = null, perBody = true, spelling = "corpus", line: lineRule = "busiest", dots: dotRule = "nearest", hung: hungRule = "line" } = {}) {
   const RES = res;
   if (dotRule !== "nearest" && dotRule !== "spelling") throw new Error(`cutPage: no dot rule "${dotRule}"; use "nearest" or "spelling"`);
-  if (hungRule !== "line" && hungRule !== "neck") throw new Error(`cutPage: no rule "${hungRule}" for a hanging last letter; use "line" or "neck"`);
+  if (!HUNG_RULES.includes(hungRule)) throw new Error(`cutPage: no rule "${hungRule}" for a hanging last letter; use ${HUNG_RULES.join(", ")}`);
   const spellDots = dotRule === "spelling";
   const fromPrint = spelling === "print";
   const { align, qac } = fromPrint ? { align: null, qac: null } : corpus();
@@ -644,11 +668,12 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
         // once a hanging last letter has been taken off at its neck.
         let ink = body;
         let hungPx = null;
+        let leftmostFrom = Infinity;
         // `hung: "neck"`, how the shipped files are cut: a final meem that hangs from the foot of a
         // kaf sits under the kaf's own stroke, and a cut by lines alone gives its region
         // the kaf too. Take the meem off at the neck and cut the rest as usual.
         // Kept to this one ending, the only one checked by eye.
-        if (hungRule === "neck" && run.length >= 2 && run.at(-1) === "m" && run.at(-2) === "k") {
+        if (hungRule !== "line" && run.length >= 2 && run.at(-1) === "m" && run.at(-2) === "k") {
           const neck = hangingNeck(body.px, cols, rows, RES);
           // The hanging part holds at least about half a final meem's ink; less
           // is some other thin place, left alone.
@@ -663,6 +688,7 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
             ink = { px, i0, i1 };
             run = run.slice(0, -1);
             hungRuns.add(r);
+            if (hungRule === "neck-dots") leftmostFrom = kafReach(dots, run, neck.col, ink, RES);
           } else if (neck) hungLeft.add(r);
         }
         const onText = lineRule === "text" ? busiestRowIn(pageRows, Math.floor(here[1] * RES), Math.ceil((here[1] + here[3]) * RES)) : null;
@@ -688,7 +714,7 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
           if (Math.abs(j - line) <= 0.8 * RES) onLine[q % cols] = 1;
         }
         const debug = tag === word;
-        const cuts = cutColumns(prof, tall, onLine, ink.i0, ink.i1, run, RES, debug);
+        const cuts = cutColumns(prof, tall, onLine, ink.i0, ink.i1, run, RES, debug, leftmostFrom);
         if (debug) console.log("cuts", cuts, run.join(""));
         const paths = cuts.map((c) => seam(bmask, cols, rows, c, Math.round(1.2 * RES)));
         // Letter of a body pixel by the seams alone: how many lie to its right.
@@ -794,7 +820,7 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
       const ink = new Int32Array(n);
       for (const l of letterOf) if (l >= 0) ink[l] += 1;
       if (ink.some((c) => c < THIN * RES * RES)) { results.push({ ...base, ...grid, status: "thin", ink: [...ink].map((c) => +(c / RES / RES).toFixed(1)) }); continue; }
-      results.push({ ...base, ...grid, status: "cut", n, letterOf, seams, ...(hungRule === "neck" ? { hung: hungRuns.size, hungLeft: hungLeft.size } : {}), ...(bySpelling ? { dotsPlaced: dotGaps.length, dotsKept: dots.length - dotGaps.length, dotGaps } : {}) });
+      results.push({ ...base, ...grid, status: "cut", n, letterOf, seams, ...(hungRule !== "line" ? { hung: hungRuns.size, hungLeft: hungLeft.size } : {}), ...(bySpelling ? { dotsPlaced: dotGaps.length, dotsKept: dots.length - dotGaps.length, dotGaps } : {}) });
     }
   }
   return { vb, shapes, results, unshared };

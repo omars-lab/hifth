@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { cachedPagePath } from "./candidate-pages.mjs";
-import { busiestRowIn, cutPage, dividers, dotIsAbove, dotsBySpelling, encodeLines, hangingNeck, lettersLeftBare, lineOf, needsTextLine } from "./letter-cuts.mjs";
+import { busiestRowIn, cutPage, dividers, dotIsAbove, dotsBySpelling, encodeLines, hangingNeck, kafReach, lettersLeftBare, lineOf, needsTextLine } from "./letter-cuts.mjs";
 
 /** A body of ink on a grid, from horizontal runs `[row, firstColumn, lastColumn]`. Made-up shapes, no print. */
 function bodyOf(cols, runs) {
@@ -327,4 +327,40 @@ describe.skipIf(!existsSync(cachedPagePath(8)))("a neck that is not a hanging me
     expect(mended.get(tag).hungLeft, tag).toBe(1);
     expect([...mended.get(tag).letterOf]).toEqual([...today.get(tag).letterOf]);
   }, 240_000);
+});
+
+// A kaf carries no dots, so a dot past the neck belongs to a letter before it.
+describe("kafReach", () => {
+  const ink = { i0: 0, i1: 200 }, RES = 12;
+  const dot = (cx) => ({ cx });
+
+  it("stops the kaf at the leftmost dot past the neck", () => {
+    expect(kafReach([dot(150), dot(110)], ["n", "k"], 40, ink, RES)).toBe(110);
+  });
+
+  it("does not count a dot of the line above, which stands over the kaf's arm and not past the neck", () => {
+    expect(kafReach([dot(20), dot(110)], ["n", "k"], 40, ink, RES)).toBe(110);
+    expect(kafReach([dot(20)], ["n", "k"], 40, ink, RES)).toBe(Infinity);
+  });
+
+  it("sets no limit where no letter before the kaf carries a dot, or the dot is another body's", () => {
+    expect(kafReach([dot(110)], ["E", "l", "k"], 40, ink, RES)).toBe(Infinity);
+    expect(kafReach([dot(230)], ["n", "k"], 40, ink, RES)).toBe(Infinity);
+  });
+
+  it("sets no limit that would leave the kaf no room", () => {
+    expect(kafReach([dot(44)], ["n", "k"], 40, ink, RES)).toBe(Infinity);
+  });
+});
+
+describe.skipIf(!existsSync(cachedPagePath(7)))("a dot on the kaf, on page 7", () => {
+  it("goes back to its letter, and no other word moves", () => {
+    const cut = (hung) => new Map(cutPage(7, { spelling: "print", hung }).results.map((r) => [r.tag, r]));
+    const [today, dotted] = [cut("neck"), cut("neck-dots")];
+    const onKaf = (r) => r.pieces.filter((p) => p.kind === "dot" && r.letterOf[p.px[0]] === r.n - 2).length;
+    expect(onKaf(today.get("2:47#10"))).toBe(1);
+    expect(onKaf(dotted.get("2:47#10"))).toBe(0);
+    const moved = [...today].filter(([tag, r]) => r.status === "cut" && Buffer.compare(Buffer.from(r.letterOf.buffer), Buffer.from(dotted.get(tag).letterOf.buffer)) !== 0).map(([tag]) => tag);
+    expect(moved).toEqual(["2:47#10"]);
+  }, 120_000);
 });

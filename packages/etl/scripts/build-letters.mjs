@@ -39,7 +39,7 @@ import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { cpus } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { cutPage, dividers, encodeLines } from "./lib/letter-cuts.mjs";
+import { cutPage, dividers, encodeLines, HUNG_RULES } from "./lib/letter-cuts.mjs";
 import { LETTERS_PIN_FILE, pagesCopy } from "./lib/pages-copy.mjs";
 import { EDITION, WORDS_DIR } from "./lib/segmentation.mjs";
 
@@ -54,7 +54,7 @@ const SPELLING = arg("--spelling", "print");
 if (!["print", "corpus"].includes(SPELLING)) throw new Error(`--spelling is print or corpus, not "${SPELLING}"`);
 // How a final meem that hangs under a kaf is parted: "neck" (what ships since 2027-01-01) or "line" (the old way).
 const HUNG = arg("--hung", "neck");
-if (!["line", "neck"].includes(HUNG)) throw new Error(`--hung is line or neck, not "${HUNG}"`);
+if (!HUNG_RULES.includes(HUNG)) throw new Error(`--hung is ${HUNG_RULES.join(", ")}, not "${HUNG}"`);
 const OUT = arg("--out", join(WORDS_DIR, "..", "letters", EDITION));
 
 /** Cut one page and write its shard; returns the counts for the summary line. */
