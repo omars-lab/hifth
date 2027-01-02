@@ -216,7 +216,7 @@ The owner looked at old beside new and said yes, knowing about one changed word 
 
 See also `letter-cut-tail-taken-for-the-line.md` (the writing line) and `letter-cut-lam-stroke.md`.
 
-## Should a small ridge beside the kaf be its own letter's? (2027-01-01: waits for the owner)
+## Should a small ridge beside the kaf be its own letter's? (2027-01-02: built, off, held for the wider rule below)
 
 With the meem taken off, the kaf often took its neighbour's small ridge, or that letter's dot. A first mend moved only the dot. The owner saw in 27:18 that the noon's ridge was still the other kaf's colour, and asked for even ends round a ridge in the middle of a word.
 
@@ -237,3 +237,22 @@ It is in the cutter as an option that is off (`hung: "neck-ridge"`). The files t
 - **Tried and left out:** evening out every ridge in the word. It moved dots and split a kaf's arm in letters that were right. Making the two sides equal by widening the short one did the same.
 
 ![The word the owner pointed at, the 33 random words and the two newly split, each today and mended, one colour per letter](letter-cut-dots-on-the-wrong-letter/a-ridge-beside-the-kaf.png)
+
+## How often does a letter lose its ridge to its neighbour? (2027-01-02)
+
+```mermaid
+flowchart LR
+  a["A letter with one small ridge<br/>in the middle of a joined word<br/>(b, t, th, n, y)"] --> b{"Is a ridge inside<br/>its own piece?"}
+  b -- "1,401 of 2,410" --> c["Right, as far as this count can say"]
+  b -- "1,009 of 2,410" --> d["Its ridge is in a<br/>neighbour's piece"]
+```
+
+Counted on every tenth page, 60 in all, with the rule above switched on. The shipped files have the same fault: away from a kaf with a hanging meem the two rules give the same 995.
+
+- **Is the count right?** 24 of the letters away from the kaf were drawn at random (below): in nearly all, the letter is a flat stroke and its ridge has the next letter's colour. In 5 of the 995, neither neighbour holds a ridge.
+- **Beside a kaf:** the rule above brings 22 such letters down to 14. In 13 of the 14 the kaf is the long flat one, which the rule does not touch. The last, 2:50 word 6, is a miss.
+- **So the narrow rule is held.** One rule for every ridge, one showing to the owner and one rebuild of the letter files is less work and a better answer than two.
+- **Counting ridges by the spelling alone does not work:** the ridges found matched the ridges spelled in 3 of 2,006 joined runs, because the finder also sees bumps that are no letter's ridge. In three-letter runs the two outer letters foretell the extra bumps in 631 of 709, counted on the same words it was learned from. The next try learns each letter's own bumps from the print.
+- **Why the narrow rule makes three words worse:** in 26:168 and 23:34 it moves the other dividing lines of the word too. In 5:102 no line moves; the spelling moves one dot.
+
+![24 letters drawn at random from those counted, each word with one colour per letter; the swatch is the letter counted](letter-cut-dots-on-the-wrong-letter/a-ridge-with-its-neighbour.png)
