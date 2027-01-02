@@ -549,8 +549,12 @@ export function hangingNeck(px, cols, rows, res) {
 
 /** Letters whose head lies low and long, so a tooth that starts a joined part is drawn above it. */
 const LOW_HEAD = new Set(["j", "H", "x"]);
-/** The least ink a letter drawn above the next one holds, in square page units. */
-const HOOK_MIN = 4;
+/**
+ * The least ink a letter drawn above the next one holds, in square page units. On
+ * 68 pages real hooks hold 9 or more; the 6 wrong cuts, each the end of the next
+ * letter's head, held under 5.
+ */
+const HOOK_MIN = 7;
 
 /**
  * Where a first letter drawn as a hook above the next letter's head meets that

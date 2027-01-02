@@ -320,7 +320,10 @@ flowchart LR
 ```
 
 - **Found by** the owner's comment on 2:50 word 6, on the letter-line page.
-- **How common:** by spelling, 1,408 joined parts in the print start this way. 22 random ones, from 12 pages, were all cut wrong before and all have this letter and the next one right with the mend (looked at by eye).
+- **How common:** by spelling, 1,408 joined parts in the print start this way; 1,353 are in words the cutter cuts. The mend finds the hook in 1,249 of them. Checked by eye on 22 random ones: all wrong before, and these two letters right after.
+- **The other 104 are left alone.** In the 67 looked at, the print draws the two letters side by side, and today's lines serve. The one exception is 46:24 word 17, an older fault: the cutter takes its two joined parts in the wrong order.
+- **Over the whole print, with the rule on trial for ridges:** no word loses its letters, 27 words left whole get them, and no other word changes. In the mended words, middle letters with no ridge of their own go from 82 to 12.
+- **A wrong turn, mended:** the first try also nipped the end off the next letter's head in about 41 words (21:90 word 6). Those pieces hold under 5 square units of ink, and real hooks 9 or more, so the least is now 7.
 - **Not the same fault:** where the toothed letter is in the middle of a part (590 more by spelling), the next letter is joined from below. The three such words on the page (16:96 word 11, 16:97 words 11 and 16) are not stacked.
 - **How much of the ridge count it explains:** on the 60 counted pages, 27 of the 330 middle letters still without their own ridge come after a jeem, hah or khah in their part. So it does not hold up the ridge rule.
 - **Not looked at:** other letters that may be drawn above a low head, such as a lam or a meem.

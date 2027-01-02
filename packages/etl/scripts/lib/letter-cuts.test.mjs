@@ -288,6 +288,11 @@ describe("hookAbove", () => {
     expect(hookAbove(draw([HEAD, LINE]), COLS, ROWS, RES)).toBeNull();
   });
 
+  it("takes no small piece for a hook: it is the end of the next letter's head (21:90 word 6)", () => {
+    // Half the ink of the smallest real hook seen.
+    expect(hookAbove(draw([[160, 118, 90, 150], HEAD, LINE]), COLS, ROWS, RES)).toBeNull();
+  });
+
   it("finds none where the letters sit side by side on the line", () => {
     expect(hookAbove(draw([[280, 200, 20, 200], [230, 150, 230, 200], [120, 150, 120, 200]]), COLS, ROWS, RES)).toBeNull();
   });
