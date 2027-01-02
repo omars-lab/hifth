@@ -307,3 +307,21 @@ flowchart LR
 | And both sides fully even | 290 | 5 | 23 |
 
 Full evenness narrows some letters to almost nothing, so more words are left whole. The count is the rule's own aim, so the owner's lines judge it, not this table. To count again: `node packages/etl/scripts/probe-letter-ridges.mjs --tune kaf=1,even=1`.
+
+## Can a letter drawn above the next one be cut off it? (2027-01-02: built, off for readers, on in the page's own settings)
+
+```mermaid
+flowchart LR
+  a["A letter with one small tooth<br/>starts a joined part"] --> b["A jeem, hah or khah<br/>comes next"]
+  b --> c["The print draws the first<br/>as a hook above the second's head"]
+  c --> d["No line from top to bottom<br/>parts them"]
+  d --> e["Today: both go to one letter, and the letters<br/>after it can each get a neighbour's tooth"]
+  c --> f["The mend: a short cut in the corner<br/>where the two strokes meet"]
+```
+
+- **Found by** the owner's comment on 2:50 word 6, on the letter-line page.
+- **How common:** by spelling, 1,408 joined parts in the print start this way. 22 random ones, from 12 pages, were all cut wrong before and all have this letter and the next one right with the mend (looked at by eye).
+- **Not the same fault:** where the toothed letter is in the middle of a part (590 more by spelling), the next letter is joined from below. The three such words on the page (16:96 word 11, 16:97 words 11 and 16) are not stacked.
+- **How much of the ridge count it explains:** on the 60 counted pages, 27 of the 330 middle letters still without their own ridge come after a jeem, hah or khah in their part. So it does not hold up the ridge rule.
+- **Not looked at:** other letters that may be drawn above a low head, such as a lam or a meem.
+- **To switch it on in the cutter:** `cutPage(page, { spelling: "print", hooks: true, … })`. No build asks for it. Before one does, it needs its own showing and the owner's yes.

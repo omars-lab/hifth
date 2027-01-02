@@ -426,8 +426,8 @@ export function busiestRowIn(rowsInk, from, to) {
  * page's own count of letter ink on each row). The line rule on trial does, and
  * so does the dot rule on trial, which uses it to tell a dot's side.
  */
-export function needsTextLine(lineRule, dotRule, hungRule = "neck") {
-  return lineRule === "text" || dotRule === "spelling" || hungRule === "neck-ridge" || hungRule === "ridges";
+export function needsTextLine(lineRule, dotRule, hungRule = "neck", hooks = false) {
+  return hooks || lineRule === "text" || dotRule === "spelling" || hungRule === "neck-ridge" || hungRule === "ridges";
 }
 
 /**
@@ -543,6 +543,77 @@ export function hangingNeck(px, cols, rows, res) {
     if (!under || !over || !(under[1] - over[1] > Math.abs(over[0] - under[0]))) continue;
     const [col, row] = middle(at, at + 1);
     return { before: px.filter((q) => dist[q] < at * STEP), row, col, width: lo };
+  }
+  return null;
+}
+
+/** Letters whose head lies low and long, so a tooth that starts a joined part is drawn above it. */
+const LOW_HEAD = new Set(["j", "H", "x"]);
+/** The least ink a letter drawn above the next one holds, in square page units. */
+const HOOK_MIN = 4;
+
+/**
+ * Where a first letter drawn as a hook above the next letter's head meets that
+ * head. The two share their columns, so no line from top to bottom parts them.
+ *
+ * The white wedge between them is open on the right and closes on the left, in
+ * the corner where the two strokes meet. The cut is the shortest way from that
+ * corner up through the ink to the white above.
+ *
+ * Returns `{ hook, row, col }` (the hook's pixels and the corner), or null where
+ * the ink is not so drawn: no wedge that closes on the left, or a cut that does
+ * not take one piece off above the head.
+ */
+export function hookAbove(px, cols, rows, res) {
+  const mask = new Uint8Array(cols * rows);
+  let right = -1, left = cols;
+  for (const q of px) { mask[q] = 1; const i = q % cols; if (i > right) right = i; if (i < left) left = i; }
+  // The white stretches of a column that have ink above and below.
+  const gaps = (i) => {
+    const out = [];
+    let end = -1;
+    for (let j = 0; j < rows; j += 1) if (mask[j * cols + i]) { if (end >= 0 && j > end + 1) out.push([end + 1, j - 1]); end = j; }
+    return out;
+  };
+  const shared = (a, b) => Math.min(a[1], b[1]) - Math.max(a[0], b[0]) + 1;
+  for (let from = right; from > left; from -= 1) {
+    const first = gaps(from)[0];
+    if (!first) continue;
+    // Follow the wedge left until it closes.
+    let gap = first, i = from, open = false;
+    for (;;) {
+      const next = gaps(i - 1).filter((g) => shared(g, gap) > 0).sort((a, b) => shared(b, gap) - shared(a, gap))[0];
+      if (next) { gap = next; i -= 1; continue; }
+      // White on the left of it means the wedge runs out into the page there.
+      for (let j = gap[0]; j <= gap[1]; j += 1) if (!mask[j * cols + i - 1]) open = true;
+      break;
+    }
+    if (open) continue;
+    const row = Math.round((gap[0] + gap[1]) / 2);
+    // The nearest white above the upper stroke.
+    let best = null, least = Infinity;
+    const reach = 6 * res;
+    for (let c = Math.max(0, i - reach); c <= Math.min(cols - 1, i + reach); c += 1) {
+      let j = 0;
+      while (j < rows && !mask[j * cols + c]) j += 1;
+      if (j >= rows || j > row) continue;
+      const d = Math.hypot(c - i, j - 1 - row);
+      if (d < least) { least = d; best = [c, j - 1]; }
+    }
+    if (!best || least > reach) continue;
+    const wall = [];
+    const steps = Math.max(1, 2 * Math.ceil(least));
+    const cut = mask.slice();
+    for (let s = 0; s <= steps; s += 1) {
+      const c = Math.round(i + ((best[0] - i) * s) / steps), j = Math.round(row + ((best[1] - row) * s) / steps);
+      for (const q of [j * cols + c, j * cols + c + 1]) if (cut[q]) { cut[q] = 0; wall.push(q); }
+    }
+    const { lab, pieces } = piecesOf(cut, cols, rows);
+    const over = lab[(first[0] - 1) * cols + from], under = lab[(first[1] + 1) * cols + from];
+    if (!over || !under || over === under) continue;
+    const hook = pieces.find((p) => p.id === over);
+    if (hook.px.length < HOOK_MIN * res * res || hook.px.length > px.length / 2) continue;
+    return { hook: [...hook.px, ...wall], row, col: i };
   }
   return null;
 }
@@ -675,6 +746,10 @@ export function kafReach(dots, letters, neckCol, ink, RES) {
  * ridge, and gives the letter beside it as much ink on one side of its ridge as on the other, and
  * deals the dots of such a word by its spelling (`dotsBySpelling`).
  *
+ * `hooks: true` (on trial) parts a first letter drawn as a hook above the next
+ * letter's head, where the two meet (`hookAbove`), and cuts the rest as usual.
+ * `hooked` counts a word's parts cut so.
+ *
  * For the letter-line page (packages/etl/tools/letter-lines), none used by a build:
  * `keep`, an object the caller holds on to, so a page is read once and cut many
  * times; `only`, a Set of tags to cut; `tune`, the rule's numbers (`TUNE`); and
@@ -682,7 +757,7 @@ export function kafReach(dots, letters, neckCol, ink, RES) {
  * line n of run r as a page x; `dots` lists `[x, y, letter]`. A line placed by
  * hand is used as it stands, then bends and colours as any other.
  */
-export function cutPage(page, { res = 12, word = null, perBody = true, spelling = "corpus", line: lineRule = "busiest", dots: dotRule = "nearest", hung: hungRule = "line", keep = {}, only = null, tune = {}, hand = null } = {}) {
+export function cutPage(page, { res = 12, word = null, perBody = true, spelling = "corpus", line: lineRule = "busiest", dots: dotRule = "nearest", hung: hungRule = "line", hooks = false, keep = {}, only = null, tune = {}, hand = null } = {}) {
   const RES = res;
   if (dotRule !== "nearest" && dotRule !== "spelling") throw new Error(`cutPage: no dot rule "${dotRule}"; use "nearest" or "spelling"`);
   if (!HUNG_RULES.includes(hungRule)) throw new Error(`cutPage: no rule "${hungRule}" for a hanging last letter; use ${HUNG_RULES.join(", ")}`);
@@ -760,7 +835,7 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
   // On trial: how much letter ink the whole page has on each row, so each word
   // can take the writing line of the line of text it sits on (`busiestRowIn`).
   const pageRows = keep.pageRows ?? new Map();
-  if (!keep.pageRows && (hand || needsTextLine(lineRule, dotRule, hungRule))) {
+  if (!keep.pageRows && (hand || needsTextLine(lineRule, dotRule, hungRule, hooks))) {
     keep.pageRows = pageRows;
     for (const box of ALL_BOXES) {
       const { y0, cols, bodies } = analyseBox(box);
@@ -839,7 +914,7 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
       const letterOf = new Int32Array(cols * rows).fill(-1);
       // The runs whose last letter was taken off at its neck, and those where a
       // neck was found and left alone.
-      const hungRuns = new Set(), hungLeft = new Set();
+      const hungRuns = new Set(), hungLeft = new Set(), hookedRuns = new Set();
       const slices = [];
       const seams = [];
       // The number of each run's first letter in the word.
@@ -851,7 +926,7 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
       // Whether a line of this word was moved to give a letter its ridge.
       let lineMoved = false;
       const cutBody = (body, r, onLineRow = null) => {
-        const n = starts[r];
+        let n = starts[r];
         let run = runs[r];
         // The ink the lines cut across: the whole body, or what is left of it
         // once a hanging last letter has been taken off at its neck.
@@ -859,28 +934,41 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
         let hungPx = null;
         let leftmostFrom = Infinity;
         let ridges = [];
+        const without = (px, gone) => {
+          const off = new Set(gone), left = px.filter((q) => !off.has(q));
+          let i0 = cols, i1 = -1;
+          for (const q of left) { const i = q % cols; if (i < i0) i0 = i; if (i > i1) i1 = i; }
+          return { px: left, i0, i1 };
+        };
+        // On trial (`hooks`): a tooth that starts its part above a low head is taken
+        // off where the two meet. Kept to these letters, the only ones looked at.
+        if (hooks && run.length >= 2 && ONE_RIDGE.has(run[0]) && LOW_HEAD.has(run[1])) {
+          const found = hookAbove(ink.px, cols, rows, RES);
+          if (found) {
+            for (const q of found.hook) letterOf[q] = n;
+            ink = without(ink.px, found.hook);
+            run = run.slice(1);
+            n += 1;
+            hookedRuns.add(r);
+          }
+        }
         // `hung: "neck"`, how the shipped files are cut: a final meem that hangs from the foot of a
         // kaf sits under the kaf's own stroke, and a cut by lines alone gives its region
         // the kaf too. Take the meem off at the neck and cut the rest as usual.
         // Kept to this one ending, the only one checked by eye.
         if (hungRule !== "line" && run.length >= 2 && run.at(-1) === "m" && run.at(-2) === "k") {
-          const neck = hangingNeck(body.px, cols, rows, RES);
+          const neck = hangingNeck(ink.px, cols, rows, RES);
           // The hanging part holds at least about half a final meem's ink; less
           // is some other thin place, left alone.
           const units = neck ? neck.before.length / RES / RES : 0;
           if (neck && units >= HUNG_MIN) {
             hungPx = neck.before;
-            const gone = new Uint8Array(cols * rows);
-            for (const q of hungPx) gone[q] = 1;
-            const px = body.px.filter((q) => !gone[q]);
-            let i0 = cols, i1 = -1;
-            for (const q of px) { const i = q % cols; if (i < i0) i0 = i; if (i > i1) i1 = i; }
-            ink = { px, i0, i1 };
+            ink = without(ink.px, hungPx);
             run = run.slice(0, -1);
             hungRuns.add(r);
             if (hungRule === "neck-dots" || kafStops) leftmostFrom = kafReach(dots, run, neck.col, ink, RES);
             if (kafStops) {
-              ridges = ridgesOf(px, cols, rows, RES, T.rise).filter((c) => c > neck.col + RES);
+              ridges = ridgesOf(ink.px, cols, rows, RES, T.rise).filter((c) => c > neck.col + RES);
               // A kaf has no ridge of its own, so it stops before the first one.
               if (ridges.length) leftmostFrom = Math.min(leftmostFrom, ridges[0]);
             }
@@ -954,7 +1042,7 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
         for (const q of ink.px) if (letterOf[q] < 0) letterOf[q] = n + seamAt(q % cols, Math.floor(q / cols));
         if (hungPx) for (const q of hungPx) letterOf[q] = n + run.length;
         slices[r] = { n, i0: body.i0, i1: body.i1, paths, line };
-        seams[r] = { paths, line, band, cuts, i0: ink.i0, i1: ink.i1, first: n };
+        seams[r] = { paths, line, band, cuts, i0: ink.i0, i1: ink.i1, first: n, ...(hookedRuns.has(r) ? { hook: n - 1 } : {}) };
       };
       bodies.forEach((body, r) => cutBody(body, r));
       // The line rule on trial takes every join to sit on the line of text. A
@@ -994,7 +1082,7 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
       const gapOf = (d, l) => (d.i0 > l.i1 ? d.i0 - l.i1 : d.i1 < l.i0 ? l.i0 - d.i1 : 0);
       // A word cut round a ridge deals its dots by the spelling too: the trimmed letter
       // no longer reaches under a dot that leans over the kaf, and a kaf has none.
-      const ridgeWord = lineMoved || (kafStops && hungRuns.size > 0);
+      const ridgeWord = lineMoved || hookedRuns.size > 0 || (kafStops && hungRuns.size > 0);
       if (spellDots || ridgeWord) {
         span = spans();
         // A dot's side of the line: over the letter ink in its own columns, or
@@ -1040,7 +1128,7 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
         for (const b of bodies) for (const q of b.px) ink[letterOf[q]] += 1;
       } else for (const l of letterOf) if (l >= 0) ink[l] += 1;
       if (ink.some((c) => c < THIN * RES * RES)) { results.push({ ...base, ...grid, status: "thin", n, letterOf, seams, ink: [...ink].map((c) => +(c / RES / RES).toFixed(1)) }); continue; }
-      results.push({ ...base, ...grid, status: "cut", n, letters, letterOf, seams, ...(hungRule !== "line" ? { hung: hungRuns.size, hungLeft: hungLeft.size } : {}), ...(bySpelling ? { dotsPlaced: dotGaps.length, dotsKept: dots.length - dotGaps.length, dotGaps } : {}) });
+      results.push({ ...base, ...grid, status: "cut", n, letters, letterOf, seams, ...(hungRule !== "line" ? { hung: hungRuns.size, hungLeft: hungLeft.size } : {}), ...(hookedRuns.size ? { hooked: hookedRuns.size } : {}), ...(bySpelling ? { dotsPlaced: dotGaps.length, dotsKept: dots.length - dotGaps.length, dotGaps } : {}) });
     }
   }
   return { vb, shapes, results, unshared };

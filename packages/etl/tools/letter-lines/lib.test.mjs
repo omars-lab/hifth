@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { cachedPagePath } from "../../scripts/lib/candidate-pages.mjs";
 import { cutPage, TUNE } from "../../scripts/lib/letter-cuts.mjs";
-import { ANSWERS_FILE, bestTune, cleanAnswer, compare, cost, cutWord, dotsOf, fromHere, halves, linesOf, STEPS, total, WORDS_FILE } from "./lib.mjs";
+import { ANSWERS_FILE, bestTune, cleanAnswer, compare, cost, cutWord, dotsOf, drawn, fromHere, halves, linesOf, STEPS, total, WORDS_FILE } from "./lib.mjs";
 
 /** A cut word of two parts, made up: lines at 20 and 10, one dot of letter 1. */
 const word = ({ cuts = [240, 120], letter = 1, status = "cut" } = {}) => ({
@@ -103,5 +103,19 @@ describe.skipIf(!existsSync(cachedPagePath(378)))("a word cut by hand, on page 3
     expect(() => cutWord({ tag, keep, hand: { lines: [], dots: [[0, 0, 0]] } })).toThrow(/no dot at/);
     expect(() => cutWord({ tag, keep, rule: "mine", tune: { wide: 1 } })).toThrow(/no setting "wide"/);
     expect(() => cutPage(7, { spelling: "print", keep })).toThrow(/kept page is 378/);
+  }, 120_000);
+});
+
+// 2:50 word 6: its third letter is drawn above the fourth's head.
+describe.skipIf(!existsSync(cachedPagePath(8)))("a letter above the next one's head, on page 8", () => {
+  it("is parted in My settings, with a place for its number and no line of its own", () => {
+    const keep = {}, tag = "2:50#6";
+    cutPage(8, { spelling: "print", hung: "ridges", keep, only: new Set() });
+    const mine = drawn(cutWord({ tag, keep, rule: "mine", tune: { kaf: 1 } })), today = drawn(cutWord({ tag, keep, rule: "today" }));
+    const k = mine.parts.findIndex((p) => p.hook);
+    expect(mine.parts[k].first).toBe(3);
+    expect(mine.parts[k].hook[0]).toBeGreaterThan(mine.lines[k][0]);
+    expect(mine.lines[k]).toHaveLength(today.lines[k].length - 1);
+    expect(today.parts.some((p) => p.hook)).toBe(false);
   }, 120_000);
 });

@@ -26,7 +26,7 @@ const RES = 12;
 /** A line this close to the person's, in page units, counts as the same line. */
 export const CLOSE = 0.75;
 /** The rules the page sets side by side. */
-export const RULES = { today: { hung: "neck" }, wider: { hung: "ridges" }, mine: { hung: "ridges", tuned: true } };
+export const RULES = { today: { hung: "neck" }, wider: { hung: "ridges" }, mine: { hung: "ridges", tuned: true, hooks: true } };
 /** The settings tried when looking for the best fit. */
 export const STEPS = {
   rise: [0.3, 0.45, 0.6, 0.8, 1, 1.3], side: [0.75, 1, 1.5, 2, 2.5, 3], reach: [0, 1, 2, 3, 4, 6],
@@ -84,7 +84,7 @@ export function cutWord({ tag, keep, rule = "wider", tune = {}, hand = null }) {
   const R = RULES[rule];
   if (!R) throw new Error(`no rule "${rule}"; use ${Object.keys(RULES).join(", ")}`);
   const [r] = cutPage(keep.page, {
-    spelling: "print", hung: R.hung, tune: R.tuned ? tune : {}, keep,
+    spelling: "print", hung: R.hung, hooks: R.hooks ?? false, tune: R.tuned ? tune : {}, keep,
     only: new Set([tag]), hand: hand ? new Map([[tag, hand]]) : null,
   }).results;
   if (!r) throw new Error(`${tag} is not on page ${keep.page}`);
@@ -110,14 +110,22 @@ export function drawn(r, tune = TUNE) {
   const px = Uint8Array.from(r.letterOf, (v) => (v < 0 ? 0 : v + 2));
   for (const p of r.pieces) if (p.kind === "sign") for (const q of p.px) px[q] = 1;
   const bodies = r.pieces.filter((p) => p.kind === "body").sort((a, b) => b.i1 - a.i1);
+  // A letter drawn above the next one's head has no line, only a place to put its number.
+  const hookOf = (s, k) => {
+    if (s.hook === undefined) return {};
+    const own = bodies[k].px.filter((q) => r.letterOf[q] === s.hook), cols = own.map((q) => q % r.cols), rows = own.map((q) => Math.floor(q / r.cols));
+    const most = (v, f) => v.reduce((a, b) => f(a, b));
+    return { hook: [at((r.x0 + most(cols, Math.max)) / RES), at((r.y0 + (most(rows, Math.min) + most(rows, Math.max)) / 2) / RES)] };
+  };
   return {
     status: r.status, res: RES, x0: r.x0, y0: r.y0, cols: r.cols, rows: r.rows, n: r.n, hung: r.hung ?? 0,
     px: Buffer.from(px).toString("base64"),
     lines: linesOf(r), dots: dotsOf(r),
     parts: r.seams.map((s, k) => ({
       first: s.first, from: at((r.x0 + s.i0) / RES), to: at((r.x0 + s.i1) / RES),
+      ...hookOf(s, k),
       // Each ridge with the height of its tip, so the mark can sit on it.
-      ridges: ridgesOf(bodies[k].px, r.cols, r.rows, RES, tune.rise ?? TUNE.rise).map((c) => [at((r.x0 + c) / RES), at((r.y0 + tip(bodies[k].px, r.cols, c)) / RES)]),
+      ridges: ridgesOf(bodies[k].px.filter((q) => r.letterOf[q] !== s.hook), r.cols, r.rows, RES, tune.rise ?? TUNE.rise).map((c) => [at((r.x0 + c) / RES), at((r.y0 + tip(bodies[k].px, r.cols, c)) / RES)]),
     })),
   };
 }

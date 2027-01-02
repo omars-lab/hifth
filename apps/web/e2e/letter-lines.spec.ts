@@ -104,3 +104,13 @@ test("each coloured letter can be picked by its own shape, and says which letter
   });
   expect(hit).toEqual([["shape-2", "Letter 2"], ["shape-1", "Letter 1"]]);
 });
+
+test("a letter drawn above the next one has its number beside it, and the page says why it has no line", async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    const w = window as unknown as { eval(code: string): void };
+    w.eval("shown.parts[0].first = 1; shown.parts[0].hook = [30, 2]; draw();");
+  });
+  await expect(page.locator('#stage [data-comment-id="letter-1"]')).toHaveText("1");
+  await expect(page.locator("#msg")).toContainText("Letter 1 sits above the next letter's head");
+});

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { cachedPagePath } from "./candidate-pages.mjs";
-import { busiestRowIn, cutPage, dividers, dotIsAbove, dotsBySpelling, encodeLines, evenAtRidge, evenSides, hangingNeck, holeColumns, kafReach, lettersLeftBare, lineOf, needsTextLine, ownRidge, ridgesOf } from "./letter-cuts.mjs";
+import { busiestRowIn, cutPage, dividers, dotIsAbove, dotsBySpelling, encodeLines, evenAtRidge, evenSides, hangingNeck, holeColumns, hookAbove, kafReach, lettersLeftBare, lineOf, needsTextLine, ownRidge, ridgesOf } from "./letter-cuts.mjs";
 
 /** A body of ink on a grid, from horizontal runs `[row, firstColumn, lastColumn]`. Made-up shapes, no print. */
 function bodyOf(cols, runs) {
@@ -253,6 +253,47 @@ describe("hangingNeck", () => {
 
   it("finds none in one blob of ink", () => {
     expect(hangingNeck(draw({ boxes: [[100, 200, 100, 200]] }), COLS, ROWS, RES)).toBeNull();
+  });
+});
+
+// A first letter can be drawn as a hook above the next letter's long low head, so
+// the two share their columns. Made-up strokes; no letters.
+describe("hookAbove", () => {
+  const COLS = 300, ROWS = 300, RES = 12;
+  const at = (i, j) => j * COLS + i;
+  const draw = (strokes) => {
+    const on = new Set();
+    for (const [i0, j0, i1, j1, thick = 14] of strokes) {
+      const steps = Math.max(Math.abs(i1 - i0), Math.abs(j1 - j0));
+      for (let s = 0; s <= steps; s += 1) for (let d = 0; d < thick; d += 1) on.add(at(Math.round(i0 + ((i1 - i0) * s) / steps), Math.round(j0 + ((j1 - j0) * s) / steps) + d));
+    }
+    return [...on];
+  };
+  // The hook from top right down to the corner, the head back to the right, and the line of writing under it.
+  const HOOK = [220, 80, 90, 150], HEAD = [90, 152, 260, 180], LINE = [260, 182, 40, 230];
+
+  it("takes the hook off where it meets the head, and leaves the head and the line whole", () => {
+    const px = draw([HOOK, HEAD, LINE]);
+    const found = hookAbove(px, COLS, ROWS, RES);
+    const hook = new Set(found.hook);
+    expect(hook.has(at(210, 90))).toBe(true);
+    expect(hook.has(at(150, 125))).toBe(true);
+    expect(hook.has(at(240, 185))).toBe(false); // the head
+    expect(hook.has(at(60, 232))).toBe(false); // the line
+    expect(found.hook.every((q) => px.includes(q))).toBe(true);
+  });
+
+  it("is not misled by the wedge between the head and the line, which opens on the left", () => {
+    // The head and the line reach further right than the hook does.
+    expect(hookAbove(draw([HEAD, LINE]), COLS, ROWS, RES)).toBeNull();
+  });
+
+  it("finds none where the letters sit side by side on the line", () => {
+    expect(hookAbove(draw([[280, 200, 20, 200], [230, 150, 230, 200], [120, 150, 120, 200]]), COLS, ROWS, RES)).toBeNull();
+  });
+
+  it("finds none in a closed loop, where the wedge has no open side", () => {
+    expect(hookAbove(draw([[80, 100, 220, 100], [80, 100, 80, 200, 14], [220, 100, 220, 200, 14], [80, 200, 220, 200]]), COLS, ROWS, RES)).toBeNull();
   });
 });
 
@@ -540,5 +581,24 @@ describe.skipIf(!existsSync(cachedPagePath(592)))("the dots of a word whose line
     const r = cutPage(592, { spelling: "print", hung: "ridges" }).results.find((w) => w.tag === "88:12#1");
     const dots = r.pieces.filter((p) => p.kind === "dot").map((p) => r.letterOf[p.px[0]]).sort();
     expect([...new Set(dots)]).toEqual([0, 1]);
+  }, 120_000);
+});
+
+// 2:50 word 6, the word the owner sent: its third letter is a hook above the fourth's head.
+describe.skipIf(!existsSync(cachedPagePath(8)))("a letter drawn above the next one, on page 8", () => {
+  it("holds its own ink and dot with the rule on, and each letter after it its own; the shipped rule stays as it was", () => {
+    const keep = {}, only = new Set(["2:50#6"]);
+    const [today] = cutPage(8, { spelling: "print", hung: "neck", keep, only }).results;
+    const [r] = cutPage(8, { spelling: "print", hung: "ridges", tune: { kaf: 1 }, hooks: true, keep, only }).results;
+    expect(today.hooked).toBeUndefined();
+    expect([r.status, r.hooked]).toEqual(["cut", 1]);
+    const dots = (w) => w.pieces.filter((p) => p.kind === "dot").sort((a, b) => b.cx - a.cx).map((p) => w.letterOf[p.px[0]]);
+    expect(dots(r)).toEqual([0, 2, 3, 4, 5]);
+    // The hook lies above the next letter's head, over the same columns.
+    const rows = (l) => r.pieces.filter((p) => p.kind === "body").flatMap((p) => [...p.px]).filter((q) => r.letterOf[q] === l).map((q) => Math.floor(q / r.cols));
+    const mid = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+    expect(mid(rows(2))).toBeLessThan(mid(rows(3)) - 24);
+    expect(dividers(r, 12).lines).toHaveLength(7);
+    expect(dividers(r, 12).overlap).toBeLessThan(12);
   }, 120_000);
 });
