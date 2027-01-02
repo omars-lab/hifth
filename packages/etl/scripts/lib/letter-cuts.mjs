@@ -852,7 +852,8 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
       const gapOf = (d, l) => (d.i0 > l.i1 ? d.i0 - l.i1 : d.i1 < l.i0 ? l.i0 - d.i1 : 0);
       // A word cut round a ridge deals its dots by the spelling too: the trimmed letter
       // no longer reaches under a dot that leans over the kaf, and a kaf has none.
-      if (spellDots || (hungRule === "neck-ridge" && hungRuns.size)) {
+      const ridgeWord = hungRule === "neck-ridge" && hungRuns.size > 0;
+      if (spellDots || ridgeWord) {
         span = spans();
         // A dot's side of the line: over the letter ink in its own columns, or
         // under it. With ink on both sides (a jeem's dot inside its bowl) or on
@@ -885,7 +886,11 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
       // A letter left with next to no ink means the cut went wrong: leave the
       // word uncut rather than ship a letter of nothing.
       const ink = new Int32Array(n);
-      for (const l of letterOf) if (l >= 0) ink[l] += 1;
+      if (ridgeWord) {
+        // The spelling can hand a letter its dots where no line gave it any ink of its
+        // own, so there a letter's dots do not count towards it.
+        for (const b of bodies) for (const q of b.px) ink[letterOf[q]] += 1;
+      } else for (const l of letterOf) if (l >= 0) ink[l] += 1;
       if (ink.some((c) => c < THIN * RES * RES)) { results.push({ ...base, ...grid, status: "thin", ink: [...ink].map((c) => +(c / RES / RES).toFixed(1)) }); continue; }
       results.push({ ...base, ...grid, status: "cut", n, letterOf, seams, ...(hungRule !== "line" ? { hung: hungRuns.size, hungLeft: hungLeft.size } : {}), ...(bySpelling ? { dotsPlaced: dotGaps.length, dotsKept: dots.length - dotGaps.length, dotGaps } : {}) });
     }

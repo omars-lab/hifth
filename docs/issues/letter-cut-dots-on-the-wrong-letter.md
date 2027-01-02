@@ -216,19 +216,22 @@ The owner looked at old beside new and said yes, knowing about one changed word 
 
 See also `letter-cut-tail-taken-for-the-line.md` (the writing line) and `letter-cut-lam-stroke.md`.
 
-## Should the kaf be kept off its neighbour's dot? (2027-01-01: waits for the owner)
+## Should a small ridge beside the kaf be its own letter's? (2027-01-01: waits for the owner)
 
-Taking the meem off left a second fault: the kaf often took the small tooth of the letter before it, with that letter's dot.
+With the meem taken off, the kaf often took its neighbour's small ridge, or that letter's dot. A first mend moved only the dot. The owner saw in 27:18 that the noon's ridge was still the other kaf's colour, and asked for even ends round a ridge in the middle of a word.
 
 ```mermaid
 flowchart LR
-  a["The meem is taken off,<br/>so the kaf is last"] --> b["A last letter is given<br/>extra width for its tail"] --> c["This kaf has no tail,<br/>so it reaches over its neighbour"] --> d["Mend: a kaf carries no dots,<br/>so its line stays left of every dot"]
+  a["A kaf has no ridge and no dot,<br/>so it stops before the first of either"] --> b["The letter beside it is cut<br/>evenly on both sides of its ridge"] --> c["The spelling says<br/>whose each dot is"] --> d{"Does a letter hold<br/>only its dots?"}
+  d -- yes --> e["The word is left whole"]
+  d -- no --> f["The word is split"]
 ```
 
-The mend is in the cutter as an option that is off (`hung: "neck-dots"`). The files that ship are unchanged.
+It is in the cutter as an option that is off (`hung: "neck-ridge"`). The files that ship are unchanged. It acts only in words that end in a kaf and a hanging meem.
 
-- **Over the whole print:** 262 words change, on 189 pages with the next two. Two of the three words the meem mend left whole are split again (19:36 word 6, 46:20 word 11). No split word is lost.
-- **By eye, 30 of those words:** 28 drawn at random from pages not seen before, and the two that come back. In all 28 the dot returns to its own letter. Three are not fully right: in 3:119 the kaf still holds the upright of the letter before it; in 30:56 the lam now takes the bend of the first kaf, which it did not before; in 19:36 a dot goes to the letter before its own.
-- **Tried and left out:** taking the extra width away. It mended two more words, but gave the tip of the kaf's arm to the lam in one of the commonest words.
+- **Over the whole print:** 621 words change and 2 more are split (19:36 word 6, 46:20 word 11). One is left whole (35:3 word 13), where today the first letter holds only its dots.
+- **By eye:** 33 of those words, drawn at random from pages not used to make the rule. Today the letter beside the kaf is wrong in 26 of them, by its ridge, its stroke or its dot; mended, it is right in all 33. In the other 7 its ends are evened or a dot further along goes home.
+- **Not mended, further from the kaf:** in 77:38, 11:121, 20:80, 51:31 and 58:12 a letter still has a neighbour's ink, as today. In 26:168 the lam beside the kaf is mended, but the ayn's body now goes to the letter before it, which is new. Outside that draw, 60:3, 26:93, 2:84, 3:31, 7:141 and 30:56 have faults of this kind too.
+- **Tried and left out:** evening out every ridge in the word. It moved dots and split a kaf's arm in letters that were right. Making the two sides equal by widening the short one did the same.
 
-![Thirty words, each today and mended, with one colour per letter](letter-cut-dots-on-the-wrong-letter/kaf-off-its-neighbours-dot.png)
+![The word the owner pointed at, the 33 random words and the two newly split, each today and mended, one colour per letter](letter-cut-dots-on-the-wrong-letter/a-ridge-beside-the-kaf.png)

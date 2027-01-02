@@ -441,3 +441,13 @@ describe.skipIf(!existsSync(cachedPagePath(378)))("a small ridge between two kaf
     expect(dots).not.toContain(LAST_KAF);
   }, 120_000);
 });
+
+// Page 556's 64:9 word 2: no line gives its first letter any ink, so it ships whole.
+// With its dots dealt by the spelling, those dots alone once passed for a letter.
+describe.skipIf(!existsSync(cachedPagePath(556)))("a letter that holds only its dots, on page 556", () => {
+  it("still leaves the word whole when a ridge rule deals the dots", () => {
+    const status = (hung) => cutPage(556, { spelling: "print", hung }).results.find((w) => w.tag === "64:9#2").status;
+    expect(status("neck")).toBe("thin");
+    expect(status("neck-ridge")).toBe("thin");
+  }, 120_000);
+});
