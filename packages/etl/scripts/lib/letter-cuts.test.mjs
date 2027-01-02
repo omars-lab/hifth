@@ -293,6 +293,14 @@ describe("hookAbove", () => {
     expect(hookAbove(draw([[160, 118, 90, 150], HEAD, LINE]), COLS, ROWS, RES)).toBeNull();
   });
 
+  it("takes no round letter further along for a hook: the hook stands over the part's start (2:162 word 4)", () => {
+    expect(hookAbove(draw([[100, 80, 30, 150, 18], [30, 152, 150, 180], [295, 182, 20, 182]]), COLS, ROWS, RES)).toBeNull();
+  });
+
+  it("takes no run of letters for a hook (4:13 word 15)", () => {
+    expect(hookAbove(draw([[220, 80, 90, 110, 44], HEAD, [260, 182, 40, 230, 30]]), COLS, ROWS, RES)).toBeNull();
+  });
+
   it("finds none where the letters sit side by side on the line", () => {
     expect(hookAbove(draw([[280, 200, 20, 200], [230, 150, 230, 200], [120, 150, 120, 200]]), COLS, ROWS, RES)).toBeNull();
   });
@@ -605,5 +613,23 @@ describe.skipIf(!existsSync(cachedPagePath(8)))("a letter drawn above the next o
     expect(mid(rows(2))).toBeLessThan(mid(rows(3)) - 24);
     expect(dividers(r, 12).lines).toHaveLength(7);
     expect(dividers(r, 12).overlap).toBeLessThan(12);
+  }, 120_000);
+
+  it("leaves the next letter its whole head, also where the line after it would rather sit in its foot (2:49 word 3)", () => {
+    for (const hung of ["neck", "ridges"]) {
+      const [r] = cutPage(8, { spelling: "print", hung, hooks: true, only: new Set(["2:49#3"]) }).results;
+      expect([r.status, r.hooked]).toEqual(["cut", 1]);
+      const body = r.pieces.filter((p) => p.kind === "body").flatMap((p) => [...p.px]);
+      const leftEnd = (l) => Math.min(...body.filter((q) => r.letterOf[q] === l).map((q) => q % r.cols));
+      // The hook's left end is the corner; the head it stands on goes past it.
+      expect(leftEnd(1), hung).toBeLessThanOrEqual(leftEnd(0) + 2);
+    }
+  }, 120_000);
+
+  it.skipIf(!existsSync(cachedPagePath(343)))("leaves the letter after it no sliver of that head (23:19 word 6)", () => {
+    const [r] = cutPage(343, { spelling: "print", hung: "neck", hooks: true, only: new Set(["23:19#6"]) }).results;
+    const body = r.pieces.filter((p) => p.kind === "body").flatMap((p) => [...p.px]);
+    const leftEnd = (l) => Math.min(...body.filter((q) => r.letterOf[q] === l).map((q) => q % r.cols));
+    expect(leftEnd(0) - leftEnd(1)).toBeGreaterThan(1.5 * 12);
   }, 120_000);
 });

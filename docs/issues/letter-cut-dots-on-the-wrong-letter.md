@@ -319,12 +319,20 @@ flowchart LR
   c --> f["The mend: a short cut in the corner<br/>where the two strokes meet"]
 ```
 
+![20 words picked at random, each today and with the corner cut, one colour per letter](letter-cut-dots-on-the-wrong-letter/a-hook-above-the-next-letter.png)
+
 - **Found by** the owner's comment on 2:50 word 6, on the letter-line page.
-- **How common:** by spelling, 1,408 joined parts in the print start this way; 1,353 are in words the cutter cuts. The mend finds the hook in 1,249 of them. Checked by eye on 22 random ones: all wrong before, and these two letters right after.
-- **The other 104 are left alone.** In the 67 looked at, the print draws the two letters side by side, and today's lines serve. The one exception is 46:24 word 17, an older fault: the cutter takes its two joined parts in the wrong order.
-- **Over the whole print, with the rule on trial for ridges:** no word loses its letters, 27 words left whole get them, and no other word changes. In the mended words, middle letters with no ridge of their own go from 82 to 12.
-- **A wrong turn, mended:** the first try also nipped the end off the next letter's head in about 41 words (21:90 word 6). Those pieces hold under 5 square units of ink, and real hooks 9 or more, so the least is now 7.
+- **It works alone,** on top of how the shipped files are cut today, so it needn't wait for the ridge rule.
+- **How common:** by spelling, 1,408 joined parts in the print start this way; 1,353 are in words the cutter cuts, and the mend parts the two letters in 1,238 of them. In all 20 random words above, those two letters are wrong today and right after.
+- **Over the whole print, on top of today's cut:** 27 words left whole get their letters, one cut word (44:8 word 5) is left whole, and no word without such a start changes. In the mended words, middle letters with no ridge of their own go from 146 to 54; the ridge rule is for the rest.
+- **The other 114 are left alone.** In the ones looked at, the print draws the two letters side by side, and today's lines serve. One exception, 46:24 word 17, is an older fault: the cutter takes its two joined parts in the wrong order.
+- **A little worse in four words:** 5:45 word 34, 8:46 word 12, 10:109 word 9 and 39:46 word 12. Each has a long flat kaf before a last meem. Today's lines already run through that kaf; now more of it goes to the letter before.
+- **Three wrong turns, each mended with a test:**
+  - It nipped the end off the next letter's head (21:90 word 6, about 41 words). A hook now holds at least 7 square units of ink.
+  - It took a round letter further along, or a run of letters, for the hook (2:162 word 4, 4:13 word 15, ten words). A hook now holds at most 25 and stands over the part's start.
+  - The line after the second letter fell inside that letter's own foot, so its head went to the third (2:49 word 3, 106 words). That line now stands at least 2 units past the corner.
+  - The counts called the last two clean; only the pictures showed them. So the count now also asks which letter holds the ink at the corner.
 - **Not the same fault:** where the toothed letter is in the middle of a part (590 more by spelling), the next letter is joined from below. The three such words on the page (16:96 word 11, 16:97 words 11 and 16) are not stacked.
 - **How much of the ridge count it explains:** on the 60 counted pages, 27 of the 330 middle letters still without their own ridge come after a jeem, hah or khah in their part. So it does not hold up the ridge rule.
 - **Not looked at:** other letters that may be drawn above a low head, such as a lam or a meem.
-- **To switch it on in the cutter:** `cutPage(page, { spelling: "print", hooks: true, … })`. No build asks for it. Before one does, it needs its own showing and the owner's yes.
+- **To switch it on in the cutter:** `cutPage(page, { spelling: "print", hooks: true, … })`. No build asks for it. It waits for the owner's yes to the picture above.

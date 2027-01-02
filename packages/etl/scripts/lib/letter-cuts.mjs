@@ -106,9 +106,10 @@ export function piecesOf(mask, cols, rows) {
 /**
  * k−1 cut columns across one body, right to left, by dynamic programming over
  * columns: thin ink is cheap to cut, a slice far from its letter's usual width
- * is dear. The leftmost cut is never right of `leftmostFrom`.
+ * is dear. The leftmost cut is never right of `leftmostFrom`, nor the rightmost
+ * one right of `firstFrom`.
  */
-function cutColumns(prof, tall, onLine, i0, i1, letters, RES, debug, leftmostFrom = Infinity, widths = 1) {
+function cutColumns(prof, tall, onLine, i0, i1, letters, RES, debug, leftmostFrom = Infinity, widths = 1, firstFrom = Infinity) {
   const k = letters.length;
   if (k === 1) return [];
   const W = i1 - i0 + 1;
@@ -139,7 +140,9 @@ function cutColumns(prof, tall, onLine, i0, i1, letters, RES, debug, leftmostFro
   const cost = Array.from({ length: k - 1 }, () => new Float64Array(W).fill(INF));
   const back = Array.from({ length: k - 1 }, () => new Int32Array(W).fill(-1));
   const dev = (n, width) => widths * ((width - want[n]) / Math.max(want[n], 4)) ** 2;
-  for (let x = 0; x < W; x += 1) cost[0][x] = W - 1 - x < MIN ? INF : thin(i0 + x, 0) * 2 + dev(0, W - 1 - x);
+  // Room is kept for the cuts left of it.
+  const first = Math.max(firstFrom - i0, k * MIN);
+  for (let x = 0; x < W; x += 1) cost[0][x] = W - 1 - x < MIN || x > first ? INF : thin(i0 + x, 0) * 2 + dev(0, W - 1 - x);
   for (let n = 1; n < k - 1; n += 1) {
     for (let x = 0; x < W; x += 1) {
       let best = INF, arg = -1;
@@ -550,11 +553,14 @@ export function hangingNeck(px, cols, rows, res) {
 /** Letters whose head lies low and long, so a tooth that starts a joined part is drawn above it. */
 const LOW_HEAD = new Set(["j", "H", "x"]);
 /**
- * The least ink a letter drawn above the next one holds, in square page units. On
- * 68 pages real hooks hold 9 or more; the 6 wrong cuts, each the end of the next
- * letter's head, held under 5.
+ * What a letter drawn above the next one can look like, in page units: the least
+ * and most ink it holds (square units), and how far from its part's right end its
+ * own may be. Measured over the whole print (2027-01-02): real hooks hold 8.5 to
+ * 16 and end within 7.5 of the part's right end. The wrong ones were the end of
+ * the next letter's head (under 5), a run of letters (over 50) and a round letter
+ * further along (24 or more from the end).
  */
-const HOOK_MIN = 7;
+const HOOK_MIN = 7, HOOK_MAX = 25, HOOK_BACK = 14;
 
 /**
  * Where a first letter drawn as a hook above the next letter's head meets that
@@ -616,7 +622,9 @@ export function hookAbove(px, cols, rows, res) {
     const over = lab[(first[0] - 1) * cols + from], under = lab[(first[1] + 1) * cols + from];
     if (!over || !under || over === under) continue;
     const hook = pieces.find((p) => p.id === over);
-    if (hook.px.length < HOOK_MIN * res * res || hook.px.length > px.length / 2) continue;
+    const ink = hook.px.length / (res * res);
+    if (ink < HOOK_MIN || ink > HOOK_MAX || hook.px.length > px.length / 2) continue;
+    if (right - hook.px.reduce((m, q) => Math.max(m, q % cols), 0) > HOOK_BACK * res) continue;
     return { hook: [...hook.px, ...wall], row, col: i };
   }
   return null;
@@ -936,7 +944,7 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
         // once a hanging last letter has been taken off at its neck.
         let ink = body;
         let hungPx = null;
-        let leftmostFrom = Infinity;
+        let leftmostFrom = Infinity, firstFrom = Infinity;
         let ridges = [];
         const without = (px, gone) => {
           const off = new Set(gone), left = px.filter((q) => !off.has(q));
@@ -954,6 +962,9 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
             run = run.slice(1);
             n += 1;
             hookedRuns.add(r);
+            // The next letter's head runs left past the corner. On 121 pages a right line stood
+            // 3 units or more past it, and the wrong ones under 1.
+            firstFrom = found.col - 2 * RES;
           }
         }
         // `hung: "neck"`, how the shipped files are cut: a final meem that hangs from the foot of a
@@ -1001,7 +1012,7 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
           if (Math.abs(j - line) <= 0.8 * RES) onLine[q % cols] = 1;
         }
         const debug = tag === word;
-        let cuts = evenAtRidge(cutColumns(prof, tall, onLine, ink.i0, ink.i1, run, RES, debug, leftmostFrom, T.widths), ridges, run, RES, ink.i1);
+        let cuts = evenAtRidge(cutColumns(prof, tall, onLine, ink.i0, ink.i1, run, RES, debug, leftmostFrom, T.widths, firstFrom), ridges, run, RES, ink.i1);
         if (hungRule === "ridges") {
           const found = ridgesOf(ink.px, cols, rows, RES, T.rise);
           const own = evenSides(ownRidge(cuts, found, run, RES, ink.i0, ink.i1, holeColumns(ink.px, cols, rows), T), found, run, RES, ink.i0, ink.i1, T.even, T.side);
