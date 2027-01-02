@@ -162,6 +162,62 @@ function cutColumns(prof, tall, onLine, i0, i1, letters, RES, debug, leftmostFro
   return cuts.sort((a, b) => b - a);
 }
 
+/** Letters that are one small ridge on the writing line when they join the next. */
+const ONE_RIDGE = new Set(["b", "t", "v", "n", "y"]);
+/** How far a ridge stands over the ink on both sides of it, in page units. */
+const RIDGE_RISE = 0.6;
+/** The least ink a ridge keeps on each side of its tip, in page units: a cut on the tip itself halves it. */
+const RIDGE_SIDE = 1.5;
+
+/**
+ * The columns of a body's small ridges, left to right: where the top edge of its
+ * lowest stroke stands at least `RIDGE_RISE` higher than somewhere on each side,
+ * before the next ridge.
+ */
+export function ridgesOf(px, cols, rows, RES) {
+  const rise = RIDGE_RISE * RES;
+  const mask = new Uint8Array(cols * rows), foot = new Int32Array(cols).fill(-1);
+  for (const q of px) { mask[q] = 1; const i = q % cols; foot[i] = Math.max(foot[i], Math.floor(q / cols)); }
+  const edge = [];
+  for (let i = 0; i < cols; i += 1) {
+    if (foot[i] < 0) continue;
+    let j = foot[i];
+    while (j > 0 && mask[(j - 1) * cols + i]) j -= 1;
+    edge.push({ i, up: rows - j });
+  }
+  const out = [];
+  // The lowest point since the last ridge, and the highest since that.
+  let low = Infinity, peak = null;
+  for (const { i, up } of edge) {
+    if (peak && peak.up - up >= rise) { out.push(peak.i); peak = null; low = up; continue; }
+    low = Math.min(low, up);
+    if (peak ? up > peak.up : up - low >= rise) peak = { i, up };
+  }
+  return out;
+}
+
+/**
+ * Cuts round the small ridge of the letter before the last, moved so the letter
+ * reaches as far on one side of its ridge as on the other (owner, 2027-01-01).
+ *
+ * The shorter side decides, so the letter is trimmed and does not grow into its
+ * neighbours beyond `RIDGE_SIDE`, and it stops halfway to the next ridge. `cuts` run right to left.
+ * They come back as they were where the letter is no single ridge, has none near,
+ * is the first of its run, or would meet the cut before.
+ */
+export function evenAtRidge(cuts, ridges, letters, RES, right = Infinity) {
+  const n = letters.length - 2;
+  if (n < 1 || !ONE_RIDGE.has(letters[n])) return cuts;
+  const [end, start] = [cuts[n], cuts[n - 1]];
+  const at = ridges.findIndex((c) => c >= end);
+  if (at < 0) return cuts;
+  const ridge = ridges[at];
+  const shorter = Math.min(ridge - end, start > ridge ? start - ridge : Infinity);
+  const half = Math.round(Math.min(Math.max(shorter, RIDGE_SIDE * RES), ((ridges[at + 1] ?? Infinity) - ridge) / 2));
+  if (half < RES || ridge + half > (cuts[n - 2] ?? right) - RES) return cuts;
+  return [...cuts.slice(0, n - 1), ridge + half, ridge - half];
+}
+
 /** Let a straight cut bend around the ink: a top-to-bottom path through the fewest inked pixels, within a band. */
 function seam(body, cols, rows, x, band) {
   const lo = Math.max(0, x - band), hi = Math.min(cols - 1, x + band);
@@ -264,8 +320,8 @@ export function busiestRowIn(rowsInk, from, to) {
  * page's own count of letter ink on each row). The line rule on trial does, and
  * so does the dot rule on trial, which uses it to tell a dot's side.
  */
-export function needsTextLine(lineRule, dotRule) {
-  return lineRule === "text" || dotRule === "spelling";
+export function needsTextLine(lineRule, dotRule, hungRule = "neck") {
+  return lineRule === "text" || dotRule === "spelling" || hungRule === "neck-ridge";
 }
 
 /**
@@ -472,7 +528,7 @@ function corpus() {
 }
 
 /** How a final meem that hangs from a kaf is cut: by lines alone, at its neck, or at its neck with the kaf kept off its neighbours' dots. */
-export const HUNG_RULES = ["line", "neck", "neck-dots"];
+export const HUNG_RULES = ["line", "neck", "neck-dots", "neck-ridge"];
 
 /**
  * How far right a kaf with a meem hanging from it may reach, as a column.
@@ -508,6 +564,9 @@ export function kafReach(dots, letters, neckCol, ink, RES) {
  * dots of the letters before it (`kafReach`).
  * Other statuses are "mismatch" (bodies and
  * runs disagree in number) and "skip" with a `why`.
+ * `hung: "neck-ridge"` (on trial) does that too, stops the kaf before the first small
+ * ridge, and gives the letter beside it as much ink on one side of its ridge as on the other, and
+ * deals the dots of such a word by its spelling (`dotsBySpelling`).
  */
 export function cutPage(page, { res = 12, word = null, perBody = true, spelling = "corpus", line: lineRule = "busiest", dots: dotRule = "nearest", hung: hungRule = "line" } = {}) {
   const RES = res;
@@ -576,7 +635,7 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
   // On trial: how much letter ink the whole page has on each row, so each word
   // can take the writing line of the line of text it sits on (`busiestRowIn`).
   const pageRows = new Map();
-  if (needsTextLine(lineRule, dotRule)) {
+  if (needsTextLine(lineRule, dotRule, hungRule)) {
     for (const box of ALL_BOXES) {
       const { y0, cols, bodies } = analyseBox(box);
       for (const body of bodies) for (const q of body.px) {
@@ -669,6 +728,7 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
         let ink = body;
         let hungPx = null;
         let leftmostFrom = Infinity;
+        let ridges = [];
         // `hung: "neck"`, how the shipped files are cut: a final meem that hangs from the foot of a
         // kaf sits under the kaf's own stroke, and a cut by lines alone gives its region
         // the kaf too. Take the meem off at the neck and cut the rest as usual.
@@ -688,7 +748,12 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
             ink = { px, i0, i1 };
             run = run.slice(0, -1);
             hungRuns.add(r);
-            if (hungRule === "neck-dots") leftmostFrom = kafReach(dots, run, neck.col, ink, RES);
+            if (hungRule !== "neck") leftmostFrom = kafReach(dots, run, neck.col, ink, RES);
+            if (hungRule === "neck-ridge") {
+              ridges = ridgesOf(px, cols, rows, RES).filter((c) => c > neck.col + RES);
+              // A kaf has no ridge of its own, so it stops before the first one.
+              if (ridges.length) leftmostFrom = Math.min(leftmostFrom, ridges[0]);
+            }
           } else if (neck) hungLeft.add(r);
         }
         const onText = lineRule === "text" ? busiestRowIn(pageRows, Math.floor(here[1] * RES), Math.ceil((here[1] + here[3]) * RES)) : null;
@@ -714,7 +779,7 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
           if (Math.abs(j - line) <= 0.8 * RES) onLine[q % cols] = 1;
         }
         const debug = tag === word;
-        const cuts = cutColumns(prof, tall, onLine, ink.i0, ink.i1, run, RES, debug, leftmostFrom);
+        const cuts = evenAtRidge(cutColumns(prof, tall, onLine, ink.i0, ink.i1, run, RES, debug, leftmostFrom), ridges, run, RES, ink.i1);
         if (debug) console.log("cuts", cuts, run.join(""));
         const paths = cuts.map((c) => seam(bmask, cols, rows, c, Math.round(1.2 * RES)));
         // Letter of a body pixel by the seams alone: how many lie to its right.
@@ -785,7 +850,9 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
         return out;
       };
       const gapOf = (d, l) => (d.i0 > l.i1 ? d.i0 - l.i1 : d.i1 < l.i0 ? l.i0 - d.i1 : 0);
-      if (spellDots) {
+      // A word cut round a ridge deals its dots by the spelling too: the trimmed letter
+      // no longer reaches under a dot that leans over the kaf, and a kaf has none.
+      if (spellDots || (hungRule === "neck-ridge" && hungRuns.size)) {
         span = spans();
         // A dot's side of the line: over the letter ink in its own columns, or
         // under it. With ink on both sides (a jeem's dot inside its bowl) or on

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { cachedPagePath } from "./candidate-pages.mjs";
-import { busiestRowIn, cutPage, dividers, dotIsAbove, dotsBySpelling, encodeLines, hangingNeck, kafReach, lettersLeftBare, lineOf, needsTextLine } from "./letter-cuts.mjs";
+import { busiestRowIn, cutPage, dividers, dotIsAbove, dotsBySpelling, encodeLines, evenAtRidge, hangingNeck, kafReach, lettersLeftBare, lineOf, needsTextLine, ridgesOf } from "./letter-cuts.mjs";
 
 /** A body of ink on a grid, from horizontal runs `[row, firstColumn, lastColumn]`. Made-up shapes, no print. */
 function bodyOf(cols, runs) {
@@ -149,6 +149,7 @@ describe("needsTextLine", () => {
   });
 
   it("is needed by the line rule on trial", () => {
+    expect(needsTextLine("busiest", "nearest", "neck-ridge")).toBe(true);
     expect(needsTextLine("text", "nearest")).toBe(true);
   });
 
@@ -362,5 +363,81 @@ describe.skipIf(!existsSync(cachedPagePath(7)))("a dot on the kaf, on page 7", (
     expect(onKaf(dotted.get("2:47#10"))).toBe(0);
     const moved = [...today].filter(([tag, r]) => r.status === "cut" && Buffer.compare(Buffer.from(r.letterOf.buffer), Buffer.from(dotted.get(tag).letterOf.buffer)) !== 0).map(([tag]) => tag);
     expect(moved).toEqual(["2:47#10"]);
+  }, 120_000);
+});
+
+describe("ridgesOf", () => {
+  const RES = 12, rows = 120;
+  /** A stroke ten pixels thick whose top edge stands `h(i)` above the line, as pixels of a 200-wide grid. */
+  const stroke = (h, cols = 200) => {
+    const px = [];
+    for (let i = 0; i < cols; i += 1) for (let j = 0; j < 10 + Math.round(h(i)); j += 1) px.push((100 - j) * cols + i);
+    return px;
+  };
+  const bump = (at, tall, half = 12) => (i) => Math.max(0, tall * (1 - Math.abs(i - at) / half));
+
+  it("finds the column of each small ridge, left to right", () => {
+    const two = (i) => bump(60, 20)(i) + bump(140, 20)(i);
+    expect(ridgesOf(stroke(two), 200, rows, RES)).toEqual([60, 140]);
+  });
+
+  it("finds none in a flat stroke, in a ripple, or in an edge that only rises", () => {
+    expect(ridgesOf(stroke(() => 0), 200, rows, RES)).toEqual([]);
+    expect(ridgesOf(stroke(bump(100, 4)), 200, rows, RES)).toEqual([]);
+    expect(ridgesOf(stroke((i) => i / 4), 200, rows, RES)).toEqual([]);
+  });
+});
+
+describe("evenAtRidge", () => {
+  // Cuts run right to left; the last parts the kaf from the letter before it.
+  it("reaches as far on one side of the ridge as on the other, by the shorter side", () => {
+    expect(evenAtRidge([150, 80], [100], ["E", "n", "k"], 12)).toEqual([120, 80]);
+    expect(evenAtRidge([125, 60], [100], ["E", "n", "k"], 12)).toEqual([125, 75]);
+  });
+
+  it("stops halfway to the next ridge, which is the next letter's", () => {
+    expect(evenAtRidge([180, 50], [100, 140], ["E", "n", "k"], 12)).toEqual([120, 80]);
+  });
+
+  it("brings the ridge back to its letter when the cut left it to the one before", () => {
+    expect(evenAtRidge([90, 70], [100], ["E", "n", "k"], 12)).toEqual([130, 70]);
+  });
+
+  it("gives the ridge room on both sides when the cut stood on its tip", () => {
+    expect(evenAtRidge([150, 98], [100], ["E", "n", "k"], 12)).toEqual([118, 82]);
+    // Not past halfway to the next ridge.
+    expect(evenAtRidge([150, 98], [100, 130], ["E", "n", "k"], 12)).toEqual([115, 85]);
+  });
+
+  it("moves no other cut, and nothing past one", () => {
+    expect(evenAtRidge([200, 150, 80], [100], ["E", "l", "n", "k"], 12)).toEqual([200, 120, 80]);
+    expect(evenAtRidge([110, 90, 70], [100], ["E", "l", "n", "k"], 12)).toEqual([110, 90, 70]);
+  });
+
+  it("leaves a letter that is no ridge, one with no ridge, and the first of its run", () => {
+    expect(evenAtRidge([150, 80], [100], ["E", "l", "k"], 12)).toEqual([150, 80]);
+    expect(evenAtRidge([150, 80], [], ["E", "n", "k"], 12)).toEqual([150, 80]);
+    expect(evenAtRidge([80], [100], ["n", "k"], 12)).toEqual([80]);
+  });
+});
+
+// The noon of 27:18 word 12 hangs between two kafs: its ridge was coloured with the first one.
+describe.skipIf(!existsSync(cachedPagePath(378)))("a small ridge between two kafs, on page 378", () => {
+  it("is its own letter's, with its dot, and the kaf before it keeps its arm whole", () => {
+    const r = cutPage(378, { spelling: "print", hung: "neck-ridge" }).results.find((w) => w.tag === "27:18#12");
+    const NOON = 3, FIRST_KAF = 2, LAST_KAF = 4;
+    const columns = new Map();
+    const dotted = new Set(r.pieces.filter((p) => p.kind === "dot").flatMap((p) => [...p.px]));
+    r.letterOf.forEach((l, q) => {
+      if (l < 0 || dotted.has(q)) return;
+      const at = columns.get(l) ?? [Infinity, -1, 0], i = q % r.cols;
+      columns.set(l, [Math.min(at[0], i), Math.max(at[1], i), Math.max(at[2], r.rows - Math.floor(q / r.cols))]);
+    });
+    // The noon is a low, narrow piece; the kaf's arm stands far over it.
+    expect(columns.get(NOON)[2]).toBeLessThan(columns.get(FIRST_KAF)[2] / 2);
+    expect(columns.get(NOON)[1] - columns.get(NOON)[0]).toBeLessThan(6 * 12);
+    const dots = r.pieces.filter((p) => p.kind === "dot").map((p) => r.letterOf[p.px[0]]);
+    expect(dots).toContain(NOON);
+    expect(dots).not.toContain(LAST_KAF);
   }, 120_000);
 });
