@@ -218,6 +218,72 @@ export function evenAtRidge(cuts, ridges, letters, RES, right = Infinity) {
   return [...cuts.slice(0, n - 1), ridge + half, ridge - half];
 }
 
+/** How far outside its own piece a letter's ridge is looked for, in page units. */
+const RIDGE_REACH = 3;
+/** Letters with a bump of their own that reads as a ridge: a loop, a head, an upright. They keep one. */
+const OWN_BUMP = new Set(["m", "h", "T", "Z", "w", "E", "g"]);
+
+/** The columns (1 or 0 each) where white is shut in by ink, as in a meem's head. */
+export function holeColumns(px, cols, rows) {
+  // One empty pixel all round, so the white outside is one piece.
+  const C = cols + 2, R = rows + 2;
+  const shut = new Uint8Array(C * R).fill(1);
+  for (const q of px) shut[(Math.floor(q / cols) + 1) * C + (q % cols) + 1] = 2;
+  const todo = [0];
+  shut[0] = 0;
+  while (todo.length) {
+    const q = todo.pop(), i = q % C;
+    for (const s of [i > 0 ? q - 1 : -1, i < C - 1 ? q + 1 : -1, q - C, q + C]) {
+      if (s < 0 || s >= C * R || shut[s] !== 1) continue;
+      shut[s] = 0;
+      todo.push(s);
+    }
+  }
+  const out = new Uint8Array(cols);
+  shut.forEach((v, q) => { if (v === 1) out[(q % C) - 1] = 1; });
+  return out;
+}
+
+/**
+ * Cuts moved so each one-ridge letter in the middle of a run holds a ridge
+ * (owner, 2027-01-01). A letter with none takes the nearest one a neighbour can
+ * spare, within `RIDGE_REACH`; a letter keeps what it needs for itself, and a
+ * bump over a closed hole is a loop, not a ridge. `cuts` run right to left, and
+ * the run's ink reaches from column `left` to column `right`.
+ */
+export function ownRidge(cuts, ridges, letters, RES, left, right, hole = []) {
+  const out = [...cuts], last = letters.length - 1;
+  const from = (k) => (k === last ? left : out[k]);
+  const to = (k) => (k === 0 ? right + 1 : out[k - 1]);
+  const held = (k) => ridges.filter((c) => c >= from(k) && c < to(k));
+  const needs = (k) => {
+    const c = letters[k];
+    if (c === "s" || c === "$") return 3;
+    // A final lam's upright reads as a ridge: its bowl hangs below the line.
+    return ONE_RIDGE.has(c) || OWN_BUMP.has(c) || (c === "l" && k === last) ? 1 : 0;
+  };
+  const near = Math.round(RES / 2);
+  const overHole = (c) => { for (let i = c - near; i <= c + near; i += 1) if (hole[i]) return true; return false; };
+  for (let k = 1; k < last; k += 1) {
+    if (!ONE_RIDGE.has(letters[k]) || held(k).length) continue;
+    const before = held(k - 1), after = held(k + 1);
+    const offers = [];
+    if (before.length > needs(k - 1)) offers.push({ c: before[0], gap: before[0] - to(k), side: 1 });
+    if (after.length > needs(k + 1)) offers.push({ c: after.at(-1), gap: from(k) - after.at(-1), side: -1 });
+    const [best] = offers.filter((o) => o.gap <= RIDGE_REACH * RES && !overHole(o.c)).sort((a, b) => a.gap - b.gap);
+    if (!best) continue;
+    // Past the ridge by its least side, and at most halfway to the next one.
+    const next = ridges[ridges.indexOf(best.c) + best.side];
+    const half = Math.round(Math.min(RIDGE_SIDE * RES, next === undefined ? Infinity : Math.abs(next - best.c) / 2));
+    if (half < RES / 2) continue;
+    const moved = best.c + best.side * half;
+    // The neighbour keeps some ink.
+    if (best.side > 0 ? moved > to(k - 1) - RES : moved < from(k + 1) + RES) continue;
+    out[best.side > 0 ? k - 1 : k] = moved;
+  }
+  return out;
+}
+
 /** Let a straight cut bend around the ink: a top-to-bottom path through the fewest inked pixels, within a band. */
 function seam(body, cols, rows, x, band) {
   const lo = Math.max(0, x - band), hi = Math.min(cols - 1, x + band);
@@ -321,7 +387,7 @@ export function busiestRowIn(rowsInk, from, to) {
  * so does the dot rule on trial, which uses it to tell a dot's side.
  */
 export function needsTextLine(lineRule, dotRule, hungRule = "neck") {
-  return lineRule === "text" || dotRule === "spelling" || hungRule === "neck-ridge";
+  return lineRule === "text" || dotRule === "spelling" || hungRule === "neck-ridge" || hungRule === "ridges";
 }
 
 /**
@@ -527,8 +593,8 @@ function corpus() {
   return shared;
 }
 
-/** How a final meem that hangs from a kaf is cut: by lines alone, at its neck, or at its neck with the kaf kept off its neighbours' dots. */
-export const HUNG_RULES = ["line", "neck", "neck-dots", "neck-ridge"];
+/** How a final meem that hangs from a kaf is cut: by lines alone, at its neck, at its neck with the kaf kept off its neighbours' dots (and their ridges), or at its neck with every middle ridge in the word given to its own letter. */
+export const HUNG_RULES = ["line", "neck", "neck-dots", "neck-ridge", "ridges"];
 
 /**
  * How far right a kaf with a meem hanging from it may reach, as a column.
@@ -720,6 +786,8 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
       for (const run of runs) { starts.push(before); before += run.length; }
       // Cut one body into its run's letters. `onLineRow` names the writing line
       // to use, for a run that is cut a second time.
+      // Whether a line of this word was moved to give a letter its ridge.
+      let lineMoved = false;
       const cutBody = (body, r, onLineRow = null) => {
         const n = starts[r];
         let run = runs[r];
@@ -748,7 +816,7 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
             ink = { px, i0, i1 };
             run = run.slice(0, -1);
             hungRuns.add(r);
-            if (hungRule !== "neck") leftmostFrom = kafReach(dots, run, neck.col, ink, RES);
+            if (hungRule === "neck-dots" || hungRule === "neck-ridge") leftmostFrom = kafReach(dots, run, neck.col, ink, RES);
             if (hungRule === "neck-ridge") {
               ridges = ridgesOf(px, cols, rows, RES).filter((c) => c > neck.col + RES);
               // A kaf has no ridge of its own, so it stops before the first one.
@@ -779,7 +847,12 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
           if (Math.abs(j - line) <= 0.8 * RES) onLine[q % cols] = 1;
         }
         const debug = tag === word;
-        const cuts = evenAtRidge(cutColumns(prof, tall, onLine, ink.i0, ink.i1, run, RES, debug, leftmostFrom), ridges, run, RES, ink.i1);
+        let cuts = evenAtRidge(cutColumns(prof, tall, onLine, ink.i0, ink.i1, run, RES, debug, leftmostFrom), ridges, run, RES, ink.i1);
+        if (hungRule === "ridges") {
+          const own = ownRidge(cuts, ridgesOf(ink.px, cols, rows, RES), run, RES, ink.i0, ink.i1, holeColumns(ink.px, cols, rows));
+          if (own.some((c, k) => c !== cuts[k])) lineMoved = true;
+          cuts = own;
+        }
         if (debug) console.log("cuts", cuts, run.join(""));
         const paths = cuts.map((c) => seam(bmask, cols, rows, c, Math.round(1.2 * RES)));
         // Letter of a body pixel by the seams alone: how many lie to its right.
@@ -852,7 +925,7 @@ export function cutPage(page, { res = 12, word = null, perBody = true, spelling 
       const gapOf = (d, l) => (d.i0 > l.i1 ? d.i0 - l.i1 : d.i1 < l.i0 ? l.i0 - d.i1 : 0);
       // A word cut round a ridge deals its dots by the spelling too: the trimmed letter
       // no longer reaches under a dot that leans over the kaf, and a kaf has none.
-      const ridgeWord = hungRule === "neck-ridge" && hungRuns.size > 0;
+      const ridgeWord = lineMoved || (hungRule === "neck-ridge" && hungRuns.size > 0);
       if (spellDots || ridgeWord) {
         span = spans();
         // A dot's side of the line: over the letter ink in its own columns, or

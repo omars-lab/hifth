@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { cachedPagePath } from "./candidate-pages.mjs";
-import { busiestRowIn, cutPage, dividers, dotIsAbove, dotsBySpelling, encodeLines, evenAtRidge, hangingNeck, kafReach, lettersLeftBare, lineOf, needsTextLine, ridgesOf } from "./letter-cuts.mjs";
+import { busiestRowIn, cutPage, dividers, dotIsAbove, dotsBySpelling, encodeLines, evenAtRidge, hangingNeck, holeColumns, kafReach, lettersLeftBare, lineOf, needsTextLine, ownRidge, ridgesOf } from "./letter-cuts.mjs";
 
 /** A body of ink on a grid, from horizontal runs `[row, firstColumn, lastColumn]`. Made-up shapes, no print. */
 function bodyOf(cols, runs) {
@@ -449,5 +449,75 @@ describe.skipIf(!existsSync(cachedPagePath(556)))("a letter that holds only its 
     const status = (hung) => cutPage(556, { spelling: "print", hung }).results.find((w) => w.tag === "64:9#2").status;
     expect(status("neck")).toBe("thin");
     expect(status("neck-ridge")).toBe("thin");
+  }, 120_000);
+});
+
+describe("holeColumns", () => {
+  it("names the columns with white shut in by ink, and not those of an open bowl", () => {
+    const ring = bodyOf(20, [[2, 3, 7], [3, 3, 3], [3, 7, 7], [4, 3, 7]]);
+    const bowl = bodyOf(20, [[3, 12, 12], [3, 16, 16], [4, 12, 16]]);
+    const hole = holeColumns([...ring.px, ...bowl.px], 20, 8);
+    expect([...hole].flatMap((v, i) => (v ? [i] : []))).toEqual([4, 5, 6]);
+  });
+});
+
+// Cuts run right to left, as columns; the ink here reaches from 0 to 300.
+describe("ownRidge", () => {
+  const own = (cuts, ridges, letters, hole) => ownRidge(cuts, ridges, letters, 12, 0, 300, hole);
+
+  it("moves the line past a ridge the letter before holds and does not need", () => {
+    expect(own([150, 80], [160], ["l", "n", "A"])).toEqual([178, 80]);
+  });
+  it("moves the line past a ridge the letter after holds and does not need", () => {
+    expect(own([150, 80], [70], ["l", "n", "A"])).toEqual([150, 52]);
+  });
+  it("leaves a letter that has its ridge, and one whose nearest ridge is far off", () => {
+    expect(own([150, 80], [100, 160], ["l", "n", "A"])).toEqual([150, 80]);
+    expect(own([150, 80], [200], ["l", "n", "A"])).toEqual([150, 80]);
+  });
+  it("takes no ridge a neighbour needs for itself", () => {
+    expect(own([150, 80], [160], ["b", "n", "A"])).toEqual([150, 80]);
+    expect(own([150, 80], [70], ["l", "n", "m"])).toEqual([150, 80]);
+    expect(own([150, 80], [160, 200], ["b", "n", "A"])).toEqual([178, 80]);
+    expect(own([150, 80], [70], ["A", "y", "l"])).toEqual([150, 80]);
+  });
+  it("takes no ridge that stands over a closed hole", () => {
+    const hole = new Uint8Array(301); hole[162] = 1;
+    expect(own([150, 80], [160], ["l", "n", "A"], hole)).toEqual([150, 80]);
+  });
+  it("leaves the first and the last letter of a run alone", () => {
+    expect(own([150], [160], ["l", "n"])).toEqual([150]);
+    expect(own([150], [140], ["n", "A"])).toEqual([150]);
+  });
+});
+
+/** How many small ridges each letter of a cut word holds. */
+function ridgesHeld(r) {
+  const dotted = new Set(r.pieces.filter((p) => p.kind === "dot").flatMap((p) => [...p.px]));
+  const body = []; r.letterOf.forEach((l, q) => { if (l >= 0 && !dotted.has(q)) body.push(q); });
+  const held = Array(r.n).fill(0), ridges = new Set(ridgesOf(body, r.cols, r.rows, 12));
+  for (const c of ridges) { let low = -1; for (const q of body) if (q % r.cols === c && q > low) low = q; held[r.letterOf[low]] += 1; }
+  return held;
+}
+
+// 3:102 word 13: its third letter was a flat stroke, its ridge and both dots the meem's.
+describe.skipIf(!existsSync(cachedPagePath(63)))("a middle letter's own ridge, on page 63", () => {
+  const at = (hung) => cutPage(63, { spelling: "print", hung }).results.find((w) => w.tag === "3:102#13");
+  it("goes to the letter, with its dots, under the rule for every ridge", () => {
+    const today = at("neck"), mended = at("ridges");
+    expect(ridgesHeld(today)[2]).toBe(0);
+    expect(ridgesHeld(mended)[2]).toBe(1);
+    const dots = mended.pieces.filter((p) => p.kind === "dot").map((p) => mended.letterOf[p.px[0]]);
+    // Its two dots touch, so they are one piece of ink.
+    expect(dots.filter((l) => l === 2)).toHaveLength(1);
+  }, 120_000);
+});
+
+// 88:12 word 1: its first letter's one dot sits near the line that moves, its second's two dots below.
+describe.skipIf(!existsSync(cachedPagePath(592)))("the dots of a word whose line moved, on page 592", () => {
+  it("stay with the letters that are spelled with them", () => {
+    const r = cutPage(592, { spelling: "print", hung: "ridges" }).results.find((w) => w.tag === "88:12#1");
+    const dots = r.pieces.filter((p) => p.kind === "dot").map((p) => r.letterOf[p.px[0]]).sort();
+    expect([...new Set(dots)]).toEqual([0, 1]);
   }, 120_000);
 });

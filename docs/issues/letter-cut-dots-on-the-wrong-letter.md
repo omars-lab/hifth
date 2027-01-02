@@ -252,7 +252,28 @@ Counted on every tenth page, 60 in all, with the rule above switched on. The shi
 - **Is the count right?** 24 of the letters away from the kaf were drawn at random (below): in nearly all, the letter is a flat stroke and its ridge has the next letter's colour. In 5 of the 995, neither neighbour holds a ridge.
 - **Beside a kaf:** the rule above brings 22 such letters down to 14. In 13 of the 14 the kaf is the long flat one, which the rule does not touch. The last, 2:50 word 6, is a miss.
 - **So the narrow rule is held.** One rule for every ridge, one showing to the owner and one rebuild of the letter files is less work and a better answer than two.
-- **Counting ridges by the spelling alone does not work:** the ridges found matched the ridges spelled in 3 of 2,006 joined runs, because the finder also sees bumps that are no letter's ridge. In three-letter runs the two outer letters foretell the extra bumps in 631 of 709, counted on the same words it was learned from. The next try learns each letter's own bumps from the print.
+- **Counting ridges by the spelling alone does not work:** the ridges found matched the ridges spelled in 3 of 2,006 joined runs, because the finder also sees bumps that are no letter's ridge. In three-letter runs the two outer letters foretell the extra bumps in 631 of 709, counted on the same words it was learned from. The rule below needs no count of the whole word.
 - **Why the narrow rule makes three words worse:** in 26:168 and 23:34 it moves the other dividing lines of the word too. In 5:102 no line moves; the spelling moves one dot.
 
 ![24 letters drawn at random from those counted, each word with one colour per letter; the swatch is the letter counted](letter-cut-dots-on-the-wrong-letter/a-ridge-with-its-neighbour.png)
+
+## Can every middle letter have its own ridge? (2027-01-02: built, off, not yet run over the whole print)
+
+```mermaid
+flowchart LR
+  a["A middle letter<br/>holds no ridge"] --> b{"Can a neighbour spare one,<br/>within 3 units of the line?"}
+  b -- no --> x["Nothing moves"]
+  b -- yes --> c{"Is it over a closed hole?<br/>(a meem's head, a haa's loop)"}
+  c -- yes --> x
+  c -- no --> d["The line moves just past the ridge,<br/>and the spelling deals the word's dots"]
+```
+
+It is the option `hung: "ridges"`. The files that ship are unchanged.
+
+- **The count:** on the same 60 pages, letters with no ridge of their own fall from 1,017 to 334, and 3 letters lose one they had. The rule was built on these pages and aims at this very number, so the pictures judge it, not the count.
+- **By eye:** 33 changed words drawn at random from 12 pages not used before (below): 32 better, 1 worse. In 59:11 word 21 the yaa takes the tip of a flat kaf's arm.
+- **What each round of pictures taught it:** leave a meem, a haa, a taa, a waw and an ayn one bump of their own; never take a bump over a closed hole; leave a final lam its upright; deal the dots by the spelling.
+- **Left whole now:** 13 of 8,102 words on those pages are split today and would not be. Not looked at one by one yet.
+- **Not even on both sides yet:** the line moves just past the ridge, and the flat stroke on the letter's other side stays with it. The owner asked for even ends, so that is his to see.
+
+![33 random changed words, each today and mended, one colour per letter](letter-cut-dots-on-the-wrong-letter/every-middle-ridge.png)
